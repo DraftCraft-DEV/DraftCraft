@@ -147,9 +147,25 @@ pub enum Preference {
     Thai,
     #[serde(rename = "ur")]
     Urdu,
+    #[serde(rename = "am")]
+    Amharic,
+    #[serde(rename = "hy")]
+    Armenian,
+    #[serde(rename = "my")]
+    Burmese,
+    #[serde(rename = "dv")]
+    Dhivehi,
+    #[serde(rename = "km")]
+    Khmer,
+    #[serde(rename = "ps")]
+    Pashto,
+    #[serde(rename = "si")]
+    Sinhala,
+    #[serde(rename = "pt-PT")]
+    EuropeanPortuguese,
 }
 impl Preference {
-    pub const ALL: [Self; 68] = [
+    pub const ALL: [Self; 76] = [
         Self::Auto,
         Self::English,
         Self::Greek,
@@ -218,6 +234,14 @@ impl Preference {
         Self::Telugu,
         Self::Thai,
         Self::Urdu,
+        Self::Amharic,
+        Self::Armenian,
+        Self::Burmese,
+        Self::Dhivehi,
+        Self::Khmer,
+        Self::Pashto,
+        Self::Sinhala,
+        Self::EuropeanPortuguese,
     ];
 
     /// Every preference in the order the Interface Language dialog lists them: Auto, then English
@@ -316,6 +340,14 @@ impl Preference {
             Self::Telugu => "te",
             Self::Thai => "th",
             Self::Urdu => "ur",
+            Self::Amharic => "am",
+            Self::Armenian => "hy",
+            Self::Burmese => "my",
+            Self::Dhivehi => "dv",
+            Self::Khmer => "km",
+            Self::Pashto => "ps",
+            Self::Sinhala => "si",
+            Self::EuropeanPortuguese => "pt-PT",
         }
     }
 
@@ -492,6 +524,56 @@ impl Preference {
                     "Urdu"
                 }
             }
+            Self::Amharic => {
+                if crate::theme::shows_script("am", CURRENT.with(Cell::get)) {
+                    "አማርኛ"
+                } else {
+                    "Amharic"
+                }
+            }
+            Self::Armenian => {
+                if crate::theme::shows_script("hy", CURRENT.with(Cell::get)) {
+                    "Հայերեն"
+                } else {
+                    "Armenian"
+                }
+            }
+            Self::Burmese => {
+                if crate::theme::shows_script("my", CURRENT.with(Cell::get)) {
+                    "မြန်မာ"
+                } else {
+                    "Burmese"
+                }
+            }
+            Self::Dhivehi => {
+                if crate::theme::shows_script("dv", CURRENT.with(Cell::get)) {
+                    "ދިވެހި"
+                } else {
+                    "Dhivehi"
+                }
+            }
+            Self::Khmer => {
+                if crate::theme::shows_script("km", CURRENT.with(Cell::get)) {
+                    "ខ្មែរ"
+                } else {
+                    "Khmer"
+                }
+            }
+            Self::Pashto => {
+                if crate::theme::shows_script("ps", CURRENT.with(Cell::get)) {
+                    "پښتو"
+                } else {
+                    "Pashto"
+                }
+            }
+            Self::Sinhala => {
+                if crate::theme::shows_script("si", CURRENT.with(Cell::get)) {
+                    "සිංහල"
+                } else {
+                    "Sinhala"
+                }
+            }
+            Self::EuropeanPortuguese => "Português (Portugal)",
             // Its letters need a Japanese or CJK font; without one the picker reads the English name.
             Self::Japanese => {
                 if crate::theme::can_show("ja") {
@@ -581,6 +663,14 @@ impl Preference {
             Self::Telugu => "te",
             Self::Thai => "th",
             Self::Urdu => "ur",
+            Self::Amharic => "am",
+            Self::Armenian => "hy",
+            Self::Burmese => "my",
+            Self::Dhivehi => "dv",
+            Self::Khmer => "km",
+            Self::Pashto => "ps",
+            Self::Sinhala => "si",
+            Self::EuropeanPortuguese => "pt-PT",
             Self::Auto => locales.iter().find_map(|s| locale_language(s)).unwrap_or("en"),
         }
     }
@@ -597,7 +687,7 @@ pub struct Language {
     catalog: OnceLock<Catalog<'static>>,
 }
 
-pub static LANGUAGES: [Language; 67] = [
+pub static LANGUAGES: [Language; 75] = [
     Language { code: "en", name: "English", source: "", plural: plural_en, plural_forms: 2, catalog: OnceLock::new() },
     Language { code: "pl", name: "Polski", source: include_str!("i18n/pl.tsv"), plural: plural_pl, plural_forms: 3, catalog: OnceLock::new() },
     // Greek: one for exactly 1; other for zero and all other integer counts.
@@ -812,10 +902,42 @@ pub static LANGUAGES: [Language; 67] = [
     Language { code: "th", name: "ไทย", source: include_str!("i18n/th.tsv"), plural: plural_ko, plural_forms: 1, catalog: OnceLock::new() },
     // اردو (Urdu) is right-to-left like Arabic; CLDR `ur`: one (1), other, the English rule.
     Language { code: "ur", name: "اردو", source: include_str!("i18n/ur.tsv"), plural: plural_en, plural_forms: 2, catalog: OnceLock::new() },
+    // አማርኛ (Amharic, Ethiopic script; CLDR `am`): one (0, 1), other, the Portuguese rule.
+    Language { code: "am", name: "አማርኛ", source: include_str!("i18n/am.tsv"), plural: plural_pt, plural_forms: 2, catalog: OnceLock::new() },
+    // Հայերեն (Armenian; CLDR `hy`): one (0, 1), other, the Portuguese rule.
+    Language {
+        code: "hy", name: "Հայերեն", source: include_str!("i18n/hy.tsv"), plural: plural_pt, plural_forms: 2, catalog: OnceLock::new()
+    },
+    // မြန်မာ (Burmese) doesn't inflect a noun for number, so like Korean it has one form.
+    Language {
+        code: "my", name: "မြန်မာ", source: include_str!("i18n/my.tsv"), plural: plural_ko, plural_forms: 1, catalog: OnceLock::new()
+    },
+    // ދިވެހި (Dhivehi, Thaana script) is right-to-left like Arabic; one (1), other, the English rule.
+    Language { code: "dv", name: "ދިވެހި", source: include_str!("i18n/dv.tsv"), plural: plural_en, plural_forms: 2, catalog: OnceLock::new() },
+    // ខ្មែរ (Khmer) doesn't inflect a noun for number, so like Korean it has one form.
+    Language {
+        code: "km", name: "ខ្មែរ", source: include_str!("i18n/km.tsv"), plural: plural_ko, plural_forms: 1, catalog: OnceLock::new()
+    },
+    // پښتو (Pashto) is right-to-left like Arabic; CLDR `ps`: one (1), other, the English rule.
+    Language { code: "ps", name: "پښتو", source: include_str!("i18n/ps.tsv"), plural: plural_en, plural_forms: 2, catalog: OnceLock::new() },
+    // සිංහල (Sinhala; CLDR `si`): one (0, 1), other, the Portuguese rule.
+    Language {
+        code: "si", name: "සිංහල", source: include_str!("i18n/si.tsv"), plural: plural_pt, plural_forms: 2, catalog: OnceLock::new()
+    },
+    // Portuguese as written in Portugal (and Angola, Mozambique and the other `pt` regions outside Brazil);
+    // CLDR `pt-PT`: one (1), other, the English rule.
+    Language {
+        code: "pt-PT",
+        name: "Português (Portugal)",
+        source: include_str!("i18n/pt_pt.tsv"),
+        plural: plural_en,
+        plural_forms: 2,
+        catalog: OnceLock::new(),
+    },
 ];
 
 /// BCP 47 and POSIX locale tags, including `uk-UA`, `uk_UA.UTF-8`, `pt_BR.UTF-8` and `sr_RS@latin`.
-/// A catalog is chosen by the tag's primary language, so any `pt-*` tag selects `pt-BR`; Chinese
+/// A catalog is chosen by the tag's primary language; Portuguese also by its region (`pt-PT`, `pt_AO` → `pt-PT`, else `pt-BR`); Chinese
 /// also by its script or region: Traditional (`zh-TW`) for `Hant`, Taiwan, Hong Kong and Macau,
 /// else Simplified (`zh`).
 pub fn locale_language(tag: &str) -> Option<&'static str> {
@@ -837,6 +959,13 @@ pub fn locale_language(tag: &str) -> Option<&'static str> {
         "iw" => "he",
         _ => primary,
     };
+    // Portuguese: Portugal's catalog for Portugal and the other `pt` regions outside Brazil (Angola,
+    // Mozambique, Cape Verde, Guinea-Bissau, São Tomé, Timor-Leste, Macau, Switzerland, Luxembourg);
+    // Brazil's for Brazil and a bare `pt`.
+    if primary.eq_ignore_ascii_case("pt") {
+        let european = has(&["PT", "AO", "MZ", "CV", "GW", "ST", "TL", "MO", "CH", "LU", "GQ"]);
+        return Some(if european { "pt-PT" } else { "pt-BR" });
+    }
     if primary.eq_ignore_ascii_case("zh") {
         return Some(if !has(&["Hans"]) && has(&["Hant", "TW", "HK", "MO"]) { "zh-TW" } else { "zh" });
     }
