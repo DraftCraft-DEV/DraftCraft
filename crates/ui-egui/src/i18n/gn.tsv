@@ -1,0 +1,1695 @@
+# DraftCraft Guarani (Avañe'ẽ) interface catalog — original translations.
+# License: MIT OR Apache-2.0 (the repository LICENSE-MIT and LICENSE-APACHE).
+# Written from DraftCraft's English strings by WithShalom (Shalom) with Claude Code (AI-assisted); not yet reviewed by a native speaker.
+# No proprietary translations or other products' string tables were consulted or copied.
+# UTF-8: context<TAB>English source<TAB>translation.
+# Empty context = ordinary label; @plural = |-separated plural forms with {n}.
+# Keep command IDs, keywords, technology/product names and user data unchanged.
+	  Cancel  	  Heja  
+	  OK  	  Moneĩ  
+	 or [	 térã [
+	% of all commits	% opaite commit-gui
+	* Wildcard Match	* Ojojáva comodín reheve
+	*VARIES*	*OJOAVY*
+	+  |  Top  |  2D Wireframe	+  |  Yvate  |  Estructura alámbrica 2D
+	+Bin	+Bin
+	+LOC	+Tysýi
+	1 Viewport	1 ovetã gráfica
+	2 Points	2 kyta
+	2 Viewports	2 ovetã gráfica
+	2D Solid	Sólido 2D
+	3 Points	3 kyta
+	3 Viewports	3 ovetã gráfica
+	3D Face	Tova 3D
+	3D Mouse	Anguja 3D
+	3D Mouse Navigation	Jeguata anguja 3D reheve
+	3D Mouse...	Anguja 3D...
+	3D Operations	Tembiapo 3D
+	3D Polyline	Polilínea 3D
+	3D mouse busy, possibly 3DxWare or missing device permissions	Anguja 3D ombaapohína, ikatu 3DxWare térã ndaipóri mba'e'oka ñemoneĩ
+	3D mouse connected	Anguja 3D ojoajúma
+	3D mouse disconnected	Anguja 3D ndojoajuvéima
+	3D mouse input could not be started	Ndaikatúi oñepyrũ anguja 3D jeike
+	3D mouse input is unavailable on this platform	Anguja 3D jeike ndaipóri ko plataforma-pe
+	4 Viewports	4 ovetã gráfica
+	< Less than	< Michĩve
+	<> Not Equal	<> Nojojaíri
+	= Equals	= Ojoja
+	> Greater than	> Tuichave
+	A built-in table: editing it keeps an edited copy in the drawing.	Tabla oĩmavoíva: embosako'íramo, ta'ãngahaípe oñeñongatu peteĩ kópia oñembosako'íva.
+	A drawing opened from a file keeps that file's format.	Ta'ãngahai oñembojurujáva marandurendágui oñongatu upe marandurenda formato.
+	A variable name starts with a letter and has only letters, digits and _	Variable réra oñepyrũ tai rehe ha oguereko tai, papapy ha _ añoite
+	About	Rehegua
+	About DraftCraft	DraftCraft rehegua
+	Absolute	Absoluto
+	Accessibility	Jeikekatu
+	Add	Mbojuaju
+	Add Current Scale	Mbojuaju escala ag̃agua
+	Add Leader	Mbojuaju directriz
+	Add Vertex	Mbojuaju vértice
+	Add/Delete Scales...	Mbojuaju/Mboguete escala...
+	Additional angles	Ángulo mbojuapy
+	Align	Mbohysýi
+	Align Text	Mbohysýi moñe'ẽrã
+	Aligned	Ojembohysýiva
+	All	Opaite
+	All Annotation Objects	Opaite mba'e anotación
+	All Scales	Opaite escala
+	All Used Layers	Opaite capa ojeporúva
+	All files	Opaite marandurenda
+	An array that would create more objects than this is refused.	Oñemboyke matriz ojapótava hetave mba'e ko'águi.
+	Angle	Ángulo
+	Angular	Angular
+	Annotation Visibility	Anotación jehechauka
+	Annotation scale	Anotación escala
+	Annotative Object Scale	Mba'e anotativo escala
+	Annotative Update	Mbohekopyahu anotativo
+	Apparent Intersection	Intersección ojehecháva
+	Append to current selection set	Mbojuaju jeporavo ag̃aguápe
+	Apply	Moĩ
+	Apply to:	Emoĩ ko'ápe:
+	Apply true color	Moĩ sa'y añetegua
+	Arc	Arco
+	Arc Length	Arco pukukue
+	Area	Área
+	Arrange Panel	Panel ñemohenda
+	Array	Matriz
+	Attach	Mbojoapy
+	Attach DWG...	Mbojoapy DWG...
+	Attribute	Atributo
+	Attribute Definition	Atributo definición
+	Attribute Display	Atributo jehechauka
+	Audit	Moañete
+	Auto (system language)	Ijeheguíva (sistema ñe'ẽ)
+	Auto Constrain	Restricción ijeheguíva
+	AutoConstrain	Restricción ijeheguíva
+	Automatic save every	Ñongatu ijeheguíva káda
+	Automatic save file location	Ñongatu ijeheguíva marandurenda renda
+	Axis, End	Eje, ipaha
+	Base	Pyenda
+	Baseline	Tysýi pyenda
+	Batch Publish	Moherakuã atýpe
+	Batch Publish...	Moherakuã atýpe...
+	Binary assets added	Recurso binario oñembojuajúva
+	Binary assets removed	Recurso binario oñemboguéva
+	Bind	Ñapytĩ
+	Bind...	Ñapytĩ...
+	Blend	Mbojehe'a
+	Block	Bloque
+	Block Attribute Manager...	Bloque atributo sambyhyha...
+	Block Description...	Bloque ñemombe'u...
+	Block Editor	Bloque mbosako'iha
+	Block Reference	Bloque referencia
+	Block...	Bloque...
+	Blocks	Bloquekuéra
+	Blue	Hovy
+	Bold	Hũ
+	Boolean	Booleano
+	Boundary	Contorno
+	Boundary...	Contorno...
+	Box	Kaha
+	Break	Mopẽ
+	Break At Point	Mopẽ kytápe
+	Bring Above Objects	Gueru mba'ekuéra ári
+	Bring Annotations to Front	Gueru anotación tenondépe
+	Bring to Front	Gueru tenondépe
+	Bulleted list	Lista kyta reheve
+	ByBlock	Bloque rupi
+	ByColor	Sa'y rupi
+	ByLayer	Capa rupi
+	DraftCraft Help	DraftCraft pytyvõ
+	DraftCraft keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts.	DraftCraft oñongatu ko'ã ñemboheko, mba'e referencia ha ta'ãngahai jeporavo nde puruhára mba'etépe ha omoĩjey oñepyrũvo.
+	Calibrate	Mbojoja
+	Calibrate 3D Mouse	Mbojoja anguja 3D
+	Cancel	Heja
+	Cartesian (x, y)	Cartesiana (x, y)
+	Center	Mbytere
+	Center Line	Tysýi mbytegua
+	Center Mark	Mbytere techaukaha
+	Center X	Mbytere X
+	Center Y	Mbytere Y
+	Center Z	Mbytere Z
+	Center, Diameter	Mbytere, diámetro
+	Center, Radius	Mbytere, radio
+	Center, Start, Angle	Mbytere, ñepyrũ, ángulo
+	Center, Start, End	Mbytere, ñepyrũ, paha
+	Center, Start, Length	Mbytere, ñepyrũ, pukukue
+	Chamfer	Chaflán
+	Change Space	Moambue espacio
+	Change to Current Layer	Moambue capa ag̃aguápe
+	Changed: {n}	Oñemoambuéva: {n}
+	Changes apply at once and are kept for next time.	Ñemoambue oiko pya'e ha oñeñongatu ambue jey g̃uarã.
+	Circle	Círculo
+	Circumference	Circunferencia
+	Clear	Mopotĩ
+	Clear Command History	Mopotĩ comando rembiasakue
+	Reset Suggestion Order	Mbojevy sugerencia ñemohenda
+	Clear History	Mopotĩ tembiasakue
+	Clip	Mbojoko
+	Clip Viewport	Mbojoko ovetã gráfica
+	Clipboard	Kuatiajokoha
+	Close	Mboty
+	Close All	Mboty opaite
+	Close All Other Drawings	Mboty opaite ambue ta'ãngahai
+	Close Array Editing	Mboty matriz ñembosako'i
+	Close Comparison	Mboty ñembojoja
+	Export Comparison	Guerahauka ñembojoja
+	Closed	Oñembotýva
+	Coincident	Coincidente
+	Collapse Palettes	Momichĩ paleta
+	Collapse Tool Sets	Momichĩ tembipuru aty
+	Collinear	Colineal
+	Color	Sa'y
+	Color 8	Sa'y 8
+	Color 9	Sa'y 9
+	Color Index	Sa'y índice
+	Color-dependent	Sa'y rehe odependéva
+	Color...	Sa'y...
+	Command Aliases	Comando réra ambue
+	Command History	Comando rembiasakue
+	Command Line	Comando rysýi
+	Command Line History Lines	Tembiasakue tysýi comando rysýipe
+	Command Reference	Comando referencia
+	Command line history	Comando rysýi rembiasakue
+	Commits	Commit
+	Company	Empresa
+	Compare Drawings...	Mbojoja ta'ãngahai...
+	Computer-aided design and drafting: an open-source, clean-room CAD application written in pure Rust.	Ñemoha'ãnga ha ta'ãngahai computadora pytyvõme: peteĩ aplicación CAD código ijurujáva, ojejapóva ijeheguiete ha ojehaíva Rust añoitépe.
+	Concentric	Concéntrico
+	Cone	Cono
+	Constraint Bars	Restricción barra
+	Constraint Settings	Restricción ñemboheko
+	Construction Line	Tysýi pytyvõrã
+	Contents	Tetepy
+	Continue	Ku'ejey
+	Contributors	Pytyvõhára
+	Control Vertices	Vértice ñangarekoha
+	Convert	Mbohasa
+	Convert to Arc	Mbohasa arcope
+	Convert to Line	Mbohasa tysýipe
+	Copy	Monguatia
+	Copy Full File Path	Monguatia marandurenda rape opaite
+	Copy History	Monguatia tembiasakue
+	Copy Layout	Monguatia presentación
+	Copy Nested Objects	Monguatia mba'e anidado
+	Copy Selection	Monguatia jeporavo
+	Copy as JSON	Monguatia JSON ramo
+	Copy with Base Point	Monguatia kyta pyenda reheve
+	Count	Papa
+	Count List	Ñepapa lista
+	Count Table	Ñepapa tabla
+	Create Block	Japo bloque
+	Creates a user parameter	Ojapo peteĩ parámetro puruhára mba'e
+	Crosshair size	Kurusu cursor tuichakue
+	Ctrl+Enter to finish	Ctrl+Enter emohu'ã hag̃ua
+	Current Scale Only	Escala ag̃agua añoite
+	Current layer	Capa ag̃agua
+	Current selection	Jeporavo ag̃agua
+	Current: {color}	Ag̃agua: {color}
+	Cut	Kytĩ
+	Cut with Base Point	Kytĩ kyta pyenda reheve
+	Cyan	Cian
+	Cylinder	Cilindro
+	DWG	DWG
+	DWG Reference...	DWG referencia...
+	DXF	DXF
+	Dark	Pytũ
+	Data Extraction...	Mba'ekuaarã ñenohẽ...
+	Data Link...	Mba'ekuaarã joaju...
+	Default	Ijypykue
+	Default Save Format	Formato ñongatu ijypykue
+	Default Save Version	Versión ñongatu ijypykue
+	Default save version	Versión ñongatu ijypykue
+	Define Attributes	Myesakã atributo
+	Define Attributes...	Myesakã atributo...
+	Defined width	Pekue oñemyesakãva
+	Degree	Grado
+	Degrees of Freedom	Grado sãso rehegua
+	Degrees of freedom: {n}	Grado sãso rehegua: {n}
+	Delete	Mboguete
+	Delete Column	Mboguete columna
+	Delete Constraints	Mboguete restricción
+	Delete Current Scale	Mboguete escala ag̃agua
+	Delete Dimension Style	Mboguete cota estilo
+	Delete Duplicate Objects	Mboguete mba'e duplicado
+	Delete Layer	Mboguete capa
+	Delete Layer State	Mboguete capa estado
+	Delete Layout	Mboguete presentación
+	Delete Row	Mboguete fila
+	Delete Text Style	Mboguete moñe'ẽrã estilo
+	Delta X	Delta X
+	Delta Y	Delta Y
+	Description	Ñemombe'u
+	Deselect All	Heja opaite jeporavo
+	Detach	Mbojei
+	Diameter	Diámetro
+	Dim style	Cota estilo
+	Dimension	Cota
+	Dimension Break	Mopẽ cota
+	Dimension Edit	Mbosako'i cota
+	Dimension Objects Only	Mba'e cota añoite
+	Dimension Space	Cota pa'ũ
+	Dimension Style Override	Cota estilo ñemoambue
+	Dimension Style...	Cota estilo...
+	Dimension Text Edit	Mbosako'i cota moñe'ẽrã
+	Dimension style	Cota estilo
+	Dimensional Constraint	Restricción dimensional
+	Dimensional Constraint Parameters	Restricción dimensional parámetro
+	Dimensional Constraints	Restricción dimensional
+	Disassociate Dimensions	Mbojei cota joaju
+	Display	Jehechauka
+	Display name	Téra ojehechaukáva
+	Display plot styles	Hechauka trazado estilo
+	Distance	Mombyrykue
+	Divide	Mboja'o
+	Do not plot (click: plot)	Ndojembokuatiamo'ãi (clic: mbokuatia)
+	Donut	Arandela
+	Double-click to edit the description	Ejapo mokõi clic embosako'i hag̃ua ñemombe'u
+	Down	Guýpe
+	Drafting	Ta'ãngahai
+	Drafting Settings	Ta'ãngahai ñemboheko
+	Drafting Settings...	Ta'ãngahai ñemboheko...
+	Draw	Mbohai
+	Draw Order	Mbohai ñemohenda
+	Drawing (DWG)	Ta'ãngahai (DWG)
+	Drawing (DXF)	Ta'ãngahai (DXF)
+	Drawing Limits	Ta'ãngahai límite
+	Drawing Recovery Manager...	Ta'ãngahai jeguerujey sambyhyha...
+	Drawing Template (DWT)	Ta'ãngahai plantilla (DWT)
+	Drawing Utilities	Ta'ãngahai tembipuru
+	Drawing as bytes	Ta'ãngahai byte ramo
+	Drawings (DWG, DXF)	Ta'ãngahai (DWG, DXF)
+	Drawings with no file yet are saved in the default version. 0 minutes turns automatic save off.	Ta'ãngahai ndoguerekóiva gueteri marandurenda oñeñongatu versión ijypykuépe. 0 aravo'i omboguete ñongatu ijeheguíva.
+	Dynamic	Dinámico
+	Dynamic Dimensions	Cota dinámica
+	Dynamic Input	Jeike dinámica
+	Dynamic Input (F12)	Jeike dinámica (F12)
+	Edit	Mbosako'i
+	Edit Array	Mbosako'i matriz
+	Edit Attributes...	Mbosako'i atributo...
+	Edit Table Cell	Mbosako'i tabla celda
+	Edit Text...	Mbosako'i moñe'ẽrã...
+	Elevation	Elevación
+	Ellipse	Elipse
+	Elliptical Arc	Arco elíptico
+	Enable 3D mouse navigation	Myandy jeguata anguja 3D reheve
+	Enable Dynamic Input (F12)	Myandy jeike dinámica (F12)
+	End Object Isolation	Mohu'ã mba'e ñemboyke
+	End Width	Pekue ipaha
+	End X	X ipaha
+	End Y	Y ipaha
+	End angle	Ángulo ipaha
+	Endpoint	Kyta ipaha
+	Enter	Enter
+	Enter Top, Zero or Bottom.	Ehai Top, Zero térã Bottom.
+	Enter a fit data option	Ehai peteĩ jeporavorã ajuste mba'ekuaarã rehegua
+	Enter a pattern name	Ehai peteĩ patrón réra
+	Enter a vertex editing option	Ehai peteĩ jeporavorã vértice ñembosako'i rehegua
+	Enter an option	Ehai peteĩ jeporavorã
+	Enter angle of xline	Ehai tysýi pytyvõrã ángulo
+	Enter angle of xline (0)	Ehai tysýi pytyvõrã ángulo (0)
+	Enter area of rectangle in current units	Ehai rectángulo área unidad ag̃aguápe
+	Enter attribute prompt	Ehai atributo porandu
+	Enter attribute tag name	Ehai atributo etiqueta réra
+	Enter attribute value	Ehai atributo valor
+	Enter block name	Ehai bloque réra
+	Enter constraint type	Ehai restricción mba'eichagua
+	Enter continuity	Ehai continuidad
+	Enter default attribute value	Ehai atributo valor ijypykue
+	Enter degree of spline	Ehai spline grado
+	Enter delta angle	Ehai ángulo delta
+	Enter delta length	Ehai pukukue delta
+	Enter dimension text	Ehai cota moñe'ẽrã
+	Enter dimension text (<> = measurement)	Ehai cota moñe'ẽrã (<> = medida)
+	Enter dimension value or [name=expression]	Ehai cota valor térã [téra=expresión]
+	Enter dimension variable name to override	Ehai cota variable réra emoambue hag̃ua
+	Enter justification type	Ehai justificación mba'eichagua
+	Enter leader text	Ehai directriz moñe'ẽrã
+	Enter mline scale	Ehai multilínea escala
+	Enter mode	Ehai modo
+	Enter name of block to insert	Ehai bloque réra emoinge hag̃ua
+	Enter new text	Ehai moñe'ẽrã pyahu
+	Enter next point	Ehai kyta oseguíva
+	Enter number of columns	Ehai columna papapy
+	Enter number of data rows	Ehai mba'ekuaarã fila papapy
+	Enter number of items	Ehai elemento papapy
+	Enter number of items along path	Ehai elemento papapy tape rupi
+	Enter number of sides	Ehai jyke papapy
+	Enter number of turns	Ehai jere papapy
+	Enter percentage length	Ehai pukukue porcentaje
+	Enter rectangle length	Ehai rectángulo pukukue
+	Enter rectangle width	Ehai rectángulo pekue
+	Enter scale factor	Ehai escala factor
+	Enter text	Ehai moñe'ẽrã
+	Enter text (use \P for new paragraphs)	Ehai moñe'ẽrã (eiporu \P párrafo pyahúpe g̃uarã)
+	Enter the number of segments	Ehai segmento papapy
+	Enter twist direction of helix	Ehai hélice jere sentido
+	Entire drawing	Ta'ãngahai opaite
+	Equal	Ojoja
+	Erase	Mbogue
+	Evaluate	Mbotepy
+	Exclude from new selection set	Mboyke jeporavo pyahúgui
+	Explode	Mbosarambi
+	Export	Guerahauka
+	Export Table	Guerahauka tabla
+	Export to PDF...	Guerahauka PDF-pe...
+	Export...	Guerahauka...
+	Expression	Expresión
+	Extend	Mbopuku
+	Extension	Ñembopuku
+	Extents	Tuichakue opaite
+	External Reference	Referencia okayguáva
+	External References	Referencia okayguáva
+	Extrude	Extruir
+	File	Marandurenda
+	File Tab	Marandurenda tendayke
+	Fillet	Empalme
+	Filter	Mbogua
+	Filters	Mboguaha
+	Find and Replace	Heka ha mbohekovia
+	Find...	Heka...
+	First	Peteĩha
+	First commit	Commit peteĩha
+	Fit Points	Kyta ajuste
+	Fix	Mopyta
+	Flatten Objects	Mbope mba'e
+	Format	Formato
+	Freehand	Po rupi
+	Freeze	Mboro'ysã
+	Freeze Layer	Mboro'ysã capa
+	Freeze in new viewports	Mboro'ysã ovetã gráfica pyahúpe
+	Freeze/Thaw	Mboro'ysã/Mosãso
+	Freeze/Thaw in all viewports	Mboro'ysã/Mosãso opaite ovetã gráficape
+	Freeze/Thaw in the current viewport	Mboro'ysã/Mosãso ovetã gráfica ag̃aguápe
+	From	Guive
+	From Template...	Plantillagui...
+	General	General
+	Geometric Center	Mbytere geométrico
+	Geometric Constraint	Restricción geométrica
+	Geometric Constraints	Restricción geométrica
+	Geometry	Geometría
+	Get Variable	Hupyty variable
+	Get View	Hupyty jehecha
+	Get from the Drawing	Hupyty ta'ãngahaígui
+	Global	Global
+	Global width	Pekue global
+	Grab bag	Opaichagua
+	Gradient	Degradado
+	Gradient...	Degradado...
+	Grayscale	Escala gris
+	Green	Hovyũ
+	Grid (F7)	Rejilla (F7)
+	Grid Display	Rejilla jehechauka
+	Grid On (F7)	Myandy rejilla (F7)
+	Grid snap	Referencia rejillape
+	Grid spacing	Rejilla pa'ũ
+	Grip Edit	Mbosako'i pyhyha reheve
+	Grip Mirror	Simetría pyhyha reheve
+	Grip Option	Pyhyha jeporavorã
+	Grip Rotate	Mbojere pyhyha reheve
+	Grip Scale	Escala pyhyha reheve
+	Grip Stretch	Mbopyso pyhyha reheve
+	Grip size	Pyhyha tuichakue
+	Group	Aty
+	Group Edit	Mbosako'i aty
+	Group Options	Aty jeporavorã
+	Group Selection	Aty jeporavo
+	Hatch	Sombreado
+	Hatch Edit	Mbosako'i sombreado
+	Hatch Pattern	Sombreado patrón
+	Hatch Patterns	Sombreado patrón
+	Hatch...	Sombreado...
+	Height	Yvatekue
+	Height: {height}	Yvatekue: {height}
+	Helix	Hélice
+	Help	Pytyvõ
+	Hide All	Mokañy opaite
+	Hide All Constraint Bars	Mokañy opaite restricción barra
+	Hide All Dynamic Dimensions	Mokañy opaite cota dinámica
+	Hide DraftCraft	Mokañy DraftCraft
+	Hide Layer List	Mokañy capa lista
+	Hide Objects	Mokañy mba'ekuéra
+	Hide Others	Mokañy ambuéva
+	Hide Palette	Mokañy paleta
+	Hide Palettes	Mokañy paletakuéra
+	History	Tembiasakue
+	Hold Shift to add to the selection	Ejopy Shift embojuaju hag̃ua jeporavópe
+	Home	Ñepyrũ
+	Horizontal	Horizontal
+	HorizontalDistance	Mombyrykue horizontal
+	How to apply:	Mba'éichapa emoĩta:
+	ID Point	Kyta jehechakuaa
+	Import	Gueru
+	Import...	Gueru...
+	In	Mbotuichave
+	In-window Menu Bar	Menú barra ovetã ryepýpe
+	Include in new selection set	Moinge jeporavo pyahúpe
+	Increment angle	Ángulo ñembotuicha
+	Index Color	Sa'y indexado
+	Index color: {index}	Sa'y indexado: {index}
+	Infer Constraints	Hechakuaa restricción
+	Inquiry	Porandu
+	Insert	Moinge
+	Insert Block	Moinge bloque
+	Insert Column	Moinge columna
+	Insert Row	Moinge fila
+	Insert Table Formula	Moinge tabla fórmula
+	Insert tab	Moinge tabulación
+	Insert this block	Moinge ko bloque
+	Insertion	Ñemoinge
+	Insertion X	Ñemoinge X
+	Insertion Y	Ñemoinge Y
+	Insertion Z	Ñemoinge Z
+	Inspect Constraints	Hesa'ỹijo restricción
+	Inspect Drawing	Hesa'ỹijo ta'ãngahai
+	Inspection	Ñehesa'ỹijo
+	Interface Language	Interfaz ñe'ẽ
+	Interface Theme	Interfaz téma
+	Interface language	Interfaz ñe'ẽ
+	Interface theme	Interfaz téma
+	Intersect	Intersecar
+	Intersection	Intersección
+	Isolate	Mboyke
+	Isolate Layer	Mboyke capa
+	Isolate Objects	Mboyke mba'ekuéra
+	Isometric Drafting	Ta'ãngahai isométrico
+	Isometric Plane	Plano isométrico
+	Isometric snap	Referencia isométrica
+	Jogged	Iñapẽva
+	Jogged Linear	Lineal iñapẽva
+	Join	Mbojoaju
+	Keep an editable copy of this table in the drawing	Eñongatu ko tabla kópia ikatúva oñembosako'i ta'ãngahaípe
+	Keep the system cursor visible over the drawing area	Ehechauka meme sistema cursor ta'ãngahai área ári
+	Language	Ñe'ẽ
+	Largest array	Matriz tuichavéva
+	Last	Ipaha
+	Last commit	Commit ipaha
+	Layer	Capa
+	Layer Delete	Mboguete capa
+	Layer Match	Mbojoja capa
+	Layer Merge	Mbojehe'a capa
+	Layer Off	Mbogue capa
+	Layer Properties	Capa propiedad
+	Layer Properties Manager	Capa propiedad sambyhyha
+	Layer Properties Manager — current viewport	Capa propiedad sambyhyha — ovetã gráfica ag̃agua
+	Layer State	Capa estado
+	Layer States Manager...	Capa estado sambyhyha...
+	Layer Tools	Capa tembipuru
+	Layer contains objects (double-click to make current)	Capa oguereko mba'e (mokõi clic emoĩ hag̃ua ag̃agua ramo)
+	Layer is empty (double-click to make current)	Capa nandi (mokõi clic emoĩ hag̃ua ag̃agua ramo)
+	Layers	Capakuéra
+	Layers Palette	Capakuéra paleta
+	Layers displayed: {shown} of {total}.   Current layer: {layer}	Capa ojehechaukáva: {shown} {total}-gui.   Capa ag̃agua: {layer}
+	Layout	Presentación
+	Layout list	Presentación lista
+	Layout paper	Presentación kuatia
+	Layout {name}: {table}	Presentación {name}: {table}
+	Leader	Directriz
+	Leaders Only	Directriz añoite
+	Left	Asu
+	Left device button: zoom extents. Right device button: calibrate.	Mba'e'oka votõ asúpe: zoom tuichakue opaite. Mba'e'oka votõ akatúape: mbojoja.
+	Length	Pukukue
+	Length X	Pukukue X
+	Length Y	Pukukue Y
+	Lengthen	Mbopukuve
+	Light	Hesakã
+	Line	Tysýi
+	Line delta	Tysýi joavy
+	Linear	Lineal
+	Lines +/−	Tysýi +/−
+	Lines added	Tysýi oñembojuajúva
+	Lines deleted	Tysýi oñemboguéva
+	Lines of Command History	Comando rembiasakue tysýi
+	Linetype	Tysýi mba'eichagua
+	Linetype Scale	Tysýi mba'eichagua escala
+	Linetype scale	Tysýi mba'eichagua escala
+	Linetype...	Tysýi mba'eichagua...
+	Lineweight	Tysýi pohýi
+	Lineweight...	Tysýi pohýi...
+	List	Lista
+	List Blocks	Bloque lista
+	List Dimension Styles	Cota estilo lista
+	List Groups	Aty lista
+	List Layer States	Capa estado lista
+	List Layouts	Presentación lista
+	List System Variables	Sistema variable lista
+	List Text Styles	Moñe'ẽrã estilo lista
+	Load all	Myenyhẽ opaite
+	Load...	Myenyhẽ...
+	Loaded	Oñemyenyhẽva
+	Loaded linetypes	Tysýi mba'eichagua oñemyenyhẽva
+	Lock	Mbotypa
+	Lock Layer	Mbotypa capa
+	Lock viewport	Mbotypa ovetã gráfica
+	Lock/Unlock	Mbotypa/Mbojurujapa
+	Loft	Solevación
+	Ltscale	Tysýi mba'eichagua escala
+	MIT OR Apache-2.0. Not affiliated with Autodesk, Inc.	MIT OR Apache-2.0. Ndojoajúi Autodesk, Inc. ndive.
+	MODEL	MODELO
+	MText	Moñe'ẽrã heta tysýi
+	Magenta	Magenta
+	Major line every	Tysýi tuichavéva káda
+	Make Current	Moĩ ag̃agua ramo
+	Make Object's Layer Current	Moĩ mba'e capa ag̃agua ramo
+	Make it a block of this drawing, keeping its layer names	Ejapo chugui peteĩ bloque ko ta'ãngahaípe, oñongatúvo capa réra
+	Make it a block of this drawing; its layers become NAME$0$LAYER	Ejapo chugui peteĩ bloque ko ta'ãngahaípe; capakuéra oiko NAME$0$LAYER
+	Make...	Japo...
+	Match Layer	Mbojoja capa
+	Match Properties	Mbojoja propiedad
+	Measure	Ha'ã
+	Measure Distance	Ha'ã mombyrykue
+	Measure Geometry	Ha'ã geometría
+	Merge Cells	Mbojehe'a celda
+	Merged PRs	PR oñembojehe'áva
+	Mid Between 2 Points	Mbyte 2 kyta pa'ũme
+	Midpoint	Kyta mbytegua
+	Mirror	Simetría
+	Model	Modelo
+	Model Space (in viewport)	Espacio modelo (ovetã gráficape)
+	Model background	Modelo fondo
+	Modeling	Modelado
+	Models	Modelokuéra
+	Modify	Moambue
+	More toolbar commands	Tembipuru renda comando hetave
+	Move	Mongu'e
+	Move sideways to pan; push/pull or twist to zoom.	Emongu'e yke gotyo pan hag̃ua; ejopy/eipyso térã embojere zoom hag̃ua.
+	Multileader	Directriz heta
+	Multileader Style...	Directriz heta estilo...
+	Multileader style	Directriz heta estilo
+	Multiline	Multilínea
+	Multiline Style...	Multilínea estilo...
+	Multiline Text	Moñe'ẽrã heta tysýi
+	Multiline Text...	Moñe'ẽrã heta tysýi...
+	Multiline...	Multilínea...
+	Multiple	Heta
+	Multiple Point	Heta kyta
+	My	Che mba'e
+	My properties: not available yet	Che propiedad: ndaipóri gueteri
+	Name	Téra
+	Name (A–Z)	Téra (A–Z)
+	Named	Téra rupi
+	Named Viewports...	Ovetã gráfica héra reheve...
+	Named Views...	Jehecha héra reheve...
+	Nearest	Hi'aguĩvéva
+	New	Pyahu
+	New (metric)	Pyahu (métrico)
+	New CTB	CTB pyahu
+	New Drawing	Ta'ãngahai pyahu
+	New Drawing (⌘N)	Ta'ãngahai pyahu (⌘N)
+	New Drawing...	Ta'ãngahai pyahu...
+	New Layer	Capa pyahu
+	New Layout	Presentación pyahu
+	New STB	STB pyahu
+	New VP Freeze	Mboro'ysã ovetã gráfica pyahúpe
+	New Viewports...	Ovetã gráfica pyahu...
+	New from Template...	Pyahu plantillagui...
+	New layout	Presentación pyahu
+	New state name	Estado pyahu réra
+	New style	Estilo pyahu
+	Next Change	Ñemoambue oseguíva
+	No	Nahániri
+	No blocks defined in this drawing.	Ndaipóri bloque oñemyesakãva ko ta'ãngahaípe.
+	No contributor data was built into this copy.	Ko kópia ndoguerekói pytyvõhára mba'ekuaarã.
+	No external references are attached.	Ndaipóri referencia okayguáva oñembojoapýva.
+	No model credits were built into this copy.	Ko kópia ndoguerekói modelo crédito.
+	No plot style tables.	Ndaipóri trazado estilo tabla.
+	No saved layer states	Ndaipóri capa estado oñeñongatúva
+	No selection	Ndaipóri jeporavo
+	No supported 3D mouse found	Ndojejuhúi anguja 3D ojeporukuaáva
+	Node	Nodo
+	None	Mba'eve
+	Normal	Jepiguáva
+	Not Found	Ndojejuhúi
+	Not available	Ndaipóri
+	Not available yet	Ndaipóri gueteri
+	Not loaded	Noñemyenyhẽi
+	Numbered list	Lista papapy reheve
+	OK	Moneĩ
+	Object	Mba'e
+	Object Snap	Mba'e referencia
+	Object Snap (F3)	Mba'e referencia (F3)
+	Object Snap On (F3)	Myandy mba'e referencia (F3)
+	Object Snap Tracking	Mba'e referencia jehapykueho
+	Object Snap Tracking (F11)	Mba'e referencia jehapykueho (F11)
+	Object Snap Tracking Settings	Mba'e referencia jehapykueho ñemboheko
+	Object snap aperture	Mba'e referencia jurujakue
+	Object snap marker size	Mba'e referencia techaukaha tuichakue
+	Object type:	Mba'e mba'eichagua:
+	Oblique	Oblicuo
+	Off	Mbogue
+	Offset	Desfase
+	On	Myandy
+	On/Off	Myandy/Mbogue
+	Only in this drawing: {n}	Ko ta'ãngahaípe añoite: {n}
+	Only in {name}: {n}	{name}-pe añoite: {n}
+	Oops	Myatyrõ mba'e oñemboguéva
+	Open	Mbojuruja
+	Open (⌘O)	Mbojuruja (⌘O)
+	Open Sample Drawing	Mbojuruja ta'ãngahai techapyrã
+	Open Xref	Mbojuruja referencia okayguáva
+	Open a drawing first.	Embojuruja raẽ peteĩ ta'ãngahai.
+	Open and Save	Mbojuruja ha ñongatu
+	Open sample drawing	Mbojuruja ta'ãngahai techapyrã
+	Open...	Mbojuruja...
+	Operator:	Operador:
+	Options	Jeporavorã
+	Options...	Jeporavorã...
+	Orbit	Órbita
+	Ordinate	Ordenada
+	Ortho (F8)	Orto (F8)
+	Ortho Mode	Modo orto
+	Ortho Mode (F8)	Modo orto (F8)
+	Osnap Settings...	Mba'e referencia ñemboheko...
+	Out	Momichĩve
+	Over-constrained	Restricción hetaiterei
+	Overlay	Superposición
+	Override	Ñemoambue
+	PAPER	KUATIA
+	PRs	PR
+	Page Setup Manager	Kuatiarogue ñemboheko sambyhyha
+	Page Setup Manager...	Kuatiarogue ñemboheko sambyhyha...
+	Pan	Jehecha mongu'e
+	Pan Down	Jehecha mongu'e guýpe
+	Pan Left	Jehecha mongu'e asu gotyo
+	Pan Right	Jehecha mongu'e akatúa gotyo
+	Pan Up	Jehecha mongu'e yvate gotyo
+	Pan sensitivity	Jehecha mongu'e sensibilidad
+	Paper Space	Espacio kuatia
+	Parallel	Paralela
+	Parameters Manager	Parámetro sambyhyha
+	Parametric	Paramétrico
+	Paste	Mboja
+	Paste as Block	Mboja bloque ramo
+	Paste to Command Line	Mboja comando rysýipe
+	Paste to Original Coordinates	Mboja coordenada ypykuépe
+	Path Array	Matriz tape rupi
+	Pattern	Patrón
+	Percent	Porcentaje
+	Perpendicular	Perpendicular
+	Pickbox size	Jeporavoha kaha tuichakue
+	Plot	Mbokuatia
+	Plot (click: do not plot)	Ojembokuatiáta (clic: ani embokuatia)
+	Plot Preview	Mbokuatia jehecha raẽ
+	Plot Style Manager	Trazado estilo sambyhyha
+	Plot Style Manager...	Trazado estilo sambyhyha...
+	Plot Style...	Trazado estilo...
+	Plot Styles...	Trazado estilo...
+	Plot Window	Mbokuatia ovetã
+	Plot style	Trazado estilo
+	Plot style attached to	Trazado estilo ojoapy
+	Plot style table	Trazado estilo tabla
+	Plot table type	Trazado tabla mba'eichagua
+	Plotter Manager	Trazador sambyhyha
+	Plotter Manager...	Trazador sambyhyha...
+	Plus/minus	Hetave/sa'ive
+	Point	Kyta
+	Point Filters	Kyta mboguaha
+	Point Style...	Kyta estilo...
+	Polar (distance < angle)	Polar (mombyrykue < ángulo)
+	Polar Array	Matriz polar
+	Polar Tracking	Jehapykueho polar
+	Polar Tracking (F10)	Jehapykueho polar (F10)
+	Polar Tracking On (F10)	Myandy jehapykueho polar (F10)
+	Polar angle measurement	Ángulo polar ñeha'ã
+	Polar distance	Mombyrykue polar
+	Polar: {distance} < {angle}°	Polar: {distance} < {angle}°
+	PolarSnap	Referencia polar
+	Polygon	Polígono
+	Polygonal	Poligonal
+	Polygonal Viewport	Ovetã gráfica poligonal
+	Polyline	Polilínea
+	Polyline Edit	Mbosako'i polilínea
+	Position X	Tenda X
+	Position Y	Tenda Y
+	Position Z	Tenda Z
+	Previous	Mboyvegua
+	Previous Change	Ñemoambue mboyvegua
+	Previous Layer	Capa mboyvegua
+	Primitives	Primitiva
+	Print	Mbokuatia
+	Print...	Mbokuatia...
+	Profiles	Perfil
+	Properties	Propiedad
+	Properties Inspector	Propiedad hesa'ỹijoha
+	Properties:	Propiedad:
+	Proxy	Proxy
+	Purge	Mopotĩ ojeporu'ỹva
+	Pyramid	Pirámide
+	Quadrant	Cuadrante
+	Query Entities	Porandu entidad rehe
+	Quick	Pya'e
+	Quick Dimension	Cota pya'e
+	Quick Properties	Propiedad pya'e
+	Quick Select	Jeporavo pya'e
+	Quick Select Properties	Jeporavo pya'e propiedad
+	Quick Select...	Jeporavo pya'e...
+	QuickCalc	Papaha pya'e
+	QuickCalc Pick	Eiporavo papaha pya'épe g̃uarã
+	Quit DraftCraft	Esẽ DraftCraft-gui
+	Radius	Radio
+	Raster Image	Ta'ãnga ráster
+	Ray	Semirrecta
+	Read-only	Moñe'ẽ añoite
+	Real name	Téra añetegua
+	Realtime	Aravo añetegua
+	Reassociate Dimensions	Mbojoaju jey cota
+	Recalculate Table Formulas	Mbotepy jey tabla fórmula
+	Recent	Ramoguáva
+	Recent Commands	Comando ramoguáva
+	Recent Input	Jeike ramoguáva
+	Recover...	Gueru jey...
+	Rectangle	Rectángulo
+	Rectangular	Rectangular
+	Rectangular Array	Matriz rectangular
+	Rectangular snap	Referencia rectangular
+	Red	Pytã
+	Redo	Japo jey
+	Redo (⇧⌘Z)	Japo jey (⇧⌘Z)
+	Redraw	Mbohai jey
+	Reference Manager	Referencia sambyhyha
+	Reference Name	Referencia réra
+	References: {n}	Referencia: {n}
+	Regen	Moheñói jey
+	Regen All	Moheñói jey opaite
+	Region	Región
+	Region/Mass Properties	Región/masa propiedad
+	Reinitialize	Moñepyrũ jey
+	Relative	Relativo
+	Relative to last segment	Segmento ipaha rehegua
+	Release the 3D mouse to calibrate its resting position	Eheja anguja 3D embojoja hag̃ua ipytu'u renda
+	Reload	Myenyhẽ jey
+	Reload All	Myenyhẽ jey opaite
+	Remove	Nohẽ
+	Remove Leader	Nohẽ directriz
+	Remove Vertex	Nohẽ vértice
+	Remove the viewport override	Nohẽ ovetã gráfica ñemoambue
+	Rename Dimension Style	Mbohéra jey cota estilo
+	Rename Layer	Mbohéra jey capa
+	Rename Layer State	Mbohéra jey capa estado
+	Rename Layout	Mbohéra jey presentación
+	Rename Text Style	Mbohéra jey moñe'ẽrã estilo
+	Rename...	Mbohéra jey...
+	Repeat {command}	Ejapo jey {command}
+	Replace Block...	Mbohekovia bloque...
+	Requires a point (x,y, @dx,dy or @d<a).	Oñeikotevẽ peteĩ kyta (x,y, @dx,dy térã @d<a).
+	Reset Palettes	Mbojevy paleta
+	Reset Panel Layout	Mbojevy panel ñemohenda
+	Reset keeps the interface language.	Mbojevy oñongatu interfaz ñe'ẽ.
+	Reset to Defaults	Mbojevy ijypykuépe
+	Restore	Myatyrõ
+	Restore Layer State	Myatyrõ capa estado
+	Reverse	Invertir
+	Reverse the order	Invertir ñemohenda
+	Reverse zoom direction	Invertir zoom sentido
+	Revision Cloud	Arai jehechajey
+	Revolve	Revolución
+	Right	Akatúa
+	Rotate	Mbojere
+	Rotation	Jere
+	Run Script...	Momba'apo script...
+	SVG drawings (SVG, SVGZ)	Ta'ãngahai SVG (SVG, SVGZ)
+	Save	Ñongatu
+	Save (⌘S)	Ñongatu (⌘S)
+	Save As	Ñongatu ko'ãicha
+	Save As...	Ñongatu ko'ãicha...
+	Save Layer State	Ñongatu capa estado
+	Save State	Ñongatu estado
+	Save new drawings as	Ñongatu ta'ãngahai pyahu ko'ãicha
+	Saved Path	Tape oñeñongatúva
+	Scale	Escala
+	Scale List...	Escala lista...
+	Screen magnifiers, screen readers and recorders follow the system cursor.	Mbotuichaha, mba'e'oka omoñe'ẽva pantalla ha grabadora omoirũ sistema cursor.
+	Screening	Intensidad
+	Search for layer	Heka capa
+	Search for parameter	Heka parámetro
+	Search for pattern	Heka patrón
+	Second and next points:	Kyta mokõiha ha oseguíva:
+	Select	Poravo
+	Select 2D polyline	Eiporavo polilínea 2D
+	Select All	Poravopaite
+	Select Objects	Poravo mba'ekuéra
+	Select Similar	Poravo ojoguáva
+	Select a 2D polyline.	Eiporavo peteĩ polilínea 2D.
+	Select a block reference.	Eiporavo peteĩ bloque referencia.
+	Select a circle or arc.	Eiporavo peteĩ círculo térã arco.
+	Select a closed polyline	Eiporavo peteĩ polilínea oñembotýva
+	Select a closed polyline, circle, ellipse or closed spline.	Eiporavo peteĩ polilínea oñembotýva, círculo, elipse térã spline oñembotýva.
+	Select a closed polyline.	Eiporavo peteĩ polilínea oñembotýva.
+	Select a curve as the path.	Eiporavo peteĩ curva tape ramo.
+	Select a dimension constraint type	Eiporavo peteĩ restricción dimensional mba'eichagua
+	Select a line object	Eiporavo peteĩ tysýi
+	Select a line object.	Eiporavo peteĩ tysýi.
+	Select a line or an arc.	Eiporavo peteĩ tysýi térã arco.
+	Select a line or polyline segment	Eiporavo peteĩ tysýi térã polilínea segmento
+	Select a line, arc or open polyline.	Eiporavo peteĩ tysýi, arco térã polilínea ijurujáva.
+	Select a line, arc, circle, polyline, ellipse or spline as the path.	Eiporavo peteĩ tysýi, arco, círculo, polilínea, elipse térã spline tape ramo.
+	Select a line, circle, arc or polyline segment.	Eiporavo peteĩ tysýi, círculo, arco térã polilínea segmento.
+	Select a line.	Eiporavo peteĩ tysýi.
+	Select a polyline.	Eiporavo peteĩ polilínea.
+	Select a text, mtext, attribute definition or dimension.	Eiporavo peteĩ moñe'ẽrã, moñe'ẽrã heta tysýi, atributo definición térã cota.
+	Select an annotation object	Eiporavo peteĩ mba'e anotación
+	Select an arc or circle	Eiporavo peteĩ arco térã círculo
+	Select an arc.	Eiporavo peteĩ arco.
+	Select an object	Eiporavo peteĩ mba'e
+	Select an object to change	Eiporavo peteĩ mba'e emoambue hag̃ua
+	Select an object to measure	Eiporavo peteĩ mba'e eha'ã hag̃ua
+	Select an object.	Eiporavo peteĩ mba'e.
+	Select an open curve.	Eiporavo peteĩ curva ijurujáva.
+	Select an open line, arc, polyline, ellipse arc or spline.	Eiporavo peteĩ tysýi, arco, polilínea, arco elíptico térã spline ijurujáva.
+	Select arc or circle	Eiporavo arco térã círculo
+	Select arc or polyline arc segment	Eiporavo arco térã polilínea arco segmento
+	Select arc style	Eiporavo arco estilo
+	Select arc, circle, line	Eiporavo arco, círculo, tysýi
+	Select at least two objects to join.	Eiporavo sa'ivéramo mokõi mba'e embojoaju hag̃ua.
+	Select circle or arc to add center mark	Eiporavo círculo térã arco embojuaju hag̃ua mbytere techaukaha
+	Select closed objects (regions, closed polylines, circles).	Eiporavo mba'e oñembotýva (región, polilínea oñembotýva, círculo).
+	Select first line	Eiporavo tysýi peteĩha
+	Select first line or arc	Eiporavo tysýi térã arco peteĩha
+	Select first object	Eiporavo mba'e peteĩha
+	Select first point	Eiporavo kyta peteĩha
+	Select nested objects to copy	Eiporavo mba'e anidado emonguatia hag̃ua
+	Select object	Eiporavo mba'e
+	Select object to dimension	Eiporavo mba'e emoĩ hag̃ua cota
+	Select object to divide	Eiporavo mba'e emboja'o hag̃ua
+	Select object to extend or shift-select to trim	Eiporavo mba'e embopuku hag̃ua térã eiporavo Shift reheve embyky hag̃ua
+	Select object to measure	Eiporavo mba'e eha'ã hag̃ua
+	Select object to offset	Eiporavo mba'e ejapo hag̃ua desfase
+	Select object to trim or shift-select to extend	Eiporavo mba'e embyky hag̃ua térã eiporavo Shift reheve embopuku hag̃ua
+	Select objects	Poravo mba'ekuéra
+	Select objects (crossing window first corner)	Eiporavo mba'ekuéra (ovetã ojekurusúva esquina peteĩha)
+	Select objects first, then choose a command	Eiporavo raẽ mba'ekuéra, upéi eiporavo peteĩ comando
+	Select objects to array.	Eiporavo mba'ekuéra matriz g̃uarã.
+	Select objects to stretch by crossing-window or crossing-polygon...	Eiporavo mba'ekuéra embopyso hag̃ua ovetã térã polígono ojekurusúva rupive...
+	Select objects:	Eiporavo mba'ekuéra:
+	Select one polyline (Multiple is available through the JSON form).	Eiporavo peteĩ polilínea (Multiple oĩ JSON forma rupive).
+	Select path curve	Eiporavo tape curva
+	Select point or object	Eiporavo kyta térã mba'e
+	Select polyline	Eiporavo polilínea
+	Select second line	Eiporavo tysýi mokõiha
+	Select second line or shift-select to apply corner	Eiporavo tysýi mokõiha térã eiporavo Shift reheve emoĩ hag̃ua esquina
+	Select second object	Eiporavo mba'e mokõiha
+	Select second object or shift-select to apply corner	Eiporavo mba'e mokõiha térã eiporavo Shift reheve emoĩ hag̃ua esquina
+	Select second point	Eiporavo kyta mokõiha
+	Select spline	Eiporavo spline
+	Select symmetry line	Eiporavo simetría rysýi
+	Select two points	Eiporavo mokõi kyta
+	Selection	Jeporavo
+	Selection Cycling	Jeporavo ojerejeréva
+	Send Hatches to Back	Mondo sombreado tapykuépe
+	Send Under Objects	Mondo mba'ekuéra guýpe
+	Send to Back	Mondo tapykuépe
+	Services	Servicio
+	Set Current	Moĩ ag̃agua ramo
+	Set Current Dimension Style	Moĩ cota estilo ag̃agua ramo
+	Set Current Text Style	Moĩ moñe'ẽrã estilo ag̃agua ramo
+	Set Current Viewport	Moĩ ovetã gráfica ag̃agua ramo
+	Set Layer Properties	Moĩ capa propiedad
+	Set Properties	Moĩ propiedad
+	Set Table Cell	Moĩ tabla celda
+	Set Table Cell Style	Moĩ tabla celda estilo
+	Set Variable	Moĩ variable
+	Set View	Moĩ jehecha
+	Settings...	Ñemboheko...
+	Share	Moherakuã
+	Show	Hechauka
+	Show All	Hechauka opaite
+	Show All Constraint Bars	Hechauka opaite restricción barra
+	Show All Dynamic Dimensions	Hechauka opaite cota dinámica
+	Show Annotative Objects	Hechauka mba'e anotativo
+	Show Layer List	Hechauka capa lista
+	Show Quick Properties for selected objects	Hechauka propiedad pya'e mba'e ojeporavóvagui
+	Show System Cursor	Hechauka sistema cursor
+	Show and hide the tools of this category	Hechauka ha mokañy ko aty tembipuru
+	Show command prompting near the crosshairs	Hechauka comando porandu kurusu cursor ykére
+	Show in Tool Sets	Hechauka tembipuru atýpe
+	Show/Hide Lineweight	Hechauka/Mokañy tysýi pohýi
+	Show/Hide Transparency	Hechauka/Mokañy transparencia
+	Single Line Text	Moñe'ẽrã peteĩ tysýi
+	Single Point	Kyta peteĩ
+	Single...	Peteĩ...
+	Smooth	Suave
+	Snap	Referencia
+	Snap Mode	Referencia modo
+	Snap Mode (F9)	Referencia modo (F9)
+	Snap On (F9)	Myandy referencia (F9)
+	Snap Overrides	Referencia ñemoambue
+	Snap X spacing	Referencia X pa'ũ
+	Snap and Grid	Referencia ha rejilla
+	Snap type	Referencia mba'eichagua
+	Snap, grid, polar tracking and Dynamic Input:	Referencia, rejilla, jehapykueho polar ha jeike dinámica:
+	Solid	Sólido
+	Solid Editing	Mbosako'i sólido
+	Sort	Mohenda
+	Specify a point	Emoĩ peteĩ kyta
+	Specify a scale for the hatch pattern	Emoĩ sombreado patrón escala
+	Specify a second extension line origin	Emoĩ tysýi ñembopuku mokõiha ñepyrũha
+	Specify an angle for the hatch pattern	Emoĩ sombreado patrón ángulo
+	Specify angle end point	Emoĩ ángulo kyta ipaha
+	Specify angle of dimension line	Emoĩ cota rysýi ángulo
+	Specify angle of dimension text	Emoĩ cota moñe'ẽrã ángulo
+	Specify angle start point	Emoĩ ángulo kyta ñepyrũha
+	Specify angle vertex	Emoĩ ángulo vértice
+	Specify angle vertex point	Emoĩ ángulo vértice kyta
+	Specify arc length dimension location	Emoĩ arco pukukue cota renda
+	Specify axis endpoint of ellipse	Emoĩ elipse eje ipaha
+	Specify base diameter	Emoĩ pyenda diámetro
+	Specify base point	Emoĩ kyta pyenda
+	Specify base point or displacement (drag with the middle mouse button for realtime pan)	Emoĩ kyta pyenda térã ñemongu'e (egueraha anguja votõ mbytegua reheve pan aravo añeteguápe)
+	Specify base radius	Emoĩ pyenda radio
+	Specify center of donut	Emoĩ arandela mbytere
+	Specify center of ellipse	Emoĩ elipse mbytere
+	Specify center of polygon	Emoĩ polígono mbytere
+	Specify center point for circle	Emoĩ círculo mbytere kyta
+	Specify center point of arc	Emoĩ arco mbytere kyta
+	Specify center point of arc (hold Ctrl to switch direction)	Emoĩ arco mbytere kyta (ejopy Ctrl emoambue hag̃ua sentido)
+	Specify center point of array	Emoĩ matriz mbytere kyta
+	Specify center point of base	Emoĩ pyenda mbytere kyta
+	Specify corner of viewport	Emoĩ ovetã gráfica esquina
+	Specify corner of window, enter a scale factor (nX or nXP)	Emoĩ ovetã esquina, térã ehai escala factor (nX térã nXP)
+	Specify diameter of circle	Emoĩ círculo diámetro
+	Specify dimension arc line location	Emoĩ cota arco rysýi renda
+	Specify dimension line location	Emoĩ cota rysýi renda
+	Specify distance between turns	Emoĩ mombyrykue jere pa'ũme
+	Specify distance to other axis	Emoĩ mombyrykue ambue eje peve
+	Specify end angle	Emoĩ ángulo ipaha
+	Specify end point of arc	Emoĩ arco kyta ipaha
+	Specify end point of arc (hold Ctrl to switch direction)	Emoĩ arco kyta ipaha (ejopy Ctrl emoambue hag̃ua sentido)
+	Specify ending width	Emoĩ pekue ipaha
+	Specify ending width for next segment	Emoĩ segmento oseguíva pekue ipaha
+	Specify endpoint of arc	Emoĩ arco ipaha
+	Specify endpoint of axis	Emoĩ eje ipaha
+	Specify endpoint of line	Emoĩ tysýi ipaha
+	Specify feature location	Emoĩ elemento renda
+	Specify fillet radius	Emoĩ empalme radio
+	Specify fillet radius for rectangles	Emoĩ empalme radio rectángulo g̃uarã
+	Specify first angle endpoint	Emoĩ ángulo ipaha peteĩha
+	Specify first chamfer distance	Emoĩ chaflán mombyrykue peteĩha
+	Specify first chamfer distance for rectangles	Emoĩ chaflán mombyrykue peteĩha rectángulo g̃uarã
+	Specify first constraint point	Emoĩ restricción kyta peteĩha
+	Specify first corner	Emoĩ esquina peteĩha
+	Specify first corner point	Emoĩ esquina peteĩha kyta
+	Specify first destination point	Emoĩ kyta ojehupytytáva peteĩha
+	Specify first end point of circle's diameter	Emoĩ círculo diámetro ipaha peteĩha
+	Specify first endpoint of edge	Emoĩ arista ipaha peteĩha
+	Specify first extension line origin	Emoĩ tysýi ñembopuku peteĩha ñepyrũha
+	Specify first point	Emoĩ kyta peteĩha
+	Specify first point of mirror line	Emoĩ simetría rysýi kyta peteĩha
+	Specify first point on circle	Emoĩ kyta peteĩha círculo ári
+	Specify first point on circle: _tan to	Emoĩ kyta peteĩha círculo ári: _tan peve
+	Specify first source point	Emoĩ kyta ypyguáva peteĩha
+	Specify height	Emoĩ yvatekue
+	Specify helix height	Emoĩ hélice yvatekue
+	Specify included angle	Emoĩ ángulo oĩva ipype
+	Specify included angle (hold Ctrl to switch direction)	Emoĩ ángulo oĩva ipype (ejopy Ctrl emoambue hag̃ua sentido)
+	Specify insertion base point	Emoĩ ñemoinge kyta pyenda
+	Specify insertion point	Emoĩ ñemoinge kyta
+	Specify inside diameter of donut	Emoĩ arandela diámetro ryepygua
+	Specify leader arrowhead location	Emoĩ directriz huy'a renda
+	Specify leader endpoint	Emoĩ directriz ipaha
+	Specify leader landing location	Emoĩ directriz rellano renda
+	Specify length for rectangles	Emoĩ pukukue rectángulo g̃uarã
+	Specify length of chord	Emoĩ cuerda pukukue
+	Specify length of chord (hold Ctrl to switch direction)	Emoĩ cuerda pukukue (ejopy Ctrl emoambue hag̃ua sentido)
+	Specify length of segment	Emoĩ segmento pukukue
+	Specify line width for rectangles	Emoĩ tysýi pekue rectángulo g̃uarã
+	Specify location for new vertex	Emoĩ vértice pyahu renda
+	Specify minimum length of arc	Emoĩ arco pukukue michĩvéva
+	Specify new end point	Emoĩ kyta ipaha pyahu
+	Specify new location for marked vertex	Emoĩ vértice oñemarkáva renda pyahu
+	Specify new width for all segments	Emoĩ pekue pyahu opaite segmento g̃uarã
+	Specify next point	Emoĩ kyta oseguíva
+	Specify offset distance	Emoĩ desfase mombyrykue
+	Specify opposite corner	Emoĩ esquina rovái
+	Specify other corner point	Emoĩ ambue esquina kyta
+	Specify other endpoint of axis	Emoĩ eje ambue ipaha
+	Specify outside diameter of donut	Emoĩ arandela diámetro okagua
+	Specify point	Emoĩ kyta
+	Specify point on object for first tangent of circle	Emoĩ kyta mba'e ári círculo tangente peteĩha g̃uarã
+	Specify point on object for second tangent of circle	Emoĩ kyta mba'e ári círculo tangente mokõiha g̃uarã
+	Specify point on side to offset	Emoĩ kyta desfase jyke gotyo
+	Specify radius of arc	Emoĩ arco radio
+	Specify radius of arc (hold Ctrl to switch direction)	Emoĩ arco radio (ejopy Ctrl emoambue hag̃ua sentido)
+	Specify radius of circle	Emoĩ círculo radio
+	Specify rotation angle	Emoĩ jere ángulo
+	Specify rotation angle of text	Emoĩ moñe'ẽrã jere ángulo
+	Specify scale factor	Emoĩ escala factor
+	Specify second angle endpoint	Emoĩ ángulo ipaha mokõiha
+	Specify second break point	Emoĩ ñemopẽ kyta mokõiha
+	Specify second chamfer distance for rectangles	Emoĩ chaflán mombyrykue mokõiha rectángulo g̃uarã
+	Specify second constraint point	Emoĩ restricción kyta mokõiha
+	Specify second destination point	Emoĩ kyta ojehupytytáva mokõiha
+	Specify second end point of circle's diameter	Emoĩ círculo diámetro ipaha mokõiha
+	Specify second endpoint of edge	Emoĩ arista ipaha mokõiha
+	Specify second extension line origin	Emoĩ tysýi ñembopuku mokõiha ñepyrũha
+	Specify second point	Emoĩ kyta mokõiha
+	Specify second point of arc	Emoĩ arco kyta mokõiha
+	Specify second point of mirror line	Emoĩ simetría rysýi kyta mokõiha
+	Specify second point on circle	Emoĩ kyta mokõiha círculo ári
+	Specify second point on circle: _tan to	Emoĩ kyta mokõiha círculo ári: _tan peve
+	Specify second point or <use first point as displacement>	Emoĩ kyta mokõiha térã <eiporu kyta peteĩha ñemongu'e ramo>
+	Specify second source point	Emoĩ kyta ypyguáva mokõiha
+	Specify side to offset	Emoĩ desfase jyke
+	Specify start angle	Emoĩ ángulo ñepyrũha
+	Specify start point	Emoĩ kyta ñepyrũha
+	Specify start point of arc	Emoĩ arco kyta ñepyrũha
+	Specify start point of polyline	Emoĩ polilínea kyta ñepyrũha
+	Specify start point of text	Emoĩ moñe'ẽrã kyta ñepyrũha
+	Specify starting width	Emoĩ pekue ñepyrũha
+	Specify starting width for next segment	Emoĩ segmento oseguíva pekue ñepyrũha
+	Specify tangent direction for the start point of arc	Emoĩ tangente sentido arco kyta ñepyrũhápe g̃uarã
+	Specify the elevation for rectangles	Emoĩ elevación rectángulo g̃uarã
+	Specify thickness for rectangles	Emoĩ espesor rectángulo g̃uarã
+	Specify third point on circle	Emoĩ kyta mbohapyha círculo ári
+	Specify third point on circle: _tan to	Emoĩ kyta mbohapyha círculo ári: _tan peve
+	Specify third source point or <continue>	Emoĩ kyta ypyguáva mbohapyha térã <ku'ejey>
+	Specify through point	Emoĩ kyta ohasátava
+	Specify top diameter	Emoĩ diámetro yvategua
+	Specify top radius	Emoĩ radio yvategua
+	Specify total angle	Emoĩ ángulo opaite
+	Specify total length	Emoĩ pukukue opaite
+	Specify width for rectangles	Emoĩ pekue rectángulo g̃uarã
+	Sphere	Esfera
+	Spline	Spline
+	Spline Edit	Mbosako'i spline
+	Stack (type 1/2 then select)	Mbojopy (ehai 1/2 upéi eiporavo)
+	Standard	Estándar
+	Start	Ñepyrũ
+	Start Width	Pekue ñepyrũha
+	Start X	X ñepyrũha
+	Start Y	Y ñepyrũha
+	Start angle	Ángulo ñepyrũha
+	Start, Center, Angle	Ñepyrũ, mbytere, ángulo
+	Start, Center, End	Ñepyrũ, mbytere, paha
+	Start, Center, Length	Ñepyrũ, mbytere, pukukue
+	Start, End, Angle	Ñepyrũ, paha, ángulo
+	Start, End, Direction	Ñepyrũ, paha, sentido
+	Start, End, Radius	Ñepyrũ, paha, radio
+	Status	Estado
+	Status Bar	Estado barra
+	Stretch	Mbopyso
+	Stretch Vertex	Mbopyso vértice
+	Style: Standard	Estilo: Standard
+	Subtract	Ñenohẽ
+	Sweep	Barrido
+	Switch Drawing	Moambue ta'ãngahai
+	Switch Layout	Moambue presentación
+	Switch between model space in a viewport and paper space	Moambue espacio modelo ovetã gráficape ha espacio kuatia pa'ũme
+	Symmetric	Simétrico
+	Synchronize Attributes	Mbojoja atributo
+	Synchronize Multiple-scale Positions	Mbojoja tenda heta escala rehegua
+	TOP	YVATE
+	Table	Tabla
+	Table Breaks	Tabla ñemopẽ
+	Table Cell Style	Tabla celda estilo
+	Table Style...	Tabla estilo...
+	Table style	Tabla estilo
+	Table...	Tabla...
+	Tan, Tan, Radius	Tangente, tangente, radio
+	Tan, Tan, Tan	Tangente, tangente, tangente
+	Tangent	Tangente
+	Temporary track point	Jehapykueho kyta sapy'aguáva
+	Text	Moñe'ẽrã
+	Text Editor	Moñe'ẽrã mbosako'iha
+	Text Height	Moñe'ẽrã yvatekue
+	Text Objects Only	Mba'e moñe'ẽrã añoite
+	Text Style...	Moñe'ẽrã estilo...
+	Text height	Moñe'ẽrã yvatekue
+	Text override	Moñe'ẽrã ñemoambue
+	Text style	Moñe'ẽrã estilo
+	Thaw All Layers	Mosãso opaite capa
+	Thaw Layer	Mosãso capa
+	The aperture is how near the cursor must come to a point for an object snap to find it.	Jurujakue ohechauka mba'éichapa hi'aguĩva'erã cursor peteĩ kytágui mba'e referencia ojuhu hag̃ua chupe.
+	There is nothing here yet.	Ndaipóri gueteri mba'eve ko'ápe.
+	Thickness	Espesor
+	Time	Aravo
+	Time-sensitive right-click: a quick click is Enter, holding opens the menu	Clic akatúa aravo rupi: clic pya'e ha'e Enter, ejopýramo ojejuruja menú
+	To	Peve
+	To get started, create or open a drawing.	Eñepyrũ hag̃ua, ejapo térã embojuruja peteĩ ta'ãngahai.
+	Toggle PICKADD (off: each pick replaces the selection)	Moambue PICKADD (mbogue: káda jeporavo omyengovia jeporavo)
+	Toggle PICKADD (on: picks add to the selection)	Moambue PICKADD (myandy: jeporavo ombojuaju jeporavópe)
+	Tolerance...	Tolerancia...
+	Tool Bar	Tembipuru renda
+	Tool Sets	Tembipuru aty
+	Tools	Tembipuru
+	Torus	Toroide
+	Trace	Trazo
+	Track orthogonally only	Jehapykueho ortogonal añoite
+	Track using all polar angle settings	Jehapykueho opaite ángulo polar ñemboheko reheve
+	Transparency	Transparencia
+	Trim	Mbyky
+	True Color	Sa'y añetegua
+	Turn All Layers On	Myandy opaite capa
+	Turn Off Layer	Mbogue capa
+	Turn On Layer	Myandy capa
+	Turn Quick Properties off (QPMODE)	Mbogue propiedad pya'e (QPMODE)
+	Turned off, a right-click while a command runs always opens the shortcut menu.	Oñembogue ramo, clic akatúa comando omba'apo aja ojuruja meme menú pya'e.
+	Type	Mba'eichagua
+	Type a command	Ehai peteĩ comando
+	Type text; Enter starts a new paragraph	Ehai moñe'ẽrã; Enter oñepyrũ párrafo pyahu
+	UCS Icon	UCS ta'ãngachu'i
+	Undo	Mboguevi
+	Undo (⌘Z)	Mboguevi (⌘Z)
+	Ungroup	Mosarambi aty
+	Union	Ñembojoaju
+	Unisolate Layer	Mohu'ã capa ñemboyke
+	Units Conversion	Unidad ñemoambue
+	Units...	Unidad...
+	Unload	Mosẽ
+	Unloaded	Oñemosẽva
+	Unlock Layer	Mbojuruja capa
+	Unlock viewport	Mbojuruja ovetã gráfica
+	Unmerge Cells	Mboja'o celda
+	Unreferenced	Referencia'ỹ
+	Unresolved	Oñemoĩporã'ỹva
+	Unsaved Layer State	Capa estado oñeñongatu'ỹva
+	Up	Yvate gotyo
+	Update	Mbohekopyahu
+	Update Data Links	Mbohekopyahu mba'ekuaarã joaju
+	Use System Setting	Eiporu sistema ñemboheko
+	Use for this layout	Eiporu ko presentación-pe
+	Use object linetype	Eiporu mba'e tysýi mba'eichagua
+	Use object lineweight	Eiporu mba'e tysýi pohýi
+	User	Puruhára
+	User Parameters	Puruhára parámetro
+	User Preferences	Puruhára jerohoryvéva
+	Username	Puruhára réra
+	VP Color	Ovetã gráfica sa'y
+	VP Freeze	Mboro'ysã ovetã gráficape
+	Value	Valor
+	Value:	Valor:
+	Variables	Variable
+	Version	Versión
+	Version 2000	Versión 2000
+	Version 2004	Versión 2004
+	Version 2007	Versión 2007
+	Version 2010	Versión 2010
+	Version 2013	Versión 2013
+	Version 2018	Versión 2018
+	Version {version}	Versión {version}
+	Vertical	Vertical
+	VerticalDistance	Mombyrykue vertical
+	View	Jehecha
+	ViewCube	Jehecha cubo
+	Viewport	Ovetã gráfica
+	Viewport Layer Freeze	Mboro'ysã capa ovetã gráficape
+	Viewport Properties	Ovetã gráfica propiedad
+	Viewport is locked	Ovetã gráfica oñembotypa
+	Viewport scale	Ovetã gráfica escala
+	Viewport {id}	Ovetã gráfica {id}
+	Viewports	Ovetã gráfica
+	Volume	Volumen
+	WCS	WCS
+	White	Morotĩ
+	Width factor	Pekue factor
+	Window	Ovetã
+	Wipeout	Ñemo'ã
+	Workspace Switching	Tembiapoha moambue
+	Write Block	Ehai bloque
+	X	X
+	Xline	Tysýi pytyvõrã
+	Y	Y
+	Yellow	Sa'yju
+	Yes	Héẽ
+	Zoom	Zoom
+	Zoom All	Zoom opaite
+	Zoom Dynamic	Zoom dinámico
+	Zoom Extents	Zoom tuichakue opaite
+	Zoom In	Mbotuichave
+	Zoom Object	Zoom mba'épe
+	Zoom Out	Momichĩve
+	Zoom Previous	Zoom mboyvegua
+	Zoom Realtime	Zoom aravo añeteguápe
+	Zoom Window	Zoom ovetã rupi
+	Zoom sensitivity	Zoom sensibilidad
+	error	jejavy
+	min	min
+	objects	mba'ekuéra
+	{contributors} · {commits}	{contributors} · {commits}
+	{kind} (constraint {id})	{kind} (restricción {id})
+	{kind} constraint {name} = {expression}  (double-click to edit)	Restricción {kind} {name} = {expression}  (mokõi clic embosako'i hag̃ua)
+	{name}: {distance} < {angle}°	{name}: {distance} < {angle}°
+	ƒx  New User Parameter	ƒx  Puruhára parámetro pyahu
+	ΔLOC	ΔTysýi
+	−Bin	−Bin
+	−LOC	−Tysýi
+	⌘↩ to finish	⌘↩ emohu'ã hag̃ua
+@plural	{n} commit	{n} commit
+@plural	{n} contributor	{n} pytyvõhára
+	Check for Updates…	Heka mbohekopyahu…
+	DraftCraft is up to date.	DraftCraft oĩ ag̃aguaitépe.
+	Could not check for updates.	Ndaikatúi ojeheka mbohekopyahu.
+	Add to Working Set	Mbojuaju tembiapo atýpe
+	Add: Pick points	Mbojuaju: eiporavo kyta
+	Add: Select objects	Mbojuaju: eiporavo mba'ekuéra
+	Add…	Mbojuaju…
+	Alias	Téra ambue
+	Alias file: {file}	Téra ambue marandurenda: {file}
+	Align Multileaders	Mbohysýi directriz heta
+	Analyze Shapes	Hesa'ỹijo ysaja
+	Analyze Usage	Hesa'ỹijo jeporu
+	Animation Effects	Ñemongu'e efecto
+	Animation effects	Ñemongu'e efecto
+	Associative	Asociativo
+	Backup copy	Kópia ñongatupyre
+	Block to create or edit	Bloque ejapo térã embosako'i hag̃ua
+	Bottom left	Guýpe asu gotyo
+	Bottom right	Guýpe akatúa gotyo
+	Boundaries	Contorno
+	Boundaries picked: {n}	Contorno ojeporavóva: {n}
+	Break-line Symbol	Ñemopẽ rysýi techaukaha
+	Centered	Mbytépe
+	Change Properties	Moambue propiedad
+	Choose the command the alias starts.	Eiporavo comando téra ambue oñepyrũva.
+	Click the ruler to add a tab stop, right-click to remove one	Ejapo clic regla ári embojuaju hag̃ua tabulación, clic akatúa enohẽ hag̃ua
+	Click to set new origin	Ejapo clic emoĩ hag̃ua ñepyrũha pyahu
+	Close Block Editor	Mboty bloque mbosako'iha
+	Collect	Mbyaty
+	Collect Multileaders	Mbyaty directriz heta
+	Color 1	Sa'y 1
+	Color 2	Sa'y 2
+	Command	Comando
+	Convert Text to Mtext	Mbohasa moñe'ẽrã moñe'ẽrã heta tysýipe
+	Create backup copy with each save	Ejapo kópia ñongatupyre káda ñongatúpe
+	Create separate hatches	Ejapo sombreado ojeiporãva
+	Crossing selection color:	Jeporavo ojekurusúva sa'y:
+	Curved	Ipy'apeva
+	Customize	Ñemboheko ndejehegui
+	Default to boundary extents	Ijypykue: contorno tuichakue
+	Define each corner of the selection window with a separate click.	Emoĩ jeporavo ovetã káda esquina peteĩ clic ojeiporãva reheve.
+	Discard	Heja reíre
+	Drag Dynamic Grip	Egueraha pyhyha dinámico
+	Dynamic Block Data	Bloque dinámico mba'ekuaarã
+	Dynamic Block Grips	Bloque dinámico pyhyha
+	Dynamic Block Reference	Bloque dinámico referencia
+	Edit Block Definition	Mbosako'i bloque definición
+	Edit Command Aliases (PGP)...	Mbosako'i comando réra ambue (PGP)...
+	Edit Multileader	Mbosako'i directriz heta
+	Edit Reference In-Place	Mbosako'i referencia itendápe
+	Edit…	Mbosako'i…
+	Evaluate LISP	Mbotepy LISP
+	Exclude:	Mboyke:
+	Explode Attributes to Text	Mbosarambi atributo moñe'ẽrãme
+	Express Tools	Express tembipuru
+	Font	Tai ysaja
+	Grips	Pyhyha
+	Groups	Aty
+	Hatch Pick	Sombreado jeporavo
+	Hatch and Gradient	Sombreado ha degradado
+	Hatch origin	Sombreado ñepyrũha
+	Hatches	Sombreado
+	Hemispherical	Hemisférico
+	Ignore	Ani rehecha
+	Imperial (inches)	Imperial (pulgada)
+	Implied Loops	Jere oñeñandu'ỹva
+	Indicate selection area	Ehechauka jeporavo área
+	Interface scale	Interfaz escala
+	Inverted	Ojerevýva
+	Island	Isla
+	Island detection	Isla jehechakuaa
+	Italic	Itálica
+	Justify	Mbojoja jyke
+	Load Application...	Myenyhẽ aplicación...
+	Metric (millimetres)	Métrico (milímetro)
+	More than {n} aliases.	Hetave {n} téra ambuégui.
+	Move/Copy/Rotate	Mongu'e/Monguatia/Mbojere
+	Multiline text	Moñe'ẽrã heta tysýi
+	New and the first drawing at startup use these units unless a default template is set (QNEWTEMPLATE).	Pyahu ha ta'ãngahai peteĩha oñepyrũvo oiporu ko'ã unidad ndaipóriramo plantilla ijypykue (QNEWTEMPLATE).
+	New block	Bloque pyahu
+	No alias file loaded. REINIT replaces these aliases with a file's.	Ndaipóri téra ambue marandurenda oñemyenyhẽva. REINIT omyengovia ko'ã téra ambue peteĩ marandurenda mba'évape.
+	Not a number or distance: {text}	Ndaha'éi papapy ni mombyrykue: {text}
+	Object grouping	Mba'e ñembyaty
+	Object selection limit for display of grips	Mba'e ojeporavóva límite pyhyha jehechaukarã
+	Objects on locked layers	Mba'e capa oñembotypávape
+	Open in Block Editor	Mbojuruja bloque mbosako'ihápe
+	Origin: {x}, {y}	Ñepyrũha: {x}, {y}
+	Outer	Okagua
+	Overline	Tysýi ári
+	Preview	Jehecha raẽ
+	Query Texts	Porandu moñe'ẽrã rehe
+	Save Block	Ñongatu bloque
+	Save Block As	Ñongatu bloque ko'ãicha
+	Save Layout as Template	Ñongatu presentación plantilla ramo
+	Save Reference Edits	Ñongatu referencia ñembosako'i
+	Save alias	Ñongatu téra ambue
+	Save changes to block "{name}"?	¿Eñongatu ñemoambue bloque "{name}"-pe?
+	Select boundaries to remove	Eiporavo contorno enohẽ hag̃ua
+	Select using two clicks only	Eiporavo mokõi clic añoite reheve
+	Selection Area Effect	Jeporavo área efecto
+	Selection Preview Filter	Jeporavo jehecha raẽ mboguaha
+	Selection area opacity:	Jeporavo área opacidad:
+	Selection effect color	Jeporavo efecto sa'y
+	Selection modes	Jeporavo modo
+	Selection preview	Jeporavo jehecha raẽ
+	Set Dynamic Property	Moĩ propiedad dinámica
+	Shape	Ysaja
+	Sheet Books to PDF...	Kuatia aty PDF-pe...
+	Show grips	Hechauka pyhyha
+	Specified origin	Ñepyrũha oñemoĩva
+	Spherical	Esférico
+	Tables	Tabla
+	Text color	Moñe'ẽrã sa'y
+	Top left	Yvate asu gotyo
+	Top right	Yvate akatúa gotyo
+	Type an alias name.	Ehai peteĩ téra ambue.
+	Underline	Guy rysýi
+	Units of new drawings	Ta'ãngahai pyahu unidad
+	Unsaved changes	Ñemoambue oñeñongatu'ỹva
+	Use current origin	Eiporu ñepyrũha ag̃agua
+	Visual Effect Settings	Efecto visual ñemboheko
+	Visual Effect Settings...	Efecto visual ñemboheko...
+	When a command is active	Peteĩ comando omba'apo aja
+	When no command is active	Ni peteĩ comando ndomba'apói aja
+	Window selection color:	Ovetã jeporavo sa'y:
+	Working Set	Tembiapo aty
+	Xref and Block In-place Editing	Referencia okayguáva ha bloque ñembosako'i itendápe
+	Xrefs	Referencia okayguáva
+	built-in	oĩmavoíva
+	overrides built-in	omyengovia oĩmavoívape
+	{alias} is already defined; select it and use Edit.	{alias} oñemyesakãma; eiporavo ha eiporu Mbosako'i.
+	{command} is an unknown command.	{command} ha'e peteĩ comando ojekuaa'ỹva.
+	Find All	Heka opaite
+	Find what:	Mba'e reheka:
+	Match case	Tai tuicha ha michĩ joja
+	Replace	Mbohekovia
+	Replace All	Mbohekovia opaite
+	Replace with:	Mbohekovia ko'ã reheve:
+	Replacement text	Moñe'ẽrã omyengoviáva
+	Results	Tembiapokue
+	Searches the current space.	Oheka espacio ag̃aguápe.
+	Text to find	Moñe'ẽrã ojehekátava
+	Whole words	Ñe'ẽ tuichakue
+	Nothing found	Ndojejuhúi mba'eve
+	E	E
+	N	N
+	S	S
+	W	O
+	B	B
+	DraftCraft	DraftCraft
+	Clear Recent Files	Mopotĩ marandurenda ramoguáva
+	contains authoring elements. Open in Block Editor?	oguereko elemento ñemoheñói rehegua. ¿Embojuruja bloque mbosako'ihápe?
+	Custom	Ñemboheko ndejehegui
+	Open Recent	Mbojuruja ramoguáva
+	This drawing	Ko ta'ãngahai
+	Arrow size	Huy'a tuichakue
+	Dim scale overall	Cota escala opaite
+	Precision	Precisión
+	Apply to Layout	Moĩ presentación-pe
+	Center the plot	Moĩ mbytépe trazado
+	Enter block names to extract	Ehai bloque réra enohẽ hag̃ua
+	Enter geometric characteristic	Ehai característica geométrica
+	Enter name of LISP file to load	Ehai LISP marandurenda réra emyenyhẽ hag̃ua
+	First corner	Esquina peteĩha
+	Fit to paper	Mbojoja kuatiápe
+	Landscape	Horizontal
+	Limits	Límite
+	Opposite corner	Esquina rovái
+	Orientation	Orientación
+	Paper size	Kuatia tuichakue
+	Plot area	Trazado área
+	Plot object lineweights	Mbokuatia mba'e tysýi pohýi
+	Plot offset	Trazado desfase
+	Plot transparency	Mbokuatia transparencia
+	Portrait	Vertical
+	Printer/plotter	Impresora/trazador
+	Window <	Ovetã <
+	X offset (mm)	X desfase (mm)
+	Y offset (mm)	Y desfase (mm)
+	AutoLISP (LSP)	AutoLISP (LSP)
+	Angstroms	Angstrom
+	Architectural	Arquitectónica
+	Astronomical Units	Unidad astronómica
+	Centimeters	Centímetro
+	Decameters	Decámetro
+	Decimal	Decimal
+	Decimal Degrees	Grado decimal
+	Decimeters	Decímetro
+	Deg/Min/Sec	Grado/Min/Seg
+	Don't Save	Ani eñongatu
+	Drawing Units	Ta'ãngahai unidad
+	Engineering	Ingeniería
+	Feet	Pie
+	Fractional	Fraccionaria
+	Gigameters	Gigámetro
+	Grads	Gradián
+	Hectometers	Hectómetro
+	Inches	Pulgada
+	Insertion scale	Ñemoinge escala
+	Kilometers	Kilómetro
+	Light Years	Año luz
+	Meters	Metro
+	Microinches	Micropulgada
+	Microns	Micra
+	Miles	Milla
+	Millimeters	Milímetro
+	Mils	Mil
+	Nanometers	Nanómetro
+	Parsecs	Pársec
+	Radians	Radián
+	Sample output	Tembiapokue techapyrã
+	Save changes to {name}?	¿Eñongatu ñemoambue {name}-pe?
+	Scientific	Científica
+	Surveyor's Units	Agrimensor unidad
+	Unitless	Unidad'ỹre
+	Units to scale inserted content	Unidad tetepy oñemoingéva escala g̃uarã
+	US Survey Feet	Pie topográfico EE. UU.
+	US Survey Inch	Pulgada topográfica EE. UU.
+	US Survey Mile	Milla topográfica EE. UU.
+	US Survey Yard	Yarda topográfica EE. UU.
+	Yards	Yarda
+	Your changes will be lost if you don't save them.	Nde ñemoambue okañýta neñongatúiramo.
+	Layouts	Presentación
+	Associate	Mbojoaju
+	Clip Xref	Mbojoko referencia okayguáva
+	Xref Clip Frame	Referencia okayguáva ñembojoko marco
+	Minimize	Momichĩ
+	Maximize	Mbotuicha
+	Restore Down	Myatyrõ tuichakue
+	DraftCraft and the DraftCraft logo are trademarks of DraftCraft Engineering Ventures.	DraftCraft ha DraftCraft logo ha'e DraftCraft Engineering Ventures marca.
+	Conic	Cónica
+	Spline Fit	Spline ajuste
+	Spline CV	Spline CV
+	Specify start point of conic	Emoĩ cónica kyta ñepyrũha
+	Specify apex (where the end tangents meet)	Emoĩ ápice (tangente ipahaguáva ojotopahápe)
+	Specify end point of conic	Emoĩ cónica kyta ipaha
+	Specify rho or a point on the conic	Emoĩ rho térã peteĩ kyta cónica ári
+	Check for Updates...	Heka mbohekopyahu...
+	Check for Updates	Heka mbohekopyahu
+	Update Available	Mbohekopyahu oĩma
+	DraftCraft {version} is available.	DraftCraft {version} oĩma.
+	You have version {version}.	Nde reguereko versión {version}.
+	Do you want to download the update?	¿Remboguejysépa mbohekopyahu?
+	What's new	Mba'épa ipyahu
+	What's New	Mba'épa ipyahu
+	Download	Mboguejy
+	Later	Upéi
+	Skip This Version	Ehasa ko versión
+	DraftCraft is up to date (version {version}).	DraftCraft oĩ ag̃aguaitépe (versión {version}).
+	Do you want to install the update now?	¿Emoĩsépa mbohekopyahu ko'ag̃aite?
+	Update Now	Mbohekopyahu ko'ag̃aite
+	Open the release page	Mbojuruja release kuatiarogue
+	This copy of DraftCraft can't update itself.	Ko DraftCraft kópia ndaikatúi ombohekopyahu ijehegui.
+	Updating DraftCraft	DraftCraft oñembohekopyahuhína
+	Update Failed	Mbohekopyahu ndoikói
+	Installing DraftCraft {version}	Oñemoĩhína DraftCraft {version}
+	Downloading: {done} of {total} MB	Mboguejyhína: {done} {total} MB-gui
+	Installing…	Oñemoĩhína…
+	Starting the download…	Oñepyrũhína ñemboguejy…
+	The connection dropped; trying again…	Ñembojoaju oñekytĩ; ojeha'ã jeyhína…
+	DraftCraft {version} is installed.	DraftCraft {version} oñemoĩma.
+	Restart DraftCraft to use it. If you restart later, it opens the next time you start DraftCraft.	Emoñepyrũ jey DraftCraft eiporu hag̃ua. Emoñepyrũ jeýramo upéi, ojejurujáta emoñepyrũ jeývo DraftCraft.
+	Restart Now	Moñepyrũ jey ko'ag̃aite
+	The update could not be installed.	Ndaikatúi oñemoĩ mbohekopyahu.
+	You can download it from the release page instead.	Ikatu remboguejy release kuatiaroguégui upéva rangue.
+	2D Wireframe	Estructura alámbrica 2D
+	Annotate	Anotación
+	Blocks Palette	Bloque paleta
+	CAD Standards	CAD estándar
+	Commands	Comando
+	2D Drafting	Ta'ãngahai 2D
+	Edit Aliases	Mbosako'i téra ambue
+	Image	Ta'ãnga
+	Palettes	Paleta
+	Top	Yvate
+	Units	Unidad
+	Workspace	Tembiapoha
+	Ribbon	Cinta
+	PDF Underlay...	PDF guygua...
+	PDF Import	Gueru PDF
+	PDF Underlay	PDF guygua
+	Underlay Layers	Guygua capakuéra
+	Raster Image Reference...	Ta'ãnga ráster referencia...
+	Close Text Editor	Mboty moñe'ẽrã mbosako'iha
+	Image Clip	Ta'ãnga ñembojoko
+	PDF Clip	PDF ñembojoko
+	Image Adjust	Ta'ãnga ñemohenda
+	PDF Adjust	PDF ñemohenda
+	Adjust...	Mohenda...
+	Parameter	Parámetro
+	Action	Tembiapo
+	DesignCenter	DesignCenter
+	Tool Palettes	Tembipuru paleta
+	Sheet Set Manager	Kuatia aty sambyhyha
+	Type the drawing's path, then press Enter.	Ehai ta'ãngahai rape, upéi eity Enter.
+	Drawing file	Ta'ãngahai marandurenda
+	Folder	Ñongatuha
+	Linetypes	Tysýi mba'eichagua
+	Text Styles	Moñe'ẽrã estilo
+	Dimension Styles	Cota estilo
+	Table Styles	Tabla estilo
+	Multileader Styles	Directriz heta estilo
+	Multiline Styles	Multilínea estilo
+	Add to Drawing	Mbojuaju ta'ãngahaípe
+	Create Tool Palette	Japo tembipuru paleta
+	Nothing of this kind in the file.	Ndaipóri ko mba'eichagua marandurendápe.
+	Open a drawing to see its blocks, layers and styles.	Embojuruja peteĩ ta'ãngahai ehecha hag̃ua ibloque, icapa ha iestilo.
+	Delete Palette	Mboguete paleta
+	New Palette	Paleta pyahu
+	No tool palettes.	Ndaipóri tembipuru paleta.
+	This palette is empty: add a command below, or make a palette from DesignCenter.	Ko paleta nandi: embojuaju peteĩ comando ko'ã guýpe, térã ejapo paleta DesignCenter-gui.
+	Delete Tool	Mboguete tembipuru
+	Add Command	Mbojuaju comando
+	New Sheet Set...	Kuatia aty pyahu...
+	Open Sheet Set...	Mbojuruja kuatia aty...
+	Sheet sets (DCSS)	Kuatia aty (DCSS)
+	Sheet set file	Kuatia aty marandurenda
+	Make or open a sheet set to list its sheets.	Ejapo térã embojuruja peteĩ kuatia aty ehecha hag̃ua ikuatiakuéra.
+	Add Drawing...	Mbojuaju ta'ãngahai...
+	Publish to PDF...	Moherakuã PDF-pe...
+	No sheets yet: add a drawing's layouts.	Ndaipóri gueteri kuatia: embojuaju peteĩ ta'ãngahai presentación.
+	Number	Papapy
+	Title	Téra omoakãva
+	Move Up	Mongu'e yvate gotyo
+	Move Down	Mongu'e guýpe
+	Sheet Set (DCSS)	Kuatia aty (DCSS)
+	Close Tool Palettes	Mboty tembipuru paleta
+	Close DesignCenter	Mboty DesignCenter
+	Close Sheet Set Manager	Mboty kuatia aty sambyhyha
+	Manage Tool Palettes	Sambyhy tembipuru paleta
+	Changes apply at once; Save Current As keeps them in a workspace.	Ñemoambue oiko pya'e; "Ñongatu ag̃agua ko'ãicha" oñongatu tembiapohápe.
+	Click layers to show only them; Ctrl or Shift adds to the choice.	Ejapo clic capa ári ehechauka hag̃ua upéva añoite; Ctrl térã Shift ombojuaju jeporavópe.
+	Current Workspace	Tembiapoha ag̃agua
+	Customize Interface	Ñemboheko interfaz ndejehegui
+	Customize User Interface	Ñemboheko puruhára interfaz ndejehegui
+	Customize...	Ñemboheko ndejehegui...
+	Edit Aliases...	Mbosako'i téra ambue...
+	Force object color and linetype to ByLayer	Moĩ mba'e sa'y ha tysýi mba'eichagua Capa rupi
+	Geographic Location	Tenda geográfica
+	Geographic Location...	Tenda geográfica...
+	Latitude	Latitud
+	Longitude	Longitud
+	North direction	Norte sentido
+	Layer Translation Mappings	Capa ñembohasa joaju
+	Layer Translator	Capa mbohasaha
+	Layer Translator...	Capa mbohasaha...
+	Layer Walk	Capa jeguata
+	Layer Walk...	Capa jeguata...
+	Location	Tenda
+	Set Location	Moĩ tenda
+	Remove Location	Nohẽ tenda
+	The drawing's origin is at this place (WGS 84 degrees).	Ta'ãngahai ñepyrũha oĩ ko tendápe (WGS 84 grado).
+	Map	Mbojoaju
+	New layer name	Capa pyahu réra
+	No mappings yet: pick layers on the left, a name on the right, then Map.	Ndaipóri gueteri joaju: eiporavo capa asu gotyo, peteĩ téra akatúa gotyo, upéi Mbojoaju.
+	Translate	Mbohasa
+	Translate From	Mbohasa guive
+	Translate To	Mbohasa peve
+	Restore on exit	Myatyrõ ñesẽvo
+	Point Cloud	Kyta arai
+	Point Cloud...	Kyta arai...
+	Point clouds (XYZ, LAS)	Kyta arai (XYZ, LAS)
+	ZIP archive	ZIP ñongatuha
+	eTransmit	eTransmit
+	eTransmit...	eTransmit...
+	Quick Access Toolbar	Jeike pya'e tembipuru renda
+	Rename	Mbohéra jey
+	Reset to Standard	Mbojevy estándar-pe
+	Ribbon Tabs	Cinta tendayke
+	Save Current As	Ñongatu ag̃agua ko'ãicha
+	Save Current As...	Ñongatu ag̃agua ko'ãicha...
+	Save Workspace	Ñongatu tembiapoha
+	User Interface	Puruhára interfaz
+	Workspace Settings	Tembiapoha ñemboheko
+	Workspace Settings...	Tembiapoha ñemboheko...
+	Workspace name	Tembiapoha réra
+	Workspace:	Tembiapoha:
+	Workspaces	Tembiapoha
+	Interface...	Interfaz...
+	Export Attribute Information...	Guerahauka atributo marandu...
+	Import Attribute Information...	Gueru atributo marandu...
+	Export Attributes	Guerahauka atributo
+	Import Attributes	Gueru atributo
+	Text, tab-delimited (TXT)	Moñe'ẽrã, tabulación rupi ojeiporãva (TXT)
+	Import Settings	Gueru ñemboheko
+	Export Settings	Guerahauka ñemboheko
+	Import Settings...	Gueru ñemboheko...
+	Export Settings...	Guerahauka ñemboheko...
+	DraftCraft settings (TOML)	DraftCraft ñemboheko (TOML)
+	Total Area and Length	Área ha pukukue opaite
+	Total Area	Área opaite
+	Specify point to place the totals as text	Emoĩ kyta emoĩ hag̃ua opaite moñe'ẽrã ramo
+	Metric	Métrico
+	Imperial	Imperial
+	A new drawing in millimeters	Ta'ãngahai pyahu milímetrope
+	A new drawing in inches	Ta'ãngahai pyahu pulgadape
+	A new drawing in centimeters	Ta'ãngahai pyahu centímetrope
+	Metric (centimetres)	Métrico (centímetro)
+	Join the ArtCraft Discord…	Eike ArtCraft Discord-pe…
+	Join us on Discord	Eike orendive Discord-pe
+	One of the Crafting Apps by the ArtCraft team and community.	Peteĩ Crafting Apps ArtCraft aty ha tekoha ojapova'ekue.
+	Change	Moambue
+	Multiple Insert	Ñemoinge heta
+	Ctrl+Enter to apply	Ctrl+Enter emoĩ hag̃ua
+	Edit Text	Mbosako'i moñe'ẽrã
+	The drawing changed. Close the window and open it again.	Ta'ãngahai oñemoambue. Emboty ovetã ha embojuruja jey.
+	DView	DView
+	Raster Images	Ta'ãnga ráster
+	Xref	Referencia okayguáva
+	Backup copies are off, so the current file will be replaced.	Kópia ñongatupyre oñembogue, upévare marandurenda ag̃agua oñemyengoviáta.
+	DXF 2010 and earlier keep them. Use Save As to keep them in the drawing.	DXF 2010 ha itujavéva oñongatu chupekuéra. Eiporu "Ñongatu ko'ãicha" eñongatu hag̃ua ta'ãngahaípe.
+	DXF keeps them. Use Save As to keep them in the drawing.	DXF oñongatu chupekuéra. Eiporu "Ñongatu ko'ãicha" eñongatu hag̃ua ta'ãngahaípe.
+	Save Anyway	Ñongatu upéicharõ jepe
+	Save cancelled: {path} was not changed.	Ñongatu oñeheja: {path} noñemoambuéi.
+	Saving {name} will remove content	{name} ñeñongatu omboguéta tetepy
+	The current file doesn't look whole, so {name} stays as it is and the current file will be replaced.	Marandurenda ag̃agua ndojehechái henyhẽháicha, upévare {name} opyta ha'eháicha ha marandurenda ag̃agua oñemyengoviáta.
+	The current file is kept as {name} until the next save.	Marandurenda ag̃agua oñeñongatu {name} ramo ñeñongatu oseguíva peve.
+	This format can't keep these objects yet: {objects}.	Ko formato ndaikatúi gueteri oñongatu ko'ã mba'e: {objects}.
+	{count} more types	{count} mba'eichagua hetave
+	Additional Tools	Tembipuru mbojuapy
+	Keyboard Shortcuts...	Teclado mbopya'eha...
+	Keyboard Shortcuts	Teclado mbopya'eha
+	Replaces the shortcut of {commands}	Omyengovia {commands} mbopya'eha
+	Needs Ctrl, Alt or a function key	Oñeikotevẽ Ctrl, Alt térã peteĩ tecla función
+	Press the keys	Eity tecla
+	Back to DraftCraft's shortcut	Jevy DraftCraft mbopya'ehápe
+	A shortcut you give wins over DraftCraft's own. Changes apply at once and are kept for next time.	Mbopya'eha nde reme'ẽva ipu'akave DraftCraft mba'évagui. Ñemoambue oiko pya'e ha oñeñongatu ambue jey g̃uarã.
+	Turned off, a right-click while a command runs does what Right-Click Customization sets for Command mode.	Oñembogue ramo, clic akatúa comando omba'apo aja ojapo pe Clic akatúa ñemboheko omoĩva Comando modo-pe g̃uarã.
+	Right-Click Customization...	Clic akatúa ñemboheko...
+	Right-Click Customization	Clic akatúa ñemboheko
+	Turn on time-sensitive right-click	Myandy clic akatúa aravo rupi
+	Longer click duration:	Clic ipukuvéva aravo:
+	milliseconds	milisegundo
+	While a command runs, a quick click is Enter and a longer click opens the shortcut menu.	Comando omba'apo aja, clic pya'e ha'e Enter ha clic ipukuvéva ojuruja menú pya'e.
+	Default Mode	Modo ijypykue
+	No objects selected and no command running:	Ndaipóri mba'e ojeporavóva ha ni peteĩ comando ndomba'apói:
+	Edit Mode	Mbosako'i modo
+	Objects selected and no command running:	Mba'e ojeporavóva ha ni peteĩ comando ndomba'apói:
+	Repeat last command	Ejapo jey comando ipaha
+	Shortcut Menu	Menú pya'e
+	Command Mode	Comando modo
+	While a command runs:	Comando omba'apo aja:
+	ENTER	ENTER
+	Shortcut Menu: always enabled	Menú pya'e: myandy meme
+	Shortcut Menu: enabled when command options are present	Menú pya'e: myandy comando jeporavorã oĩ jave
+	Import: there is no file dialog here; run ALIASEDIT with the file's contents using its text parameter.	Gueru: ndaipóri ko'ápe marandurenda ovetã; emomba'apo ALIASEDIT marandurenda tetepy reheve, eiporúvo iparámetro text.
+	Aliases are saved in your DraftCraft profile and survive restarts.	Téra ambue oñeñongatu nde DraftCraft perfil-pe ha opyta emoñepyrũ jeývo.
+	Import…	Gueru…
+	Run ALIASEDIT with the file's contents using its text parameter.	Emomba'apo ALIASEDIT marandurenda tetepy reheve, eiporúvo iparámetro text.
+	Importing a file replaces your {n} aliases, and any changes not applied yet.	Marandurenda ñegueru omyengovia nde {n} téra ambue ha ñemoambue noñemoĩriva gueteri.
+	Import and replace	Gueru ha myengovia
+	Keep my aliases	Eñongatu che téra ambue
+	{n} more warnings; see the command line.	{n} kyhyjerã hetave; ehecha comando rysýi.
+	Unit	Unidad
+	Drawing units: {unit}, {format}	Ta'ãngahai unidad: {unit}, {format}
+	NEW DRAWING	TA'ÃNGAHAI PYAHU
+	OPEN	MBOJURUJA
+	WORKSPACE	TEMBIAPOHA
