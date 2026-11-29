@@ -7,11 +7,11 @@ for breadth only. What is measured is marked as measured; the rest is marked as 
 
 | | Languages besides English | Source |
 |---|---|---|
-| DraftCraft | **75**: the 21 below, the 28 of wave 1, the 17 of wave 2, the 8 of wave 3 and Latin American Spanish | `crates/ui-egui/src/i18n.rs` |
+| DraftCraft | **76**: the 21 below, the 28 of wave 1, the 17 of wave 2, the 8 of wave 3, Latin American Spanish and its Mexican overlay | `crates/ui-egui/src/i18n.rs` |
 | Before wave 1 | 21: ar bs cs de el es fr hu it ka ko pl pt-BR ru sv ta tr uk vi zh zh-TW | |
 | CadCraft Studio (`getcadcraft/studio`, `hub/lang`) | **75** (76 files with `en`) | 0.11.0, `8fd681c` (2026-11-23) |
 
-Every one of Studio's 75 is now covered, with both Spanish variants as separate catalogs (`es` for Spain, `es-419` for Latin America). What remains is review by native
+Every one of Studio's 75 is now covered, with both Spanish variants as separate catalogs (`es` for Spain, `es-419` for Latin America, and `es-MX` as a Mexican overlay on it). What remains is review by native
 speakers, and fonts for the wave-3 scripts in craft-fonts.
 
 ## Wave 1: shipped, waiting for native review
@@ -181,7 +181,7 @@ addition first (a plural rule, a pin bump, or a right-to-left or complex-script 
 | `de` | German · Deutsch | Latn | ✓ | ✓ | egui | 2 (one = 1) | — |
 | `el` | Greek · Ελληνικά | Grek | ✓ | ✓ | egui | 2 (one = 1) | — |
 | `es-ES` | Spanish (Spain) · Español (España) | Latn | ✓ | ✓ | egui | 2 (one = 1) | — |
-| `es-MX` | Spanish (Mexico) · Español (México) | Latn | ✓ (`es-419`) | ✓ | egui | 2 (one = 1) | ✓ (wave 3) |
+| `es-MX` | Spanish (Mexico) · Español (México) | Latn | ✓ (`es-MX` overlay on `es-419`) | ✓ | egui | 2 (one = 1) | ✓ (wave 3) |
 | `fr` | French · Français | Latn | ✓ | ✓ | egui | 2 (0 and 1) | — |
 | `hu` | Hungarian · Magyar | Latn | ✓ | ✓ | egui | 1 form | — |
 | `it` | Italian · Italiano | Latn | ✓ | ✓ | egui | 2 (one = 1) | — |
@@ -260,7 +260,7 @@ Counts of Studio's 75: covered by us 22, wave 1: 28, wave 2: 17, wave 3: 7, vari
   checked (Cloudflare Pages: 25 MiB per file).
 - **Shaping and bidi.** The egui fork we pin includes `harfrust` (HarfBuzz) and `unicode-bidi`; wave 2 confirmed on screen that labels in
   Hebrew, Arabic script, Devanagari, Bengali, Telugu, Thai and Lao render correctly. A mirrored right-to-left window layout is still not done.
-- **Variants (done in wave 3).** Spanish: `es` (Spain) and `es-419` (Latin America, which `es-MX` selects). Portuguese: `pt-BR` and `pt-PT`.
+- **Variants (done in wave 3).** Spanish: `es` (Spain), `es-419` (Latin America) and `es-MX` (a Mexican overlay on `es-419`). Portuguese: `pt-BR` and `pt-PT`.
 - **Size.** Our 21 catalogs are 1.4 MB (about 67 KB each; Indic scripts 120 KB or more). 53 more would add roughly 4 MB to a build, and to the web build too
   unless catalogs load on demand.
 - **Review.** The repository already records AI-assisted catalogs with a note that no native speaker has reviewed them (`ATTRIBUTION.md`). The same row

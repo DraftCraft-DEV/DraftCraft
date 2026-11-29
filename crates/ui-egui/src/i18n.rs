@@ -165,9 +165,11 @@ pub enum Preference {
     EuropeanPortuguese,
     #[serde(rename = "es-419")]
     LatinAmericanSpanish,
+    #[serde(rename = "es-MX")]
+    MexicanSpanish,
 }
 impl Preference {
-    pub const ALL: [Self; 77] = [
+    pub const ALL: [Self; 78] = [
         Self::Auto,
         Self::English,
         Self::Greek,
@@ -245,6 +247,7 @@ impl Preference {
         Self::Sinhala,
         Self::EuropeanPortuguese,
         Self::LatinAmericanSpanish,
+        Self::MexicanSpanish,
     ];
 
     /// Every preference in the order the Interface Language dialog lists them: Auto, then English
@@ -352,6 +355,7 @@ impl Preference {
             Self::Sinhala => "si",
             Self::EuropeanPortuguese => "pt-PT",
             Self::LatinAmericanSpanish => "es-419",
+            Self::MexicanSpanish => "es-MX",
         }
     }
 
@@ -579,6 +583,7 @@ impl Preference {
             }
             Self::EuropeanPortuguese => "Português (Portugal)",
             Self::LatinAmericanSpanish => "Español (Latinoamérica)",
+            Self::MexicanSpanish => "Español (México)",
             // Its letters need a Japanese or CJK font; without one the picker reads the English name.
             Self::Japanese => {
                 if crate::theme::can_show("ja") {
@@ -677,6 +682,7 @@ impl Preference {
             Self::Sinhala => "si",
             Self::EuropeanPortuguese => "pt-PT",
             Self::LatinAmericanSpanish => "es-419",
+            Self::MexicanSpanish => "es-MX",
             Self::Auto => locales.iter().find_map(|s| locale_language(s)).unwrap_or("en"),
         }
     }
@@ -693,7 +699,7 @@ pub struct Language {
     catalog: OnceLock<Catalog<'static>>,
 }
 
-pub static LANGUAGES: [Language; 76] = [
+pub static LANGUAGES: [Language; 77] = [
     Language { code: "en", name: "English", source: "", plural: plural_en, plural_forms: 2, catalog: OnceLock::new() },
     Language { code: "pl", name: "Polski", source: include_str!("i18n/pl.tsv"), plural: plural_pl, plural_forms: 3, catalog: OnceLock::new() },
     // Greek: one for exactly 1; other for zero and all other integer counts.
@@ -958,6 +964,16 @@ pub static LANGUAGES: [Language; 76] = [
         plural_forms: 2,
         catalog: OnceLock::new(),
     },
+    // Mexican Spanish: an overlay on Latin American Spanish ([`overlay_base`]). It holds only the rows
+    // where Mexico's usage differs; every other string comes from `es-419`.
+    Language {
+        code: "es-MX",
+        name: "Español (México)",
+        source: include_str!("i18n/es_mx.tsv"),
+        plural: plural_en,
+        plural_forms: 2,
+        catalog: OnceLock::new(),
+    },
 ];
 
 /// BCP 47 and POSIX locale tags, including `uk-UA`, `uk_UA.UTF-8`, `pt_BR.UTF-8` and `sr_RS@latin`.
@@ -992,7 +1008,13 @@ pub fn locale_language(tag: &str) -> Option<&'static str> {
     if primary.eq_ignore_ascii_case("es") {
         let region = subtags.split(['-', '_']).nth(1).is_some();
         let latin = region && !has(&["ES", "GQ", "AD", "EA", "IC"]);
-        return Some(if latin { "es-419" } else { "es" });
+        return Some(if has(&["MX"]) {
+            "es-MX"
+        } else if latin {
+            "es-419"
+        } else {
+            "es"
+        });
     }
     if primary.eq_ignore_ascii_case("pt") {
         let european = has(&["PT", "AO", "MZ", "CV", "GW", "ST", "TL", "MO", "CH", "LU", "GQ"]);
@@ -1047,8 +1069,26 @@ fn catalog(language: &str) -> Option<&'static Catalog<'static>> {
     LANGUAGES.iter().find(|l| l.code == language && !l.source.is_empty()).map(|l| l.catalog.get_or_init(|| parse(l.source).0))
 }
 
+/// The catalog an overlay language falls back to for the rows it doesn't hold: Mexican Spanish
+/// holds only what Mexico says differently from Latin American Spanish.
+pub fn overlay_base(language: &str) -> Option<&'static str> {
+    match language {
+        "es-MX" => Some("es-419"),
+        _ => None,
+    }
+}
+
+/// The translation of `source` in `context` for `language`, from its own catalog or, for an
+/// overlay, its base's.
+fn lookup(language: &str, context: &str, source: &str) -> Option<&'static str> {
+    catalog(language)
+        .and_then(|c| c.get(&(context, source)))
+        .or_else(|| overlay_base(language).and_then(catalog).and_then(|c| c.get(&(context, source))))
+        .copied()
+}
+
 pub fn tr<'a>(language: &str, source: &'a str) -> &'a str {
-    catalog(language).and_then(|c| c.get(&("", source))).copied().unwrap_or(source)
+    lookup(language, "", source).unwrap_or(source)
 }
 
 pub fn t(source: &str) -> &str {
@@ -1058,7 +1098,7 @@ pub fn t(source: &str) -> &str {
 /// Menu headings can differ from command or object labels (e.g. Czech Kótování / Kóta).
 /// Catalogs without a `menu` entry retain their ordinary translation.
 pub fn tr_menu<'a>(language: &str, source: &'a str) -> &'a str {
-    catalog(language).and_then(|c| c.get(&("menu", source))).copied().unwrap_or_else(|| tr(language, source))
+    lookup(language, "menu", source).unwrap_or_else(|| tr(language, source))
 }
 
 pub fn menu(source: &str) -> &str {
@@ -1211,7 +1251,7 @@ pub fn plural_cs(n: u64) -> usize {
 
 pub fn count(n: u64, one: &str, other: &str) -> String {
     let language = CURRENT.get();
-    let source = catalog(language).and_then(|c| c.get(&("@plural", one))).copied();
+    let source = lookup(language, "@plural", one);
     let plural = LANGUAGES.iter().find(|l| l.code == language).map_or(plural_en as fn(u64) -> usize, |l| l.plural);
     let form = source.and_then(|s| s.split('|').nth(plural(n))).unwrap_or(if n == 1 { one } else { other });
     format(form, &[("n", n.to_string())])

@@ -12,7 +12,7 @@ How to write it (see AGENTS.md):
 ## Unreleased
 
 ### New
-- Spanish comes in two versions: Español (España) and Español (Latinoamérica). Mexico and the rest of Latin America now get Latin American Spanish; the Spain catalog is complete and uses Spain's words throughout.
+- Spanish comes in three versions: Español (España), Español (Latinoamérica) and Español (México). Latin America gets neutral Latin American Spanish, Mexico the same with Mexico's own words where they differ, and Spain a complete catalog in Spain's Spanish.
 - The interface in 8 more languages: Amharic, Armenian, Burmese, Dhivehi, Khmer, Pashto, Sinhala and Portuguese as written in Portugal (Portuguese systems outside Brazil now pick it). The script languages need an installed font for their script; none has been reviewed by native speakers yet.
 - The interface in 17 more languages: Bengali, Guarani, Hebrew, Hindi, Icelandic, Lao, Latvian, Lithuanian, Macedonian, Marathi, Nepali, Persian, Romanian, Slovenian, Telugu, Thai and Urdu. Languages in their own script need a font for it, installed or built in; they have not been reviewed by native speakers yet.
 - The interface in 28 more languages: Afrikaans, Albanian, Azerbaijani, Belarusian, Bulgarian, Catalan, Croatian, Danish, Dutch, Estonian, Filipino, Finnish, Galician, Indonesian, Japanese, Kazakh, Kyrgyz, Malay, Mongolian, Norwegian Bokmål, Serbian (Cyrillic and Latin), Slovak, Somali, Swahili, Tajik, Uzbek and Zulu. They have not been reviewed by native speakers yet.

@@ -1,7 +1,7 @@
 # Interface languages
 
 Choose **Edit → Interface Language** and select **Auto (system language)**, **English**,
-**Українська**, **Português (Brasil)**, **Deutsch**, **Español (España)**, **Español (Latinoamérica)**, **Čeština** (Czech), **Русский**, **Français**, **简体中文**, **繁體中文** (Traditional Chinese), **Italiano**, **한국어** (Korean), **Svenska** (Swedish), **العربية** (Arabic), **Magyar** (Hungarian), **Türkçe** (Turkish), **Ελληνικά** (Greek), **Polski** (Polish), **ქართული** (Georgian), **தமிழ்** (Tamil), **Afrikaans**, **Azərbaycan dili** (Azerbaijani), **Беларуская** (Belarusian), **Български** (Bulgarian), **Català** (Catalan), **Dansk** (Danish), **Eesti** (Estonian), **Suomi** (Finnish), **Filipino**, **Galego** (Galician), **Hrvatski** (Croatian), **Bahasa Indonesia**, **日本語** (Japanese), **Қазақ тілі** (Kazakh), **Кыргызча** (Kyrgyz), **Монгол** (Mongolian), **Bahasa Melayu** (Malay), **Norsk bokmål** (Norwegian), **Nederlands** (Dutch), **Slovenčina** (Slovak), **Soomaali** (Somali), **Shqip** (Albanian), **Српски (ћирилица)** and **Srpski (latinica)** (Serbian), **Kiswahili** (Swahili), **Тоҷикӣ** (Tajik), **O‘zbekcha** (Uzbek), **isiZulu** (Zulu), **বাংলা** (Bengali), **فارسی** (Persian), **Avañe'ẽ** (Guarani), **עברית** (Hebrew), **हिन्दी** (Hindi), **Íslenska** (Icelandic), **ລາວ** (Lao), **Lietuvių** (Lithuanian), **Latviešu** (Latvian), **Македонски** (Macedonian), **मराठी** (Marathi), **नेपाली** (Nepali), **Română** (Romanian), **Slovenščina** (Slovenian), **తెలుగు** (Telugu), **ไทย** (Thai), **اردو** (Urdu), **አማርኛ** (Amharic), **Հայերեն** (Armenian), **မြန်မာ** (Burmese), **ދިވެހި** (Dhivehi), **ខ្មែរ** (Khmer), **پښتو** (Pashto), **සිංහල** (Sinhala) or **Português (Portugal)**.
+**Українська**, **Português (Brasil)**, **Deutsch**, **Español (España)**, **Español (Latinoamérica)**, **Español (México)**, **Čeština** (Czech), **Русский**, **Français**, **简体中文**, **繁體中文** (Traditional Chinese), **Italiano**, **한국어** (Korean), **Svenska** (Swedish), **العربية** (Arabic), **Magyar** (Hungarian), **Türkçe** (Turkish), **Ελληνικά** (Greek), **Polski** (Polish), **ქართული** (Georgian), **தமிழ்** (Tamil), **Afrikaans**, **Azərbaycan dili** (Azerbaijani), **Беларуская** (Belarusian), **Български** (Bulgarian), **Català** (Catalan), **Dansk** (Danish), **Eesti** (Estonian), **Suomi** (Finnish), **Filipino**, **Galego** (Galician), **Hrvatski** (Croatian), **Bahasa Indonesia**, **日本語** (Japanese), **Қазақ тілі** (Kazakh), **Кыргызча** (Kyrgyz), **Монгол** (Mongolian), **Bahasa Melayu** (Malay), **Norsk bokmål** (Norwegian), **Nederlands** (Dutch), **Slovenčina** (Slovak), **Soomaali** (Somali), **Shqip** (Albanian), **Српски (ћирилица)** and **Srpski (latinica)** (Serbian), **Kiswahili** (Swahili), **Тоҷикӣ** (Tajik), **O‘zbekcha** (Uzbek), **isiZulu** (Zulu), **বাংলা** (Bengali), **فارسی** (Persian), **Avañe'ẽ** (Guarani), **עברית** (Hebrew), **हिन्दी** (Hindi), **Íslenska** (Icelandic), **ລາວ** (Lao), **Lietuvių** (Lithuanian), **Latviešu** (Latvian), **Македонски** (Macedonian), **मराठी** (Marathi), **नेपाली** (Nepali), **Română** (Romanian), **Slovenščina** (Slovenian), **తెలుగు** (Telugu), **ไทย** (Thai), **اردو** (Urdu), **አማርኛ** (Amharic), **Հայերեն** (Armenian), **မြန်မာ** (Burmese), **ދިވެހި** (Dhivehi), **ខ្មែរ** (Khmer), **پښتو** (Pashto), **සිංහල** (Sinhala) or **Português (Portugal)**.
 Amharic, Armenian, Burmese, Dhivehi, Khmer, Pashto and Sinhala need an installed font for their script (Windows and macOS ship one for each except Dhivehi on macOS; on Linux, the Noto Sans package for the script); craft-fonts has no face for them yet. Dhivehi and Pashto are right-to-left.
 Hebrew, Hindi, Marathi, Nepali, Bengali, Telugu, Thai, Lao, Persian and Urdu need a font for their script: an installed one (Segoe UI or Arial Hebrew; Nirmala UI or Kohinoor; Leelawadee UI or Thonburi; Noto Sans for the script on Linux) or the craft-fonts face that carries it, which release builds embed. Guarani, like Azerbaijani, needs an installed interface font with its letters ẽ and ỹ. Without one, the interface stays in English and the status line says why. Hebrew, Persian and Urdu are right-to-left and are laid out as Arabic is.
 Japanese needs an installed Japanese or CJK font (Yu Gothic or Meiryo on Windows, Hiragino on macOS, IPAGothic or Noto Sans CJK on Linux) or a craft-fonts Japanese face; without one it behaves like Georgian and Tamil below. Azerbaijani needs an installed interface font with the letter ə (Segoe UI, Arial, SF, DejaVu Sans or Noto Sans; egui's bundled faces lack it), as Vietnamese needs one with its letters. Uzbek is written with ‘ (U+2018) for oʻ and gʻ, which every bundled face has.
@@ -13,7 +13,7 @@ choice use Auto.
 
 Auto uses the first supported language in the operating system's preferred locales, or the
 browser's `navigator.languages` on the web. BCP 47 and POSIX tags select their primary language:
-`uk-UA` → `uk`, `de_AT.UTF-8` → `de`, `es-ES` and a bare `es` → `es` (Spain), `es-MX`, `es-419`, `es_AR.UTF-8` and every other region → `es-419` (Latin America), `pt_BR.UTF-8` → `pt-BR`, `pt-PT`, `pt-AO` and `pt_MZ.UTF-8` → `pt-PT`,
+`uk-UA` → `uk`, `de_AT.UTF-8` → `de`, `es-ES` and a bare `es` → `es` (Spain), `es-MX` → `es-MX` (Mexico), `es-419`, `es_AR.UTF-8` and every other region → `es-419` (Latin America), `pt_BR.UTF-8` → `pt-BR`, `pt-PT`, `pt-AO` and `pt_MZ.UTF-8` → `pt-PT`,
 `cs-CZ` and `cs_CZ.UTF-8` → `cs`, `it-IT` and `it_CH.UTF-8` → `it`, `ko-KR` and `ko_KR.UTF-8` → `ko`,
 `sv-SE`, `sv-FI` and `sv_SE.UTF-8` → `sv`, `hu-HU` and `hu_HU.UTF-8` → `hu`, `tr-TR` and `tr_TR.UTF-8` → `tr`. Chinese also follows its
 script or region: `zh-TW`, `zh-HK`, `zh-MO`, `zh-Hant` and `zh_TW.UTF-8` → `zh-TW` (Traditional), any other
@@ -28,8 +28,23 @@ Automation can select the language through the existing control channel:
 ```
 
 The `ui.set` method also accepts `{"interfaceLanguage":"cs"}`. Supported values are `auto`,
-`en`, `uk`, `pt-BR`, `de`, `es`, `cs`, `ru`, `fr`, `zh`, `zh-TW`, `it`, `ko`, `sv`, `ar`, `hu`, `tr`, `el`, `pl`, `ka`, `ta`, `bs`, `vi`, `af`, `az`, `be`, `bg`, `ca`, `da`, `et`, `fi`, `fil`, `gl`, `hr`, `id`, `ja`, `kk`, `ky`, `mn`, `ms`, `nb`, `nl`, `sk`, `so`, `sq`, `sr`, `sr-Latn`, `sw`, `tg`, `uz`, `zu`, `bn`, `fa`, `gn`, `he`, `hi`, `is`, `lo`, `lt`, `lv`, `mk`, `mr`, `ne`, `ro`, `sl`, `te`, `th`, `ur`, `am`, `hy`, `my`, `dv`, `km`, `ps`, `si`, `pt-PT` and `es-419`; invalid values are rejected without changing the current
+`en`, `uk`, `pt-BR`, `de`, `es`, `cs`, `ru`, `fr`, `zh`, `zh-TW`, `it`, `ko`, `sv`, `ar`, `hu`, `tr`, `el`, `pl`, `ka`, `ta`, `bs`, `vi`, `af`, `az`, `be`, `bg`, `ca`, `da`, `et`, `fi`, `fil`, `gl`, `hr`, `id`, `ja`, `kk`, `ky`, `mn`, `ms`, `nb`, `nl`, `sk`, `so`, `sq`, `sr`, `sr-Latn`, `sw`, `tg`, `uz`, `zu`, `bn`, `fa`, `gn`, `he`, `hi`, `is`, `lo`, `lt`, `lv`, `mk`, `mr`, `ne`, `ro`, `sl`, `te`, `th`, `ur`, `am`, `hy`, `my`, `dv`, `km`, `ps`, `si`, `pt-PT`, `es-419` and `es-MX`; invalid values are rejected without changing the current
 selection. Resetting palettes keeps the language choice.
+
+## Spanish and Portuguese: Europe and the Americas
+
+Spanish and Portuguese each come in a European and an American catalog, chosen by the system's region:
+
+| Option | Code | Selected by | Written as |
+|---|---|---|---|
+| Español (España) | `es` | `es-ES`, `es-GQ`, `es-AD`, a bare `es` | Spain's Spanish: ordenador, ratón, *tú* in prompts |
+| Español (Latinoamérica) | `es-419` | every other Spanish region (`es-419`, `es-AR`, `es-CO`, `es-US`, …) | neutral Latin American Spanish, Mexican usage where the region differs: computadora, mouse, *usted* in prompts |
+| Español (México) | `es-MX` | `es-MX` | an overlay on `es-419`: only the rows where Mexico's usage differs (dona, copia de respaldo); everything else comes from `es-419` |
+| Português (Brasil) | `pt-BR` | `pt-BR`, a bare `pt` | Brazil's Portuguese, the Portuguese of the Americas |
+| Português (Portugal) | `pt-PT` | `pt-PT` and the other regions outside Brazil (`pt-AO`, `pt-MZ`, …) | European Portuguese: ficheiro, ecrã, utilizador |
+
+An overlay (`i18n::overlay_base`) looks a string up in its own catalog, then in its base's, then falls back to English. To add a
+Mexican term, add the row to `es_mx.tsv`; to change it for all of Latin America, change `es_419.tsv`.
 
 ## Translation coverage
 
