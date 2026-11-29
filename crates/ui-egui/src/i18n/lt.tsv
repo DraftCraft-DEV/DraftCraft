@@ -1,1 +1,1695 @@
-# placeholder
+# DraftCraft Lithuanian (Lietuvių) interface catalog — original translations.
+# License: MIT OR Apache-2.0 (the repository LICENSE-MIT and LICENSE-APACHE).
+# Written from DraftCraft's English strings by WithShalom (Shalom) with Claude Code (AI-assisted); not yet reviewed by a native speaker.
+# No proprietary translations or other products' string tables were consulted or copied.
+# UTF-8: context<TAB>English source<TAB>translation.
+# Empty context = ordinary label; @plural = |-separated plural forms with {n}.
+# Keep command IDs, keywords, technology/product names and user data unchanged.
+	  Cancel  	  Atšaukti  
+	  OK  	  Gerai  
+	 or [	 arba [
+	% of all commits	% visų pakeitimų
+	* Wildcard Match	* Pakaitos simbolių atitiktis
+	*VARIES*	*ĮVAIRŪS*
+	+  |  Top  |  2D Wireframe	+  |  Viršus  |  2D karkasas
+	+Bin	+bin.
+	+LOC	+eil.
+	1 Viewport	1 peržiūros langas
+	2 Points	2 taškai
+	2 Viewports	2 peržiūros langai
+	2D Solid	2D užpildas
+	3 Points	3 taškai
+	3 Viewports	3 peržiūros langai
+	3D Face	3D sienelė
+	3D Mouse	3D pelė
+	3D Mouse Navigation	3D pelės naršymas
+	3D Mouse...	3D pelė...
+	3D Operations	3D operacijos
+	3D Polyline	3D polilinija
+	3D mouse busy, possibly 3DxWare or missing device permissions	3D pelė užimta, galbūt dėl 3DxWare arba trūksta įrenginio leidimų
+	3D mouse connected	3D pelė prijungta
+	3D mouse disconnected	3D pelė atjungta
+	3D mouse input could not be started	Nepavyko paleisti 3D pelės įvesties
+	3D mouse input is unavailable on this platform	3D pelės įvestis šioje platformoje nepasiekiama
+	4 Viewports	4 peržiūros langai
+	< Less than	< Mažiau nei
+	<> Not Equal	<> Nelygu
+	= Equals	= Lygu
+	> Greater than	> Daugiau nei
+	A built-in table: editing it keeps an edited copy in the drawing.	Integruota lentelė: ją redaguojant brėžinyje išsaugoma redaguota kopija.
+	A drawing opened from a file keeps that file's format.	Iš failo atidarytas brėžinys išlaiko to failo formatą.
+	A variable name starts with a letter and has only letters, digits and _	Kintamojo pavadinimas prasideda raide ir jame yra tik raidės, skaitmenys ir _
+	About	Apie
+	About DraftCraft	Apie DraftCraft
+	Absolute	Absoliutus
+	Accessibility	Prieinamumas
+	Add	Pridėti
+	Add Current Scale	Pridėti dabartinį mastelį
+	Add Leader	Pridėti išnašą
+	Add Vertex	Pridėti viršūnę
+	Add/Delete Scales...	Pridėti / šalinti mastelius...
+	Additional angles	Papildomi kampai
+	Align	Lygiuoti
+	Align Text	Lygiuoti tekstą
+	Aligned	Sulygiuotas
+	All	Visi
+	All Annotation Objects	Visi anotacijų objektai
+	All Scales	Visi masteliai
+	All Used Layers	Visi naudojami sluoksniai
+	All files	Visi failai
+	An array that would create more objects than this is refused.	Masyvas, kuris sukurtų daugiau objektų nei šis skaičius, atmetamas.
+	Angle	Kampas
+	Angular	Kampinis
+	Annotation Visibility	Anotacijų matomumas
+	Annotation scale	Anotacijų mastelis
+	Annotative Object Scale	Anotacinio objekto mastelis
+	Annotative Update	Atnaujinti anotacinius objektus
+	Apparent Intersection	Tariama sankirta
+	Append to current selection set	Pridėti prie dabartinio pasirinkimo rinkinio
+	Apply	Taikyti
+	Apply to:	Taikyti:
+	Apply true color	Taikyti tikrąją spalvą
+	Arc	Lankas
+	Arc Length	Lanko ilgis
+	Area	Plotas
+	Arrange Panel	Išdėstyti skydelį
+	Array	Masyvas
+	Attach	Prijungti
+	Attach DWG...	Prijungti DWG...
+	Attribute	Atributas
+	Attribute Definition	Atributo apibrėžtis
+	Attribute Display	Atributų rodymas
+	Audit	Patikra
+	Auto (system language)	Automatiškai (sistemos kalba)
+	Auto Constrain	Automatiniai apribojimai
+	AutoConstrain	Automatiškai apriboti
+	Automatic save every	Automatiškai įrašyti kas
+	Automatic save file location	Automatinio įrašymo failų vieta
+	Axis, End	Ašis, galas
+	Base	Bazinis taškas
+	Baseline	Bazinė linija
+	Batch Publish	Paketinis publikavimas
+	Batch Publish...	Paketinis publikavimas...
+	Binary assets added	Pridėti dvejetainiai ištekliai
+	Binary assets removed	Pašalinti dvejetainiai ištekliai
+	Bind	Susieti
+	Bind...	Susieti...
+	Blend	Sklandi jungtis
+	Block	Blokas
+	Block Attribute Manager...	Bloko atributų tvarkytuvė...
+	Block Description...	Bloko aprašas...
+	Block Editor	Blokų rengyklė
+	Block Reference	Bloko nuoroda
+	Block...	Blokas...
+	Blocks	Blokai
+	Blue	Mėlyna
+	Bold	Pusjuodis
+	Boolean	Loginės operacijos
+	Boundary	Kontūras
+	Boundary...	Kontūras...
+	Box	Gretasienis
+	Break	Pertraukti
+	Break At Point	Pertraukti taške
+	Bring Above Objects	Iškelti virš objektų
+	Bring Annotations to Front	Iškelti anotacijas į priekį
+	Bring to Front	Iškelti į priekį
+	Bulleted list	Sąrašas su ženkleliais
+	ByBlock	Pagal bloką
+	ByColor	Pagal spalvą
+	ByLayer	Pagal sluoksnį
+	DraftCraft Help	DraftCraft žinynas
+	DraftCraft keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts.	DraftCraft išsaugo šias nuostatas, objektų pritraukimo režimus ir braižymo jungiklius jūsų naudotojo paskyroje ir juos atkuria paleidžiamas.
+	Calibrate	Kalibruoti
+	Calibrate 3D Mouse	Kalibruoti 3D pelę
+	Cancel	Atšaukti
+	Cartesian (x, y)	Dekarto (x, y)
+	Center	Centras
+	Center Line	Centro linija
+	Center Mark	Centro žymė
+	Center X	Centras X
+	Center Y	Centras Y
+	Center Z	Centras Z
+	Center, Diameter	Centras, skersmuo
+	Center, Radius	Centras, spindulys
+	Center, Start, Angle	Centras, pradžia, kampas
+	Center, Start, End	Centras, pradžia, galas
+	Center, Start, Length	Centras, pradžia, ilgis
+	Chamfer	Nusklembti
+	Change Space	Keisti erdvę
+	Change to Current Layer	Perkelti į dabartinį sluoksnį
+	Changed: {n}	Pakeista: {n}
+	Changes apply at once and are kept for next time.	Pakeitimai įsigalioja iš karto ir išsaugomi kitam kartui.
+	Circle	Apskritimas
+	Circumference	Apskritimo ilgis
+	Clear	Išvalyti
+	Clear Command History	Išvalyti komandų istoriją
+	Reset Suggestion Order	Atstatyti pasiūlymų tvarką
+	Clear History	Išvalyti istoriją
+	Clip	Apkirpti
+	Clip Viewport	Apkirpti peržiūros langą
+	Clipboard	Mainų sritis
+	Close	Uždaryti
+	Close All	Uždaryti viską
+	Close All Other Drawings	Uždaryti visus kitus brėžinius
+	Close Array Editing	Baigti masyvo redagavimą
+	Close Comparison	Uždaryti palyginimą
+	Export Comparison	Eksportuoti palyginimą
+	Closed	Uždaras
+	Coincident	Sutapimas
+	Collapse Palettes	Sutraukti paletes
+	Collapse Tool Sets	Sutraukti įrankių rinkinius
+	Collinear	Kolinearumas
+	Color	Spalva
+	Color 8	Spalva 8
+	Color 9	Spalva 9
+	Color Index	Spalvos indeksas
+	Color-dependent	Priklausomas nuo spalvos
+	Color...	Spalva...
+	Command Aliases	Komandų sinonimai
+	Command History	Komandų istorija
+	Command Line	Komandų eilutė
+	Command Line History Lines	Komandų eilutės istorijos eilutės
+	Command Reference	Komandų žinynas
+	Command line history	Komandų eilutės istorija
+	Commits	Pakeitimai
+	Company	Įmonė
+	Compare Drawings...	Palyginti brėžinius...
+	Computer-aided design and drafting: an open-source, clean-room CAD application written in pure Rust.	Kompiuterinis projektavimas ir braižymas: atvirojo kodo, nepriklausomai sukurta CAD programa, parašyta grynąja Rust kalba.
+	Concentric	Koncentriškumas
+	Cone	Kūgis
+	Constraint Bars	Apribojimų juostos
+	Constraint Settings	Apribojimų nuostatos
+	Construction Line	Pagalbinė linija
+	Contents	Turinys
+	Continue	Tęsti
+	Contributors	Bendraautoriai
+	Control Vertices	Valdymo viršūnės
+	Convert	Konvertuoti
+	Convert to Arc	Konvertuoti į lanką
+	Convert to Line	Konvertuoti į liniją
+	Copy	Kopijuoti
+	Copy Full File Path	Kopijuoti visą failo kelią
+	Copy History	Kopijuoti istoriją
+	Copy Layout	Kopijuoti maketą
+	Copy Nested Objects	Kopijuoti įdėtuosius objektus
+	Copy Selection	Kopijuoti pasirinkimą
+	Copy as JSON	Kopijuoti kaip JSON
+	Copy with Base Point	Kopijuoti su baziniu tašku
+	Count	Skaičiuoti
+	Count List	Skaičiavimo sąrašas
+	Count Table	Skaičiavimo lentelė
+	Create Block	Kurti bloką
+	Creates a user parameter	Sukuria naudotojo parametrą
+	Crosshair size	Kryžminio žymeklio dydis
+	Ctrl+Enter to finish	Ctrl+Enter – baigti
+	Current Scale Only	Tik dabartinis mastelis
+	Current layer	Dabartinis sluoksnis
+	Current selection	Dabartinis pasirinkimas
+	Current: {color}	Dabartinė: {color}
+	Cut	Iškirpti
+	Cut with Base Point	Iškirpti su baziniu tašku
+	Cyan	Žydra
+	Cylinder	Cilindras
+	DWG	DWG
+	DWG Reference...	DWG nuoroda...
+	DXF	DXF
+	Dark	Tamsi
+	Data Extraction...	Duomenų išgavimas...
+	Data Link...	Duomenų saitas...
+	Default	Numatytasis
+	Default Save Format	Numatytasis įrašymo formatas
+	Default Save Version	Numatytoji įrašymo versija
+	Default save version	Numatytoji įrašymo versija
+	Define Attributes	Apibrėžti atributus
+	Define Attributes...	Apibrėžti atributus...
+	Defined width	Apibrėžtas plotis
+	Degree	Laipsnis
+	Degrees of Freedom	Laisvės laipsniai
+	Degrees of freedom: {n}	Laisvės laipsniai: {n}
+	Delete	Šalinti
+	Delete Column	Šalinti stulpelį
+	Delete Constraints	Šalinti apribojimus
+	Delete Current Scale	Šalinti dabartinį mastelį
+	Delete Dimension Style	Šalinti matmenų stilių
+	Delete Duplicate Objects	Šalinti pasikartojančius objektus
+	Delete Layer	Šalinti sluoksnį
+	Delete Layer State	Šalinti sluoksnių būseną
+	Delete Layout	Šalinti maketą
+	Delete Row	Šalinti eilutę
+	Delete Text Style	Šalinti teksto stilių
+	Delta X	Delta X
+	Delta Y	Delta Y
+	Description	Aprašas
+	Deselect All	Atžymėti viską
+	Detach	Atjungti
+	Diameter	Skersmuo
+	Dim style	Matmenų stilius
+	Dimension	Matmuo
+	Dimension Break	Matmens pertrauka
+	Dimension Edit	Matmens redagavimas
+	Dimension Objects Only	Tik matmenų objektai
+	Dimension Space	Matmenų tarpai
+	Dimension Style Override	Matmenų stiliaus perrašymas
+	Dimension Style...	Matmenų stilius...
+	Dimension Text Edit	Matmens teksto redagavimas
+	Dimension style	Matmenų stilius
+	Dimensional Constraint	Matmeninis apribojimas
+	Dimensional Constraint Parameters	Matmeninių apribojimų parametrai
+	Dimensional Constraints	Matmeniniai apribojimai
+	Disassociate Dimensions	Atsieti matmenis
+	Display	Rodymas
+	Display name	Rodomas pavadinimas
+	Display plot styles	Rodyti spausdinimo stilius
+	Distance	Atstumas
+	Divide	Dalyti
+	Do not plot (click: plot)	Nespausdinti (spustelėkite: spausdinti)
+	Donut	Žiedas
+	Double-click to edit the description	Dukart spustelėkite, kad redaguotumėte aprašą
+	Down	Žemyn
+	Drafting	Braižymas
+	Drafting Settings	Braižymo nuostatos
+	Drafting Settings...	Braižymo nuostatos...
+	Draw	Braižyti
+	Draw Order	Braižymo tvarka
+	Drawing (DWG)	Brėžinys (DWG)
+	Drawing (DXF)	Brėžinys (DXF)
+	Drawing Limits	Brėžinio ribos
+	Drawing Recovery Manager...	Brėžinių atkūrimo tvarkytuvė...
+	Drawing Template (DWT)	Brėžinio šablonas (DWT)
+	Drawing Utilities	Brėžinio paslaugų programos
+	Drawing as bytes	Brėžinys baitais
+	Drawings (DWG, DXF)	Brėžiniai (DWG, DXF)
+	Drawings with no file yet are saved in the default version. 0 minutes turns automatic save off.	Brėžiniai, kurie dar neturi failo, įrašomi numatytąja versija. Nurodžius 0 minučių, automatinis įrašymas išjungiamas.
+	Dynamic	Dinaminis
+	Dynamic Dimensions	Dinaminiai matmenys
+	Dynamic Input	Dinaminė įvestis
+	Dynamic Input (F12)	Dinaminė įvestis (F12)
+	Edit	Redaguoti
+	Edit Array	Redaguoti masyvą
+	Edit Attributes...	Redaguoti atributus...
+	Edit Table Cell	Redaguoti lentelės langelį
+	Edit Text...	Redaguoti tekstą...
+	Elevation	Aukštis
+	Ellipse	Elipsė
+	Elliptical Arc	Elipsės lankas
+	Enable 3D mouse navigation	Įjungti 3D pelės naršymą
+	Enable Dynamic Input (F12)	Įjungti dinaminę įvestį (F12)
+	End Object Isolation	Baigti objektų izoliavimą
+	End Width	Galinis plotis
+	End X	Galas X
+	End Y	Galas Y
+	End angle	Galinis kampas
+	Endpoint	Galinis taškas
+	Enter	Enter
+	Enter Top, Zero or Bottom.	Įveskite Top, Zero arba Bottom.
+	Enter a fit data option	Įveskite pritaikymo duomenų parinktį
+	Enter a pattern name	Įveskite rašto pavadinimą
+	Enter a vertex editing option	Įveskite viršūnės redagavimo parinktį
+	Enter an option	Įveskite parinktį
+	Enter angle of xline	Įveskite pagalbinės linijos kampą
+	Enter angle of xline (0)	Įveskite pagalbinės linijos kampą (0)
+	Enter area of rectangle in current units	Įveskite stačiakampio plotą dabartiniais vienetais
+	Enter attribute prompt	Įveskite atributo raginimą
+	Enter attribute tag name	Įveskite atributo žymės pavadinimą
+	Enter attribute value	Įveskite atributo reikšmę
+	Enter block name	Įveskite bloko pavadinimą
+	Enter constraint type	Įveskite apribojimo tipą
+	Enter continuity	Įveskite tolydumą
+	Enter default attribute value	Įveskite numatytąją atributo reikšmę
+	Enter degree of spline	Įveskite splaino laipsnį
+	Enter delta angle	Įveskite kampo pokytį
+	Enter delta length	Įveskite ilgio pokytį
+	Enter dimension text	Įveskite matmens tekstą
+	Enter dimension text (<> = measurement)	Įveskite matmens tekstą (<> = išmatuota reikšmė)
+	Enter dimension value or [name=expression]	Įveskite matmens reikšmę arba [pavadinimas=išraiška]
+	Enter dimension variable name to override	Įveskite perrašomo matmenų kintamojo pavadinimą
+	Enter justification type	Įveskite lygiuotės tipą
+	Enter leader text	Įveskite išnašos tekstą
+	Enter mline scale	Įveskite multilinijos mastelį
+	Enter mode	Įveskite režimą
+	Enter name of block to insert	Įveskite įterpiamo bloko pavadinimą
+	Enter new text	Įveskite naują tekstą
+	Enter next point	Įveskite kitą tašką
+	Enter number of columns	Įveskite stulpelių skaičių
+	Enter number of data rows	Įveskite duomenų eilučių skaičių
+	Enter number of items	Įveskite elementų skaičių
+	Enter number of items along path	Įveskite elementų skaičių išilgai kelio
+	Enter number of sides	Įveskite kraštinių skaičių
+	Enter number of turns	Įveskite vijų skaičių
+	Enter percentage length	Įveskite ilgį procentais
+	Enter rectangle length	Įveskite stačiakampio ilgį
+	Enter rectangle width	Įveskite stačiakampio plotį
+	Enter scale factor	Įveskite mastelio koeficientą
+	Enter text	Įveskite tekstą
+	Enter text (use \P for new paragraphs)	Įveskite tekstą (naujai pastraipai naudokite \P)
+	Enter the number of segments	Įveskite segmentų skaičių
+	Enter twist direction of helix	Įveskite spiralės sukimosi kryptį
+	Entire drawing	Visas brėžinys
+	Equal	Lygumas
+	Erase	Ištrinti
+	Evaluate	Įvertinti
+	Exclude from new selection set	Neįtraukti į naują pasirinkimo rinkinį
+	Explode	Išskaidyti
+	Export	Eksportuoti
+	Export Table	Eksportuoti lentelę
+	Export to PDF...	Eksportuoti į PDF...
+	Export...	Eksportuoti...
+	Expression	Išraiška
+	Extend	Pratęsti
+	Extension	Pratęsimas
+	Extents	Apimtis
+	External Reference	Išorinė nuoroda
+	External References	Išorinės nuorodos
+	Extrude	Išspausti
+	File	Failas
+	File Tab	Failo skirtukas
+	Fillet	Suapvalinti
+	Filter	Filtras
+	Filters	Filtrai
+	Find and Replace	Rasti ir pakeisti
+	Find...	Rasti...
+	First	Pirmas
+	First commit	Pirmasis pakeitimas
+	Fit Points	Pritaikymo taškai
+	Fix	Fiksuoti
+	Flatten Objects	Suploti objektus
+	Format	Formatas
+	Freehand	Laisva ranka
+	Freeze	Užšaldyti
+	Freeze Layer	Užšaldyti sluoksnį
+	Freeze in new viewports	Užšaldyti naujuose peržiūros languose
+	Freeze/Thaw	Užšaldyti / atšildyti
+	Freeze/Thaw in all viewports	Užšaldyti / atšildyti visuose peržiūros languose
+	Freeze/Thaw in the current viewport	Užšaldyti / atšildyti dabartiniame peržiūros lange
+	From	Nuo
+	From Template...	Iš šablono...
+	General	Bendrosios
+	Geometric Center	Geometrinis centras
+	Geometric Constraint	Geometrinis apribojimas
+	Geometric Constraints	Geometriniai apribojimai
+	Geometry	Geometrija
+	Get Variable	Gauti kintamąjį
+	Get View	Gauti rodinį
+	Get from the Drawing	Gauti iš brėžinio
+	Global	Bendrasis
+	Global width	Bendrasis plotis
+	Grab bag	Įvairūs
+	Gradient	Gradientas
+	Gradient...	Gradientas...
+	Grayscale	Pilkumo tonai
+	Green	Žalia
+	Grid (F7)	Tinklelis (F7)
+	Grid Display	Tinklelio rodymas
+	Grid On (F7)	Tinklelis įjungtas (F7)
+	Grid snap	Pritraukimas prie tinklelio
+	Grid spacing	Tinklelio žingsnis
+	Grip Edit	Redagavimas rankenėlėmis
+	Grip Mirror	Atspindėti rankenėle
+	Grip Option	Rankenėlės parinktis
+	Grip Rotate	Pasukti rankenėle
+	Grip Scale	Keisti mastelį rankenėle
+	Grip Stretch	Ištempti rankenėle
+	Grip size	Rankenėlių dydis
+	Group	Grupuoti
+	Group Edit	Redaguoti grupę
+	Group Options	Grupės parinktys
+	Group Selection	Grupės pasirinkimas
+	Hatch	Brūkšniuotė
+	Hatch Edit	Redaguoti brūkšniuotę
+	Hatch Pattern	Brūkšniuotės raštas
+	Hatch Patterns	Brūkšniuotės raštai
+	Hatch...	Brūkšniuotė...
+	Height	Aukštis
+	Height: {height}	Aukštis: {height}
+	Helix	Spiralė
+	Help	Žinynas
+	Hide All	Slėpti viską
+	Hide All Constraint Bars	Slėpti visas apribojimų juostas
+	Hide All Dynamic Dimensions	Slėpti visus dinaminius matmenis
+	Hide DraftCraft	Slėpti DraftCraft
+	Hide Layer List	Slėpti sluoksnių sąrašą
+	Hide Objects	Slėpti objektus
+	Hide Others	Slėpti kitus
+	Hide Palette	Slėpti paletę
+	Hide Palettes	Slėpti paletes
+	History	Istorija
+	Hold Shift to add to the selection	Laikykite nuspaudę Shift, kad pridėtumėte prie pasirinkimo
+	Home	Pagrindinis
+	Horizontal	Horizontalus
+	HorizontalDistance	Horizontalus atstumas
+	How to apply:	Kaip taikyti:
+	ID Point	Taško koordinatės
+	Import	Importuoti
+	Import...	Importuoti...
+	In	Artinti
+	In-window Menu Bar	Meniu juosta lange
+	Include in new selection set	Įtraukti į naują pasirinkimo rinkinį
+	Increment angle	Kampo prieaugis
+	Index Color	Indeksuota spalva
+	Index color: {index}	Indeksuota spalva: {index}
+	Infer Constraints	Nustatyti apribojimus automatiškai
+	Inquiry	Informacija
+	Insert	Įterpti
+	Insert Block	Įterpti bloką
+	Insert Column	Įterpti stulpelį
+	Insert Row	Įterpti eilutę
+	Insert Table Formula	Įterpti lentelės formulę
+	Insert tab	Įterpti tabuliacijos ženklą
+	Insert this block	Įterpti šį bloką
+	Insertion	Įterpimo taškas
+	Insertion X	Įterpimas X
+	Insertion Y	Įterpimas Y
+	Insertion Z	Įterpimas Z
+	Inspect Constraints	Tikrinti apribojimus
+	Inspect Drawing	Tikrinti brėžinį
+	Inspection	Kontrolinis
+	Interface Language	Sąsajos kalba
+	Interface Theme	Sąsajos tema
+	Interface language	Sąsajos kalba
+	Interface theme	Sąsajos tema
+	Intersect	Bendroji dalis
+	Intersection	Sankirta
+	Isolate	Izoliuoti
+	Isolate Layer	Izoliuoti sluoksnį
+	Isolate Objects	Izoliuoti objektus
+	Isometric Drafting	Izometrinis braižymas
+	Isometric Plane	Izometrinė plokštuma
+	Isometric snap	Izometrinis pritraukimas
+	Jogged	Su lūžiu
+	Jogged Linear	Linijinis su lūžiu
+	Join	Sujungti
+	Keep an editable copy of this table in the drawing	Išsaugoti redaguojamą šios lentelės kopiją brėžinyje
+	Keep the system cursor visible over the drawing area	Rodyti sistemos žymeklį virš braižymo srities
+	Language	Kalba
+	Largest array	Didžiausias masyvas
+	Last	Paskutinis
+	Last commit	Paskutinis pakeitimas
+	Layer	Sluoksnis
+	Layer Delete	Sluoksnio šalinimas
+	Layer Match	Suderinti sluoksnį
+	Layer Merge	Sulieti sluoksnius
+	Layer Off	Išjungti sluoksnį
+	Layer Properties	Sluoksnio ypatybės
+	Layer Properties Manager	Sluoksnių ypatybių tvarkytuvė
+	Layer Properties Manager — current viewport	Sluoksnių ypatybių tvarkytuvė — dabartinis peržiūros langas
+	Layer State	Sluoksnių būsena
+	Layer States Manager...	Sluoksnių būsenų tvarkytuvė...
+	Layer Tools	Sluoksnių įrankiai
+	Layer contains objects (double-click to make current)	Sluoksnyje yra objektų (dukart spustelėkite, kad jis taptų dabartiniu)
+	Layer is empty (double-click to make current)	Sluoksnis tuščias (dukart spustelėkite, kad jis taptų dabartiniu)
+	Layers	Sluoksniai
+	Layers Palette	Sluoksnių paletė
+	Layers displayed: {shown} of {total}.   Current layer: {layer}	Rodoma sluoksnių: {shown} iš {total}.   Dabartinis sluoksnis: {layer}
+	Layout	Maketas
+	Layout list	Maketų sąrašas
+	Layout paper	Maketo popierius
+	Layout {name}: {table}	Maketas {name}: {table}
+	Leader	Išnaša
+	Leaders Only	Tik išnašos
+	Left	Kairė
+	Left device button: zoom extents. Right device button: calibrate.	Kairysis įrenginio mygtukas: rodyti visą apimtį. Dešinysis įrenginio mygtukas: kalibruoti.
+	Length	Ilgis
+	Length X	Ilgis X
+	Length Y	Ilgis Y
+	Lengthen	Keisti ilgį
+	Light	Šviesi
+	Line	Linija
+	Line delta	Eilučių pokytis
+	Linear	Linijinis
+	Lines +/−	Eilutės +/−
+	Lines added	Pridėta eilučių
+	Lines deleted	Ištrinta eilučių
+	Lines of Command History	Komandų istorijos eilutės
+	Linetype	Linijos tipas
+	Linetype Scale	Linijos tipo mastelis
+	Linetype scale	Linijos tipo mastelis
+	Linetype...	Linijos tipas...
+	Lineweight	Linijos storis
+	Lineweight...	Linijos storis...
+	List	Sąrašas
+	List Blocks	Blokų sąrašas
+	List Dimension Styles	Matmenų stilių sąrašas
+	List Groups	Grupių sąrašas
+	List Layer States	Sluoksnių būsenų sąrašas
+	List Layouts	Maketų sąrašas
+	List System Variables	Sistemos kintamųjų sąrašas
+	List Text Styles	Teksto stilių sąrašas
+	Load all	Įkelti visus
+	Load...	Įkelti...
+	Loaded	Įkelta
+	Loaded linetypes	Įkelti linijų tipai
+	Lock	Užrakinti
+	Lock Layer	Užrakinti sluoksnį
+	Lock viewport	Užrakinti peržiūros langą
+	Lock/Unlock	Užrakinti / atrakinti
+	Loft	Formuoti per pjūvius
+	Ltscale	Linijos tipo mastelis
+	MIT OR Apache-2.0. Not affiliated with Autodesk, Inc.	MIT OR Apache-2.0. Nesusijęs su Autodesk, Inc.
+	MODEL	MODELIS
+	MText	Daugiaeilutis tekstas
+	Magenta	Purpurinė
+	Major line every	Pagrindinė linija kas
+	Make Current	Padaryti dabartiniu
+	Make Object's Layer Current	Objekto sluoksnį padaryti dabartiniu
+	Make it a block of this drawing, keeping its layer names	Padaryti jį šio brėžinio bloku, išlaikant sluoksnių pavadinimus
+	Make it a block of this drawing; its layers become NAME$0$LAYER	Padaryti jį šio brėžinio bloku; jo sluoksniai tampa NAME$0$LAYER
+	Make...	Sukurti...
+	Match Layer	Suderinti sluoksnį
+	Match Properties	Suderinti ypatybes
+	Measure	Matuoti
+	Measure Distance	Matuoti atstumą
+	Measure Geometry	Matuoti geometriją
+	Merge Cells	Sulieti langelius
+	Merged PRs	Sulietos užklausos (PR)
+	Mid Between 2 Points	Vidurys tarp 2 taškų
+	Midpoint	Vidurio taškas
+	Mirror	Atspindėti
+	Model	Modelis
+	Model Space (in viewport)	Modelio erdvė (peržiūros lange)
+	Model background	Modelio fonas
+	Modeling	Modeliavimas
+	Models	Modeliai
+	Modify	Keisti
+	More toolbar commands	Daugiau įrankių juostos komandų
+	Move	Perkelti
+	Move sideways to pan; push/pull or twist to zoom.	Pastumkite į šoną, kad slinktumėte vaizdą; stumkite / traukite arba pasukite, kad keistumėte mastelį.
+	Multileader	Daugybinė išnaša
+	Multileader Style...	Daugybinės išnašos stilius...
+	Multileader style	Daugybinės išnašos stilius
+	Multiline	Multilinija
+	Multiline Style...	Multilinijos stilius...
+	Multiline Text	Daugiaeilutis tekstas
+	Multiline Text...	Daugiaeilutis tekstas...
+	Multiline...	Multilinija...
+	Multiple	Keli
+	Multiple Point	Keli taškai
+	My	Mano
+	My properties: not available yet	Mano ypatybės: dar nepasiekiama
+	Name	Pavadinimas
+	Name (A–Z)	Pavadinimas (A–Ž)
+	Named	Pavadinti
+	Named Viewports...	Pavadinti peržiūros langai...
+	Named Views...	Pavadinti rodiniai...
+	Nearest	Artimiausias
+	New	Naujas
+	New (metric)	Naujas (metrinis)
+	New CTB	Nauja CTB
+	New Drawing	Naujas brėžinys
+	New Drawing (⌘N)	Naujas brėžinys (⌘N)
+	New Drawing...	Naujas brėžinys...
+	New Layer	Naujas sluoksnis
+	New Layout	Naujas maketas
+	New STB	Nauja STB
+	New VP Freeze	Užšaldyti naujame peržiūros lange
+	New Viewports...	Nauji peržiūros langai...
+	New from Template...	Naujas iš šablono...
+	New layout	Naujas maketas
+	New state name	Naujos būsenos pavadinimas
+	New style	Naujas stilius
+	Next Change	Kitas skirtumas
+	No	Ne
+	No blocks defined in this drawing.	Šiame brėžinyje neapibrėžta jokių blokų.
+	No contributor data was built into this copy.	Į šią kopiją neįtraukta bendraautorių duomenų.
+	No external references are attached.	Neprijungta jokių išorinių nuorodų.
+	No model credits were built into this copy.	Į šią kopiją neįtraukta informacijos apie modelius.
+	No plot style tables.	Spausdinimo stilių lentelių nėra.
+	No saved layer states	Įrašytų sluoksnių būsenų nėra
+	No selection	Nieko nepasirinkta
+	No supported 3D mouse found	Nerasta palaikomos 3D pelės
+	Node	Mazgas
+	None	Nėra
+	Normal	Įprastas
+	Not Found	Nerasta
+	Not available	Nepasiekiama
+	Not available yet	Dar nepasiekiama
+	Not loaded	Neįkelta
+	Numbered list	Numeruotas sąrašas
+	OK	Gerai
+	Object	Objektas
+	Object Snap	Objektų pritraukimas
+	Object Snap (F3)	Objektų pritraukimas (F3)
+	Object Snap On (F3)	Objektų pritraukimas įjungtas (F3)
+	Object Snap Tracking	Objektų pritraukimo sekimas
+	Object Snap Tracking (F11)	Objektų pritraukimo sekimas (F11)
+	Object Snap Tracking Settings	Objektų pritraukimo sekimo nuostatos
+	Object snap aperture	Objektų pritraukimo zona
+	Object snap marker size	Objektų pritraukimo žymeklio dydis
+	Object type:	Objekto tipas:
+	Oblique	Pasviręs
+	Off	Išjungta
+	Offset	Atitraukti
+	On	Įjungta
+	On/Off	Įjungti / išjungti
+	Only in this drawing: {n}	Tik šiame brėžinyje: {n}
+	Only in {name}: {n}	Tik {name}: {n}
+	Oops	Atkurti ištrintus
+	Open	Atidaryti
+	Open (⌘O)	Atidaryti (⌘O)
+	Open Sample Drawing	Atidaryti pavyzdinį brėžinį
+	Open Xref	Atidaryti išorinę nuorodą
+	Open a drawing first.	Pirmiausia atidarykite brėžinį.
+	Open and Save	Atidarymas ir įrašymas
+	Open sample drawing	Atidaryti pavyzdinį brėžinį
+	Open...	Atidaryti...
+	Operator:	Operatorius:
+	Options	Parinktys
+	Options...	Parinktys...
+	Orbit	Orbita
+	Ordinate	Ordinatė
+	Ortho (F8)	Ortogonalusis režimas (F8)
+	Ortho Mode	Ortogonalusis režimas
+	Ortho Mode (F8)	Ortogonalusis režimas (F8)
+	Osnap Settings...	Objektų pritraukimo nuostatos...
+	Out	Tolinti
+	Over-constrained	Perteklinai apribota
+	Overlay	Perdanga
+	Override	Perrašyti
+	PAPER	POPIERIUS
+	PRs	Užklausos (PR)
+	Page Setup Manager	Puslapio sąrankos tvarkytuvė
+	Page Setup Manager...	Puslapio sąrankos tvarkytuvė...
+	Pan	Slinkti
+	Pan Down	Slinkti žemyn
+	Pan Left	Slinkti kairėn
+	Pan Right	Slinkti dešinėn
+	Pan Up	Slinkti aukštyn
+	Pan sensitivity	Slinkimo jautrumas
+	Paper Space	Popieriaus erdvė
+	Parallel	Lygiagretumas
+	Parameters Manager	Parametrų tvarkytuvė
+	Parametric	Parametrinis
+	Paste	Įklijuoti
+	Paste as Block	Įklijuoti kaip bloką
+	Paste to Command Line	Įklijuoti į komandų eilutę
+	Paste to Original Coordinates	Įklijuoti pradinėmis koordinatėmis
+	Path Array	Masyvas išilgai kelio
+	Pattern	Raštas
+	Percent	Procentai
+	Perpendicular	Statmenumas
+	Pickbox size	Parinkimo langelio dydis
+	Plot	Spausdinti
+	Plot (click: do not plot)	Spausdinti (spustelėkite: nespausdinti)
+	Plot Preview	Spaudinio peržiūra
+	Plot Style Manager	Spausdinimo stilių tvarkytuvė
+	Plot Style Manager...	Spausdinimo stilių tvarkytuvė...
+	Plot Style...	Spausdinimo stilius...
+	Plot Styles...	Spausdinimo stiliai...
+	Plot Window	Spausdinimo langas
+	Plot style	Spausdinimo stilius
+	Plot style attached to	Spausdinimo stilius priskirtas
+	Plot style table	Spausdinimo stilių lentelė
+	Plot table type	Spausdinimo lentelės tipas
+	Plotter Manager	Braižytuvų tvarkytuvė
+	Plotter Manager...	Braižytuvų tvarkytuvė...
+	Plus/minus	Plius / minus
+	Point	Taškas
+	Point Filters	Taškų filtrai
+	Point Style...	Taško stilius...
+	Polar (distance < angle)	Polinės (atstumas < kampas)
+	Polar Array	Polinis masyvas
+	Polar Tracking	Polinis sekimas
+	Polar Tracking (F10)	Polinis sekimas (F10)
+	Polar Tracking On (F10)	Polinis sekimas įjungtas (F10)
+	Polar angle measurement	Polinio kampo matavimas
+	Polar distance	Polinis atstumas
+	Polar: {distance} < {angle}°	Polinės: {distance} < {angle}°
+	PolarSnap	Polinis pritraukimas
+	Polygon	Daugiakampis
+	Polygonal	Daugiakampis
+	Polygonal Viewport	Daugiakampis peržiūros langas
+	Polyline	Polilinija
+	Polyline Edit	Redaguoti poliliniją
+	Position X	Padėtis X
+	Position Y	Padėtis Y
+	Position Z	Padėtis Z
+	Previous	Ankstesnis
+	Previous Change	Ankstesnis skirtumas
+	Previous Layer	Ankstesnis sluoksnis
+	Primitives	Primityvai
+	Print	Spausdinti
+	Print...	Spausdinti...
+	Profiles	Profiliai
+	Properties	Ypatybės
+	Properties Inspector	Ypatybių inspektorius
+	Properties:	Ypatybės:
+	Proxy	Tarpinis objektas
+	Purge	Išvalyti nenaudojamus
+	Pyramid	Piramidė
+	Quadrant	Kvadrantas
+	Query Entities	Objektų užklausa
+	Quick	Greitas
+	Quick Dimension	Greitas matmenų nustatymas
+	Quick Properties	Greitosios ypatybės
+	Quick Select	Greitas pasirinkimas
+	Quick Select Properties	Greitojo pasirinkimo ypatybės
+	Quick Select...	Greitas pasirinkimas...
+	QuickCalc	Greitoji skaičiuoklė
+	QuickCalc Pick	Greitosios skaičiuoklės parinkimas
+	Quit DraftCraft	Išeiti iš DraftCraft
+	Radius	Spindulys
+	Raster Image	Rastrinis vaizdas
+	Ray	Pustiesė
+	Read-only	Tik skaityti
+	Real name	Tikrasis vardas
+	Realtime	Realiuoju laiku
+	Reassociate Dimensions	Iš naujo susieti matmenis
+	Recalculate Table Formulas	Perskaičiuoti lentelės formules
+	Recent	Naujausi
+	Recent Commands	Naujausios komandos
+	Recent Input	Naujausia įvestis
+	Recover...	Atkurti...
+	Rectangle	Stačiakampis
+	Rectangular	Stačiakampis
+	Rectangular Array	Stačiakampis masyvas
+	Rectangular snap	Stačiakampis pritraukimas
+	Red	Raudona
+	Redo	Perdaryti
+	Redo (⇧⌘Z)	Perdaryti (⇧⌘Z)
+	Redraw	Perpiešti
+	Reference Manager	Nuorodų tvarkytuvė
+	Reference Name	Nuorodos pavadinimas
+	References: {n}	Nuorodos: {n}
+	Regen	Regeneruoti
+	Regen All	Regeneruoti viską
+	Region	Sritis
+	Region/Mass Properties	Srities / masės ypatybės
+	Reinitialize	Inicijuoti iš naujo
+	Relative	Santykinis
+	Relative to last segment	Atsižvelgiant į paskutinį segmentą
+	Release the 3D mouse to calibrate its resting position	Atleiskite 3D pelę, kad būtų sukalibruota jos ramybės padėtis
+	Reload	Įkelti iš naujo
+	Reload All	Įkelti visus iš naujo
+	Remove	Pašalinti
+	Remove Leader	Pašalinti išnašą
+	Remove Vertex	Pašalinti viršūnę
+	Remove the viewport override	Pašalinti peržiūros lango perrašymą
+	Rename Dimension Style	Pervadinti matmenų stilių
+	Rename Layer	Pervadinti sluoksnį
+	Rename Layer State	Pervadinti sluoksnių būseną
+	Rename Layout	Pervadinti maketą
+	Rename Text Style	Pervadinti teksto stilių
+	Rename...	Pervadinti...
+	Repeat {command}	Kartoti {command}
+	Replace Block...	Pakeisti bloką...
+	Requires a point (x,y, @dx,dy or @d<a).	Reikia taško (x,y, @dx,dy arba @d<a).
+	Reset Palettes	Atstatyti paletes
+	Reset Panel Layout	Atstatyti skydelių išdėstymą
+	Reset keeps the interface language.	Atstačius išlaikoma sąsajos kalba.
+	Reset to Defaults	Atstatyti numatytąsias reikšmes
+	Restore	Atkurti
+	Restore Layer State	Atkurti sluoksnių būseną
+	Reverse	Apgręžti
+	Reverse the order	Apgręžti tvarką
+	Reverse zoom direction	Apgręžti mastelio keitimo kryptį
+	Revision Cloud	Revizijos debesėlis
+	Revolve	Sukti apie ašį
+	Right	Dešinė
+	Rotate	Pasukti
+	Rotation	Posūkis
+	Run Script...	Vykdyti scenarijų...
+	SVG drawings (SVG, SVGZ)	SVG brėžiniai (SVG, SVGZ)
+	Save	Įrašyti
+	Save (⌘S)	Įrašyti (⌘S)
+	Save As	Įrašyti kaip
+	Save As...	Įrašyti kaip...
+	Save Layer State	Įrašyti sluoksnių būseną
+	Save State	Įrašyti būseną
+	Save new drawings as	Naujus brėžinius įrašyti kaip
+	Saved Path	Įrašytas kelias
+	Scale	Keisti mastelį
+	Scale List...	Mastelių sąrašas...
+	Screen magnifiers, screen readers and recorders follow the system cursor.	Ekrano didintuvai, ekrano skaityklės ir įrašymo programos seka sistemos žymeklį.
+	Screening	Intensyvumas
+	Search for layer	Ieškoti sluoksnio
+	Search for parameter	Ieškoti parametro
+	Search for pattern	Ieškoti rašto
+	Second and next points:	Antrasis ir tolesni taškai:
+	Select	Pasirinkti
+	Select 2D polyline	Pasirinkite 2D poliliniją
+	Select All	Pasirinkti viską
+	Select Objects	Pasirinkti objektus
+	Select Similar	Pasirinkti panašius
+	Select a 2D polyline.	Pasirinkite 2D poliliniją.
+	Select a block reference.	Pasirinkite bloko nuorodą.
+	Select a circle or arc.	Pasirinkite apskritimą arba lanką.
+	Select a closed polyline	Pasirinkite uždarą poliliniją
+	Select a closed polyline, circle, ellipse or closed spline.	Pasirinkite uždarą poliliniją, apskritimą, elipsę arba uždarą splainą.
+	Select a closed polyline.	Pasirinkite uždarą poliliniją.
+	Select a curve as the path.	Pasirinkite kreivę kaip kelią.
+	Select a dimension constraint type	Pasirinkite matmeninio apribojimo tipą
+	Select a line object	Pasirinkite linijos objektą
+	Select a line object.	Pasirinkite linijos objektą.
+	Select a line or an arc.	Pasirinkite liniją arba lanką.
+	Select a line or polyline segment	Pasirinkite liniją arba polilinijos segmentą
+	Select a line, arc or open polyline.	Pasirinkite liniją, lanką arba atvirą poliliniją.
+	Select a line, arc, circle, polyline, ellipse or spline as the path.	Pasirinkite liniją, lanką, apskritimą, poliliniją, elipsę arba splainą kaip kelią.
+	Select a line, circle, arc or polyline segment.	Pasirinkite liniją, apskritimą, lanką arba polilinijos segmentą.
+	Select a line.	Pasirinkite liniją.
+	Select a polyline.	Pasirinkite poliliniją.
+	Select a text, mtext, attribute definition or dimension.	Pasirinkite tekstą, daugiaeilutį tekstą, atributo apibrėžtį arba matmenį.
+	Select an annotation object	Pasirinkite anotacijos objektą
+	Select an arc or circle	Pasirinkite lanką arba apskritimą
+	Select an arc.	Pasirinkite lanką.
+	Select an object	Pasirinkite objektą
+	Select an object to change	Pasirinkite keičiamą objektą
+	Select an object to measure	Pasirinkite matuojamą objektą
+	Select an object.	Pasirinkite objektą.
+	Select an open curve.	Pasirinkite atvirą kreivę.
+	Select an open line, arc, polyline, ellipse arc or spline.	Pasirinkite atvirą liniją, lanką, poliliniją, elipsės lanką arba splainą.
+	Select arc or circle	Pasirinkite lanką arba apskritimą
+	Select arc or polyline arc segment	Pasirinkite lanką arba polilinijos lanko segmentą
+	Select arc style	Pasirinkite lanko stilių
+	Select arc, circle, line	Pasirinkite lanką, apskritimą, liniją
+	Select at least two objects to join.	Pasirinkite bent du objektus sujungti.
+	Select circle or arc to add center mark	Pasirinkite apskritimą arba lanką centro žymei pridėti
+	Select closed objects (regions, closed polylines, circles).	Pasirinkite uždarus objektus (sritis, uždaras polilinijas, apskritimus).
+	Select first line	Pasirinkite pirmą liniją
+	Select first line or arc	Pasirinkite pirmą liniją arba lanką
+	Select first object	Pasirinkite pirmą objektą
+	Select first point	Pasirinkite pirmą tašką
+	Select nested objects to copy	Pasirinkite kopijuojamus įdėtuosius objektus
+	Select object	Pasirinkite objektą
+	Select object to dimension	Pasirinkite objektą, kuriam nustatyti matmenį
+	Select object to divide	Pasirinkite dalijamą objektą
+	Select object to extend or shift-select to trim	Pasirinkite pratęsiamą objektą arba pasirinkite laikydami Shift, kad apkarpytumėte
+	Select object to measure	Pasirinkite matuojamą objektą
+	Select object to offset	Pasirinkite atitraukiamą objektą
+	Select object to trim or shift-select to extend	Pasirinkite apkarpomą objektą arba pasirinkite laikydami Shift, kad pratęstumėte
+	Select objects	Pasirinkite objektus
+	Select objects (crossing window first corner)	Pasirinkite objektus (kertančiojo lango pirmasis kampas)
+	Select objects first, then choose a command	Pirmiausia pasirinkite objektus, tada komandą
+	Select objects to array.	Pasirinkite objektus masyvui.
+	Select objects to stretch by crossing-window or crossing-polygon...	Pasirinkite ištempiamus objektus kertančiuoju langu arba kertančiuoju daugiakampiu...
+	Select objects:	Pasirinkite objektus:
+	Select one polyline (Multiple is available through the JSON form).	Pasirinkite vieną poliliniją (kelias galima pasirinkti per JSON formą).
+	Select path curve	Pasirinkite kelio kreivę
+	Select point or object	Pasirinkite tašką arba objektą
+	Select polyline	Pasirinkite poliliniją
+	Select second line	Pasirinkite antrą liniją
+	Select second line or shift-select to apply corner	Pasirinkite antrą liniją arba pasirinkite laikydami Shift, kad būtų sudarytas kampas
+	Select second object	Pasirinkite antrą objektą
+	Select second object or shift-select to apply corner	Pasirinkite antrą objektą arba pasirinkite laikydami Shift, kad būtų sudarytas kampas
+	Select second point	Pasirinkite antrą tašką
+	Select spline	Pasirinkite splainą
+	Select symmetry line	Pasirinkite simetrijos liniją
+	Select two points	Pasirinkite du taškus
+	Selection	Pasirinkimas
+	Selection Cycling	Ciklinis pasirinkimas
+	Send Hatches to Back	Perkelti brūkšniuotes į galą
+	Send Under Objects	Perkelti po objektais
+	Send to Back	Perkelti į galą
+	Services	Paslaugos
+	Set Current	Nustatyti kaip dabartinį
+	Set Current Dimension Style	Nustatyti dabartinį matmenų stilių
+	Set Current Text Style	Nustatyti dabartinį teksto stilių
+	Set Current Viewport	Nustatyti dabartinį peržiūros langą
+	Set Layer Properties	Nustatyti sluoksnio ypatybes
+	Set Properties	Nustatyti ypatybes
+	Set Table Cell	Nustatyti lentelės langelį
+	Set Table Cell Style	Nustatyti lentelės langelio stilių
+	Set Variable	Nustatyti kintamąjį
+	Set View	Nustatyti rodinį
+	Settings...	Nuostatos...
+	Share	Bendrinti
+	Show	Rodyti
+	Show All	Rodyti viską
+	Show All Constraint Bars	Rodyti visas apribojimų juostas
+	Show All Dynamic Dimensions	Rodyti visus dinaminius matmenis
+	Show Annotative Objects	Rodyti anotacinius objektus
+	Show Layer List	Rodyti sluoksnių sąrašą
+	Show Quick Properties for selected objects	Rodyti pasirinktų objektų greitąsias ypatybes
+	Show System Cursor	Rodyti sistemos žymeklį
+	Show and hide the tools of this category	Rodyti ir slėpti šios kategorijos įrankius
+	Show command prompting near the crosshairs	Rodyti komandų raginimus šalia kryžminio žymeklio
+	Show in Tool Sets	Rodyti įrankių rinkiniuose
+	Show/Hide Lineweight	Rodyti / slėpti linijų storį
+	Show/Hide Transparency	Rodyti / slėpti skaidrumą
+	Single Line Text	Vienos eilutės tekstas
+	Single Point	Vienas taškas
+	Single...	Vienas...
+	Smooth	Glotnumas
+	Snap	Pritraukimas
+	Snap Mode	Pritraukimo režimas
+	Snap Mode (F9)	Pritraukimo režimas (F9)
+	Snap On (F9)	Pritraukimas įjungtas (F9)
+	Snap Overrides	Laikinas pritraukimas
+	Snap X spacing	Pritraukimo X žingsnis
+	Snap and Grid	Pritraukimas ir tinklelis
+	Snap type	Pritraukimo tipas
+	Snap, grid, polar tracking and Dynamic Input:	Pritraukimas, tinklelis, polinis sekimas ir dinaminė įvestis:
+	Solid	Kietasis kūnas
+	Solid Editing	Kietųjų kūnų redagavimas
+	Sort	Rikiuoti
+	Specify a point	Nurodykite tašką
+	Specify a scale for the hatch pattern	Nurodykite brūkšniuotės rašto mastelį
+	Specify a second extension line origin	Nurodykite antrosios iškeliamosios linijos pradžią
+	Specify an angle for the hatch pattern	Nurodykite brūkšniuotės rašto kampą
+	Specify angle end point	Nurodykite kampo galinį tašką
+	Specify angle of dimension line	Nurodykite matmens linijos kampą
+	Specify angle of dimension text	Nurodykite matmens teksto kampą
+	Specify angle start point	Nurodykite kampo pradžios tašką
+	Specify angle vertex	Nurodykite kampo viršūnę
+	Specify angle vertex point	Nurodykite kampo viršūnės tašką
+	Specify arc length dimension location	Nurodykite lanko ilgio matmens vietą
+	Specify axis endpoint of ellipse	Nurodykite elipsės ašies galinį tašką
+	Specify base diameter	Nurodykite pagrindo skersmenį
+	Specify base point	Nurodykite bazinį tašką
+	Specify base point or displacement (drag with the middle mouse button for realtime pan)	Nurodykite bazinį tašką arba poslinkį (vilkite viduriniu pelės mygtuku, kad slinktumėte realiuoju laiku)
+	Specify base radius	Nurodykite pagrindo spindulį
+	Specify center of donut	Nurodykite žiedo centrą
+	Specify center of ellipse	Nurodykite elipsės centrą
+	Specify center of polygon	Nurodykite daugiakampio centrą
+	Specify center point for circle	Nurodykite apskritimo centrą
+	Specify center point of arc	Nurodykite lanko centrą
+	Specify center point of arc (hold Ctrl to switch direction)	Nurodykite lanko centrą (laikykite Ctrl, kad pakeistumėte kryptį)
+	Specify center point of array	Nurodykite masyvo centrą
+	Specify center point of base	Nurodykite pagrindo centrą
+	Specify corner of viewport	Nurodykite peržiūros lango kampą
+	Specify corner of window, enter a scale factor (nX or nXP)	Nurodykite lango kampą, įveskite mastelio koeficientą (nX arba nXP)
+	Specify diameter of circle	Nurodykite apskritimo skersmenį
+	Specify dimension arc line location	Nurodykite matmens lanko linijos vietą
+	Specify dimension line location	Nurodykite matmens linijos vietą
+	Specify distance between turns	Nurodykite atstumą tarp vijų
+	Specify distance to other axis	Nurodykite atstumą iki kitos ašies
+	Specify end angle	Nurodykite galinį kampą
+	Specify end point of arc	Nurodykite lanko galinį tašką
+	Specify end point of arc (hold Ctrl to switch direction)	Nurodykite lanko galinį tašką (laikykite Ctrl, kad pakeistumėte kryptį)
+	Specify ending width	Nurodykite galinį plotį
+	Specify ending width for next segment	Nurodykite kito segmento galinį plotį
+	Specify endpoint of arc	Nurodykite lanko galą
+	Specify endpoint of axis	Nurodykite ašies galinį tašką
+	Specify endpoint of line	Nurodykite linijos galinį tašką
+	Specify feature location	Nurodykite elemento vietą
+	Specify fillet radius	Nurodykite suapvalinimo spindulį
+	Specify fillet radius for rectangles	Nurodykite stačiakampių suapvalinimo spindulį
+	Specify first angle endpoint	Nurodykite pirmosios kampo kraštinės galinį tašką
+	Specify first chamfer distance	Nurodykite pirmąjį nusklembimo atstumą
+	Specify first chamfer distance for rectangles	Nurodykite pirmąjį stačiakampių nusklembimo atstumą
+	Specify first constraint point	Nurodykite pirmąjį apribojimo tašką
+	Specify first corner	Nurodykite pirmąjį kampą
+	Specify first corner point	Nurodykite pirmąjį kampo tašką
+	Specify first destination point	Nurodykite pirmąjį paskirties tašką
+	Specify first end point of circle's diameter	Nurodykite pirmąjį apskritimo skersmens galinį tašką
+	Specify first endpoint of edge	Nurodykite pirmąjį briaunos galinį tašką
+	Specify first extension line origin	Nurodykite pirmosios iškeliamosios linijos pradžią
+	Specify first point	Nurodykite pirmąjį tašką
+	Specify first point of mirror line	Nurodykite pirmąjį atspindžio linijos tašką
+	Specify first point on circle	Nurodykite pirmąjį apskritimo tašką
+	Specify first point on circle: _tan to	Nurodykite pirmąjį apskritimo tašką: _tan prie
+	Specify first source point	Nurodykite pirmąjį šaltinio tašką
+	Specify height	Nurodykite aukštį
+	Specify helix height	Nurodykite spiralės aukštį
+	Specify included angle	Nurodykite centrinį kampą
+	Specify included angle (hold Ctrl to switch direction)	Nurodykite centrinį kampą (laikykite Ctrl, kad pakeistumėte kryptį)
+	Specify insertion base point	Nurodykite įterpimo bazinį tašką
+	Specify insertion point	Nurodykite įterpimo tašką
+	Specify inside diameter of donut	Nurodykite žiedo vidinį skersmenį
+	Specify leader arrowhead location	Nurodykite išnašos rodyklės vietą
+	Specify leader endpoint	Nurodykite išnašos galinį tašką
+	Specify leader landing location	Nurodykite išnašos lentynėlės vietą
+	Specify length for rectangles	Nurodykite stačiakampių ilgį
+	Specify length of chord	Nurodykite stygos ilgį
+	Specify length of chord (hold Ctrl to switch direction)	Nurodykite stygos ilgį (laikykite Ctrl, kad pakeistumėte kryptį)
+	Specify length of segment	Nurodykite segmento ilgį
+	Specify line width for rectangles	Nurodykite stačiakampių linijos plotį
+	Specify location for new vertex	Nurodykite naujos viršūnės vietą
+	Specify minimum length of arc	Nurodykite mažiausią lanko ilgį
+	Specify new end point	Nurodykite naują galinį tašką
+	Specify new location for marked vertex	Nurodykite naują pažymėtos viršūnės vietą
+	Specify new width for all segments	Nurodykite naują visų segmentų plotį
+	Specify next point	Nurodykite kitą tašką
+	Specify offset distance	Nurodykite atitraukimo atstumą
+	Specify opposite corner	Nurodykite priešingą kampą
+	Specify other corner point	Nurodykite kitą kampo tašką
+	Specify other endpoint of axis	Nurodykite kitą ašies galinį tašką
+	Specify outside diameter of donut	Nurodykite žiedo išorinį skersmenį
+	Specify point	Nurodykite tašką
+	Specify point on object for first tangent of circle	Nurodykite objekto tašką pirmajai apskritimo liestinei
+	Specify point on object for second tangent of circle	Nurodykite objekto tašką antrajai apskritimo liestinei
+	Specify point on side to offset	Nurodykite tašką atitraukimo pusėje
+	Specify radius of arc	Nurodykite lanko spindulį
+	Specify radius of arc (hold Ctrl to switch direction)	Nurodykite lanko spindulį (laikykite Ctrl, kad pakeistumėte kryptį)
+	Specify radius of circle	Nurodykite apskritimo spindulį
+	Specify rotation angle	Nurodykite posūkio kampą
+	Specify rotation angle of text	Nurodykite teksto posūkio kampą
+	Specify scale factor	Nurodykite mastelio koeficientą
+	Specify second angle endpoint	Nurodykite antrosios kampo kraštinės galinį tašką
+	Specify second break point	Nurodykite antrąjį pertraukimo tašką
+	Specify second chamfer distance for rectangles	Nurodykite antrąjį stačiakampių nusklembimo atstumą
+	Specify second constraint point	Nurodykite antrąjį apribojimo tašką
+	Specify second destination point	Nurodykite antrąjį paskirties tašką
+	Specify second end point of circle's diameter	Nurodykite antrąjį apskritimo skersmens galinį tašką
+	Specify second endpoint of edge	Nurodykite antrąjį briaunos galinį tašką
+	Specify second extension line origin	Nurodykite antrosios iškeliamosios linijos pradžią
+	Specify second point	Nurodykite antrąjį tašką
+	Specify second point of arc	Nurodykite antrąjį lanko tašką
+	Specify second point of mirror line	Nurodykite antrąjį atspindžio linijos tašką
+	Specify second point on circle	Nurodykite antrąjį apskritimo tašką
+	Specify second point on circle: _tan to	Nurodykite antrąjį apskritimo tašką: _tan prie
+	Specify second point or <use first point as displacement>	Nurodykite antrąjį tašką arba <naudoti pirmąjį tašką kaip poslinkį>
+	Specify second source point	Nurodykite antrąjį šaltinio tašką
+	Specify side to offset	Nurodykite atitraukimo pusę
+	Specify start angle	Nurodykite pradinį kampą
+	Specify start point	Nurodykite pradžios tašką
+	Specify start point of arc	Nurodykite lanko pradžios tašką
+	Specify start point of polyline	Nurodykite polilinijos pradžios tašką
+	Specify start point of text	Nurodykite teksto pradžios tašką
+	Specify starting width	Nurodykite pradinį plotį
+	Specify starting width for next segment	Nurodykite kito segmento pradinį plotį
+	Specify tangent direction for the start point of arc	Nurodykite liestinės kryptį lanko pradžios taške
+	Specify the elevation for rectangles	Nurodykite stačiakampių aukštį
+	Specify thickness for rectangles	Nurodykite stačiakampių storį
+	Specify third point on circle	Nurodykite trečiąjį apskritimo tašką
+	Specify third point on circle: _tan to	Nurodykite trečiąjį apskritimo tašką: _tan prie
+	Specify third source point or <continue>	Nurodykite trečiąjį šaltinio tašką arba <tęsti>
+	Specify through point	Nurodykite tašką, per kurį eina objektas
+	Specify top diameter	Nurodykite viršutinio pagrindo skersmenį
+	Specify top radius	Nurodykite viršutinio pagrindo spindulį
+	Specify total angle	Nurodykite bendrąjį kampą
+	Specify total length	Nurodykite bendrąjį ilgį
+	Specify width for rectangles	Nurodykite stačiakampių plotį
+	Sphere	Sfera
+	Spline	Splainas
+	Spline Edit	Redaguoti splainą
+	Stack (type 1/2 then select)	Trupmena (įveskite 1/2 ir pažymėkite)
+	Standard	Standartinis
+	Start	Pradžia
+	Start Width	Pradinis plotis
+	Start X	Pradžia X
+	Start Y	Pradžia Y
+	Start angle	Pradinis kampas
+	Start, Center, Angle	Pradžia, centras, kampas
+	Start, Center, End	Pradžia, centras, galas
+	Start, Center, Length	Pradžia, centras, ilgis
+	Start, End, Angle	Pradžia, galas, kampas
+	Start, End, Direction	Pradžia, galas, kryptis
+	Start, End, Radius	Pradžia, galas, spindulys
+	Status	Būsena
+	Status Bar	Būsenos juosta
+	Stretch	Ištempti
+	Stretch Vertex	Ištempti viršūnę
+	Style: Standard	Stilius: Standard
+	Subtract	Atimti
+	Sweep	Tempti išilgai kelio
+	Switch Drawing	Perjungti brėžinį
+	Switch Layout	Perjungti maketą
+	Switch between model space in a viewport and paper space	Perjungti tarp modelio erdvės peržiūros lange ir popieriaus erdvės
+	Symmetric	Simetriškumas
+	Synchronize Attributes	Sinchronizuoti atributus
+	Synchronize Multiple-scale Positions	Sinchronizuoti kelių mastelių padėtis
+	TOP	VIRŠUS
+	Table	Lentelė
+	Table Breaks	Lentelės skaidymas
+	Table Cell Style	Lentelės langelio stilius
+	Table Style...	Lentelės stilius...
+	Table style	Lentelės stilius
+	Table...	Lentelė...
+	Tan, Tan, Radius	Liestinė, liestinė, spindulys
+	Tan, Tan, Tan	Liestinė, liestinė, liestinė
+	Tangent	Liestinė
+	Temporary track point	Laikinas sekimo taškas
+	Text	Tekstas
+	Text Editor	Teksto rengyklė
+	Text Height	Teksto aukštis
+	Text Objects Only	Tik teksto objektai
+	Text Style...	Teksto stilius...
+	Text height	Teksto aukštis
+	Text override	Teksto perrašymas
+	Text style	Teksto stilius
+	Thaw All Layers	Atšildyti visus sluoksnius
+	Thaw Layer	Atšildyti sluoksnį
+	The aperture is how near the cursor must come to a point for an object snap to find it.	Zona nurodo, kaip arti taško turi būti žymeklis, kad objektų pritraukimas jį rastų.
+	There is nothing here yet.	Čia kol kas nieko nėra.
+	Thickness	Storis
+	Time	Laikas
+	Time-sensitive right-click: a quick click is Enter, holding opens the menu	Nuo laiko priklausantis dešinysis spustelėjimas: greitas spustelėjimas – Enter, palaikius atidaromas meniu
+	To	Iki
+	To get started, create or open a drawing.	Norėdami pradėti, sukurkite arba atidarykite brėžinį.
+	Toggle PICKADD (off: each pick replaces the selection)	Perjungti PICKADD (išjungta: kiekvienas parinkimas pakeičia pasirinkimą)
+	Toggle PICKADD (on: picks add to the selection)	Perjungti PICKADD (įjungta: parinkimai pridedami prie pasirinkimo)
+	Tolerance...	Leidžiamasis nuokrypis...
+	Tool Bar	Įrankių juosta
+	Tool Sets	Įrankių rinkiniai
+	Tools	Įrankiai
+	Torus	Toras
+	Trace	Pėdsakas
+	Track orthogonally only	Sekti tik ortogonaliai
+	Track using all polar angle settings	Sekti naudojant visas polinio kampo nuostatas
+	Transparency	Skaidrumas
+	Trim	Apkarpyti
+	True Color	Tikroji spalva
+	Turn All Layers On	Įjungti visus sluoksnius
+	Turn Off Layer	Išjungti sluoksnį
+	Turn On Layer	Įjungti sluoksnį
+	Turn Quick Properties off (QPMODE)	Išjungti greitąsias ypatybes (QPMODE)
+	Turned off, a right-click while a command runs always opens the shortcut menu.	Išjungus, dešiniuoju pelės mygtuku spustelėjus vykdant komandą visada atidaromas kontekstinis meniu.
+	Type	Tipas
+	Type a command	Įveskite komandą
+	Type text; Enter starts a new paragraph	Rašykite tekstą; Enter pradeda naują pastraipą
+	UCS Icon	UCS piktograma
+	Undo	Anuliuoti
+	Undo (⌘Z)	Anuliuoti (⌘Z)
+	Ungroup	Išgrupuoti
+	Union	Sąjunga
+	Unisolate Layer	Atšaukti sluoksnio izoliavimą
+	Units Conversion	Vienetų konvertavimas
+	Units...	Vienetai...
+	Unload	Iškelti
+	Unloaded	Iškelta
+	Unlock Layer	Atrakinti sluoksnį
+	Unlock viewport	Atrakinti peržiūros langą
+	Unmerge Cells	Išskaidyti langelius
+	Unreferenced	Be nuorodų
+	Unresolved	Neišspręsta
+	Unsaved Layer State	Neįrašyta sluoksnių būsena
+	Up	Aukštyn
+	Update	Atnaujinti
+	Update Data Links	Atnaujinti duomenų saitus
+	Use System Setting	Naudoti sistemos nuostatą
+	Use for this layout	Naudoti šiam maketui
+	Use object linetype	Naudoti objekto linijos tipą
+	Use object lineweight	Naudoti objekto linijos storį
+	User	Naudotojas
+	User Parameters	Naudotojo parametrai
+	User Preferences	Naudotojo nuostatos
+	Username	Naudotojo vardas
+	VP Color	Spalva peržiūros lange
+	VP Freeze	Užšaldymas peržiūros lange
+	Value	Reikšmė
+	Value:	Reikšmė:
+	Variables	Kintamieji
+	Version	Versija
+	Version 2000	Versija 2000
+	Version 2004	Versija 2004
+	Version 2007	Versija 2007
+	Version 2010	Versija 2010
+	Version 2013	Versija 2013
+	Version 2018	Versija 2018
+	Version {version}	Versija {version}
+	Vertical	Vertikalus
+	VerticalDistance	Vertikalus atstumas
+	View	Rodinys
+	ViewCube	Rodinių kubas
+	Viewport	Peržiūros langas
+	Viewport Layer Freeze	Užšaldyti sluoksnį peržiūros lange
+	Viewport Properties	Peržiūros lango ypatybės
+	Viewport is locked	Peržiūros langas užrakintas
+	Viewport scale	Peržiūros lango mastelis
+	Viewport {id}	Peržiūros langas {id}
+	Viewports	Peržiūros langai
+	Volume	Tūris
+	WCS	WCS
+	White	Balta
+	Width factor	Pločio koeficientas
+	Window	Langas
+	Wipeout	Maskavimas
+	Workspace Switching	Darbo sričių perjungimas
+	Write Block	Įrašyti bloką
+	X	X
+	Xline	Pagalbinė linija
+	Y	Y
+	Yellow	Geltona
+	Yes	Taip
+	Zoom	Mastelis
+	Zoom All	Rodyti viską
+	Zoom Dynamic	Dinaminis mastelio keitimas
+	Zoom Extents	Rodyti visą apimtį
+	Zoom In	Artinti
+	Zoom Object	Rodyti objektą
+	Zoom Out	Tolinti
+	Zoom Previous	Ankstesnis rodinys
+	Zoom Realtime	Mastelio keitimas realiuoju laiku
+	Zoom Window	Rodyti langą
+	Zoom sensitivity	Mastelio keitimo jautrumas
+	error	klaida
+	min	min.
+	objects	objektai
+	{contributors} · {commits}	{contributors} · {commits}
+	{kind} (constraint {id})	{kind} (apribojimas {id})
+	{kind} constraint {name} = {expression}  (double-click to edit)	{kind} apribojimas {name} = {expression}  (dukart spustelėkite, kad redaguotumėte)
+	{name}: {distance} < {angle}°	{name}: {distance} < {angle}°
+	ƒx  New User Parameter	ƒx  Naujas naudotojo parametras
+	ΔLOC	Δeil.
+	−Bin	−bin.
+	−LOC	−eil.
+	⌘↩ to finish	⌘↩ – baigti
+@plural	{n} commit	{n} pakeitimas|{n} pakeitimai|{n} pakeitimų
+@plural	{n} contributor	{n} bendraautoris|{n} bendraautoriai|{n} bendraautorių
+	Check for Updates…	Tikrinti, ar yra naujinių…
+	DraftCraft is up to date.	DraftCraft naujausios versijos.
+	Could not check for updates.	Nepavyko patikrinti, ar yra naujinių.
+	Add to Working Set	Pridėti prie darbinio rinkinio
+	Add: Pick points	Pridėti: parinkti taškus
+	Add: Select objects	Pridėti: pasirinkti objektus
+	Add…	Pridėti…
+	Alias	Sinonimas
+	Alias file: {file}	Sinonimų failas: {file}
+	Align Multileaders	Lygiuoti daugybines išnašas
+	Analyze Shapes	Analizuoti figūras
+	Analyze Usage	Analizuoti naudojimą
+	Animation Effects	Animacijos efektai
+	Animation effects	Animacijos efektai
+	Associative	Asociatyvus
+	Backup copy	Atsarginė kopija
+	Block to create or edit	Kuriamas arba redaguojamas blokas
+	Bottom left	Apačioje kairėje
+	Bottom right	Apačioje dešinėje
+	Boundaries	Kontūrai
+	Boundaries picked: {n}	Parinkta kontūrų: {n}
+	Break-line Symbol	Pertraukimo linijos simbolis
+	Centered	Centruotas
+	Change Properties	Keisti ypatybes
+	Choose the command the alias starts.	Pasirinkite komandą, kurią paleidžia sinonimas.
+	Click the ruler to add a tab stop, right-click to remove one	Spustelėkite liniuotę, kad pridėtumėte tabuliavimo žymę; spustelėkite dešiniuoju mygtuku, kad ją pašalintumėte
+	Click to set new origin	Spustelėkite, kad nustatytumėte naują pradžios tašką
+	Close Block Editor	Uždaryti blokų rengyklę
+	Collect	Surinkti
+	Collect Multileaders	Surinkti daugybines išnašas
+	Color 1	Spalva 1
+	Color 2	Spalva 2
+	Command	Komanda
+	Convert Text to Mtext	Konvertuoti tekstą į daugiaeilutį tekstą
+	Create backup copy with each save	Kurti atsarginę kopiją kiekvieno įrašymo metu
+	Create separate hatches	Kurti atskiras brūkšniuotes
+	Crossing selection color:	Kertančiojo pasirinkimo spalva:
+	Curved	Lenktas
+	Customize	Tinkinti
+	Default to boundary extents	Numatyta – kontūro apimtis
+	Define each corner of the selection window with a separate click.	Kiekvieną pasirinkimo lango kampą nurodykite atskiru spustelėjimu.
+	Discard	Atmesti
+	Drag Dynamic Grip	Vilkti dinaminę rankenėlę
+	Dynamic Block Data	Dinaminio bloko duomenys
+	Dynamic Block Grips	Dinaminio bloko rankenėlės
+	Dynamic Block Reference	Dinaminio bloko nuoroda
+	Edit Block Definition	Redaguoti bloko apibrėžtį
+	Edit Command Aliases (PGP)...	Redaguoti komandų sinonimus (PGP)...
+	Edit Multileader	Redaguoti daugybinę išnašą
+	Edit Reference In-Place	Redaguoti nuorodą vietoje
+	Edit…	Redaguoti…
+	Evaluate LISP	Vykdyti LISP
+	Exclude:	Neįtraukti:
+	Explode Attributes to Text	Išskaidyti atributus į tekstą
+	Express Tools	Express įrankiai
+	Font	Šriftas
+	Grips	Rankenėlės
+	Groups	Grupės
+	Hatch Pick	Parinkti brūkšniuotę
+	Hatch and Gradient	Brūkšniuotė ir gradientas
+	Hatch origin	Brūkšniuotės pradžios taškas
+	Hatches	Brūkšniuotės
+	Hemispherical	Pusrutulinis
+	Ignore	Nepaisyti
+	Imperial (inches)	Imperiniai (coliai)
+	Implied Loops	Numanomi kontūrai
+	Indicate selection area	Nurodykite pasirinkimo sritį
+	Interface scale	Sąsajos mastelis
+	Inverted	Apverstas
+	Island	Sala
+	Island detection	Salų aptikimas
+	Italic	Kursyvas
+	Justify	Lygiuotė
+	Load Application...	Įkelti programą...
+	Metric (millimetres)	Metriniai (milimetrai)
+	More than {n} aliases.	Daugiau nei {n} sinonimų.
+	Move/Copy/Rotate	Perkelti / kopijuoti / pasukti
+	Multiline text	Daugiaeilutis tekstas
+	New and the first drawing at startup use these units unless a default template is set (QNEWTEMPLATE).	Nauji brėžiniai ir pirmasis brėžinys paleidus programą naudoja šiuos vienetus, jei nenustatytas numatytasis šablonas (QNEWTEMPLATE).
+	New block	Naujas blokas
+	No alias file loaded. REINIT replaces these aliases with a file's.	Sinonimų failas neįkeltas. REINIT šiuos sinonimus pakeičia failo sinonimais.
+	Not a number or distance: {text}	Tai nėra skaičius ar atstumas: {text}
+	Object grouping	Objektų grupavimas
+	Object selection limit for display of grips	Objektų pasirinkimo riba rankenėlėms rodyti
+	Objects on locked layers	Objektai užrakintuose sluoksniuose
+	Open in Block Editor	Atidaryti blokų rengyklėje
+	Origin: {x}, {y}	Pradžios taškas: {x}, {y}
+	Outer	Išorinis
+	Overline	Brūkšnys virš teksto
+	Preview	Peržiūra
+	Query Texts	Teksto užklausa
+	Save Block	Įrašyti bloką
+	Save Block As	Įrašyti bloką kaip
+	Save Layout as Template	Įrašyti maketą kaip šabloną
+	Save Reference Edits	Įrašyti nuorodos pakeitimus
+	Save alias	Įrašyti sinonimą
+	Save changes to block "{name}"?	Įrašyti bloko „{name}“ pakeitimus?
+	Select boundaries to remove	Pasirinkite šalinamus kontūrus
+	Select using two clicks only	Pasirinkti tik dviem spustelėjimais
+	Selection Area Effect	Pasirinkimo srities efektas
+	Selection Preview Filter	Pasirinkimo peržiūros filtras
+	Selection area opacity:	Pasirinkimo srities nepermatomumas:
+	Selection effect color	Pasirinkimo efekto spalva
+	Selection modes	Pasirinkimo režimai
+	Selection preview	Pasirinkimo peržiūra
+	Set Dynamic Property	Nustatyti dinaminę ypatybę
+	Shape	Figūra
+	Sheet Books to PDF...	Lapų rinkiniai į PDF...
+	Show grips	Rodyti rankenėles
+	Specified origin	Nurodytas pradžios taškas
+	Spherical	Sferinis
+	Tables	Lentelės
+	Text color	Teksto spalva
+	Top left	Viršuje kairėje
+	Top right	Viršuje dešinėje
+	Type an alias name.	Įveskite sinonimo pavadinimą.
+	Underline	Pabraukimas
+	Units of new drawings	Naujų brėžinių vienetai
+	Unsaved changes	Neįrašyti pakeitimai
+	Use current origin	Naudoti dabartinį pradžios tašką
+	Visual Effect Settings	Vaizdo efektų nuostatos
+	Visual Effect Settings...	Vaizdo efektų nuostatos...
+	When a command is active	Kai komanda aktyvi
+	When no command is active	Kai jokia komanda neaktyvi
+	Window selection color:	Lango pasirinkimo spalva:
+	Working Set	Darbinis rinkinys
+	Xref and Block In-place Editing	Išorinių nuorodų ir blokų redagavimas vietoje
+	Xrefs	Išorinės nuorodos
+	built-in	integruotas
+	overrides built-in	pakeičia integruotą
+	{alias} is already defined; select it and use Edit.	{alias} jau apibrėžtas; pasirinkite jį ir naudokite Redaguoti.
+	{command} is an unknown command.	{command} – nežinoma komanda.
+	Find All	Rasti visus
+	Find what:	Ko ieškoti:
+	Match case	Skirti didžiąsias ir mažąsias raides
+	Replace	Pakeisti
+	Replace All	Pakeisti visus
+	Replace with:	Kuo pakeisti:
+	Replacement text	Pakaitinis tekstas
+	Results	Rezultatai
+	Searches the current space.	Ieškoma dabartinėje erdvėje.
+	Text to find	Ieškomas tekstas
+	Whole words	Ištisi žodžiai
+	Nothing found	Nieko nerasta
+	E	R
+	N	Š
+	S	P
+	W	V
+	B	B
+	DraftCraft	DraftCraft
+	Clear Recent Files	Išvalyti naujausius failus
+	contains authoring elements. Open in Block Editor?	turi kūrimo elementų. Atidaryti blokų rengyklėje?
+	Custom	Pasirinktinis
+	Open Recent	Atidaryti naujausią
+	This drawing	Šis brėžinys
+	Arrow size	Rodyklės dydis
+	Dim scale overall	Bendrasis matmenų mastelis
+	Precision	Tikslumas
+	Apply to Layout	Taikyti maketui
+	Center the plot	Centruoti spaudinį
+	Enter block names to extract	Įveskite išgaunamų blokų pavadinimus
+	Enter geometric characteristic	Įveskite geometrinę charakteristiką
+	Enter name of LISP file to load	Įveskite įkeliamo LISP failo pavadinimą
+	First corner	Pirmasis kampas
+	Fit to paper	Pritaikyti prie popieriaus
+	Landscape	Gulsčias
+	Limits	Ribos
+	Opposite corner	Priešingas kampas
+	Orientation	Orientacija
+	Paper size	Popieriaus dydis
+	Plot area	Spausdinimo sritis
+	Plot object lineweights	Spausdinti objektų linijų storius
+	Plot offset	Spausdinimo poslinkis
+	Plot transparency	Spausdinti skaidrumą
+	Portrait	Stačias
+	Printer/plotter	Spausdintuvas / braižytuvas
+	Window <	Langas <
+	X offset (mm)	X poslinkis (mm)
+	Y offset (mm)	Y poslinkis (mm)
+	AutoLISP (LSP)	AutoLISP (LSP)
+	Angstroms	Angstremai
+	Architectural	Architektūriniai
+	Astronomical Units	Astronominiai vienetai
+	Centimeters	Centimetrai
+	Decameters	Dekametrai
+	Decimal	Dešimtainiai
+	Decimal Degrees	Dešimtainiai laipsniai
+	Decimeters	Decimetrai
+	Deg/Min/Sec	Laipsn./min./sek.
+	Don't Save	Neįrašyti
+	Drawing Units	Brėžinio vienetai
+	Engineering	Inžineriniai
+	Feet	Pėdos
+	Fractional	Trupmeniniai
+	Gigameters	Gigametrai
+	Grads	Gradai
+	Hectometers	Hektometrai
+	Inches	Coliai
+	Insertion scale	Įterpimo mastelis
+	Kilometers	Kilometrai
+	Light Years	Šviesmečiai
+	Meters	Metrai
+	Microinches	Mikrocoliai
+	Microns	Mikronai
+	Miles	Mylios
+	Millimeters	Milimetrai
+	Mils	Miliai
+	Nanometers	Nanometrai
+	Parsecs	Parsekai
+	Radians	Radianai
+	Sample output	Išvesties pavyzdys
+	Save changes to {name}?	Įrašyti {name} pakeitimus?
+	Scientific	Moksliniai
+	Surveyor's Units	Matininkų vienetai
+	Unitless	Be vienetų
+	Units to scale inserted content	Įterpiamo turinio mastelio vienetai
+	US Survey Feet	JAV matininkų pėdos
+	US Survey Inch	JAV matininkų colis
+	US Survey Mile	JAV matininkų mylia
+	US Survey Yard	JAV matininkų jardas
+	Yards	Jardai
+	Your changes will be lost if you don't save them.	Jei neįrašysite pakeitimų, jie bus prarasti.
+	Layouts	Maketai
+	Associate	Susieti
+	Clip Xref	Apkirpti išorinę nuorodą
+	Xref Clip Frame	Išorinės nuorodos apkirpimo rėmelis
+	Minimize	Sumažinti
+	Maximize	Išdidinti
+	Restore Down	Atkurti dydį
+	DraftCraft and the DraftCraft logo are trademarks of DraftCraft Engineering Ventures.	DraftCraft ir DraftCraft logotipas yra DraftCraft Engineering Ventures prekių ženklai.
+	Conic	Kūginis pjūvis
+	Spline Fit	Splainas per pritaikymo taškus
+	Spline CV	Splainas per valdymo viršūnes
+	Specify start point of conic	Nurodykite kūginio pjūvio pradžios tašką
+	Specify apex (where the end tangents meet)	Nurodykite viršūnę (kur susikerta galinės liestinės)
+	Specify end point of conic	Nurodykite kūginio pjūvio galinį tašką
+	Specify rho or a point on the conic	Nurodykite rho arba kūginio pjūvio tašką
+	Check for Updates...	Tikrinti, ar yra naujinių...
+	Check for Updates	Tikrinti, ar yra naujinių
+	Update Available	Yra naujinys
+	DraftCraft {version} is available.	Galima gauti DraftCraft {version}.
+	You have version {version}.	Jūsų versija: {version}.
+	Do you want to download the update?	Ar norite atsisiųsti naujinį?
+	What's new	Kas naujo
+	What's New	Kas naujo
+	Download	Atsisiųsti
+	Later	Vėliau
+	Skip This Version	Praleisti šią versiją
+	DraftCraft is up to date (version {version}).	DraftCraft naujausios versijos ({version}).
+	Do you want to install the update now?	Ar norite įdiegti naujinį dabar?
+	Update Now	Atnaujinti dabar
+	Open the release page	Atidaryti leidimo puslapį
+	This copy of DraftCraft can't update itself.	Ši DraftCraft kopija negali savęs atnaujinti.
+	Updating DraftCraft	Atnaujinama DraftCraft
+	Update Failed	Atnaujinti nepavyko
+	Installing DraftCraft {version}	Diegiama DraftCraft {version}
+	Downloading: {done} of {total} MB	Atsisiunčiama: {done} iš {total} MB
+	Installing…	Diegiama…
+	Starting the download…	Pradedamas atsisiuntimas…
+	The connection dropped; trying again…	Ryšys nutrūko; bandoma dar kartą…
+	DraftCraft {version} is installed.	DraftCraft {version} įdiegta.
+	Restart DraftCraft to use it. If you restart later, it opens the next time you start DraftCraft.	Paleiskite DraftCraft iš naujo, kad ją naudotumėte. Jei paleisite vėliau, ji bus atidaryta kitą kartą paleidus DraftCraft.
+	Restart Now	Paleisti iš naujo dabar
+	The update could not be installed.	Naujinio įdiegti nepavyko.
+	You can download it from the release page instead.	Jį galite atsisiųsti iš leidimo puslapio.
+	2D Wireframe	2D karkasas
+	Annotate	Anotuoti
+	Blocks Palette	Blokų paletė
+	CAD Standards	CAD standartai
+	Commands	Komandos
+	2D Drafting	2D braižymas
+	Edit Aliases	Redaguoti sinonimus
+	Image	Vaizdas
+	Palettes	Paletės
+	Top	Viršus
+	Units	Vienetai
+	Workspace	Darbo sritis
+	Ribbon	Juostelė
+	PDF Underlay...	PDF pagrindas...
+	PDF Import	PDF importavimas
+	PDF Underlay	PDF pagrindas
+	Underlay Layers	Pagrindo sluoksniai
+	Raster Image Reference...	Rastrinio vaizdo nuoroda...
+	Close Text Editor	Uždaryti teksto rengyklę
+	Image Clip	Apkirpti vaizdą
+	PDF Clip	Apkirpti PDF
+	Image Adjust	Koreguoti vaizdą
+	PDF Adjust	Koreguoti PDF
+	Adjust...	Koreguoti...
+	Parameter	Parametras
+	Action	Veiksmas
+	DesignCenter	Dizaino centras
+	Tool Palettes	Įrankių paletės
+	Sheet Set Manager	Lapų rinkinių tvarkytuvė
+	Type the drawing's path, then press Enter.	Įveskite brėžinio kelią ir paspauskite Enter.
+	Drawing file	Brėžinio failas
+	Folder	Aplankas
+	Linetypes	Linijų tipai
+	Text Styles	Teksto stiliai
+	Dimension Styles	Matmenų stiliai
+	Table Styles	Lentelių stiliai
+	Multileader Styles	Daugybinių išnašų stiliai
+	Multiline Styles	Multilinijų stiliai
+	Add to Drawing	Pridėti į brėžinį
+	Create Tool Palette	Kurti įrankių paletę
+	Nothing of this kind in the file.	Faile nėra tokio tipo elementų.
+	Open a drawing to see its blocks, layers and styles.	Atidarykite brėžinį, kad pamatytumėte jo blokus, sluoksnius ir stilius.
+	Delete Palette	Šalinti paletę
+	New Palette	Nauja paletė
+	No tool palettes.	Įrankių palečių nėra.
+	This palette is empty: add a command below, or make a palette from DesignCenter.	Ši paletė tuščia: pridėkite komandą žemiau arba sukurkite paletę iš dizaino centro.
+	Delete Tool	Šalinti įrankį
+	Add Command	Pridėti komandą
+	New Sheet Set...	Naujas lapų rinkinys...
+	Open Sheet Set...	Atidaryti lapų rinkinį...
+	Sheet sets (DCSS)	Lapų rinkiniai (DCSS)
+	Sheet set file	Lapų rinkinio failas
+	Make or open a sheet set to list its sheets.	Sukurkite arba atidarykite lapų rinkinį, kad būtų išvardyti jo lapai.
+	Add Drawing...	Pridėti brėžinį...
+	Publish to PDF...	Publikuoti į PDF...
+	No sheets yet: add a drawing's layouts.	Lapų dar nėra: pridėkite brėžinio maketus.
+	Number	Numeris
+	Title	Pavadinimas
+	Move Up	Perkelti aukštyn
+	Move Down	Perkelti žemyn
+	Sheet Set (DCSS)	Lapų rinkinys (DCSS)
+	Close Tool Palettes	Uždaryti įrankių paletes
+	Close DesignCenter	Uždaryti dizaino centrą
+	Close Sheet Set Manager	Uždaryti lapų rinkinių tvarkytuvę
+	Manage Tool Palettes	Tvarkyti įrankių paletes
+	Changes apply at once; Save Current As keeps them in a workspace.	Pakeitimai įsigalioja iš karto; „Įrašyti dabartinę kaip“ juos išsaugo darbo srityje.
+	Click layers to show only them; Ctrl or Shift adds to the choice.	Spustelėkite sluoksnius, kad būtų rodomi tik jie; Ctrl arba Shift papildo pasirinkimą.
+	Current Workspace	Dabartinė darbo sritis
+	Customize Interface	Tinkinti sąsają
+	Customize User Interface	Tinkinti naudotojo sąsają
+	Customize...	Tinkinti...
+	Edit Aliases...	Redaguoti sinonimus...
+	Force object color and linetype to ByLayer	Priverstinai nustatyti objekto spalvą ir linijos tipą „Pagal sluoksnį“
+	Geographic Location	Geografinė vieta
+	Geographic Location...	Geografinė vieta...
+	Latitude	Platuma
+	Longitude	Ilguma
+	North direction	Šiaurės kryptis
+	Layer Translation Mappings	Sluoksnių vertimo atitiktys
+	Layer Translator	Sluoksnių vertėjas
+	Layer Translator...	Sluoksnių vertėjas...
+	Layer Walk	Sluoksnių peržvalga
+	Layer Walk...	Sluoksnių peržvalga...
+	Location	Vieta
+	Set Location	Nustatyti vietą
+	Remove Location	Pašalinti vietą
+	The drawing's origin is at this place (WGS 84 degrees).	Brėžinio pradžios taškas yra šioje vietoje (WGS 84 laipsniai).
+	Map	Susieti
+	New layer name	Naujo sluoksnio pavadinimas
+	No mappings yet: pick layers on the left, a name on the right, then Map.	Atitikčių dar nėra: kairėje parinkite sluoksnius, dešinėje – pavadinimą, tada spustelėkite „Susieti“.
+	Translate	Versti
+	Translate From	Versti iš
+	Translate To	Versti į
+	Restore on exit	Atkurti išeinant
+	Point Cloud	Taškų debesis
+	Point Cloud...	Taškų debesis...
+	Point clouds (XYZ, LAS)	Taškų debesys (XYZ, LAS)
+	ZIP archive	ZIP archyvas
+	eTransmit	eTransmit
+	eTransmit...	eTransmit...
+	Quick Access Toolbar	Sparčiosios prieigos įrankių juosta
+	Rename	Pervadinti
+	Reset to Standard	Atstatyti standartines
+	Ribbon Tabs	Juostelės skirtukai
+	Save Current As	Įrašyti dabartinę kaip
+	Save Current As...	Įrašyti dabartinę kaip...
+	Save Workspace	Įrašyti darbo sritį
+	User Interface	Naudotojo sąsaja
+	Workspace Settings	Darbo srities nuostatos
+	Workspace Settings...	Darbo srities nuostatos...
+	Workspace name	Darbo srities pavadinimas
+	Workspace:	Darbo sritis:
+	Workspaces	Darbo sritys
+	Interface...	Sąsaja...
+	Export Attribute Information...	Eksportuoti atributų informaciją...
+	Import Attribute Information...	Importuoti atributų informaciją...
+	Export Attributes	Eksportuoti atributus
+	Import Attributes	Importuoti atributus
+	Text, tab-delimited (TXT)	Tekstas, atskirtas tabuliacija (TXT)
+	Import Settings	Importuoti nuostatas
+	Export Settings	Eksportuoti nuostatas
+	Import Settings...	Importuoti nuostatas...
+	Export Settings...	Eksportuoti nuostatas...
+	DraftCraft settings (TOML)	DraftCraft nuostatos (TOML)
+	Total Area and Length	Bendras plotas ir ilgis
+	Total Area	Bendras plotas
+	Specify point to place the totals as text	Nurodykite tašką, kuriame sumos bus įterptos kaip tekstas
+	Metric	Metriniai
+	Imperial	Imperiniai
+	A new drawing in millimeters	Naujas brėžinys milimetrais
+	A new drawing in inches	Naujas brėžinys coliais
+	A new drawing in centimeters	Naujas brėžinys centimetrais
+	Metric (centimetres)	Metriniai (centimetrai)
+	Join the ArtCraft Discord…	Prisijunkite prie ArtCraft Discord…
+	Join us on Discord	Prisijunkite prie mūsų Discord
+	One of the Crafting Apps by the ArtCraft team and community.	Viena iš Crafting Apps programų, kurias kuria ArtCraft komanda ir bendruomenė.
+	Change	Keisti
+	Multiple Insert	Daugybinis įterpimas
+	Ctrl+Enter to apply	Ctrl+Enter – taikyti
+	Edit Text	Redaguoti tekstą
+	The drawing changed. Close the window and open it again.	Brėžinys pasikeitė. Uždarykite langą ir atidarykite jį iš naujo.
+	DView	DView
+	Raster Images	Rastriniai vaizdai
+	Xref	Išorinė nuoroda
+	Backup copies are off, so the current file will be replaced.	Atsarginės kopijos išjungtos, todėl dabartinis failas bus pakeistas.
+	DXF 2010 and earlier keep them. Use Save As to keep them in the drawing.	DXF 2010 ir senesnės versijos juos išsaugo. Naudokite „Įrašyti kaip“, kad išsaugotumėte juos brėžinyje.
+	DXF keeps them. Use Save As to keep them in the drawing.	DXF juos išsaugo. Naudokite „Įrašyti kaip“, kad išsaugotumėte juos brėžinyje.
+	Save Anyway	Vis tiek įrašyti
+	Save cancelled: {path} was not changed.	Įrašymas atšauktas: {path} nepakeistas.
+	Saving {name} will remove content	Įrašius {name}, bus pašalinta dalis turinio
+	The current file doesn't look whole, so {name} stays as it is and the current file will be replaced.	Dabartinis failas neatrodo vientisas, todėl {name} lieka nepakeistas, o dabartinis failas bus pakeistas.
+	The current file is kept as {name} until the next save.	Dabartinis failas išsaugomas kaip {name} iki kito įrašymo.
+	This format can't keep these objects yet: {objects}.	Šis formatas dar negali išsaugoti šių objektų: {objects}.
+	{count} more types	Dar tipų: {count}
+	Additional Tools	Papildomi įrankiai
+	Keyboard Shortcuts...	Spartieji klavišai...
+	Keyboard Shortcuts	Spartieji klavišai
+	Replaces the shortcut of {commands}	Pakeičia šių komandų spartųjį klavišą: {commands}
+	Needs Ctrl, Alt or a function key	Reikia Ctrl, Alt arba funkcinio klavišo
+	Press the keys	Paspauskite klavišus
+	Back to DraftCraft's shortcut	Grąžinti DraftCraft spartųjį klavišą
+	A shortcut you give wins over DraftCraft's own. Changes apply at once and are kept for next time.	Jūsų priskirtas spartusis klavišas turi pirmenybę prieš DraftCraft numatytąjį. Pakeitimai įsigalioja iš karto ir išsaugomi kitam kartui.
+	Turned off, a right-click while a command runs does what Right-Click Customization sets for Command mode.	Išjungus, dešinysis spustelėjimas vykdant komandą veikia taip, kaip komandos režimui nustatyta dešiniojo spustelėjimo tinkinime.
+	Right-Click Customization...	Dešiniojo spustelėjimo tinkinimas...
+	Right-Click Customization	Dešiniojo spustelėjimo tinkinimas
+	Turn on time-sensitive right-click	Įjungti nuo laiko priklausantį dešinįjį spustelėjimą
+	Longer click duration:	Ilgesnio spustelėjimo trukmė:
+	milliseconds	milisekundės
+	While a command runs, a quick click is Enter and a longer click opens the shortcut menu.	Vykdant komandą greitas spustelėjimas – Enter, o ilgesnis spustelėjimas atidaro kontekstinį meniu.
+	Default Mode	Numatytasis režimas
+	No objects selected and no command running:	Nepasirinkta jokių objektų ir nevykdoma jokia komanda:
+	Edit Mode	Redagavimo režimas
+	Objects selected and no command running:	Pasirinkti objektai ir nevykdoma jokia komanda:
+	Repeat last command	Kartoti paskutinę komandą
+	Shortcut Menu	Kontekstinis meniu
+	Command Mode	Komandos režimas
+	While a command runs:	Vykdant komandą:
+	ENTER	ENTER
+	Shortcut Menu: always enabled	Kontekstinis meniu: visada įjungtas
+	Shortcut Menu: enabled when command options are present	Kontekstinis meniu: įjungtas, kai yra komandos parinkčių
+	Import: there is no file dialog here; run ALIASEDIT with the file's contents using its text parameter.	Importavimas: čia nėra failų dialogo lango; paleiskite ALIASEDIT su failo turiniu, naudodami jo parametrą text.
+	Aliases are saved in your DraftCraft profile and survive restarts.	Sinonimai įrašomi jūsų DraftCraft profilyje ir išlieka paleidus iš naujo.
+	Import…	Importuoti…
+	Run ALIASEDIT with the file's contents using its text parameter.	Paleiskite ALIASEDIT su failo turiniu, naudodami jo parametrą text.
+	Importing a file replaces your {n} aliases, and any changes not applied yet.	Importavus failą bus pakeisti jūsų sinonimai ({n}) ir visi dar netaikyti pakeitimai.
+	Import and replace	Importuoti ir pakeisti
+	Keep my aliases	Palikti mano sinonimus
+	{n} more warnings; see the command line.	Dar įspėjimų: {n}; žr. komandų eilutę.
+	Unit	Vienetas
+	Drawing units: {unit}, {format}	Brėžinio vienetai: {unit}, {format}
+	NEW DRAWING	NAUJAS BRĖŽINYS
+	OPEN	ATIDARYTI
+	WORKSPACE	DARBO SRITIS

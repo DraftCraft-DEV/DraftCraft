@@ -1,1 +1,1695 @@
-# placeholder
+# DraftCraft Latvian (Latviešu) interface catalog — original translations.
+# License: MIT OR Apache-2.0 (the repository LICENSE-MIT and LICENSE-APACHE).
+# Written from DraftCraft's English strings by WithShalom (Shalom) with Claude Code (AI-assisted); not yet reviewed by a native speaker.
+# No proprietary translations or other products' string tables were consulted or copied.
+# UTF-8: context<TAB>English source<TAB>translation.
+# Empty context = ordinary label; @plural = |-separated plural forms with {n}.
+# Keep command IDs, keywords, technology/product names and user data unchanged.
+	  Cancel  	  Atcelt  
+	  OK  	  Labi  
+	 or [	 vai [
+	% of all commits	% no visiem iesūtījumiem
+	* Wildcard Match	* Aizstājējzīmju atbilsme
+	*VARIES*	*DAŽĀDI*
+	+  |  Top  |  2D Wireframe	+  |  Augšskats  |  2D karkass
+	+Bin	+bin.
+	+LOC	+rind.
+	1 Viewport	1 skatvieta
+	2 Points	2 punkti
+	2 Viewports	2 skatvietas
+	2D Solid	2D aizpildījums
+	3 Points	3 punkti
+	3 Viewports	3 skatvietas
+	3D Face	3D skaldne
+	3D Mouse	3D pele
+	3D Mouse Navigation	3D peles navigācija
+	3D Mouse...	3D pele...
+	3D Operations	3D operācijas
+	3D Polyline	3D polilīnija
+	3D mouse busy, possibly 3DxWare or missing device permissions	3D pele ir aizņemta, iespējams, 3DxWare dēļ vai trūkst ierīces atļauju
+	3D mouse connected	3D pele pievienota
+	3D mouse disconnected	3D pele atvienota
+	3D mouse input could not be started	Neizdevās palaist 3D peles ievadi
+	3D mouse input is unavailable on this platform	3D peles ievade šajā platformā nav pieejama
+	4 Viewports	4 skatvietas
+	< Less than	< Mazāks nekā
+	<> Not Equal	<> Nav vienāds
+	= Equals	= Vienāds
+	> Greater than	> Lielāks nekā
+	A built-in table: editing it keeps an edited copy in the drawing.	Iebūvēta tabula: rediģējot to, rasējumā tiek saglabāta rediģēta kopija.
+	A drawing opened from a file keeps that file's format.	No faila atvērts rasējums saglabā šī faila formātu.
+	A variable name starts with a letter and has only letters, digits and _	Mainīgā nosaukums sākas ar burtu un satur tikai burtus, ciparus un _
+	About	Par
+	About DraftCraft	Par DraftCraft
+	Absolute	Absolūts
+	Accessibility	Pieejamība
+	Add	Pievienot
+	Add Current Scale	Pievienot pašreizējo mērogu
+	Add Leader	Pievienot norādi
+	Add Vertex	Pievienot virsotni
+	Add/Delete Scales...	Pievienot/dzēst mērogus...
+	Additional angles	Papildu leņķi
+	Align	Līdzināt
+	Align Text	Līdzināt tekstu
+	Aligned	Līdzināts
+	All	Visi
+	All Annotation Objects	Visi anotāciju objekti
+	All Scales	Visi mērogi
+	All Used Layers	Visi izmantotie slāņi
+	All files	Visi faili
+	An array that would create more objects than this is refused.	Masīvs, kas izveidotu vairāk objektu nekā šis skaits, tiek noraidīts.
+	Angle	Leņķis
+	Angular	Leņķa
+	Annotation Visibility	Anotāciju redzamība
+	Annotation scale	Anotāciju mērogs
+	Annotative Object Scale	Anotatīvā objekta mērogs
+	Annotative Update	Atjaunināt anotatīvos objektus
+	Apparent Intersection	Šķietamais krustpunkts
+	Append to current selection set	Pievienot pašreizējai atlases kopai
+	Apply	Lietot
+	Apply to:	Lietot:
+	Apply true color	Lietot patieso krāsu
+	Arc	Loks
+	Arc Length	Loka garums
+	Area	Laukums
+	Arrange Panel	Sakārtot paneli
+	Array	Masīvs
+	Attach	Pievienot
+	Attach DWG...	Pievienot DWG...
+	Attribute	Atribūts
+	Attribute Definition	Atribūta definīcija
+	Attribute Display	Atribūtu attēlošana
+	Audit	Pārbaude
+	Auto (system language)	Automātiski (sistēmas valoda)
+	Auto Constrain	Automātiskā ierobežošana
+	AutoConstrain	Automātiski ierobežot
+	Automatic save every	Automātiski saglabāt ik pēc
+	Automatic save file location	Automātiskās saglabāšanas failu atrašanās vieta
+	Axis, End	Ass, gals
+	Base	Bāzes punkts
+	Baseline	Bāzes līnija
+	Batch Publish	Pakešpublicēšana
+	Batch Publish...	Pakešpublicēšana...
+	Binary assets added	Pievienotie binārie resursi
+	Binary assets removed	Noņemtie binārie resursi
+	Bind	Saistīt
+	Bind...	Saistīt...
+	Blend	Gluda pāreja
+	Block	Bloks
+	Block Attribute Manager...	Bloka atribūtu pārvaldnieks...
+	Block Description...	Bloka apraksts...
+	Block Editor	Bloku redaktors
+	Block Reference	Bloka atsauce
+	Block...	Bloks...
+	Blocks	Bloki
+	Blue	Zila
+	Bold	Treknraksts
+	Boolean	Būla operācijas
+	Boundary	Robeža
+	Boundary...	Robeža...
+	Box	Paralēlskaldnis
+	Break	Pārtraukt
+	Break At Point	Pārtraukt punktā
+	Bring Above Objects	Pārvietot virs objektiem
+	Bring Annotations to Front	Pārvietot anotācijas uz priekšu
+	Bring to Front	Pārvietot uz priekšu
+	Bulleted list	Aizzīmju saraksts
+	ByBlock	Pēc bloka
+	ByColor	Pēc krāsas
+	ByLayer	Pēc slāņa
+	DraftCraft Help	DraftCraft palīdzība
+	DraftCraft keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts.	DraftCraft saglabā šīs preferences, objektu piesaistes režīmus un rasēšanas slēdžus jūsu lietotāja kontam un atjauno tos startēšanas laikā.
+	Calibrate	Kalibrēt
+	Calibrate 3D Mouse	Kalibrēt 3D peli
+	Cancel	Atcelt
+	Cartesian (x, y)	Dekarta (x, y)
+	Center	Centrs
+	Center Line	Centra līnija
+	Center Mark	Centra atzīme
+	Center X	Centrs X
+	Center Y	Centrs Y
+	Center Z	Centrs Z
+	Center, Diameter	Centrs, diametrs
+	Center, Radius	Centrs, rādiuss
+	Center, Start, Angle	Centrs, sākums, leņķis
+	Center, Start, End	Centrs, sākums, beigas
+	Center, Start, Length	Centrs, sākums, garums
+	Chamfer	Nošķelt
+	Change Space	Mainīt telpu
+	Change to Current Layer	Pārvietot uz pašreizējo slāni
+	Changed: {n}	Mainīti: {n}
+	Changes apply at once and are kept for next time.	Izmaiņas stājas spēkā uzreiz un tiek saglabātas nākamajai reizei.
+	Circle	Aplis
+	Circumference	Apkārtmērs
+	Clear	Notīrīt
+	Clear Command History	Notīrīt komandu vēsturi
+	Reset Suggestion Order	Atiestatīt ieteikumu secību
+	Clear History	Notīrīt vēsturi
+	Clip	Apcirpt
+	Clip Viewport	Apcirpt skatvietu
+	Clipboard	Starpliktuve
+	Close	Aizvērt
+	Close All	Aizvērt visu
+	Close All Other Drawings	Aizvērt visus pārējos rasējumus
+	Close Array Editing	Beigt masīva rediģēšanu
+	Close Comparison	Aizvērt salīdzinājumu
+	Export Comparison	Eksportēt salīdzinājumu
+	Closed	Slēgts
+	Coincident	Sakritība
+	Collapse Palettes	Sakļaut paletes
+	Collapse Tool Sets	Sakļaut rīku kopas
+	Collinear	Kolinearitāte
+	Color	Krāsa
+	Color 8	Krāsa 8
+	Color 9	Krāsa 9
+	Color Index	Krāsas indekss
+	Color-dependent	Atkarīgs no krāsas
+	Color...	Krāsa...
+	Command Aliases	Komandu aizstājvārdi
+	Command History	Komandu vēsture
+	Command Line	Komandrinda
+	Command Line History Lines	Komandrindas vēstures rindas
+	Command Reference	Komandu uzziņas
+	Command line history	Komandrindas vēsture
+	Commits	Iesūtījumi
+	Company	Uzņēmums
+	Compare Drawings...	Salīdzināt rasējumus...
+	Computer-aided design and drafting: an open-source, clean-room CAD application written in pure Rust.	Datorizēta projektēšana un rasēšana: atvērtā pirmkoda, neatkarīgi izstrādāta CAD lietotne, kas rakstīta tīrā Rust valodā.
+	Concentric	Koncentriskums
+	Cone	Konuss
+	Constraint Bars	Ierobežojumu joslas
+	Constraint Settings	Ierobežojumu iestatījumi
+	Construction Line	Palīglīnija
+	Contents	Saturs
+	Continue	Turpināt
+	Contributors	Līdzautori
+	Control Vertices	Vadības virsotnes
+	Convert	Konvertēt
+	Convert to Arc	Konvertēt par loku
+	Convert to Line	Konvertēt par līniju
+	Copy	Kopēt
+	Copy Full File Path	Kopēt pilno faila ceļu
+	Copy History	Kopēt vēsturi
+	Copy Layout	Kopēt izkārtojumu
+	Copy Nested Objects	Kopēt iegultos objektus
+	Copy Selection	Kopēt atlasi
+	Copy as JSON	Kopēt kā JSON
+	Copy with Base Point	Kopēt ar bāzes punktu
+	Count	Skaitīt
+	Count List	Skaitīšanas saraksts
+	Count Table	Skaitīšanas tabula
+	Create Block	Izveidot bloku
+	Creates a user parameter	Izveido lietotāja parametru
+	Crosshair size	Krustveida kursora izmērs
+	Ctrl+Enter to finish	Ctrl+Enter – pabeigt
+	Current Scale Only	Tikai pašreizējais mērogs
+	Current layer	Pašreizējais slānis
+	Current selection	Pašreizējā atlase
+	Current: {color}	Pašreizējā: {color}
+	Cut	Izgriezt
+	Cut with Base Point	Izgriezt ar bāzes punktu
+	Cyan	Ciāna
+	Cylinder	Cilindrs
+	DWG	DWG
+	DWG Reference...	DWG atsauce...
+	DXF	DXF
+	Dark	Tumšs
+	Data Extraction...	Datu izgūšana...
+	Data Link...	Datu saite...
+	Default	Noklusējums
+	Default Save Format	Noklusējuma saglabāšanas formāts
+	Default Save Version	Noklusējuma saglabāšanas versija
+	Default save version	Noklusējuma saglabāšanas versija
+	Define Attributes	Definēt atribūtus
+	Define Attributes...	Definēt atribūtus...
+	Defined width	Definētais platums
+	Degree	Pakāpe
+	Degrees of Freedom	Brīvības pakāpes
+	Degrees of freedom: {n}	Brīvības pakāpes: {n}
+	Delete	Dzēst
+	Delete Column	Dzēst kolonnu
+	Delete Constraints	Dzēst ierobežojumus
+	Delete Current Scale	Dzēst pašreizējo mērogu
+	Delete Dimension Style	Dzēst izmēru stilu
+	Delete Duplicate Objects	Dzēst dublētos objektus
+	Delete Layer	Dzēst slāni
+	Delete Layer State	Dzēst slāņu stāvokli
+	Delete Layout	Dzēst izkārtojumu
+	Delete Row	Dzēst rindu
+	Delete Text Style	Dzēst teksta stilu
+	Delta X	Delta X
+	Delta Y	Delta Y
+	Description	Apraksts
+	Deselect All	Noņemt visu atlasi
+	Detach	Atvienot
+	Diameter	Diametrs
+	Dim style	Izmēru stils
+	Dimension	Izmērs
+	Dimension Break	Izmēra pārtraukums
+	Dimension Edit	Izmēra rediģēšana
+	Dimension Objects Only	Tikai izmēru objekti
+	Dimension Space	Izmēru atstarpes
+	Dimension Style Override	Izmēru stila aizstāšana
+	Dimension Style...	Izmēru stils...
+	Dimension Text Edit	Izmēra teksta rediģēšana
+	Dimension style	Izmēru stils
+	Dimensional Constraint	Izmēru ierobežojums
+	Dimensional Constraint Parameters	Izmēru ierobežojumu parametri
+	Dimensional Constraints	Izmēru ierobežojumi
+	Disassociate Dimensions	Atsaistīt izmērus
+	Display	Attēlojums
+	Display name	Parādāmais nosaukums
+	Display plot styles	Rādīt drukas stilus
+	Distance	Attālums
+	Divide	Dalīt
+	Do not plot (click: plot)	Nedrukāt (noklikšķiniet: drukāt)
+	Donut	Gredzens
+	Double-click to edit the description	Veiciet dubultklikšķi, lai rediģētu aprakstu
+	Down	Uz leju
+	Drafting	Rasēšana
+	Drafting Settings	Rasēšanas iestatījumi
+	Drafting Settings...	Rasēšanas iestatījumi...
+	Draw	Zīmēt
+	Draw Order	Zīmēšanas secība
+	Drawing (DWG)	Rasējums (DWG)
+	Drawing (DXF)	Rasējums (DXF)
+	Drawing Limits	Rasējuma robežas
+	Drawing Recovery Manager...	Rasējumu atkopšanas pārvaldnieks...
+	Drawing Template (DWT)	Rasējuma veidne (DWT)
+	Drawing Utilities	Rasējuma utilītas
+	Drawing as bytes	Rasējums baitos
+	Drawings (DWG, DXF)	Rasējumi (DWG, DXF)
+	Drawings with no file yet are saved in the default version. 0 minutes turns automatic save off.	Rasējumi, kuriem vēl nav faila, tiek saglabāti noklusējuma versijā. 0 minūtes izslēdz automātisko saglabāšanu.
+	Dynamic	Dinamisks
+	Dynamic Dimensions	Dinamiskie izmēri
+	Dynamic Input	Dinamiskā ievade
+	Dynamic Input (F12)	Dinamiskā ievade (F12)
+	Edit	Rediģēt
+	Edit Array	Rediģēt masīvu
+	Edit Attributes...	Rediģēt atribūtus...
+	Edit Table Cell	Rediģēt tabulas šūnu
+	Edit Text...	Rediģēt tekstu...
+	Elevation	Pacēlums
+	Ellipse	Elipse
+	Elliptical Arc	Eliptisks loks
+	Enable 3D mouse navigation	Iespējot 3D peles navigāciju
+	Enable Dynamic Input (F12)	Iespējot dinamisko ievadi (F12)
+	End Object Isolation	Beigt objektu izolēšanu
+	End Width	Beigu platums
+	End X	Beigas X
+	End Y	Beigas Y
+	End angle	Beigu leņķis
+	Endpoint	Galapunkts
+	Enter	Enter
+	Enter Top, Zero or Bottom.	Ievadiet Top, Zero vai Bottom.
+	Enter a fit data option	Ievadiet pielāgošanas datu opciju
+	Enter a pattern name	Ievadiet raksta nosaukumu
+	Enter a vertex editing option	Ievadiet virsotnes rediģēšanas opciju
+	Enter an option	Ievadiet opciju
+	Enter angle of xline	Ievadiet palīglīnijas leņķi
+	Enter angle of xline (0)	Ievadiet palīglīnijas leņķi (0)
+	Enter area of rectangle in current units	Ievadiet taisnstūra laukumu pašreizējās mērvienībās
+	Enter attribute prompt	Ievadiet atribūta uzvedni
+	Enter attribute tag name	Ievadiet atribūta birkas nosaukumu
+	Enter attribute value	Ievadiet atribūta vērtību
+	Enter block name	Ievadiet bloka nosaukumu
+	Enter constraint type	Ievadiet ierobežojuma tipu
+	Enter continuity	Ievadiet nepārtrauktību
+	Enter default attribute value	Ievadiet atribūta noklusējuma vērtību
+	Enter degree of spline	Ievadiet splaina pakāpi
+	Enter delta angle	Ievadiet leņķa izmaiņu
+	Enter delta length	Ievadiet garuma izmaiņu
+	Enter dimension text	Ievadiet izmēra tekstu
+	Enter dimension text (<> = measurement)	Ievadiet izmēra tekstu (<> = izmērītā vērtība)
+	Enter dimension value or [name=expression]	Ievadiet izmēra vērtību vai [nosaukums=izteiksme]
+	Enter dimension variable name to override	Ievadiet aizstājamā izmēru mainīgā nosaukumu
+	Enter justification type	Ievadiet līdzinājuma tipu
+	Enter leader text	Ievadiet norādes tekstu
+	Enter mline scale	Ievadiet multilīnijas mērogu
+	Enter mode	Ievadiet režīmu
+	Enter name of block to insert	Ievadiet ievietojamā bloka nosaukumu
+	Enter new text	Ievadiet jauno tekstu
+	Enter next point	Ievadiet nākamo punktu
+	Enter number of columns	Ievadiet kolonnu skaitu
+	Enter number of data rows	Ievadiet datu rindu skaitu
+	Enter number of items	Ievadiet elementu skaitu
+	Enter number of items along path	Ievadiet elementu skaitu pa ceļu
+	Enter number of sides	Ievadiet malu skaitu
+	Enter number of turns	Ievadiet vijumu skaitu
+	Enter percentage length	Ievadiet garumu procentos
+	Enter rectangle length	Ievadiet taisnstūra garumu
+	Enter rectangle width	Ievadiet taisnstūra platumu
+	Enter scale factor	Ievadiet mēroga koeficientu
+	Enter text	Ievadiet tekstu
+	Enter text (use \P for new paragraphs)	Ievadiet tekstu (jaunai rindkopai izmantojiet \P)
+	Enter the number of segments	Ievadiet segmentu skaitu
+	Enter twist direction of helix	Ievadiet spirāles vijuma virzienu
+	Entire drawing	Viss rasējums
+	Equal	Vienādība
+	Erase	Dzēst
+	Evaluate	Novērtēt
+	Exclude from new selection set	Izslēgt no jaunās atlases kopas
+	Explode	Izjaukt
+	Export	Eksportēt
+	Export Table	Eksportēt tabulu
+	Export to PDF...	Eksportēt uz PDF...
+	Export...	Eksportēt...
+	Expression	Izteiksme
+	Extend	Pagarināt
+	Extension	Pagarinājums
+	Extents	Apjoms
+	External Reference	Ārējā atsauce
+	External References	Ārējās atsauces
+	Extrude	Izspiest
+	File	Fails
+	File Tab	Faila cilne
+	Fillet	Noapaļot
+	Filter	Filtrs
+	Filters	Filtri
+	Find and Replace	Atrast un aizstāt
+	Find...	Atrast...
+	First	Pirmais
+	First commit	Pirmais iesūtījums
+	Fit Points	Pielāgošanas punkti
+	Fix	Fiksēt
+	Flatten Objects	Saplacināt objektus
+	Format	Formāts
+	Freehand	Brīvrokas
+	Freeze	Iesaldēt
+	Freeze Layer	Iesaldēt slāni
+	Freeze in new viewports	Iesaldēt jaunajās skatvietās
+	Freeze/Thaw	Iesaldēt/atkausēt
+	Freeze/Thaw in all viewports	Iesaldēt/atkausēt visās skatvietās
+	Freeze/Thaw in the current viewport	Iesaldēt/atkausēt pašreizējā skatvietā
+	From	No
+	From Template...	No veidnes...
+	General	Vispārīgi
+	Geometric Center	Ģeometriskais centrs
+	Geometric Constraint	Ģeometriskais ierobežojums
+	Geometric Constraints	Ģeometriskie ierobežojumi
+	Geometry	Ģeometrija
+	Get Variable	Iegūt mainīgo
+	Get View	Iegūt skatu
+	Get from the Drawing	Iegūt no rasējuma
+	Global	Globāls
+	Global width	Globālais platums
+	Grab bag	Dažādi
+	Gradient	Gradients
+	Gradient...	Gradients...
+	Grayscale	Pelēktoņi
+	Green	Zaļa
+	Grid (F7)	Režģis (F7)
+	Grid Display	Režģa attēlošana
+	Grid On (F7)	Režģis ieslēgts (F7)
+	Grid snap	Piesaiste režģim
+	Grid spacing	Režģa solis
+	Grip Edit	Rediģēšana ar tvērējiem
+	Grip Mirror	Spoguļot ar tvērēju
+	Grip Option	Tvērēja opcija
+	Grip Rotate	Pagriezt ar tvērēju
+	Grip Scale	Mērogot ar tvērēju
+	Grip Stretch	Izstiept ar tvērēju
+	Grip size	Tvērēju izmērs
+	Group	Grupēt
+	Group Edit	Rediģēt grupu
+	Group Options	Grupas opcijas
+	Group Selection	Grupas atlase
+	Hatch	Šrafējums
+	Hatch Edit	Rediģēt šrafējumu
+	Hatch Pattern	Šrafējuma raksts
+	Hatch Patterns	Šrafējuma raksti
+	Hatch...	Šrafējums...
+	Height	Augstums
+	Height: {height}	Augstums: {height}
+	Helix	Spirāle
+	Help	Palīdzība
+	Hide All	Paslēpt visu
+	Hide All Constraint Bars	Paslēpt visas ierobežojumu joslas
+	Hide All Dynamic Dimensions	Paslēpt visus dinamiskos izmērus
+	Hide DraftCraft	Paslēpt DraftCraft
+	Hide Layer List	Paslēpt slāņu sarakstu
+	Hide Objects	Paslēpt objektus
+	Hide Others	Paslēpt citus
+	Hide Palette	Paslēpt paleti
+	Hide Palettes	Paslēpt paletes
+	History	Vēsture
+	Hold Shift to add to the selection	Turiet nospiestu Shift, lai pievienotu atlasei
+	Home	Sākums
+	Horizontal	Horizontāls
+	HorizontalDistance	Horizontālais attālums
+	How to apply:	Kā lietot:
+	ID Point	Punkta koordinātas
+	Import	Importēt
+	Import...	Importēt...
+	In	Tuvināt
+	In-window Menu Bar	Izvēļņu josla logā
+	Include in new selection set	Iekļaut jaunajā atlases kopā
+	Increment angle	Leņķa pieaugums
+	Index Color	Indeksētā krāsa
+	Index color: {index}	Indeksētā krāsa: {index}
+	Infer Constraints	Secināt ierobežojumus
+	Inquiry	Informācija
+	Insert	Ievietot
+	Insert Block	Ievietot bloku
+	Insert Column	Ievietot kolonnu
+	Insert Row	Ievietot rindu
+	Insert Table Formula	Ievietot tabulas formulu
+	Insert tab	Ievietot tabulēšanas rakstzīmi
+	Insert this block	Ievietot šo bloku
+	Insertion	Ievietošanas punkts
+	Insertion X	Ievietošana X
+	Insertion Y	Ievietošana Y
+	Insertion Z	Ievietošana Z
+	Inspect Constraints	Pārbaudīt ierobežojumus
+	Inspect Drawing	Pārbaudīt rasējumu
+	Inspection	Pārbaudes
+	Interface Language	Saskarnes valoda
+	Interface Theme	Saskarnes motīvs
+	Interface language	Saskarnes valoda
+	Interface theme	Saskarnes motīvs
+	Intersect	Šķēlums
+	Intersection	Krustpunkts
+	Isolate	Izolēt
+	Isolate Layer	Izolēt slāni
+	Isolate Objects	Izolēt objektus
+	Isometric Drafting	Izometriskā rasēšana
+	Isometric Plane	Izometriskā plakne
+	Isometric snap	Izometriskā piesaiste
+	Jogged	Ar lūzumu
+	Jogged Linear	Lineārs ar lūzumu
+	Join	Savienot
+	Keep an editable copy of this table in the drawing	Saglabāt rediģējamu šīs tabulas kopiju rasējumā
+	Keep the system cursor visible over the drawing area	Rādīt sistēmas kursoru virs zīmēšanas apgabala
+	Language	Valoda
+	Largest array	Lielākais masīvs
+	Last	Pēdējais
+	Last commit	Pēdējais iesūtījums
+	Layer	Slānis
+	Layer Delete	Slāņa dzēšana
+	Layer Match	Saskaņot slāni
+	Layer Merge	Sapludināt slāņus
+	Layer Off	Izslēgt slāni
+	Layer Properties	Slāņa rekvizīti
+	Layer Properties Manager	Slāņu rekvizītu pārvaldnieks
+	Layer Properties Manager — current viewport	Slāņu rekvizītu pārvaldnieks — pašreizējā skatvieta
+	Layer State	Slāņu stāvoklis
+	Layer States Manager...	Slāņu stāvokļu pārvaldnieks...
+	Layer Tools	Slāņu rīki
+	Layer contains objects (double-click to make current)	Slānī ir objekti (veiciet dubultklikšķi, lai to padarītu par pašreizējo)
+	Layer is empty (double-click to make current)	Slānis ir tukšs (veiciet dubultklikšķi, lai to padarītu par pašreizējo)
+	Layers	Slāņi
+	Layers Palette	Slāņu palete
+	Layers displayed: {shown} of {total}.   Current layer: {layer}	Attēloti slāņi: {shown} no {total}.   Pašreizējais slānis: {layer}
+	Layout	Izkārtojums
+	Layout list	Izkārtojumu saraksts
+	Layout paper	Izkārtojuma papīrs
+	Layout {name}: {table}	Izkārtojums {name}: {table}
+	Leader	Norāde
+	Leaders Only	Tikai norādes
+	Left	Pa kreisi
+	Left device button: zoom extents. Right device button: calibrate.	Ierīces kreisā poga: tālummaiņa līdz apjomam. Ierīces labā poga: kalibrēt.
+	Length	Garums
+	Length X	Garums X
+	Length Y	Garums Y
+	Lengthen	Mainīt garumu
+	Light	Gaišs
+	Line	Līnija
+	Line delta	Rindu izmaiņa
+	Linear	Lineārs
+	Lines +/−	Rindas +/−
+	Lines added	Pievienotās rindas
+	Lines deleted	Dzēstās rindas
+	Lines of Command History	Komandu vēstures rindas
+	Linetype	Līnijas tips
+	Linetype Scale	Līnijas tipa mērogs
+	Linetype scale	Līnijas tipa mērogs
+	Linetype...	Līnijas tips...
+	Lineweight	Līnijas biezums
+	Lineweight...	Līnijas biezums...
+	List	Saraksts
+	List Blocks	Bloku saraksts
+	List Dimension Styles	Izmēru stilu saraksts
+	List Groups	Grupu saraksts
+	List Layer States	Slāņu stāvokļu saraksts
+	List Layouts	Izkārtojumu saraksts
+	List System Variables	Sistēmas mainīgo saraksts
+	List Text Styles	Teksta stilu saraksts
+	Load all	Ielādēt visus
+	Load...	Ielādēt...
+	Loaded	Ielādēts
+	Loaded linetypes	Ielādētie līniju tipi
+	Lock	Bloķēt
+	Lock Layer	Bloķēt slāni
+	Lock viewport	Bloķēt skatvietu
+	Lock/Unlock	Bloķēt/atbloķēt
+	Loft	Veidot pa šķērsgriezumiem
+	Ltscale	Līnijas tipa mērogs
+	MIT OR Apache-2.0. Not affiliated with Autodesk, Inc.	MIT OR Apache-2.0. Nav saistīts ar Autodesk, Inc.
+	MODEL	MODELIS
+	MText	Vairākrindu teksts
+	Magenta	Fuksīna
+	Major line every	Galvenā līnija ik pēc
+	Make Current	Padarīt par pašreizējo
+	Make Object's Layer Current	Padarīt objekta slāni par pašreizējo
+	Make it a block of this drawing, keeping its layer names	Padarīt to par šī rasējuma bloku, saglabājot tā slāņu nosaukumus
+	Make it a block of this drawing; its layers become NAME$0$LAYER	Padarīt to par šī rasējuma bloku; tā slāņi kļūst par NAME$0$LAYER
+	Make...	Izveidot...
+	Match Layer	Saskaņot slāni
+	Match Properties	Saskaņot rekvizītus
+	Measure	Mērīt
+	Measure Distance	Mērīt attālumu
+	Measure Geometry	Mērīt ģeometriju
+	Merge Cells	Sapludināt šūnas
+	Merged PRs	Sapludinātie pieprasījumi (PR)
+	Mid Between 2 Points	Viduspunkts starp 2 punktiem
+	Midpoint	Viduspunkts
+	Mirror	Spoguļot
+	Model	Modelis
+	Model Space (in viewport)	Modeļa telpa (skatvietā)
+	Model background	Modeļa fons
+	Modeling	Modelēšana
+	Models	Modeļi
+	Modify	Modificēt
+	More toolbar commands	Vairāk rīkjoslas komandu
+	Move	Pārvietot
+	Move sideways to pan; push/pull or twist to zoom.	Pārvietojiet uz sāniem, lai bīdītu skatu; spiediet/velciet vai pagrieziet, lai tālummainītu.
+	Multileader	Multinorāde
+	Multileader Style...	Multinorādes stils...
+	Multileader style	Multinorādes stils
+	Multiline	Multilīnija
+	Multiline Style...	Multilīnijas stils...
+	Multiline Text	Vairākrindu teksts
+	Multiline Text...	Vairākrindu teksts...
+	Multiline...	Multilīnija...
+	Multiple	Vairāki
+	Multiple Point	Vairāki punkti
+	My	Mani
+	My properties: not available yet	Mani rekvizīti: vēl nav pieejami
+	Name	Nosaukums
+	Name (A–Z)	Nosaukums (A–Ž)
+	Named	Nosauktie
+	Named Viewports...	Nosauktās skatvietas...
+	Named Views...	Nosauktie skati...
+	Nearest	Tuvākais
+	New	Jauns
+	New (metric)	Jauns (metriskais)
+	New CTB	Jauna CTB
+	New Drawing	Jauns rasējums
+	New Drawing (⌘N)	Jauns rasējums (⌘N)
+	New Drawing...	Jauns rasējums...
+	New Layer	Jauns slānis
+	New Layout	Jauns izkārtojums
+	New STB	Jauna STB
+	New VP Freeze	Iesaldēt jaunā skatvietā
+	New Viewports...	Jaunas skatvietas...
+	New from Template...	Jauns no veidnes...
+	New layout	Jauns izkārtojums
+	New state name	Jaunā stāvokļa nosaukums
+	New style	Jauns stils
+	Next Change	Nākamā atšķirība
+	No	Nē
+	No blocks defined in this drawing.	Šajā rasējumā nav definēts neviens bloks.
+	No contributor data was built into this copy.	Šajā kopijā nav iekļauti līdzautoru dati.
+	No external references are attached.	Nav pievienota neviena ārējā atsauce.
+	No model credits were built into this copy.	Šajā kopijā nav iekļauta informācija par modeļiem.
+	No plot style tables.	Nav drukas stilu tabulu.
+	No saved layer states	Nav saglabātu slāņu stāvokļu
+	No selection	Nav atlases
+	No supported 3D mouse found	Netika atrasta atbalstīta 3D pele
+	Node	Mezgls
+	None	Nav
+	Normal	Parasts
+	Not Found	Nav atrasts
+	Not available	Nav pieejams
+	Not available yet	Vēl nav pieejams
+	Not loaded	Nav ielādēts
+	Numbered list	Numurēts saraksts
+	OK	Labi
+	Object	Objekts
+	Object Snap	Objektu piesaiste
+	Object Snap (F3)	Objektu piesaiste (F3)
+	Object Snap On (F3)	Objektu piesaiste ieslēgta (F3)
+	Object Snap Tracking	Objektu piesaistes izsekošana
+	Object Snap Tracking (F11)	Objektu piesaistes izsekošana (F11)
+	Object Snap Tracking Settings	Objektu piesaistes izsekošanas iestatījumi
+	Object snap aperture	Objektu piesaistes apertūra
+	Object snap marker size	Objektu piesaistes marķiera izmērs
+	Object type:	Objekta tips:
+	Oblique	Slīps
+	Off	Izslēgts
+	Offset	Nobīdīt
+	On	Ieslēgts
+	On/Off	Ieslēgt/izslēgt
+	Only in this drawing: {n}	Tikai šajā rasējumā: {n}
+	Only in {name}: {n}	Tikai {name}: {n}
+	Oops	Atjaunot dzēstos
+	Open	Atvērt
+	Open (⌘O)	Atvērt (⌘O)
+	Open Sample Drawing	Atvērt parauga rasējumu
+	Open Xref	Atvērt ārējo atsauci
+	Open a drawing first.	Vispirms atveriet rasējumu.
+	Open and Save	Atvēršana un saglabāšana
+	Open sample drawing	Atvērt parauga rasējumu
+	Open...	Atvērt...
+	Operator:	Operators:
+	Options	Opcijas
+	Options...	Opcijas...
+	Orbit	Orbīta
+	Ordinate	Ordināta
+	Ortho (F8)	Ortogonālais režīms (F8)
+	Ortho Mode	Ortogonālais režīms
+	Ortho Mode (F8)	Ortogonālais režīms (F8)
+	Osnap Settings...	Objektu piesaistes iestatījumi...
+	Out	Tālināt
+	Over-constrained	Pārmērīgi ierobežots
+	Overlay	Pārklājums
+	Override	Aizstāt
+	PAPER	PAPĪRS
+	PRs	Pieprasījumi (PR)
+	Page Setup Manager	Lappuses iestatījumu pārvaldnieks
+	Page Setup Manager...	Lappuses iestatījumu pārvaldnieks...
+	Pan	Bīdīt skatu
+	Pan Down	Bīdīt skatu uz leju
+	Pan Left	Bīdīt skatu pa kreisi
+	Pan Right	Bīdīt skatu pa labi
+	Pan Up	Bīdīt skatu uz augšu
+	Pan sensitivity	Skata bīdīšanas jutība
+	Paper Space	Papīra telpa
+	Parallel	Paralēlisms
+	Parameters Manager	Parametru pārvaldnieks
+	Parametric	Parametriskā
+	Paste	Ielīmēt
+	Paste as Block	Ielīmēt kā bloku
+	Paste to Command Line	Ielīmēt komandrindā
+	Paste to Original Coordinates	Ielīmēt sākotnējās koordinātās
+	Path Array	Masīvs pa ceļu
+	Pattern	Raksts
+	Percent	Procenti
+	Perpendicular	Perpendikularitāte
+	Pickbox size	Atlases lodziņa izmērs
+	Plot	Drukāt
+	Plot (click: do not plot)	Drukāt (noklikšķiniet: nedrukāt)
+	Plot Preview	Drukas priekšskatījums
+	Plot Style Manager	Drukas stilu pārvaldnieks
+	Plot Style Manager...	Drukas stilu pārvaldnieks...
+	Plot Style...	Drukas stils...
+	Plot Styles...	Drukas stili...
+	Plot Window	Drukas logs
+	Plot style	Drukas stils
+	Plot style attached to	Drukas stils piesaistīts
+	Plot style table	Drukas stilu tabula
+	Plot table type	Drukas tabulas tips
+	Plotter Manager	Ploteru pārvaldnieks
+	Plotter Manager...	Ploteru pārvaldnieks...
+	Plus/minus	Plus/mīnus
+	Point	Punkts
+	Point Filters	Punktu filtri
+	Point Style...	Punkta stils...
+	Polar (distance < angle)	Polārās (attālums < leņķis)
+	Polar Array	Polārais masīvs
+	Polar Tracking	Polārā izsekošana
+	Polar Tracking (F10)	Polārā izsekošana (F10)
+	Polar Tracking On (F10)	Polārā izsekošana ieslēgta (F10)
+	Polar angle measurement	Polārā leņķa mērīšana
+	Polar distance	Polārais attālums
+	Polar: {distance} < {angle}°	Polārās: {distance} < {angle}°
+	PolarSnap	Polārā piesaiste
+	Polygon	Daudzstūris
+	Polygonal	Daudzstūra
+	Polygonal Viewport	Daudzstūra skatvieta
+	Polyline	Polilīnija
+	Polyline Edit	Rediģēt polilīniju
+	Position X	Pozīcija X
+	Position Y	Pozīcija Y
+	Position Z	Pozīcija Z
+	Previous	Iepriekšējais
+	Previous Change	Iepriekšējā atšķirība
+	Previous Layer	Iepriekšējais slānis
+	Primitives	Primitīvi
+	Print	Drukāt
+	Print...	Drukāt...
+	Profiles	Profili
+	Properties	Rekvizīti
+	Properties Inspector	Rekvizītu inspektors
+	Properties:	Rekvizīti:
+	Proxy	Starpniekobjekts
+	Purge	Iztīrīt neizmantotos
+	Pyramid	Piramīda
+	Quadrant	Kvadrants
+	Query Entities	Objektu vaicājums
+	Quick	Ātrs
+	Quick Dimension	Ātrā izmēru noteikšana
+	Quick Properties	Ātrie rekvizīti
+	Quick Select	Ātrā atlase
+	Quick Select Properties	Ātrās atlases rekvizīti
+	Quick Select...	Ātrā atlase...
+	QuickCalc	Ātrais kalkulators
+	QuickCalc Pick	Ātrā kalkulatora atlase
+	Quit DraftCraft	Iziet no DraftCraft
+	Radius	Rādiuss
+	Raster Image	Rastra attēls
+	Ray	Stars
+	Read-only	Tikai lasāms
+	Real name	Īstais vārds
+	Realtime	Reāllaikā
+	Reassociate Dimensions	Atkārtoti sasaistīt izmērus
+	Recalculate Table Formulas	Pārrēķināt tabulas formulas
+	Recent	Nesenie
+	Recent Commands	Nesenās komandas
+	Recent Input	Nesenā ievade
+	Recover...	Atkopt...
+	Rectangle	Taisnstūris
+	Rectangular	Taisnstūra
+	Rectangular Array	Taisnstūra masīvs
+	Rectangular snap	Taisnstūra piesaiste
+	Red	Sarkana
+	Redo	Atcelt atsaukšanu
+	Redo (⇧⌘Z)	Atcelt atsaukšanu (⇧⌘Z)
+	Redraw	Pārzīmēt
+	Reference Manager	Atsauču pārvaldnieks
+	Reference Name	Atsauces nosaukums
+	References: {n}	Atsauces: {n}
+	Regen	Reģenerēt
+	Regen All	Reģenerēt visu
+	Region	Reģions
+	Region/Mass Properties	Reģiona/masas rekvizīti
+	Reinitialize	Inicializēt atkārtoti
+	Relative	Relatīvs
+	Relative to last segment	Attiecībā pret pēdējo segmentu
+	Release the 3D mouse to calibrate its resting position	Atlaidiet 3D peli, lai kalibrētu tās miera stāvokli
+	Reload	Pārlādēt
+	Reload All	Pārlādēt visu
+	Remove	Noņemt
+	Remove Leader	Noņemt norādi
+	Remove Vertex	Noņemt virsotni
+	Remove the viewport override	Noņemt skatvietas aizstājumu
+	Rename Dimension Style	Pārdēvēt izmēru stilu
+	Rename Layer	Pārdēvēt slāni
+	Rename Layer State	Pārdēvēt slāņu stāvokli
+	Rename Layout	Pārdēvēt izkārtojumu
+	Rename Text Style	Pārdēvēt teksta stilu
+	Rename...	Pārdēvēt...
+	Repeat {command}	Atkārtot {command}
+	Replace Block...	Aizstāt bloku...
+	Requires a point (x,y, @dx,dy or @d<a).	Nepieciešams punkts (x,y, @dx,dy vai @d<a).
+	Reset Palettes	Atiestatīt paletes
+	Reset Panel Layout	Atiestatīt paneļu izkārtojumu
+	Reset keeps the interface language.	Atiestatot saskarnes valoda tiek saglabāta.
+	Reset to Defaults	Atiestatīt noklusējuma vērtības
+	Restore	Atjaunot
+	Restore Layer State	Atjaunot slāņu stāvokli
+	Reverse	Apvērst
+	Reverse the order	Apvērst secību
+	Reverse zoom direction	Apvērst tālummaiņas virzienu
+	Revision Cloud	Pārskatīšanas mākonis
+	Revolve	Rotēt ap asi
+	Right	Pa labi
+	Rotate	Pagriezt
+	Rotation	Pagrieziens
+	Run Script...	Palaist skriptu...
+	SVG drawings (SVG, SVGZ)	SVG rasējumi (SVG, SVGZ)
+	Save	Saglabāt
+	Save (⌘S)	Saglabāt (⌘S)
+	Save As	Saglabāt kā
+	Save As...	Saglabāt kā...
+	Save Layer State	Saglabāt slāņu stāvokli
+	Save State	Saglabāt stāvokli
+	Save new drawings as	Saglabāt jaunos rasējumus kā
+	Saved Path	Saglabātais ceļš
+	Scale	Mērogot
+	Scale List...	Mērogu saraksts...
+	Screen magnifiers, screen readers and recorders follow the system cursor.	Ekrāna lupas, ekrāna lasītāji un ierakstītāji seko sistēmas kursoram.
+	Screening	Intensitāte
+	Search for layer	Meklēt slāni
+	Search for parameter	Meklēt parametru
+	Search for pattern	Meklēt rakstu
+	Second and next points:	Otrais un nākamie punkti:
+	Select	Atlasīt
+	Select 2D polyline	Atlasiet 2D polilīniju
+	Select All	Atlasīt visu
+	Select Objects	Atlasīt objektus
+	Select Similar	Atlasīt līdzīgos
+	Select a 2D polyline.	Atlasiet 2D polilīniju.
+	Select a block reference.	Atlasiet bloka atsauci.
+	Select a circle or arc.	Atlasiet apli vai loku.
+	Select a closed polyline	Atlasiet slēgtu polilīniju
+	Select a closed polyline, circle, ellipse or closed spline.	Atlasiet slēgtu polilīniju, apli, elipsi vai slēgtu splainu.
+	Select a closed polyline.	Atlasiet slēgtu polilīniju.
+	Select a curve as the path.	Atlasiet līkni kā ceļu.
+	Select a dimension constraint type	Atlasiet izmēru ierobežojuma tipu
+	Select a line object	Atlasiet līnijas objektu
+	Select a line object.	Atlasiet līnijas objektu.
+	Select a line or an arc.	Atlasiet līniju vai loku.
+	Select a line or polyline segment	Atlasiet līniju vai polilīnijas segmentu
+	Select a line, arc or open polyline.	Atlasiet līniju, loku vai atvērtu polilīniju.
+	Select a line, arc, circle, polyline, ellipse or spline as the path.	Atlasiet līniju, loku, apli, polilīniju, elipsi vai splainu kā ceļu.
+	Select a line, circle, arc or polyline segment.	Atlasiet līniju, apli, loku vai polilīnijas segmentu.
+	Select a line.	Atlasiet līniju.
+	Select a polyline.	Atlasiet polilīniju.
+	Select a text, mtext, attribute definition or dimension.	Atlasiet tekstu, vairākrindu tekstu, atribūta definīciju vai izmēru.
+	Select an annotation object	Atlasiet anotācijas objektu
+	Select an arc or circle	Atlasiet loku vai apli
+	Select an arc.	Atlasiet loku.
+	Select an object	Atlasiet objektu
+	Select an object to change	Atlasiet maināmo objektu
+	Select an object to measure	Atlasiet mērāmo objektu
+	Select an object.	Atlasiet objektu.
+	Select an open curve.	Atlasiet atvērtu līkni.
+	Select an open line, arc, polyline, ellipse arc or spline.	Atlasiet atvērtu līniju, loku, polilīniju, elipses loku vai splainu.
+	Select arc or circle	Atlasiet loku vai apli
+	Select arc or polyline arc segment	Atlasiet loku vai polilīnijas loka segmentu
+	Select arc style	Atlasiet loka stilu
+	Select arc, circle, line	Atlasiet loku, apli, līniju
+	Select at least two objects to join.	Atlasiet vismaz divus objektus, ko savienot.
+	Select circle or arc to add center mark	Atlasiet apli vai loku, lai pievienotu centra atzīmi
+	Select closed objects (regions, closed polylines, circles).	Atlasiet slēgtus objektus (reģionus, slēgtas polilīnijas, apļus).
+	Select first line	Atlasiet pirmo līniju
+	Select first line or arc	Atlasiet pirmo līniju vai loku
+	Select first object	Atlasiet pirmo objektu
+	Select first point	Atlasiet pirmo punktu
+	Select nested objects to copy	Atlasiet kopējamos iegultos objektus
+	Select object	Atlasiet objektu
+	Select object to dimension	Atlasiet objektu, kam noteikt izmēru
+	Select object to divide	Atlasiet dalāmo objektu
+	Select object to extend or shift-select to trim	Atlasiet pagarināmo objektu vai atlasiet ar Shift, lai apgrieztu
+	Select object to measure	Atlasiet mērāmo objektu
+	Select object to offset	Atlasiet nobīdāmo objektu
+	Select object to trim or shift-select to extend	Atlasiet apgriežamo objektu vai atlasiet ar Shift, lai pagarinātu
+	Select objects	Atlasiet objektus
+	Select objects (crossing window first corner)	Atlasiet objektus (šķērsojošā loga pirmais stūris)
+	Select objects first, then choose a command	Vispirms atlasiet objektus, pēc tam izvēlieties komandu
+	Select objects to array.	Atlasiet objektus masīvam.
+	Select objects to stretch by crossing-window or crossing-polygon...	Atlasiet izstiepjamos objektus ar šķērsojošo logu vai šķērsojošo daudzstūri...
+	Select objects:	Atlasiet objektus:
+	Select one polyline (Multiple is available through the JSON form).	Atlasiet vienu polilīniju (vairākas var atlasīt, izmantojot JSON formu).
+	Select path curve	Atlasiet ceļa līkni
+	Select point or object	Atlasiet punktu vai objektu
+	Select polyline	Atlasiet polilīniju
+	Select second line	Atlasiet otro līniju
+	Select second line or shift-select to apply corner	Atlasiet otro līniju vai atlasiet ar Shift, lai izveidotu stūri
+	Select second object	Atlasiet otro objektu
+	Select second object or shift-select to apply corner	Atlasiet otro objektu vai atlasiet ar Shift, lai izveidotu stūri
+	Select second point	Atlasiet otro punktu
+	Select spline	Atlasiet splainu
+	Select symmetry line	Atlasiet simetrijas līniju
+	Select two points	Atlasiet divus punktus
+	Selection	Atlase
+	Selection Cycling	Cikliskā atlase
+	Send Hatches to Back	Pārvietot šrafējumus uz aizmuguri
+	Send Under Objects	Pārvietot zem objektiem
+	Send to Back	Pārvietot uz aizmuguri
+	Services	Pakalpojumi
+	Set Current	Iestatīt kā pašreizējo
+	Set Current Dimension Style	Iestatīt pašreizējo izmēru stilu
+	Set Current Text Style	Iestatīt pašreizējo teksta stilu
+	Set Current Viewport	Iestatīt pašreizējo skatvietu
+	Set Layer Properties	Iestatīt slāņa rekvizītus
+	Set Properties	Iestatīt rekvizītus
+	Set Table Cell	Iestatīt tabulas šūnu
+	Set Table Cell Style	Iestatīt tabulas šūnas stilu
+	Set Variable	Iestatīt mainīgo
+	Set View	Iestatīt skatu
+	Settings...	Iestatījumi...
+	Share	Kopīgot
+	Show	Rādīt
+	Show All	Rādīt visu
+	Show All Constraint Bars	Rādīt visas ierobežojumu joslas
+	Show All Dynamic Dimensions	Rādīt visus dinamiskos izmērus
+	Show Annotative Objects	Rādīt anotatīvos objektus
+	Show Layer List	Rādīt slāņu sarakstu
+	Show Quick Properties for selected objects	Rādīt atlasīto objektu ātros rekvizītus
+	Show System Cursor	Rādīt sistēmas kursoru
+	Show and hide the tools of this category	Rādīt un paslēpt šīs kategorijas rīkus
+	Show command prompting near the crosshairs	Rādīt komandu uzvednes pie krustveida kursora
+	Show in Tool Sets	Rādīt rīku kopās
+	Show/Hide Lineweight	Rādīt/paslēpt līniju biezumu
+	Show/Hide Transparency	Rādīt/paslēpt caurspīdīgumu
+	Single Line Text	Vienas rindas teksts
+	Single Point	Viens punkts
+	Single...	Viens...
+	Smooth	Gludums
+	Snap	Piesaiste
+	Snap Mode	Piesaistes režīms
+	Snap Mode (F9)	Piesaistes režīms (F9)
+	Snap On (F9)	Piesaiste ieslēgta (F9)
+	Snap Overrides	Pagaidu piesaiste
+	Snap X spacing	Piesaistes X solis
+	Snap and Grid	Piesaiste un režģis
+	Snap type	Piesaistes tips
+	Snap, grid, polar tracking and Dynamic Input:	Piesaiste, režģis, polārā izsekošana un dinamiskā ievade:
+	Solid	Cietķermenis
+	Solid Editing	Cietķermeņu rediģēšana
+	Sort	Kārtot
+	Specify a point	Norādiet punktu
+	Specify a scale for the hatch pattern	Norādiet šrafējuma raksta mērogu
+	Specify a second extension line origin	Norādiet otrās izvirzījuma līnijas sākumpunktu
+	Specify an angle for the hatch pattern	Norādiet šrafējuma raksta leņķi
+	Specify angle end point	Norādiet leņķa beigu punktu
+	Specify angle of dimension line	Norādiet izmēra līnijas leņķi
+	Specify angle of dimension text	Norādiet izmēra teksta leņķi
+	Specify angle start point	Norādiet leņķa sākuma punktu
+	Specify angle vertex	Norādiet leņķa virsotni
+	Specify angle vertex point	Norādiet leņķa virsotnes punktu
+	Specify arc length dimension location	Norādiet loka garuma izmēra atrašanās vietu
+	Specify axis endpoint of ellipse	Norādiet elipses ass galapunktu
+	Specify base diameter	Norādiet pamatnes diametru
+	Specify base point	Norādiet bāzes punktu
+	Specify base point or displacement (drag with the middle mouse button for realtime pan)	Norādiet bāzes punktu vai nobīdi (velciet ar peles vidējo pogu, lai bīdītu skatu reāllaikā)
+	Specify base radius	Norādiet pamatnes rādiusu
+	Specify center of donut	Norādiet gredzena centru
+	Specify center of ellipse	Norādiet elipses centru
+	Specify center of polygon	Norādiet daudzstūra centru
+	Specify center point for circle	Norādiet apļa centra punktu
+	Specify center point of arc	Norādiet loka centra punktu
+	Specify center point of arc (hold Ctrl to switch direction)	Norādiet loka centra punktu (turiet Ctrl, lai mainītu virzienu)
+	Specify center point of array	Norādiet masīva centra punktu
+	Specify center point of base	Norādiet pamatnes centra punktu
+	Specify corner of viewport	Norādiet skatvietas stūri
+	Specify corner of window, enter a scale factor (nX or nXP)	Norādiet loga stūri, ievadiet mēroga koeficientu (nX vai nXP)
+	Specify diameter of circle	Norādiet apļa diametru
+	Specify dimension arc line location	Norādiet izmēra loka līnijas atrašanās vietu
+	Specify dimension line location	Norādiet izmēra līnijas atrašanās vietu
+	Specify distance between turns	Norādiet attālumu starp vijumiem
+	Specify distance to other axis	Norādiet attālumu līdz otrai asij
+	Specify end angle	Norādiet beigu leņķi
+	Specify end point of arc	Norādiet loka beigu punktu
+	Specify end point of arc (hold Ctrl to switch direction)	Norādiet loka beigu punktu (turiet Ctrl, lai mainītu virzienu)
+	Specify ending width	Norādiet beigu platumu
+	Specify ending width for next segment	Norādiet nākamā segmenta beigu platumu
+	Specify endpoint of arc	Norādiet loka galapunktu
+	Specify endpoint of axis	Norādiet ass galapunktu
+	Specify endpoint of line	Norādiet līnijas galapunktu
+	Specify feature location	Norādiet elementa atrašanās vietu
+	Specify fillet radius	Norādiet noapaļojuma rādiusu
+	Specify fillet radius for rectangles	Norādiet taisnstūru noapaļojuma rādiusu
+	Specify first angle endpoint	Norādiet leņķa pirmās malas galapunktu
+	Specify first chamfer distance	Norādiet pirmo nošķēluma attālumu
+	Specify first chamfer distance for rectangles	Norādiet pirmo taisnstūru nošķēluma attālumu
+	Specify first constraint point	Norādiet pirmo ierobežojuma punktu
+	Specify first corner	Norādiet pirmo stūri
+	Specify first corner point	Norādiet pirmo stūra punktu
+	Specify first destination point	Norādiet pirmo mērķa punktu
+	Specify first end point of circle's diameter	Norādiet apļa diametra pirmo galapunktu
+	Specify first endpoint of edge	Norādiet malas pirmo galapunktu
+	Specify first extension line origin	Norādiet pirmās izvirzījuma līnijas sākumpunktu
+	Specify first point	Norādiet pirmo punktu
+	Specify first point of mirror line	Norādiet spoguļošanas līnijas pirmo punktu
+	Specify first point on circle	Norādiet pirmo punktu uz apļa
+	Specify first point on circle: _tan to	Norādiet pirmo punktu uz apļa: _tan pie
+	Specify first source point	Norādiet pirmo avota punktu
+	Specify height	Norādiet augstumu
+	Specify helix height	Norādiet spirāles augstumu
+	Specify included angle	Norādiet centrālo leņķi
+	Specify included angle (hold Ctrl to switch direction)	Norādiet centrālo leņķi (turiet Ctrl, lai mainītu virzienu)
+	Specify insertion base point	Norādiet ievietošanas bāzes punktu
+	Specify insertion point	Norādiet ievietošanas punktu
+	Specify inside diameter of donut	Norādiet gredzena iekšējo diametru
+	Specify leader arrowhead location	Norādiet norādes bultas atrašanās vietu
+	Specify leader endpoint	Norādiet norādes galapunktu
+	Specify leader landing location	Norādiet norādes plauktiņa atrašanās vietu
+	Specify length for rectangles	Norādiet taisnstūru garumu
+	Specify length of chord	Norādiet hordas garumu
+	Specify length of chord (hold Ctrl to switch direction)	Norādiet hordas garumu (turiet Ctrl, lai mainītu virzienu)
+	Specify length of segment	Norādiet segmenta garumu
+	Specify line width for rectangles	Norādiet taisnstūru līnijas platumu
+	Specify location for new vertex	Norādiet jaunās virsotnes atrašanās vietu
+	Specify minimum length of arc	Norādiet minimālo loka garumu
+	Specify new end point	Norādiet jauno beigu punktu
+	Specify new location for marked vertex	Norādiet atzīmētās virsotnes jauno atrašanās vietu
+	Specify new width for all segments	Norādiet jauno platumu visiem segmentiem
+	Specify next point	Norādiet nākamo punktu
+	Specify offset distance	Norādiet nobīdes attālumu
+	Specify opposite corner	Norādiet pretējo stūri
+	Specify other corner point	Norādiet otru stūra punktu
+	Specify other endpoint of axis	Norādiet ass otru galapunktu
+	Specify outside diameter of donut	Norādiet gredzena ārējo diametru
+	Specify point	Norādiet punktu
+	Specify point on object for first tangent of circle	Norādiet punktu uz objekta apļa pirmajai pieskarei
+	Specify point on object for second tangent of circle	Norādiet punktu uz objekta apļa otrajai pieskarei
+	Specify point on side to offset	Norādiet punktu nobīdes pusē
+	Specify radius of arc	Norādiet loka rādiusu
+	Specify radius of arc (hold Ctrl to switch direction)	Norādiet loka rādiusu (turiet Ctrl, lai mainītu virzienu)
+	Specify radius of circle	Norādiet apļa rādiusu
+	Specify rotation angle	Norādiet pagrieziena leņķi
+	Specify rotation angle of text	Norādiet teksta pagrieziena leņķi
+	Specify scale factor	Norādiet mēroga koeficientu
+	Specify second angle endpoint	Norādiet leņķa otrās malas galapunktu
+	Specify second break point	Norādiet otro pārtraukuma punktu
+	Specify second chamfer distance for rectangles	Norādiet otro taisnstūru nošķēluma attālumu
+	Specify second constraint point	Norādiet otro ierobežojuma punktu
+	Specify second destination point	Norādiet otro mērķa punktu
+	Specify second end point of circle's diameter	Norādiet apļa diametra otro galapunktu
+	Specify second endpoint of edge	Norādiet malas otro galapunktu
+	Specify second extension line origin	Norādiet otrās izvirzījuma līnijas sākumpunktu
+	Specify second point	Norādiet otro punktu
+	Specify second point of arc	Norādiet loka otro punktu
+	Specify second point of mirror line	Norādiet spoguļošanas līnijas otro punktu
+	Specify second point on circle	Norādiet otro punktu uz apļa
+	Specify second point on circle: _tan to	Norādiet otro punktu uz apļa: _tan pie
+	Specify second point or <use first point as displacement>	Norādiet otro punktu vai <izmantot pirmo punktu kā nobīdi>
+	Specify second source point	Norādiet otro avota punktu
+	Specify side to offset	Norādiet nobīdes pusi
+	Specify start angle	Norādiet sākuma leņķi
+	Specify start point	Norādiet sākuma punktu
+	Specify start point of arc	Norādiet loka sākuma punktu
+	Specify start point of polyline	Norādiet polilīnijas sākuma punktu
+	Specify start point of text	Norādiet teksta sākuma punktu
+	Specify starting width	Norādiet sākuma platumu
+	Specify starting width for next segment	Norādiet nākamā segmenta sākuma platumu
+	Specify tangent direction for the start point of arc	Norādiet pieskares virzienu loka sākuma punktā
+	Specify the elevation for rectangles	Norādiet taisnstūru pacēlumu
+	Specify thickness for rectangles	Norādiet taisnstūru biezumu
+	Specify third point on circle	Norādiet trešo punktu uz apļa
+	Specify third point on circle: _tan to	Norādiet trešo punktu uz apļa: _tan pie
+	Specify third source point or <continue>	Norādiet trešo avota punktu vai <turpināt>
+	Specify through point	Norādiet punktu, caur kuru iet objekts
+	Specify top diameter	Norādiet augšējās pamatnes diametru
+	Specify top radius	Norādiet augšējās pamatnes rādiusu
+	Specify total angle	Norādiet kopējo leņķi
+	Specify total length	Norādiet kopējo garumu
+	Specify width for rectangles	Norādiet taisnstūru platumu
+	Sphere	Sfēra
+	Spline	Splains
+	Spline Edit	Rediģēt splainu
+	Stack (type 1/2 then select)	Daļskaitlis (ierakstiet 1/2 un atlasiet)
+	Standard	Standarta
+	Start	Sākums
+	Start Width	Sākuma platums
+	Start X	Sākums X
+	Start Y	Sākums Y
+	Start angle	Sākuma leņķis
+	Start, Center, Angle	Sākums, centrs, leņķis
+	Start, Center, End	Sākums, centrs, beigas
+	Start, Center, Length	Sākums, centrs, garums
+	Start, End, Angle	Sākums, beigas, leņķis
+	Start, End, Direction	Sākums, beigas, virziens
+	Start, End, Radius	Sākums, beigas, rādiuss
+	Status	Statuss
+	Status Bar	Statusa josla
+	Stretch	Izstiept
+	Stretch Vertex	Izstiept virsotni
+	Style: Standard	Stils: Standard
+	Subtract	Atņemt
+	Sweep	Vilkt pa ceļu
+	Switch Drawing	Pārslēgt rasējumu
+	Switch Layout	Pārslēgt izkārtojumu
+	Switch between model space in a viewport and paper space	Pārslēgties starp modeļa telpu skatvietā un papīra telpu
+	Symmetric	Simetrija
+	Synchronize Attributes	Sinhronizēt atribūtus
+	Synchronize Multiple-scale Positions	Sinhronizēt vairāku mērogu pozīcijas
+	TOP	AUGŠA
+	Table	Tabula
+	Table Breaks	Tabulas pārtraukumi
+	Table Cell Style	Tabulas šūnas stils
+	Table Style...	Tabulas stils...
+	Table style	Tabulas stils
+	Table...	Tabula...
+	Tan, Tan, Radius	Pieskare, pieskare, rādiuss
+	Tan, Tan, Tan	Pieskare, pieskare, pieskare
+	Tangent	Pieskare
+	Temporary track point	Pagaidu izsekošanas punkts
+	Text	Teksts
+	Text Editor	Teksta redaktors
+	Text Height	Teksta augstums
+	Text Objects Only	Tikai teksta objekti
+	Text Style...	Teksta stils...
+	Text height	Teksta augstums
+	Text override	Teksta aizstāšana
+	Text style	Teksta stils
+	Thaw All Layers	Atkausēt visus slāņus
+	Thaw Layer	Atkausēt slāni
+	The aperture is how near the cursor must come to a point for an object snap to find it.	Apertūra nosaka, cik tuvu punktam jābūt kursoram, lai objektu piesaiste to atrastu.
+	There is nothing here yet.	Šeit vēl nekā nav.
+	Thickness	Biezums
+	Time	Laiks
+	Time-sensitive right-click: a quick click is Enter, holding opens the menu	No laika atkarīgs labais klikšķis: ātrs klikšķis ir Enter, turot nospiestu, tiek atvērta izvēlne
+	To	Līdz
+	To get started, create or open a drawing.	Lai sāktu, izveidojiet vai atveriet rasējumu.
+	Toggle PICKADD (off: each pick replaces the selection)	Pārslēgt PICKADD (izslēgts: katra izvēle aizstāj atlasi)
+	Toggle PICKADD (on: picks add to the selection)	Pārslēgt PICKADD (ieslēgts: izvēles tiek pievienotas atlasei)
+	Tolerance...	Pielaide...
+	Tool Bar	Rīkjosla
+	Tool Sets	Rīku kopas
+	Tools	Rīki
+	Torus	Tors
+	Trace	Trase
+	Track orthogonally only	Izsekot tikai ortogonāli
+	Track using all polar angle settings	Izsekot, izmantojot visus polārā leņķa iestatījumus
+	Transparency	Caurspīdīgums
+	Trim	Apgriezt
+	True Color	Patiesā krāsa
+	Turn All Layers On	Ieslēgt visus slāņus
+	Turn Off Layer	Izslēgt slāni
+	Turn On Layer	Ieslēgt slāni
+	Turn Quick Properties off (QPMODE)	Izslēgt ātros rekvizītus (QPMODE)
+	Turned off, a right-click while a command runs always opens the shortcut menu.	Ja izslēgts, labais klikšķis komandas izpildes laikā vienmēr atver konteksta izvēlni.
+	Type	Tips
+	Type a command	Ierakstiet komandu
+	Type text; Enter starts a new paragraph	Rakstiet tekstu; Enter sāk jaunu rindkopu
+	UCS Icon	UCS ikona
+	Undo	Atsaukt
+	Undo (⌘Z)	Atsaukt (⌘Z)
+	Ungroup	Atgrupēt
+	Union	Apvienojums
+	Unisolate Layer	Atcelt slāņa izolēšanu
+	Units Conversion	Mērvienību konvertēšana
+	Units...	Mērvienības...
+	Unload	Izlādēt
+	Unloaded	Izlādēts
+	Unlock Layer	Atbloķēt slāni
+	Unlock viewport	Atbloķēt skatvietu
+	Unmerge Cells	Atdalīt šūnas
+	Unreferenced	Bez atsaucēm
+	Unresolved	Neatrisināts
+	Unsaved Layer State	Nesaglabāts slāņu stāvoklis
+	Up	Uz augšu
+	Update	Atjaunināt
+	Update Data Links	Atjaunināt datu saites
+	Use System Setting	Izmantot sistēmas iestatījumu
+	Use for this layout	Izmantot šim izkārtojumam
+	Use object linetype	Izmantot objekta līnijas tipu
+	Use object lineweight	Izmantot objekta līnijas biezumu
+	User	Lietotājs
+	User Parameters	Lietotāja parametri
+	User Preferences	Lietotāja preferences
+	Username	Lietotājvārds
+	VP Color	Krāsa skatvietā
+	VP Freeze	Iesaldēšana skatvietā
+	Value	Vērtība
+	Value:	Vērtība:
+	Variables	Mainīgie
+	Version	Versija
+	Version 2000	Versija 2000
+	Version 2004	Versija 2004
+	Version 2007	Versija 2007
+	Version 2010	Versija 2010
+	Version 2013	Versija 2013
+	Version 2018	Versija 2018
+	Version {version}	Versija {version}
+	Vertical	Vertikāls
+	VerticalDistance	Vertikālais attālums
+	View	Skats
+	ViewCube	Skatu kubs
+	Viewport	Skatvieta
+	Viewport Layer Freeze	Iesaldēt slāni skatvietā
+	Viewport Properties	Skatvietas rekvizīti
+	Viewport is locked	Skatvieta ir bloķēta
+	Viewport scale	Skatvietas mērogs
+	Viewport {id}	Skatvieta {id}
+	Viewports	Skatvietas
+	Volume	Tilpums
+	WCS	WCS
+	White	Balta
+	Width factor	Platuma koeficients
+	Window	Logs
+	Wipeout	Maskēšana
+	Workspace Switching	Darbvietu pārslēgšana
+	Write Block	Saglabāt bloku
+	X	X
+	Xline	Palīglīnija
+	Y	Y
+	Yellow	Dzeltena
+	Yes	Jā
+	Zoom	Tālummaiņa
+	Zoom All	Tālummaiņa: viss
+	Zoom Dynamic	Dinamiskā tālummaiņa
+	Zoom Extents	Tālummaiņa līdz apjomam
+	Zoom In	Tuvināt
+	Zoom Object	Tālummaiņa līdz objektam
+	Zoom Out	Tālināt
+	Zoom Previous	Iepriekšējais skats
+	Zoom Realtime	Tālummaiņa reāllaikā
+	Zoom Window	Tālummaiņa ar logu
+	Zoom sensitivity	Tālummaiņas jutība
+	error	kļūda
+	min	min.
+	objects	objekti
+	{contributors} · {commits}	{contributors} · {commits}
+	{kind} (constraint {id})	{kind} (ierobežojums {id})
+	{kind} constraint {name} = {expression}  (double-click to edit)	{kind} ierobežojums {name} = {expression}  (veiciet dubultklikšķi, lai rediģētu)
+	{name}: {distance} < {angle}°	{name}: {distance} < {angle}°
+	ƒx  New User Parameter	ƒx  Jauns lietotāja parametrs
+	ΔLOC	Δrind.
+	−Bin	−bin.
+	−LOC	−rind.
+	⌘↩ to finish	⌘↩ – pabeigt
+@plural	{n} commit	{n} iesūtījumi|{n} iesūtījums|{n} iesūtījumi
+@plural	{n} contributor	{n} līdzautori|{n} līdzautors|{n} līdzautori
+	Check for Updates…	Pārbaudīt atjauninājumus…
+	DraftCraft is up to date.	DraftCraft ir atjaunināts.
+	Could not check for updates.	Neizdevās pārbaudīt atjauninājumus.
+	Add to Working Set	Pievienot darba kopai
+	Add: Pick points	Pievienot: izvēlēties punktus
+	Add: Select objects	Pievienot: atlasīt objektus
+	Add…	Pievienot…
+	Alias	Aizstājvārds
+	Alias file: {file}	Aizstājvārdu fails: {file}
+	Align Multileaders	Līdzināt multinorādes
+	Analyze Shapes	Analizēt formas
+	Analyze Usage	Analizēt lietojumu
+	Animation Effects	Animācijas efekti
+	Animation effects	Animācijas efekti
+	Associative	Asociatīvs
+	Backup copy	Rezerves kopija
+	Block to create or edit	Izveidojamais vai rediģējamais bloks
+	Bottom left	Apakšā pa kreisi
+	Bottom right	Apakšā pa labi
+	Boundaries	Robežas
+	Boundaries picked: {n}	Izvēlētās robežas: {n}
+	Break-line Symbol	Pārtraukuma līnijas simbols
+	Centered	Centrēts
+	Change Properties	Mainīt rekvizītus
+	Choose the command the alias starts.	Izvēlieties komandu, ko palaiž aizstājvārds.
+	Click the ruler to add a tab stop, right-click to remove one	Noklikšķiniet uz lineāla, lai pievienotu tabulēšanas pieturu; ar labo klikšķi to noņemiet
+	Click to set new origin	Noklikšķiniet, lai iestatītu jaunu sākumpunktu
+	Close Block Editor	Aizvērt bloku redaktoru
+	Collect	Apkopot
+	Collect Multileaders	Apkopot multinorādes
+	Color 1	Krāsa 1
+	Color 2	Krāsa 2
+	Command	Komanda
+	Convert Text to Mtext	Konvertēt tekstu par vairākrindu tekstu
+	Create backup copy with each save	Izveidot rezerves kopiju katrā saglabāšanas reizē
+	Create separate hatches	Izveidot atsevišķus šrafējumus
+	Crossing selection color:	Šķērsojošās atlases krāsa:
+	Curved	Izliekts
+	Customize	Pielāgot
+	Default to boundary extents	Pēc noklusējuma – robežas apjoms
+	Define each corner of the selection window with a separate click.	Katru atlases loga stūri definējiet ar atsevišķu klikšķi.
+	Discard	Atmest
+	Drag Dynamic Grip	Vilkt dinamisko tvērēju
+	Dynamic Block Data	Dinamiskā bloka dati
+	Dynamic Block Grips	Dinamiskā bloka tvērēji
+	Dynamic Block Reference	Dinamiskā bloka atsauce
+	Edit Block Definition	Rediģēt bloka definīciju
+	Edit Command Aliases (PGP)...	Rediģēt komandu aizstājvārdus (PGP)...
+	Edit Multileader	Rediģēt multinorādi
+	Edit Reference In-Place	Rediģēt atsauci uz vietas
+	Edit…	Rediģēt…
+	Evaluate LISP	Izpildīt LISP
+	Exclude:	Izslēgt:
+	Explode Attributes to Text	Izjaukt atribūtus par tekstu
+	Express Tools	Express rīki
+	Font	Fonts
+	Grips	Tvērēji
+	Groups	Grupas
+	Hatch Pick	Izvēlēties šrafējumu
+	Hatch and Gradient	Šrafējums un gradients
+	Hatch origin	Šrafējuma sākumpunkts
+	Hatches	Šrafējumi
+	Hemispherical	Puslodes
+	Ignore	Ignorēt
+	Imperial (inches)	Britu (collas)
+	Implied Loops	Netiešās cilpas
+	Indicate selection area	Norādiet atlases apgabalu
+	Interface scale	Saskarnes mērogs
+	Inverted	Apgriezts
+	Island	Sala
+	Island detection	Salu noteikšana
+	Italic	Slīpraksts
+	Justify	Līdzinājums
+	Load Application...	Ielādēt lietojumprogrammu...
+	Metric (millimetres)	Metriskās (milimetri)
+	More than {n} aliases.	Vairāk nekā {n} aizstājvārdu.
+	Move/Copy/Rotate	Pārvietot/kopēt/pagriezt
+	Multiline text	Vairākrindu teksts
+	New and the first drawing at startup use these units unless a default template is set (QNEWTEMPLATE).	Jaunie rasējumi un pirmais rasējums pēc startēšanas izmanto šīs mērvienības, ja nav iestatīta noklusējuma veidne (QNEWTEMPLATE).
+	New block	Jauns bloks
+	No alias file loaded. REINIT replaces these aliases with a file's.	Aizstājvārdu fails nav ielādēts. REINIT aizstāj šos aizstājvārdus ar faila aizstājvārdiem.
+	Not a number or distance: {text}	Tas nav skaitlis vai attālums: {text}
+	Object grouping	Objektu grupēšana
+	Object selection limit for display of grips	Objektu atlases ierobežojums tvērēju attēlošanai
+	Objects on locked layers	Objekti bloķētos slāņos
+	Open in Block Editor	Atvērt bloku redaktorā
+	Origin: {x}, {y}	Sākumpunkts: {x}, {y}
+	Outer	Ārējais
+	Overline	Virssvītra
+	Preview	Priekšskatījums
+	Query Texts	Tekstu vaicājums
+	Save Block	Saglabāt bloku
+	Save Block As	Saglabāt bloku kā
+	Save Layout as Template	Saglabāt izkārtojumu kā veidni
+	Save Reference Edits	Saglabāt atsauces izmaiņas
+	Save alias	Saglabāt aizstājvārdu
+	Save changes to block "{name}"?	Saglabāt bloka “{name}” izmaiņas?
+	Select boundaries to remove	Atlasiet noņemamās robežas
+	Select using two clicks only	Atlasīt tikai ar diviem klikšķiem
+	Selection Area Effect	Atlases apgabala efekts
+	Selection Preview Filter	Atlases priekšskatījuma filtrs
+	Selection area opacity:	Atlases apgabala necaurredzamība:
+	Selection effect color	Atlases efekta krāsa
+	Selection modes	Atlases režīmi
+	Selection preview	Atlases priekšskatījums
+	Set Dynamic Property	Iestatīt dinamisko rekvizītu
+	Shape	Forma
+	Sheet Books to PDF...	Lapu kopas uz PDF...
+	Show grips	Rādīt tvērējus
+	Specified origin	Norādītais sākumpunkts
+	Spherical	Sfērisks
+	Tables	Tabulas
+	Text color	Teksta krāsa
+	Top left	Augšā pa kreisi
+	Top right	Augšā pa labi
+	Type an alias name.	Ierakstiet aizstājvārda nosaukumu.
+	Underline	Pasvītrojums
+	Units of new drawings	Jauno rasējumu mērvienības
+	Unsaved changes	Nesaglabātas izmaiņas
+	Use current origin	Izmantot pašreizējo sākumpunktu
+	Visual Effect Settings	Vizuālo efektu iestatījumi
+	Visual Effect Settings...	Vizuālo efektu iestatījumi...
+	When a command is active	Kad komanda ir aktīva
+	When no command is active	Kad neviena komanda nav aktīva
+	Window selection color:	Loga atlases krāsa:
+	Working Set	Darba kopa
+	Xref and Block In-place Editing	Ārējo atsauču un bloku rediģēšana uz vietas
+	Xrefs	Ārējās atsauces
+	built-in	iebūvēts
+	overrides built-in	aizstāj iebūvēto
+	{alias} is already defined; select it and use Edit.	{alias} jau ir definēts; atlasiet to un izmantojiet Rediģēt.
+	{command} is an unknown command.	{command} ir nezināma komanda.
+	Find All	Atrast visu
+	Find what:	Ko meklēt:
+	Match case	Saskaņot reģistru
+	Replace	Aizstāt
+	Replace All	Aizstāt visu
+	Replace with:	Aizstāt ar:
+	Replacement text	Aizstājējteksts
+	Results	Rezultāti
+	Searches the current space.	Meklē pašreizējā telpā.
+	Text to find	Meklējamais teksts
+	Whole words	Veseli vārdi
+	Nothing found	Nekas netika atrasts
+	E	A
+	N	Z
+	S	D
+	W	R
+	B	B
+	DraftCraft	DraftCraft
+	Clear Recent Files	Notīrīt nesenos failus
+	contains authoring elements. Open in Block Editor?	satur veidošanas elementus. Atvērt bloku redaktorā?
+	Custom	Pielāgots
+	Open Recent	Atvērt neseno
+	This drawing	Šis rasējums
+	Arrow size	Bultas izmērs
+	Dim scale overall	Kopējais izmēru mērogs
+	Precision	Precizitāte
+	Apply to Layout	Lietot izkārtojumam
+	Center the plot	Centrēt izdruku
+	Enter block names to extract	Ievadiet izgūstamo bloku nosaukumus
+	Enter geometric characteristic	Ievadiet ģeometrisko raksturlielumu
+	Enter name of LISP file to load	Ievadiet ielādējamā LISP faila nosaukumu
+	First corner	Pirmais stūris
+	Fit to paper	Ietilpināt papīrā
+	Landscape	Ainava
+	Limits	Robežas
+	Opposite corner	Pretējais stūris
+	Orientation	Orientācija
+	Paper size	Papīra izmērs
+	Plot area	Drukas apgabals
+	Plot object lineweights	Drukāt objektu līniju biezumus
+	Plot offset	Drukas nobīde
+	Plot transparency	Drukāt caurspīdīgumu
+	Portrait	Portrets
+	Printer/plotter	Printeris/ploteris
+	Window <	Logs <
+	X offset (mm)	X nobīde (mm)
+	Y offset (mm)	Y nobīde (mm)
+	AutoLISP (LSP)	AutoLISP (LSP)
+	Angstroms	Angstrēmi
+	Architectural	Arhitektūras
+	Astronomical Units	Astronomiskās vienības
+	Centimeters	Centimetri
+	Decameters	Dekametri
+	Decimal	Decimālās
+	Decimal Degrees	Decimālie grādi
+	Decimeters	Decimetri
+	Deg/Min/Sec	Grādi/min./sek.
+	Don't Save	Nesaglabāt
+	Drawing Units	Rasējuma mērvienības
+	Engineering	Inženiertehniskās
+	Feet	Pēdas
+	Fractional	Daļskaitļu
+	Gigameters	Gigametri
+	Grads	Gradi
+	Hectometers	Hektometri
+	Inches	Collas
+	Insertion scale	Ievietošanas mērogs
+	Kilometers	Kilometri
+	Light Years	Gaismas gadi
+	Meters	Metri
+	Microinches	Mikrocollas
+	Microns	Mikroni
+	Miles	Jūdzes
+	Millimeters	Milimetri
+	Mils	Mili
+	Nanometers	Nanometri
+	Parsecs	Parseki
+	Radians	Radiāni
+	Sample output	Izvades paraugs
+	Save changes to {name}?	Saglabāt {name} izmaiņas?
+	Scientific	Zinātniskās
+	Surveyor's Units	Mērnieku vienības
+	Unitless	Bez mērvienībām
+	Units to scale inserted content	Mērvienības ievietotā satura mērogošanai
+	US Survey Feet	ASV mērnieku pēdas
+	US Survey Inch	ASV mērnieku colla
+	US Survey Mile	ASV mērnieku jūdze
+	US Survey Yard	ASV mērnieku jards
+	Yards	Jardi
+	Your changes will be lost if you don't save them.	Ja nesaglabāsiet izmaiņas, tās tiks zaudētas.
+	Layouts	Izkārtojumi
+	Associate	Sasaistīt
+	Clip Xref	Apcirpt ārējo atsauci
+	Xref Clip Frame	Ārējās atsauces apcirpuma rāmis
+	Minimize	Minimizēt
+	Maximize	Maksimizēt
+	Restore Down	Atjaunot lejup
+	DraftCraft and the DraftCraft logo are trademarks of DraftCraft Engineering Ventures.	DraftCraft un DraftCraft logotips ir DraftCraft Engineering Ventures preču zīmes.
+	Conic	Konusa šķēlums
+	Spline Fit	Splains pa pielāgošanas punktiem
+	Spline CV	Splains pa vadības virsotnēm
+	Specify start point of conic	Norādiet konusa šķēluma sākuma punktu
+	Specify apex (where the end tangents meet)	Norādiet virsotni (kur krustojas galu pieskares)
+	Specify end point of conic	Norādiet konusa šķēluma beigu punktu
+	Specify rho or a point on the conic	Norādiet rho vai punktu uz konusa šķēluma
+	Check for Updates...	Pārbaudīt atjauninājumus...
+	Check for Updates	Pārbaudīt atjauninājumus
+	Update Available	Pieejams atjauninājums
+	DraftCraft {version} is available.	Ir pieejama DraftCraft {version}.
+	You have version {version}.	Jums ir versija {version}.
+	Do you want to download the update?	Vai vēlaties lejupielādēt atjauninājumu?
+	What's new	Jaunumi
+	What's New	Jaunumi
+	Download	Lejupielādēt
+	Later	Vēlāk
+	Skip This Version	Izlaist šo versiju
+	DraftCraft is up to date (version {version}).	DraftCraft ir atjaunināts (versija {version}).
+	Do you want to install the update now?	Vai vēlaties instalēt atjauninājumu tagad?
+	Update Now	Atjaunināt tagad
+	Open the release page	Atvērt laidiena lapu
+	This copy of DraftCraft can't update itself.	Šī DraftCraft kopija nevar sevi atjaunināt.
+	Updating DraftCraft	Atjaunina DraftCraft
+	Update Failed	Atjaunināšana neizdevās
+	Installing DraftCraft {version}	Instalē DraftCraft {version}
+	Downloading: {done} of {total} MB	Lejupielādē: {done} no {total} MB
+	Installing…	Instalē…
+	Starting the download…	Sāk lejupielādi…
+	The connection dropped; trying again…	Savienojums pārtrūka; mēģina vēlreiz…
+	DraftCraft {version} is installed.	DraftCraft {version} ir instalēta.
+	Restart DraftCraft to use it. If you restart later, it opens the next time you start DraftCraft.	Restartējiet DraftCraft, lai to izmantotu. Ja restartēsiet vēlāk, tā tiks atvērta nākamreiz, kad startēsiet DraftCraft.
+	Restart Now	Restartēt tagad
+	The update could not be installed.	Atjauninājumu neizdevās instalēt.
+	You can download it from the release page instead.	To var lejupielādēt no laidiena lapas.
+	2D Wireframe	2D karkass
+	Annotate	Anotēt
+	Blocks Palette	Bloku palete
+	CAD Standards	CAD standarti
+	Commands	Komandas
+	2D Drafting	2D rasēšana
+	Edit Aliases	Rediģēt aizstājvārdus
+	Image	Attēls
+	Palettes	Paletes
+	Top	Augšskats
+	Units	Mērvienības
+	Workspace	Darbvieta
+	Ribbon	Lente
+	PDF Underlay...	PDF pamatne...
+	PDF Import	PDF importēšana
+	PDF Underlay	PDF pamatne
+	Underlay Layers	Pamatnes slāņi
+	Raster Image Reference...	Rastra attēla atsauce...
+	Close Text Editor	Aizvērt teksta redaktoru
+	Image Clip	Apcirpt attēlu
+	PDF Clip	Apcirpt PDF
+	Image Adjust	Pielāgot attēlu
+	PDF Adjust	Pielāgot PDF
+	Adjust...	Pielāgot...
+	Parameter	Parametrs
+	Action	Darbība
+	DesignCenter	Dizaina centrs
+	Tool Palettes	Rīku paletes
+	Sheet Set Manager	Lapu kopu pārvaldnieks
+	Type the drawing's path, then press Enter.	Ierakstiet rasējuma ceļu un nospiediet Enter.
+	Drawing file	Rasējuma fails
+	Folder	Mape
+	Linetypes	Līniju tipi
+	Text Styles	Teksta stili
+	Dimension Styles	Izmēru stili
+	Table Styles	Tabulu stili
+	Multileader Styles	Multinorāžu stili
+	Multiline Styles	Multilīniju stili
+	Add to Drawing	Pievienot rasējumam
+	Create Tool Palette	Izveidot rīku paleti
+	Nothing of this kind in the file.	Failā nav šāda veida elementu.
+	Open a drawing to see its blocks, layers and styles.	Atveriet rasējumu, lai redzētu tā blokus, slāņus un stilus.
+	Delete Palette	Dzēst paleti
+	New Palette	Jauna palete
+	No tool palettes.	Nav rīku palešu.
+	This palette is empty: add a command below, or make a palette from DesignCenter.	Šī palete ir tukša: pievienojiet komandu zemāk vai izveidojiet paleti no dizaina centra.
+	Delete Tool	Dzēst rīku
+	Add Command	Pievienot komandu
+	New Sheet Set...	Jauna lapu kopa...
+	Open Sheet Set...	Atvērt lapu kopu...
+	Sheet sets (DCSS)	Lapu kopas (DCSS)
+	Sheet set file	Lapu kopas fails
+	Make or open a sheet set to list its sheets.	Izveidojiet vai atveriet lapu kopu, lai redzētu tās lapu sarakstu.
+	Add Drawing...	Pievienot rasējumu...
+	Publish to PDF...	Publicēt PDF formātā...
+	No sheets yet: add a drawing's layouts.	Vēl nav lapu: pievienojiet rasējuma izkārtojumus.
+	Number	Numurs
+	Title	Virsraksts
+	Move Up	Pārvietot uz augšu
+	Move Down	Pārvietot uz leju
+	Sheet Set (DCSS)	Lapu kopa (DCSS)
+	Close Tool Palettes	Aizvērt rīku paletes
+	Close DesignCenter	Aizvērt dizaina centru
+	Close Sheet Set Manager	Aizvērt lapu kopu pārvaldnieku
+	Manage Tool Palettes	Pārvaldīt rīku paletes
+	Changes apply at once; Save Current As keeps them in a workspace.	Izmaiņas stājas spēkā uzreiz; “Saglabāt pašreizējo kā” tās saglabā darbvietā.
+	Click layers to show only them; Ctrl or Shift adds to the choice.	Noklikšķiniet uz slāņiem, lai rādītu tikai tos; Ctrl vai Shift papildina izvēli.
+	Current Workspace	Pašreizējā darbvieta
+	Customize Interface	Pielāgot saskarni
+	Customize User Interface	Pielāgot lietotāja saskarni
+	Customize...	Pielāgot...
+	Edit Aliases...	Rediģēt aizstājvārdus...
+	Force object color and linetype to ByLayer	Piespiedu kārtā iestatīt objekta krāsu un līnijas tipu “Pēc slāņa”
+	Geographic Location	Ģeogrāfiskā atrašanās vieta
+	Geographic Location...	Ģeogrāfiskā atrašanās vieta...
+	Latitude	Platums
+	Longitude	Garums
+	North direction	Ziemeļu virziens
+	Layer Translation Mappings	Slāņu tulkošanas kartējumi
+	Layer Translator	Slāņu tulkotājs
+	Layer Translator...	Slāņu tulkotājs...
+	Layer Walk	Slāņu pārlūkošana
+	Layer Walk...	Slāņu pārlūkošana...
+	Location	Atrašanās vieta
+	Set Location	Iestatīt atrašanās vietu
+	Remove Location	Noņemt atrašanās vietu
+	The drawing's origin is at this place (WGS 84 degrees).	Rasējuma sākumpunkts atrodas šajā vietā (WGS 84 grādi).
+	Map	Kartēt
+	New layer name	Jaunā slāņa nosaukums
+	No mappings yet: pick layers on the left, a name on the right, then Map.	Vēl nav kartējumu: kreisajā pusē izvēlieties slāņus, labajā – nosaukumu, pēc tam “Kartēt”.
+	Translate	Tulkot
+	Translate From	Tulkot no
+	Translate To	Tulkot uz
+	Restore on exit	Atjaunot, izejot
+	Point Cloud	Punktu mākonis
+	Point Cloud...	Punktu mākonis...
+	Point clouds (XYZ, LAS)	Punktu mākoņi (XYZ, LAS)
+	ZIP archive	ZIP arhīvs
+	eTransmit	eTransmit
+	eTransmit...	eTransmit...
+	Quick Access Toolbar	Ātrās piekļuves rīkjosla
+	Rename	Pārdēvēt
+	Reset to Standard	Atiestatīt standarta
+	Ribbon Tabs	Lentes cilnes
+	Save Current As	Saglabāt pašreizējo kā
+	Save Current As...	Saglabāt pašreizējo kā...
+	Save Workspace	Saglabāt darbvietu
+	User Interface	Lietotāja saskarne
+	Workspace Settings	Darbvietas iestatījumi
+	Workspace Settings...	Darbvietas iestatījumi...
+	Workspace name	Darbvietas nosaukums
+	Workspace:	Darbvieta:
+	Workspaces	Darbvietas
+	Interface...	Saskarne...
+	Export Attribute Information...	Eksportēt atribūtu informāciju...
+	Import Attribute Information...	Importēt atribūtu informāciju...
+	Export Attributes	Eksportēt atribūtus
+	Import Attributes	Importēt atribūtus
+	Text, tab-delimited (TXT)	Teksts, atdalīts ar tabulēšanas zīmēm (TXT)
+	Import Settings	Importēt iestatījumus
+	Export Settings	Eksportēt iestatījumus
+	Import Settings...	Importēt iestatījumus...
+	Export Settings...	Eksportēt iestatījumus...
+	DraftCraft settings (TOML)	DraftCraft iestatījumi (TOML)
+	Total Area and Length	Kopējais laukums un garums
+	Total Area	Kopējais laukums
+	Specify point to place the totals as text	Norādiet punktu, kur ievietot kopsummas kā tekstu
+	Metric	Metriskās
+	Imperial	Britu
+	A new drawing in millimeters	Jauns rasējums milimetros
+	A new drawing in inches	Jauns rasējums collās
+	A new drawing in centimeters	Jauns rasējums centimetros
+	Metric (centimetres)	Metriskās (centimetri)
+	Join the ArtCraft Discord…	Pievienoties ArtCraft Discord…
+	Join us on Discord	Pievienojieties mums Discord
+	One of the Crafting Apps by the ArtCraft team and community.	Viena no Crafting Apps lietotnēm, ko veido ArtCraft komanda un kopiena.
+	Change	Mainīt
+	Multiple Insert	Vairākkārtēja ievietošana
+	Ctrl+Enter to apply	Ctrl+Enter – lietot
+	Edit Text	Rediģēt tekstu
+	The drawing changed. Close the window and open it again.	Rasējums ir mainījies. Aizveriet logu un atveriet to vēlreiz.
+	DView	DView
+	Raster Images	Rastra attēli
+	Xref	Ārējā atsauce
+	Backup copies are off, so the current file will be replaced.	Rezerves kopijas ir izslēgtas, tāpēc pašreizējais fails tiks aizstāts.
+	DXF 2010 and earlier keep them. Use Save As to keep them in the drawing.	DXF 2010 un vecākas versijas tos saglabā. Izmantojiet “Saglabāt kā”, lai saglabātu tos rasējumā.
+	DXF keeps them. Use Save As to keep them in the drawing.	DXF tos saglabā. Izmantojiet “Saglabāt kā”, lai saglabātu tos rasējumā.
+	Save Anyway	Tomēr saglabāt
+	Save cancelled: {path} was not changed.	Saglabāšana atcelta: {path} netika mainīts.
+	Saving {name} will remove content	Saglabājot {name}, tiks noņemta daļa satura
+	The current file doesn't look whole, so {name} stays as it is and the current file will be replaced.	Pašreizējais fails neizskatās vesels, tāpēc {name} paliek nemainīts, bet pašreizējais fails tiks aizstāts.
+	The current file is kept as {name} until the next save.	Pašreizējais fails tiek saglabāts kā {name} līdz nākamajai saglabāšanai.
+	This format can't keep these objects yet: {objects}.	Šis formāts vēl nevar saglabāt šos objektus: {objects}.
+	{count} more types	Vēl tipi: {count}
+	Additional Tools	Papildu rīki
+	Keyboard Shortcuts...	Īsinājumtaustiņi...
+	Keyboard Shortcuts	Īsinājumtaustiņi
+	Replaces the shortcut of {commands}	Aizstāj šo komandu īsinājumtaustiņu: {commands}
+	Needs Ctrl, Alt or a function key	Nepieciešams Ctrl, Alt vai funkciju taustiņš
+	Press the keys	Nospiediet taustiņus
+	Back to DraftCraft's shortcut	Atgriezt DraftCraft īsinājumtaustiņu
+	A shortcut you give wins over DraftCraft's own. Changes apply at once and are kept for next time.	Jūsu piešķirtajam īsinājumtaustiņam ir prioritāte pār DraftCraft noklusējuma īsinājumtaustiņu. Izmaiņas stājas spēkā uzreiz un tiek saglabātas nākamajai reizei.
+	Turned off, a right-click while a command runs does what Right-Click Customization sets for Command mode.	Ja izslēgts, labais klikšķis komandas izpildes laikā darbojas tā, kā komandas režīmam iestatīts labā klikšķa pielāgošanā.
+	Right-Click Customization...	Labā klikšķa pielāgošana...
+	Right-Click Customization	Labā klikšķa pielāgošana
+	Turn on time-sensitive right-click	Ieslēgt no laika atkarīgu labo klikšķi
+	Longer click duration:	Ilgāka klikšķa ilgums:
+	milliseconds	milisekundes
+	While a command runs, a quick click is Enter and a longer click opens the shortcut menu.	Komandas izpildes laikā ātrs klikšķis ir Enter, bet ilgāks klikšķis atver konteksta izvēlni.
+	Default Mode	Noklusējuma režīms
+	No objects selected and no command running:	Nav atlasīts neviens objekts un netiek izpildīta neviena komanda:
+	Edit Mode	Rediģēšanas režīms
+	Objects selected and no command running:	Objekti ir atlasīti un netiek izpildīta neviena komanda:
+	Repeat last command	Atkārtot pēdējo komandu
+	Shortcut Menu	Konteksta izvēlne
+	Command Mode	Komandas režīms
+	While a command runs:	Komandas izpildes laikā:
+	ENTER	ENTER
+	Shortcut Menu: always enabled	Konteksta izvēlne: vienmēr iespējota
+	Shortcut Menu: enabled when command options are present	Konteksta izvēlne: iespējota, ja ir komandas opcijas
+	Import: there is no file dialog here; run ALIASEDIT with the file's contents using its text parameter.	Importēšana: šeit nav faila dialoglodziņa; palaidiet ALIASEDIT ar faila saturu, izmantojot tā parametru text.
+	Aliases are saved in your DraftCraft profile and survive restarts.	Aizstājvārdi tiek saglabāti jūsu DraftCraft profilā un saglabājas pēc restartēšanas.
+	Import…	Importēt…
+	Run ALIASEDIT with the file's contents using its text parameter.	Palaidiet ALIASEDIT ar faila saturu, izmantojot tā parametru text.
+	Importing a file replaces your {n} aliases, and any changes not applied yet.	Importējot failu, tiks aizstāti jūsu aizstājvārdi ({n}) un visas vēl nelietotās izmaiņas.
+	Import and replace	Importēt un aizstāt
+	Keep my aliases	Paturēt manus aizstājvārdus
+	{n} more warnings; see the command line.	Vēl brīdinājumi: {n}; skatiet komandrindu.
+	Unit	Mērvienība
+	Drawing units: {unit}, {format}	Rasējuma mērvienības: {unit}, {format}
+	NEW DRAWING	JAUNS RASĒJUMS
+	OPEN	ATVĒRT
+	WORKSPACE	DARBVIETA
