@@ -16,7 +16,9 @@ use super::insert_file::stem;
 use crate::{Accept, Input, Interactive, Prompt, Result, Session, Step};
 
 pub(super) fn wblock_spec() -> CommandSpec {
-    CommandSpec::new("wblock", "Write Block", run_wblock).alias(&["w"]).params("{path, name? | handles?, base?}")
+    CommandSpec::new("wblock", "Write Block", run_wblock).alias(&["w"]).params(
+        "{path, name? | whole?: true (the entire drawing) | handles?, base?, keep?: \"retain\"|\"delete\" (objects only; default \"retain\")}",
+    )
 }
 
 /// -WBLOCK erases the objects it writes, whatever its mOde option says: AutoCAD 2024 does, and
@@ -44,9 +46,23 @@ fn run_wblock(s: &mut Session, p: &Value) -> Result<Value> {
     let path = str_param(p, "path").ok_or_else(|| bad("wblock", "`path` is required"))?.to_string();
     let base = point_param(p, "base");
     let folder = new_folder(&path);
+    let delete = match str_param(p, "keep") {
+        None | Some("retain") => false,
+        Some("delete") => true,
+        Some(_) => return Err(bad("wblock", "`keep` is \"retain\" or \"delete\"")),
+    };
+    let whole = p.get("whole").and_then(Value::as_bool).unwrap_or(false);
     let (entities, bytes, lost) = match str_param(p, "name") {
         Some(name) => write(s, "wblock", &path, Source::Block(name, base))?,
-        None => write(s, "wblock", &path, Source::Objects(&targets(s, p)?, base.unwrap_or(Vec2::ZERO)))?,
+        None if whole => write(s, "wblock", &path, Source::Whole)?,
+        None => {
+            let hs = targets(s, p)?;
+            let written = write(s, "wblock", &path, Source::Objects(&hs, base.unwrap_or(Vec2::ZERO)))?;
+            if delete {
+                erase(s, &hs)?;
+            }
+            written
+        }
     };
     let mut r = json!({ "path": path, "entities": entities, "bytes": bytes });
     report_new_folder(s, &mut r, folder);

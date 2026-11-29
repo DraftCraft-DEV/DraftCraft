@@ -1650,3 +1650,11 @@ menu	CAD Standards	CAD 标准
 	Imperial	英制
 	A new drawing in millimeters	以毫米为单位的新图形
 	A new drawing in inches	以英寸为单位的新图形
+	Dialog Pick	对话框拾取
+	Field	字段
+	Field...	字段...
+	Update Fields	更新字段
+	Linear Parameter	线性参数
+	Point Parameter	点参数
+	Move Action	移动动作
+	Stretch Action	拉伸动作

@@ -63,7 +63,7 @@ struct Header {
     xref_path: String,
     description: String,
     /// Insertion units and whether the block can be exploded (AutoCAD 2007 and later).
-    props: Option<(u8, bool)>,
+    props: Option<(u8, bool, bool)>,
     block: u64,
     endblk: u64,
     owned: Vec<u64>,
@@ -121,8 +121,8 @@ fn header(r: &mut ObjectReader) -> DwgResult<Header> {
     if ver >= V::R2007 {
         let units = r.bs()?;
         let explodable = r.b()?;
-        let _scaling = r.rc()?;
-        props = Some((u8::try_from(units).unwrap_or(0), explodable));
+        let scaling = r.rc()?;
+        props = Some((u8::try_from(units).unwrap_or(0), explodable, scaling != 0));
     }
     r.common_refs()?;
     let _null = r.reference()?;
@@ -355,8 +355,8 @@ pub(super) fn read(file: &DwgFile, objects: &[ObjectRef], tables: &Tables, d: &m
             block.base = b.base;
             block.description.clone_from(&b.description);
             block.anonymous = b.anonymous || name.starts_with('*');
-            if let Some((units, explodable)) = b.props {
-                (block.units, block.explodable) = (units, explodable);
+            if let Some((units, explodable, uniform)) = b.props {
+                (block.units, block.explodable, block.scale_uniformly) = (units, explodable, uniform);
             }
             if b.xref {
                 block.xref_path = Some(b.xref_path.clone());

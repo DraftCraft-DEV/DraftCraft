@@ -1,7 +1,8 @@
 //! ADCENTER (DesignCenter): look inside another drawing file and bring its blocks, layers,
 //! linetypes and styles into this one.
 //!
-//! Called with only a path it lists what the file holds; with `kind` and `names` it copies those
+//! The source is a drawing file (`path`) or another open drawing (`document`, its index among the
+//! open drawings). Called with only the source it lists what it holds; with `kind` and `names` it copies those
 //! definitions. A name this drawing already has keeps this drawing's definition, as when AutoCAD's
 //! DesignCenter adds content. A copied block brings the blocks it references (to
 //! [`MAX_BLOCK_DEPTH`] levels) and the layers and linetypes its objects use. The file is read
@@ -10,35 +11,53 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
-use draftcraft_doc::{Drawing, EntityKind, MAX_BLOCK_DEPTH};
+use draftcraft_doc::{Drawing, EntityKind, EntityStore, Layout, MAX_BLOCK_DEPTH};
 use serde_json::{Value, json};
 
 use super::insert_file::{adopt, read_drawing};
 use crate::cmd::merge::merge_named;
-use crate::cmd::{CommandSpec, bad, str_param};
+use crate::cmd::{CommandSpec, bad, find_command, str_param};
 use crate::{Result, Session};
 
 /// Most names one listing reports per kind, and one call copies.
 const MAX_NAMES: usize = 10_000;
 
 /// The kinds of content DesignCenter shows for a drawing, as `kind` names them.
-pub const KINDS: &[&str] = &["blocks", "layers", "linetypes", "textStyles", "dimStyles", "tableStyles", "mleaderStyles", "mlineStyles"];
+pub const KINDS: &[&str] =
+    &["blocks", "layers", "linetypes", "textStyles", "dimStyles", "tableStyles", "mleaderStyles", "mlineStyles", "layouts", "xrefs"];
 
 pub(super) fn spec() -> CommandSpec {
     CommandSpec::new("adcenter", "DesignCenter", run_adcenter).menu(&["Tools", "Palettes", "DesignCenter"]).alias(&["adc", "dc", "dcenter"]).params(
-        "{path: DXF/DWG file, kind?: blocks|layers|linetypes|textStyles|dimStyles|tableStyles|mleaderStyles|mlineStyles, \
-             names?: [names] (copy these into the drawing; names it has keep its definitions)} → listing {path, blocks: [{name, \
-             description, objects}], layers: [names], linetypes, textStyles, dimStyles, tableStyles, mleaderStyles, mlineStyles} | \
-             copy {kind, added: [names], kept: [names]}",
+        "{path: DXF/DWG/DWT file | document: index of another open drawing, kind?: blocks|layers|linetypes|textStyles|dimStyles|\
+             tableStyles|mleaderStyles|mlineStyles|layouts|xrefs, names?: [names] (copy these into the drawing; names it has keep \
+             their definitions; a layout brings its objects, an xref is attached from the same file)} → listing {path, document?, \
+             blocks: [{name, description, objects}], layers: [names], linetypes, textStyles, dimStyles, tableStyles, mleaderStyles, \
+             mlineStyles, layouts: [{name, objects}], xrefs: [{name, path}]} | copy {kind, added: [names], kept: [names]}",
     )
 }
 
 fn run_adcenter(s: &mut Session, p: &Value) -> Result<Value> {
-    let path = str_param(p, "path").filter(|x| !x.trim().is_empty()).ok_or_else(|| bad("adcenter", "`path` names the drawing file to look in"))?;
-    let src = read_drawing(path)?;
+    let (src, path, document) = match p.get("document") {
+        Some(v) if !v.is_null() => {
+            let i = v.as_u64().and_then(|i| usize::try_from(i).ok()).ok_or_else(|| bad("adcenter", "`document` is the index of an open drawing"))?;
+            if i == s.active {
+                return Err(bad("adcenter", "that is the current drawing"));
+            }
+            let ds = s.docs.get(i).ok_or_else(|| bad("adcenter", format!("no open drawing {i}")))?;
+            (Arc::clone(&ds.doc), ds.path.clone().unwrap_or_else(|| ds.title.clone()), Some(i))
+        }
+        _ => {
+            let path =
+                str_param(p, "path").filter(|x| !x.trim().is_empty()).ok_or_else(|| bad("adcenter", "`path` names the drawing file to look in"))?;
+            (Arc::new(read_drawing(path)?), path.to_string(), None)
+        }
+    };
     let Some(kind) = str_param(p, "kind") else {
         let mut out = listing(&src);
         out["path"] = json!(path);
+        if let Some(i) = document {
+            out["document"] = json!(i);
+        }
         return Ok(out);
     };
     let kind = KINDS
@@ -53,6 +72,9 @@ fn run_adcenter(s: &mut Session, p: &Value) -> Result<Value> {
     };
     if names.is_empty() {
         return Err(bad("adcenter", "`names` lists what to copy"));
+    }
+    if kind == "xrefs" {
+        return attach_xrefs(s, &src, &path, &names);
     }
     let mut d = s.doc()?.clone();
     let (added, kept) = copy(&mut d, &src, kind, &names)?;
@@ -76,6 +98,9 @@ fn listing(src: &Drawing) -> Value {
         .take(MAX_NAMES)
         .map(|b| json!({ "name": b.name, "description": b.description, "objects": b.entities.len() }))
         .collect();
+    let layouts: Vec<Value> = paper_layouts(src).iter().take(MAX_NAMES).map(|l| json!({ "name": l.name, "objects": l.entities.len() })).collect();
+    let xrefs: Vec<Value> =
+        src.blocks.values().filter_map(|b| b.xref_path.as_ref().map(|p| json!({ "name": b.name, "path": p }))).take(MAX_NAMES).collect();
     fn names<T>(v: &[T], name: fn(&T) -> &str) -> Vec<&str> {
         v.iter().take(MAX_NAMES).map(name).collect()
     }
@@ -88,14 +113,104 @@ fn listing(src: &Drawing) -> Value {
         "tableStyles": names(&src.table_styles, |t| &t.name),
         "mleaderStyles": names(&src.mleader_styles, |t| &t.name),
         "mlineStyles": names(&src.mline_styles, |t| &t.name),
+        "layouts": layouts,
+        "xrefs": xrefs,
     })
+}
+
+/// The paper-space layouts of `src` (not Model), in tab order.
+fn paper_layouts(src: &Drawing) -> Vec<&Layout> {
+    let mut ls: Vec<&Layout> = src.layouts.iter().filter(|l| !l.name.eq_ignore_ascii_case("Model")).collect();
+    ls.sort_by_key(|l| l.tab_order);
+    ls
+}
+
+/// Attach the xrefs of `src` named in `names` from the files they reference (a relative path is
+/// taken from `src`'s folder). An xref name the drawing has is kept.
+fn attach_xrefs(s: &mut Session, src: &Drawing, src_path: &str, names: &[String]) -> Result<Value> {
+    let mut chosen = Vec::new();
+    for n in names {
+        let b = src
+            .blocks
+            .values()
+            .find(|b| b.xref_path.is_some() && b.name.eq_ignore_ascii_case(n))
+            .ok_or_else(|| bad("adcenter", format!("the file has no xref \"{n}\"")))?;
+        chosen.push((b.name.clone(), b.xref_path.clone().unwrap_or_default()));
+    }
+    let xattach = find_command("xattach").ok_or_else(|| bad("adcenter", "xrefs can't be attached in this build"))?;
+    let folder = std::path::Path::new(src_path).parent().map(std::path::Path::to_path_buf);
+    let (mut added, mut kept) = (Vec::new(), Vec::new());
+    for (name, path) in chosen {
+        if s.doc()?.blocks.keys().any(|k| k.eq_ignore_ascii_case(&name)) {
+            kept.push(name);
+            continue;
+        }
+        let file = match &folder {
+            Some(f) if std::path::Path::new(&path).is_relative() => f.join(&path).to_string_lossy().into_owned(),
+            _ => path,
+        };
+        (xattach.run)(s, &json!({ "path": file, "name": name }))?;
+        added.push(name);
+    }
+    let message = match (added.len(), kept.len()) {
+        (0, _) => format!("Nothing added: the drawing already has {}.", kept.join(", ")),
+        (n, _) => format!("Attached {n} xref(s): {}.", added.join(", ")),
+    };
+    Ok(json!({ "kind": "xrefs", "added": added, "kept": kept, "message": message }))
+}
+
+/// Copy the named layouts with their objects, the blocks those reference and the layers and
+/// linetypes they use. A layout name the drawing has is kept.
+fn copy_layouts(d: &mut Drawing, src: &Drawing, names: &[String]) -> Result<(Vec<String>, Vec<String>)> {
+    let ls = paper_layouts(src);
+    let mut chosen = Vec::new();
+    for n in names {
+        chosen.push(*ls.iter().find(|l| l.name.eq_ignore_ascii_case(n)).ok_or_else(|| bad("adcenter", format!("the file has no layout \"{n}\"")))?);
+    }
+    let (mut added, mut kept) = (Vec::new(), Vec::new());
+    for l in chosen {
+        if d.layouts.iter().any(|x| x.name.eq_ignore_ascii_case(&l.name)) {
+            kept.push(l.name.clone());
+            continue;
+        }
+        let refs: BTreeSet<String> = l
+            .entities
+            .iter()
+            .filter_map(|e| match &e.kind {
+                EntityKind::Insert(i) => Some(i.block.clone()),
+                EntityKind::Dimension(dm) => dm.block.clone(),
+                _ => None,
+            })
+            .filter(|b| src.blocks.contains_key(b))
+            .collect();
+        let renames = if refs.is_empty() { BTreeMap::new() } else { bring_blocks(d, src, &refs.into_iter().collect::<Vec<_>>())?.2 };
+        let (mut layers, mut linetypes) = (BTreeSet::new(), BTreeSet::new());
+        let mut store = EntityStore::new();
+        for e in l.entities.iter() {
+            layers.insert(e.common.layer.to_ascii_uppercase());
+            linetypes.insert(e.common.linetype.clone());
+            store.push(adopt(d, src, e, &renames));
+        }
+        let new_layers: Vec<_> = src.layers.iter().filter(|x| layers.contains(&x.name.to_ascii_uppercase())).cloned().collect();
+        linetypes.extend(new_layers.iter().map(|x| x.linetype.clone()));
+        merge_named(&mut d.layers, &new_layers, |x| &x.name);
+        add_linetypes(d, src, linetypes);
+        let order = d.layouts.iter().map(|x| x.tab_order).max().unwrap_or(0).saturating_add(1);
+        d.layouts.push(Layout { name: l.name.clone(), tab_order: order, page: l.page.clone(), entities: store, view: l.view, limits: l.limits });
+        added.push(l.name.clone());
+    }
+    Ok((added, kept))
 }
 
 /// Copy the named definitions of `kind` from `src` into `d`. Returns (added, kept) names; a name
 /// `src` lacks is an error and nothing is copied.
 fn copy(d: &mut Drawing, src: &Drawing, kind: &str, names: &[String]) -> Result<(Vec<String>, Vec<String>)> {
     if kind == "blocks" {
-        return copy_blocks(d, src, names);
+        let (added, kept, _) = bring_blocks(d, src, names)?;
+        return Ok((added, kept));
+    }
+    if kind == "layouts" {
+        return copy_layouts(d, src, names);
     }
     fn pick<T: Clone>(ours: &mut Vec<T>, theirs: &[T], names: &[String], name: fn(&T) -> &str) -> Result<(Vec<String>, Vec<String>)> {
         let mut chosen = Vec::new();
@@ -134,9 +249,12 @@ fn add_linetypes(d: &mut Drawing, src: &Drawing, names: impl IntoIterator<Item =
     merge_named(&mut d.linetypes, &theirs, |l| &l.name);
 }
 
+/// Added and kept names, and the source block names with the names they have in `d`.
+type Brought = (Vec<String>, Vec<String>, BTreeMap<String, String>);
+
 /// Copy the named blocks, the blocks they reference and the layers and linetypes their objects
 /// use. A block this drawing already has keeps its definition.
-fn copy_blocks(d: &mut Drawing, src: &Drawing, names: &[String]) -> Result<(Vec<String>, Vec<String>)> {
+fn bring_blocks(d: &mut Drawing, src: &Drawing, names: &[String]) -> Result<Brought> {
     let mut roots = Vec::new();
     for n in names {
         let key = src.blocks.keys().find(|k| k.eq_ignore_ascii_case(n)).ok_or_else(|| bad("adcenter", format!("the file has no block \"{n}\"")))?;
@@ -191,7 +309,7 @@ fn copy_blocks(d: &mut Drawing, src: &Drawing, names: &[String]) -> Result<(Vec<
     for r in roots {
         if renames.contains_key(&r) { added.push(r) } else { kept.push(r) }
     }
-    Ok((added, kept))
+    Ok((added, kept, renames))
 }
 
 #[cfg(test)]
@@ -256,5 +374,67 @@ mod tests {
         let (added, _) = copy(&mut d, &src, "layers", &["parts".into()]).unwrap();
         assert_eq!(added, vec!["PARTS".to_string()]);
         assert!(d.linetypes.iter().any(|l| l.name == "DASHED"));
+    }
+
+    #[test]
+    fn a_layout_comes_with_its_objects_and_their_blocks() {
+        let mut src = source();
+        let mut sheet = Layout::new("Sheet A", 3);
+        let ins = Insert {
+            block: "BOLT".into(),
+            insert: Vec3::ZERO,
+            scale: Vec3::new(1.0, 1.0, 1.0),
+            rotation: 0.0,
+            attribs: Vec::new(),
+            cols: 1,
+            rows: 1,
+            col_spacing: 0.0,
+            row_spacing: 0.0,
+            clip: None,
+        };
+        sheet.entities.push(Entity::new(Handle(0x60), EntityKind::Insert(ins)));
+        src.layouts.push(sheet);
+        let l = listing(&src);
+        assert!(l["layouts"].as_array().unwrap().iter().any(|x| x["name"] == "Sheet A" && x["objects"] == 1));
+        let mut d = Drawing::new_metric();
+        let (added, _) = copy(&mut d, &src, "layouts", &["sheet a".into()]).unwrap();
+        assert_eq!(added, vec!["Sheet A".to_string()]);
+        let got = d.layouts.iter().find(|x| x.name == "Sheet A").unwrap();
+        assert_eq!(got.entities.len(), 1);
+        assert!(d.block("BOLT").is_some() && d.block("NUT").is_some(), "the blocks it shows come along");
+        let (added, kept) = copy(&mut d, &src, "layouts", &["Sheet A".into()]).unwrap();
+        assert!(added.is_empty() && kept == vec!["Sheet A".to_string()]);
+        assert!(copy(&mut d, &src, "layouts", &["Model".into()]).is_err(), "model space is not a layout to copy");
+    }
+
+    #[test]
+    fn another_open_drawing_is_a_source_and_this_one_is_not() {
+        let mut s = Session::new();
+        s.execute("circle", &json!({"center": [0, 0], "radius": 1})).unwrap();
+        let h = s.doc().unwrap().model.iter().next().unwrap().handle.hex();
+        s.execute("block", &json!({"name": "Peg", "base": [0, 0], "handles": [h]})).unwrap();
+        let first = s.active;
+        s.new_drawing(true);
+        assert_ne!(s.active, first);
+        let l = s.execute("adcenter", &json!({"document": first})).unwrap();
+        assert_eq!(l["document"], first);
+        assert!(l["blocks"].as_array().unwrap().iter().any(|b| b["name"] == "Peg"));
+        s.execute("adcenter", &json!({"document": first, "kind": "blocks", "names": ["Peg"]})).unwrap();
+        assert!(s.doc().unwrap().block("Peg").is_some());
+        let here = s.active;
+        assert!(s.execute("adcenter", &json!({"document": here})).is_err());
+        assert!(s.execute("adcenter", &json!({"document": 99})).is_err());
+    }
+
+    #[test]
+    fn xrefs_are_listed_with_their_paths() {
+        let mut src = source();
+        let mut x = Block::new("SITE");
+        x.xref_path = Some("site.dwg".into());
+        src.blocks.insert("SITE".into(), Arc::new(x));
+        let l = listing(&src);
+        assert_eq!(l["xrefs"], json!([{"name": "SITE", "path": "site.dwg"}]));
+        let blocks: Vec<&str> = l["blocks"].as_array().unwrap().iter().filter_map(|b| b["name"].as_str()).collect();
+        assert!(!blocks.contains(&"SITE"), "an xref is not a block to insert");
     }
 }

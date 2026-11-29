@@ -72,6 +72,42 @@ struct State {
     sel: (usize, usize),
     /// A caret position to set on the text box in the next frame (after a toolbar insertion).
     caret: Option<usize>,
+    /// How far the box has been dragged from where the text is (screen points).
+    offset: egui::Vec2,
+    /// The text box has had the keyboard focus once (it takes it when it opens).
+    focused: bool,
+    /// Characters selected through the shortcut menu, to set on the text box next frame.
+    select: Option<(usize, usize)>,
+}
+
+/// The editor settings of its shortcut menu, kept while the app runs.
+#[derive(Clone, Copy)]
+struct Settings {
+    toolbar: bool,
+    ruler: bool,
+    /// The box hides the drawing behind it (Show Background).
+    opaque: bool,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Settings { toolbar: true, ruler: true, opaque: true }
+    }
+}
+
+fn settings_id() -> egui::Id {
+    egui::Id::unique("mtext_editor_settings")
+}
+
+/// What the text box's shortcut menu asked for.
+#[derive(Clone, Copy, PartialEq)]
+enum MenuAction {
+    SelectAll,
+    Upper,
+    Lower,
+    RemoveFormatting,
+    Insert(&'static str),
+    Field,
 }
 
 fn state_id() -> egui::Id {
@@ -107,6 +143,7 @@ pub(crate) const ACTIONS: &[&str] = &[
     "plusminus",
     "diameter",
     "tab",
+    "field",
     "ok",
     "cancel",
 ];
@@ -156,15 +193,35 @@ pub fn show(app: &mut CadApp, ctx: &egui::Context) {
     };
     let t = Tokens::get();
     let (rect, scale) = app.canvas.xf.map_or((ctx.content_rect(), 20.0), |x| (x.rect, x.scale.max(1e-6)));
+    let single = app.session.editing_single_line();
+    let mut settings: Settings = ctx.data_mut(|d| d.get_temp(settings_id())).unwrap_or_default();
     let mut st = ctx.data_mut(|d| d.get_temp::<State>(state_id())).unwrap_or_else(|| {
-        let mut fmt = Formatted::default();
+        // TEXTEDIT opens the editor on the object's text; MTEXT on an empty one.
+        let mut fmt = if single {
+            let mut f = Formatted::default();
+            f.set_text(&mt.contents, &CharFmt::default());
+            f
+        } else {
+            Formatted::from_contents(&mt.contents)
+        };
         if let Some(f) = app.session.doc().ok().and_then(|d| d.text_style(&mt.style).map(|s| s.font.clone())) {
             // A family name, not a font file (`txt.shx`, `arial.ttf`).
             if !f.is_empty() && !f.contains('.') {
                 fmt.base_font = f;
             }
         }
-        State { fmt, typing: CharFmt::default(), typing_at: 0, top: 70.0, sel: (0, 0), caret: None }
+        let end = fmt.len();
+        State {
+            fmt,
+            typing: CharFmt::default(),
+            typing_at: end,
+            top: 70.0,
+            sel: (end, end),
+            caret: (end > 0).then_some(end),
+            offset: egui::Vec2::ZERO,
+            focused: false,
+            select: None,
+        }
     });
     let base_h = if mt.height > 0.0 { mt.height } else { 0.2 };
     let px = ((base_h * scale) as f32).clamp(MIN_PX, MAX_PX);
@@ -176,24 +233,47 @@ pub fn show(app: &mut CadApp, ctx: &egui::Context) {
     let corner = draftcraft_geom::Vec2::new(mt.insert.x - col * ww / 2.0, mt.insert.y + row * base_h * 2.0);
     let at = app.canvas.xf.map_or(rect.center(), |x| x.to_screen(corner));
     let max_x = (rect.right() - width - 8.0).max(rect.left());
+    let at = at + st.offset;
     let pos = pos2(at.x.clamp(rect.left(), max_x), at.y.clamp(rect.top() + st.top, (rect.bottom() - 120.0).max(rect.top() + st.top)));
 
     let mut done = Done::No;
+    let mut menu = None;
     if let Some(action) = app.ribbon_context.text_action.take() {
-        if let Some(d) = ribbon_action(&mut st, action, base_h) {
+        if action == "field" {
+            menu = Some(MenuAction::Field);
+        } else if let Some(d) = ribbon_action(&mut st, action, base_h) {
             done = d;
         }
         ctx.memory_mut(|m| m.request_focus(edit_id()));
     }
     let top_start = pos.y - st.top;
+    let fill = if settings.opaque { t.panel } else { t.panel.gamma_multiply(0.55) };
     egui::Area::new(egui::Id::unique("mtext_editor_area")).order(egui::Order::Foreground).fixed_pos(pos2(pos.x, top_start)).show(ctx, |ui| {
-        egui::Frame::NONE.fill(t.panel).stroke(Stroke::new(1.0, t.accent)).inner_margin(egui::Margin::same(0)).show(ui, |ui| {
+        egui::Frame::NONE.fill(fill).stroke(Stroke::new(1.0, t.accent)).inner_margin(egui::Margin::same(0)).show(ui, |ui| {
             ui.set_width(width);
             let y0 = ui.cursor().top();
-            toolbar(ui, &mut st, base_h);
-            ruler(ui, &mut st, px, width, base_h);
+            // The grip strip along the top moves the box out of the way of the drawing.
+            let (grip, resp) = ui.allocate_exact_size(vec2(width, 8.0), Sense::drag());
+            let dots = if resp.hovered() || resp.dragged() { t.text } else { t.text_dim };
+            for i in -2..=2 {
+                ui.painter().circle_filled(grip.center() + vec2(i as f32 * 6.0, 0.0), 1.2, dots);
+            }
+            let resp = resp.on_hover_text(crate::tl!("Drag to move the text editor")).on_hover_cursor(egui::CursorIcon::Grab);
+            if resp.dragged() {
+                st.offset += resp.drag_delta();
+            }
+            if !single {
+                if settings.toolbar {
+                    toolbar(ui, &mut st, base_h);
+                }
+                if settings.ruler {
+                    ruler(ui, &mut st, px, width, base_h);
+                }
+            }
             st.top = ui.cursor().top() - y0;
-            text_box(ui, &mut st, base_h, px, width, &t);
+            if let Some(m) = text_box(ui, &mut st, (base_h, px, width, single), &t, &mut settings) {
+                menu = Some(m);
+            }
             ui.horizontal(|ui| {
                 ui.add_space(4.0);
                 if ui.button(crate::tl!("OK")).clicked() {
@@ -202,16 +282,36 @@ pub fn show(app: &mut CadApp, ctx: &egui::Context) {
                 if ui.button(crate::tl!("Cancel")).clicked() {
                     done = Done::Cancel;
                 }
-                let finish = if ui.ctx().os().is_mac() { crate::tl!("⌘↩ to finish") } else { crate::tl!("Ctrl+Enter to finish") };
+                let finish = if single {
+                    crate::tl!("Enter to finish")
+                } else if ui.ctx().os().is_mac() {
+                    crate::tl!("⌘↩ to finish")
+                } else {
+                    crate::tl!("Ctrl+Enter to finish")
+                };
                 ui.label(RichText::new(finish).small().color(t.text_dim));
             });
         });
     });
+    ctx.data_mut(|d| d.insert_temp(settings_id(), settings));
+    match menu {
+        Some(MenuAction::Field) => {
+            // FIELD hands back the field's code; it goes in at the caret when the dialog closes.
+            crate::fielddlg::open(app, crate::fielddlg::Target::Editor);
+        }
+        Some(m) => menu_action(&mut st, m),
+        None => {}
+    }
+    if let Some(code) = app.field_insert.take() {
+        insert(&mut st, &code);
+    }
     if done != Done::No {
         // A ribbon button ended the editor.
+    } else if app.ui.dialog.as_deref() == Some("field") {
+        // Keys belong to the Field dialog while it is open over the editor.
     } else if ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
         done = Done::Cancel;
-    } else if ctx.input(|i| i.modifiers.command && i.key_pressed(egui::Key::Enter)) {
+    } else if ctx.input(|i| (i.modifiers.command || single) && i.key_pressed(egui::Key::Enter)) {
         done = Done::Ok;
     }
     match done {
@@ -221,8 +321,12 @@ pub fn show(app: &mut CadApp, ctx: &egui::Context) {
         Done::Ok => {
             ctx.data_mut(|d| d.remove::<State>(state_id()));
             // The editor holds the whole contents: one input, then Enter ends MTEXT's text entry.
+            // Single-line text goes back as plain text; TEXTEDIT left empty keeps the old text.
+            let text = if single { st.fmt.text().replace('\n', " ") } else { st.fmt.to_contents() };
             if !st.fmt.is_empty() {
-                let _ = app.session.input(draftcraft_engine::Input::Text(st.fmt.to_contents()));
+                let _ = app.session.input(draftcraft_engine::Input::Text(text));
+            } else if app.session.running.as_ref().is_some_and(|r| r.id == "textedit") {
+                let _ = app.session.input(draftcraft_engine::Input::Enter);
             }
             if app.session.running.as_ref().is_some_and(|r| r.id == "mtext") {
                 let _ = app.session.input(draftcraft_engine::Input::Enter);
@@ -568,12 +672,19 @@ fn ruler(ui: &mut egui::Ui, st: &mut State, px: f32, width: f32, base_h: f64) {
 }
 
 /// MTEXT editor area with the formatted preview; restores a pending caret position before laying text out with `base_h`, `px`, `width` and the theme tokens.
-fn text_box(ui: &mut egui::Ui, st: &mut State, base_h: f64, px: f32, width: f32, t: &Tokens) {
+/// The text box; returns what its shortcut menu (right-click) asked for. `single`: single-line
+/// text, one row, Enter finishes.
+fn text_box(ui: &mut egui::Ui, st: &mut State, size: (f64, f32, f32, bool), t: &Tokens, settings: &mut Settings) -> Option<MenuAction> {
+    let (base_h, px, width, single) = size;
     let id = edit_id();
-    if let Some(at) = st.caret.take()
-        && let Some(mut s) = egui::TextEdit::load_state(ui.ctx(), id)
-    {
-        s.cursor.set_char_range(Some(CCursorRange::one(CCursor::new(at))));
+    let range = match (st.caret.take(), st.select.take()) {
+        (_, Some((a, b))) => Some(CCursorRange::two(CCursor::new(a), CCursor::new(b))),
+        (Some(at), None) => Some(CCursorRange::one(CCursor::new(at))),
+        (None, None) => None,
+    };
+    if let Some(r) = range {
+        let mut s = egui::TextEdit::load_state(ui.ctx(), id).unwrap_or_default();
+        s.cursor.set_char_range(Some(r));
         s.store(ui.ctx(), id);
     }
     let fmt = st.fmt.clone();
@@ -621,19 +732,56 @@ fn text_box(ui: &mut egui::Ui, st: &mut State, base_h: f64, px: f32, width: f32,
         ui.fonts_mut(|f| f.layout_job(job))
     };
     let mut buf = st.fmt.text().to_string();
-    let out = egui::TextEdit::multiline(&mut buf)
+    let edit = if single { egui::TextEdit::singleline(&mut buf) } else { egui::TextEdit::multiline(&mut buf).desired_rows(5) };
+    let out = edit
         .id(id)
         .desired_width(width)
-        .desired_rows(5)
         .margin(egui::Margin::symmetric(4, 4))
         .lock_focus(true)
         .char_limit(draftcraft_engine::mtext_edit::MAX_CHARS)
         .layouter(&mut layouter)
         .show(ui);
     out.response.response.clone().accessible_name(crate::tl!("Text"));
-    if !out.response.has_focus() && buf.is_empty() && st.fmt.is_empty() {
+    if !st.focused && !out.response.has_focus() {
         out.response.request_focus();
     }
+    st.focused |= out.response.has_focus();
+    let mut action = None;
+    out.response.response.context_menu(|ui| {
+        let mut item = |ui: &mut egui::Ui, label: &str, a: MenuAction| {
+            if ui.button(crate::i18n::t(label)).clicked() {
+                action = Some(a);
+                ui.close();
+            }
+        };
+        item(ui, "Select All", MenuAction::SelectAll);
+        ui.separator();
+        item(ui, "Insert Field...", MenuAction::Field);
+        ui.menu_button(crate::tl!("Symbol"), |ui| {
+            for (label, sym) in [("Degree", "°"), ("Plus/minus", "±"), ("Diameter", "⌀"), ("Not equal", "≠"), ("Almost equal", "≈")] {
+                item(ui, label, MenuAction::Insert(sym));
+            }
+        });
+        ui.separator();
+        ui.menu_button(crate::tl!("Change Case"), |ui| {
+            item(ui, "UPPERCASE", MenuAction::Upper);
+            item(ui, "lowercase", MenuAction::Lower);
+        });
+        if !single {
+            item(ui, "Remove Formatting", MenuAction::RemoveFormatting);
+            ui.separator();
+            ui.menu_button(crate::tl!("Editor Settings"), |ui| {
+                ui.checkbox(&mut settings.toolbar, crate::tl!("Show Toolbar"));
+                ui.checkbox(&mut settings.ruler, crate::tl!("Show Ruler"));
+                ui.checkbox(&mut settings.opaque, crate::tl!("Show Background"));
+            });
+        } else {
+            ui.separator();
+            ui.menu_button(crate::tl!("Editor Settings"), |ui| {
+                ui.checkbox(&mut settings.opaque, crate::tl!("Show Background"));
+            });
+        }
+    });
     if out.response.changed() {
         let typing = st.typing.clone();
         st.fmt.set_text(&buf, &typing);
@@ -651,6 +799,43 @@ fn text_box(ui: &mut egui::Ui, st: &mut State, base_h: f64, px: f32, width: f32,
             }
         }
     }
+    action
+}
+
+/// Apply a shortcut menu choice to the editor's selection (all the text when nothing is selected
+/// for the case and formatting changes).
+fn menu_action(st: &mut State, a: MenuAction) {
+    let (x, y) = (st.sel.0.min(st.sel.1), st.sel.0.max(st.sel.1));
+    let range = if x == y { 0..st.fmt.len() } else { x..y };
+    match a {
+        MenuAction::SelectAll => st.select = Some((0, st.fmt.len())),
+        MenuAction::Upper | MenuAction::Lower => {
+            let text: String = st
+                .fmt
+                .text()
+                .chars()
+                .enumerate()
+                .map(|(i, c)| {
+                    // Characters whose case change is not one character (ß → SS) stay as they are.
+                    let changed: Vec<char> = if a == MenuAction::Upper { c.to_uppercase().collect() } else { c.to_lowercase().collect() };
+                    match (range.contains(&i), changed.first().copied(), changed.get(1)) {
+                        (true, Some(one), None) => one,
+                        _ => c,
+                    }
+                })
+                .collect();
+            let typing = st.typing.clone();
+            st.fmt.set_text(&text, &typing);
+            st.select = Some((range.start, range.end));
+        }
+        MenuAction::RemoveFormatting => {
+            st.fmt.edit(range.clone(), |c| *c = CharFmt::default());
+            st.select = Some((range.start, range.end));
+        }
+        MenuAction::Insert(sym) => insert(st, sym),
+        // Opened by the caller.
+        MenuAction::Field => {}
+    }
 }
 
 #[cfg(test)]
@@ -666,11 +851,21 @@ mod tests {
     /// Clicking Diameter inserts U+2300 into both the formatted text and `to_contents()`, selects it, and leaves no unnamed widget.
     #[test]
     fn diameter_insertion_keeps_real_text_and_renders_without_optional_fonts() {
-        let state = State { fmt: Formatted::default(), typing: CharFmt::default(), typing_at: 0, top: 70.0, sel: (0, 0), caret: None };
+        let state = State {
+            fmt: Formatted::default(),
+            typing: CharFmt::default(),
+            typing_at: 0,
+            top: 70.0,
+            sel: (0, 0),
+            caret: None,
+            offset: egui::Vec2::ZERO,
+            focused: false,
+            select: None,
+        };
         let mut harness = Harness::builder().with_size(vec2(1100.0, 300.0)).with_context_setup(install_diameter_glyph).build_ui_state(
             |ui, state| {
                 toolbar(ui, state, 2.5);
-                text_box(ui, state, 2.5, 20.0, 1000.0, &Tokens::get());
+                text_box(ui, state, (2.5, 20.0, 1000.0, false), &Tokens::get(), &mut Settings::default());
             },
             state,
         );
@@ -686,7 +881,17 @@ mod tests {
     /// The ten toolbar controls listed in the test are found by semantic name under the harness's default bundled fonts, and no toolbar widget is unnamed.
     #[test]
     fn the_whole_toolbar_uses_bundled_glyphs_and_names_its_controls() {
-        let mut state = State { fmt: Formatted::default(), typing: CharFmt::default(), typing_at: 0, top: 70.0, sel: (0, 0), caret: None };
+        let mut state = State {
+            fmt: Formatted::default(),
+            typing: CharFmt::default(),
+            typing_at: 0,
+            top: 70.0,
+            sel: (0, 0),
+            caret: None,
+            offset: egui::Vec2::ZERO,
+            focused: false,
+            select: None,
+        };
         let mut harness = Harness::builder().with_size(vec2(1100.0, 120.0)).build_ui(move |ui| toolbar(ui, &mut state, 2.5));
         harness.run();
         for name in ["Left", "Center", "Right", "Justify", "Bulleted list", "Numbered list", "Insert tab", "Diameter", "Text color", "Font"] {

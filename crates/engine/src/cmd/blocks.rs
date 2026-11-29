@@ -35,7 +35,7 @@ pub fn specs() -> Vec<CommandSpec> {
         CommandSpec::new("block", "Make...", run_block)
             .menu(&["Draw", "Block", "Make..."])
             .alias(&["b", "bmake"])
-            .params("{name, base: [x,y], handles?, keep?: \"convert\"|\"retain\"|\"delete\" (default \"convert\"), description? (up to 255 characters, one line), annotative?}")
+            .params("{name, base: [x,y], handles?, keep?: \"convert\"|\"retain\"|\"delete\" (default \"convert\"), description? (up to 255 characters, one line), annotative?, explodable? (default true), scaleUniformly?, units?: 0-20 (INSUNITS codes), hyperlink? (on the reference the selection becomes)}")
             .interactive(|_| Ok(Box::new(BlockM::default()))),
         // -BLOCK erases the selected objects once the block is defined.
         CommandSpec::new("-block", "Create Block", run_dash_block)
@@ -338,7 +338,32 @@ fn run_block(s: &mut Session, p: &Value) -> Result<Value> {
     let keep = keep_param("block", p, Keep::Convert)?;
     let description = str_param(p, "description").unwrap_or("");
     description::check_text("block", description)?;
+    let units = match p.get("units") {
+        None | Some(Value::Null) => None,
+        Some(v) => Some(v.as_u64().filter(|u| *u <= 20).map(|u| u as u8).ok_or_else(|| bad("block", "`units` is an INSUNITS code, 0 to 20"))?),
+    };
+    let hyperlink = str_param(p, "hyperlink").map(str::trim).filter(|u| !u.is_empty());
+    if hyperlink.is_some_and(|u| u.len() > 2048) {
+        return Err(bad("block", "the hyperlink is too long"));
+    }
     let r = make_block(s, &name, base, &hs, keep, description)?;
+    {
+        let d = s.doc_mut()?;
+        if let Some(b) = d.blocks.iter_mut().find(|(k, _)| k.eq_ignore_ascii_case(&name)).map(|(_, b)| b) {
+            let b = Arc::make_mut(b);
+            b.explodable = bool_or(p, "explodable", true);
+            b.scale_uniformly = bool_or(p, "scaleUniformly", false);
+            if let Some(u) = units {
+                b.units = u;
+            }
+        }
+        if let (Some(url), Some(h)) = (hyperlink, r) {
+            d.modify_entity(h, |e| {
+                e.common.xdata.push(draftcraft_doc::RawTag { code: 1001, value: "PE_URL".into() });
+                e.common.xdata.push(draftcraft_doc::RawTag { code: 1000, value: url.to_string() });
+            })?;
+        }
+    }
     // An annotative block: its references (the converted selection too) are annotative.
     if bool_or(p, "annotative", false) {
         let d = s.doc_mut()?;
@@ -396,6 +421,9 @@ fn insert_json(s: &mut Session, p: &Value, cmd: &str, grid: Grid) -> Result<Valu
     if scale.x == 0.0 || scale.y == 0.0 {
         return Err(bad(cmd, "scale cannot be 0"));
     }
+    // A block that scales uniformly takes the X factor for Y too.
+    let uniform = s.doc()?.blocks.iter().any(|(k, b)| k.eq_ignore_ascii_case(&name) && b.scale_uniformly);
+    let scale = if uniform { Vec2::new(scale.x, scale.x) } else { scale };
     let rot = f64_or(p, "rotation", 0.0).to_radians();
     let vals = p.get("attribs").and_then(Value::as_object).cloned().unwrap_or_default();
     let h = insert_scaled(s, &name, at, Vec3::new(scale.x, scale.y, scale.x), rot, point_param(p, "basePoint"), &vals, grid)?;

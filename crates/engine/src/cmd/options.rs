@@ -51,6 +51,8 @@ pub const PROFILE_VARS: &[&str] = &[
     "PICKFIRST",
     "PICKADD",
     "PICKDRAG",
+    "PICKAUTO",
+    "LAYERDLGMODE",
     "MAXARRAY",
     "MEASUREINIT",
     "MEASUREINITUNITS",
@@ -145,6 +147,8 @@ pub fn reset(s: &mut Session) {
     st.pickfirst = d.pickfirst;
     st.pickadd = d.pickadd;
     st.pickdrag = d.pickdrag;
+    st.pickauto = d.pickauto;
+    st.layerdlgmode = d.layerdlgmode;
     st.maxarray = d.maxarray;
 }
 

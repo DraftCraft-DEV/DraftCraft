@@ -22,6 +22,7 @@ pub mod aliasdlg;
 pub mod animation;
 pub mod autosave;
 pub mod bedit;
+pub mod blockdlg;
 pub mod brand;
 pub mod canvas;
 pub mod capture;
@@ -36,6 +37,7 @@ pub mod dialogs;
 pub mod docking;
 pub mod fault;
 // The Find and Replace window behind the FIND command.
+pub mod fielddlg;
 pub mod finddlg;
 pub mod hatchdlg;
 mod mtext_editor;
@@ -355,6 +357,14 @@ pub struct CadApp {
     pub alias_dlg: Option<aliasdlg::AliasDlgState>,
     /// The Hatch and Gradient dialog while open or picking ([`hatchdlg`]).
     pub hatch_dlg: Option<hatchdlg::HatchDlgState>,
+    /// The Field dialog while open or picking ([`fielddlg`]).
+    pub field_dlg: Option<fielddlg::FieldDlgState>,
+    /// A field code the Field dialog hands the in-place text editor, which puts it at its caret.
+    pub field_insert: Option<String>,
+    /// The Block Definition dialog's choices while it is open (or picking in the drawing).
+    pub block_dlg: Option<blockdlg::BlockDlgState>,
+    /// The Write Block dialog's choices while it is open (or picking in the drawing).
+    pub wblock_dlg: Option<blockdlg::WblockDlgState>,
     /// The Edit Block Definition dialog ([`bedit`]).
     pub bedit: bedit::State,
     /// The contextual ribbon tab shown and the tab before it ([`ribbon::context`]).
@@ -421,6 +431,10 @@ impl CadApp {
             autosave_notice: None,
             alias_dlg: None,
             hatch_dlg: None,
+            field_dlg: None,
+            block_dlg: None,
+            wblock_dlg: None,
+            field_insert: None,
             bedit: bedit::State::default(),
             ribbon_context: ribbon::context::State::default(),
             #[cfg(not(target_arch = "wasm32"))]
@@ -754,6 +768,8 @@ impl CadApp {
         self.gpu_fault_tick(ctx);
         managers::plot_window_resume(self, ctx);
         hatchdlg::resume(self);
+        fielddlg::resume(self);
+        blockdlg::resume(self);
         options::config_imported(self);
         // What follows is frame work, once per layout frame or hidden tick.
         if ctx.current_pass_index() != 0 {

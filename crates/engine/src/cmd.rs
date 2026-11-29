@@ -14,6 +14,7 @@ mod draw2;
 mod draworder;
 mod edit;
 mod exchange;
+pub mod fieldcmd;
 pub mod file;
 mod geo;
 mod gripcmds;
@@ -32,6 +33,8 @@ mod mleader_edit;
 mod modify;
 mod pointcloud;
 pub mod underlay;
+/// Area and perimeter of a closed object (AREA's Object option), for fields.
+pub(crate) use inquiry::object_area as object_area_of;
 pub(crate) use modify::Erased;
 mod modify2;
 mod mtext_opts;
@@ -216,6 +219,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
         v.extend(pointcloud::specs());
         v.extend(props::specs());
         v.extend(inquiry::specs());
+        v.extend(fieldcmd::specs());
         v.extend(settings::specs());
         v.extend(options::specs());
         v.extend(config::specs());

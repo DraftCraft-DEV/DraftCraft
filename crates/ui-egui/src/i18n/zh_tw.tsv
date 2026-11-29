@@ -1647,3 +1647,11 @@ menu	CAD Standards	CAD 標準
 	Imperial	英制
 	A new drawing in millimeters	以公釐為單位的新圖形
 	A new drawing in inches	以英寸為單位的新圖形
+	Dialog Pick	對話方塊拾取
+	Field	欄位
+	Field...	欄位...
+	Update Fields	更新欄位
+	Linear Parameter	線性參數
+	Point Parameter	點參數
+	Move Action	移動動作
+	Stretch Action	拉伸動作
