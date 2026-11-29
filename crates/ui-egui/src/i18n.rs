@@ -163,9 +163,11 @@ pub enum Preference {
     Sinhala,
     #[serde(rename = "pt-PT")]
     EuropeanPortuguese,
+    #[serde(rename = "es-419")]
+    LatinAmericanSpanish,
 }
 impl Preference {
-    pub const ALL: [Self; 76] = [
+    pub const ALL: [Self; 77] = [
         Self::Auto,
         Self::English,
         Self::Greek,
@@ -242,6 +244,7 @@ impl Preference {
         Self::Pashto,
         Self::Sinhala,
         Self::EuropeanPortuguese,
+        Self::LatinAmericanSpanish,
     ];
 
     /// Every preference in the order the Interface Language dialog lists them: Auto, then English
@@ -348,6 +351,7 @@ impl Preference {
             Self::Pashto => "ps",
             Self::Sinhala => "si",
             Self::EuropeanPortuguese => "pt-PT",
+            Self::LatinAmericanSpanish => "es-419",
         }
     }
 
@@ -360,7 +364,7 @@ impl Preference {
             Self::Polish => "Polski",
             Self::BrazilianPortuguese => "Português (Brasil)",
             Self::German => "Deutsch",
-            Self::Spanish => "Español",
+            Self::Spanish => "Español (España)",
             Self::Czech => "Čeština",
             Self::Russian => "Русский",
             Self::French => "Français",
@@ -574,6 +578,7 @@ impl Preference {
                 }
             }
             Self::EuropeanPortuguese => "Português (Portugal)",
+            Self::LatinAmericanSpanish => "Español (Latinoamérica)",
             // Its letters need a Japanese or CJK font; without one the picker reads the English name.
             Self::Japanese => {
                 if crate::theme::can_show("ja") {
@@ -671,6 +676,7 @@ impl Preference {
             Self::Pashto => "ps",
             Self::Sinhala => "si",
             Self::EuropeanPortuguese => "pt-PT",
+            Self::LatinAmericanSpanish => "es-419",
             Self::Auto => locales.iter().find_map(|s| locale_language(s)).unwrap_or("en"),
         }
     }
@@ -687,7 +693,7 @@ pub struct Language {
     catalog: OnceLock<Catalog<'static>>,
 }
 
-pub static LANGUAGES: [Language; 75] = [
+pub static LANGUAGES: [Language; 76] = [
     Language { code: "en", name: "English", source: "", plural: plural_en, plural_forms: 2, catalog: OnceLock::new() },
     Language { code: "pl", name: "Polski", source: include_str!("i18n/pl.tsv"), plural: plural_pl, plural_forms: 3, catalog: OnceLock::new() },
     // Greek: one for exactly 1; other for zero and all other integer counts.
@@ -707,8 +713,16 @@ pub static LANGUAGES: [Language; 75] = [
     },
     // German plurals follow the English rule: one (1), other.
     Language { code: "de", name: "Deutsch", source: include_str!("i18n/de.tsv"), plural: plural_en, plural_forms: 2, catalog: OnceLock::new() },
-    // Spanish integer plurals follow the English rule too.
-    Language { code: "es", name: "Español", source: include_str!("i18n/es.tsv"), plural: plural_en, plural_forms: 2, catalog: OnceLock::new() },
+    // Spanish as written in Spain (`es-ES`, and Equatorial Guinea and Andorra); integer plurals follow
+    // the English rule too. Its code stays `es` so a saved choice keeps working.
+    Language {
+        code: "es",
+        name: "Español (España)",
+        source: include_str!("i18n/es.tsv"),
+        plural: plural_en,
+        plural_forms: 2,
+        catalog: OnceLock::new(),
+    },
     Language { code: "cs", name: "Čeština", source: include_str!("i18n/cs.tsv"), plural: plural_cs, plural_forms: 3, catalog: OnceLock::new() },
     // Russian integer plurals follow the Ukrainian rule: one (1, 21), few (2–4), many.
     Language {
@@ -934,10 +948,20 @@ pub static LANGUAGES: [Language; 75] = [
         plural_forms: 2,
         catalog: OnceLock::new(),
     },
+    // Latin American Spanish (CLDR `es-419`): Mexico, Central and South America, the Caribbean and the
+    // United States, with Mexican usage where the region differs. One (1), other, the English rule.
+    Language {
+        code: "es-419",
+        name: "Español (Latinoamérica)",
+        source: include_str!("i18n/es_419.tsv"),
+        plural: plural_en,
+        plural_forms: 2,
+        catalog: OnceLock::new(),
+    },
 ];
 
 /// BCP 47 and POSIX locale tags, including `uk-UA`, `uk_UA.UTF-8`, `pt_BR.UTF-8` and `sr_RS@latin`.
-/// A catalog is chosen by the tag's primary language; Portuguese also by its region (`pt-PT`, `pt_AO` → `pt-PT`, else `pt-BR`); Chinese
+/// A catalog is chosen by the tag's primary language; Spanish and Portuguese also by region (`es-MX`, `es-419` → `es-419`, else `es`; `pt-PT`, `pt_AO` → `pt-PT`, else `pt-BR`); Chinese
 /// also by its script or region: Traditional (`zh-TW`) for `Hant`, Taiwan, Hong Kong and Macau,
 /// else Simplified (`zh`).
 pub fn locale_language(tag: &str) -> Option<&'static str> {
@@ -962,6 +986,14 @@ pub fn locale_language(tag: &str) -> Option<&'static str> {
     // Portuguese: Portugal's catalog for Portugal and the other `pt` regions outside Brazil (Angola,
     // Mozambique, Cape Verde, Guinea-Bissau, São Tomé, Timor-Leste, Macau, Switzerland, Luxembourg);
     // Brazil's for Brazil and a bare `pt`.
+    // Spanish: Latin America's catalog for every region outside Spain, Equatorial Guinea and Andorra
+    // (and Ceuta, Melilla, the Canaries); Spain's for those and for a bare `es`, the code a saved
+    // choice of Spain's catalog uses.
+    if primary.eq_ignore_ascii_case("es") {
+        let region = subtags.split(['-', '_']).nth(1).is_some();
+        let latin = region && !has(&["ES", "GQ", "AD", "EA", "IC"]);
+        return Some(if latin { "es-419" } else { "es" });
+    }
     if primary.eq_ignore_ascii_case("pt") {
         let european = has(&["PT", "AO", "MZ", "CV", "GW", "ST", "TL", "MO", "CH", "LU", "GQ"]);
         return Some(if european { "pt-PT" } else { "pt-BR" });

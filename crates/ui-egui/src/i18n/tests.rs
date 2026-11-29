@@ -210,8 +210,12 @@ fn assert_portuguese_and_spanish_aliases() {
         assert_eq!(locale_language(tag), Some("pt-PT"), "{tag}");
     }
 
-    for tag in ["es", "es-ES", "es_MX.UTF-8", "ES-ar"] {
+    // Spain (and Equatorial Guinea, Andorra) and a bare `es` read Spain's catalog; every other region Latin America's.
+    for tag in ["es", "es-ES", "es_ES.UTF-8", "ES-es", "es-GQ", "es-AD", "es_ES@euro"] {
         assert_eq!(locale_language(tag), Some("es"), "{tag}");
+    }
+    for tag in ["es-MX", "es_MX.UTF-8", "ES-ar", "es-419", "es-CO", "es-US", "es_CL.UTF-8", "es-PE"] {
+        assert_eq!(locale_language(tag), Some("es-419"), "{tag}");
     }
 }
 
@@ -890,7 +894,7 @@ fn wave_two_counts_take_their_own_forms() {
         let language = LANGUAGES.iter().find(|l| l.code == code).unwrap();
         assert_eq!(language.plural_forms, forms, "{code}");
     }
-    for code in ["lt", "lv", "sl", "ro", "is", "mk", "pt-PT"] {
+    for code in ["lt", "lv", "sl", "ro", "is", "mk", "pt-PT", "es-419"] {
         assert!(crate::theme::can_show(code), "{code}");
     }
 }
