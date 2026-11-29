@@ -1,0 +1,1695 @@
+# DraftCraft Telugu (తెలుగు) interface catalog — original translations.
+# License: MIT OR Apache-2.0 (the repository LICENSE-MIT and LICENSE-APACHE).
+# Written from DraftCraft's English strings by WithShalom (Shalom) with Claude Code (AI-assisted); not yet reviewed by a native speaker.
+# No proprietary translations or other products' string tables were consulted or copied.
+# UTF-8: context<TAB>English source<TAB>translation.
+# Empty context = ordinary label; @plural = |-separated plural forms with {n}.
+# Keep command IDs, keywords, technology/product names and user data unchanged.
+	  Cancel  	  రద్దు చేయి  
+	  OK  	  సరే  
+	 or [	 లేదా [
+	% of all commits	మొత్తం కమిట్‌లలో %
+	* Wildcard Match	* వైల్డ్‌కార్డ్ సరిపోలిక
+	*VARIES*	*వివిధ*
+	+  |  Top  |  2D Wireframe	+  |  పైభాగం  |  2D వైర్‌ఫ్రేమ్
+	+Bin	+Bin
+	+LOC	+LOC
+	1 Viewport	1 వ్యూపోర్ట్
+	2 Points	2 బిందువులు
+	2 Viewports	2 వ్యూపోర్ట్‌లు
+	2D Solid	2D సాలిడ్
+	3 Points	3 బిందువులు
+	3 Viewports	3 వ్యూపోర్ట్‌లు
+	3D Face	3D ముఖం
+	3D Mouse	3D మౌస్
+	3D Mouse Navigation	3D మౌస్ నావిగేషన్
+	3D Mouse...	3D మౌస్...
+	3D Operations	3D కార్యకలాపాలు
+	3D Polyline	3D పాలీలైన్
+	3D mouse busy, possibly 3DxWare or missing device permissions	3D మౌస్ బిజీగా ఉంది, బహుశా 3DxWare వల్ల లేదా పరికర అనుమతులు లేకపోవడం వల్ల
+	3D mouse connected	3D మౌస్ కనెక్ట్ అయింది
+	3D mouse disconnected	3D మౌస్ డిస్‌కనెక్ట్ అయింది
+	3D mouse input could not be started	3D మౌస్ ఇన్‌పుట్‌ను ప్రారంభించలేకపోయింది
+	3D mouse input is unavailable on this platform	ఈ ప్లాట్‌ఫామ్‌లో 3D మౌస్ ఇన్‌పుట్ అందుబాటులో లేదు
+	4 Viewports	4 వ్యూపోర్ట్‌లు
+	< Less than	< కంటే తక్కువ
+	<> Not Equal	<> సమానం కాదు
+	= Equals	= సమానం
+	> Greater than	> కంటే ఎక్కువ
+	A built-in table: editing it keeps an edited copy in the drawing.	అంతర్నిర్మిత పట్టిక: దీన్ని సవరిస్తే సవరించిన కాపీ డ్రాయింగ్‌లో ఉంచబడుతుంది.
+	A drawing opened from a file keeps that file's format.	ఫైల్ నుండి తెరిచిన డ్రాయింగ్ ఆ ఫైల్ ఫార్మాట్‌నే ఉంచుకుంటుంది.
+	A variable name starts with a letter and has only letters, digits and _	వేరియబుల్ పేరు అక్షరంతో మొదలవుతుంది, అందులో అక్షరాలు, అంకెలు మరియు _ మాత్రమే ఉంటాయి
+	About	గురించి
+	About DraftCraft	DraftCraft గురించి
+	Absolute	సంపూర్ణ
+	Accessibility	ప్రాప్యత
+	Add	జోడించు
+	Add Current Scale	ప్రస్తుత స్కేల్‌ను జోడించు
+	Add Leader	లీడర్‌ను జోడించు
+	Add Vertex	శీర్షాన్ని జోడించు
+	Add/Delete Scales...	స్కేల్‌లను జోడించు/తొలగించు...
+	Additional angles	అదనపు కోణాలు
+	Align	సమలేఖనం చేయి
+	Align Text	వచనాన్ని సమలేఖనం చేయి
+	Aligned	సమలేఖిత
+	All	అన్నీ
+	All Annotation Objects	అన్ని ఉల్లేఖన వస్తువులు
+	All Scales	అన్ని స్కేల్‌లు
+	All Used Layers	ఉపయోగించిన అన్ని లేయర్‌లు
+	All files	అన్ని ఫైల్‌లు
+	An array that would create more objects than this is refused.	దీని కంటే ఎక్కువ వస్తువులను సృష్టించే శ్రేణి తిరస్కరించబడుతుంది.
+	Angle	కోణం
+	Angular	కోణీయ
+	Annotation Visibility	ఉల్లేఖన దృశ్యత
+	Annotation scale	ఉల్లేఖన స్కేల్
+	Annotative Object Scale	ఉల్లేఖన వస్తువు స్కేల్
+	Annotative Update	ఉల్లేఖన నవీకరణ
+	Apparent Intersection	కనిపించే ఖండన
+	Append to current selection set	ప్రస్తుత ఎంపిక సమితికి జోడించు
+	Apply	వర్తింపజేయి
+	Apply to:	దీనికి వర్తింపజేయి:
+	Apply true color	ట్రూ కలర్‌ను వర్తింపజేయి
+	Arc	చాపం
+	Arc Length	చాప పొడవు
+	Area	వైశాల్యం
+	Arrange Panel	ప్యానెల్‌ను అమర్చు
+	Array	శ్రేణి
+	Attach	జతచేయి
+	Attach DWG...	DWGని జతచేయి...
+	Attribute	ఆట్రిబ్యూట్
+	Attribute Definition	ఆట్రిబ్యూట్ నిర్వచనం
+	Attribute Display	ఆట్రిబ్యూట్ ప్రదర్శన
+	Audit	ఆడిట్
+	Auto (system language)	స్వయంచాలకం (సిస్టమ్ భాష)
+	Auto Constrain	స్వయంచాలక నిర్బంధం
+	AutoConstrain	స్వయంచాలక నిర్బంధం
+	Automatic save every	స్వయంచాలక సేవ్ వ్యవధి
+	Automatic save file location	స్వయంచాలక సేవ్ ఫైల్ స్థానం
+	Axis, End	అక్షం, అంత్యం
+	Base	ఆధారం
+	Baseline	బేస్‌లైన్
+	Batch Publish	బ్యాచ్ ప్రచురణ
+	Batch Publish...	బ్యాచ్ ప్రచురణ...
+	Binary assets added	జోడించిన బైనరీ అసెట్‌లు
+	Binary assets removed	తీసివేసిన బైనరీ అసెట్‌లు
+	Bind	బంధించు
+	Bind...	బంధించు...
+	Blend	బ్లెండ్
+	Block	బ్లాక్
+	Block Attribute Manager...	బ్లాక్ ఆట్రిబ్యూట్ మేనేజర్...
+	Block Description...	బ్లాక్ వివరణ...
+	Block Editor	బ్లాక్ ఎడిటర్
+	Block Reference	బ్లాక్ సూచన
+	Block...	బ్లాక్...
+	Blocks	బ్లాక్‌లు
+	Blue	నీలం
+	Bold	బోల్డ్
+	Boolean	బూలియన్
+	Boundary	సరిహద్దు
+	Boundary...	సరిహద్దు...
+	Box	పెట్టె
+	Break	విరుచు
+	Break At Point	బిందువు వద్ద విరుచు
+	Bring Above Objects	వస్తువుల పైకి తీసుకురా
+	Bring Annotations to Front	ఉల్లేఖనలను ముందుకు తీసుకురా
+	Bring to Front	ముందుకు తీసుకురా
+	Bulleted list	బుల్లెట్ జాబితా
+	ByBlock	ByBlock
+	ByColor	ByColor
+	ByLayer	ByLayer
+	DraftCraft Help	DraftCraft సహాయం
+	DraftCraft keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts.	DraftCraft ఈ ప్రాధాన్యతలను, ఆబ్జెక్ట్ స్నాప్ మోడ్‌లను మరియు డ్రాఫ్టింగ్ టోగుల్‌లను మీ వినియోగదారు ఖాతా కోసం ఉంచి, ప్రారంభమైనప్పుడు వాటిని పునరుద్ధరిస్తుంది.
+	Calibrate	క్రమాంకనం చేయి
+	Calibrate 3D Mouse	3D మౌస్‌ను క్రమాంకనం చేయి
+	Cancel	రద్దు చేయి
+	Cartesian (x, y)	కార్టీసియన్ (x, y)
+	Center	కేంద్రం
+	Center Line	కేంద్ర రేఖ
+	Center Mark	కేంద్ర గుర్తు
+	Center X	కేంద్రం X
+	Center Y	కేంద్రం Y
+	Center Z	కేంద్రం Z
+	Center, Diameter	కేంద్రం, వ్యాసం
+	Center, Radius	కేంద్రం, వ్యాసార్థం
+	Center, Start, Angle	కేంద్రం, ప్రారంభం, కోణం
+	Center, Start, End	కేంద్రం, ప్రారంభం, అంత్యం
+	Center, Start, Length	కేంద్రం, ప్రారంభం, పొడవు
+	Chamfer	చాంఫర్
+	Change Space	స్పేస్ మార్చు
+	Change to Current Layer	ప్రస్తుత లేయర్‌కు మార్చు
+	Changed: {n}	మార్చినవి: {n}
+	Changes apply at once and are kept for next time.	మార్పులు వెంటనే వర్తిస్తాయి, తదుపరి సారి కోసం ఉంచబడతాయి.
+	Circle	వృత్తం
+	Circumference	పరిధి
+	Clear	క్లియర్ చేయి
+	Clear Command History	కమాండ్ చరిత్రను క్లియర్ చేయి
+	Reset Suggestion Order	సూచనల క్రమాన్ని రీసెట్ చేయి
+	Clear History	చరిత్రను క్లియర్ చేయి
+	Clip	క్లిప్ చేయి
+	Clip Viewport	వ్యూపోర్ట్‌ను క్లిప్ చేయి
+	Clipboard	క్లిప్‌బోర్డ్
+	Close	మూసివేయి
+	Close All	అన్నీ మూసివేయి
+	Close All Other Drawings	ఇతర అన్ని డ్రాయింగ్‌లను మూసివేయి
+	Close Array Editing	శ్రేణి సవరణను మూసివేయి
+	Close Comparison	పోలికను మూసివేయి
+	Export Comparison	పోలికను ఎగుమతి చేయి
+	Closed	మూసిన
+	Coincident	ఏకీభవించే
+	Collapse Palettes	పాలెట్‌లను కుదించు
+	Collapse Tool Sets	టూల్ సెట్‌లను కుదించు
+	Collinear	సరేఖీయ
+	Color	రంగు
+	Color 8	రంగు 8
+	Color 9	రంగు 9
+	Color Index	రంగు సూచిక
+	Color-dependent	రంగుపై ఆధారపడిన
+	Color...	రంగు...
+	Command Aliases	కమాండ్ మారుపేర్లు
+	Command History	కమాండ్ చరిత్ర
+	Command Line	కమాండ్ లైన్
+	Command Line History Lines	కమాండ్ లైన్ చరిత్ర పంక్తులు
+	Command Reference	కమాండ్ రిఫరెన్స్
+	Command line history	కమాండ్ లైన్ చరిత్ర
+	Commits	కమిట్‌లు
+	Company	సంస్థ
+	Compare Drawings...	డ్రాయింగ్‌లను పోల్చు...
+	Computer-aided design and drafting: an open-source, clean-room CAD application written in pure Rust.	కంప్యూటర్ సహాయంతో డిజైన్ మరియు డ్రాఫ్టింగ్: పూర్తిగా Rustలో రాసిన ఓపెన్-సోర్స్, క్లీన్-రూమ్ CAD అప్లికేషన్.
+	Concentric	ఏకకేంద్రక
+	Cone	శంఖువు
+	Constraint Bars	నిర్బంధ పట్టీలు
+	Constraint Settings	నిర్బంధ సెట్టింగ్‌లు
+	Construction Line	నిర్మాణ రేఖ
+	Contents	విషయసూచిక
+	Continue	కొనసాగించు
+	Contributors	సహకారులు
+	Control Vertices	నియంత్రణ శీర్షాలు
+	Convert	మార్చు
+	Convert to Arc	చాపంగా మార్చు
+	Convert to Line	గీతగా మార్చు
+	Copy	కాపీ చేయి
+	Copy Full File Path	పూర్తి ఫైల్ పాత్‌ను కాపీ చేయి
+	Copy History	చరిత్రను కాపీ చేయి
+	Copy Layout	లేఅవుట్‌ను కాపీ చేయి
+	Copy Nested Objects	అంతర్గత వస్తువులను కాపీ చేయి
+	Copy Selection	ఎంపికను కాపీ చేయి
+	Copy as JSON	JSONగా కాపీ చేయి
+	Copy with Base Point	ఆధార బిందువుతో కాపీ చేయి
+	Count	లెక్కించు
+	Count List	లెక్కింపు జాబితా
+	Count Table	లెక్కింపు పట్టిక
+	Create Block	బ్లాక్‌ను సృష్టించు
+	Creates a user parameter	వినియోగదారు పరామితిని సృష్టిస్తుంది
+	Crosshair size	క్రాస్‌హెయిర్ పరిమాణం
+	Ctrl+Enter to finish	ముగించడానికి Ctrl+Enter
+	Current Scale Only	ప్రస్తుత స్కేల్ మాత్రమే
+	Current layer	ప్రస్తుత లేయర్
+	Current selection	ప్రస్తుత ఎంపిక
+	Current: {color}	ప్రస్తుతం: {color}
+	Cut	కత్తిరించు
+	Cut with Base Point	ఆధార బిందువుతో కత్తిరించు
+	Cyan	సియాన్
+	Cylinder	స్థూపం
+	DWG	DWG
+	DWG Reference...	DWG సూచన...
+	DXF	DXF
+	Dark	ముదురు
+	Data Extraction...	డేటా వెలికితీత...
+	Data Link...	డేటా లింక్...
+	Default	డిఫాల్ట్
+	Default Save Format	డిఫాల్ట్ సేవ్ ఫార్మాట్
+	Default Save Version	డిఫాల్ట్ సేవ్ వెర్షన్
+	Default save version	డిఫాల్ట్ సేవ్ వెర్షన్
+	Define Attributes	ఆట్రిబ్యూట్‌లను నిర్వచించు
+	Define Attributes...	ఆట్రిబ్యూట్‌లను నిర్వచించు...
+	Defined width	నిర్వచించిన వెడల్పు
+	Degree	డిగ్రీ
+	Degrees of Freedom	స్వేచ్ఛా డిగ్రీలు
+	Degrees of freedom: {n}	స్వేచ్ఛా డిగ్రీలు: {n}
+	Delete	తొలగించు
+	Delete Column	నిలువు వరుసను తొలగించు
+	Delete Constraints	నిర్బంధాలను తొలగించు
+	Delete Current Scale	ప్రస్తుత స్కేల్‌ను తొలగించు
+	Delete Dimension Style	కొలత శైలిని తొలగించు
+	Delete Duplicate Objects	నకిలీ వస్తువులను తొలగించు
+	Delete Layer	లేయర్‌ను తొలగించు
+	Delete Layer State	లేయర్ స్థితిని తొలగించు
+	Delete Layout	లేఅవుట్‌ను తొలగించు
+	Delete Row	అడ్డు వరుసను తొలగించు
+	Delete Text Style	వచన శైలిని తొలగించు
+	Delta X	డెల్టా X
+	Delta Y	డెల్టా Y
+	Description	వివరణ
+	Deselect All	అన్నిటి ఎంపికను తీసివేయి
+	Detach	జోడింపు తీసివేయి
+	Diameter	వ్యాసం
+	Dim style	కొలత శైలి
+	Dimension	కొలత
+	Dimension Break	కొలత విరామం
+	Dimension Edit	కొలత సవరణ
+	Dimension Objects Only	కొలత వస్తువులు మాత్రమే
+	Dimension Space	కొలత అంతరం
+	Dimension Style Override	కొలత శైలి ఓవర్‌రైడ్
+	Dimension Style...	కొలత శైలి...
+	Dimension Text Edit	కొలత వచన సవరణ
+	Dimension style	కొలత శైలి
+	Dimensional Constraint	కొలత నిర్బంధం
+	Dimensional Constraint Parameters	కొలత నిర్బంధ పరామితులు
+	Dimensional Constraints	కొలత నిర్బంధాలు
+	Disassociate Dimensions	కొలతల అనుబంధాన్ని తొలగించు
+	Display	ప్రదర్శన
+	Display name	ప్రదర్శన పేరు
+	Display plot styles	ప్లాట్ శైలులను ప్రదర్శించు
+	Distance	దూరం
+	Divide	విభజించు
+	Do not plot (click: plot)	ప్లాట్ చేయవద్దు (క్లిక్: ప్లాట్ చేయి)
+	Donut	డోనట్
+	Double-click to edit the description	వివరణను సవరించడానికి డబుల్-క్లిక్ చేయండి
+	Down	క్రిందికి
+	Drafting	డ్రాఫ్టింగ్
+	Drafting Settings	డ్రాఫ్టింగ్ సెట్టింగ్‌లు
+	Drafting Settings...	డ్రాఫ్టింగ్ సెట్టింగ్‌లు...
+	Draw	గీయి
+	Draw Order	గీసే క్రమం
+	Drawing (DWG)	డ్రాయింగ్ (DWG)
+	Drawing (DXF)	డ్రాయింగ్ (DXF)
+	Drawing Limits	డ్రాయింగ్ పరిమితులు
+	Drawing Recovery Manager...	డ్రాయింగ్ పునరుద్ధరణ మేనేజర్...
+	Drawing Template (DWT)	డ్రాయింగ్ టెంప్లేట్ (DWT)
+	Drawing Utilities	డ్రాయింగ్ యుటిలిటీలు
+	Drawing as bytes	బైట్‌లుగా డ్రాయింగ్
+	Drawings (DWG, DXF)	డ్రాయింగ్‌లు (DWG, DXF)
+	Drawings with no file yet are saved in the default version. 0 minutes turns automatic save off.	ఇంకా ఫైల్ లేని డ్రాయింగ్‌లు డిఫాల్ట్ వెర్షన్‌లో సేవ్ చేయబడతాయి. 0 నిమిషాలు అంటే స్వయంచాలక సేవ్ ఆఫ్.
+	Dynamic	డైనమిక్
+	Dynamic Dimensions	డైనమిక్ కొలతలు
+	Dynamic Input	డైనమిక్ ఇన్‌పుట్
+	Dynamic Input (F12)	డైనమిక్ ఇన్‌పుట్ (F12)
+	Edit	సవరించు
+	Edit Array	శ్రేణిని సవరించు
+	Edit Attributes...	ఆట్రిబ్యూట్‌లను సవరించు...
+	Edit Table Cell	పట్టిక గడిని సవరించు
+	Edit Text...	వచనాన్ని సవరించు...
+	Elevation	ఎలివేషన్
+	Ellipse	దీర్ఘవృత్తం
+	Elliptical Arc	దీర్ఘవృత్త చాపం
+	Enable 3D mouse navigation	3D మౌస్ నావిగేషన్‌ను ప్రారంభించు
+	Enable Dynamic Input (F12)	డైనమిక్ ఇన్‌పుట్‌ను ప్రారంభించు (F12)
+	End Object Isolation	వస్తువు వేరుచేతను ముగించు
+	End Width	అంత్య వెడల్పు
+	End X	అంత్య X
+	End Y	అంత్య Y
+	End angle	అంత్య కోణం
+	Endpoint	అంత్యబిందువు
+	Enter	Enter
+	Enter Top, Zero or Bottom.	Top, Zero లేదా Bottom నమోదు చేయండి.
+	Enter a fit data option	ఫిట్ డేటా ఐచ్ఛికాన్ని నమోదు చేయండి
+	Enter a pattern name	నమూనా పేరును నమోదు చేయండి
+	Enter a vertex editing option	శీర్ష సవరణ ఐచ్ఛికాన్ని నమోదు చేయండి
+	Enter an option	ఐచ్ఛికాన్ని నమోదు చేయండి
+	Enter angle of xline	నిర్మాణ రేఖ కోణాన్ని నమోదు చేయండి
+	Enter angle of xline (0)	నిర్మాణ రేఖ కోణాన్ని నమోదు చేయండి (0)
+	Enter area of rectangle in current units	ప్రస్తుత యూనిట్‌లలో దీర్ఘచతురస్ర వైశాల్యాన్ని నమోదు చేయండి
+	Enter attribute prompt	ఆట్రిబ్యూట్ ప్రాంప్ట్‌ను నమోదు చేయండి
+	Enter attribute tag name	ఆట్రిబ్యూట్ ట్యాగ్ పేరును నమోదు చేయండి
+	Enter attribute value	ఆట్రిబ్యూట్ విలువను నమోదు చేయండి
+	Enter block name	బ్లాక్ పేరును నమోదు చేయండి
+	Enter constraint type	నిర్బంధ రకాన్ని నమోదు చేయండి
+	Enter continuity	నిరంతరతను నమోదు చేయండి
+	Enter default attribute value	డిఫాల్ట్ ఆట్రిబ్యూట్ విలువను నమోదు చేయండి
+	Enter degree of spline	స్ప్లైన్ డిగ్రీని నమోదు చేయండి
+	Enter delta angle	డెల్టా కోణాన్ని నమోదు చేయండి
+	Enter delta length	డెల్టా పొడవును నమోదు చేయండి
+	Enter dimension text	కొలత వచనాన్ని నమోదు చేయండి
+	Enter dimension text (<> = measurement)	కొలత వచనాన్ని నమోదు చేయండి (<> = కొలిచిన విలువ)
+	Enter dimension value or [name=expression]	కొలత విలువ లేదా [పేరు=వ్యక్తీకరణ] నమోదు చేయండి
+	Enter dimension variable name to override	ఓవర్‌రైడ్ చేయాల్సిన కొలత వేరియబుల్ పేరును నమోదు చేయండి
+	Enter justification type	జస్టిఫికేషన్ రకాన్ని నమోదు చేయండి
+	Enter leader text	లీడర్ వచనాన్ని నమోదు చేయండి
+	Enter mline scale	మల్టీలైన్ స్కేల్‌ను నమోదు చేయండి
+	Enter mode	మోడ్‌ను నమోదు చేయండి
+	Enter name of block to insert	చొప్పించాల్సిన బ్లాక్ పేరును నమోదు చేయండి
+	Enter new text	కొత్త వచనాన్ని నమోదు చేయండి
+	Enter next point	తదుపరి బిందువును నమోదు చేయండి
+	Enter number of columns	నిలువు వరుసల సంఖ్యను నమోదు చేయండి
+	Enter number of data rows	డేటా అడ్డు వరుసల సంఖ్యను నమోదు చేయండి
+	Enter number of items	అంశాల సంఖ్యను నమోదు చేయండి
+	Enter number of items along path	మార్గం వెంబడి అంశాల సంఖ్యను నమోదు చేయండి
+	Enter number of sides	భుజాల సంఖ్యను నమోదు చేయండి
+	Enter number of turns	చుట్ల సంఖ్యను నమోదు చేయండి
+	Enter percentage length	శాతం పొడవును నమోదు చేయండి
+	Enter rectangle length	దీర్ఘచతురస్ర పొడవును నమోదు చేయండి
+	Enter rectangle width	దీర్ఘచతురస్ర వెడల్పును నమోదు చేయండి
+	Enter scale factor	స్కేల్ కారకాన్ని నమోదు చేయండి
+	Enter text	వచనాన్ని నమోదు చేయండి
+	Enter text (use \P for new paragraphs)	వచనాన్ని నమోదు చేయండి (కొత్త పేరాలకు \P ఉపయోగించండి)
+	Enter the number of segments	ఖండాల సంఖ్యను నమోదు చేయండి
+	Enter twist direction of helix	హెలిక్స్ మెలిక దిశను నమోదు చేయండి
+	Entire drawing	మొత్తం డ్రాయింగ్
+	Equal	సమానం
+	Erase	చెరిపివేయి
+	Evaluate	మూల్యాంకనం చేయి
+	Exclude from new selection set	కొత్త ఎంపిక సమితి నుండి మినహాయించు
+	Explode	విడదీయి
+	Export	ఎగుమతి చేయి
+	Export Table	పట్టికను ఎగుమతి చేయి
+	Export to PDF...	PDFకి ఎగుమతి చేయి...
+	Export...	ఎగుమతి చేయి...
+	Expression	వ్యక్తీకరణ
+	Extend	పొడిగించు
+	Extension	పొడిగింపు
+	Extents	విస్తృతి
+	External Reference	బాహ్య సూచన
+	External References	బాహ్య సూచనలు
+	Extrude	ఎక్స్‌ట్రూడ్ చేయి
+	File	ఫైల్
+	File Tab	ఫైల్ ట్యాబ్
+	Fillet	ఫిల్లెట్
+	Filter	ఫిల్టర్
+	Filters	ఫిల్టర్‌లు
+	Find and Replace	కనుగొని భర్తీ చేయి
+	Find...	కనుగొను...
+	First	మొదటి
+	First commit	మొదటి కమిట్
+	Fit Points	ఫిట్ బిందువులు
+	Fix	స్థిరపరచు
+	Flatten Objects	వస్తువులను చదును చేయి
+	Format	ఫార్మాట్
+	Freehand	ఫ్రీహ్యాండ్
+	Freeze	స్తంభింపజేయి
+	Freeze Layer	లేయర్‌ను స్తంభింపజేయి
+	Freeze in new viewports	కొత్త వ్యూపోర్ట్‌లలో స్తంభింపజేయి
+	Freeze/Thaw	స్తంభింపజేయి/కరిగించు
+	Freeze/Thaw in all viewports	అన్ని వ్యూపోర్ట్‌లలో స్తంభింపజేయి/కరిగించు
+	Freeze/Thaw in the current viewport	ప్రస్తుత వ్యూపోర్ట్‌లో స్తంభింపజేయి/కరిగించు
+	From	నుండి
+	From Template...	టెంప్లేట్ నుండి...
+	General	సాధారణం
+	Geometric Center	జ్యామితీయ కేంద్రం
+	Geometric Constraint	జ్యామితీయ నిర్బంధం
+	Geometric Constraints	జ్యామితీయ నిర్బంధాలు
+	Geometry	జ్యామితి
+	Get Variable	వేరియబుల్‌ను పొందు
+	Get View	వీక్షణను పొందు
+	Get from the Drawing	డ్రాయింగ్ నుండి పొందు
+	Global	గ్లోబల్
+	Global width	గ్లోబల్ వెడల్పు
+	Grab bag	ఇతరాలు
+	Gradient	గ్రేడియంట్
+	Gradient...	గ్రేడియంట్...
+	Grayscale	గ్రేస్కేల్
+	Green	ఆకుపచ్చ
+	Grid (F7)	గ్రిడ్ (F7)
+	Grid Display	గ్రిడ్ ప్రదర్శన
+	Grid On (F7)	గ్రిడ్ ఆన్ (F7)
+	Grid snap	గ్రిడ్ స్నాప్
+	Grid spacing	గ్రిడ్ అంతరం
+	Grip Edit	గ్రిప్ సవరణ
+	Grip Mirror	గ్రిప్ ప్రతిబింబం
+	Grip Option	గ్రిప్ ఐచ్ఛికం
+	Grip Rotate	గ్రిప్ భ్రమణం
+	Grip Scale	గ్రిప్ స్కేల్
+	Grip Stretch	గ్రిప్ సాగదీత
+	Grip size	గ్రిప్ పరిమాణం
+	Group	సమూహం
+	Group Edit	సమూహ సవరణ
+	Group Options	సమూహ ఐచ్ఛికాలు
+	Group Selection	సమూహ ఎంపిక
+	Hatch	హ్యాచ్
+	Hatch Edit	హ్యాచ్ సవరణ
+	Hatch Pattern	హ్యాచ్ నమూనా
+	Hatch Patterns	హ్యాచ్ నమూనాలు
+	Hatch...	హ్యాచ్...
+	Height	ఎత్తు
+	Height: {height}	ఎత్తు: {height}
+	Helix	హెలిక్స్
+	Help	సహాయం
+	Hide All	అన్నీ దాచు
+	Hide All Constraint Bars	అన్ని నిర్బంధ పట్టీలను దాచు
+	Hide All Dynamic Dimensions	అన్ని డైనమిక్ కొలతలను దాచు
+	Hide DraftCraft	DraftCraftను దాచు
+	Hide Layer List	లేయర్ జాబితాను దాచు
+	Hide Objects	వస్తువులను దాచు
+	Hide Others	ఇతరాలను దాచు
+	Hide Palette	పాలెట్‌ను దాచు
+	Hide Palettes	పాలెట్‌లను దాచు
+	History	చరిత్ర
+	Hold Shift to add to the selection	ఎంపికకు జోడించడానికి Shift నొక్కి ఉంచండి
+	Home	హోమ్
+	Horizontal	క్షితిజ సమాంతర
+	HorizontalDistance	క్షితిజ సమాంతర దూరం
+	How to apply:	ఎలా వర్తింపజేయాలి:
+	ID Point	ID బిందువు
+	Import	దిగుమతి చేయి
+	Import...	దిగుమతి చేయి...
+	In	జూమ్ ఇన్
+	In-window Menu Bar	విండోలోని మెనూ బార్
+	Include in new selection set	కొత్త ఎంపిక సమితిలో చేర్చు
+	Increment angle	పెంపు కోణం
+	Index Color	సూచిక రంగు
+	Index color: {index}	సూచిక రంగు: {index}
+	Infer Constraints	నిర్బంధాలను ఊహించు
+	Inquiry	విచారణ
+	Insert	చొప్పించు
+	Insert Block	బ్లాక్‌ను చొప్పించు
+	Insert Column	నిలువు వరుసను చొప్పించు
+	Insert Row	అడ్డు వరుసను చొప్పించు
+	Insert Table Formula	పట్టిక సూత్రాన్ని చొప్పించు
+	Insert tab	ట్యాబ్‌ను చొప్పించు
+	Insert this block	ఈ బ్లాక్‌ను చొప్పించు
+	Insertion	చొప్పింపు
+	Insertion X	చొప్పింపు X
+	Insertion Y	చొప్పింపు Y
+	Insertion Z	చొప్పింపు Z
+	Inspect Constraints	నిర్బంధాలను పరిశీలించు
+	Inspect Drawing	డ్రాయింగ్‌ను పరిశీలించు
+	Inspection	పరిశీలన
+	Interface Language	ఇంటర్‌ఫేస్ భాష
+	Interface Theme	ఇంటర్‌ఫేస్ థీమ్
+	Interface language	ఇంటర్‌ఫేస్ భాష
+	Interface theme	ఇంటర్‌ఫేస్ థీమ్
+	Intersect	ఖండించు
+	Intersection	ఖండన
+	Isolate	వేరుచేయి
+	Isolate Layer	లేయర్‌ను వేరుచేయి
+	Isolate Objects	వస్తువులను వేరుచేయి
+	Isometric Drafting	ఐసోమెట్రిక్ డ్రాఫ్టింగ్
+	Isometric Plane	ఐసోమెట్రిక్ తలం
+	Isometric snap	ఐసోమెట్రిక్ స్నాప్
+	Jogged	మడత గల
+	Jogged Linear	మడత గల రేఖీయ
+	Join	కలుపు
+	Keep an editable copy of this table in the drawing	ఈ పట్టిక యొక్క సవరించదగిన కాపీని డ్రాయింగ్‌లో ఉంచు
+	Keep the system cursor visible over the drawing area	డ్రాయింగ్ ప్రాంతంపై సిస్టమ్ కర్సర్‌ను కనిపించేలా ఉంచు
+	Language	భాష
+	Largest array	అతిపెద్ద శ్రేణి
+	Last	చివరి
+	Last commit	చివరి కమిట్
+	Layer	లేయర్
+	Layer Delete	లేయర్ తొలగింపు
+	Layer Match	లేయర్ సరిపోలిక
+	Layer Merge	లేయర్ విలీనం
+	Layer Off	లేయర్ ఆఫ్
+	Layer Properties	లేయర్ లక్షణాలు
+	Layer Properties Manager	లేయర్ లక్షణాల మేనేజర్
+	Layer Properties Manager — current viewport	లేయర్ లక్షణాల మేనేజర్ — ప్రస్తుత వ్యూపోర్ట్
+	Layer State	లేయర్ స్థితి
+	Layer States Manager...	లేయర్ స్థితుల మేనేజర్...
+	Layer Tools	లేయర్ సాధనాలు
+	Layer contains objects (double-click to make current)	లేయర్‌లో వస్తువులు ఉన్నాయి (ప్రస్తుతంగా చేయడానికి డబుల్-క్లిక్ చేయండి)
+	Layer is empty (double-click to make current)	లేయర్ ఖాళీగా ఉంది (ప్రస్తుతంగా చేయడానికి డబుల్-క్లిక్ చేయండి)
+	Layers	లేయర్‌లు
+	Layers Palette	లేయర్‌ల పాలెట్
+	Layers displayed: {shown} of {total}.   Current layer: {layer}	ప్రదర్శించిన లేయర్‌లు: {total}లో {shown}.   ప్రస్తుత లేయర్: {layer}
+	Layout	లేఅవుట్
+	Layout list	లేఅవుట్ జాబితా
+	Layout paper	లేఅవుట్ పేపర్
+	Layout {name}: {table}	లేఅవుట్ {name}: {table}
+	Leader	లీడర్
+	Leaders Only	లీడర్‌లు మాత్రమే
+	Left	ఎడమ
+	Left device button: zoom extents. Right device button: calibrate.	పరికరం ఎడమ బటన్: జూమ్ విస్తృతి. పరికరం కుడి బటన్: క్రమాంకనం.
+	Length	పొడవు
+	Length X	పొడవు X
+	Length Y	పొడవు Y
+	Lengthen	పొడవు మార్చు
+	Light	లేత
+	Line	గీత
+	Line delta	పంక్తుల వ్యత్యాసం
+	Linear	రేఖీయ
+	Lines +/−	పంక్తులు +/−
+	Lines added	జోడించిన పంక్తులు
+	Lines deleted	తొలగించిన పంక్తులు
+	Lines of Command History	కమాండ్ చరిత్ర పంక్తులు
+	Linetype	గీత రకం
+	Linetype Scale	గీత రకం స్కేల్
+	Linetype scale	గీత రకం స్కేల్
+	Linetype...	గీత రకం...
+	Lineweight	గీత మందం
+	Lineweight...	గీత మందం...
+	List	జాబితా
+	List Blocks	బ్లాక్‌లను జాబితా చేయి
+	List Dimension Styles	కొలత శైలులను జాబితా చేయి
+	List Groups	సమూహాలను జాబితా చేయి
+	List Layer States	లేయర్ స్థితులను జాబితా చేయి
+	List Layouts	లేఅవుట్‌లను జాబితా చేయి
+	List System Variables	సిస్టమ్ వేరియబుల్‌లను జాబితా చేయి
+	List Text Styles	వచన శైలులను జాబితా చేయి
+	Load all	అన్నీ లోడ్ చేయి
+	Load...	లోడ్ చేయి...
+	Loaded	లోడ్ అయింది
+	Loaded linetypes	లోడ్ అయిన గీత రకాలు
+	Lock	లాక్ చేయి
+	Lock Layer	లేయర్‌ను లాక్ చేయి
+	Lock viewport	వ్యూపోర్ట్‌ను లాక్ చేయి
+	Lock/Unlock	లాక్/అన్‌లాక్
+	Loft	లాఫ్ట్
+	Ltscale	గీత రకం స్కేల్
+	MIT OR Apache-2.0. Not affiliated with Autodesk, Inc.	MIT OR Apache-2.0. Autodesk, Inc.తో ఎలాంటి అనుబంధం లేదు.
+	MODEL	మోడల్
+	MText	బహుళ పంక్తి వచనం
+	Magenta	మెజెంటా
+	Major line every	ప్రధాన గీత ప్రతి
+	Make Current	ప్రస్తుతంగా చేయి
+	Make Object's Layer Current	వస్తువు లేయర్‌ను ప్రస్తుతంగా చేయి
+	Make it a block of this drawing, keeping its layer names	లేయర్ పేర్లను అలాగే ఉంచి, దీన్ని ఈ డ్రాయింగ్ బ్లాక్‌గా చేయి
+	Make it a block of this drawing; its layers become NAME$0$LAYER	దీన్ని ఈ డ్రాయింగ్ బ్లాక్‌గా చేయి; దాని లేయర్‌లు NAME$0$LAYER అవుతాయి
+	Make...	తయారు చేయి...
+	Match Layer	లేయర్ సరిపోల్చు
+	Match Properties	లక్షణాలను సరిపోల్చు
+	Measure	కొలుచు
+	Measure Distance	దూరాన్ని కొలుచు
+	Measure Geometry	జ్యామితిని కొలుచు
+	Merge Cells	గడులను విలీనం చేయి
+	Merged PRs	విలీనమైన PRలు
+	Mid Between 2 Points	2 బిందువుల మధ్య
+	Midpoint	మధ్యబిందువు
+	Mirror	ప్రతిబింబించు
+	Model	మోడల్
+	Model Space (in viewport)	మోడల్ స్పేస్ (వ్యూపోర్ట్‌లో)
+	Model background	మోడల్ నేపథ్యం
+	Modeling	మోడలింగ్
+	Models	మోడల్‌లు
+	Modify	మార్పు చేయి
+	More toolbar commands	మరిన్ని టూల్‌బార్ కమాండ్‌లు
+	Move	తరలించు
+	Move sideways to pan; push/pull or twist to zoom.	ప్యాన్ చేయడానికి పక్కకు కదపండి; జూమ్ చేయడానికి నొక్కండి/లాగండి లేదా తిప్పండి.
+	Multileader	మల్టీలీడర్
+	Multileader Style...	మల్టీలీడర్ శైలి...
+	Multileader style	మల్టీలీడర్ శైలి
+	Multiline	మల్టీలైన్
+	Multiline Style...	మల్టీలైన్ శైలి...
+	Multiline Text	బహుళ పంక్తి వచనం
+	Multiline Text...	బహుళ పంక్తి వచనం...
+	Multiline...	మల్టీలైన్...
+	Multiple	బహుళ
+	Multiple Point	బహుళ బిందువు
+	My	నావి
+	My properties: not available yet	నా లక్షణాలు: ఇంకా అందుబాటులో లేవు
+	Name	పేరు
+	Name (A–Z)	పేరు (A–Z)
+	Named	పేరు గల
+	Named Viewports...	పేరు గల వ్యూపోర్ట్‌లు...
+	Named Views...	పేరు గల వీక్షణలు...
+	Nearest	సమీప
+	New	కొత్తది
+	New (metric)	కొత్తది (మెట్రిక్)
+	New CTB	కొత్త CTB
+	New Drawing	కొత్త డ్రాయింగ్
+	New Drawing (⌘N)	కొత్త డ్రాయింగ్ (⌘N)
+	New Drawing...	కొత్త డ్రాయింగ్...
+	New Layer	కొత్త లేయర్
+	New Layout	కొత్త లేఅవుట్
+	New STB	కొత్త STB
+	New VP Freeze	కొత్త VP స్తంభన
+	New Viewports...	కొత్త వ్యూపోర్ట్‌లు...
+	New from Template...	టెంప్లేట్ నుండి కొత్తది...
+	New layout	కొత్త లేఅవుట్
+	New state name	కొత్త స్థితి పేరు
+	New style	కొత్త శైలి
+	Next Change	తదుపరి మార్పు
+	No	కాదు
+	No blocks defined in this drawing.	ఈ డ్రాయింగ్‌లో బ్లాక్‌లు ఏవీ నిర్వచించబడలేదు.
+	No contributor data was built into this copy.	ఈ కాపీలో సహకారుల డేటా ఏదీ చేర్చబడలేదు.
+	No external references are attached.	బాహ్య సూచనలు ఏవీ జతచేయబడలేదు.
+	No model credits were built into this copy.	ఈ కాపీలో మోడల్ క్రెడిట్‌లు ఏవీ చేర్చబడలేదు.
+	No plot style tables.	ప్లాట్ శైలి పట్టికలు లేవు.
+	No saved layer states	సేవ్ చేసిన లేయర్ స్థితులు లేవు
+	No selection	ఎంపిక లేదు
+	No supported 3D mouse found	మద్దతు ఉన్న 3D మౌస్ కనుగొనబడలేదు
+	Node	నోడ్
+	None	ఏదీ లేదు
+	Normal	సాధారణ
+	Not Found	కనుగొనబడలేదు
+	Not available	అందుబాటులో లేదు
+	Not available yet	ఇంకా అందుబాటులో లేదు
+	Not loaded	లోడ్ కాలేదు
+	Numbered list	సంఖ్యల జాబితా
+	OK	సరే
+	Object	వస్తువు
+	Object Snap	ఆబ్జెక్ట్ స్నాప్
+	Object Snap (F3)	ఆబ్జెక్ట్ స్నాప్ (F3)
+	Object Snap On (F3)	ఆబ్జెక్ట్ స్నాప్ ఆన్ (F3)
+	Object Snap Tracking	ఆబ్జెక్ట్ స్నాప్ ట్రాకింగ్
+	Object Snap Tracking (F11)	ఆబ్జెక్ట్ స్నాప్ ట్రాకింగ్ (F11)
+	Object Snap Tracking Settings	ఆబ్జెక్ట్ స్నాప్ ట్రాకింగ్ సెట్టింగ్‌లు
+	Object snap aperture	ఆబ్జెక్ట్ స్నాప్ అపెర్చర్
+	Object snap marker size	ఆబ్జెక్ట్ స్నాప్ మార్కర్ పరిమాణం
+	Object type:	వస్తువు రకం:
+	Oblique	వాలు
+	Off	ఆఫ్
+	Offset	ఆఫ్‌సెట్
+	On	ఆన్
+	On/Off	ఆన్/ఆఫ్
+	Only in this drawing: {n}	ఈ డ్రాయింగ్‌లో మాత్రమే: {n}
+	Only in {name}: {n}	{name}లో మాత్రమే: {n}
+	Oops	తొలగించిన వస్తువులను పునరుద్ధరించు
+	Open	తెరువు
+	Open (⌘O)	తెరువు (⌘O)
+	Open Sample Drawing	నమూనా డ్రాయింగ్‌ను తెరువు
+	Open Xref	Xrefను తెరువు
+	Open a drawing first.	ముందుగా ఒక డ్రాయింగ్‌ను తెరవండి.
+	Open and Save	తెరవడం మరియు సేవ్ చేయడం
+	Open sample drawing	నమూనా డ్రాయింగ్‌ను తెరువు
+	Open...	తెరువు...
+	Operator:	ఆపరేటర్:
+	Options	ఐచ్ఛికాలు
+	Options...	ఐచ్ఛికాలు...
+	Orbit	ఆర్బిట్
+	Ordinate	నిరూపక
+	Ortho (F8)	ఆర్థో (F8)
+	Ortho Mode	ఆర్థో మోడ్
+	Ortho Mode (F8)	ఆర్థో మోడ్ (F8)
+	Osnap Settings...	ఆబ్జెక్ట్ స్నాప్ సెట్టింగ్‌లు...
+	Out	జూమ్ అవుట్
+	Over-constrained	అధిక నిర్బంధం
+	Overlay	ఓవర్‌లే
+	Override	ఓవర్‌రైడ్
+	PAPER	పేపర్
+	PRs	PRలు
+	Page Setup Manager	పేజీ సెటప్ మేనేజర్
+	Page Setup Manager...	పేజీ సెటప్ మేనేజర్...
+	Pan	ప్యాన్
+	Pan Down	క్రిందికి ప్యాన్
+	Pan Left	ఎడమకు ప్యాన్
+	Pan Right	కుడికి ప్యాన్
+	Pan Up	పైకి ప్యాన్
+	Pan sensitivity	ప్యాన్ సున్నితత్వం
+	Paper Space	పేపర్ స్పేస్
+	Parallel	సమాంతర
+	Parameters Manager	పరామితుల మేనేజర్
+	Parametric	పారామెట్రిక్
+	Paste	అతికించు
+	Paste as Block	బ్లాక్‌గా అతికించు
+	Paste to Command Line	కమాండ్ లైన్‌లో అతికించు
+	Paste to Original Coordinates	అసలు నిరూపకాలలో అతికించు
+	Path Array	మార్గ శ్రేణి
+	Pattern	నమూనా
+	Percent	శాతం
+	Perpendicular	లంబం
+	Pickbox size	పిక్‌బాక్స్ పరిమాణం
+	Plot	ప్లాట్
+	Plot (click: do not plot)	ప్లాట్ చేయి (క్లిక్: ప్లాట్ చేయవద్దు)
+	Plot Preview	ప్లాట్ ప్రివ్యూ
+	Plot Style Manager	ప్లాట్ శైలి మేనేజర్
+	Plot Style Manager...	ప్లాట్ శైలి మేనేజర్...
+	Plot Style...	ప్లాట్ శైలి...
+	Plot Styles...	ప్లాట్ శైలులు...
+	Plot Window	ప్లాట్ విండో
+	Plot style	ప్లాట్ శైలి
+	Plot style attached to	ప్లాట్ శైలి జతచేసినది
+	Plot style table	ప్లాట్ శైలి పట్టిక
+	Plot table type	ప్లాట్ పట్టిక రకం
+	Plotter Manager	ప్లాటర్ మేనేజర్
+	Plotter Manager...	ప్లాటర్ మేనేజర్...
+	Plus/minus	ప్లస్/మైనస్
+	Point	బిందువు
+	Point Filters	బిందువు ఫిల్టర్‌లు
+	Point Style...	బిందువు శైలి...
+	Polar (distance < angle)	ధ్రువ (దూరం < కోణం)
+	Polar Array	ధ్రువ శ్రేణి
+	Polar Tracking	పోలార్ ట్రాకింగ్
+	Polar Tracking (F10)	పోలార్ ట్రాకింగ్ (F10)
+	Polar Tracking On (F10)	పోలార్ ట్రాకింగ్ ఆన్ (F10)
+	Polar angle measurement	ధ్రువ కోణ కొలమానం
+	Polar distance	ధ్రువ దూరం
+	Polar: {distance} < {angle}°	ధ్రువ: {distance} < {angle}°
+	PolarSnap	పోలార్ స్నాప్
+	Polygon	బహుభుజి
+	Polygonal	బహుభుజాకార
+	Polygonal Viewport	బహుభుజాకార వ్యూపోర్ట్
+	Polyline	పాలీలైన్
+	Polyline Edit	పాలీలైన్ సవరణ
+	Position X	స్థానం X
+	Position Y	స్థానం Y
+	Position Z	స్థానం Z
+	Previous	మునుపటి
+	Previous Change	మునుపటి మార్పు
+	Previous Layer	మునుపటి లేయర్
+	Primitives	ప్రాథమిక ఆకారాలు
+	Print	ముద్రించు
+	Print...	ముద్రించు...
+	Profiles	ప్రొఫైల్‌లు
+	Properties	లక్షణాలు
+	Properties Inspector	లక్షణాల ఇన్‌స్పెక్టర్
+	Properties:	లక్షణాలు:
+	Proxy	ప్రాక్సీ
+	Purge	ప్రక్షాళన చేయి
+	Pyramid	పిరమిడ్
+	Quadrant	పాదం
+	Query Entities	ఎంటిటీలను ప్రశ్నించు
+	Quick	త్వరిత
+	Quick Dimension	త్వరిత కొలత
+	Quick Properties	త్వరిత లక్షణాలు
+	Quick Select	త్వరిత ఎంపిక
+	Quick Select Properties	త్వరిత ఎంపిక లక్షణాలు
+	Quick Select...	త్వరిత ఎంపిక...
+	QuickCalc	త్వరిత గణన
+	QuickCalc Pick	త్వరిత గణన కోసం ఎంచుకో
+	Quit DraftCraft	DraftCraft నుండి నిష్క్రమించు
+	Radius	వ్యాసార్థం
+	Raster Image	రాస్టర్ చిత్రం
+	Ray	కిరణం
+	Read-only	చదవడానికి మాత్రమే
+	Real name	అసలు పేరు
+	Realtime	రియల్‌టైమ్
+	Reassociate Dimensions	కొలతలను మళ్లీ అనుబంధించు
+	Recalculate Table Formulas	పట్టిక సూత్రాలను మళ్లీ లెక్కించు
+	Recent	ఇటీవలివి
+	Recent Commands	ఇటీవలి కమాండ్‌లు
+	Recent Input	ఇటీవలి ఇన్‌పుట్
+	Recover...	పునరుద్ధరించు...
+	Rectangle	దీర్ఘచతురస్రం
+	Rectangular	దీర్ఘచతురస్రాకార
+	Rectangular Array	దీర్ఘచతురస్రాకార శ్రేణి
+	Rectangular snap	దీర్ఘచతురస్రాకార స్నాప్
+	Red	ఎరుపు
+	Redo	మళ్లీ చేయి
+	Redo (⇧⌘Z)	మళ్లీ చేయి (⇧⌘Z)
+	Redraw	మళ్లీ గీయి
+	Reference Manager	సూచనల మేనేజర్
+	Reference Name	సూచన పేరు
+	References: {n}	సూచనలు: {n}
+	Regen	పునరుత్పత్తి
+	Regen All	అన్నీ పునరుత్పత్తి
+	Region	ప్రాంతం
+	Region/Mass Properties	ప్రాంతం/ద్రవ్యరాశి లక్షణాలు
+	Reinitialize	పునఃప్రారంభించు
+	Relative	సాపేక్ష
+	Relative to last segment	చివరి ఖండానికి సాపేక్షంగా
+	Release the 3D mouse to calibrate its resting position	విశ్రాంతి స్థానాన్ని క్రమాంకనం చేయడానికి 3D మౌస్‌ను వదిలేయండి
+	Reload	మళ్లీ లోడ్ చేయి
+	Reload All	అన్నీ మళ్లీ లోడ్ చేయి
+	Remove	తీసివేయి
+	Remove Leader	లీడర్‌ను తీసివేయి
+	Remove Vertex	శీర్షాన్ని తీసివేయి
+	Remove the viewport override	వ్యూపోర్ట్ ఓవర్‌రైడ్‌ను తీసివేయి
+	Rename Dimension Style	కొలత శైలి పేరు మార్చు
+	Rename Layer	లేయర్ పేరు మార్చు
+	Rename Layer State	లేయర్ స్థితి పేరు మార్చు
+	Rename Layout	లేఅవుట్ పేరు మార్చు
+	Rename Text Style	వచన శైలి పేరు మార్చు
+	Rename...	పేరు మార్చు...
+	Repeat {command}	{command}ను పునరావృతం చేయి
+	Replace Block...	బ్లాక్‌ను భర్తీ చేయి...
+	Requires a point (x,y, @dx,dy or @d<a).	ఒక బిందువు అవసరం (x,y, @dx,dy లేదా @d<a).
+	Reset Palettes	పాలెట్‌లను రీసెట్ చేయి
+	Reset Panel Layout	ప్యానెల్ లేఅవుట్‌ను రీసెట్ చేయి
+	Reset keeps the interface language.	రీసెట్ చేసినా ఇంటర్‌ఫేస్ భాష మారదు.
+	Reset to Defaults	డిఫాల్ట్‌లకు రీసెట్ చేయి
+	Restore	పునరుద్ధరించు
+	Restore Layer State	లేయర్ స్థితిని పునరుద్ధరించు
+	Reverse	తిరగవేయి
+	Reverse the order	క్రమాన్ని తిరగవేయి
+	Reverse zoom direction	జూమ్ దిశను తిరగవేయి
+	Revision Cloud	సవరణ మేఘం
+	Revolve	భ్రమణం చేయి
+	Right	కుడి
+	Rotate	తిప్పు
+	Rotation	భ్రమణం
+	Run Script...	స్క్రిప్ట్‌ను అమలు చేయి...
+	SVG drawings (SVG, SVGZ)	SVG డ్రాయింగ్‌లు (SVG, SVGZ)
+	Save	సేవ్ చేయి
+	Save (⌘S)	సేవ్ చేయి (⌘S)
+	Save As	ఇలా సేవ్ చేయి
+	Save As...	ఇలా సేవ్ చేయి...
+	Save Layer State	లేయర్ స్థితిని సేవ్ చేయి
+	Save State	స్థితిని సేవ్ చేయి
+	Save new drawings as	కొత్త డ్రాయింగ్‌లను ఇలా సేవ్ చేయి
+	Saved Path	సేవ్ చేసిన పాత్
+	Scale	స్కేల్
+	Scale List...	స్కేల్ జాబితా...
+	Screen magnifiers, screen readers and recorders follow the system cursor.	స్క్రీన్ మాగ్నిఫైయర్‌లు, స్క్రీన్ రీడర్‌లు మరియు రికార్డర్‌లు సిస్టమ్ కర్సర్‌ను అనుసరిస్తాయి.
+	Screening	స్క్రీనింగ్
+	Search for layer	లేయర్ కోసం శోధించు
+	Search for parameter	పరామితి కోసం శోధించు
+	Search for pattern	నమూనా కోసం శోధించు
+	Second and next points:	రెండవ మరియు తదుపరి బిందువులు:
+	Select	ఎంచుకో
+	Select 2D polyline	2D పాలీలైన్‌ను ఎంచుకోండి
+	Select All	అన్నీ ఎంచుకో
+	Select Objects	వస్తువులను ఎంచుకో
+	Select Similar	సారూప్యమైనవి ఎంచుకో
+	Select a 2D polyline.	ఒక 2D పాలీలైన్‌ను ఎంచుకోండి.
+	Select a block reference.	ఒక బ్లాక్ సూచనను ఎంచుకోండి.
+	Select a circle or arc.	ఒక వృత్తం లేదా చాపాన్ని ఎంచుకోండి.
+	Select a closed polyline	మూసిన పాలీలైన్‌ను ఎంచుకోండి
+	Select a closed polyline, circle, ellipse or closed spline.	మూసిన పాలీలైన్, వృత్తం, దీర్ఘవృత్తం లేదా మూసిన స్ప్లైన్‌ను ఎంచుకోండి.
+	Select a closed polyline.	మూసిన పాలీలైన్‌ను ఎంచుకోండి.
+	Select a curve as the path.	మార్గంగా ఒక వక్రాన్ని ఎంచుకోండి.
+	Select a dimension constraint type	కొలత నిర్బంధ రకాన్ని ఎంచుకోండి
+	Select a line object	గీత వస్తువును ఎంచుకోండి
+	Select a line object.	గీత వస్తువును ఎంచుకోండి.
+	Select a line or an arc.	గీత లేదా చాపాన్ని ఎంచుకోండి.
+	Select a line or polyline segment	గీత లేదా పాలీలైన్ ఖండాన్ని ఎంచుకోండి
+	Select a line, arc or open polyline.	గీత, చాపం లేదా తెరిచిన పాలీలైన్‌ను ఎంచుకోండి.
+	Select a line, arc, circle, polyline, ellipse or spline as the path.	మార్గంగా గీత, చాపం, వృత్తం, పాలీలైన్, దీర్ఘవృత్తం లేదా స్ప్లైన్‌ను ఎంచుకోండి.
+	Select a line, circle, arc or polyline segment.	గీత, వృత్తం, చాపం లేదా పాలీలైన్ ఖండాన్ని ఎంచుకోండి.
+	Select a line.	ఒక గీతను ఎంచుకోండి.
+	Select a polyline.	ఒక పాలీలైన్‌ను ఎంచుకోండి.
+	Select a text, mtext, attribute definition or dimension.	వచనం, బహుళ పంక్తి వచనం, ఆట్రిబ్యూట్ నిర్వచనం లేదా కొలతను ఎంచుకోండి.
+	Select an annotation object	ఉల్లేఖన వస్తువును ఎంచుకోండి
+	Select an arc or circle	చాపం లేదా వృత్తాన్ని ఎంచుకోండి
+	Select an arc.	ఒక చాపాన్ని ఎంచుకోండి.
+	Select an object	ఒక వస్తువును ఎంచుకోండి
+	Select an object to change	మార్చాల్సిన వస్తువును ఎంచుకోండి
+	Select an object to measure	కొలవాల్సిన వస్తువును ఎంచుకోండి
+	Select an object.	ఒక వస్తువును ఎంచుకోండి.
+	Select an open curve.	తెరిచిన వక్రాన్ని ఎంచుకోండి.
+	Select an open line, arc, polyline, ellipse arc or spline.	తెరిచిన గీత, చాపం, పాలీలైన్, దీర్ఘవృత్త చాపం లేదా స్ప్లైన్‌ను ఎంచుకోండి.
+	Select arc or circle	చాపం లేదా వృత్తాన్ని ఎంచుకోండి
+	Select arc or polyline arc segment	చాపం లేదా పాలీలైన్ చాప ఖండాన్ని ఎంచుకోండి
+	Select arc style	చాప శైలిని ఎంచుకోండి
+	Select arc, circle, line	చాపం, వృత్తం, గీతను ఎంచుకోండి
+	Select at least two objects to join.	కలపడానికి కనీసం రెండు వస్తువులను ఎంచుకోండి.
+	Select circle or arc to add center mark	కేంద్ర గుర్తును జోడించడానికి వృత్తం లేదా చాపాన్ని ఎంచుకోండి
+	Select closed objects (regions, closed polylines, circles).	మూసిన వస్తువులను ఎంచుకోండి (ప్రాంతాలు, మూసిన పాలీలైన్‌లు, వృత్తాలు).
+	Select first line	మొదటి గీతను ఎంచుకోండి
+	Select first line or arc	మొదటి గీత లేదా చాపాన్ని ఎంచుకోండి
+	Select first object	మొదటి వస్తువును ఎంచుకోండి
+	Select first point	మొదటి బిందువును ఎంచుకోండి
+	Select nested objects to copy	కాపీ చేయాల్సిన అంతర్గత వస్తువులను ఎంచుకోండి
+	Select object	వస్తువును ఎంచుకోండి
+	Select object to dimension	కొలత వేయాల్సిన వస్తువును ఎంచుకోండి
+	Select object to divide	విభజించాల్సిన వస్తువును ఎంచుకోండి
+	Select object to extend or shift-select to trim	పొడిగించాల్సిన వస్తువును ఎంచుకోండి లేదా ట్రిమ్ చేయడానికి Shift నొక్కి ఎంచుకోండి
+	Select object to measure	కొలవాల్సిన వస్తువును ఎంచుకోండి
+	Select object to offset	ఆఫ్‌సెట్ చేయాల్సిన వస్తువును ఎంచుకోండి
+	Select object to trim or shift-select to extend	ట్రిమ్ చేయాల్సిన వస్తువును ఎంచుకోండి లేదా పొడిగించడానికి Shift నొక్కి ఎంచుకోండి
+	Select objects	వస్తువులను ఎంచుకోండి
+	Select objects (crossing window first corner)	వస్తువులను ఎంచుకోండి (క్రాసింగ్ విండో మొదటి మూల)
+	Select objects first, then choose a command	ముందుగా వస్తువులను ఎంచుకోండి, తర్వాత కమాండ్‌ను ఎంచుకోండి
+	Select objects to array.	శ్రేణి చేయాల్సిన వస్తువులను ఎంచుకోండి.
+	Select objects to stretch by crossing-window or crossing-polygon...	క్రాసింగ్-విండో లేదా క్రాసింగ్-బహుభుజి ద్వారా సాగదీయాల్సిన వస్తువులను ఎంచుకోండి...
+	Select objects:	వస్తువులను ఎంచుకోండి:
+	Select one polyline (Multiple is available through the JSON form).	ఒక పాలీలైన్‌ను ఎంచుకోండి (బహుళ ఐచ్ఛికం JSON రూపం ద్వారా అందుబాటులో ఉంది).
+	Select path curve	మార్గ వక్రాన్ని ఎంచుకోండి
+	Select point or object	బిందువు లేదా వస్తువును ఎంచుకోండి
+	Select polyline	పాలీలైన్‌ను ఎంచుకోండి
+	Select second line	రెండవ గీతను ఎంచుకోండి
+	Select second line or shift-select to apply corner	రెండవ గీతను ఎంచుకోండి లేదా మూలను వర్తింపజేయడానికి Shift నొక్కి ఎంచుకోండి
+	Select second object	రెండవ వస్తువును ఎంచుకోండి
+	Select second object or shift-select to apply corner	రెండవ వస్తువును ఎంచుకోండి లేదా మూలను వర్తింపజేయడానికి Shift నొక్కి ఎంచుకోండి
+	Select second point	రెండవ బిందువును ఎంచుకోండి
+	Select spline	స్ప్లైన్‌ను ఎంచుకోండి
+	Select symmetry line	సౌష్టవ రేఖను ఎంచుకోండి
+	Select two points	రెండు బిందువులను ఎంచుకోండి
+	Selection	ఎంపిక
+	Selection Cycling	ఎంపిక సైక్లింగ్
+	Send Hatches to Back	హ్యాచ్‌లను వెనుకకు పంపు
+	Send Under Objects	వస్తువుల క్రిందికి పంపు
+	Send to Back	వెనుకకు పంపు
+	Services	సేవలు
+	Set Current	ప్రస్తుతంగా సెట్ చేయి
+	Set Current Dimension Style	ప్రస్తుత కొలత శైలిని సెట్ చేయి
+	Set Current Text Style	ప్రస్తుత వచన శైలిని సెట్ చేయి
+	Set Current Viewport	ప్రస్తుత వ్యూపోర్ట్‌ను సెట్ చేయి
+	Set Layer Properties	లేయర్ లక్షణాలను సెట్ చేయి
+	Set Properties	లక్షణాలను సెట్ చేయి
+	Set Table Cell	పట్టిక గడిని సెట్ చేయి
+	Set Table Cell Style	పట్టిక గడి శైలిని సెట్ చేయి
+	Set Variable	వేరియబుల్‌ను సెట్ చేయి
+	Set View	వీక్షణను సెట్ చేయి
+	Settings...	సెట్టింగ్‌లు...
+	Share	షేర్ చేయి
+	Show	చూపు
+	Show All	అన్నీ చూపు
+	Show All Constraint Bars	అన్ని నిర్బంధ పట్టీలను చూపు
+	Show All Dynamic Dimensions	అన్ని డైనమిక్ కొలతలను చూపు
+	Show Annotative Objects	ఉల్లేఖన వస్తువులను చూపు
+	Show Layer List	లేయర్ జాబితాను చూపు
+	Show Quick Properties for selected objects	ఎంచుకున్న వస్తువులకు త్వరిత లక్షణాలను చూపు
+	Show System Cursor	సిస్టమ్ కర్సర్‌ను చూపు
+	Show and hide the tools of this category	ఈ వర్గం సాధనాలను చూపు మరియు దాచు
+	Show command prompting near the crosshairs	క్రాస్‌హెయిర్‌ల దగ్గర కమాండ్ ప్రాంప్ట్‌లను చూపు
+	Show in Tool Sets	టూల్ సెట్‌లలో చూపు
+	Show/Hide Lineweight	గీత మందాన్ని చూపు/దాచు
+	Show/Hide Transparency	పారదర్శకతను చూపు/దాచు
+	Single Line Text	ఒకే పంక్తి వచనం
+	Single Point	ఒకే బిందువు
+	Single...	ఒకటి...
+	Smooth	నునుపు
+	Snap	స్నాప్
+	Snap Mode	స్నాప్ మోడ్
+	Snap Mode (F9)	స్నాప్ మోడ్ (F9)
+	Snap On (F9)	స్నాప్ ఆన్ (F9)
+	Snap Overrides	స్నాప్ ఓవర్‌రైడ్‌లు
+	Snap X spacing	స్నాప్ X అంతరం
+	Snap and Grid	స్నాప్ మరియు గ్రిడ్
+	Snap type	స్నాప్ రకం
+	Snap, grid, polar tracking and Dynamic Input:	స్నాప్, గ్రిడ్, పోలార్ ట్రాకింగ్ మరియు డైనమిక్ ఇన్‌పుట్:
+	Solid	సాలిడ్
+	Solid Editing	సాలిడ్ సవరణ
+	Sort	క్రమబద్ధీకరించు
+	Specify a point	ఒక బిందువును పేర్కొనండి
+	Specify a scale for the hatch pattern	హ్యాచ్ నమూనాకు స్కేల్‌ను పేర్కొనండి
+	Specify a second extension line origin	రెండవ పొడిగింపు రేఖ మూలబిందువును పేర్కొనండి
+	Specify an angle for the hatch pattern	హ్యాచ్ నమూనాకు కోణాన్ని పేర్కొనండి
+	Specify angle end point	కోణం అంత్య బిందువును పేర్కొనండి
+	Specify angle of dimension line	కొలత రేఖ కోణాన్ని పేర్కొనండి
+	Specify angle of dimension text	కొలత వచనం కోణాన్ని పేర్కొనండి
+	Specify angle start point	కోణం ప్రారంభ బిందువును పేర్కొనండి
+	Specify angle vertex	కోణ శీర్షాన్ని పేర్కొనండి
+	Specify angle vertex point	కోణ శీర్ష బిందువును పేర్కొనండి
+	Specify arc length dimension location	చాప పొడవు కొలత స్థానాన్ని పేర్కొనండి
+	Specify axis endpoint of ellipse	దీర్ఘవృత్త అక్షం అంత్యబిందువును పేర్కొనండి
+	Specify base diameter	ఆధార వ్యాసాన్ని పేర్కొనండి
+	Specify base point	ఆధార బిందువును పేర్కొనండి
+	Specify base point or displacement (drag with the middle mouse button for realtime pan)	ఆధార బిందువు లేదా స్థానభ్రంశాన్ని పేర్కొనండి (రియల్‌టైమ్ ప్యాన్ కోసం మధ్య మౌస్ బటన్‌తో లాగండి)
+	Specify base radius	ఆధార వ్యాసార్థాన్ని పేర్కొనండి
+	Specify center of donut	డోనట్ కేంద్రాన్ని పేర్కొనండి
+	Specify center of ellipse	దీర్ఘవృత్త కేంద్రాన్ని పేర్కొనండి
+	Specify center of polygon	బహుభుజి కేంద్రాన్ని పేర్కొనండి
+	Specify center point for circle	వృత్తానికి కేంద్ర బిందువును పేర్కొనండి
+	Specify center point of arc	చాపం కేంద్ర బిందువును పేర్కొనండి
+	Specify center point of arc (hold Ctrl to switch direction)	చాపం కేంద్ర బిందువును పేర్కొనండి (దిశ మార్చడానికి Ctrl నొక్కి ఉంచండి)
+	Specify center point of array	శ్రేణి కేంద్ర బిందువును పేర్కొనండి
+	Specify center point of base	ఆధారం కేంద్ర బిందువును పేర్కొనండి
+	Specify corner of viewport	వ్యూపోర్ట్ మూలను పేర్కొనండి
+	Specify corner of window, enter a scale factor (nX or nXP)	విండో మూలను పేర్కొనండి, స్కేల్ కారకాన్ని నమోదు చేయండి (nX లేదా nXP)
+	Specify diameter of circle	వృత్త వ్యాసాన్ని పేర్కొనండి
+	Specify dimension arc line location	కొలత చాప రేఖ స్థానాన్ని పేర్కొనండి
+	Specify dimension line location	కొలత రేఖ స్థానాన్ని పేర్కొనండి
+	Specify distance between turns	చుట్ల మధ్య దూరాన్ని పేర్కొనండి
+	Specify distance to other axis	ఇతర అక్షానికి దూరాన్ని పేర్కొనండి
+	Specify end angle	అంత్య కోణాన్ని పేర్కొనండి
+	Specify end point of arc	చాపం అంత్య బిందువును పేర్కొనండి
+	Specify end point of arc (hold Ctrl to switch direction)	చాపం అంత్య బిందువును పేర్కొనండి (దిశ మార్చడానికి Ctrl నొక్కి ఉంచండి)
+	Specify ending width	అంత్య వెడల్పును పేర్కొనండి
+	Specify ending width for next segment	తదుపరి ఖండానికి అంత్య వెడల్పును పేర్కొనండి
+	Specify endpoint of arc	చాపం అంత్యబిందువును పేర్కొనండి
+	Specify endpoint of axis	అక్షం అంత్యబిందువును పేర్కొనండి
+	Specify endpoint of line	గీత అంత్యబిందువును పేర్కొనండి
+	Specify feature location	ఫీచర్ స్థానాన్ని పేర్కొనండి
+	Specify fillet radius	ఫిల్లెట్ వ్యాసార్థాన్ని పేర్కొనండి
+	Specify fillet radius for rectangles	దీర్ఘచతురస్రాలకు ఫిల్లెట్ వ్యాసార్థాన్ని పేర్కొనండి
+	Specify first angle endpoint	మొదటి కోణం అంత్యబిందువును పేర్కొనండి
+	Specify first chamfer distance	మొదటి చాంఫర్ దూరాన్ని పేర్కొనండి
+	Specify first chamfer distance for rectangles	దీర్ఘచతురస్రాలకు మొదటి చాంఫర్ దూరాన్ని పేర్కొనండి
+	Specify first constraint point	మొదటి నిర్బంధ బిందువును పేర్కొనండి
+	Specify first corner	మొదటి మూలను పేర్కొనండి
+	Specify first corner point	మొదటి మూల బిందువును పేర్కొనండి
+	Specify first destination point	మొదటి గమ్య బిందువును పేర్కొనండి
+	Specify first end point of circle's diameter	వృత్త వ్యాసం మొదటి అంత్య బిందువును పేర్కొనండి
+	Specify first endpoint of edge	అంచు మొదటి అంత్యబిందువును పేర్కొనండి
+	Specify first extension line origin	మొదటి పొడిగింపు రేఖ మూలబిందువును పేర్కొనండి
+	Specify first point	మొదటి బిందువును పేర్కొనండి
+	Specify first point of mirror line	ప్రతిబింబ రేఖ మొదటి బిందువును పేర్కొనండి
+	Specify first point on circle	వృత్తంపై మొదటి బిందువును పేర్కొనండి
+	Specify first point on circle: _tan to	వృత్తంపై మొదటి బిందువును పేర్కొనండి: _tan to
+	Specify first source point	మొదటి సోర్స్ బిందువును పేర్కొనండి
+	Specify height	ఎత్తును పేర్కొనండి
+	Specify helix height	హెలిక్స్ ఎత్తును పేర్కొనండి
+	Specify included angle	అంతర్గత కోణాన్ని పేర్కొనండి
+	Specify included angle (hold Ctrl to switch direction)	అంతర్గత కోణాన్ని పేర్కొనండి (దిశ మార్చడానికి Ctrl నొక్కి ఉంచండి)
+	Specify insertion base point	చొప్పింపు ఆధార బిందువును పేర్కొనండి
+	Specify insertion point	చొప్పింపు బిందువును పేర్కొనండి
+	Specify inside diameter of donut	డోనట్ లోపలి వ్యాసాన్ని పేర్కొనండి
+	Specify leader arrowhead location	లీడర్ బాణం తల స్థానాన్ని పేర్కొనండి
+	Specify leader endpoint	లీడర్ అంత్యబిందువును పేర్కొనండి
+	Specify leader landing location	లీడర్ ల్యాండింగ్ స్థానాన్ని పేర్కొనండి
+	Specify length for rectangles	దీర్ఘచతురస్రాలకు పొడవును పేర్కొనండి
+	Specify length of chord	జ్యా పొడవును పేర్కొనండి
+	Specify length of chord (hold Ctrl to switch direction)	జ్యా పొడవును పేర్కొనండి (దిశ మార్చడానికి Ctrl నొక్కి ఉంచండి)
+	Specify length of segment	ఖండం పొడవును పేర్కొనండి
+	Specify line width for rectangles	దీర్ఘచతురస్రాలకు గీత వెడల్పును పేర్కొనండి
+	Specify location for new vertex	కొత్త శీర్షానికి స్థానాన్ని పేర్కొనండి
+	Specify minimum length of arc	చాపం కనిష్ఠ పొడవును పేర్కొనండి
+	Specify new end point	కొత్త అంత్య బిందువును పేర్కొనండి
+	Specify new location for marked vertex	గుర్తించిన శీర్షానికి కొత్త స్థానాన్ని పేర్కొనండి
+	Specify new width for all segments	అన్ని ఖండాలకు కొత్త వెడల్పును పేర్కొనండి
+	Specify next point	తదుపరి బిందువును పేర్కొనండి
+	Specify offset distance	ఆఫ్‌సెట్ దూరాన్ని పేర్కొనండి
+	Specify opposite corner	ఎదురు మూలను పేర్కొనండి
+	Specify other corner point	ఇతర మూల బిందువును పేర్కొనండి
+	Specify other endpoint of axis	అక్షం ఇతర అంత్యబిందువును పేర్కొనండి
+	Specify outside diameter of donut	డోనట్ బయటి వ్యాసాన్ని పేర్కొనండి
+	Specify point	బిందువును పేర్కొనండి
+	Specify point on object for first tangent of circle	వృత్తం మొదటి స్పర్శరేఖ కోసం వస్తువుపై బిందువును పేర్కొనండి
+	Specify point on object for second tangent of circle	వృత్తం రెండవ స్పర్శరేఖ కోసం వస్తువుపై బిందువును పేర్కొనండి
+	Specify point on side to offset	ఆఫ్‌సెట్ చేయాల్సిన వైపు బిందువును పేర్కొనండి
+	Specify radius of arc	చాపం వ్యాసార్థాన్ని పేర్కొనండి
+	Specify radius of arc (hold Ctrl to switch direction)	చాపం వ్యాసార్థాన్ని పేర్కొనండి (దిశ మార్చడానికి Ctrl నొక్కి ఉంచండి)
+	Specify radius of circle	వృత్త వ్యాసార్థాన్ని పేర్కొనండి
+	Specify rotation angle	భ్రమణ కోణాన్ని పేర్కొనండి
+	Specify rotation angle of text	వచనం భ్రమణ కోణాన్ని పేర్కొనండి
+	Specify scale factor	స్కేల్ కారకాన్ని పేర్కొనండి
+	Specify second angle endpoint	రెండవ కోణం అంత్యబిందువును పేర్కొనండి
+	Specify second break point	రెండవ విరామ బిందువును పేర్కొనండి
+	Specify second chamfer distance for rectangles	దీర్ఘచతురస్రాలకు రెండవ చాంఫర్ దూరాన్ని పేర్కొనండి
+	Specify second constraint point	రెండవ నిర్బంధ బిందువును పేర్కొనండి
+	Specify second destination point	రెండవ గమ్య బిందువును పేర్కొనండి
+	Specify second end point of circle's diameter	వృత్త వ్యాసం రెండవ అంత్య బిందువును పేర్కొనండి
+	Specify second endpoint of edge	అంచు రెండవ అంత్యబిందువును పేర్కొనండి
+	Specify second extension line origin	రెండవ పొడిగింపు రేఖ మూలబిందువును పేర్కొనండి
+	Specify second point	రెండవ బిందువును పేర్కొనండి
+	Specify second point of arc	చాపం రెండవ బిందువును పేర్కొనండి
+	Specify second point of mirror line	ప్రతిబింబ రేఖ రెండవ బిందువును పేర్కొనండి
+	Specify second point on circle	వృత్తంపై రెండవ బిందువును పేర్కొనండి
+	Specify second point on circle: _tan to	వృత్తంపై రెండవ బిందువును పేర్కొనండి: _tan to
+	Specify second point or <use first point as displacement>	రెండవ బిందువును పేర్కొనండి లేదా <మొదటి బిందువును స్థానభ్రంశంగా ఉపయోగించు>
+	Specify second source point	రెండవ సోర్స్ బిందువును పేర్కొనండి
+	Specify side to offset	ఆఫ్‌సెట్ చేయాల్సిన వైపును పేర్కొనండి
+	Specify start angle	ప్రారంభ కోణాన్ని పేర్కొనండి
+	Specify start point	ప్రారంభ బిందువును పేర్కొనండి
+	Specify start point of arc	చాపం ప్రారంభ బిందువును పేర్కొనండి
+	Specify start point of polyline	పాలీలైన్ ప్రారంభ బిందువును పేర్కొనండి
+	Specify start point of text	వచనం ప్రారంభ బిందువును పేర్కొనండి
+	Specify starting width	ప్రారంభ వెడల్పును పేర్కొనండి
+	Specify starting width for next segment	తదుపరి ఖండానికి ప్రారంభ వెడల్పును పేర్కొనండి
+	Specify tangent direction for the start point of arc	చాపం ప్రారంభ బిందువుకు స్పర్శరేఖ దిశను పేర్కొనండి
+	Specify the elevation for rectangles	దీర్ఘచతురస్రాలకు ఎలివేషన్‌ను పేర్కొనండి
+	Specify thickness for rectangles	దీర్ఘచతురస్రాలకు మందాన్ని పేర్కొనండి
+	Specify third point on circle	వృత్తంపై మూడవ బిందువును పేర్కొనండి
+	Specify third point on circle: _tan to	వృత్తంపై మూడవ బిందువును పేర్కొనండి: _tan to
+	Specify third source point or <continue>	మూడవ సోర్స్ బిందువును పేర్కొనండి లేదా <కొనసాగించు>
+	Specify through point	గుండా వెళ్ళే బిందువును పేర్కొనండి
+	Specify top diameter	పై వ్యాసాన్ని పేర్కొనండి
+	Specify top radius	పై వ్యాసార్థాన్ని పేర్కొనండి
+	Specify total angle	మొత్తం కోణాన్ని పేర్కొనండి
+	Specify total length	మొత్తం పొడవును పేర్కొనండి
+	Specify width for rectangles	దీర్ఘచతురస్రాలకు వెడల్పును పేర్కొనండి
+	Sphere	గోళం
+	Spline	స్ప్లైన్
+	Spline Edit	స్ప్లైన్ సవరణ
+	Stack (type 1/2 then select)	స్టాక్ (1/2 టైప్ చేసి ఎంచుకోండి)
+	Standard	ప్రామాణిక
+	Start	ప్రారంభం
+	Start Width	ప్రారంభ వెడల్పు
+	Start X	ప్రారంభ X
+	Start Y	ప్రారంభ Y
+	Start angle	ప్రారంభ కోణం
+	Start, Center, Angle	ప్రారంభం, కేంద్రం, కోణం
+	Start, Center, End	ప్రారంభం, కేంద్రం, అంత్యం
+	Start, Center, Length	ప్రారంభం, కేంద్రం, పొడవు
+	Start, End, Angle	ప్రారంభం, అంత్యం, కోణం
+	Start, End, Direction	ప్రారంభం, అంత్యం, దిశ
+	Start, End, Radius	ప్రారంభం, అంత్యం, వ్యాసార్థం
+	Status	స్థితి
+	Status Bar	స్థితి పట్టీ
+	Stretch	సాగదీయి
+	Stretch Vertex	శీర్షాన్ని సాగదీయి
+	Style: Standard	శైలి: Standard
+	Subtract	తీసివేయి
+	Sweep	స్వీప్
+	Switch Drawing	డ్రాయింగ్ మార్చు
+	Switch Layout	లేఅవుట్ మార్చు
+	Switch between model space in a viewport and paper space	వ్యూపోర్ట్‌లోని మోడల్ స్పేస్ మరియు పేపర్ స్పేస్ మధ్య మారు
+	Symmetric	సౌష్టవ
+	Synchronize Attributes	ఆట్రిబ్యూట్‌లను సమకాలీకరించు
+	Synchronize Multiple-scale Positions	బహుళ-స్కేల్ స్థానాలను సమకాలీకరించు
+	TOP	పైభాగం
+	Table	పట్టిక
+	Table Breaks	పట్టిక విరామాలు
+	Table Cell Style	పట్టిక గడి శైలి
+	Table Style...	పట్టిక శైలి...
+	Table style	పట్టిక శైలి
+	Table...	పట్టిక...
+	Tan, Tan, Radius	స్పర్శ, స్పర్శ, వ్యాసార్థం
+	Tan, Tan, Tan	స్పర్శ, స్పర్శ, స్పర్శ
+	Tangent	స్పర్శరేఖ
+	Temporary track point	తాత్కాలిక ట్రాక్ బిందువు
+	Text	వచనం
+	Text Editor	వచన ఎడిటర్
+	Text Height	వచనం ఎత్తు
+	Text Objects Only	వచన వస్తువులు మాత్రమే
+	Text Style...	వచన శైలి...
+	Text height	వచనం ఎత్తు
+	Text override	వచన ఓవర్‌రైడ్
+	Text style	వచన శైలి
+	Thaw All Layers	అన్ని లేయర్‌లను కరిగించు
+	Thaw Layer	లేయర్‌ను కరిగించు
+	The aperture is how near the cursor must come to a point for an object snap to find it.	ఆబ్జెక్ట్ స్నాప్ ఒక బిందువును కనుగొనడానికి కర్సర్ దానికి ఎంత దగ్గరగా రావాలో అపెర్చర్ నిర్ణయిస్తుంది.
+	There is nothing here yet.	ఇక్కడ ఇంకా ఏమీ లేదు.
+	Thickness	మందం
+	Time	సమయం
+	Time-sensitive right-click: a quick click is Enter, holding opens the menu	సమయ-సున్నిత కుడి-క్లిక్: త్వరిత క్లిక్ Enter, నొక్కి ఉంచితే మెనూ తెరుచుకుంటుంది
+	To	వరకు
+	To get started, create or open a drawing.	ప్రారంభించడానికి, డ్రాయింగ్‌ను సృష్టించండి లేదా తెరవండి.
+	Toggle PICKADD (off: each pick replaces the selection)	PICKADDను టోగుల్ చేయి (ఆఫ్: ప్రతి ఎంపిక ఎంపికను భర్తీ చేస్తుంది)
+	Toggle PICKADD (on: picks add to the selection)	PICKADDను టోగుల్ చేయి (ఆన్: ఎంపికలు ఎంపికకు జోడించబడతాయి)
+	Tolerance...	టాలరెన్స్...
+	Tool Bar	టూల్ బార్
+	Tool Sets	టూల్ సెట్‌లు
+	Tools	సాధనాలు
+	Torus	టోరస్
+	Trace	ట్రేస్
+	Track orthogonally only	లంబకోణంగా మాత్రమే ట్రాక్ చేయి
+	Track using all polar angle settings	అన్ని పోలార్ కోణ సెట్టింగ్‌లతో ట్రాక్ చేయి
+	Transparency	పారదర్శకత
+	Trim	ట్రిమ్ చేయి
+	True Color	ట్రూ కలర్
+	Turn All Layers On	అన్ని లేయర్‌లను ఆన్ చేయి
+	Turn Off Layer	లేయర్‌ను ఆఫ్ చేయి
+	Turn On Layer	లేయర్‌ను ఆన్ చేయి
+	Turn Quick Properties off (QPMODE)	త్వరిత లక్షణాలను ఆఫ్ చేయి (QPMODE)
+	Turned off, a right-click while a command runs always opens the shortcut menu.	ఆఫ్ చేస్తే, కమాండ్ నడుస్తున్నప్పుడు కుడి-క్లిక్ ఎల్లప్పుడూ షార్ట్‌కట్ మెనూను తెరుస్తుంది.
+	Type	రకం
+	Type a command	కమాండ్‌ను టైప్ చేయండి
+	Type text; Enter starts a new paragraph	వచనాన్ని టైప్ చేయండి; Enter కొత్త పేరాను ప్రారంభిస్తుంది
+	UCS Icon	UCS చిహ్నం
+	Undo	చర్యరద్దు
+	Undo (⌘Z)	చర్యరద్దు (⌘Z)
+	Ungroup	సమూహాన్ని విడదీయి
+	Union	సంయోగం
+	Unisolate Layer	లేయర్ వేరుచేతను రద్దు చేయి
+	Units Conversion	యూనిట్ మార్పిడి
+	Units...	యూనిట్‌లు...
+	Unload	అన్‌లోడ్ చేయి
+	Unloaded	అన్‌లోడ్ అయింది
+	Unlock Layer	లేయర్‌ను అన్‌లాక్ చేయి
+	Unlock viewport	వ్యూపోర్ట్‌ను అన్‌లాక్ చేయి
+	Unmerge Cells	గడుల విలీనాన్ని రద్దు చేయి
+	Unreferenced	సూచించబడనిది
+	Unresolved	పరిష్కరించబడనిది
+	Unsaved Layer State	సేవ్ చేయని లేయర్ స్థితి
+	Up	పైకి
+	Update	నవీకరించు
+	Update Data Links	డేటా లింక్‌లను నవీకరించు
+	Use System Setting	సిస్టమ్ సెట్టింగ్‌ను ఉపయోగించు
+	Use for this layout	ఈ లేఅవుట్ కోసం ఉపయోగించు
+	Use object linetype	వస్తువు గీత రకాన్ని ఉపయోగించు
+	Use object lineweight	వస్తువు గీత మందాన్ని ఉపయోగించు
+	User	వినియోగదారు
+	User Parameters	వినియోగదారు పరామితులు
+	User Preferences	వినియోగదారు ప్రాధాన్యతలు
+	Username	వినియోగదారు పేరు
+	VP Color	VP రంగు
+	VP Freeze	VP స్తంభన
+	Value	విలువ
+	Value:	విలువ:
+	Variables	వేరియబుల్‌లు
+	Version	వెర్షన్
+	Version 2000	వెర్షన్ 2000
+	Version 2004	వెర్షన్ 2004
+	Version 2007	వెర్షన్ 2007
+	Version 2010	వెర్షన్ 2010
+	Version 2013	వెర్షన్ 2013
+	Version 2018	వెర్షన్ 2018
+	Version {version}	వెర్షన్ {version}
+	Vertical	నిలువు
+	VerticalDistance	నిలువు దూరం
+	View	వీక్షణ
+	ViewCube	ViewCube
+	Viewport	వ్యూపోర్ట్
+	Viewport Layer Freeze	వ్యూపోర్ట్ లేయర్ స్తంభన
+	Viewport Properties	వ్యూపోర్ట్ లక్షణాలు
+	Viewport is locked	వ్యూపోర్ట్ లాక్ చేయబడింది
+	Viewport scale	వ్యూపోర్ట్ స్కేల్
+	Viewport {id}	వ్యూపోర్ట్ {id}
+	Viewports	వ్యూపోర్ట్‌లు
+	Volume	ఘనపరిమాణం
+	WCS	WCS
+	White	తెలుపు
+	Width factor	వెడల్పు కారకం
+	Window	విండో
+	Wipeout	వైప్‌అవుట్
+	Workspace Switching	వర్క్‌స్పేస్ మార్పు
+	Write Block	బ్లాక్‌ను రాయి
+	X	X
+	Xline	నిర్మాణ రేఖ
+	Y	Y
+	Yellow	పసుపు
+	Yes	అవును
+	Zoom	జూమ్
+	Zoom All	అన్నీ జూమ్
+	Zoom Dynamic	డైనమిక్ జూమ్
+	Zoom Extents	విస్తృతికి జూమ్
+	Zoom In	జూమ్ ఇన్
+	Zoom Object	వస్తువుకు జూమ్
+	Zoom Out	జూమ్ అవుట్
+	Zoom Previous	మునుపటి జూమ్
+	Zoom Realtime	రియల్‌టైమ్ జూమ్
+	Zoom Window	విండో జూమ్
+	Zoom sensitivity	జూమ్ సున్నితత్వం
+	error	లోపం
+	min	ని.
+	objects	వస్తువులు
+	{contributors} · {commits}	{contributors} · {commits}
+	{kind} (constraint {id})	{kind} (నిర్బంధం {id})
+	{kind} constraint {name} = {expression}  (double-click to edit)	{kind} నిర్బంధం {name} = {expression}  (సవరించడానికి డబుల్-క్లిక్ చేయండి)
+	{name}: {distance} < {angle}°	{name}: {distance} < {angle}°
+	ƒx  New User Parameter	ƒx  కొత్త వినియోగదారు పరామితి
+	ΔLOC	ΔLOC
+	−Bin	−Bin
+	−LOC	−LOC
+	⌘↩ to finish	ముగించడానికి ⌘↩
+@plural	{n} commit	{n} కమిట్|{n} కమిట్‌లు
+@plural	{n} contributor	{n} సహకారి|{n} సహకారులు
+	Check for Updates…	నవీకరణల కోసం తనిఖీ చేయి…
+	DraftCraft is up to date.	DraftCraft తాజాగా ఉంది.
+	Could not check for updates.	నవీకరణల కోసం తనిఖీ చేయలేకపోయింది.
+	Add to Working Set	వర్కింగ్ సెట్‌కు జోడించు
+	Add: Pick points	జోడించు: బిందువులను ఎంచుకో
+	Add: Select objects	జోడించు: వస్తువులను ఎంచుకో
+	Add…	జోడించు…
+	Alias	మారుపేరు
+	Alias file: {file}	మారుపేరు ఫైల్: {file}
+	Align Multileaders	మల్టీలీడర్‌లను సమలేఖనం చేయి
+	Analyze Shapes	ఆకారాలను విశ్లేషించు
+	Analyze Usage	వినియోగాన్ని విశ్లేషించు
+	Animation Effects	యానిమేషన్ ప్రభావాలు
+	Animation effects	యానిమేషన్ ప్రభావాలు
+	Associative	అనుబంధిత
+	Backup copy	బ్యాకప్ కాపీ
+	Block to create or edit	సృష్టించాల్సిన లేదా సవరించాల్సిన బ్లాక్
+	Bottom left	దిగువ ఎడమ
+	Bottom right	దిగువ కుడి
+	Boundaries	సరిహద్దులు
+	Boundaries picked: {n}	ఎంచుకున్న సరిహద్దులు: {n}
+	Break-line Symbol	విరామ-రేఖ చిహ్నం
+	Centered	మధ్యలో
+	Change Properties	లక్షణాలను మార్చు
+	Choose the command the alias starts.	మారుపేరు ప్రారంభించే కమాండ్‌ను ఎంచుకోండి.
+	Click the ruler to add a tab stop, right-click to remove one	ట్యాబ్ స్టాప్ జోడించడానికి రూలర్‌పై క్లిక్ చేయండి, తీసివేయడానికి కుడి-క్లిక్ చేయండి
+	Click to set new origin	కొత్త మూలబిందువును సెట్ చేయడానికి క్లిక్ చేయండి
+	Close Block Editor	బ్లాక్ ఎడిటర్‌ను మూసివేయి
+	Collect	సేకరించు
+	Collect Multileaders	మల్టీలీడర్‌లను సేకరించు
+	Color 1	రంగు 1
+	Color 2	రంగు 2
+	Command	కమాండ్
+	Convert Text to Mtext	వచనాన్ని బహుళ పంక్తి వచనంగా మార్చు
+	Create backup copy with each save	ప్రతి సేవ్‌తో బ్యాకప్ కాపీని సృష్టించు
+	Create separate hatches	వేర్వేరు హ్యాచ్‌లను సృష్టించు
+	Crossing selection color:	క్రాసింగ్ ఎంపిక రంగు:
+	Curved	వంపు
+	Customize	అనుకూలీకరించు
+	Default to boundary extents	సరిహద్దు విస్తృతిని డిఫాల్ట్‌గా తీసుకో
+	Define each corner of the selection window with a separate click.	ఎంపిక విండో ప్రతి మూలను వేర్వేరు క్లిక్‌తో నిర్వచించండి.
+	Discard	విస్మరించు
+	Drag Dynamic Grip	డైనమిక్ గ్రిప్‌ను లాగు
+	Dynamic Block Data	డైనమిక్ బ్లాక్ డేటా
+	Dynamic Block Grips	డైనమిక్ బ్లాక్ గ్రిప్‌లు
+	Dynamic Block Reference	డైనమిక్ బ్లాక్ సూచన
+	Edit Block Definition	బ్లాక్ నిర్వచనాన్ని సవరించు
+	Edit Command Aliases (PGP)...	కమాండ్ మారుపేర్లను సవరించు (PGP)...
+	Edit Multileader	మల్టీలీడర్‌ను సవరించు
+	Edit Reference In-Place	సూచనను అక్కడే సవరించు
+	Edit…	సవరించు…
+	Evaluate LISP	LISPను మూల్యాంకనం చేయి
+	Exclude:	మినహాయించు:
+	Explode Attributes to Text	ఆట్రిబ్యూట్‌లను వచనంగా విడదీయి
+	Express Tools	Express Tools
+	Font	ఫాంట్
+	Grips	గ్రిప్‌లు
+	Groups	సమూహాలు
+	Hatch Pick	హ్యాచ్ ఎంపిక
+	Hatch and Gradient	హ్యాచ్ మరియు గ్రేడియంట్
+	Hatch origin	హ్యాచ్ మూలబిందువు
+	Hatches	హ్యాచ్‌లు
+	Hemispherical	అర్ధగోళాకార
+	Ignore	విస్మరించు
+	Imperial (inches)	ఇంపీరియల్ (అంగుళాలు)
+	Implied Loops	అంతర్గత లూప్‌లు
+	Indicate selection area	ఎంపిక ప్రాంతాన్ని సూచించు
+	Interface scale	ఇంటర్‌ఫేస్ స్కేల్
+	Inverted	విలోమ
+	Island	ద్వీపం
+	Island detection	ద్వీప గుర్తింపు
+	Italic	ఇటాలిక్
+	Justify	జస్టిఫై
+	Load Application...	అప్లికేషన్‌ను లోడ్ చేయి...
+	Metric (millimetres)	మెట్రిక్ (మిల్లీమీటర్లు)
+	More than {n} aliases.	{n} కంటే ఎక్కువ మారుపేర్లు.
+	Move/Copy/Rotate	తరలించు/కాపీ/తిప్పు
+	Multiline text	బహుళ పంక్తి వచనం
+	New and the first drawing at startup use these units unless a default template is set (QNEWTEMPLATE).	డిఫాల్ట్ టెంప్లేట్ సెట్ చేయకపోతే (QNEWTEMPLATE), కొత్తది మరియు ప్రారంభంలో మొదటి డ్రాయింగ్ ఈ యూనిట్‌లను ఉపయోగిస్తాయి.
+	New block	కొత్త బ్లాక్
+	No alias file loaded. REINIT replaces these aliases with a file's.	మారుపేరు ఫైల్ ఏదీ లోడ్ కాలేదు. REINIT ఈ మారుపేర్లను ఫైల్‌లోని వాటితో భర్తీ చేస్తుంది.
+	Not a number or distance: {text}	సంఖ్య లేదా దూరం కాదు: {text}
+	Object grouping	వస్తువుల సమూహీకరణ
+	Object selection limit for display of grips	గ్రిప్‌ల ప్రదర్శనకు వస్తువు ఎంపిక పరిమితి
+	Objects on locked layers	లాక్ చేసిన లేయర్‌లపై వస్తువులు
+	Open in Block Editor	బ్లాక్ ఎడిటర్‌లో తెరువు
+	Origin: {x}, {y}	మూలబిందువు: {x}, {y}
+	Outer	బాహ్య
+	Overline	పైగీత
+	Preview	ప్రివ్యూ
+	Query Texts	వచనాలను ప్రశ్నించు
+	Save Block	బ్లాక్‌ను సేవ్ చేయి
+	Save Block As	బ్లాక్‌ను ఇలా సేవ్ చేయి
+	Save Layout as Template	లేఅవుట్‌ను టెంప్లేట్‌గా సేవ్ చేయి
+	Save Reference Edits	సూచన సవరణలను సేవ్ చేయి
+	Save alias	మారుపేరును సేవ్ చేయి
+	Save changes to block "{name}"?	"{name}" బ్లాక్‌లో మార్పులను సేవ్ చేయాలా?
+	Select boundaries to remove	తీసివేయాల్సిన సరిహద్దులను ఎంచుకోండి
+	Select using two clicks only	రెండు క్లిక్‌లతో మాత్రమే ఎంచుకో
+	Selection Area Effect	ఎంపిక ప్రాంత ప్రభావం
+	Selection Preview Filter	ఎంపిక ప్రివ్యూ ఫిల్టర్
+	Selection area opacity:	ఎంపిక ప్రాంత అపారదర్శకత:
+	Selection effect color	ఎంపిక ప్రభావ రంగు
+	Selection modes	ఎంపిక మోడ్‌లు
+	Selection preview	ఎంపిక ప్రివ్యూ
+	Set Dynamic Property	డైనమిక్ లక్షణాన్ని సెట్ చేయి
+	Shape	ఆకారం
+	Sheet Books to PDF...	షీట్ బుక్‌లను PDFకి...
+	Show grips	గ్రిప్‌లను చూపు
+	Specified origin	పేర్కొన్న మూలబిందువు
+	Spherical	గోళాకార
+	Tables	పట్టికలు
+	Text color	వచన రంగు
+	Top left	పై ఎడమ
+	Top right	పై కుడి
+	Type an alias name.	మారుపేరును టైప్ చేయండి.
+	Underline	అడుగుగీత
+	Units of new drawings	కొత్త డ్రాయింగ్‌ల యూనిట్‌లు
+	Unsaved changes	సేవ్ చేయని మార్పులు
+	Use current origin	ప్రస్తుత మూలబిందువును ఉపయోగించు
+	Visual Effect Settings	దృశ్య ప్రభావ సెట్టింగ్‌లు
+	Visual Effect Settings...	దృశ్య ప్రభావ సెట్టింగ్‌లు...
+	When a command is active	కమాండ్ సక్రియంగా ఉన్నప్పుడు
+	When no command is active	ఏ కమాండ్ సక్రియంగా లేనప్పుడు
+	Window selection color:	విండో ఎంపిక రంగు:
+	Working Set	వర్కింగ్ సెట్
+	Xref and Block In-place Editing	Xref మరియు బ్లాక్ ఇన్-ప్లేస్ సవరణ
+	Xrefs	Xrefలు
+	built-in	అంతర్నిర్మిత
+	overrides built-in	అంతర్నిర్మితాన్ని ఓవర్‌రైడ్ చేస్తుంది
+	{alias} is already defined; select it and use Edit.	{alias} ఇప్పటికే నిర్వచించబడింది; దాన్ని ఎంచుకుని సవరించు ఉపయోగించండి.
+	{command} is an unknown command.	{command} తెలియని కమాండ్.
+	Find All	అన్నీ కనుగొను
+	Find what:	దేనిని కనుగొనాలి:
+	Match case	కేస్ సరిపోల్చు
+	Replace	భర్తీ చేయి
+	Replace All	అన్నీ భర్తీ చేయి
+	Replace with:	దీనితో భర్తీ చేయి:
+	Replacement text	భర్తీ వచనం
+	Results	ఫలితాలు
+	Searches the current space.	ప్రస్తుత స్పేస్‌లో శోధిస్తుంది.
+	Text to find	కనుగొనాల్సిన వచనం
+	Whole words	పూర్తి పదాలు
+	Nothing found	ఏమీ కనుగొనబడలేదు
+	E	E
+	N	N
+	S	S
+	W	W
+	B	B
+	DraftCraft	DraftCraft
+	Clear Recent Files	ఇటీవలి ఫైల్‌లను క్లియర్ చేయి
+	contains authoring elements. Open in Block Editor?	రచనా అంశాలను కలిగి ఉంది. బ్లాక్ ఎడిటర్‌లో తెరవాలా?
+	Custom	అనుకూల
+	Open Recent	ఇటీవలివి తెరువు
+	This drawing	ఈ డ్రాయింగ్
+	Arrow size	బాణం పరిమాణం
+	Dim scale overall	మొత్తం కొలత స్కేల్
+	Precision	ఖచ్చితత్వం
+	Apply to Layout	లేఅవుట్‌కు వర్తింపజేయి
+	Center the plot	ప్లాట్‌ను మధ్యలో ఉంచు
+	Enter block names to extract	వెలికితీయాల్సిన బ్లాక్ పేర్లను నమోదు చేయండి
+	Enter geometric characteristic	జ్యామితీయ లక్షణాన్ని నమోదు చేయండి
+	Enter name of LISP file to load	లోడ్ చేయాల్సిన LISP ఫైల్ పేరును నమోదు చేయండి
+	First corner	మొదటి మూల
+	Fit to paper	పేపర్‌కు సరిపడేలా
+	Landscape	ల్యాండ్‌స్కేప్
+	Limits	పరిమితులు
+	Opposite corner	ఎదురు మూల
+	Orientation	దిశానిర్దేశం
+	Paper size	పేపర్ పరిమాణం
+	Plot area	ప్లాట్ ప్రాంతం
+	Plot object lineweights	వస్తువుల గీత మందాలను ప్లాట్ చేయి
+	Plot offset	ప్లాట్ ఆఫ్‌సెట్
+	Plot transparency	పారదర్శకతను ప్లాట్ చేయి
+	Portrait	పోర్ట్రెయిట్
+	Printer/plotter	ప్రింటర్/ప్లాటర్
+	Window <	విండో <
+	X offset (mm)	X ఆఫ్‌సెట్ (mm)
+	Y offset (mm)	Y ఆఫ్‌సెట్ (mm)
+	AutoLISP (LSP)	AutoLISP (LSP)
+	Angstroms	ఆంగ్‌స్ట్రామ్‌లు
+	Architectural	ఆర్కిటెక్చరల్
+	Astronomical Units	ఖగోళ యూనిట్‌లు
+	Centimeters	సెంటీమీటర్లు
+	Decameters	డెకామీటర్లు
+	Decimal	దశాంశ
+	Decimal Degrees	దశాంశ డిగ్రీలు
+	Decimeters	డెసీమీటర్లు
+	Deg/Min/Sec	డిగ్రీ/నిమిషం/సెకను
+	Don't Save	సేవ్ చేయవద్దు
+	Drawing Units	డ్రాయింగ్ యూనిట్‌లు
+	Engineering	ఇంజనీరింగ్
+	Feet	అడుగులు
+	Fractional	భిన్నాత్మక
+	Gigameters	గిగామీటర్లు
+	Grads	గ్రేడ్‌లు
+	Hectometers	హెక్టోమీటర్లు
+	Inches	అంగుళాలు
+	Insertion scale	చొప్పింపు స్కేల్
+	Kilometers	కిలోమీటర్లు
+	Light Years	కాంతి సంవత్సరాలు
+	Meters	మీటర్లు
+	Microinches	మైక్రోఅంగుళాలు
+	Microns	మైక్రాన్‌లు
+	Miles	మైళ్ళు
+	Millimeters	మిల్లీమీటర్లు
+	Mils	మిల్‌లు
+	Nanometers	నానోమీటర్లు
+	Parsecs	పార్సెక్‌లు
+	Radians	రేడియన్‌లు
+	Sample output	నమూనా అవుట్‌పుట్
+	Save changes to {name}?	{name}లో మార్పులను సేవ్ చేయాలా?
+	Scientific	శాస్త్రీయ
+	Surveyor's Units	సర్వేయర్ యూనిట్‌లు
+	Unitless	యూనిట్ లేనిది
+	Units to scale inserted content	చొప్పించిన కంటెంట్‌ను స్కేల్ చేయడానికి యూనిట్‌లు
+	US Survey Feet	US సర్వే అడుగులు
+	US Survey Inch	US సర్వే అంగుళం
+	US Survey Mile	US సర్వే మైలు
+	US Survey Yard	US సర్వే గజం
+	Yards	గజాలు
+	Your changes will be lost if you don't save them.	మీరు సేవ్ చేయకపోతే మీ మార్పులు పోతాయి.
+	Layouts	లేఅవుట్‌లు
+	Associate	అనుబంధించు
+	Clip Xref	Xrefను క్లిప్ చేయి
+	Xref Clip Frame	Xref క్లిప్ ఫ్రేమ్
+	Minimize	కనిష్ఠీకరించు
+	Maximize	గరిష్ఠీకరించు
+	Restore Down	పూర్వ పరిమాణానికి
+	DraftCraft and the DraftCraft logo are trademarks of DraftCraft Engineering Ventures.	DraftCraft మరియు DraftCraft లోగో DraftCraft Engineering Ventures యొక్క ట్రేడ్‌మార్క్‌లు.
+	Conic	శంఖాకార వక్రం
+	Spline Fit	స్ప్లైన్ ఫిట్
+	Spline CV	స్ప్లైన్ CV
+	Specify start point of conic	శంఖాకార వక్రం ప్రారంభ బిందువును పేర్కొనండి
+	Specify apex (where the end tangents meet)	శీర్షాన్ని పేర్కొనండి (అంత్య స్పర్శరేఖలు కలిసే చోటు)
+	Specify end point of conic	శంఖాకార వక్రం అంత్య బిందువును పేర్కొనండి
+	Specify rho or a point on the conic	rho లేదా శంఖాకార వక్రంపై ఒక బిందువును పేర్కొనండి
+	Check for Updates...	నవీకరణల కోసం తనిఖీ చేయి...
+	Check for Updates	నవీకరణల కోసం తనిఖీ చేయి
+	Update Available	నవీకరణ అందుబాటులో ఉంది
+	DraftCraft {version} is available.	DraftCraft {version} అందుబాటులో ఉంది.
+	You have version {version}.	మీ వద్ద వెర్షన్ {version} ఉంది.
+	Do you want to download the update?	మీరు నవీకరణను డౌన్‌లోడ్ చేయాలనుకుంటున్నారా?
+	What's new	కొత్తవి ఏమిటి
+	What's New	కొత్తవి ఏమిటి
+	Download	డౌన్‌లోడ్ చేయి
+	Later	తర్వాత
+	Skip This Version	ఈ వెర్షన్‌ను దాటవేయి
+	DraftCraft is up to date (version {version}).	DraftCraft తాజాగా ఉంది (వెర్షన్ {version}).
+	Do you want to install the update now?	మీరు ఇప్పుడే నవీకరణను ఇన్‌స్టాల్ చేయాలనుకుంటున్నారా?
+	Update Now	ఇప్పుడే నవీకరించు
+	Open the release page	విడుదల పేజీని తెరువు
+	This copy of DraftCraft can't update itself.	DraftCraft యొక్క ఈ కాపీ తనను తాను నవీకరించుకోలేదు.
+	Updating DraftCraft	DraftCraft నవీకరించబడుతోంది
+	Update Failed	నవీకరణ విఫలమైంది
+	Installing DraftCraft {version}	DraftCraft {version} ఇన్‌స్టాల్ అవుతోంది
+	Downloading: {done} of {total} MB	డౌన్‌లోడ్ అవుతోంది: {total} MBలో {done}
+	Installing…	ఇన్‌స్టాల్ అవుతోంది…
+	Starting the download…	డౌన్‌లోడ్ ప్రారంభమవుతోంది…
+	The connection dropped; trying again…	కనెక్షన్ తెగిపోయింది; మళ్లీ ప్రయత్నిస్తోంది…
+	DraftCraft {version} is installed.	DraftCraft {version} ఇన్‌స్టాల్ అయింది.
+	Restart DraftCraft to use it. If you restart later, it opens the next time you start DraftCraft.	దీన్ని ఉపయోగించడానికి DraftCraftను పునఃప్రారంభించండి. తర్వాత పునఃప్రారంభిస్తే, తదుపరిసారి DraftCraft ప్రారంభించినప్పుడు ఇది తెరుచుకుంటుంది.
+	Restart Now	ఇప్పుడే పునఃప్రారంభించు
+	The update could not be installed.	నవీకరణను ఇన్‌స్టాల్ చేయలేకపోయింది.
+	You can download it from the release page instead.	బదులుగా మీరు దీన్ని విడుదల పేజీ నుండి డౌన్‌లోడ్ చేయవచ్చు.
+	2D Wireframe	2D వైర్‌ఫ్రేమ్
+	Annotate	ఉల్లేఖించు
+	Blocks Palette	బ్లాక్‌ల పాలెట్
+	CAD Standards	CAD ప్రమాణాలు
+	Commands	కమాండ్‌లు
+	2D Drafting	2D డ్రాఫ్టింగ్
+	Edit Aliases	మారుపేర్లను సవరించు
+	Image	చిత్రం
+	Palettes	పాలెట్‌లు
+	Top	పైభాగం
+	Units	యూనిట్‌లు
+	Workspace	వర్క్‌స్పేస్
+	Ribbon	రిబ్బన్
+	PDF Underlay...	PDF అండర్‌లే...
+	PDF Import	PDF దిగుమతి
+	PDF Underlay	PDF అండర్‌లే
+	Underlay Layers	అండర్‌లే లేయర్‌లు
+	Raster Image Reference...	రాస్టర్ చిత్ర సూచన...
+	Close Text Editor	వచన ఎడిటర్‌ను మూసివేయి
+	Image Clip	చిత్ర క్లిప్
+	PDF Clip	PDF క్లిప్
+	Image Adjust	చిత్ర సర్దుబాటు
+	PDF Adjust	PDF సర్దుబాటు
+	Adjust...	సర్దుబాటు చేయి...
+	Parameter	పరామితి
+	Action	చర్య
+	DesignCenter	DesignCenter
+	Tool Palettes	టూల్ పాలెట్‌లు
+	Sheet Set Manager	షీట్ సెట్ మేనేజర్
+	Type the drawing's path, then press Enter.	డ్రాయింగ్ పాత్‌ను టైప్ చేసి, Enter నొక్కండి.
+	Drawing file	డ్రాయింగ్ ఫైల్
+	Folder	ఫోల్డర్
+	Linetypes	గీత రకాలు
+	Text Styles	వచన శైలులు
+	Dimension Styles	కొలత శైలులు
+	Table Styles	పట్టిక శైలులు
+	Multileader Styles	మల్టీలీడర్ శైలులు
+	Multiline Styles	మల్టీలైన్ శైలులు
+	Add to Drawing	డ్రాయింగ్‌కు జోడించు
+	Create Tool Palette	టూల్ పాలెట్‌ను సృష్టించు
+	Nothing of this kind in the file.	ఫైల్‌లో ఈ రకమైనది ఏదీ లేదు.
+	Open a drawing to see its blocks, layers and styles.	బ్లాక్‌లు, లేయర్‌లు మరియు శైలులను చూడటానికి డ్రాయింగ్‌ను తెరవండి.
+	Delete Palette	పాలెట్‌ను తొలగించు
+	New Palette	కొత్త పాలెట్
+	No tool palettes.	టూల్ పాలెట్‌లు లేవు.
+	This palette is empty: add a command below, or make a palette from DesignCenter.	ఈ పాలెట్ ఖాళీగా ఉంది: క్రింద కమాండ్‌ను జోడించండి, లేదా DesignCenter నుండి పాలెట్‌ను తయారు చేయండి.
+	Delete Tool	సాధనాన్ని తొలగించు
+	Add Command	కమాండ్‌ను జోడించు
+	New Sheet Set...	కొత్త షీట్ సెట్...
+	Open Sheet Set...	షీట్ సెట్‌ను తెరువు...
+	Sheet sets (DCSS)	షీట్ సెట్‌లు (DCSS)
+	Sheet set file	షీట్ సెట్ ఫైల్
+	Make or open a sheet set to list its sheets.	షీట్‌లను జాబితా చేయడానికి షీట్ సెట్‌ను తయారు చేయండి లేదా తెరవండి.
+	Add Drawing...	డ్రాయింగ్‌ను జోడించు...
+	Publish to PDF...	PDFకి ప్రచురించు...
+	No sheets yet: add a drawing's layouts.	ఇంకా షీట్‌లు లేవు: డ్రాయింగ్ లేఅవుట్‌లను జోడించండి.
+	Number	సంఖ్య
+	Title	శీర్షిక
+	Move Up	పైకి తరలించు
+	Move Down	క్రిందికి తరలించు
+	Sheet Set (DCSS)	షీట్ సెట్ (DCSS)
+	Close Tool Palettes	టూల్ పాలెట్‌లను మూసివేయి
+	Close DesignCenter	DesignCenterను మూసివేయి
+	Close Sheet Set Manager	షీట్ సెట్ మేనేజర్‌ను మూసివేయి
+	Manage Tool Palettes	టూల్ పాలెట్‌లను నిర్వహించు
+	Changes apply at once; Save Current As keeps them in a workspace.	మార్పులు వెంటనే వర్తిస్తాయి; ప్రస్తుతాన్ని ఇలా సేవ్ చేయి వాటిని వర్క్‌స్పేస్‌లో ఉంచుతుంది.
+	Click layers to show only them; Ctrl or Shift adds to the choice.	లేయర్‌లను మాత్రమే చూపడానికి వాటిపై క్లిక్ చేయండి; Ctrl లేదా Shift ఎంపికకు జోడిస్తుంది.
+	Current Workspace	ప్రస్తుత వర్క్‌స్పేస్
+	Customize Interface	ఇంటర్‌ఫేస్‌ను అనుకూలీకరించు
+	Customize User Interface	వినియోగదారు ఇంటర్‌ఫేస్‌ను అనుకూలీకరించు
+	Customize...	అనుకూలీకరించు...
+	Edit Aliases...	మారుపేర్లను సవరించు...
+	Force object color and linetype to ByLayer	వస్తువు రంగు మరియు గీత రకాన్ని ByLayerకి బలవంతంగా మార్చు
+	Geographic Location	భౌగోళిక స్థానం
+	Geographic Location...	భౌగోళిక స్థానం...
+	Latitude	అక్షాంశం
+	Longitude	రేఖాంశం
+	North direction	ఉత్తర దిశ
+	Layer Translation Mappings	లేయర్ అనువాద మ్యాపింగ్‌లు
+	Layer Translator	లేయర్ అనువాదకం
+	Layer Translator...	లేయర్ అనువాదకం...
+	Layer Walk	లేయర్ వాక్
+	Layer Walk...	లేయర్ వాక్...
+	Location	స్థానం
+	Set Location	స్థానాన్ని సెట్ చేయి
+	Remove Location	స్థానాన్ని తీసివేయి
+	The drawing's origin is at this place (WGS 84 degrees).	డ్రాయింగ్ మూలబిందువు ఈ ప్రదేశంలో ఉంది (WGS 84 డిగ్రీలు).
+	Map	మ్యాప్ చేయి
+	New layer name	కొత్త లేయర్ పేరు
+	No mappings yet: pick layers on the left, a name on the right, then Map.	ఇంకా మ్యాపింగ్‌లు లేవు: ఎడమవైపు లేయర్‌లను, కుడివైపు పేరును ఎంచుకుని, మ్యాప్ చేయి నొక్కండి.
+	Translate	అనువదించు
+	Translate From	దీని నుండి అనువదించు
+	Translate To	దీనికి అనువదించు
+	Restore on exit	నిష్క్రమించేటప్పుడు పునరుద్ధరించు
+	Point Cloud	పాయింట్ క్లౌడ్
+	Point Cloud...	పాయింట్ క్లౌడ్...
+	Point clouds (XYZ, LAS)	పాయింట్ క్లౌడ్‌లు (XYZ, LAS)
+	ZIP archive	ZIP ఆర్కైవ్
+	eTransmit	eTransmit
+	eTransmit...	eTransmit...
+	Quick Access Toolbar	త్వరిత ప్రాప్యత టూల్‌బార్
+	Rename	పేరు మార్చు
+	Reset to Standard	ప్రామాణికానికి రీసెట్ చేయి
+	Ribbon Tabs	రిబ్బన్ ట్యాబ్‌లు
+	Save Current As	ప్రస్తుతాన్ని ఇలా సేవ్ చేయి
+	Save Current As...	ప్రస్తుతాన్ని ఇలా సేవ్ చేయి...
+	Save Workspace	వర్క్‌స్పేస్‌ను సేవ్ చేయి
+	User Interface	వినియోగదారు ఇంటర్‌ఫేస్
+	Workspace Settings	వర్క్‌స్పేస్ సెట్టింగ్‌లు
+	Workspace Settings...	వర్క్‌స్పేస్ సెట్టింగ్‌లు...
+	Workspace name	వర్క్‌స్పేస్ పేరు
+	Workspace:	వర్క్‌స్పేస్:
+	Workspaces	వర్క్‌స్పేస్‌లు
+	Interface...	ఇంటర్‌ఫేస్...
+	Export Attribute Information...	ఆట్రిబ్యూట్ సమాచారాన్ని ఎగుమతి చేయి...
+	Import Attribute Information...	ఆట్రిబ్యూట్ సమాచారాన్ని దిగుమతి చేయి...
+	Export Attributes	ఆట్రిబ్యూట్‌లను ఎగుమతి చేయి
+	Import Attributes	ఆట్రిబ్యూట్‌లను దిగుమతి చేయి
+	Text, tab-delimited (TXT)	వచనం, ట్యాబ్‌తో వేరు చేసినది (TXT)
+	Import Settings	సెట్టింగ్‌లను దిగుమతి చేయి
+	Export Settings	సెట్టింగ్‌లను ఎగుమతి చేయి
+	Import Settings...	సెట్టింగ్‌లను దిగుమతి చేయి...
+	Export Settings...	సెట్టింగ్‌లను ఎగుమతి చేయి...
+	DraftCraft settings (TOML)	DraftCraft సెట్టింగ్‌లు (TOML)
+	Total Area and Length	మొత్తం వైశాల్యం మరియు పొడవు
+	Total Area	మొత్తం వైశాల్యం
+	Specify point to place the totals as text	మొత్తాలను వచనంగా ఉంచడానికి బిందువును పేర్కొనండి
+	Metric	మెట్రిక్
+	Imperial	ఇంపీరియల్
+	A new drawing in millimeters	మిల్లీమీటర్లలో కొత్త డ్రాయింగ్
+	A new drawing in inches	అంగుళాలలో కొత్త డ్రాయింగ్
+	A new drawing in centimeters	సెంటీమీటర్లలో కొత్త డ్రాయింగ్
+	Metric (centimetres)	మెట్రిక్ (సెంటీమీటర్లు)
+	Join the ArtCraft Discord…	ArtCraft Discordలో చేరండి…
+	Join us on Discord	Discordలో మాతో చేరండి
+	One of the Crafting Apps by the ArtCraft team and community.	ArtCraft బృందం మరియు సమాజం రూపొందించిన Crafting Appsలో ఒకటి.
+	Change	మార్చు
+	Multiple Insert	బహుళ చొప్పింపు
+	Ctrl+Enter to apply	వర్తింపజేయడానికి Ctrl+Enter
+	Edit Text	వచనాన్ని సవరించు
+	The drawing changed. Close the window and open it again.	డ్రాయింగ్ మారింది. విండోను మూసివేసి మళ్లీ తెరవండి.
+	DView	DView
+	Raster Images	రాస్టర్ చిత్రాలు
+	Xref	Xref
+	Backup copies are off, so the current file will be replaced.	బ్యాకప్ కాపీలు ఆఫ్‌లో ఉన్నాయి, కాబట్టి ప్రస్తుత ఫైల్ భర్తీ చేయబడుతుంది.
+	DXF 2010 and earlier keep them. Use Save As to keep them in the drawing.	DXF 2010 మరియు అంతకు ముందువి వాటిని ఉంచుతాయి. వాటిని డ్రాయింగ్‌లో ఉంచడానికి ఇలా సేవ్ చేయి ఉపయోగించండి.
+	DXF keeps them. Use Save As to keep them in the drawing.	DXF వాటిని ఉంచుతుంది. వాటిని డ్రాయింగ్‌లో ఉంచడానికి ఇలా సేవ్ చేయి ఉపయోగించండి.
+	Save Anyway	అయినా సేవ్ చేయి
+	Save cancelled: {path} was not changed.	సేవ్ రద్దయింది: {path} మార్చబడలేదు.
+	Saving {name} will remove content	{name}ను సేవ్ చేస్తే కొంత కంటెంట్ తొలగిపోతుంది
+	The current file doesn't look whole, so {name} stays as it is and the current file will be replaced.	ప్రస్తుత ఫైల్ పూర్తిగా ఉన్నట్లు కనిపించడం లేదు, కాబట్టి {name} అలాగే ఉంటుంది మరియు ప్రస్తుత ఫైల్ భర్తీ చేయబడుతుంది.
+	The current file is kept as {name} until the next save.	తదుపరి సేవ్ వరకు ప్రస్తుత ఫైల్ {name}గా ఉంచబడుతుంది.
+	This format can't keep these objects yet: {objects}.	ఈ ఫార్మాట్ ఇంకా ఈ వస్తువులను ఉంచలేదు: {objects}.
+	{count} more types	మరో {count} రకాలు
+	Additional Tools	అదనపు సాధనాలు
+	Keyboard Shortcuts...	కీబోర్డ్ షార్ట్‌కట్‌లు...
+	Keyboard Shortcuts	కీబోర్డ్ షార్ట్‌కట్‌లు
+	Replaces the shortcut of {commands}	{commands} షార్ట్‌కట్‌ను భర్తీ చేస్తుంది
+	Needs Ctrl, Alt or a function key	Ctrl, Alt లేదా ఫంక్షన్ కీ అవసరం
+	Press the keys	కీలను నొక్కండి
+	Back to DraftCraft's shortcut	DraftCraft షార్ట్‌కట్‌కు తిరిగి వెళ్ళు
+	A shortcut you give wins over DraftCraft's own. Changes apply at once and are kept for next time.	మీరు ఇచ్చే షార్ట్‌కట్ DraftCraft స్వంత షార్ట్‌కట్ కంటే ప్రాధాన్యం పొందుతుంది. మార్పులు వెంటనే వర్తిస్తాయి, తదుపరి సారి కోసం ఉంచబడతాయి.
+	Turned off, a right-click while a command runs does what Right-Click Customization sets for Command mode.	ఆఫ్ చేస్తే, కమాండ్ నడుస్తున్నప్పుడు కుడి-క్లిక్ కుడి-క్లిక్ అనుకూలీకరణ కమాండ్ మోడ్‌కు సెట్ చేసినదాన్ని చేస్తుంది.
+	Right-Click Customization...	కుడి-క్లిక్ అనుకూలీకరణ...
+	Right-Click Customization	కుడి-క్లిక్ అనుకూలీకరణ
+	Turn on time-sensitive right-click	సమయ-సున్నిత కుడి-క్లిక్‌ను ఆన్ చేయి
+	Longer click duration:	దీర్ఘ క్లిక్ వ్యవధి:
+	milliseconds	మిల్లీసెకన్లు
+	While a command runs, a quick click is Enter and a longer click opens the shortcut menu.	కమాండ్ నడుస్తున్నప్పుడు, త్వరిత క్లిక్ Enter, దీర్ఘ క్లిక్ షార్ట్‌కట్ మెనూను తెరుస్తుంది.
+	Default Mode	డిఫాల్ట్ మోడ్
+	No objects selected and no command running:	వస్తువులు ఎంచుకోలేదు, కమాండ్ నడవడం లేదు:
+	Edit Mode	సవరణ మోడ్
+	Objects selected and no command running:	వస్తువులు ఎంచుకున్నారు, కమాండ్ నడవడం లేదు:
+	Repeat last command	చివరి కమాండ్‌ను పునరావృతం చేయి
+	Shortcut Menu	షార్ట్‌కట్ మెనూ
+	Command Mode	కమాండ్ మోడ్
+	While a command runs:	కమాండ్ నడుస్తున్నప్పుడు:
+	ENTER	ENTER
+	Shortcut Menu: always enabled	షార్ట్‌కట్ మెనూ: ఎల్లప్పుడూ ప్రారంభించబడింది
+	Shortcut Menu: enabled when command options are present	షార్ట్‌కట్ మెనూ: కమాండ్ ఐచ్ఛికాలు ఉన్నప్పుడు ప్రారంభించబడింది
+	Import: there is no file dialog here; run ALIASEDIT with the file's contents using its text parameter.	దిగుమతి: ఇక్కడ ఫైల్ డైలాగ్ లేదు; ఫైల్ కంటెంట్‌ను text పరామితిగా ఇచ్చి ALIASEDITను అమలు చేయండి.
+	Aliases are saved in your DraftCraft profile and survive restarts.	మారుపేర్లు మీ DraftCraft ప్రొఫైల్‌లో సేవ్ చేయబడతాయి, పునఃప్రారంభాల తర్వాత కూడా ఉంటాయి.
+	Import…	దిగుమతి చేయి…
+	Run ALIASEDIT with the file's contents using its text parameter.	ఫైల్ కంటెంట్‌ను text పరామితిగా ఇచ్చి ALIASEDITను అమలు చేయండి.
+	Importing a file replaces your {n} aliases, and any changes not applied yet.	ఫైల్‌ను దిగుమతి చేస్తే మీ {n} మారుపేర్లు మరియు ఇంకా వర్తింపజేయని మార్పులు భర్తీ అవుతాయి.
+	Import and replace	దిగుమతి చేసి భర్తీ చేయి
+	Keep my aliases	నా మారుపేర్లను ఉంచు
+	{n} more warnings; see the command line.	మరో {n} హెచ్చరికలు; కమాండ్ లైన్ చూడండి.
+	Unit	యూనిట్
+	Drawing units: {unit}, {format}	డ్రాయింగ్ యూనిట్‌లు: {unit}, {format}
+	NEW DRAWING	కొత్త డ్రాయింగ్
+	OPEN	తెరువు
+	WORKSPACE	వర్క్‌స్పేస్
