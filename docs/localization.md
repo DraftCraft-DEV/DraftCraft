@@ -155,8 +155,8 @@ command line), command IDs, keywords and icons are English in every interface la
 translated.
 
 **Every new or changed interface string is translated in the same change** into the languages our
-developers speak natively: the other five official languages of the United Nations, plus Italian and
-Traditional Chinese.
+developers speak natively (the other five official languages of the United Nations, plus Italian and
+Traditional Chinese), and Hebrew, a significant community throughout the world with an alphabet of its own.
 
 | Language | Catalog | Notes |
 |---|---|---|
@@ -167,6 +167,7 @@ Traditional Chinese.
 | Spanish (Latin America) | `es_419.tsv` | `es_mx.tsv` (Mexico) is an overlay: it inherits `es_419.tsv` and needs a row only where Mexico's usage differs. Spain's `es.tsv` is not required and may follow later |
 | Italian | `it.tsv` | |
 | Chinese (Traditional) | `zh_tw.tsv` | |
+| Hebrew | `he.tsv` | right-to-left; required as a significant worldwide community whose alphabet no other of our languages uses, so it has no fallback but English |
 
 The other interface languages may be translated later, in a change of their own. Until then a missing
 string shows in English; nothing breaks. `cargo xtask i18n` lists what each language still shows in
@@ -174,8 +175,6 @@ English.
 
 Every required catalog is complete (2026-11-30): nothing in them falls back to English.
 
-Hebrew may join the required languages once the window layout can mirror for right-to-left languages; until
-then no further right-to-left language is added to them.
 
 ## Fallback languages
 

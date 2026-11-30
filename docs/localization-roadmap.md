@@ -281,5 +281,6 @@ Counts of Studio's 75: covered by us 22, wave 1: 28, wave 2: 17, wave 3: 7, vari
 2. **Ethiopic, Armenian, Myanmar, Thaana, Khmer and Sinhala faces in craft-fonts** (Noto Sans, SIL OFL), and the two Pashto letters in its
    Arabic face, so release builds show wave 3 without an installed font.
 3. **Mirrored layout** for right-to-left interfaces (Arabic, Hebrew, Persian, Urdu, Pashto, Dhivehi), once a native speaker has reviewed one.
-   Hebrew joins the required languages after it; no other right-to-left language is added to them before.
-4. **craft-fonts in the web build**, so the deployed site can show the script languages.
+4. **Regional and minority languages** (Ladino, Yiddish, Basque, Breton, Welsh, …) are added only when a native speaker can
+   review the catalog, each with a fallback entry: Ladino → Latin American Spanish, Yiddish → Hebrew.
+5. **craft-fonts in the web build**, so the deployed site can show the script languages.
