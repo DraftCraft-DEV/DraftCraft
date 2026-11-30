@@ -11,6 +11,8 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+## 2.2.4
+
 ### New
 - Arabic, Hebrew, Persian, Urdu, Pashto and Dhivehi lay the interface out right to left: menus open to the left, window close buttons and scroll bars move to the left, and dialogs line up on the right. The drawing, numbers and what you type at the command line stay left to right.
 - When a phrase isn't translated into your language yet, it is shown in the closest language written in the same alphabet (Latin American Spanish for Spain's Spanish and Portuguese, Russian for Belarusian, Simplified Chinese for Traditional, and so on) before English. For Ukrainian, Romanian, Albanian, Uzbek and Somali, Interface Language asks which you prefer.
@@ -26,6 +28,7 @@ How to write it (see AGENTS.md):
 - The Write Block dialog for WBLOCK: write a block, the entire drawing or chosen objects to a file, keeping the objects or deleting them.
 - DesignCenter browses folders for DWG, DXF and DWT drawings, shows the other open drawings and the drawings looked at before (Folders, Open Drawings and History tabs), and adds layouts and xrefs too.
 - LAYERDLGMODE 0 opens the classic Layer Properties Manager, a dialog with OK, Cancel and Apply.
+- The interface is available in Polish (Polski), Georgian (ქართული) and Tamil (தமிழ்): choose it in Edit › Interface Language, or let DraftCraft pick it on a computer set to one of them. Georgian needs the font that comes with release builds, and Tamil an installed Tamil font; without one the interface stays in English and the status line says so.
 
 ### Improved
 - The ribbon's tab names, panel titles and buttons are now translated in Arabic, Hebrew, French, Russian, Latin American Spanish and Chinese.
@@ -34,6 +37,7 @@ How to write it (see AGENTS.md):
 - TEXTEDIT and double-clicking a text or multileader edit the text in place, in the drawing, with the editor's shortcut menu (select all, symbols, change case, remove formatting, editor settings); Enter finishes a single-line text.
 - The Block Editor tab has Linear and Point parameters, Move and Stretch actions, and attribute tools (Attribute Definition, Manage Attributes, Synchronize).
 - The ribbon's Insert tab has a Data panel with Field, Update Fields, Data Link, Extract Data and Update Data Links.
+- Dynamic blocks now do more when you change a value in Properties: rotation and flip parameters turn and mirror their objects, scale actions resize them, polar stretch and array actions work, and base point and alignment parameters and lookup tables are read and kept.
 
 ### Fixed
 - A small drawing whose arrays, hatches or wide polylines would need billions of points no longer runs DraftCraft out of memory: the view draws what fits and stops there.
@@ -44,14 +48,6 @@ How to write it (see AGENTS.md):
 - BREAK and TRIM keep the object's own handle, so groups, dimensions and other links stay on it; TRIM keeps a line's Z and a polyline's elevation and width, and PEDIT keeps the objects' height.
 - Changing properties leaves objects on locked layers alone and says how many were skipped.
 - JOIN joins onto the object you picked first, keeping it and its space.
-
-## 2.2.4
-
-### New
-- The interface is available in Polish (Polski), Georgian (ქართული) and Tamil (தமிழ்): choose it in Edit › Interface Language, or let DraftCraft pick it on a computer set to one of them. Georgian needs the font that comes with release builds, and Tamil an installed Tamil font; without one the interface stays in English and the status line says so.
-
-### Improved
-- Dynamic blocks now do more when you change a value in Properties: rotation and flip parameters turn and mirror their objects, scale actions resize them, polar stretch and array actions work, and base point and alignment parameters and lookup tables are read and kept.
 
 ## 2.2.3
 
