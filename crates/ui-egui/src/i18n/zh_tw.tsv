@@ -1744,3 +1744,5 @@ menu	CAD Standards	CAD 標準
 	OPEN	開啟
 	Unit	單位
 	WORKSPACE	工作空間
+	Some phrases aren't translated into {language} yet. Show them in:	部分詞句尚未翻譯為{language}。以下列語言顯示:
+	When a phrase isn't translated, show it in:	詞句未翻譯時，以下列語言顯示:

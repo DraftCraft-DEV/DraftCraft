@@ -1515,3 +1515,5 @@
 	overrides built-in	переопределяет встроенный
 	{alias} is already defined; select it and use Edit.	{alias} уже определен; выберите его и нажмите «Редактировать».
 	{command} is an unknown command.	{command} — неизвестная команда.
+	Some phrases aren't translated into {language} yet. Show them in:	Некоторые фразы ещё не переведены ({language}). Показывать их:
+	When a phrase isn't translated, show it in:	Если фраза не переведена, показывать её:

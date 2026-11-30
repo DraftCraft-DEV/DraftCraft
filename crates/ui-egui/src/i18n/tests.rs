@@ -924,3 +924,137 @@ fn mexican_spanish_overlays_latin_american_spanish() {
     assert_eq!(tr("es-MX", "a future untranslated label"), "a future untranslated label");
     with_language("es-MX", || assert_eq!(count(2, "{n} commit", "{n} commits"), with_language("es-419", || count(2, "{n} commit", "{n} commits"))));
 }
+
+/// The alphabet each interface language is written in (ISO 15924), for the fallback rule.
+fn script(code: &str) -> &'static str {
+    match code {
+        "ru" | "uk" | "be" | "bg" | "mk" | "sr" | "kk" | "ky" | "mn" | "tg" => "Cyrl",
+        "ar" | "fa" | "ur" | "ps" => "Arab",
+        "he" => "Hebr",
+        "dv" => "Thaa",
+        "hi" | "mr" | "ne" => "Deva",
+        "bn" => "Beng",
+        "ta" => "Taml",
+        "te" => "Telu",
+        "si" => "Sinh",
+        "th" => "Thai",
+        "lo" => "Laoo",
+        "my" => "Mymr",
+        "km" => "Khmr",
+        "am" => "Ethi",
+        "hy" => "Armn",
+        "ka" => "Geor",
+        "el" => "Grek",
+        "zh" => "Hans",
+        "zh-TW" => "Hant",
+        "ja" => "Jpan",
+        "ko" => "Kore",
+        _ => "Latn",
+    }
+}
+
+/// Fallbacks follow the alphabet: a language falls back only to languages written the same way,
+/// except Serbian (its readers read both alphabets) and Traditional Chinese (which reads Simplified).
+/// Every target exists, none is the language itself, and every chain is listed explicitly.
+#[test]
+fn fallbacks_stay_in_the_same_alphabet() {
+    // Serbian readers read both alphabets, so Cyrillic Serbian may fall back to Latin Serbian and
+    // its Latin-script neighbours.
+    let exempt = [("sr", "sr-Latn"), ("sr", "hr"), ("sr", "bs"), ("sr-Latn", "sr"), ("zh-TW", "zh")];
+    for language in &LANGUAGES {
+        for f in fallbacks(language.code) {
+            assert!(LANGUAGES.iter().any(|l| l.code == *f), "{}: unknown fallback {f}", language.code);
+            assert_ne!(*f, language.code);
+            assert!(
+                script(language.code) == script(f) || exempt.contains(&(language.code, *f)),
+                "{} ({}) falls back to {f} ({})",
+                language.code,
+                script(language.code),
+                script(f)
+            );
+        }
+    }
+    // Alphabet conflicts fall back to English, not to the nearest relative in another script.
+    for code in ["pl", "cs", "sk", "sl", "ka", "hy", "lv", "lt", "fa", "ur", "dv"] {
+        assert!(fallbacks(code).iter().all(|f| script(f) == script(code)), "{code}");
+    }
+    for code in ["pl", "sl", "ka", "hy", "lv", "lt", "fa", "ur", "dv", "en", "de", "ja", "ko"] {
+        assert!(fallbacks(code).is_empty(), "{code} falls back to English");
+    }
+}
+
+/// A missing string comes from the closest language before English: Spain's Spanish and Brazilian
+/// Portuguese from Latin American Spanish, Belarusian from Russian, Traditional from Simplified
+/// Chinese. Counts take the forms of the language the row came from.
+#[test]
+fn a_missing_string_comes_from_the_fallback_language() {
+    // A row only Latin American Spanish has stands in for Spain's Spanish and Brazilian Portuguese.
+    let es419 = catalog("es-419").unwrap();
+    let only_419 = es419
+        .iter()
+        .find(|((ctx, key), _)| {
+            ctx.is_empty()
+                && catalog("es").is_none_or(|c| !c.contains_key(&("", *key)))
+                && catalog("pt-BR").is_none_or(|c| !c.contains_key(&("", *key)))
+        })
+        .map(|((_, key), value)| (*key, *value));
+    if let Some((key, value)) = only_419 {
+        assert_eq!(tr("es", key), value);
+        assert_eq!(tr("pt-BR", key), value);
+    }
+    assert_eq!(tr("be", "a future untranslated label"), "a future untranslated label", "English comes last");
+    assert_eq!(fallbacks("zh-TW"), &["zh"]);
+    assert_eq!(fallbacks("pt-PT"), &["pt-BR", "es-419"]);
+}
+
+/// A close call (Ukrainian, Romanian, Albanian, Uzbek, Somali) falls back to its related
+/// language only when the user chose it; otherwise, and for automation, to English.
+#[test]
+fn a_close_call_uses_the_related_language_only_when_chosen() {
+    for (code, related) in [("uk", "ru"), ("ro", "it"), ("sq", "it"), ("uz", "tr"), ("so", "ar")] {
+        assert_eq!(close_call(code), Some(related));
+        assert!(fallbacks(code).is_empty(), "{code}: no fallback unless the user chooses one");
+    }
+    // A string Russian has and Ukrainian lacks.
+    let ru = catalog("ru").unwrap();
+    let uk = catalog("uk").unwrap();
+    let Some((key, value)) = ru.iter().find(|((ctx, key), _)| ctx.is_empty() && !uk.contains_key(&("", *key))).map(|((_, k), v)| (*k, *v)) else {
+        return;
+    };
+    assert_eq!(with_language_and_fallback("uk", false, || t(key)), key, "English until chosen");
+    assert_eq!(with_language_and_fallback("uk", true, || t(key)), value, "Russian once chosen");
+    assert_eq!(with_language("uk", || t(key)), key, "automation's default is English");
+}
+
+/// Ukrainian's fallback is the user's choice: `ui.language` takes it (never asking), it is kept
+/// across restarts, a choice outside the two is refused, and the Interface Language dialog asks
+/// while it is unanswered. A language without a close call has nothing to choose.
+#[test]
+fn the_close_call_choice_is_set_kept_and_asked_for() {
+    let mut app = CadApp::new(Session::new(), Services::default());
+    let r = app.run("ui.language", json!({"lang": "uk"})).unwrap();
+    assert_eq!(r["fallback"], serde_json::Value::Null, "not asked yet: English");
+    assert!(!app.fallback_related());
+    // The dialog asks while it is unanswered (in the interface language, so match the English key
+    // only when Ukrainian lacks the row).
+    app.ui.dialog = Some("language".into());
+    let ctx = egui::Context::default();
+    let text = render(&mut app, &ctx);
+    let asked = with_language("uk", || t("Some phrases aren't translated into {language} yet. Show them in:").to_string());
+    let head = asked.split('{').next().unwrap_or_default().trim().to_string();
+    assert!(text.contains(&head), "the question is shown: {head}");
+    let r = app.run("ui.language", json!({"lang": "uk", "fallback": "ru"})).unwrap();
+    assert_eq!(r["fallback"], "ru");
+    assert!(app.fallback_related());
+    let mut restored = CadApp::new(Session::new(), Services::default());
+    restored.load_prefs(&app.prefs_json());
+    assert_eq!(restored.ui.interface_fallback.get("uk").map(String::as_str), Some("ru"));
+    assert!(app.run("ui.language", json!({"lang": "uk", "fallback": "pl"})).is_err());
+    assert!(app.run("ui.language", json!({"lang": "de", "fallback": "en"})).is_err(), "German has nothing to choose");
+    app.run("ui.language", json!({"lang": "uk", "fallback": "en"})).unwrap();
+    assert!(!app.fallback_related());
+    // A saved answer that is no longer valid is ignored.
+    let mut odd = CadApp::new(Session::new(), Services::default());
+    odd.load_prefs(r#"{"interfaceFallback": {"uk": "pl", "de": "en", "ro": "it"}}"#);
+    assert_eq!(odd.ui.interface_fallback.len(), 1);
+}

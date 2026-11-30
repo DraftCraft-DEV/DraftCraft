@@ -1515,3 +1515,5 @@
 	overrides built-in	remplace l'intégré
 	{alias} is already defined; select it and use Edit.	{alias} est déjà défini ; sélectionnez-le et utilisez Modifier.
 	{command} is an unknown command.	{command} est une commande inconnue.
+	Some phrases aren't translated into {language} yet. Show them in:	Certaines phrases ne sont pas encore traduites en {language}. Les afficher en :
+	When a phrase isn't translated, show it in:	Quand une phrase n'est pas traduite, l'afficher en :

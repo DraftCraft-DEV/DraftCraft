@@ -1121,7 +1121,6 @@ pub fn fallbacks(language: &str) -> &'static [&'static str] {
         "az" => &["tr"],
         "ms" => &["id"],
         "id" => &["ms"],
-        "lo" => &["th"],
         "et" => &["fi"],
         _ => &[],
     }
