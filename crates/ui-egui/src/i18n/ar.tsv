@@ -1382,3 +1382,95 @@ menu	View	عرض
 	Text to find	Text to find
 	Whole words	Whole words
 	Nothing found	Nothing found
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	توجد كتلة بهذا الاسم مسبقاً. هل تريد إعادة تعريفها؟
+	Action Parameters	معلمات الإجراءات
+	Allow exploding	السماح بالتفجير
+	Allow press and drag for Lasso	السماح بالضغط والسحب لتحديد اللاسو
+	Annotative	توضيحي
+	Base point	نقطة الأساس
+	Behavior	السلوك
+	Block unit:	وحدة الكتلة:
+	Block:	الكتلة:
+	Change Case	تغيير حالة الأحرف
+	Close the text editor to pick an object for a field.	أغلق محرر النص لانتقاء كائن لحقل.
+	Convert to block	التحويل إلى كتلة
+	Date & Time	التاريخ والوقت
+	Delete from drawing	الحذف من الرسم
+	Destination	الوجهة
+	Document	المستند
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	اسحب على الرسم لرسم تحديد حر: نحو اليمين نافذة، ونحو اليسار تقاطع. مفتاح المسافة ينتقل إلى السياج.
+	Drag to move the text editor	اسحب لنقل محرر النص
+	Editor Settings	إعدادات المحرر
+	Enter to finish	Enter للإنهاء
+	Export to PDF	تصدير إلى PDF
+	Field	حقل
+	Field...	حقل...
+	Field category:	فئة الحقل:
+	Field expression:	تعبير الحقل:
+	Field names:	أسماء الحقول:
+	File name and path:	اسم الملف والمسار:
+	Folders	المجلدات
+	Folders can't be browsed in the web build.	لا يمكن استعراض المجلدات في إصدار الويب.
+	Format:	التنسيق:
+	Hyperlink:	الارتباط التشعبي:
+	Layout Viewports	أطر عرض التخطيط
+	Linear Parameter	معلمة خطية
+	Move Action	إجراء النقل
+	Name:	الاسم:
+	Named Views	طرق عرض مسماة
+	No drawings here.	لا توجد رسومات هنا.
+	No objects selected	لم يُحدَّد أي كائن
+	No other drawing is open.	لا يوجد رسم آخر مفتوح.
+	Object:	الكائن:
+	Objects	الكائنات
+	Open Drawings	الرسومات المفتوحة
+	Open in block editor	فتح في محرر الكتل
+	Other	أخرى
+	Page Setup	إعداد الصفحة
+	Pick point	انتقاء نقطة
+	Point Parameter	معلمة نقطة
+	Preview:	معاينة:
+	Property:	الخاصية:
+	Redefine	إعادة تعريف
+	Refresh	تحديث
+	Retain	الإبقاء
+	Scale uniformly	تحجيم موحَّد
+	Show Background	إظهار الخلفية
+	Show Ruler	إظهار المسطرة
+	Show Toolbar	إظهار شريط الأدوات
+	Source	المصدر
+	Stretch Action	إجراء التمديد
+	Symbol	رمز
+	System variable:	متغير النظام:
+	That drawing is no longer open.	لم يعد ذلك الرسم مفتوحاً.
+	The drawings you look at appear here.	تظهر هنا الرسومات التي تطّلع عليها.
+	Up one level	مستوى واحد لأعلى
+	Written to	كُتب إلى
+	none	لا شيء
+	objects selected	كائنات محددة
+	Insert Field...	إدراج حقل...
+	UPPERCASE	كل الأحرف كبيرة
+	lowercase	كل الأحرف صغيرة
+	Remove Formatting	إزالة التنسيق
+	Not equal	لا يساوي
+	Almost equal	يساوي تقريباً
+	(none)	(لا شيء)
+	Uppercase	أحرف كبيرة
+	Lowercase	أحرف صغيرة
+	First capital	الحرف الأول كبير
+	Title case	أول حرف من كل كلمة كبير
+	Name and extension	الاسم والامتداد
+	Name only	الاسم فقط
+	Full path	المسار الكامل
+	Current units	الوحدات الحالية
+	Decimal, 0 places	عشري، المنازل: 0
+	Decimal, 1 place	عشري، المنازل: 1
+	Decimal, 2 places	عشري، المنازل: 2
+	Decimal, 3 places	عشري، المنازل: 3
+	Decimal, 4 places	عشري، المنازل: 4
+	Layouts	التخطيطات
+	Dialog Pick	الانتقاء من مربع الحوار
+	Insert View	إدراج طريقة عرض
+	VP Layer	طبقة إطار العرض
+	Update Fields	تحديث الحقول

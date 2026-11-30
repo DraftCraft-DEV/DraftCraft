@@ -1693,3 +1693,94 @@
 	NEW DRAWING	نقشه جدید
 	OPEN	باز کردن
 	WORKSPACE	فضای کار
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	بلوکی با این نام از قبل وجود دارد. دوباره تعریف شود؟
+	Action Parameters	پارامترهای کنش
+	Allow exploding	اجازه تجزیه
+	Allow press and drag for Lasso	اجازه فشردن و کشیدن برای کمند
+	Annotative	حاشیه‌نویسی
+	Base point	نقطه پایه
+	Behavior	رفتار
+	Block unit:	واحد بلوک:
+	Block:	بلوک:
+	Change Case	تغییر بزرگی و کوچکی حروف
+	Close the text editor to pick an object for a field.	برای برگزیدن یک شیء برای فیلد، ویرایشگر متن را ببندید.
+	Convert to block	تبدیل به بلوک
+	Date & Time	تاریخ و زمان
+	Delete from drawing	حذف از نقشه
+	Destination	مقصد
+	Document	سند
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	روی نقشه بکشید تا یک انتخاب دست‌آزاد رسم شود: به سمت راست پنجره، به سمت چپ متقاطع. کلید Space به حصار می‌رود.
+	Drag to move the text editor	برای جابه‌جایی ویرایشگر متن بکشید
+	Editor Settings	تنظیمات ویرایشگر
+	Enter to finish	Enter برای پایان
+	Export to PDF	صدور به PDF
+	Field	فیلد
+	Field...	فیلد...
+	Field category:	دسته فیلد:
+	Field expression:	عبارت فیلد:
+	Field names:	نام‌های فیلد:
+	File name and path:	نام و مسیر فایل:
+	Folders	پوشه‌ها
+	Folders can't be browsed in the web build.	در نسخه وب نمی‌توان پوشه‌ها را مرور کرد.
+	Format:	قالب:
+	Hyperlink:	پیوند:
+	Layout Viewports	پنجره‌های دید طرح‌بندی
+	Linear Parameter	پارامتر خطی
+	Move Action	کنش جابه‌جایی
+	Name:	نام:
+	Named Views	نماهای نام‌دار
+	No drawings here.	اینجا هیچ نقشه‌ای نیست.
+	No objects selected	هیچ شیئی انتخاب نشده است
+	No other drawing is open.	هیچ نقشه دیگری باز نیست.
+	Object:	شیء:
+	Objects	اشیا
+	Open Drawings	نقشه‌های باز
+	Open in block editor	باز کردن در ویرایشگر بلوک
+	Other	سایر
+	Page Setup	تنظیم صفحه
+	Pick point	برگزیدن نقطه
+	Point Parameter	پارامتر نقطه
+	Preview:	پیش‌نمایش:
+	Property:	ویژگی:
+	Redefine	تعریف دوباره
+	Refresh	تازه‌سازی
+	Retain	حفظ
+	Scale uniformly	مقیاس یکنواخت
+	Show Background	نمایش پس‌زمینه
+	Show Ruler	نمایش خط‌کش
+	Show Toolbar	نمایش نوار ابزار
+	Source	مبدأ
+	Stretch Action	کنش کشش
+	Symbol	نماد
+	System variable:	متغیر سیستم:
+	That drawing is no longer open.	آن نقشه دیگر باز نیست.
+	The drawings you look at appear here.	نقشه‌هایی که می‌بینید اینجا نمایش داده می‌شوند.
+	Up one level	یک سطح بالاتر
+	Written to	نوشته شد در
+	none	هیچ
+	objects selected	شیء انتخاب شد
+	Insert Field...	درج فیلد...
+	UPPERCASE	همه حروف بزرگ
+	lowercase	همه حروف کوچک
+	Remove Formatting	حذف قالب‌بندی
+	Not equal	نامساوی
+	Almost equal	تقریباً مساوی
+	(none)	(هیچ)
+	Uppercase	حروف بزرگ
+	Lowercase	حروف کوچک
+	First capital	حرف اول بزرگ
+	Title case	حرف اول هر واژه بزرگ
+	Name and extension	نام و پسوند
+	Name only	فقط نام
+	Full path	مسیر کامل
+	Current units	واحدهای فعلی
+	Decimal, 0 places	اعشاری، 0 رقم
+	Decimal, 1 place	اعشاری، 1 رقم
+	Decimal, 2 places	اعشاری، 2 رقم
+	Decimal, 3 places	اعشاری، 3 رقم
+	Decimal, 4 places	اعشاری، 4 رقم
+	Dialog Pick	انتخاب از پنجره گفتگو
+	Insert View	درج نما
+	VP Layer	لایه پنجره دید
+	Update Fields	به‌روزرسانی فیلدها

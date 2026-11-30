@@ -1693,3 +1693,94 @@
 	NEW DRAWING	އައު ޑްރޯއިންގ
 	OPEN	ހުޅުވާ
 	WORKSPACE	ވޯކްސްޕޭސް
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	މި ނަމުގައި ބްލޮކެއް ކުރިންވެސް އެބައޮތް. އަލުން ޑިފައިންކުރަންތޯ؟
+	Action Parameters	އެކްޝަން ޕެރެމީޓަރތައް
+	Allow exploding	ފަޅާލުމުގެ ހުއްދަ ދޭ
+	Allow press and drag for Lasso	ލާސޯއަށް ފިއްތައި ދެމުމުގެ ހުއްދަ ދޭ
+	Annotative	އެނޮޓޭޓިވް
+	Base point	ބޭސް ޕޮއިންޓް
+	Behavior	ބިހޭވިއަރ
+	Block unit:	ބްލޮކް ޔުނިޓް:
+	Block:	ބްލޮކް:
+	Change Case	އަކުރުގެ ބޮޑު ކުޑަ ބަދަލުކުރޭ
+	Close the text editor to pick an object for a field.	ފީލްޑަކަށް އޮބްޖެކްޓެއް ހޮވުމަށް ލިޔުން އެޑިޓަރ ބަންދުކުރޭ.
+	Convert to block	ބްލޮކަކަށް ބަދަލުކުރޭ
+	Date & Time	ތާރީޚާއި ވަގުތު
+	Delete from drawing	ޑްރޯއިންގއިން ފޮހެލާ
+	Destination	މަންޒިލު
+	Document	ޑޮކިއުމަންޓް
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	އަތުން ކުރަހާ ސެލެކްޝަނެއް ކުރެހުމަށް ޑްރޯއިންގ މަތީގައި ދަމާ: ކަނާތަށް ވިންޑޯއެއް، ވާތަށް ކްރޮސިންގއެއް. Space އިން ފެންސަށް ބަދަލުވޭ.
+	Drag to move the text editor	ލިޔުން އެޑިޓަރ މޫވްކުރުމަށް ދަމާ
+	Editor Settings	އެޑިޓަރ ސެޓިންގްސް
+	Enter to finish	ނިންމުމަށް Enter
+	Export to PDF	PDF އަށް އެކްސްޕޯޓްކުރޭ
+	Field	ފީލްޑް
+	Field...	ފީލްޑް...
+	Field category:	ފީލްޑް ކެޓަގަރީ:
+	Field expression:	ފީލްޑް އެކްސްޕްރެޝަން:
+	Field names:	ފީލްޑްގެ ނަންތައް:
+	File name and path:	ފައިލްގެ ނަމާއި މަގު:
+	Folders	ފޯލްޑަރތައް
+	Folders can't be browsed in the web build.	ވެބް ވާޝަނުގައި ފޯލްޑަރތައް ބްރައުޒް ނުކުރެވޭ.
+	Format:	ފޯމެޓް:
+	Hyperlink:	ހައިޕަރލިންކް:
+	Layout Viewports	ލޭއައުޓް ވިއުޕޯޓްތައް
+	Linear Parameter	ލީނިއަރ ޕެރެމީޓަރ
+	Move Action	މޫވް އެކްޝަން
+	Name:	ނަން:
+	Named Views	ނަން ދީފައިވާ ވިއުތައް
+	No drawings here.	މިތާ އެއްވެސް ޑްރޯއިންގއެއް ނެތް.
+	No objects selected	އެއްވެސް އޮބްޖެކްޓެއް ހޮވާފައި ނެތް
+	No other drawing is open.	އެހެން އެއްވެސް ޑްރޯއިންގއެއް ހުޅުވާފައި ނެތް.
+	Object:	އޮބްޖެކްޓް:
+	Objects	އޮބްޖެކްޓްތައް
+	Open Drawings	ހުޅުވާފައިވާ ޑްރޯއިންގތައް
+	Open in block editor	ބްލޮކް އެޑިޓަރގައި ހުޅުވާ
+	Other	އެހެނިހެން
+	Page Setup	ޕޭޖް ސެޓަޕް
+	Pick point	ޕޮއިންޓް ހޮވާ
+	Point Parameter	ޕޮއިންޓް ޕެރެމީޓަރ
+	Preview:	ޕްރިވިއު:
+	Property:	ސިފަ:
+	Redefine	އަލުން ޑިފައިންކުރޭ
+	Refresh	ރިފްރެޝްކުރޭ
+	Retain	ބަހައްޓާ
+	Scale uniformly	އެއްވަރަކަށް ސްކޭލްކުރޭ
+	Show Background	ފަސްބިން ދައްކާ
+	Show Ruler	ރޫލަރ ދައްކާ
+	Show Toolbar	ޓޫލްބާ ދައްކާ
+	Source	ސޯސް
+	Stretch Action	ސްޓްރެޗް އެކްޝަން
+	Symbol	ނިޝާން
+	System variable:	ސިސްޓަމް ވެރިއޭބަލް:
+	That drawing is no longer open.	އެ ޑްރޯއިންގ މިހާރު ހުޅުވާފައެއް ނެތް.
+	The drawings you look at appear here.	ތިބާ ބަލާ ޑްރޯއިންގތައް މިތާ ފެންނާނެ.
+	Up one level	އެއް ލެވެލް މައްޗަށް
+	Written to	ލިޔުނީ:
+	none	ނެތް
+	objects selected	އޮބްޖެކްޓް ހޮވިފައި
+	Insert Field...	ފީލްޑް ވައްދާ...
+	UPPERCASE	ހުރިހާ އަކުރެއް ބޮޑުކޮށް
+	lowercase	ހުރިހާ އަކުރެއް ކުޑަކޮށް
+	Remove Formatting	ފޯމެޓިންގ ނަގާލާ
+	Not equal	ހަމަ ނޫން
+	Almost equal	ގާތްގަނޑަކަށް ހަމަ
+	(none)	(ނެތް)
+	Uppercase	ބޮޑު އަކުރު
+	Lowercase	ކުޑަ އަކުރު
+	First capital	ފުރަތަމަ އަކުރު ބޮޑުކޮށް
+	Title case	ކޮންމެ ބަހެއްގެ ފުރަތަމަ އަކުރު ބޮޑުކޮށް
+	Name and extension	ނަމާއި އެކްސްޓެންޝަން
+	Name only	ހަމައެކަނި ނަން
+	Full path	ފުރިހަމަ މަގު
+	Current units	މިހާރުގެ ޔުނިޓް
+	Decimal, 0 places	ޑެސިމަލް، 0 ތަން
+	Decimal, 1 place	ޑެސިމަލް، 1 ތަން
+	Decimal, 2 places	ޑެސިމަލް، 2 ތަން
+	Decimal, 3 places	ޑެސިމަލް، 3 ތަން
+	Decimal, 4 places	ޑެސިމަލް، 4 ތަން
+	Dialog Pick	ޑައިލޮގުން ހޮވުން
+	Insert View	ވިއު ވައްދާ
+	VP Layer	VP ލޭޔަރ
+	Update Fields	ފީލްޑްތައް އަޕްޑޭޓްކުރޭ

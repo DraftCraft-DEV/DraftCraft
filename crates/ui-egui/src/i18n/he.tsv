@@ -1693,3 +1693,94 @@
 	NEW DRAWING	שרטוט חדש
 	OPEN	פתיחה
 	WORKSPACE	סביבת עבודה
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	כבר קיים בלוק בשם זה. להגדיר אותו מחדש?
+	Action Parameters	פרמטרי פעולה
+	Allow exploding	התרת פירוק
+	Allow press and drag for Lasso	התרת לחיצה וגרירה עבור לאסו
+	Annotative	ביאורי
+	Base point	נקודת בסיס
+	Behavior	התנהגות
+	Block unit:	יחידת בלוק:
+	Block:	בלוק:
+	Change Case	שינוי רישיות
+	Close the text editor to pick an object for a field.	סגור את עורך הטקסט כדי לבחור אובייקט עבור שדה.
+	Convert to block	המרה לבלוק
+	Date & Time	תאריך ושעה
+	Delete from drawing	מחיקה מהשרטוט
+	Destination	יעד
+	Document	מסמך
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	גרור על השרטוט כדי לשרטט בחירה ביד חופשית: ימינה חלון, שמאלה בחירה חוצה. מקש הרווח עובר לגדר.
+	Drag to move the text editor	גרור כדי להזיז את עורך הטקסט
+	Editor Settings	הגדרות העורך
+	Enter to finish	Enter לסיום
+	Export to PDF	ייצוא ל-PDF
+	Field	שדה
+	Field...	שדה...
+	Field category:	קטגוריית שדה:
+	Field expression:	ביטוי שדה:
+	Field names:	שמות שדות:
+	File name and path:	שם קובץ ונתיב:
+	Folders	תיקיות
+	Folders can't be browsed in the web build.	לא ניתן לעיין בתיקיות בגרסת האינטרנט.
+	Format:	עיצוב:
+	Hyperlink:	היפר-קישור:
+	Layout Viewports	חלונות תצוגה בפריסה
+	Linear Parameter	פרמטר ליניארי
+	Move Action	פעולת הזזה
+	Name:	שם:
+	Named Views	תצוגות בעלות שם
+	No drawings here.	אין כאן שרטוטים.
+	No objects selected	לא נבחרו אובייקטים
+	No other drawing is open.	אין שרטוט אחר פתוח.
+	Object:	אובייקט:
+	Objects	אובייקטים
+	Open Drawings	שרטוטים פתוחים
+	Open in block editor	פתיחה בעורך הבלוקים
+	Other	אחר
+	Page Setup	הגדרת עמוד
+	Pick point	בחירת נקודה
+	Point Parameter	פרמטר נקודה
+	Preview:	תצוגה מקדימה:
+	Property:	מאפיין:
+	Redefine	הגדרה מחדש
+	Refresh	רענון
+	Retain	שמירה
+	Scale uniformly	קנה מידה אחיד
+	Show Background	הצגת רקע
+	Show Ruler	הצגת סרגל
+	Show Toolbar	הצגת סרגל כלים
+	Source	מקור
+	Stretch Action	פעולת מתיחה
+	Symbol	סמל
+	System variable:	משתנה מערכת:
+	That drawing is no longer open.	השרטוט הזה כבר אינו פתוח.
+	The drawings you look at appear here.	השרטוטים שאתה מעיין בהם מופיעים כאן.
+	Up one level	רמה אחת למעלה
+	Written to	נכתב אל
+	none	ללא
+	objects selected	אובייקטים נבחרו
+	Insert Field...	הכנסת שדה...
+	UPPERCASE	כל האותיות גדולות
+	lowercase	כל האותיות קטנות
+	Remove Formatting	הסרת עיצוב
+	Not equal	לא שווה
+	Almost equal	שווה בקירוב
+	(none)	(ללא)
+	Uppercase	אותיות גדולות
+	Lowercase	אותיות קטנות
+	First capital	אות ראשונה גדולה
+	Title case	אות גדולה בתחילת כל מילה
+	Name and extension	שם וסיומת
+	Name only	שם בלבד
+	Full path	נתיב מלא
+	Current units	יחידות נוכחיות
+	Decimal, 0 places	עשרוני, 0 ספרות
+	Decimal, 1 place	עשרוני, 1 ספרה
+	Decimal, 2 places	עשרוני, 2 ספרות
+	Decimal, 3 places	עשרוני, 3 ספרות
+	Decimal, 4 places	עשרוני, 4 ספרות
+	Dialog Pick	בחירה מתיבת דו-שיח
+	Insert View	הכנסת תצוגה
+	VP Layer	שכבה בחלון תצוגה
+	Update Fields	עדכון שדות
