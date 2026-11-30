@@ -64,6 +64,7 @@ pub mod parametric;
 pub mod plotstyles;
 pub mod quick;
 pub mod ribbon;
+pub mod rtl;
 pub mod save_loss;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod self_update;
@@ -938,6 +939,12 @@ impl CadApp {
         if self.shown_language != Some(language) {
             ctx.set_language(Some(language.to_string()));
             self.shown_language = Some(language);
+        }
+        // Right-to-left languages mirror egui's own chrome and line dialog contents up on the
+        // right ([`rtl`]); set every frame, as the theme's styles may have been installed after.
+        let rtl = rtl::is_rtl(language);
+        if ctx.global_style().right_to_left != rtl {
+            ctx.all_styles_mut(|s| s.right_to_left = rtl);
         }
         // Resolved every frame, so a System choice follows the OS appearance live (winit and the
         // browser report changes as input); the saved choice itself never changes here.

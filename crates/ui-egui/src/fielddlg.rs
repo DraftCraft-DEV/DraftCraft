@@ -130,112 +130,114 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
     let t = crate::theme::Tokens::get();
     let (mut pressed_ok, mut cancel, mut pick) = (false, false, false);
     egui::Window::new(crate::tl!("Field")).id(egui::Id::unique("field_dialog")).open(open).collapsible(false).resizable(false).show(ctx, |ui| {
-        ui.horizontal_top(|ui| {
-            // Category and names.
-            ui.vertical(|ui| {
-                ui.set_width(200.0);
-                ui.label(crate::tl!("Field category:"));
-                let shown = st.category.map_or_else(|| crate::tl!("All"), |c| crate::i18n::t(c.label()));
-                craft_ui::ComboBox::from_id_salt("field_category").selected_text(shown).width(200.0).show_ui(ui, |ui| {
-                    ui.selectable_value(&mut st.category, None, crate::tl!("All"));
-                    for c in Category::ALL {
-                        ui.selectable_value(&mut st.category, Some(c), crate::i18n::t(c.label()));
-                    }
-                });
-                ui.add_space(4.0);
-                ui.label(crate::tl!("Field names:"));
-                egui::Frame::NONE.stroke(egui::Stroke::new(1.0, t.border)).show(ui, |ui| {
-                    egui::ScrollArea::vertical().id_salt("field_names").max_height(260.0).min_scrolled_height(260.0).show(ui, |ui| {
-                        ui.set_width(196.0);
-                        for (i, f) in FIELDS.iter().enumerate() {
-                            if st.category.is_some_and(|c| c != f.category) {
-                                continue;
-                            }
-                            if ui.selectable_label(st.field == i, f.name).clicked() && st.field != i {
-                                st.field = i;
-                                st.format = 0;
-                            }
+        crate::rtl::body(ui, |ui| {
+            ui.horizontal_top(|ui| {
+                // Category and names.
+                ui.vertical(|ui| {
+                    ui.set_width(200.0);
+                    ui.label(crate::tl!("Field category:"));
+                    let shown = st.category.map_or_else(|| crate::tl!("All"), |c| crate::i18n::t(c.label()));
+                    craft_ui::ComboBox::from_id_salt("field_category").selected_text(shown).width(200.0).show_ui(ui, |ui| {
+                        ui.selectable_value(&mut st.category, None, crate::tl!("All"));
+                        for c in Category::ALL {
+                            ui.selectable_value(&mut st.category, Some(c), crate::i18n::t(c.label()));
                         }
                     });
-                });
-            });
-            ui.add_space(12.0);
-            // What the field shows and how.
-            ui.vertical(|ui| {
-                ui.set_width(260.0);
-                let name = FIELDS.get(st.field).map_or("", |f| f.name);
-                match name {
-                    "Object" => {
-                        ui.label(crate::tl!("Object:"));
-                        ui.horizontal(|ui| {
-                            let editor = st.target == Target::Editor;
-                            let b = ui
-                                .add_enabled(!editor, egui::Button::new(crate::tl!("Select object")))
-                                .on_disabled_hover_text(crate::tl!("Close the text editor to pick an object for a field."));
-                            pick |= b.clicked();
-                            let what = st
-                                .object
-                                .and_then(|h| {
-                                    app.session.doc().ok().and_then(|d| d.entity(h)).map(|e| format!("{} ({})", e.kind.type_name(), h.hex()))
-                                })
-                                .unwrap_or_else(|| crate::tl!("none").to_string());
-                            ui.label(what);
-                        });
-                        ui.add_space(4.0);
-                        ui.label(crate::tl!("Property:"));
-                        egui::ScrollArea::vertical().id_salt("field_props").max_height(120.0).show(ui, |ui| {
-                            for (i, (p, _)) in OBJECT_PROPERTIES.iter().enumerate() {
-                                if ui.selectable_label(st.property == i, *p).clicked() && st.property != i {
-                                    st.property = i;
+                    ui.add_space(4.0);
+                    ui.label(crate::tl!("Field names:"));
+                    egui::Frame::NONE.stroke(egui::Stroke::new(1.0, t.border)).show(ui, |ui| {
+                        egui::ScrollArea::vertical().id_salt("field_names").max_height(260.0).min_scrolled_height(260.0).show(ui, |ui| {
+                            ui.set_width(196.0);
+                            for (i, f) in FIELDS.iter().enumerate() {
+                                if st.category.is_some_and(|c| c != f.category) {
+                                    continue;
+                                }
+                                if ui.selectable_label(st.field == i, f.name).clicked() && st.field != i {
+                                    st.field = i;
                                     st.format = 0;
                                 }
                             }
                         });
-                    }
-                    "SystemVariable" => {
-                        ui.label(crate::tl!("System variable:"));
-                        ui.add(egui::TextEdit::singleline(&mut st.sysvar).desired_width(240.0));
-                    }
-                    _ => {}
-                }
-                ui.add_space(4.0);
-                ui.label(crate::tl!("Format:"));
-                egui::ScrollArea::vertical().id_salt("field_formats").max_height(150.0).show(ui, |ui| {
-                    for (i, (label, _)) in fields::formats(kind_of(&st)).iter().enumerate() {
-                        let shown = if label.contains(['d', 'M', 'y', 'h', 'H']) && kind_of(&st) == Kind::Date {
-                            (*label).to_string()
-                        } else {
-                            crate::i18n::t(label).to_string()
-                        };
-                        if ui.selectable_label(st.format == i, shown).clicked() {
-                            st.format = i;
-                        }
-                    }
+                    });
                 });
-                ui.add_space(6.0);
-                ui.label(crate::tl!("Preview:"));
-                let value = code(&st)
-                    .map(|c| {
-                        fields::value_of(&app.session, &c, 0)
-                            .map_or_else(|| fields::INVALID.to_string(), |v| if v.is_empty() { fields::EMPTY.into() } else { v })
-                    })
-                    .unwrap_or_default();
-                egui::Frame::NONE.fill(t.field).inner_margin(egui::Margin::same(4)).show(ui, |ui| {
-                    ui.set_width(250.0);
-                    ui.label(value);
+                ui.add_space(12.0);
+                // What the field shows and how.
+                ui.vertical(|ui| {
+                    ui.set_width(260.0);
+                    let name = FIELDS.get(st.field).map_or("", |f| f.name);
+                    match name {
+                        "Object" => {
+                            ui.label(crate::tl!("Object:"));
+                            ui.horizontal(|ui| {
+                                let editor = st.target == Target::Editor;
+                                let b = ui
+                                    .add_enabled(!editor, egui::Button::new(crate::tl!("Select object")))
+                                    .on_disabled_hover_text(crate::tl!("Close the text editor to pick an object for a field."));
+                                pick |= b.clicked();
+                                let what = st
+                                    .object
+                                    .and_then(|h| {
+                                        app.session.doc().ok().and_then(|d| d.entity(h)).map(|e| format!("{} ({})", e.kind.type_name(), h.hex()))
+                                    })
+                                    .unwrap_or_else(|| crate::tl!("none").to_string());
+                                ui.label(what);
+                            });
+                            ui.add_space(4.0);
+                            ui.label(crate::tl!("Property:"));
+                            egui::ScrollArea::vertical().id_salt("field_props").max_height(120.0).show(ui, |ui| {
+                                for (i, (p, _)) in OBJECT_PROPERTIES.iter().enumerate() {
+                                    if ui.selectable_label(st.property == i, *p).clicked() && st.property != i {
+                                        st.property = i;
+                                        st.format = 0;
+                                    }
+                                }
+                            });
+                        }
+                        "SystemVariable" => {
+                            ui.label(crate::tl!("System variable:"));
+                            ui.add(egui::TextEdit::singleline(&mut st.sysvar).desired_width(240.0));
+                        }
+                        _ => {}
+                    }
+                    ui.add_space(4.0);
+                    ui.label(crate::tl!("Format:"));
+                    egui::ScrollArea::vertical().id_salt("field_formats").max_height(150.0).show(ui, |ui| {
+                        for (i, (label, _)) in fields::formats(kind_of(&st)).iter().enumerate() {
+                            let shown = if label.contains(['d', 'M', 'y', 'h', 'H']) && kind_of(&st) == Kind::Date {
+                                (*label).to_string()
+                            } else {
+                                crate::i18n::t(label).to_string()
+                            };
+                            if ui.selectable_label(st.format == i, shown).clicked() {
+                                st.format = i;
+                            }
+                        }
+                    });
+                    ui.add_space(6.0);
+                    ui.label(crate::tl!("Preview:"));
+                    let value = code(&st)
+                        .map(|c| {
+                            fields::value_of(&app.session, &c, 0)
+                                .map_or_else(|| fields::INVALID.to_string(), |v| if v.is_empty() { fields::EMPTY.into() } else { v })
+                        })
+                        .unwrap_or_default();
+                    egui::Frame::NONE.fill(t.field).inner_margin(egui::Margin::same(4)).show(ui, |ui| {
+                        ui.set_width(250.0);
+                        ui.label(value);
+                    });
                 });
             });
-        });
-        ui.add_space(6.0);
-        ui.label(crate::tl!("Field expression:"));
-        let mut expr = code(&st).unwrap_or_default();
-        ui.add(egui::TextEdit::singleline(&mut expr).desired_width(472.0).interactive(false).font(egui::TextStyle::Monospace));
-        ui.add_space(6.0);
-        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            cancel |= ui.add(egui::Button::new(crate::tl!("Cancel")).min_size(vec2(80.0, 0.0))).clicked();
-            let ready = code(&st).is_some();
-            pressed_ok |= ui.add_enabled(ready, egui::Button::new(crate::tl!("OK")).min_size(vec2(80.0, 0.0))).clicked();
-        });
+            ui.add_space(6.0);
+            ui.label(crate::tl!("Field expression:"));
+            let mut expr = code(&st).unwrap_or_default();
+            ui.add(egui::TextEdit::singleline(&mut expr).desired_width(472.0).interactive(false).font(egui::TextStyle::Monospace));
+            ui.add_space(6.0);
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                cancel |= ui.add(egui::Button::new(crate::tl!("Cancel")).min_size(vec2(80.0, 0.0))).clicked();
+                let ready = code(&st).is_some();
+                pressed_ok |= ui.add_enabled(ready, egui::Button::new(crate::tl!("OK")).min_size(vec2(80.0, 0.0))).clicked();
+            });
+        })
     });
     if ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
         cancel = true;

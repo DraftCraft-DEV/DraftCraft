@@ -40,36 +40,40 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, name: &str, open: &mut bool
         .pivot(egui::Align2::CENTER_CENTER)
         .default_pos(center)
         .show(ctx, |ui| {
-            ui.set_width(WIDTH);
-            ui.horizontal_wrapped(|ui| {
-                for (id, label) in TABS {
-                    if ui.selectable_label(tab == id, crate::i18n::t(label)).clicked() {
-                        next_tab = Some(id);
+            crate::rtl::body(ui, |ui| {
+                ui.set_width(WIDTH);
+                ui.horizontal_wrapped(|ui| {
+                    for (id, label) in TABS {
+                        if ui.selectable_label(tab == id, crate::i18n::t(label)).clicked() {
+                            next_tab = Some(id);
+                        }
                     }
-                }
-            });
-            ui.separator();
-            ui.add_space(4.0);
-            let top = ui.cursor().top();
-            match tab {
-                "files" => files(app, ui, &mut changes),
-                "drafting" => drafting(app, ui, &mut changes, &mut start),
-                "selection" => selection(app, ui, &mut changes),
-                "preferences" => preferences(app, ui, &mut changes),
-                "profiles" => profiles(app, ui, &mut changes),
-                _ => display(app, ui, &mut changes),
-            }
-            // The same height on every tab, so switching tabs doesn't move the buttons.
-            ui.add_space((MIN_TAB_HEIGHT - (ui.cursor().top() - top)).max(8.0));
-            ui.separator();
-            ui.horizontal(|ui| {
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if ui.button(crate::tl!("Close")).clicked() {
-                        close = true;
-                    }
-                    ui.label(RichText::new(crate::tl!("Changes apply at once and are kept for next time.")).small().color(Tokens::get().text_faint));
                 });
-            });
+                ui.separator();
+                ui.add_space(4.0);
+                let top = ui.cursor().top();
+                match tab {
+                    "files" => files(app, ui, &mut changes),
+                    "drafting" => drafting(app, ui, &mut changes, &mut start),
+                    "selection" => selection(app, ui, &mut changes),
+                    "preferences" => preferences(app, ui, &mut changes),
+                    "profiles" => profiles(app, ui, &mut changes),
+                    _ => display(app, ui, &mut changes),
+                }
+                // The same height on every tab, so switching tabs doesn't move the buttons.
+                ui.add_space((MIN_TAB_HEIGHT - (ui.cursor().top() - top)).max(8.0));
+                ui.separator();
+                ui.horizontal(|ui| {
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if ui.button(crate::tl!("Close")).clicked() {
+                            close = true;
+                        }
+                        ui.label(
+                            RichText::new(crate::tl!("Changes apply at once and are kept for next time.")).small().color(Tokens::get().text_faint),
+                        );
+                    });
+                });
+            })
         });
     if close {
         *open = false;
@@ -86,7 +90,7 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, name: &str, open: &mut bool
 }
 
 fn grid(ui: &mut egui::Ui, id: &str, add: impl FnOnce(&mut egui::Ui)) {
-    egui::Grid::new(id).num_columns(2).spacing(vec2(14.0, 8.0)).show(ui, add);
+    crate::rtl::grid(ui, |ui| egui::Grid::new(id).num_columns(2).spacing(vec2(14.0, 8.0)).show(ui, add));
 }
 
 fn hint(ui: &mut egui::Ui, text: &str) {
@@ -485,53 +489,55 @@ fn visual_effects(ctx: &egui::Context, st: &draftcraft_engine::Settings, open: &
         .pivot(egui::Align2::CENTER_CENTER)
         .default_pos(ctx.content_rect().center())
         .show(ctx, |ui| {
-            ui.columns(2, |cols| {
-                let [left, right] = cols else { return };
-                heading(left, crate::tl!("Selection Area Effect"));
-                let mut area = st.selectionarea;
-                if left.checkbox(&mut area, crate::tl!("Indicate selection area")).changed() {
-                    changes.insert("SELECTIONAREA".into(), json!(i32::from(area)));
-                }
-                left.add_enabled_ui(st.selectionarea, |ui| {
-                    let window_caption = ui.label(crate::tl!("Window selection color:"));
-                    aci_row(ui, st.windowareacolor, "WINDOWAREACOLOR", changes, window_caption.id);
-                    let crossing_caption = ui.label(crate::tl!("Crossing selection color:"));
-                    aci_row(ui, st.crossingareacolor, "CROSSINGAREACOLOR", changes, crossing_caption.id);
-                    let opacity_caption = ui.label(crate::tl!("Selection area opacity:"));
-                    ui.horizontal(|ui| {
-                        let mut opacity = st.selectionareaopacity;
-                        let slider = ui.add(egui::Slider::new(&mut opacity, 0..=100).show_value(false)).labelled_by(opacity_caption.id);
-                        let field = ui.add(egui::DragValue::new(&mut opacity).range(0..=100)).labelled_by(opacity_caption.id);
-                        if slider.changed() || field.changed() {
-                            changes.insert("SELECTIONAREAOPACITY".into(), json!(opacity));
+            crate::rtl::body(ui, |ui| {
+                ui.columns(2, |cols| {
+                    let [left, right] = cols else { return };
+                    heading(left, crate::tl!("Selection Area Effect"));
+                    let mut area = st.selectionarea;
+                    if left.checkbox(&mut area, crate::tl!("Indicate selection area")).changed() {
+                        changes.insert("SELECTIONAREA".into(), json!(i32::from(area)));
+                    }
+                    left.add_enabled_ui(st.selectionarea, |ui| {
+                        let window_caption = ui.label(crate::tl!("Window selection color:"));
+                        aci_row(ui, st.windowareacolor, "WINDOWAREACOLOR", changes, window_caption.id);
+                        let crossing_caption = ui.label(crate::tl!("Crossing selection color:"));
+                        aci_row(ui, st.crossingareacolor, "CROSSINGAREACOLOR", changes, crossing_caption.id);
+                        let opacity_caption = ui.label(crate::tl!("Selection area opacity:"));
+                        ui.horizontal(|ui| {
+                            let mut opacity = st.selectionareaopacity;
+                            let slider = ui.add(egui::Slider::new(&mut opacity, 0..=100).show_value(false)).labelled_by(opacity_caption.id);
+                            let field = ui.add(egui::DragValue::new(&mut opacity).range(0..=100)).labelled_by(opacity_caption.id);
+                            if slider.changed() || field.changed() {
+                                changes.insert("SELECTIONAREAOPACITY".into(), json!(opacity));
+                            }
+                        });
+                    });
+
+                    heading(right, crate::tl!("Selection Preview Filter"));
+                    right.label(crate::tl!("Exclude:"));
+                    for (bit, label) in [
+                        (1u8, crate::tl!("Objects on locked layers")),
+                        (2, crate::tl!("Xrefs")),
+                        (4, crate::tl!("Tables")),
+                        (32, crate::tl!("Groups")),
+                        (8, crate::tl!("Multiline text")),
+                        (16, crate::tl!("Hatches")),
+                    ] {
+                        let mut on = st.previewfilter & bit != 0;
+                        if right.checkbox(&mut on, label).changed() {
+                            changes.insert("PREVIEWFILTER".into(), json!(if on { st.previewfilter | bit } else { st.previewfilter & !bit }));
+                        }
+                    }
+                });
+                ui.separator();
+                ui.horizontal(|ui| {
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if ui.button(crate::tl!("Close")).clicked() {
+                            close = true;
                         }
                     });
                 });
-
-                heading(right, crate::tl!("Selection Preview Filter"));
-                right.label(crate::tl!("Exclude:"));
-                for (bit, label) in [
-                    (1u8, crate::tl!("Objects on locked layers")),
-                    (2, crate::tl!("Xrefs")),
-                    (4, crate::tl!("Tables")),
-                    (32, crate::tl!("Groups")),
-                    (8, crate::tl!("Multiline text")),
-                    (16, crate::tl!("Hatches")),
-                ] {
-                    let mut on = st.previewfilter & bit != 0;
-                    if right.checkbox(&mut on, label).changed() {
-                        changes.insert("PREVIEWFILTER".into(), json!(if on { st.previewfilter | bit } else { st.previewfilter & !bit }));
-                    }
-                }
-            });
-            ui.separator();
-            ui.horizontal(|ui| {
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if ui.button(crate::tl!("Close")).clicked() {
-                        close = true;
-                    }
-                });
-            });
+            })
         });
     if close {
         *open = false;
