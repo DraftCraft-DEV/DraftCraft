@@ -1054,3 +1054,95 @@
 	Text to find	Text to find
 	Whole words	Whole words
 	Nothing found	Nothing found
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	Ein Block mit diesem Namen ist bereits vorhanden. Neu definieren?
+	Action Parameters	Aktionsparameter
+	Allow exploding	Auflösen zulassen
+	Allow press and drag for Lasso	Drücken und Ziehen für Lasso zulassen
+	Annotative	Beschriftung
+	Base point	Basispunkt
+	Behavior	Verhalten
+	Block unit:	Blockeinheit:
+	Block:	Block:
+	Change Case	Groß-/Kleinschreibung ändern
+	Close the text editor to pick an object for a field.	Schließen Sie den Texteditor, um ein Objekt für ein Feld zu wählen.
+	Convert to block	In Block umwandeln
+	Date & Time	Datum und Uhrzeit
+	Delete from drawing	Aus Zeichnung löschen
+	Destination	Ziel
+	Document	Dokument
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	Ziehen Sie auf der Zeichnung, um eine Freihandauswahl zu zeichnen: nach rechts ein Fenster, nach links ein Kreuzungsfenster. Die Leertaste wechselt zu Zaun.
+	Drag to move the text editor	Ziehen, um den Texteditor zu verschieben
+	Editor Settings	Editoreinstellungen
+	Enter to finish	Eingabe zum Abschließen
+	Export to PDF	In PDF exportieren
+	Field	Feld
+	Field...	Feld...
+	Field category:	Feldkategorie:
+	Field expression:	Feldausdruck:
+	Field names:	Feldnamen:
+	File name and path:	Dateiname und Pfad:
+	Folders	Ordner
+	Folders can't be browsed in the web build.	In der Webversion können keine Ordner durchsucht werden.
+	Format:	Format:
+	Hyperlink:	Hyperlink:
+	Layout Viewports	Layout-Ansichtsfenster
+	Linear Parameter	Linearer Parameter
+	Move Action	Aktion Verschieben
+	Name:	Name:
+	Named Views	Benannte Ansichten
+	No drawings here.	Hier sind keine Zeichnungen.
+	No objects selected	Keine Objekte gewählt
+	No other drawing is open.	Keine andere Zeichnung ist geöffnet.
+	Object:	Objekt:
+	Objects	Objekte
+	Open Drawings	Geöffnete Zeichnungen
+	Open in block editor	Im Blockeditor öffnen
+	Other	Sonstige
+	Page Setup	Seite einrichten
+	Pick point	Punkt wählen
+	Point Parameter	Punktparameter
+	Preview:	Vorschau:
+	Property:	Eigenschaft:
+	Redefine	Neu definieren
+	Refresh	Aktualisieren
+	Retain	Beibehalten
+	Scale uniformly	Einheitlich skalieren
+	Show Background	Hintergrund anzeigen
+	Show Ruler	Lineal anzeigen
+	Show Toolbar	Werkzeugleiste anzeigen
+	Source	Quelle
+	Stretch Action	Aktion Strecken
+	Symbol	Symbol
+	System variable:	Systemvariable:
+	That drawing is no longer open.	Diese Zeichnung ist nicht mehr geöffnet.
+	The drawings you look at appear here.	Die Zeichnungen, die Sie ansehen, erscheinen hier.
+	Up one level	Eine Ebene nach oben
+	Written to	Geschrieben nach
+	none	keine
+	objects selected	Objekte gewählt
+	Insert Field...	Feld einfügen...
+	UPPERCASE	GROSSBUCHSTABEN
+	lowercase	kleinbuchstaben
+	Remove Formatting	Formatierung entfernen
+	Not equal	Ungleich
+	Almost equal	Ungefähr gleich
+	(none)	(keine)
+	Uppercase	Großbuchstaben
+	Lowercase	Kleinbuchstaben
+	First capital	Erster Buchstabe groß
+	Title case	Wortanfänge groß
+	Name and extension	Name und Erweiterung
+	Name only	Nur Name
+	Full path	Vollständiger Pfad
+	Current units	Aktuelle Einheiten
+	Decimal, 0 places	Dezimal, 0 Stellen
+	Decimal, 1 place	Dezimal, 1 Stelle
+	Decimal, 2 places	Dezimal, 2 Stellen
+	Decimal, 3 places	Dezimal, 3 Stellen
+	Decimal, 4 places	Dezimal, 4 Stellen
+	Layouts	Layouts
+	Dialog Pick	Auswahl im Dialogfeld
+	Insert View	Ansicht einfügen
+	VP Layer	AF-Layer
+	Update Fields	Felder aktualisieren
