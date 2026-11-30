@@ -1,0 +1,1695 @@
+# DraftCraft Amharic (አማርኛ) interface catalog — original translations.
+# License: MIT OR Apache-2.0 (the repository LICENSE-MIT and LICENSE-APACHE).
+# Written from DraftCraft's English strings by WithShalom (Shalom) with Claude Code (AI-assisted); not yet reviewed by a native speaker.
+# No proprietary translations or other products' string tables were consulted or copied.
+# UTF-8: context<TAB>English source<TAB>translation.
+# Empty context = ordinary label; @plural = |-separated plural forms with {n}.
+# Keep command IDs, keywords, technology/product names and user data unchanged.
+	  Cancel  	  ይቅር  
+	  OK  	  እሺ  
+	 or [	 ወይም [
+	% of all commits	ከሁሉም ኮሚቶች %
+	* Wildcard Match	* የዱር ምልክት ማዛመጃ
+	*VARIES*	*የተለያየ*
+	+  |  Top  |  2D Wireframe	+  |  ላይ  |  2D ሽቦ ፍሬም
+	+Bin	+ባይነሪ
+	+LOC	+LOC
+	1 Viewport	1 የእይታ መስኮት
+	2 Points	2 ነጥቦች
+	2 Viewports	2 የእይታ መስኮቶች
+	2D Solid	2D ጠጣር
+	3 Points	3 ነጥቦች
+	3 Viewports	3 የእይታ መስኮቶች
+	3D Face	3D ገጽ
+	3D Mouse	3D አይጥ
+	3D Mouse Navigation	የ3D አይጥ ዳሰሳ
+	3D Mouse...	3D አይጥ...
+	3D Operations	የ3D ክዋኔዎች
+	3D Polyline	3D ፖሊላይን
+	3D mouse busy, possibly 3DxWare or missing device permissions	3D አይጡ ተይዟል; ምናልባት 3DxWare ወይም የመሣሪያ ፈቃዶች ጎድለዋል
+	3D mouse connected	3D አይጥ ተገናኝቷል
+	3D mouse disconnected	3D አይጥ ተቋርጧል
+	3D mouse input could not be started	የ3D አይጥ ግብዓት ሊጀመር አልቻለም
+	3D mouse input is unavailable on this platform	የ3D አይጥ ግብዓት በዚህ መድረክ ላይ አይገኝም
+	4 Viewports	4 የእይታ መስኮቶች
+	< Less than	< ያነሰ
+	<> Not Equal	<> እኩል ያልሆነ
+	= Equals	= እኩል
+	> Greater than	> የበለጠ
+	A built-in table: editing it keeps an edited copy in the drawing.	አብሮ የተሰራ ሰንጠረዥ: ማርትዕ የተስተካከለ ቅጂ በስዕሉ ውስጥ ያስቀምጣል.
+	A drawing opened from a file keeps that file's format.	ከፋይል የተከፈተ ስዕል የዚያን ፋይል ቅርጸት ይይዛል.
+	A variable name starts with a letter and has only letters, digits and _	የተለዋዋጭ ስም በፊደል ይጀምራል; ፊደላትን, አሃዞችን እና _ ብቻ ይይዛል
+	About	ስለ
+	About DraftCraft	ስለ DraftCraft
+	Absolute	ፍጹም
+	Accessibility	ተደራሽነት
+	Add	አክል
+	Add Current Scale	የአሁኑን መጠን አክል
+	Add Leader	መሪ መስመር አክል
+	Add Vertex	ጫፍ አክል
+	Add/Delete Scales...	መጠኖችን አክል/ሰርዝ...
+	Additional angles	ተጨማሪ ማዕዘኖች
+	Align	አሰልፍ
+	Align Text	ጽሑፍ አሰልፍ
+	Aligned	የተሰለፈ
+	All	ሁሉም
+	All Annotation Objects	ሁሉም የማብራሪያ ነገሮች
+	All Scales	ሁሉም መጠኖች
+	All Used Layers	ሁሉም ጥቅም ላይ የዋሉ ንብርብሮች
+	All files	ሁሉም ፋይሎች
+	An array that would create more objects than this is refused.	ከዚህ በላይ ነገሮችን የሚፈጥር ድርድር አይፈቀድም.
+	Angle	ማዕዘን
+	Angular	ማዕዘናዊ
+	Annotation Visibility	የማብራሪያ ታይነት
+	Annotation scale	የማብራሪያ መጠን
+	Annotative Object Scale	የማብራሪያ ነገር መጠን
+	Annotative Update	የማብራሪያ ማዘመን
+	Apparent Intersection	የሚመስል መገናኛ
+	Append to current selection set	አሁን ባለው የምርጫ ስብስብ ላይ ጨምር
+	Apply	ተግብር
+	Apply to:	ተግብር ለ:
+	Apply true color	እውነተኛ ቀለም ተግብር
+	Arc	ቅስት
+	Arc Length	የቅስት ርዝመት
+	Area	ስፋት
+	Arrange Panel	ፓነል አደራጅ
+	Array	ድርድር
+	Attach	አያይዝ
+	Attach DWG...	DWG አያይዝ...
+	Attribute	መገለጫ
+	Attribute Definition	የመገለጫ ፍቺ
+	Attribute Display	የመገለጫ ማሳያ
+	Audit	ኦዲት
+	Auto (system language)	ራስ-ሰር (የስርዓቱ ቋንቋ)
+	Auto Constrain	ራስ-ሰር ገደብ
+	AutoConstrain	ራስ-ሰር ገደብ
+	Automatic save every	ራስ-ሰር ማስቀመጥ በየ
+	Automatic save file location	የራስ-ሰር ማስቀመጫ ፋይል ቦታ
+	Axis, End	ዘንግ, መጨረሻ
+	Base	መሠረት
+	Baseline	የመሠረት መስመር
+	Batch Publish	የጅምላ ህትመት
+	Batch Publish...	የጅምላ ህትመት...
+	Binary assets added	የታከሉ ባይነሪ ንብረቶች
+	Binary assets removed	የተወገዱ ባይነሪ ንብረቶች
+	Bind	አስር
+	Bind...	አስር...
+	Blend	አዋህድ
+	Block	ብሎክ
+	Block Attribute Manager...	የብሎክ መገለጫ አስተዳዳሪ...
+	Block Description...	የብሎክ መግለጫ...
+	Block Editor	የብሎክ አርታዒ
+	Block Reference	የብሎክ ማጣቀሻ
+	Block...	ብሎክ...
+	Blocks	ብሎኮች
+	Blue	ሰማያዊ
+	Bold	ደማቅ
+	Boolean	ቡሊያን
+	Boundary	ወሰን
+	Boundary...	ወሰን...
+	Box	ሳጥን
+	Break	ስበር
+	Break At Point	በነጥብ ላይ ስበር
+	Bring Above Objects	ከነገሮች በላይ አምጣ
+	Bring Annotations to Front	ማብራሪያዎችን ወደ ፊት አምጣ
+	Bring to Front	ወደ ፊት አምጣ
+	Bulleted list	ነጥበ ምልክት ያለው ዝርዝር
+	ByBlock	በብሎክ (ByBlock)
+	ByColor	በቀለም (ByColor)
+	ByLayer	በንብርብር (ByLayer)
+	DraftCraft Help	የDraftCraft እገዛ
+	DraftCraft keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts.	DraftCraft እነዚህን ምርጫዎች, የነገር ማጣበቂያ ሁነታዎችን እና የስዕል መቀያየሪያዎችን ለተጠቃሚ መለያዎ ያስቀምጣል; ሲጀምርም ይመልሳቸዋል.
+	Calibrate	አስተካክል
+	Calibrate 3D Mouse	3D አይጥ አስተካክል
+	Cancel	ይቅር
+	Cartesian (x, y)	ካርቴዥያን (x, y)
+	Center	መሃል
+	Center Line	የመሃል መስመር
+	Center Mark	የመሃል ምልክት
+	Center X	መሃል X
+	Center Y	መሃል Y
+	Center Z	መሃል Z
+	Center, Diameter	መሃል, ዲያሜትር
+	Center, Radius	መሃል, ራዲየስ
+	Center, Start, Angle	መሃል, መነሻ, ማዕዘን
+	Center, Start, End	መሃል, መነሻ, መጨረሻ
+	Center, Start, Length	መሃል, መነሻ, ርዝመት
+	Chamfer	ማዕዘን ሸርፍ
+	Change Space	ቦታ ቀይር
+	Change to Current Layer	ወደ አሁኑ ንብርብር ቀይር
+	Changed: {n}	የተቀየሩ: {n}
+	Changes apply at once and are kept for next time.	ለውጦች ወዲያውኑ ይተገበራሉ; ለሚቀጥለው ጊዜም ይቀመጣሉ.
+	Circle	ክብ
+	Circumference	ዙሪያ
+	Clear	አጽዳ
+	Clear Command History	የትእዛዝ ታሪክ አጽዳ
+	Reset Suggestion Order	የጥቆማ ቅደም ተከተል ዳግም አስጀምር
+	Clear History	ታሪክ አጽዳ
+	Clip	ቁረጥ
+	Clip Viewport	የእይታ መስኮት ቁረጥ
+	Clipboard	ቅንጥብ ሰሌዳ
+	Close	ዝጋ
+	Close All	ሁሉንም ዝጋ
+	Close All Other Drawings	ሌሎቹን ስዕሎች በሙሉ ዝጋ
+	Close Array Editing	የድርድር ማርትዕን ዝጋ
+	Close Comparison	ንጽጽርን ዝጋ
+	Export Comparison	ንጽጽርን ላክ
+	Closed	የተዘጋ
+	Coincident	ተገጣጣሚ
+	Collapse Palettes	ፓሌቶችን አጥብብ
+	Collapse Tool Sets	የመሣሪያ ስብስቦችን አጥብብ
+	Collinear	በአንድ መስመር ላይ
+	Color	ቀለም
+	Color 8	ቀለም 8
+	Color 9	ቀለም 9
+	Color Index	የቀለም መረጃ ጠቋሚ
+	Color-dependent	በቀለም ላይ የተመሠረተ
+	Color...	ቀለም...
+	Command Aliases	የትእዛዝ ተለዋጭ ስሞች
+	Command History	የትእዛዝ ታሪክ
+	Command Line	የትእዛዝ መስመር
+	Command Line History Lines	የትእዛዝ መስመር ታሪክ መስመሮች
+	Command Reference	የትእዛዝ ማጣቀሻ
+	Command line history	የትእዛዝ መስመር ታሪክ
+	Commits	ኮሚቶች
+	Company	ኩባንያ
+	Compare Drawings...	ስዕሎችን አወዳድር...
+	Computer-aided design and drafting: an open-source, clean-room CAD application written in pure Rust.	በኮምፒውተር የታገዘ ንድፍ እና ስዕል: በንጹህ Rust የተጻፈ ክፍት ምንጭ, ንጹህ-ክፍል CAD መተግበሪያ.
+	Concentric	ተመሳሳይ መሃል
+	Cone	ኮን
+	Constraint Bars	የገደብ አሞሌዎች
+	Constraint Settings	የገደብ ቅንብሮች
+	Construction Line	የግንባታ መስመር
+	Contents	ይዘቶች
+	Continue	ቀጥል
+	Contributors	አስተዋጽዖ አበርካቾች
+	Control Vertices	የቁጥጥር ጫፎች
+	Convert	ቀይር
+	Convert to Arc	ወደ ቅስት ቀይር
+	Convert to Line	ወደ መስመር ቀይር
+	Copy	ቅዳ
+	Copy Full File Path	ሙሉ የፋይል ዱካ ቅዳ
+	Copy History	ታሪክ ቅዳ
+	Copy Layout	አቀማመጥ ቅዳ
+	Copy Nested Objects	የተካተቱ ነገሮችን ቅዳ
+	Copy Selection	ምርጫውን ቅዳ
+	Copy as JSON	እንደ JSON ቅዳ
+	Copy with Base Point	ከመሠረት ነጥብ ጋር ቅዳ
+	Count	ቆጠራ
+	Count List	የቆጠራ ዝርዝር
+	Count Table	የቆጠራ ሰንጠረዥ
+	Create Block	ብሎክ ፍጠር
+	Creates a user parameter	የተጠቃሚ መለኪያ ይፈጥራል
+	Crosshair size	የመስቀለኛ ጠቋሚ መጠን
+	Ctrl+Enter to finish	ለመጨረስ Ctrl+Enter
+	Current Scale Only	የአሁኑ መጠን ብቻ
+	Current layer	የአሁኑ ንብርብር
+	Current selection	የአሁኑ ምርጫ
+	Current: {color}	የአሁኑ: {color}
+	Cut	ቁረጥ
+	Cut with Base Point	ከመሠረት ነጥብ ጋር ቁረጥ
+	Cyan	ሳያን
+	Cylinder	ሲሊንደር
+	DWG	DWG
+	DWG Reference...	የDWG ማጣቀሻ...
+	DXF	DXF
+	Dark	ጨለማ
+	Data Extraction...	የውሂብ ማውጣት...
+	Data Link...	የውሂብ አገናኝ...
+	Default	ነባሪ
+	Default Save Format	ነባሪ የማስቀመጫ ቅርጸት
+	Default Save Version	ነባሪ የማስቀመጫ ስሪት
+	Default save version	ነባሪ የማስቀመጫ ስሪት
+	Define Attributes	መገለጫዎችን ግለጽ
+	Define Attributes...	መገለጫዎችን ግለጽ...
+	Defined width	የተወሰነ ወርድ
+	Degree	ደረጃ
+	Degrees of Freedom	የነፃነት ደረጃዎች
+	Degrees of freedom: {n}	የነፃነት ደረጃዎች: {n}
+	Delete	ሰርዝ
+	Delete Column	ዓምድ ሰርዝ
+	Delete Constraints	ገደቦችን ሰርዝ
+	Delete Current Scale	የአሁኑን መጠን ሰርዝ
+	Delete Dimension Style	የልኬት ዘይቤ ሰርዝ
+	Delete Duplicate Objects	የተባዙ ነገሮችን ሰርዝ
+	Delete Layer	ንብርብር ሰርዝ
+	Delete Layer State	የንብርብር ሁኔታ ሰርዝ
+	Delete Layout	አቀማመጥ ሰርዝ
+	Delete Row	ረድፍ ሰርዝ
+	Delete Text Style	የጽሑፍ ዘይቤ ሰርዝ
+	Delta X	ዴልታ X
+	Delta Y	ዴልታ Y
+	Description	መግለጫ
+	Deselect All	ሁሉንም አትምረጥ
+	Detach	ለይ
+	Diameter	ዲያሜትር
+	Dim style	የልኬት ዘይቤ
+	Dimension	ልኬት
+	Dimension Break	የልኬት መስበሪያ
+	Dimension Edit	ልኬት አርትዕ
+	Dimension Objects Only	የልኬት ነገሮች ብቻ
+	Dimension Space	የልኬት ክፍተት
+	Dimension Style Override	የልኬት ዘይቤ መሻሪያ
+	Dimension Style...	የልኬት ዘይቤ...
+	Dimension Text Edit	የልኬት ጽሑፍ አርትዕ
+	Dimension style	የልኬት ዘይቤ
+	Dimensional Constraint	የልኬት ገደብ
+	Dimensional Constraint Parameters	የልኬት ገደብ መለኪያዎች
+	Dimensional Constraints	የልኬት ገደቦች
+	Disassociate Dimensions	ልኬቶችን አላቅቅ
+	Display	ማሳያ
+	Display name	የማሳያ ስም
+	Display plot styles	የህትመት ዘይቤዎችን አሳይ
+	Distance	ርቀት
+	Divide	ከፋፍል
+	Do not plot (click: plot)	አትታተም (ጠቅ ያድርጉ: ይታተም)
+	Donut	ቀለበት
+	Double-click to edit the description	መግለጫውን ለማርትዕ ሁለቴ ጠቅ ያድርጉ
+	Down	ወደ ታች
+	Drafting	ስዕል
+	Drafting Settings	የስዕል ቅንብሮች
+	Drafting Settings...	የስዕል ቅንብሮች...
+	Draw	ሣል
+	Draw Order	የስዕል ቅደም ተከተል
+	Drawing (DWG)	ስዕል (DWG)
+	Drawing (DXF)	ስዕል (DXF)
+	Drawing Limits	የስዕል ወሰኖች
+	Drawing Recovery Manager...	የስዕል መልሶ ማግኛ አስተዳዳሪ...
+	Drawing Template (DWT)	የስዕል አብነት (DWT)
+	Drawing Utilities	የስዕል መገልገያዎች
+	Drawing as bytes	ስዕል እንደ ባይቶች
+	Drawings (DWG, DXF)	ስዕሎች (DWG, DXF)
+	Drawings with no file yet are saved in the default version. 0 minutes turns automatic save off.	ገና ፋይል የሌላቸው ስዕሎች በነባሪው ስሪት ይቀመጣሉ. 0 ደቂቃ ራስ-ሰር ማስቀመጥን ያጠፋል.
+	Dynamic	ተለዋዋጭ
+	Dynamic Dimensions	ተለዋዋጭ ልኬቶች
+	Dynamic Input	ተለዋዋጭ ግብዓት
+	Dynamic Input (F12)	ተለዋዋጭ ግብዓት (F12)
+	Edit	አርትዕ
+	Edit Array	ድርድር አርትዕ
+	Edit Attributes...	መገለጫዎችን አርትዕ...
+	Edit Table Cell	የሰንጠረዥ ሕዋስ አርትዕ
+	Edit Text...	ጽሑፍ አርትዕ...
+	Elevation	ከፍታ
+	Ellipse	ኤሊፕስ
+	Elliptical Arc	ኤሊፕሳዊ ቅስት
+	Enable 3D mouse navigation	የ3D አይጥ ዳሰሳን አንቃ
+	Enable Dynamic Input (F12)	ተለዋዋጭ ግብዓትን አንቃ (F12)
+	End Object Isolation	የነገር መለየትን አቁም
+	End Width	የመጨረሻ ወርድ
+	End X	መጨረሻ X
+	End Y	መጨረሻ Y
+	End angle	የመጨረሻ ማዕዘን
+	Endpoint	የመጨረሻ ነጥብ
+	Enter	Enter
+	Enter Top, Zero or Bottom.	Top, Zero ወይም Bottom ያስገቡ.
+	Enter a fit data option	የማስማሚያ ውሂብ አማራጭ ያስገቡ
+	Enter a pattern name	የንድፍ ስም ያስገቡ
+	Enter a vertex editing option	የጫፍ ማርትዕ አማራጭ ያስገቡ
+	Enter an option	አማራጭ ያስገቡ
+	Enter angle of xline	የግንባታ መስመሩን ማዕዘን ያስገቡ
+	Enter angle of xline (0)	የግንባታ መስመሩን ማዕዘን ያስገቡ (0)
+	Enter area of rectangle in current units	የአራት ማዕዘኑን ስፋት በአሁኑ አሃዶች ያስገቡ
+	Enter attribute prompt	የመገለጫ ጥያቄ ያስገቡ
+	Enter attribute tag name	የመገለጫ መለያ ስም ያስገቡ
+	Enter attribute value	የመገለጫ እሴት ያስገቡ
+	Enter block name	የብሎክ ስም ያስገቡ
+	Enter constraint type	የገደብ ዓይነት ያስገቡ
+	Enter continuity	ቀጣይነት ያስገቡ
+	Enter default attribute value	ነባሪ የመገለጫ እሴት ያስገቡ
+	Enter degree of spline	የስፕላይኑን ደረጃ ያስገቡ
+	Enter delta angle	የማዕዘን ልዩነት ያስገቡ
+	Enter delta length	የርዝመት ልዩነት ያስገቡ
+	Enter dimension text	የልኬት ጽሑፍ ያስገቡ
+	Enter dimension text (<> = measurement)	የልኬት ጽሑፍ ያስገቡ (<> = ልኬቱ)
+	Enter dimension value or [name=expression]	የልኬት እሴት ያስገቡ ወይም [ስም=መግለጫ]
+	Enter dimension variable name to override	የሚሻረውን የልኬት ተለዋዋጭ ስም ያስገቡ
+	Enter justification type	የአሰላለፍ ዓይነት ያስገቡ
+	Enter leader text	የመሪ መስመር ጽሑፍ ያስገቡ
+	Enter mline scale	የባለብዙ መስመር መጠን ያስገቡ
+	Enter mode	ሁነታ ያስገቡ
+	Enter name of block to insert	የሚገባውን ብሎክ ስም ያስገቡ
+	Enter new text	አዲስ ጽሑፍ ያስገቡ
+	Enter next point	ቀጣዩን ነጥብ ያስገቡ
+	Enter number of columns	የዓምዶችን ብዛት ያስገቡ
+	Enter number of data rows	የውሂብ ረድፎችን ብዛት ያስገቡ
+	Enter number of items	የንጥሎችን ብዛት ያስገቡ
+	Enter number of items along path	በዱካው ላይ ያሉ ንጥሎችን ብዛት ያስገቡ
+	Enter number of sides	የጎኖችን ብዛት ያስገቡ
+	Enter number of turns	የዙሮችን ብዛት ያስገቡ
+	Enter percentage length	የርዝመት መቶኛ ያስገቡ
+	Enter rectangle length	የአራት ማዕዘኑን ርዝመት ያስገቡ
+	Enter rectangle width	የአራት ማዕዘኑን ወርድ ያስገቡ
+	Enter scale factor	የመጠን ብዜት ያስገቡ
+	Enter text	ጽሑፍ ያስገቡ
+	Enter text (use \P for new paragraphs)	ጽሑፍ ያስገቡ (ለአዲስ አንቀጽ \P ይጠቀሙ)
+	Enter the number of segments	የክፍሎችን ብዛት ያስገቡ
+	Enter twist direction of helix	የሄሊክሱን የመጠምዘዝ አቅጣጫ ያስገቡ
+	Entire drawing	ሙሉ ስዕሉ
+	Equal	እኩል
+	Erase	አጥፋ
+	Evaluate	አስላ
+	Exclude from new selection set	ከአዲሱ የምርጫ ስብስብ አግልል
+	Explode	በትን
+	Export	ላክ
+	Export Table	ሰንጠረዥ ላክ
+	Export to PDF...	ወደ PDF ላክ...
+	Export...	ላክ...
+	Expression	መግለጫ
+	Extend	አስረዝም
+	Extension	ቅጥያ
+	Extents	ወሰኖች
+	External Reference	ውጫዊ ማጣቀሻ
+	External References	ውጫዊ ማጣቀሻዎች
+	Extrude	ግፋ
+	File	ፋይል
+	File Tab	የፋይል ትር
+	Fillet	ማዕዘን አጠጋጋ
+	Filter	አጣራ
+	Filters	ማጣሪያዎች
+	Find and Replace	ፈልግ እና ተካ
+	Find...	ፈልግ...
+	First	የመጀመሪያ
+	First commit	የመጀመሪያ ኮሚት
+	Fit Points	የማስማሚያ ነጥቦች
+	Fix	ቋሚ አድርግ
+	Flatten Objects	ነገሮችን ጠፍጣፋ አድርግ
+	Format	ቅርጸት
+	Freehand	ነፃ እጅ
+	Freeze	አቀዝቅዝ
+	Freeze Layer	ንብርብር አቀዝቅዝ
+	Freeze in new viewports	በአዲስ የእይታ መስኮቶች አቀዝቅዝ
+	Freeze/Thaw	አቀዝቅዝ/አቅልጥ
+	Freeze/Thaw in all viewports	በሁሉም የእይታ መስኮቶች አቀዝቅዝ/አቅልጥ
+	Freeze/Thaw in the current viewport	በአሁኑ የእይታ መስኮት አቀዝቅዝ/አቅልጥ
+	From	ከነጥብ
+	From Template...	ከአብነት...
+	General	አጠቃላይ
+	Geometric Center	ጂኦሜትሪያዊ መሃል
+	Geometric Constraint	ጂኦሜትሪያዊ ገደብ
+	Geometric Constraints	ጂኦሜትሪያዊ ገደቦች
+	Geometry	ጂኦሜትሪ
+	Get Variable	ተለዋዋጭ አግኝ
+	Get View	እይታ አግኝ
+	Get from the Drawing	ከስዕሉ አግኝ
+	Global	ዓለም አቀፍ
+	Global width	አጠቃላይ ወርድ
+	Grab bag	የተለያዩ
+	Gradient	ቅልመት
+	Gradient...	ቅልመት...
+	Grayscale	ግራጫ ሚዛን
+	Green	አረንጓዴ
+	Grid (F7)	ፍርግርግ (F7)
+	Grid Display	የፍርግርግ ማሳያ
+	Grid On (F7)	ፍርግርግ በርቷል (F7)
+	Grid snap	የፍርግርግ ማጣበቂያ
+	Grid spacing	የፍርግርግ ክፍተት
+	Grip Edit	በመያዣ አርትዕ
+	Grip Mirror	በመያዣ አንጸባርቅ
+	Grip Option	የመያዣ አማራጭ
+	Grip Rotate	በመያዣ አሽከርክር
+	Grip Scale	በመያዣ መጠን ቀይር
+	Grip Stretch	በመያዣ ዘርጋ
+	Grip size	የመያዣ መጠን
+	Group	ቡድን
+	Group Edit	ቡድን አርትዕ
+	Group Options	የቡድን አማራጮች
+	Group Selection	የቡድን ምርጫ
+	Hatch	ሀች
+	Hatch Edit	ሀች አርትዕ
+	Hatch Pattern	የሀች ንድፍ
+	Hatch Patterns	የሀች ንድፎች
+	Hatch...	ሀች...
+	Height	ቁመት
+	Height: {height}	ቁመት: {height}
+	Helix	ሄሊክስ
+	Help	እገዛ
+	Hide All	ሁሉንም ደብቅ
+	Hide All Constraint Bars	ሁሉንም የገደብ አሞሌዎች ደብቅ
+	Hide All Dynamic Dimensions	ሁሉንም ተለዋዋጭ ልኬቶች ደብቅ
+	Hide DraftCraft	DraftCraftን ደብቅ
+	Hide Layer List	የንብርብር ዝርዝርን ደብቅ
+	Hide Objects	ነገሮችን ደብቅ
+	Hide Others	ሌሎችን ደብቅ
+	Hide Palette	ፓሌት ደብቅ
+	Hide Palettes	ፓሌቶችን ደብቅ
+	History	ታሪክ
+	Hold Shift to add to the selection	ወደ ምርጫው ለመጨመር Shiftን ይያዙ
+	Home	መነሻ
+	Horizontal	አግድም
+	HorizontalDistance	አግድም ርቀት
+	How to apply:	እንዴት እንደሚተገበር:
+	ID Point	የነጥብ መለያ
+	Import	አስመጣ
+	Import...	አስመጣ...
+	In	አቅርብ
+	In-window Menu Bar	በመስኮት ውስጥ ያለ የምናሌ አሞሌ
+	Include in new selection set	በአዲሱ የምርጫ ስብስብ ውስጥ አካትት
+	Increment angle	የማዕዘን ጭማሪ
+	Index Color	የመረጃ ጠቋሚ ቀለም
+	Index color: {index}	የመረጃ ጠቋሚ ቀለም: {index}
+	Infer Constraints	ገደቦችን ገምት
+	Inquiry	መጠይቅ
+	Insert	አስገባ
+	Insert Block	ብሎክ አስገባ
+	Insert Column	ዓምድ አስገባ
+	Insert Row	ረድፍ አስገባ
+	Insert Table Formula	የሰንጠረዥ ቀመር አስገባ
+	Insert tab	ማስገቢያ ትር
+	Insert this block	ይህን ብሎክ አስገባ
+	Insertion	ማስገቢያ
+	Insertion X	ማስገቢያ X
+	Insertion Y	ማስገቢያ Y
+	Insertion Z	ማስገቢያ Z
+	Inspect Constraints	ገደቦችን መርምር
+	Inspect Drawing	ስዕሉን መርምር
+	Inspection	ምርመራ
+	Interface Language	የበይነገጽ ቋንቋ
+	Interface Theme	የበይነገጽ ገጽታ
+	Interface language	የበይነገጽ ቋንቋ
+	Interface theme	የበይነገጽ ገጽታ
+	Intersect	የጋራ ክፍል
+	Intersection	መገናኛ
+	Isolate	ለይቶ አሳይ
+	Isolate Layer	ንብርብር ለይቶ አሳይ
+	Isolate Objects	ነገሮችን ለይቶ አሳይ
+	Isometric Drafting	ኢሶሜትሪክ ስዕል
+	Isometric Plane	ኢሶሜትሪክ ገጽ
+	Isometric snap	ኢሶሜትሪክ ማጣበቂያ
+	Jogged	የተጣመመ
+	Jogged Linear	የተጣመመ ቀጥተኛ
+	Join	አገናኝ
+	Keep an editable copy of this table in the drawing	የዚህን ሰንጠረዥ ሊስተካከል የሚችል ቅጂ በስዕሉ ውስጥ አቆይ
+	Keep the system cursor visible over the drawing area	የስርዓቱን ጠቋሚ በስዕል ቦታው ላይ እንዲታይ አቆይ
+	Language	ቋንቋ
+	Largest array	ትልቁ ድርድር
+	Last	የመጨረሻ
+	Last commit	የመጨረሻ ኮሚት
+	Layer	ንብርብር
+	Layer Delete	ንብርብር ሰርዝ
+	Layer Match	ንብርብር አዛምድ
+	Layer Merge	ንብርብር አዋህድ
+	Layer Off	ንብርብር አጥፋ
+	Layer Properties	የንብርብር ባህሪያት
+	Layer Properties Manager	የንብርብር ባህሪያት አስተዳዳሪ
+	Layer Properties Manager — current viewport	የንብርብር ባህሪያት አስተዳዳሪ — የአሁኑ የእይታ መስኮት
+	Layer State	የንብርብር ሁኔታ
+	Layer States Manager...	የንብርብር ሁኔታዎች አስተዳዳሪ...
+	Layer Tools	የንብርብር መሣሪያዎች
+	Layer contains objects (double-click to make current)	ንብርብሩ ነገሮች አሉት (የአሁኑ ለማድረግ ሁለቴ ጠቅ ያድርጉ)
+	Layer is empty (double-click to make current)	ንብርብሩ ባዶ ነው (የአሁኑ ለማድረግ ሁለቴ ጠቅ ያድርጉ)
+	Layers	ንብርብሮች
+	Layers Palette	የንብርብሮች ፓሌት
+	Layers displayed: {shown} of {total}.   Current layer: {layer}	የሚታዩ ንብርብሮች: {shown} ከ{total}.   የአሁኑ ንብርብር: {layer}
+	Layout	አቀማመጥ
+	Layout list	የአቀማመጥ ዝርዝር
+	Layout paper	የአቀማመጥ ወረቀት
+	Layout {name}: {table}	አቀማመጥ {name}: {table}
+	Leader	መሪ መስመር
+	Leaders Only	መሪ መስመሮች ብቻ
+	Left	ግራ
+	Left device button: zoom extents. Right device button: calibrate.	የመሣሪያው ግራ አዝራር: ወደ ወሰኖች አጉላ. የመሣሪያው ቀኝ አዝራር: አስተካክል.
+	Length	ርዝመት
+	Length X	ርዝመት X
+	Length Y	ርዝመት Y
+	Lengthen	አስረዝም/አሳጥር
+	Light	ብሩህ
+	Line	መስመር
+	Line delta	የመስመር ልዩነት
+	Linear	ቀጥተኛ
+	Lines +/−	መስመሮች +/−
+	Lines added	የታከሉ መስመሮች
+	Lines deleted	የተሰረዙ መስመሮች
+	Lines of Command History	የትእዛዝ ታሪክ መስመሮች
+	Linetype	የመስመር ዓይነት
+	Linetype Scale	የመስመር ዓይነት መጠን
+	Linetype scale	የመስመር ዓይነት መጠን
+	Linetype...	የመስመር ዓይነት...
+	Lineweight	የመስመር ውፍረት
+	Lineweight...	የመስመር ውፍረት...
+	List	ዝርዝር
+	List Blocks	ብሎኮችን ዘርዝር
+	List Dimension Styles	የልኬት ዘይቤዎችን ዘርዝር
+	List Groups	ቡድኖችን ዘርዝር
+	List Layer States	የንብርብር ሁኔታዎችን ዘርዝር
+	List Layouts	አቀማመጦችን ዘርዝር
+	List System Variables	የስርዓት ተለዋዋጮችን ዘርዝር
+	List Text Styles	የጽሑፍ ዘይቤዎችን ዘርዝር
+	Load all	ሁሉንም ጫን
+	Load...	ጫን...
+	Loaded	ተጭኗል
+	Loaded linetypes	የተጫኑ የመስመር ዓይነቶች
+	Lock	ቆልፍ
+	Lock Layer	ንብርብር ቆልፍ
+	Lock viewport	የእይታ መስኮት ቆልፍ
+	Lock/Unlock	ቆልፍ/ክፈት
+	Loft	ሎፍት
+	Ltscale	የመስመር ዓይነት መጠን
+	MIT OR Apache-2.0. Not affiliated with Autodesk, Inc.	MIT OR Apache-2.0. ከAutodesk, Inc. ጋር ግንኙነት የለውም.
+	MODEL	ሞዴል
+	MText	MText
+	Magenta	ማጀንታ
+	Major line every	ዋና መስመር በየ
+	Make Current	የአሁኑ አድርግ
+	Make Object's Layer Current	የነገሩን ንብርብር የአሁኑ አድርግ
+	Make it a block of this drawing, keeping its layer names	ይህን የዚህ ስዕል ብሎክ አድርግ, የንብርብር ስሞቹን እንደያዘ
+	Make it a block of this drawing; its layers become NAME$0$LAYER	ይህን የዚህ ስዕል ብሎክ አድርግ; ንብርብሮቹ NAME$0$LAYER ይሆናሉ
+	Make...	ፍጠር...
+	Match Layer	ንብርብር አዛምድ
+	Match Properties	ባህሪያትን አዛምድ
+	Measure	ለካ
+	Measure Distance	ርቀት ለካ
+	Measure Geometry	ጂኦሜትሪ ለካ
+	Merge Cells	ሕዋሶችን አዋህድ
+	Merged PRs	የተዋሃዱ PRዎች
+	Mid Between 2 Points	በ2 ነጥቦች መካከል ያለው መሃል
+	Midpoint	መካከለኛ ነጥብ
+	Mirror	አንጸባርቅ
+	Model	ሞዴል
+	Model Space (in viewport)	የሞዴል ቦታ (በእይታ መስኮት ውስጥ)
+	Model background	የሞዴል ዳራ
+	Modeling	ሞዴሊንግ
+	Models	ሞዴሎች
+	Modify	አሻሽል
+	More toolbar commands	ተጨማሪ የመሣሪያ አሞሌ ትእዛዞች
+	Move	አንቀሳቅስ
+	Move sideways to pan; push/pull or twist to zoom.	ለማንሸራተት ወደ ጎን ያንቀሳቅሱ; ለማጉላት ይግፉ/ይጎትቱ ወይም ያጣምሙ.
+	Multileader	ባለብዙ መሪ መስመር
+	Multileader Style...	የባለብዙ መሪ መስመር ዘይቤ...
+	Multileader style	የባለብዙ መሪ መስመር ዘይቤ
+	Multiline	ባለብዙ መስመር
+	Multiline Style...	የባለብዙ መስመር ዘይቤ...
+	Multiline Text	ባለብዙ መስመር ጽሑፍ
+	Multiline Text...	ባለብዙ መስመር ጽሑፍ...
+	Multiline...	ባለብዙ መስመር...
+	Multiple	ብዙ
+	Multiple Point	ብዙ ነጥቦች
+	My	የእኔ
+	My properties: not available yet	የእኔ ባህሪያት: ገና አይገኝም
+	Name	ስም
+	Name (A–Z)	ስም (A–Z)
+	Named	የተሰየመ
+	Named Viewports...	የተሰየሙ የእይታ መስኮቶች...
+	Named Views...	የተሰየሙ እይታዎች...
+	Nearest	ቅርብ
+	New	አዲስ
+	New (metric)	አዲስ (ሜትሪክ)
+	New CTB	አዲስ CTB
+	New Drawing	አዲስ ስዕል
+	New Drawing (⌘N)	አዲስ ስዕል (⌘N)
+	New Drawing...	አዲስ ስዕል...
+	New Layer	አዲስ ንብርብር
+	New Layout	አዲስ አቀማመጥ
+	New STB	አዲስ STB
+	New VP Freeze	በአዲስ የእይታ መስኮት አቀዝቅዝ
+	New Viewports...	አዲስ የእይታ መስኮቶች...
+	New from Template...	ከአብነት አዲስ...
+	New layout	አዲስ አቀማመጥ
+	New state name	የአዲሱ ሁኔታ ስም
+	New style	አዲስ ዘይቤ
+	Next Change	ቀጣይ ለውጥ
+	No	አይ
+	No blocks defined in this drawing.	በዚህ ስዕል ውስጥ የተገለጹ ብሎኮች የሉም.
+	No contributor data was built into this copy.	በዚህ ቅጂ ውስጥ የአስተዋጽዖ አበርካቾች ውሂብ አልተካተተም.
+	No external references are attached.	ምንም ውጫዊ ማጣቀሻ አልተያያዘም.
+	No model credits were built into this copy.	በዚህ ቅጂ ውስጥ የሞዴል ምስጋናዎች አልተካተቱም.
+	No plot style tables.	የህትመት ዘይቤ ሰንጠረዦች የሉም.
+	No saved layer states	የተቀመጡ የንብርብር ሁኔታዎች የሉም
+	No selection	ምንም ምርጫ የለም
+	No supported 3D mouse found	የሚደገፍ 3D አይጥ አልተገኘም
+	Node	ኖድ
+	None	ምንም
+	Normal	መደበኛ
+	Not Found	አልተገኘም
+	Not available	አይገኝም
+	Not available yet	ገና አይገኝም
+	Not loaded	አልተጫነም
+	Numbered list	ቁጥር ያለው ዝርዝር
+	OK	እሺ
+	Object	ነገር
+	Object Snap	የነገር ማጣበቂያ
+	Object Snap (F3)	የነገር ማጣበቂያ (F3)
+	Object Snap On (F3)	የነገር ማጣበቂያ በርቷል (F3)
+	Object Snap Tracking	የነገር ማጣበቂያ ክትትል
+	Object Snap Tracking (F11)	የነገር ማጣበቂያ ክትትል (F11)
+	Object Snap Tracking Settings	የነገር ማጣበቂያ ክትትል ቅንብሮች
+	Object snap aperture	የነገር ማጣበቂያ ክልል
+	Object snap marker size	የነገር ማጣበቂያ ምልክት መጠን
+	Object type:	የነገር ዓይነት:
+	Oblique	ሰያፍ
+	Off	ጠፍቷል
+	Offset	ትይዩ ቅዳ
+	On	በርቷል
+	On/Off	አብራ/አጥፋ
+	Only in this drawing: {n}	በዚህ ስዕል ብቻ: {n}
+	Only in {name}: {n}	በ{name} ብቻ: {n}
+	Oops	የተሰረዘውን መልስ
+	Open	ክፈት
+	Open (⌘O)	ክፈት (⌘O)
+	Open Sample Drawing	የናሙና ስዕል ክፈት
+	Open Xref	ውጫዊ ማጣቀሻ ክፈት
+	Open a drawing first.	መጀመሪያ ስዕል ይክፈቱ.
+	Open and Save	መክፈት እና ማስቀመጥ
+	Open sample drawing	የናሙና ስዕል ክፈት
+	Open...	ክፈት...
+	Operator:	ኦፕሬተር:
+	Options	አማራጮች
+	Options...	አማራጮች...
+	Orbit	ዙሪያውን ዞር
+	Ordinate	ኦርዲኔት
+	Ortho (F8)	ኦርቶ (F8)
+	Ortho Mode	የኦርቶ ሁነታ
+	Ortho Mode (F8)	የኦርቶ ሁነታ (F8)
+	Osnap Settings...	የማጣበቂያ ቅንብሮች...
+	Out	አርቅ
+	Over-constrained	ከመጠን በላይ የተገደበ
+	Overlay	መደራረብ
+	Override	መሻሪያ
+	PAPER	ወረቀት
+	PRs	PRዎች
+	Page Setup Manager	የገጽ ማዋቀሪያ አስተዳዳሪ
+	Page Setup Manager...	የገጽ ማዋቀሪያ አስተዳዳሪ...
+	Pan	አንሸራትት
+	Pan Down	ወደ ታች አንሸራትት
+	Pan Left	ወደ ግራ አንሸራትት
+	Pan Right	ወደ ቀኝ አንሸራትት
+	Pan Up	ወደ ላይ አንሸራትት
+	Pan sensitivity	የማንሸራተት ትብነት
+	Paper Space	የወረቀት ቦታ
+	Parallel	ትይዩ
+	Parameters Manager	የመለኪያዎች አስተዳዳሪ
+	Parametric	መለኪያዊ
+	Paste	ለጥፍ
+	Paste as Block	እንደ ብሎክ ለጥፍ
+	Paste to Command Line	ወደ ትእዛዝ መስመር ለጥፍ
+	Paste to Original Coordinates	ወደ መጀመሪያዎቹ መጋጠሚያዎች ለጥፍ
+	Path Array	የዱካ ድርድር
+	Pattern	ንድፍ
+	Percent	መቶኛ
+	Perpendicular	ቀጤ ነክ
+	Pickbox size	የመምረጫ ሳጥን መጠን
+	Plot	አትም
+	Plot (click: do not plot)	ይታተም (ጠቅ ያድርጉ: አይታተም)
+	Plot Preview	የህትመት ቅድመ እይታ
+	Plot Style Manager	የህትመት ዘይቤ አስተዳዳሪ
+	Plot Style Manager...	የህትመት ዘይቤ አስተዳዳሪ...
+	Plot Style...	የህትመት ዘይቤ...
+	Plot Styles...	የህትመት ዘይቤዎች...
+	Plot Window	የህትመት መስኮት
+	Plot style	የህትመት ዘይቤ
+	Plot style attached to	የህትመት ዘይቤ የተያያዘው ለ
+	Plot style table	የህትመት ዘይቤ ሰንጠረዥ
+	Plot table type	የህትመት ሰንጠረዥ ዓይነት
+	Plotter Manager	የፕሎተር አስተዳዳሪ
+	Plotter Manager...	የፕሎተር አስተዳዳሪ...
+	Plus/minus	ሲደመር/ሲቀነስ
+	Point	ነጥብ
+	Point Filters	የነጥብ ማጣሪያዎች
+	Point Style...	የነጥብ ዘይቤ...
+	Polar (distance < angle)	ዋልታ (ርቀት < ማዕዘን)
+	Polar Array	የዋልታ ድርድር
+	Polar Tracking	የዋልታ ክትትል
+	Polar Tracking (F10)	የዋልታ ክትትል (F10)
+	Polar Tracking On (F10)	የዋልታ ክትትል በርቷል (F10)
+	Polar angle measurement	የዋልታ ማዕዘን መለኪያ
+	Polar distance	የዋልታ ርቀት
+	Polar: {distance} < {angle}°	ዋልታ: {distance} < {angle}°
+	PolarSnap	የዋልታ ማጣበቂያ
+	Polygon	ፖሊጎን
+	Polygonal	ፖሊጎናዊ
+	Polygonal Viewport	ፖሊጎናዊ የእይታ መስኮት
+	Polyline	ፖሊላይን
+	Polyline Edit	ፖሊላይን አርትዕ
+	Position X	አቀማመጥ X
+	Position Y	አቀማመጥ Y
+	Position Z	አቀማመጥ Z
+	Previous	ቀዳሚ
+	Previous Change	ቀዳሚ ለውጥ
+	Previous Layer	ቀዳሚ ንብርብር
+	Primitives	መሠረታዊ ቅርጾች
+	Print	አትም
+	Print...	አትም...
+	Profiles	ፕሮፋይሎች
+	Properties	ባህሪያት
+	Properties Inspector	የባህሪያት መርማሪ
+	Properties:	ባህሪያት:
+	Proxy	ተወካይ ነገር
+	Purge	አጽዳ
+	Pyramid	ፒራሚድ
+	Quadrant	ሩብ
+	Query Entities	ነገሮችን ጠይቅ
+	Quick	ፈጣን
+	Quick Dimension	ፈጣን ልኬት
+	Quick Properties	ፈጣን ባህሪያት
+	Quick Select	ፈጣን ምርጫ
+	Quick Select Properties	የፈጣን ምርጫ ባህሪያት
+	Quick Select...	ፈጣን ምርጫ...
+	QuickCalc	ፈጣን ስሌት
+	QuickCalc Pick	ፈጣን ስሌት መምረጫ
+	Quit DraftCraft	ከDraftCraft ውጣ
+	Radius	ራዲየስ
+	Raster Image	ራስተር ምስል
+	Ray	ጨረር
+	Read-only	ተነባቢ-ብቻ
+	Real name	እውነተኛ ስም
+	Realtime	በቅጽበት
+	Reassociate Dimensions	ልኬቶችን እንደገና አቆራኝ
+	Recalculate Table Formulas	የሰንጠረዥ ቀመሮችን እንደገና አስላ
+	Recent	የቅርብ ጊዜ
+	Recent Commands	የቅርብ ጊዜ ትእዛዞች
+	Recent Input	የቅርብ ጊዜ ግብዓት
+	Recover...	መልሶ አግኝ...
+	Rectangle	አራት ማዕዘን
+	Rectangular	አራት ማዕዘናዊ
+	Rectangular Array	አራት ማዕዘናዊ ድርድር
+	Rectangular snap	አራት ማዕዘናዊ ማጣበቂያ
+	Red	ቀይ
+	Redo	ድገም
+	Redo (⇧⌘Z)	ድገም (⇧⌘Z)
+	Redraw	እንደገና ሣል
+	Reference Manager	የማጣቀሻ አስተዳዳሪ
+	Reference Name	የማጣቀሻ ስም
+	References: {n}	ማጣቀሻዎች: {n}
+	Regen	እንደገና አመንጭ
+	Regen All	ሁሉንም እንደገና አመንጭ
+	Region	ክልል
+	Region/Mass Properties	የክልል/የክብደት ባህሪያት
+	Reinitialize	እንደገና አስጀምር
+	Relative	አንጻራዊ
+	Relative to last segment	ከመጨረሻው ክፍል አንጻር
+	Release the 3D mouse to calibrate its resting position	የእረፍት ቦታውን ለማስተካከል 3D አይጡን ይልቀቁ
+	Reload	እንደገና ጫን
+	Reload All	ሁሉንም እንደገና ጫን
+	Remove	አስወግድ
+	Remove Leader	መሪ መስመር አስወግድ
+	Remove Vertex	ጫፍ አስወግድ
+	Remove the viewport override	የእይታ መስኮቱን መሻሪያ አስወግድ
+	Rename Dimension Style	የልኬት ዘይቤ እንደገና ሰይም
+	Rename Layer	ንብርብር እንደገና ሰይም
+	Rename Layer State	የንብርብር ሁኔታ እንደገና ሰይም
+	Rename Layout	አቀማመጥ እንደገና ሰይም
+	Rename Text Style	የጽሑፍ ዘይቤ እንደገና ሰይም
+	Rename...	እንደገና ሰይም...
+	Repeat {command}	{command} ድገም
+	Replace Block...	ብሎክ ተካ...
+	Requires a point (x,y, @dx,dy or @d<a).	ነጥብ ያስፈልጋል (x,y, @dx,dy ወይም @d<a).
+	Reset Palettes	ፓሌቶችን ዳግም አስጀምር
+	Reset Panel Layout	የፓነል አቀማመጥን ዳግም አስጀምር
+	Reset keeps the interface language.	ዳግም ማስጀመር የበይነገጽ ቋንቋውን ይጠብቃል.
+	Reset to Defaults	ወደ ነባሪዎች መልስ
+	Restore	መልስ
+	Restore Layer State	የንብርብር ሁኔታ መልስ
+	Reverse	ገልብጥ
+	Reverse the order	ቅደም ተከተሉን ገልብጥ
+	Reverse zoom direction	የማጉላት አቅጣጫን ገልብጥ
+	Revision Cloud	የክለሳ ደመና
+	Revolve	አዙር
+	Right	ቀኝ
+	Rotate	አሽከርክር
+	Rotation	ማሽከርከር
+	Run Script...	ስክሪፕት አሂድ...
+	SVG drawings (SVG, SVGZ)	የSVG ስዕሎች (SVG, SVGZ)
+	Save	አስቀምጥ
+	Save (⌘S)	አስቀምጥ (⌘S)
+	Save As	አስቀምጥ እንደ
+	Save As...	አስቀምጥ እንደ...
+	Save Layer State	የንብርብር ሁኔታ አስቀምጥ
+	Save State	ሁኔታ አስቀምጥ
+	Save new drawings as	አዲስ ስዕሎችን አስቀምጥ እንደ
+	Saved Path	የተቀመጠ ዱካ
+	Scale	መጠን ቀይር
+	Scale List...	የመጠን ዝርዝር...
+	Screen magnifiers, screen readers and recorders follow the system cursor.	የስክሪን ማጉያዎች, ስክሪን አንባቢዎች እና መቅረጫዎች የስርዓቱን ጠቋሚ ይከተላሉ.
+	Screening	ማደብዘዝ
+	Search for layer	ንብርብር ፈልግ
+	Search for parameter	መለኪያ ፈልግ
+	Search for pattern	ንድፍ ፈልግ
+	Second and next points:	ሁለተኛ እና ቀጣይ ነጥቦች:
+	Select	ምረጥ
+	Select 2D polyline	2D ፖሊላይን ምረጥ
+	Select All	ሁሉንም ምረጥ
+	Select Objects	ነገሮችን ምረጥ
+	Select Similar	ተመሳሳዮችን ምረጥ
+	Select a 2D polyline.	2D ፖሊላይን ይምረጡ.
+	Select a block reference.	የብሎክ ማጣቀሻ ይምረጡ.
+	Select a circle or arc.	ክብ ወይም ቅስት ይምረጡ.
+	Select a closed polyline	የተዘጋ ፖሊላይን ይምረጡ
+	Select a closed polyline, circle, ellipse or closed spline.	የተዘጋ ፖሊላይን, ክብ, ኤሊፕስ ወይም የተዘጋ ስፕላይን ይምረጡ.
+	Select a closed polyline.	የተዘጋ ፖሊላይን ይምረጡ.
+	Select a curve as the path.	ኩርባን እንደ ዱካ ይምረጡ.
+	Select a dimension constraint type	የልኬት ገደብ ዓይነት ይምረጡ
+	Select a line object	የመስመር ነገር ይምረጡ
+	Select a line object.	የመስመር ነገር ይምረጡ.
+	Select a line or an arc.	መስመር ወይም ቅስት ይምረጡ.
+	Select a line or polyline segment	መስመር ወይም የፖሊላይን ክፍል ይምረጡ
+	Select a line, arc or open polyline.	መስመር, ቅስት ወይም ክፍት ፖሊላይን ይምረጡ.
+	Select a line, arc, circle, polyline, ellipse or spline as the path.	መስመር, ቅስት, ክብ, ፖሊላይን, ኤሊፕስ ወይም ስፕላይን እንደ ዱካ ይምረጡ.
+	Select a line, circle, arc or polyline segment.	መስመር, ክብ, ቅስት ወይም የፖሊላይን ክፍል ይምረጡ.
+	Select a line.	መስመር ይምረጡ.
+	Select a polyline.	ፖሊላይን ይምረጡ.
+	Select a text, mtext, attribute definition or dimension.	ጽሑፍ, mtext, የመገለጫ ፍቺ ወይም ልኬት ይምረጡ.
+	Select an annotation object	የማብራሪያ ነገር ይምረጡ
+	Select an arc or circle	ቅስት ወይም ክብ ይምረጡ
+	Select an arc.	ቅስት ይምረጡ.
+	Select an object	ነገር ይምረጡ
+	Select an object to change	የሚቀየረውን ነገር ይምረጡ
+	Select an object to measure	የሚለካውን ነገር ይምረጡ
+	Select an object.	ነገር ይምረጡ.
+	Select an open curve.	ክፍት ኩርባ ይምረጡ.
+	Select an open line, arc, polyline, ellipse arc or spline.	ክፍት መስመር, ቅስት, ፖሊላይን, የኤሊፕስ ቅስት ወይም ስፕላይን ይምረጡ.
+	Select arc or circle	ቅስት ወይም ክብ ይምረጡ
+	Select arc or polyline arc segment	ቅስት ወይም የፖሊላይን ቅስት ክፍል ይምረጡ
+	Select arc style	የቅስት ዘይቤ ይምረጡ
+	Select arc, circle, line	ቅስት, ክብ, መስመር ይምረጡ
+	Select at least two objects to join.	ለማገናኘት ቢያንስ ሁለት ነገሮችን ይምረጡ.
+	Select circle or arc to add center mark	የመሃል ምልክት የሚጨመርበትን ክብ ወይም ቅስት ይምረጡ
+	Select closed objects (regions, closed polylines, circles).	የተዘጉ ነገሮችን ይምረጡ (ክልሎች, የተዘጉ ፖሊላይኖች, ክቦች).
+	Select first line	የመጀመሪያውን መስመር ይምረጡ
+	Select first line or arc	የመጀመሪያውን መስመር ወይም ቅስት ይምረጡ
+	Select first object	የመጀመሪያውን ነገር ይምረጡ
+	Select first point	የመጀመሪያውን ነጥብ ይምረጡ
+	Select nested objects to copy	የሚቀዱትን የተካተቱ ነገሮች ይምረጡ
+	Select object	ነገር ይምረጡ
+	Select object to dimension	ልኬት የሚደረግለትን ነገር ይምረጡ
+	Select object to divide	የሚከፋፈለውን ነገር ይምረጡ
+	Select object to extend or shift-select to trim	የሚረዝመውን ነገር ይምረጡ ወይም ለመከርከም በShift ይምረጡ
+	Select object to measure	የሚለካውን ነገር ይምረጡ
+	Select object to offset	በትይዩ የሚቀዳውን ነገር ይምረጡ
+	Select object to trim or shift-select to extend	የሚከረከመውን ነገር ይምረጡ ወይም ለማስረዘም በShift ይምረጡ
+	Select objects	ነገሮችን ይምረጡ
+	Select objects (crossing window first corner)	ነገሮችን ይምረጡ (የመሻገሪያ መስኮት የመጀመሪያ ማዕዘን)
+	Select objects first, then choose a command	መጀመሪያ ነገሮችን ይምረጡ, ከዚያ ትእዛዝ ይምረጡ
+	Select objects to array.	የሚደረደሩ ነገሮችን ይምረጡ.
+	Select objects to stretch by crossing-window or crossing-polygon...	የሚዘረጉ ነገሮችን በመሻገሪያ መስኮት ወይም በመሻገሪያ ፖሊጎን ይምረጡ...
+	Select objects:	ነገሮችን ይምረጡ:
+	Select one polyline (Multiple is available through the JSON form).	አንድ ፖሊላይን ይምረጡ (Multiple በJSON ቅጹ በኩል ይገኛል).
+	Select path curve	የዱካ ኩርባ ይምረጡ
+	Select point or object	ነጥብ ወይም ነገር ይምረጡ
+	Select polyline	ፖሊላይን ይምረጡ
+	Select second line	ሁለተኛውን መስመር ይምረጡ
+	Select second line or shift-select to apply corner	ሁለተኛውን መስመር ይምረጡ ወይም ማዕዘን ለመተግበር በShift ይምረጡ
+	Select second object	ሁለተኛውን ነገር ይምረጡ
+	Select second object or shift-select to apply corner	ሁለተኛውን ነገር ይምረጡ ወይም ማዕዘን ለመተግበር በShift ይምረጡ
+	Select second point	ሁለተኛውን ነጥብ ይምረጡ
+	Select spline	ስፕላይን ይምረጡ
+	Select symmetry line	የሲሜትሪ መስመር ይምረጡ
+	Select two points	ሁለት ነጥቦችን ይምረጡ
+	Selection	ምርጫ
+	Selection Cycling	የምርጫ ዑደት
+	Send Hatches to Back	ሀቾችን ወደ ኋላ ላክ
+	Send Under Objects	ከነገሮች በታች ላክ
+	Send to Back	ወደ ኋላ ላክ
+	Services	አገልግሎቶች
+	Set Current	የአሁኑ አድርግ
+	Set Current Dimension Style	የአሁኑን የልኬት ዘይቤ አዘጋጅ
+	Set Current Text Style	የአሁኑን የጽሑፍ ዘይቤ አዘጋጅ
+	Set Current Viewport	የአሁኑን የእይታ መስኮት አዘጋጅ
+	Set Layer Properties	የንብርብር ባህሪያትን አዘጋጅ
+	Set Properties	ባህሪያትን አዘጋጅ
+	Set Table Cell	የሰንጠረዥ ሕዋስ አዘጋጅ
+	Set Table Cell Style	የሰንጠረዥ ሕዋስ ዘይቤ አዘጋጅ
+	Set Variable	ተለዋዋጭ አዘጋጅ
+	Set View	እይታ አዘጋጅ
+	Settings...	ቅንብሮች...
+	Share	አጋራ
+	Show	አሳይ
+	Show All	ሁሉንም አሳይ
+	Show All Constraint Bars	ሁሉንም የገደብ አሞሌዎች አሳይ
+	Show All Dynamic Dimensions	ሁሉንም ተለዋዋጭ ልኬቶች አሳይ
+	Show Annotative Objects	የማብራሪያ ነገሮችን አሳይ
+	Show Layer List	የንብርብር ዝርዝርን አሳይ
+	Show Quick Properties for selected objects	ለተመረጡ ነገሮች ፈጣን ባህሪያትን አሳይ
+	Show System Cursor	የስርዓቱን ጠቋሚ አሳይ
+	Show and hide the tools of this category	የዚህን ምድብ መሣሪያዎች አሳይ እና ደብቅ
+	Show command prompting near the crosshairs	የትእዛዝ ጥያቄዎችን ከመስቀለኛ ጠቋሚው አጠገብ አሳይ
+	Show in Tool Sets	በመሣሪያ ስብስቦች ውስጥ አሳይ
+	Show/Hide Lineweight	የመስመር ውፍረት አሳይ/ደብቅ
+	Show/Hide Transparency	ግልጽነት አሳይ/ደብቅ
+	Single Line Text	ነጠላ መስመር ጽሑፍ
+	Single Point	ነጠላ ነጥብ
+	Single...	ነጠላ...
+	Smooth	ለስላሳ
+	Snap	ማጣበቂያ
+	Snap Mode	የማጣበቂያ ሁነታ
+	Snap Mode (F9)	የማጣበቂያ ሁነታ (F9)
+	Snap On (F9)	ማጣበቂያ በርቷል (F9)
+	Snap Overrides	የማጣበቂያ መሻሪያዎች
+	Snap X spacing	የማጣበቂያ X ክፍተት
+	Snap and Grid	ማጣበቂያ እና ፍርግርግ
+	Snap type	የማጣበቂያ ዓይነት
+	Snap, grid, polar tracking and Dynamic Input:	ማጣበቂያ, ፍርግርግ, የዋልታ ክትትል እና ተለዋዋጭ ግብዓት:
+	Solid	ጠጣር
+	Solid Editing	ጠጣር አርትዕ
+	Sort	ደርድር
+	Specify a point	ነጥብ ይግለጹ
+	Specify a scale for the hatch pattern	ለሀች ንድፉ መጠን ይግለጹ
+	Specify a second extension line origin	የሁለተኛውን የማራዘሚያ መስመር መነሻ ይግለጹ
+	Specify an angle for the hatch pattern	ለሀች ንድፉ ማዕዘን ይግለጹ
+	Specify angle end point	የማዕዘኑን የመጨረሻ ነጥብ ይግለጹ
+	Specify angle of dimension line	የልኬት መስመሩን ማዕዘን ይግለጹ
+	Specify angle of dimension text	የልኬት ጽሑፉን ማዕዘን ይግለጹ
+	Specify angle start point	የማዕዘኑን መነሻ ነጥብ ይግለጹ
+	Specify angle vertex	የማዕዘኑን ጫፍ ይግለጹ
+	Specify angle vertex point	የማዕዘኑን ጫፍ ነጥብ ይግለጹ
+	Specify arc length dimension location	የቅስት ርዝመት ልኬት ቦታ ይግለጹ
+	Specify axis endpoint of ellipse	የኤሊፕሱን የዘንግ መጨረሻ ነጥብ ይግለጹ
+	Specify base diameter	የመሠረቱን ዲያሜትር ይግለጹ
+	Specify base point	የመሠረት ነጥብ ይግለጹ
+	Specify base point or displacement (drag with the middle mouse button for realtime pan)	የመሠረት ነጥብ ወይም መፈናቀል ይግለጹ (በቅጽበት ለማንሸራተት በመሃከለኛው የአይጥ አዝራር ይጎትቱ)
+	Specify base radius	የመሠረቱን ራዲየስ ይግለጹ
+	Specify center of donut	የቀለበቱን መሃል ይግለጹ
+	Specify center of ellipse	የኤሊፕሱን መሃል ይግለጹ
+	Specify center of polygon	የፖሊጎኑን መሃል ይግለጹ
+	Specify center point for circle	የክቡን መሃል ነጥብ ይግለጹ
+	Specify center point of arc	የቅስቱን መሃል ነጥብ ይግለጹ
+	Specify center point of arc (hold Ctrl to switch direction)	የቅስቱን መሃል ነጥብ ይግለጹ (አቅጣጫ ለመቀየር Ctrlን ይያዙ)
+	Specify center point of array	የድርድሩን መሃል ነጥብ ይግለጹ
+	Specify center point of base	የመሠረቱን መሃል ነጥብ ይግለጹ
+	Specify corner of viewport	የእይታ መስኮቱን ማዕዘን ይግለጹ
+	Specify corner of window, enter a scale factor (nX or nXP)	የመስኮቱን ማዕዘን ይግለጹ, የመጠን ብዜት ያስገቡ (nX ወይም nXP)
+	Specify diameter of circle	የክቡን ዲያሜትር ይግለጹ
+	Specify dimension arc line location	የልኬት ቅስት መስመር ቦታ ይግለጹ
+	Specify dimension line location	የልኬት መስመር ቦታ ይግለጹ
+	Specify distance between turns	በዙሮች መካከል ያለውን ርቀት ይግለጹ
+	Specify distance to other axis	ወደ ሌላኛው ዘንግ ያለውን ርቀት ይግለጹ
+	Specify end angle	የመጨረሻ ማዕዘን ይግለጹ
+	Specify end point of arc	የቅስቱን የመጨረሻ ነጥብ ይግለጹ
+	Specify end point of arc (hold Ctrl to switch direction)	የቅስቱን የመጨረሻ ነጥብ ይግለጹ (አቅጣጫ ለመቀየር Ctrlን ይያዙ)
+	Specify ending width	የመጨረሻ ወርድ ይግለጹ
+	Specify ending width for next segment	ለቀጣዩ ክፍል የመጨረሻ ወርድ ይግለጹ
+	Specify endpoint of arc	የቅስቱን መጨረሻ ነጥብ ይግለጹ
+	Specify endpoint of axis	የዘንጉን መጨረሻ ነጥብ ይግለጹ
+	Specify endpoint of line	የመስመሩን መጨረሻ ነጥብ ይግለጹ
+	Specify feature location	የባህሪ ቦታ ይግለጹ
+	Specify fillet radius	የማጠጋጊያ ራዲየስ ይግለጹ
+	Specify fillet radius for rectangles	ለአራት ማዕዘኖች የማጠጋጊያ ራዲየስ ይግለጹ
+	Specify first angle endpoint	የመጀመሪያውን የማዕዘን መጨረሻ ነጥብ ይግለጹ
+	Specify first chamfer distance	የመጀመሪያውን የሸርፍ ርቀት ይግለጹ
+	Specify first chamfer distance for rectangles	ለአራት ማዕዘኖች የመጀመሪያውን የሸርፍ ርቀት ይግለጹ
+	Specify first constraint point	የመጀመሪያውን የገደብ ነጥብ ይግለጹ
+	Specify first corner	የመጀመሪያውን ማዕዘን ይግለጹ
+	Specify first corner point	የመጀመሪያውን የማዕዘን ነጥብ ይግለጹ
+	Specify first destination point	የመጀመሪያውን የመድረሻ ነጥብ ይግለጹ
+	Specify first end point of circle's diameter	የክቡን ዲያሜትር የመጀመሪያ መጨረሻ ነጥብ ይግለጹ
+	Specify first endpoint of edge	የጠርዙን የመጀመሪያ መጨረሻ ነጥብ ይግለጹ
+	Specify first extension line origin	የመጀመሪያውን የማራዘሚያ መስመር መነሻ ይግለጹ
+	Specify first point	የመጀመሪያውን ነጥብ ይግለጹ
+	Specify first point of mirror line	የመስታወት መስመሩን የመጀመሪያ ነጥብ ይግለጹ
+	Specify first point on circle	በክቡ ላይ የመጀመሪያውን ነጥብ ይግለጹ
+	Specify first point on circle: _tan to	በክቡ ላይ የመጀመሪያውን ነጥብ ይግለጹ: _tan to
+	Specify first source point	የመጀመሪያውን የምንጭ ነጥብ ይግለጹ
+	Specify height	ቁመት ይግለጹ
+	Specify helix height	የሄሊክሱን ቁመት ይግለጹ
+	Specify included angle	የተካተተውን ማዕዘን ይግለጹ
+	Specify included angle (hold Ctrl to switch direction)	የተካተተውን ማዕዘን ይግለጹ (አቅጣጫ ለመቀየር Ctrlን ይያዙ)
+	Specify insertion base point	የማስገቢያ መሠረት ነጥብ ይግለጹ
+	Specify insertion point	የማስገቢያ ነጥብ ይግለጹ
+	Specify inside diameter of donut	የቀለበቱን ውስጣዊ ዲያሜትር ይግለጹ
+	Specify leader arrowhead location	የመሪ መስመሩን የቀስት ጫፍ ቦታ ይግለጹ
+	Specify leader endpoint	የመሪ መስመሩን መጨረሻ ነጥብ ይግለጹ
+	Specify leader landing location	የመሪ መስመሩን ማረፊያ ቦታ ይግለጹ
+	Specify length for rectangles	ለአራት ማዕዘኖች ርዝመት ይግለጹ
+	Specify length of chord	የአውታሩን ርዝመት ይግለጹ
+	Specify length of chord (hold Ctrl to switch direction)	የአውታሩን ርዝመት ይግለጹ (አቅጣጫ ለመቀየር Ctrlን ይያዙ)
+	Specify length of segment	የክፍሉን ርዝመት ይግለጹ
+	Specify line width for rectangles	ለአራት ማዕዘኖች የመስመር ወርድ ይግለጹ
+	Specify location for new vertex	ለአዲሱ ጫፍ ቦታ ይግለጹ
+	Specify minimum length of arc	የቅስቱን ዝቅተኛ ርዝመት ይግለጹ
+	Specify new end point	አዲስ የመጨረሻ ነጥብ ይግለጹ
+	Specify new location for marked vertex	ለተለየው ጫፍ አዲስ ቦታ ይግለጹ
+	Specify new width for all segments	ለሁሉም ክፍሎች አዲስ ወርድ ይግለጹ
+	Specify next point	ቀጣዩን ነጥብ ይግለጹ
+	Specify offset distance	የትይዩ ቅጂ ርቀት ይግለጹ
+	Specify opposite corner	ተቃራኒውን ማዕዘን ይግለጹ
+	Specify other corner point	ሌላኛውን የማዕዘን ነጥብ ይግለጹ
+	Specify other endpoint of axis	የዘንጉን ሌላኛው መጨረሻ ነጥብ ይግለጹ
+	Specify outside diameter of donut	የቀለበቱን ውጫዊ ዲያሜትር ይግለጹ
+	Specify point	ነጥብ ይግለጹ
+	Specify point on object for first tangent of circle	ለክቡ የመጀመሪያ ታንጀንት በነገሩ ላይ ነጥብ ይግለጹ
+	Specify point on object for second tangent of circle	ለክቡ ሁለተኛ ታንጀንት በነገሩ ላይ ነጥብ ይግለጹ
+	Specify point on side to offset	ትይዩ ቅጂው በሚሆንበት ጎን ላይ ነጥብ ይግለጹ
+	Specify radius of arc	የቅስቱን ራዲየስ ይግለጹ
+	Specify radius of arc (hold Ctrl to switch direction)	የቅስቱን ራዲየስ ይግለጹ (አቅጣጫ ለመቀየር Ctrlን ይያዙ)
+	Specify radius of circle	የክቡን ራዲየስ ይግለጹ
+	Specify rotation angle	የማሽከርከሪያ ማዕዘን ይግለጹ
+	Specify rotation angle of text	የጽሑፉን የማሽከርከሪያ ማዕዘን ይግለጹ
+	Specify scale factor	የመጠን ብዜት ይግለጹ
+	Specify second angle endpoint	ሁለተኛውን የማዕዘን መጨረሻ ነጥብ ይግለጹ
+	Specify second break point	ሁለተኛውን የመስበሪያ ነጥብ ይግለጹ
+	Specify second chamfer distance for rectangles	ለአራት ማዕዘኖች ሁለተኛውን የሸርፍ ርቀት ይግለጹ
+	Specify second constraint point	ሁለተኛውን የገደብ ነጥብ ይግለጹ
+	Specify second destination point	ሁለተኛውን የመድረሻ ነጥብ ይግለጹ
+	Specify second end point of circle's diameter	የክቡን ዲያሜትር ሁለተኛ መጨረሻ ነጥብ ይግለጹ
+	Specify second endpoint of edge	የጠርዙን ሁለተኛ መጨረሻ ነጥብ ይግለጹ
+	Specify second extension line origin	ሁለተኛውን የማራዘሚያ መስመር መነሻ ይግለጹ
+	Specify second point	ሁለተኛውን ነጥብ ይግለጹ
+	Specify second point of arc	የቅስቱን ሁለተኛ ነጥብ ይግለጹ
+	Specify second point of mirror line	የመስታወት መስመሩን ሁለተኛ ነጥብ ይግለጹ
+	Specify second point on circle	በክቡ ላይ ሁለተኛውን ነጥብ ይግለጹ
+	Specify second point on circle: _tan to	በክቡ ላይ ሁለተኛውን ነጥብ ይግለጹ: _tan to
+	Specify second point or <use first point as displacement>	ሁለተኛውን ነጥብ ይግለጹ ወይም <የመጀመሪያውን ነጥብ እንደ መፈናቀል ተጠቀም>
+	Specify second source point	ሁለተኛውን የምንጭ ነጥብ ይግለጹ
+	Specify side to offset	ትይዩ ቅጂው የሚሆንበትን ጎን ይግለጹ
+	Specify start angle	የመነሻ ማዕዘን ይግለጹ
+	Specify start point	የመነሻ ነጥብ ይግለጹ
+	Specify start point of arc	የቅስቱን መነሻ ነጥብ ይግለጹ
+	Specify start point of polyline	የፖሊላይኑን መነሻ ነጥብ ይግለጹ
+	Specify start point of text	የጽሑፉን መነሻ ነጥብ ይግለጹ
+	Specify starting width	የመነሻ ወርድ ይግለጹ
+	Specify starting width for next segment	ለቀጣዩ ክፍል የመነሻ ወርድ ይግለጹ
+	Specify tangent direction for the start point of arc	ለቅስቱ መነሻ ነጥብ የታንጀንት አቅጣጫ ይግለጹ
+	Specify the elevation for rectangles	ለአራት ማዕዘኖች ከፍታውን ይግለጹ
+	Specify thickness for rectangles	ለአራት ማዕዘኖች ውፍረት ይግለጹ
+	Specify third point on circle	በክቡ ላይ ሦስተኛውን ነጥብ ይግለጹ
+	Specify third point on circle: _tan to	በክቡ ላይ ሦስተኛውን ነጥብ ይግለጹ: _tan to
+	Specify third source point or <continue>	ሦስተኛውን የምንጭ ነጥብ ይግለጹ ወይም <ቀጥል>
+	Specify through point	የማለፊያ ነጥብ ይግለጹ
+	Specify top diameter	የላይኛውን ዲያሜትር ይግለጹ
+	Specify top radius	የላይኛውን ራዲየስ ይግለጹ
+	Specify total angle	ጠቅላላ ማዕዘን ይግለጹ
+	Specify total length	ጠቅላላ ርዝመት ይግለጹ
+	Specify width for rectangles	ለአራት ማዕዘኖች ወርድ ይግለጹ
+	Sphere	ሉል
+	Spline	ስፕላይን
+	Spline Edit	ስፕላይን አርትዕ
+	Stack (type 1/2 then select)	ቁልል (1/2 ይተይቡ ከዚያ ይምረጡ)
+	Standard	መደበኛ
+	Start	ጀምር
+	Start Width	የመነሻ ወርድ
+	Start X	መነሻ X
+	Start Y	መነሻ Y
+	Start angle	የመነሻ ማዕዘን
+	Start, Center, Angle	መነሻ, መሃል, ማዕዘን
+	Start, Center, End	መነሻ, መሃል, መጨረሻ
+	Start, Center, Length	መነሻ, መሃል, ርዝመት
+	Start, End, Angle	መነሻ, መጨረሻ, ማዕዘን
+	Start, End, Direction	መነሻ, መጨረሻ, አቅጣጫ
+	Start, End, Radius	መነሻ, መጨረሻ, ራዲየስ
+	Status	ሁኔታ
+	Status Bar	የሁኔታ አሞሌ
+	Stretch	ዘርጋ
+	Stretch Vertex	ጫፍ ዘርጋ
+	Style: Standard	ዘይቤ: Standard
+	Subtract	ቀንስ
+	Sweep	ጥረግ
+	Switch Drawing	ስዕል ቀይር
+	Switch Layout	አቀማመጥ ቀይር
+	Switch between model space in a viewport and paper space	በእይታ መስኮት ውስጥ ባለ የሞዴል ቦታ እና በወረቀት ቦታ መካከል ቀያይር
+	Symmetric	ሲሜትሪያዊ
+	Synchronize Attributes	መገለጫዎችን አመሳስል
+	Synchronize Multiple-scale Positions	የብዙ-መጠን አቀማመጦችን አመሳስል
+	TOP	ላይ
+	Table	ሰንጠረዥ
+	Table Breaks	የሰንጠረዥ መስበሪያዎች
+	Table Cell Style	የሰንጠረዥ ሕዋስ ዘይቤ
+	Table Style...	የሰንጠረዥ ዘይቤ...
+	Table style	የሰንጠረዥ ዘይቤ
+	Table...	ሰንጠረዥ...
+	Tan, Tan, Radius	ታንጀንት, ታንጀንት, ራዲየስ
+	Tan, Tan, Tan	ታንጀንት, ታንጀንት, ታንጀንት
+	Tangent	ታንጀንት
+	Temporary track point	ጊዜያዊ የክትትል ነጥብ
+	Text	ጽሑፍ
+	Text Editor	የጽሑፍ አርታዒ
+	Text Height	የጽሑፍ ቁመት
+	Text Objects Only	የጽሑፍ ነገሮች ብቻ
+	Text Style...	የጽሑፍ ዘይቤ...
+	Text height	የጽሑፍ ቁመት
+	Text override	የጽሑፍ መሻሪያ
+	Text style	የጽሑፍ ዘይቤ
+	Thaw All Layers	ሁሉንም ንብርብሮች አቅልጥ
+	Thaw Layer	ንብርብር አቅልጥ
+	The aperture is how near the cursor must come to a point for an object snap to find it.	ክልሉ የነገር ማጣበቂያ ነጥብን እንዲያገኝ ጠቋሚው ምን ያህል መቅረብ እንዳለበት ይወስናል.
+	There is nothing here yet.	እዚህ ገና ምንም የለም.
+	Thickness	ውፍረት
+	Time	ጊዜ
+	Time-sensitive right-click: a quick click is Enter, holding opens the menu	ጊዜን የሚያገናዝብ ቀኝ ጠቅታ: ፈጣን ጠቅታ Enter ነው, መያዝ ምናሌውን ይከፍታል
+	To	ወደ
+	To get started, create or open a drawing.	ለመጀመር ስዕል ይፍጠሩ ወይም ይክፈቱ.
+	Toggle PICKADD (off: each pick replaces the selection)	PICKADD ቀያይር (ጠፍቷል: እያንዳንዱ ምርጫ ቀዳሚውን ይተካል)
+	Toggle PICKADD (on: picks add to the selection)	PICKADD ቀያይር (በርቷል: ምርጫዎች ወደ ምርጫው ይጨመራሉ)
+	Tolerance...	መቻቻል...
+	Tool Bar	የመሣሪያ አሞሌ
+	Tool Sets	የመሣሪያ ስብስቦች
+	Tools	መሣሪያዎች
+	Torus	ቶረስ
+	Trace	ወፍራም መስመር
+	Track orthogonally only	በቀጥታ ማዕዘን ብቻ ተከታተል
+	Track using all polar angle settings	ሁሉንም የዋልታ ማዕዘን ቅንብሮች በመጠቀም ተከታተል
+	Transparency	ግልጽነት
+	Trim	ከርክም
+	True Color	እውነተኛ ቀለም
+	Turn All Layers On	ሁሉንም ንብርብሮች አብራ
+	Turn Off Layer	ንብርብር አጥፋ
+	Turn On Layer	ንብርብር አብራ
+	Turn Quick Properties off (QPMODE)	ፈጣን ባህሪያትን አጥፋ (QPMODE)
+	Turned off, a right-click while a command runs always opens the shortcut menu.	ሲጠፋ, ትእዛዝ እየሄደ ሳለ ቀኝ ጠቅታ ሁልጊዜ የአቋራጭ ምናሌውን ይከፍታል.
+	Type	ዓይነት
+	Type a command	ትእዛዝ ይተይቡ
+	Type text; Enter starts a new paragraph	ጽሑፍ ይተይቡ; Enter አዲስ አንቀጽ ይጀምራል
+	UCS Icon	የUCS አዶ
+	Undo	ቀልብስ
+	Undo (⌘Z)	ቀልብስ (⌘Z)
+	Ungroup	ቡድን በትን
+	Union	አዋህድ
+	Unisolate Layer	የንብርብር መለየትን አቁም
+	Units Conversion	የአሃዶች ቅየራ
+	Units...	አሃዶች...
+	Unload	አራግፍ
+	Unloaded	ተራግፏል
+	Unlock Layer	ንብርብር ክፈት
+	Unlock viewport	የእይታ መስኮት ክፈት
+	Unmerge Cells	ሕዋሶችን ለያይ
+	Unreferenced	ያልተጠቀሰ
+	Unresolved	ያልተፈታ
+	Unsaved Layer State	ያልተቀመጠ የንብርብር ሁኔታ
+	Up	ወደ ላይ
+	Update	አዘምን
+	Update Data Links	የውሂብ አገናኞችን አዘምን
+	Use System Setting	የስርዓት ቅንብርን ተጠቀም
+	Use for this layout	ለዚህ አቀማመጥ ተጠቀም
+	Use object linetype	የነገሩን የመስመር ዓይነት ተጠቀም
+	Use object lineweight	የነገሩን የመስመር ውፍረት ተጠቀም
+	User	ተጠቃሚ
+	User Parameters	የተጠቃሚ መለኪያዎች
+	User Preferences	የተጠቃሚ ምርጫዎች
+	Username	የተጠቃሚ ስም
+	VP Color	የእይታ መስኮት ቀለም
+	VP Freeze	በእይታ መስኮት አቀዝቅዝ
+	Value	እሴት
+	Value:	እሴት:
+	Variables	ተለዋዋጮች
+	Version	ስሪት
+	Version 2000	ስሪት 2000
+	Version 2004	ስሪት 2004
+	Version 2007	ስሪት 2007
+	Version 2010	ስሪት 2010
+	Version 2013	ስሪት 2013
+	Version 2018	ስሪት 2018
+	Version {version}	ስሪት {version}
+	Vertical	ቋሚ
+	VerticalDistance	ቋሚ ርቀት
+	View	እይታ
+	ViewCube	ViewCube
+	Viewport	የእይታ መስኮት
+	Viewport Layer Freeze	የእይታ መስኮት ንብርብር ማቀዝቀዣ
+	Viewport Properties	የእይታ መስኮት ባህሪያት
+	Viewport is locked	የእይታ መስኮቱ ተቆልፏል
+	Viewport scale	የእይታ መስኮት መጠን
+	Viewport {id}	የእይታ መስኮት {id}
+	Viewports	የእይታ መስኮቶች
+	Volume	ይዘት
+	WCS	WCS
+	White	ነጭ
+	Width factor	የወርድ ብዜት
+	Window	መስኮት
+	Wipeout	መሸፈኛ
+	Workspace Switching	የሥራ ቦታ መቀያየሪያ
+	Write Block	ብሎክ ጻፍ
+	X	X
+	Xline	የግንባታ መስመር
+	Y	Y
+	Yellow	ቢጫ
+	Yes	አዎ
+	Zoom	አጉላ
+	Zoom All	ሁሉንም አጉላ
+	Zoom Dynamic	ተለዋዋጭ ማጉላት
+	Zoom Extents	ወደ ወሰኖች አጉላ
+	Zoom In	አቅርብ
+	Zoom Object	ወደ ነገር አጉላ
+	Zoom Out	አርቅ
+	Zoom Previous	ቀዳሚ ማጉላት
+	Zoom Realtime	በቅጽበት ማጉላት
+	Zoom Window	በመስኮት አጉላ
+	Zoom sensitivity	የማጉላት ትብነት
+	error	ስህተት
+	min	ደቂቃ
+	objects	ነገሮች
+	{contributors} · {commits}	{contributors} · {commits}
+	{kind} (constraint {id})	{kind} (ገደብ {id})
+	{kind} constraint {name} = {expression}  (double-click to edit)	{kind} ገደብ {name} = {expression}  (ለማርትዕ ሁለቴ ጠቅ ያድርጉ)
+	{name}: {distance} < {angle}°	{name}: {distance} < {angle}°
+	ƒx  New User Parameter	ƒx  አዲስ የተጠቃሚ መለኪያ
+	ΔLOC	ΔLOC
+	−Bin	−ባይነሪ
+	−LOC	−LOC
+	⌘↩ to finish	ለመጨረስ ⌘↩
+@plural	{n} commit	{n} ኮሚት|{n} ኮሚቶች
+@plural	{n} contributor	{n} አስተዋጽዖ አበርካች|{n} አስተዋጽዖ አበርካቾች
+	Check for Updates…	ዝማኔዎችን ፈልግ…
+	DraftCraft is up to date.	DraftCraft የቅርብ ጊዜው ነው.
+	Could not check for updates.	ዝማኔዎችን መፈለግ አልተቻለም.
+	Add to Working Set	ወደ የሥራ ስብስብ አክል
+	Add: Pick points	አክል: ነጥቦችን ምረጥ
+	Add: Select objects	አክል: ነገሮችን ምረጥ
+	Add…	አክል…
+	Alias	ተለዋጭ ስም
+	Alias file: {file}	የተለዋጭ ስሞች ፋይል: {file}
+	Align Multileaders	ባለብዙ መሪ መስመሮችን አሰልፍ
+	Analyze Shapes	ቅርጾችን ተንትን
+	Analyze Usage	አጠቃቀምን ተንትን
+	Animation Effects	የእንቅስቃሴ ውጤቶች
+	Animation effects	የእንቅስቃሴ ውጤቶች
+	Associative	ተዛማጅ
+	Backup copy	የመጠባበቂያ ቅጂ
+	Block to create or edit	የሚፈጠር ወይም የሚስተካከል ብሎክ
+	Bottom left	ታች ግራ
+	Bottom right	ታች ቀኝ
+	Boundaries	ወሰኖች
+	Boundaries picked: {n}	የተመረጡ ወሰኖች: {n}
+	Break-line Symbol	የመስበሪያ መስመር ምልክት
+	Centered	መሃል ላይ የተደረገ
+	Change Properties	ባህሪያትን ቀይር
+	Choose the command the alias starts.	ተለዋጭ ስሙ የሚጀምረውን ትእዛዝ ይምረጡ.
+	Click the ruler to add a tab stop, right-click to remove one	የትር ማቆሚያ ለመጨመር ማስመሪያውን ጠቅ ያድርጉ, ለማስወገድ ቀኝ ጠቅ ያድርጉ
+	Click to set new origin	አዲስ መነሻ ለማዘጋጀት ጠቅ ያድርጉ
+	Close Block Editor	የብሎክ አርታዒን ዝጋ
+	Collect	ሰብስብ
+	Collect Multileaders	ባለብዙ መሪ መስመሮችን ሰብስብ
+	Color 1	ቀለም 1
+	Color 2	ቀለም 2
+	Command	ትእዛዝ
+	Convert Text to Mtext	ጽሑፍን ወደ Mtext ቀይር
+	Create backup copy with each save	በእያንዳንዱ ማስቀመጥ የመጠባበቂያ ቅጂ ፍጠር
+	Create separate hatches	የተለያዩ ሀቾችን ፍጠር
+	Crossing selection color:	የመሻገሪያ ምርጫ ቀለም:
+	Curved	የተጠማዘዘ
+	Customize	አብጅ
+	Default to boundary extents	ነባሪው የወሰን ስፋት
+	Define each corner of the selection window with a separate click.	እያንዳንዱን የምርጫ መስኮት ማዕዘን በተለየ ጠቅታ ይግለጹ.
+	Discard	አስወግድ
+	Drag Dynamic Grip	ተለዋዋጭ መያዣ ጎትት
+	Dynamic Block Data	የተለዋዋጭ ብሎክ ውሂብ
+	Dynamic Block Grips	የተለዋዋጭ ብሎክ መያዣዎች
+	Dynamic Block Reference	የተለዋዋጭ ብሎክ ማጣቀሻ
+	Edit Block Definition	የብሎክ ፍቺን አርትዕ
+	Edit Command Aliases (PGP)...	የትእዛዝ ተለዋጭ ስሞችን አርትዕ (PGP)...
+	Edit Multileader	ባለብዙ መሪ መስመር አርትዕ
+	Edit Reference In-Place	ማጣቀሻን በቦታው አርትዕ
+	Edit…	አርትዕ…
+	Evaluate LISP	LISP አስላ
+	Exclude:	አግልል:
+	Explode Attributes to Text	መገለጫዎችን ወደ ጽሑፍ በትን
+	Express Tools	Express Tools
+	Font	ቅርጸ-ቁምፊ
+	Grips	መያዣዎች
+	Groups	ቡድኖች
+	Hatch Pick	የሀች መምረጫ
+	Hatch and Gradient	ሀች እና ቅልመት
+	Hatch origin	የሀች መነሻ
+	Hatches	ሀቾች
+	Hemispherical	ንፍቀ ክባዊ
+	Ignore	ችላ በል
+	Imperial (inches)	ኢምፔሪያል (ኢንች)
+	Implied Loops	ተዘዋዋሪ ዙሮች
+	Indicate selection area	የምርጫ ቦታን አመልክት
+	Interface scale	የበይነገጽ መጠን
+	Inverted	የተገለበጠ
+	Island	ደሴት
+	Island detection	ደሴት ማወቂያ
+	Italic	ሰያፍ ፊደል
+	Justify	አሰላለፍ አስተካክል
+	Load Application...	መተግበሪያ ጫን...
+	Metric (millimetres)	ሜትሪክ (ሚሊሜትር)
+	More than {n} aliases.	ከ{n} በላይ ተለዋጭ ስሞች.
+	Move/Copy/Rotate	አንቀሳቅስ/ቅዳ/አሽከርክር
+	Multiline text	ባለብዙ መስመር ጽሑፍ
+	New and the first drawing at startup use these units unless a default template is set (QNEWTEMPLATE).	ነባሪ አብነት ካልተዘጋጀ (QNEWTEMPLATE) አዲስ እና በጅምር የመጀመሪያው ስዕል እነዚህን አሃዶች ይጠቀማሉ.
+	New block	አዲስ ብሎክ
+	No alias file loaded. REINIT replaces these aliases with a file's.	የተለዋጭ ስሞች ፋይል አልተጫነም. REINIT እነዚህን ተለዋጭ ስሞች በፋይሉ ውስጥ ባሉት ይተካል.
+	Not a number or distance: {text}	ቁጥር ወይም ርቀት አይደለም: {text}
+	Object grouping	የነገሮች መቧደን
+	Object selection limit for display of grips	መያዣዎችን ለማሳየት የነገር ምርጫ ገደብ
+	Objects on locked layers	በተቆለፉ ንብርብሮች ላይ ያሉ ነገሮች
+	Open in Block Editor	በብሎክ አርታዒ ክፈት
+	Origin: {x}, {y}	መነሻ: {x}, {y}
+	Outer	ውጫዊ
+	Overline	ከላይ መስመር
+	Preview	ቅድመ እይታ
+	Query Texts	ጽሑፎችን ጠይቅ
+	Save Block	ብሎክ አስቀምጥ
+	Save Block As	ብሎክ አስቀምጥ እንደ
+	Save Layout as Template	አቀማመጥን እንደ አብነት አስቀምጥ
+	Save Reference Edits	የማጣቀሻ ማርትዖችን አስቀምጥ
+	Save alias	ተለዋጭ ስም አስቀምጥ
+	Save changes to block "{name}"?	በብሎክ "{name}" ላይ የተደረጉ ለውጦች ይቀመጡ?
+	Select boundaries to remove	የሚወገዱ ወሰኖችን ይምረጡ
+	Select using two clicks only	በሁለት ጠቅታዎች ብቻ ምረጥ
+	Selection Area Effect	የምርጫ ቦታ ውጤት
+	Selection Preview Filter	የምርጫ ቅድመ እይታ ማጣሪያ
+	Selection area opacity:	የምርጫ ቦታ ግልጽነት:
+	Selection effect color	የምርጫ ውጤት ቀለም
+	Selection modes	የምርጫ ሁነታዎች
+	Selection preview	የምርጫ ቅድመ እይታ
+	Set Dynamic Property	ተለዋዋጭ ባህሪ አዘጋጅ
+	Shape	ቅርጽ
+	Sheet Books to PDF...	የሉህ መጽሐፍት ወደ PDF...
+	Show grips	መያዣዎችን አሳይ
+	Specified origin	የተገለጸ መነሻ
+	Spherical	ክባዊ
+	Tables	ሰንጠረዦች
+	Text color	የጽሑፍ ቀለም
+	Top left	ላይ ግራ
+	Top right	ላይ ቀኝ
+	Type an alias name.	ተለዋጭ ስም ይተይቡ.
+	Underline	ከስር መስመር
+	Units of new drawings	የአዲስ ስዕሎች አሃዶች
+	Unsaved changes	ያልተቀመጡ ለውጦች
+	Use current origin	የአሁኑን መነሻ ተጠቀም
+	Visual Effect Settings	የምስላዊ ውጤት ቅንብሮች
+	Visual Effect Settings...	የምስላዊ ውጤት ቅንብሮች...
+	When a command is active	ትእዛዝ ንቁ ሲሆን
+	When no command is active	ምንም ትእዛዝ ንቁ ካልሆነ
+	Window selection color:	የመስኮት ምርጫ ቀለም:
+	Working Set	የሥራ ስብስብ
+	Xref and Block In-place Editing	የውጫዊ ማጣቀሻ እና ብሎክ በቦታው ማርትዕ
+	Xrefs	ውጫዊ ማጣቀሻዎች
+	built-in	አብሮ የተሰራ
+	overrides built-in	አብሮ የተሰራውን ይሽራል
+	{alias} is already defined; select it and use Edit.	{alias} አስቀድሞ ተገልጿል; ይምረጡት እና አርትዕን ይጠቀሙ.
+	{command} is an unknown command.	{command} ያልታወቀ ትእዛዝ ነው.
+	Find All	ሁሉንም ፈልግ
+	Find what:	የሚፈለገው:
+	Match case	ፊደል መጠንን አዛምድ
+	Replace	ተካ
+	Replace All	ሁሉንም ተካ
+	Replace with:	ተካ በ:
+	Replacement text	የምትክ ጽሑፍ
+	Results	ውጤቶች
+	Searches the current space.	የአሁኑን ቦታ ይፈልጋል.
+	Text to find	የሚፈለገው ጽሑፍ
+	Whole words	ሙሉ ቃላት
+	Nothing found	ምንም አልተገኘም
+	E	E
+	N	N
+	S	S
+	W	W
+	B	B
+	DraftCraft	DraftCraft
+	Clear Recent Files	የቅርብ ጊዜ ፋይሎችን አጽዳ
+	contains authoring elements. Open in Block Editor?	የመፍጠሪያ ክፍሎችን ይዟል. በብሎክ አርታዒ ይከፈት?
+	Custom	ብጁ
+	Open Recent	የቅርብ ጊዜውን ክፈት
+	This drawing	ይህ ስዕል
+	Arrow size	የቀስት መጠን
+	Dim scale overall	አጠቃላይ የልኬት መጠን
+	Precision	ትክክለኛነት
+	Apply to Layout	ለአቀማመጥ ተግብር
+	Center the plot	ህትመቱን መሃል አድርግ
+	Enter block names to extract	የሚወጡትን የብሎክ ስሞች ያስገቡ
+	Enter geometric characteristic	ጂኦሜትሪያዊ ባህሪ ያስገቡ
+	Enter name of LISP file to load	የሚጫነውን የLISP ፋይል ስም ያስገቡ
+	First corner	የመጀመሪያ ማዕዘን
+	Fit to paper	ከወረቀቱ ጋር አስማማ
+	Landscape	አግድም አቀማመጥ
+	Limits	ወሰኖች
+	Opposite corner	ተቃራኒ ማዕዘን
+	Orientation	አቅጣጫ
+	Paper size	የወረቀት መጠን
+	Plot area	የህትመት ቦታ
+	Plot object lineweights	የነገሮችን የመስመር ውፍረት አትም
+	Plot offset	የህትመት ማካካሻ
+	Plot transparency	ግልጽነትን አትም
+	Portrait	ቁም አቀማመጥ
+	Printer/plotter	አታሚ/ፕሎተር
+	Window <	መስኮት <
+	X offset (mm)	X ማካካሻ (mm)
+	Y offset (mm)	Y ማካካሻ (mm)
+	AutoLISP (LSP)	AutoLISP (LSP)
+	Angstroms	አንግስትሮም
+	Architectural	የሥነ ሕንፃ
+	Astronomical Units	የሥነ ፈለክ አሃዶች
+	Centimeters	ሴንቲሜትር
+	Decameters	ዴካሜትር
+	Decimal	አስርዮሽ
+	Decimal Degrees	አስርዮሽ ዲግሪዎች
+	Decimeters	ዴሲሜትር
+	Deg/Min/Sec	ዲግሪ/ደቂቃ/ሰከንድ
+	Don't Save	አታስቀምጥ
+	Drawing Units	የስዕል አሃዶች
+	Engineering	ምህንድስና
+	Feet	ጫማ (ፊት)
+	Fractional	ክፍልፋይ
+	Gigameters	ጊጋሜትር
+	Grads	ግራድ
+	Hectometers	ሄክቶሜትር
+	Inches	ኢንች
+	Insertion scale	የማስገቢያ መጠን
+	Kilometers	ኪሎሜትር
+	Light Years	የብርሃን ዓመታት
+	Meters	ሜትር
+	Microinches	ማይክሮኢንች
+	Microns	ማይክሮን
+	Miles	ማይል
+	Millimeters	ሚሊሜትር
+	Mils	ሚል
+	Nanometers	ናኖሜትር
+	Parsecs	ፓርሴክ
+	Radians	ራዲያን
+	Sample output	የናሙና ውጤት
+	Save changes to {name}?	በ{name} ላይ የተደረጉ ለውጦች ይቀመጡ?
+	Scientific	ሳይንሳዊ
+	Surveyor's Units	የቅየሳ አሃዶች
+	Unitless	አሃድ የሌለው
+	Units to scale inserted content	የገባውን ይዘት በመጠን ለማስተካከል አሃዶች
+	US Survey Feet	የUS ቅየሳ ጫማ
+	US Survey Inch	የUS ቅየሳ ኢንች
+	US Survey Mile	የUS ቅየሳ ማይል
+	US Survey Yard	የUS ቅየሳ ያርድ
+	Yards	ያርድ
+	Your changes will be lost if you don't save them.	ካላስቀመጡዋቸው ለውጦችዎ ይጠፋሉ.
+	Layouts	አቀማመጦች
+	Associate	አቆራኝ
+	Clip Xref	ውጫዊ ማጣቀሻ ቁረጥ
+	Xref Clip Frame	የውጫዊ ማጣቀሻ መቁረጫ ፍሬም
+	Minimize	አሳንስ
+	Maximize	አስፋ
+	Restore Down	ወደ ታች መልስ
+	DraftCraft and the DraftCraft logo are trademarks of DraftCraft Engineering Ventures.	DraftCraft እና የDraftCraft አርማ የDraftCraft Engineering Ventures የንግድ ምልክቶች ናቸው.
+	Conic	ኮኒክ
+	Spline Fit	ስፕላይን በማስማሚያ ነጥቦች
+	Spline CV	ስፕላይን በቁጥጥር ጫፎች
+	Specify start point of conic	የኮኒኩን መነሻ ነጥብ ይግለጹ
+	Specify apex (where the end tangents meet)	ጫፉን ይግለጹ (የመጨረሻዎቹ ታንጀንቶች የሚገናኙበት)
+	Specify end point of conic	የኮኒኩን መጨረሻ ነጥብ ይግለጹ
+	Specify rho or a point on the conic	rho ወይም በኮኒኩ ላይ ያለ ነጥብ ይግለጹ
+	Check for Updates...	ዝማኔዎችን ፈልግ...
+	Check for Updates	ዝማኔዎችን ፈልግ
+	Update Available	ዝማኔ ይገኛል
+	DraftCraft {version} is available.	DraftCraft {version} ይገኛል.
+	You have version {version}.	ያለዎት ስሪት {version} ነው.
+	Do you want to download the update?	ዝማኔውን ማውረድ ይፈልጋሉ?
+	What's new	አዲስ ነገሮች
+	What's New	አዲስ ነገሮች
+	Download	አውርድ
+	Later	በኋላ
+	Skip This Version	ይህን ስሪት ዝለል
+	DraftCraft is up to date (version {version}).	DraftCraft የቅርብ ጊዜው ነው (ስሪት {version}).
+	Do you want to install the update now?	ዝማኔውን አሁን መጫን ይፈልጋሉ?
+	Update Now	አሁን አዘምን
+	Open the release page	የልቀት ገጹን ክፈት
+	This copy of DraftCraft can't update itself.	ይህ የDraftCraft ቅጂ ራሱን ማዘመን አይችልም.
+	Updating DraftCraft	DraftCraft በመዘመን ላይ
+	Update Failed	ማዘመን አልተሳካም
+	Installing DraftCraft {version}	DraftCraft {version} በመጫን ላይ
+	Downloading: {done} of {total} MB	በማውረድ ላይ: {done} ከ{total} MB
+	Installing…	በመጫን ላይ…
+	Starting the download…	ማውረዱ በመጀመር ላይ…
+	The connection dropped; trying again…	ግንኙነቱ ተቋርጧል; እንደገና በመሞከር ላይ…
+	DraftCraft {version} is installed.	DraftCraft {version} ተጭኗል.
+	Restart DraftCraft to use it. If you restart later, it opens the next time you start DraftCraft.	ለመጠቀም DraftCraftን እንደገና ያስጀምሩ. በኋላ ካስጀመሩ, DraftCraftን በሚቀጥለው ጊዜ ሲጀምሩ ይከፈታል.
+	Restart Now	አሁን እንደገና አስጀምር
+	The update could not be installed.	ዝማኔው ሊጫን አልቻለም.
+	You can download it from the release page instead.	በምትኩ ከልቀት ገጹ ማውረድ ይችላሉ.
+	2D Wireframe	2D ሽቦ ፍሬም
+	Annotate	ማብራሪያ
+	Blocks Palette	የብሎኮች ፓሌት
+	CAD Standards	የCAD ደረጃዎች
+	Commands	ትእዛዞች
+	2D Drafting	2D ስዕል
+	Edit Aliases	ተለዋጭ ስሞችን አርትዕ
+	Image	ምስል
+	Palettes	ፓሌቶች
+	Top	ላይ
+	Units	አሃዶች
+	Workspace	የሥራ ቦታ
+	Ribbon	ሪበን
+	PDF Underlay...	የPDF ንጣፍ...
+	PDF Import	PDF ማስመጣት
+	PDF Underlay	የPDF ንጣፍ
+	Underlay Layers	የንጣፍ ንብርብሮች
+	Raster Image Reference...	የራስተር ምስል ማጣቀሻ...
+	Close Text Editor	የጽሑፍ አርታዒን ዝጋ
+	Image Clip	ምስል ቁረጥ
+	PDF Clip	PDF ቁረጥ
+	Image Adjust	ምስል አስተካክል
+	PDF Adjust	PDF አስተካክል
+	Adjust...	አስተካክል...
+	Parameter	መለኪያ
+	Action	ድርጊት
+	DesignCenter	DesignCenter
+	Tool Palettes	የመሣሪያ ፓሌቶች
+	Sheet Set Manager	የሉህ ስብስብ አስተዳዳሪ
+	Type the drawing's path, then press Enter.	የስዕሉን ዱካ ይተይቡ, ከዚያ Enter ይጫኑ.
+	Drawing file	የስዕል ፋይል
+	Folder	አቃፊ
+	Linetypes	የመስመር ዓይነቶች
+	Text Styles	የጽሑፍ ዘይቤዎች
+	Dimension Styles	የልኬት ዘይቤዎች
+	Table Styles	የሰንጠረዥ ዘይቤዎች
+	Multileader Styles	የባለብዙ መሪ መስመር ዘይቤዎች
+	Multiline Styles	የባለብዙ መስመር ዘይቤዎች
+	Add to Drawing	ወደ ስዕሉ አክል
+	Create Tool Palette	የመሣሪያ ፓሌት ፍጠር
+	Nothing of this kind in the file.	በፋይሉ ውስጥ የዚህ ዓይነት ምንም የለም.
+	Open a drawing to see its blocks, layers and styles.	ብሎኮቹን, ንብርብሮቹን እና ዘይቤዎቹን ለማየት ስዕል ይክፈቱ.
+	Delete Palette	ፓሌት ሰርዝ
+	New Palette	አዲስ ፓሌት
+	No tool palettes.	የመሣሪያ ፓሌቶች የሉም.
+	This palette is empty: add a command below, or make a palette from DesignCenter.	ይህ ፓሌት ባዶ ነው: ከታች ትእዛዝ ያክሉ, ወይም ከDesignCenter ፓሌት ይፍጠሩ.
+	Delete Tool	መሣሪያ ሰርዝ
+	Add Command	ትእዛዝ አክል
+	New Sheet Set...	አዲስ የሉህ ስብስብ...
+	Open Sheet Set...	የሉህ ስብስብ ክፈት...
+	Sheet sets (DCSS)	የሉህ ስብስቦች (DCSS)
+	Sheet set file	የሉህ ስብስብ ፋይል
+	Make or open a sheet set to list its sheets.	ሉሆቹን ለመዘርዘር የሉህ ስብስብ ይፍጠሩ ወይም ይክፈቱ.
+	Add Drawing...	ስዕል አክል...
+	Publish to PDF...	ወደ PDF አትም...
+	No sheets yet: add a drawing's layouts.	ገና ሉሆች የሉም: የስዕል አቀማመጦችን ያክሉ.
+	Number	ቁጥር
+	Title	ርዕስ
+	Move Up	ወደ ላይ አንቀሳቅስ
+	Move Down	ወደ ታች አንቀሳቅስ
+	Sheet Set (DCSS)	የሉህ ስብስብ (DCSS)
+	Close Tool Palettes	የመሣሪያ ፓሌቶችን ዝጋ
+	Close DesignCenter	DesignCenterን ዝጋ
+	Close Sheet Set Manager	የሉህ ስብስብ አስተዳዳሪን ዝጋ
+	Manage Tool Palettes	የመሣሪያ ፓሌቶችን አስተዳድር
+	Changes apply at once; Save Current As keeps them in a workspace.	ለውጦች ወዲያውኑ ይተገበራሉ; የአሁኑን አስቀምጥ እንደ በሥራ ቦታ ውስጥ ያቆያቸዋል.
+	Click layers to show only them; Ctrl or Shift adds to the choice.	እነሱን ብቻ ለማሳየት ንብርብሮችን ጠቅ ያድርጉ; Ctrl ወይም Shift ወደ ምርጫው ይጨምራል.
+	Current Workspace	የአሁኑ የሥራ ቦታ
+	Customize Interface	በይነገጽን አብጅ
+	Customize User Interface	የተጠቃሚ በይነገጽን አብጅ
+	Customize...	አብጅ...
+	Edit Aliases...	ተለዋጭ ስሞችን አርትዕ...
+	Force object color and linetype to ByLayer	የነገር ቀለምን እና የመስመር ዓይነትን ወደ ByLayer አስገድድ
+	Geographic Location	ጂኦግራፊያዊ አካባቢ
+	Geographic Location...	ጂኦግራፊያዊ አካባቢ...
+	Latitude	ኬክሮስ
+	Longitude	ኬንትሮስ
+	North direction	የሰሜን አቅጣጫ
+	Layer Translation Mappings	የንብርብር ትርጉም ካርታዎች
+	Layer Translator	የንብርብር ተርጓሚ
+	Layer Translator...	የንብርብር ተርጓሚ...
+	Layer Walk	በንብርብሮች መራመድ
+	Layer Walk...	በንብርብሮች መራመድ...
+	Location	አካባቢ
+	Set Location	አካባቢ አዘጋጅ
+	Remove Location	አካባቢ አስወግድ
+	The drawing's origin is at this place (WGS 84 degrees).	የስዕሉ መነሻ በዚህ ቦታ ላይ ነው (WGS 84 ዲግሪዎች).
+	Map	አዛምድ
+	New layer name	የአዲሱ ንብርብር ስም
+	No mappings yet: pick layers on the left, a name on the right, then Map.	ገና ካርታዎች የሉም: በግራ በኩል ንብርብሮችን, በቀኝ በኩል ስም ይምረጡ, ከዚያ አዛምድ.
+	Translate	ተርጉም
+	Translate From	ተርጉም ከ
+	Translate To	ተርጉም ወደ
+	Restore on exit	ሲወጡ መልስ
+	Point Cloud	የነጥብ ደመና
+	Point Cloud...	የነጥብ ደመና...
+	Point clouds (XYZ, LAS)	የነጥብ ደመናዎች (XYZ, LAS)
+	ZIP archive	ZIP ማህደር
+	eTransmit	eTransmit
+	eTransmit...	eTransmit...
+	Quick Access Toolbar	የፈጣን መዳረሻ የመሣሪያ አሞሌ
+	Rename	እንደገና ሰይም
+	Reset to Standard	ወደ መደበኛው መልስ
+	Ribbon Tabs	የሪበን ትሮች
+	Save Current As	የአሁኑን አስቀምጥ እንደ
+	Save Current As...	የአሁኑን አስቀምጥ እንደ...
+	Save Workspace	የሥራ ቦታ አስቀምጥ
+	User Interface	የተጠቃሚ በይነገጽ
+	Workspace Settings	የሥራ ቦታ ቅንብሮች
+	Workspace Settings...	የሥራ ቦታ ቅንብሮች...
+	Workspace name	የሥራ ቦታ ስም
+	Workspace:	የሥራ ቦታ:
+	Workspaces	የሥራ ቦታዎች
+	Interface...	በይነገጽ...
+	Export Attribute Information...	የመገለጫ መረጃ ላክ...
+	Import Attribute Information...	የመገለጫ መረጃ አስመጣ...
+	Export Attributes	መገለጫዎችን ላክ
+	Import Attributes	መገለጫዎችን አስመጣ
+	Text, tab-delimited (TXT)	ጽሑፍ, በትር የተለየ (TXT)
+	Import Settings	ቅንብሮችን አስመጣ
+	Export Settings	ቅንብሮችን ላክ
+	Import Settings...	ቅንብሮችን አስመጣ...
+	Export Settings...	ቅንብሮችን ላክ...
+	DraftCraft settings (TOML)	የDraftCraft ቅንብሮች (TOML)
+	Total Area and Length	ጠቅላላ ስፋት እና ርዝመት
+	Total Area	ጠቅላላ ስፋት
+	Specify point to place the totals as text	ድምሮቹን እንደ ጽሑፍ የሚያስቀምጡበትን ነጥብ ይግለጹ
+	Metric	ሜትሪክ
+	Imperial	ኢምፔሪያል
+	A new drawing in millimeters	አዲስ ስዕል በሚሊሜትር
+	A new drawing in inches	አዲስ ስዕል በኢንች
+	A new drawing in centimeters	አዲስ ስዕል በሴንቲሜትር
+	Metric (centimetres)	ሜትሪክ (ሴንቲሜትር)
+	Join the ArtCraft Discord…	የArtCraft Discordን ይቀላቀሉ…
+	Join us on Discord	በDiscord ይቀላቀሉን
+	One of the Crafting Apps by the ArtCraft team and community.	በArtCraft ቡድን እና ማህበረሰብ ከተሰሩት Crafting Apps አንዱ.
+	Change	ቀይር
+	Multiple Insert	ብዙ ማስገባት
+	Ctrl+Enter to apply	ለመተግበር Ctrl+Enter
+	Edit Text	ጽሑፍ አርትዕ
+	The drawing changed. Close the window and open it again.	ስዕሉ ተቀይሯል. መስኮቱን ዝጉና እንደገና ይክፈቱት.
+	DView	DView
+	Raster Images	ራስተር ምስሎች
+	Xref	ውጫዊ ማጣቀሻ
+	Backup copies are off, so the current file will be replaced.	የመጠባበቂያ ቅጂዎች ጠፍተዋል, ስለዚህ የአሁኑ ፋይል ይተካል.
+	DXF 2010 and earlier keep them. Use Save As to keep them in the drawing.	DXF 2010 እና ከዚያ በፊት ያሉት ይይዟቸዋል. በስዕሉ ውስጥ ለማቆየት አስቀምጥ እንደን ይጠቀሙ.
+	DXF keeps them. Use Save As to keep them in the drawing.	DXF ይይዛቸዋል. በስዕሉ ውስጥ ለማቆየት አስቀምጥ እንደን ይጠቀሙ.
+	Save Anyway	ቢሆንም አስቀምጥ
+	Save cancelled: {path} was not changed.	ማስቀመጥ ተሰርዟል: {path} አልተቀየረም.
+	Saving {name} will remove content	{name}ን ማስቀመጥ ይዘትን ያስወግዳል
+	The current file doesn't look whole, so {name} stays as it is and the current file will be replaced.	የአሁኑ ፋይል ሙሉ አይመስልም, ስለዚህ {name} እንዳለ ይቆያል እና የአሁኑ ፋይል ይተካል.
+	The current file is kept as {name} until the next save.	የአሁኑ ፋይል እስከ ቀጣዩ ማስቀመጥ ድረስ እንደ {name} ይቆያል.
+	This format can't keep these objects yet: {objects}.	ይህ ቅርጸት እነዚህን ነገሮች ገና መያዝ አይችልም: {objects}.
+	{count} more types	{count} ተጨማሪ ዓይነቶች
+	Additional Tools	ተጨማሪ መሣሪያዎች
+	Keyboard Shortcuts...	የቁልፍ ሰሌዳ አቋራጮች...
+	Keyboard Shortcuts	የቁልፍ ሰሌዳ አቋራጮች
+	Replaces the shortcut of {commands}	የ{commands} አቋራጭን ይተካል
+	Needs Ctrl, Alt or a function key	Ctrl, Alt ወይም የተግባር ቁልፍ ያስፈልጋል
+	Press the keys	ቁልፎቹን ይጫኑ
+	Back to DraftCraft's shortcut	ወደ DraftCraft አቋራጭ ተመለስ
+	A shortcut you give wins over DraftCraft's own. Changes apply at once and are kept for next time.	እርስዎ የሚሰጡት አቋራጭ ከDraftCraft የራሱ ይበልጣል. ለውጦች ወዲያውኑ ይተገበራሉ እና ለሚቀጥለው ጊዜ ይቀመጣሉ.
+	Turned off, a right-click while a command runs does what Right-Click Customization sets for Command mode.	ሲጠፋ, ትእዛዝ እየሄደ ሳለ ቀኝ ጠቅታ የቀኝ ጠቅታ ማበጀት ለትእዛዝ ሁነታ ያዘጋጀውን ያደርጋል.
+	Right-Click Customization...	የቀኝ ጠቅታ ማበጀት...
+	Right-Click Customization	የቀኝ ጠቅታ ማበጀት
+	Turn on time-sensitive right-click	ጊዜን የሚያገናዝብ ቀኝ ጠቅታን አብራ
+	Longer click duration:	የረዥም ጠቅታ ቆይታ:
+	milliseconds	ሚሊሰከንዶች
+	While a command runs, a quick click is Enter and a longer click opens the shortcut menu.	ትእዛዝ እየሄደ ሳለ, ፈጣን ጠቅታ Enter ነው, ረዘም ያለ ጠቅታ ደግሞ የአቋራጭ ምናሌውን ይከፍታል.
+	Default Mode	ነባሪ ሁነታ
+	No objects selected and no command running:	ምንም ነገር አልተመረጠም እና ምንም ትእዛዝ እየሄደ አይደለም:
+	Edit Mode	የማርትዕ ሁነታ
+	Objects selected and no command running:	ነገሮች ተመርጠዋል እና ምንም ትእዛዝ እየሄደ አይደለም:
+	Repeat last command	የመጨረሻውን ትእዛዝ ድገም
+	Shortcut Menu	የአቋራጭ ምናሌ
+	Command Mode	የትእዛዝ ሁነታ
+	While a command runs:	ትእዛዝ እየሄደ ሳለ:
+	ENTER	ENTER
+	Shortcut Menu: always enabled	የአቋራጭ ምናሌ: ሁልጊዜ የነቃ
+	Shortcut Menu: enabled when command options are present	የአቋራጭ ምናሌ: የትእዛዝ አማራጮች ሲኖሩ የነቃ
+	Import: there is no file dialog here; run ALIASEDIT with the file's contents using its text parameter.	ማስመጣት: እዚህ የፋይል መገናኛ የለም; ALIASEDITን ከፋይሉ ይዘት ጋር በtext መለኪያው ያሂዱ.
+	Aliases are saved in your DraftCraft profile and survive restarts.	ተለዋጭ ስሞች በDraftCraft ፕሮፋይልዎ ውስጥ ይቀመጣሉ እና ዳግም ከመጀመር በኋላም ይቆያሉ.
+	Import…	አስመጣ…
+	Run ALIASEDIT with the file's contents using its text parameter.	ALIASEDITን ከፋይሉ ይዘት ጋር በtext መለኪያው ያሂዱ.
+	Importing a file replaces your {n} aliases, and any changes not applied yet.	ፋይል ማስመጣት የእርስዎን {n} ተለዋጭ ስሞች እና ገና ያልተተገበሩ ለውጦችን ይተካል.
+	Import and replace	አስመጣ እና ተካ
+	Keep my aliases	ተለዋጭ ስሞቼን አቆይ
+	{n} more warnings; see the command line.	{n} ተጨማሪ ማስጠንቀቂያዎች; የትእዛዝ መስመሩን ይመልከቱ.
+	Unit	አሃድ
+	Drawing units: {unit}, {format}	የስዕል አሃዶች: {unit}, {format}
+	NEW DRAWING	አዲስ ስዕል
+	OPEN	ክፈት
+	WORKSPACE	የሥራ ቦታ

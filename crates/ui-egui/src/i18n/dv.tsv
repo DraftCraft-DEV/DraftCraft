@@ -1,0 +1,1695 @@
+# DraftCraft Dhivehi (ދިވެހި) interface catalog — original translations.
+# License: MIT OR Apache-2.0 (the repository LICENSE-MIT and LICENSE-APACHE).
+# Written from DraftCraft's English strings by WithShalom (Shalom) with Claude Code (AI-assisted); not yet reviewed by a native speaker.
+# No proprietary translations or other products' string tables were consulted or copied.
+# UTF-8: context<TAB>English source<TAB>translation.
+# Empty context = ordinary label; @plural = |-separated plural forms with {n}.
+# Keep command IDs, keywords, technology/product names and user data unchanged.
+	  Cancel  	  ކެންސަލް  
+	  OK  	  އޯކޭ  
+	 or [	 ނުވަތަ [
+	% of all commits	ހުރިހާ ކޮމިޓްތަކުގެ %
+	* Wildcard Match	* ވައިލްޑްކާޑް ދިމާވުން
+	*VARIES*	*ތަފާތު*
+	+  |  Top  |  2D Wireframe	+  |  މަތި  |  2D ވަޔަރފްރޭމް
+	+Bin	+Bin
+	+LOC	+ސަތުރު
+	1 Viewport	1 ވިއުޕޯޓް
+	2 Points	2 ނުކުތާ
+	2 Viewports	2 ވިއުޕޯޓް
+	2D Solid	2D ސޮލިޑް
+	3 Points	3 ނުކުތާ
+	3 Viewports	3 ވިއުޕޯޓް
+	3D Face	3D ފޭސް
+	3D Mouse	3D މައުސް
+	3D Mouse Navigation	3D މައުސްގެ ނެވިގޭޝަން
+	3D Mouse...	3D މައުސް...
+	3D Operations	3D އޮޕަރޭޝަންތައް
+	3D Polyline	3D ޕޮލިލައިން
+	3D mouse busy, possibly 3DxWare or missing device permissions	3D މައުސް ބިޒީ، 3DxWare ހުރުމުން ނުވަތަ ޑިވައިސްގެ ހުއްދަ ނެތުމުން ވެދާނެ
+	3D mouse connected	3D މައުސް ގުޅިއްޖެ
+	3D mouse disconnected	3D މައުސްގެ ގުޅުން ކެނޑިއްޖެ
+	3D mouse input could not be started	3D މައުސްގެ އިންޕުޓް ފެށިގެން ނުދިޔައީ
+	3D mouse input is unavailable on this platform	މި ޕްލެޓްފޯމްގައި 3D މައުސްގެ އިންޕުޓް ނުލިބޭ
+	4 Viewports	4 ވިއުޕޯޓް
+	< Less than	< ކުޑަ
+	<> Not Equal	<> އެއްވަރު ނޫން
+	= Equals	= އެއްވަރު
+	> Greater than	> ބޮޑު
+	A built-in table: editing it keeps an edited copy in the drawing.	ބިލްޓް-އިން ޓޭބަލެއް: އެޑިޓްކުރާނަމަ، އެޑިޓްކުރި ކޮޕީއެއް ޑްރޯއިންގގައި ބެހެއްޓޭނެ.
+	A drawing opened from a file keeps that file's format.	ފައިލަކުން ހުޅުވި ޑްރޯއިންގއެއް އެ ފައިލްގެ ފޯމެޓުގައި ބެހެއްޓޭނެ.
+	A variable name starts with a letter and has only letters, digits and _	ވެރިއޭބަލްގެ ނަން ފެށެނީ އަކުރަކުން، އަދި އޭގައި ހުންނާނީ އަކުރާއި ނަންބަރާއި _ އެކަނި
+	About	ތަޢާރަފު
+	About DraftCraft	DraftCraft ގެ ތަޢާރަފު
+	Absolute	އެބްސޮލިއުޓް
+	Accessibility	އެކްސެސިބިލިޓީ
+	Add	އިތުރުކުރޭ
+	Add Current Scale	މިހާރުގެ ސްކޭލް އިތުރުކުރޭ
+	Add Leader	ލީޑަރ އިތުރުކުރޭ
+	Add Vertex	ވާޓެކްސް އިތުރުކުރޭ
+	Add/Delete Scales...	ސްކޭލް އިތުރުކުރޭ/ފޮހެލާ...
+	Additional angles	އިތުރު ކޯޅުތައް
+	Align	އެލައިންކުރޭ
+	Align Text	ލިޔުން އެލައިންކުރޭ
+	Aligned	އެލައިންޑް
+	All	ހުރިހާ
+	All Annotation Objects	ހުރިހާ އެނޮޓޭޝަން އޮބްޖެކްޓެއް
+	All Scales	ހުރިހާ ސްކޭލެއް
+	All Used Layers	ބޭނުންކުރާ ހުރިހާ ލޭޔަރެއް
+	All files	ހުރިހާ ފައިލެއް
+	An array that would create more objects than this is refused.	މިއަށްވުރެ ގިނަ އޮބްޖެކްޓް އުފައްދާނެ އެރޭއެއް ގަބޫލެއް ނުކުރެވޭނެ.
+	Angle	ކޯޅު
+	Angular	އެންގިއުލަރ
+	Annotation Visibility	އެނޮޓޭޝަން ފެނުން
+	Annotation scale	އެނޮޓޭޝަން ސްކޭލް
+	Annotative Object Scale	އެނޮޓޭޓިވް އޮބްޖެކްޓް ސްކޭލް
+	Annotative Update	އެނޮޓޭޓިވް އަޕްޑޭޓް
+	Apparent Intersection	ފެންނަ އިންޓަރސެކްޝަން
+	Append to current selection set	މިހާރުގެ ސެލެކްޝަން ސެޓަށް އިތުރުކުރޭ
+	Apply	ހިންގާ
+	Apply to:	ހިންގާނީ:
+	Apply true color	ޓްރޫ ކަލަރ ހިންގާ
+	Arc	އާކް
+	Arc Length	އާކްގެ ދިގުމިން
+	Area	ބޮޑުމިން
+	Arrange Panel	ޕެނަލް ތަރުތީބުކުރޭ
+	Array	އެރޭ
+	Attach	އެޓޭޗްކުރޭ
+	Attach DWG...	DWG އެޓޭޗްކުރޭ...
+	Attribute	އެޓްރިބިއުޓް
+	Attribute Definition	އެޓްރިބިއުޓް ޑެފިނިޝަން
+	Attribute Display	އެޓްރިބިއުޓް ދެއްކުން
+	Audit	އޮޑިޓް
+	Auto (system language)	އޮޓޯ (ސިސްޓަމްގެ ބަސް)
+	Auto Constrain	އޮޓޯ ކޮންސްޓްރެއިން
+	AutoConstrain	އޮޓޯކޮންސްޓްރެއިން
+	Automatic save every	އޮޓޯ ސޭވް ކޮންމެ
+	Automatic save file location	އޮޓޯ ސޭވް ފައިލް ހުންނަ ތަން
+	Axis, End	އެކްސިސް، ނިމުން
+	Base	ބޭސް
+	Baseline	ބޭސްލައިން
+	Batch Publish	ބެޗް ޕަބްލިޝް
+	Batch Publish...	ބެޗް ޕަބްލިޝް...
+	Binary assets added	އިތުރުކުރި ބައިނަރީ އެސެޓްތައް
+	Binary assets removed	ފޮހެލި ބައިނަރީ އެސެޓްތައް
+	Bind	ބައިންޑްކުރޭ
+	Bind...	ބައިންޑްކުރޭ...
+	Blend	ބްލެންޑް
+	Block	ބްލޮކް
+	Block Attribute Manager...	ބްލޮކް އެޓްރިބިއުޓް މެނޭޖަރ...
+	Block Description...	ބްލޮކްގެ ތަފްސީލު...
+	Block Editor	ބްލޮކް އެޑިޓަރ
+	Block Reference	ބްލޮކް ރެފަރެންސް
+	Block...	ބްލޮކް...
+	Blocks	ބްލޮކްތައް
+	Blue	ނޫ
+	Bold	ބޯ
+	Boolean	ބޫލިއަން
+	Boundary	ބައުންޑަރީ
+	Boundary...	ބައުންޑަރީ...
+	Box	ބޮކްސް
+	Break	ކަނޑާލާ
+	Break At Point	ނުކުތާއެއްގައި ކަނޑާލާ
+	Bring Above Objects	އޮބްޖެކްޓްތަކުގެ މައްޗަށް ގެންނާ
+	Bring Annotations to Front	އެނޮޓޭޝަންތައް ކުރިމައްޗަށް ގެންނާ
+	Bring to Front	ކުރިމައްޗަށް ގެންނާ
+	Bulleted list	ބުލެޓް ލިސްޓް
+	ByBlock	ByBlock
+	ByColor	ByColor
+	ByLayer	ByLayer
+	DraftCraft Help	DraftCraft ގެ އެހީ
+	DraftCraft keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts.	DraftCraft އިން މި ޕްރިފަރެންސްތަކާއި އޮބްޖެކްޓް ސްނެޕް މޯޑްތަކާއި ޑްރާފްޓިންގ ޓޮގަލްތައް ތިބާގެ ޔޫޒަރ އެކައުންޓަށް ބަހައްޓައި، ފެށޭއިރު އަލުން ގެނެސްދޭނެ.
+	Calibrate	ކެލިބްރޭޓްކުރޭ
+	Calibrate 3D Mouse	3D މައުސް ކެލިބްރޭޓްކުރޭ
+	Cancel	ކެންސަލް
+	Cartesian (x, y)	ކާޓީޒިއަން (x, y)
+	Center	މެދު
+	Center Line	މެދު ލައިން
+	Center Mark	މެދު ނިޝާން
+	Center X	މެދު X
+	Center Y	މެދު Y
+	Center Z	މެދު Z
+	Center, Diameter	މެދު، ޑައިމީޓަރ
+	Center, Radius	މެދު، ރޭޑިއަސް
+	Center, Start, Angle	މެދު، ފެށުން، ކޯޅު
+	Center, Start, End	މެދު، ފެށުން، ނިމުން
+	Center, Start, Length	މެދު، ފެށުން، ދިގުމިން
+	Chamfer	ޗެމްފަރ
+	Change Space	ސްޕޭސް ބަދަލުކުރޭ
+	Change to Current Layer	މިހާރުގެ ލޭޔަރަށް ބަދަލުކުރޭ
+	Changed: {n}	ބަދަލުވި: {n}
+	Changes apply at once and are kept for next time.	ބަދަލުތައް އަވަހަށް ހިނގައި، ދެން ފަހަރަށް ބެހެއްޓޭނެ.
+	Circle	ވަށް
+	Circumference	ވަށުގެ ދިގުމިން
+	Clear	ސާފުކުރޭ
+	Clear Command History	ކޮމާންޑް ހިސްޓްރީ ސާފުކުރޭ
+	Reset Suggestion Order	ހުށަހެޅުންތަކުގެ ތަރުތީބު ރީސެޓްކުރޭ
+	Clear History	ހިސްޓްރީ ސާފުކުރޭ
+	Clip	ކްލިޕް
+	Clip Viewport	ވިއުޕޯޓް ކްލިޕްކުރޭ
+	Clipboard	ކްލިޕްބޯޑް
+	Close	ބަންދުކުރޭ
+	Close All	ހުރިހާ އެއްޗެއް ބަންދުކުރޭ
+	Close All Other Drawings	އެހެން ހުރިހާ ޑްރޯއިންގއެއް ބަންދުކުރޭ
+	Close Array Editing	އެރޭ އެޑިޓްކުރުން ބަންދުކުރޭ
+	Close Comparison	އަޅާކިޔުން ބަންދުކުރޭ
+	Export Comparison	އަޅާކިޔުން އެކްސްޕޯޓްކުރޭ
+	Closed	ބަންދު
+	Coincident	ކޮއިންސިޑެންޓް
+	Collapse Palettes	ޕެލެޓްތައް ހަނިކުރޭ
+	Collapse Tool Sets	ޓޫލް ސެޓްތައް ހަނިކުރޭ
+	Collinear	ކޮލިނިއަރ
+	Color	ކުލަ
+	Color 8	ކުލަ 8
+	Color 9	ކުލަ 9
+	Color Index	ކުލައިގެ އިންޑެކްސް
+	Color-dependent	ކުލައަށް ބިނާވާ
+	Color...	ކުލަ...
+	Command Aliases	ކޮމާންޑް އޭލިއަސްތައް
+	Command History	ކޮމާންޑް ހިސްޓްރީ
+	Command Line	ކޮމާންޑް ލައިން
+	Command Line History Lines	ކޮމާންޑް ލައިން ހިސްޓްރީގެ ސަތުރުތައް
+	Command Reference	ކޮމާންޑް ރެފަރެންސް
+	Command line history	ކޮމާންޑް ލައިން ހިސްޓްރީ
+	Commits	ކޮމިޓްތައް
+	Company	ކުންފުނި
+	Compare Drawings...	ޑްރޯއިންގތައް އަޅާކިޔާ...
+	Computer-aided design and drafting: an open-source, clean-room CAD application written in pure Rust.	ކޮމްޕިއުޓަރގެ އެހީގައި ޑިޒައިން އަދި ޑްރާފްޓިންގ: ސާފު Rust އިން ލިޔެފައިވާ، އޯޕަން-ސޯސް، ކްލީން-ރޫމް CAD އެޕްލިކޭޝަނެއް.
+	Concentric	ކޮންސެންޓްރިކް
+	Cone	ކޯން
+	Constraint Bars	ކޮންސްޓްރެއިންޓް ބާތައް
+	Constraint Settings	ކޮންސްޓްރެއިންޓް ސެޓިންގްސް
+	Construction Line	ކޮންސްޓްރަކްޝަން ލައިން
+	Contents	ތެރޭގައިވާ ތަކެތި
+	Continue	ކުރިއަށް
+	Contributors	ހިއްސާވި މީހުން
+	Control Vertices	ކޮންޓްރޯލް ވާޓެކްސްތައް
+	Convert	ބަދަލުކުރޭ
+	Convert to Arc	އާކަށް ބަދަލުކުރޭ
+	Convert to Line	ލައިނަށް ބަދަލުކުރޭ
+	Copy	ކޮޕީކުރޭ
+	Copy Full File Path	ފައިލްގެ ފުރިހަމަ މަގު ކޮޕީކުރޭ
+	Copy History	ހިސްޓްރީ ކޮޕީކުރޭ
+	Copy Layout	ލޭއައުޓް ކޮޕީކުރޭ
+	Copy Nested Objects	ނެސްޓެޑް އޮބްޖެކްޓްތައް ކޮޕީކުރޭ
+	Copy Selection	ސެލެކްޝަން ކޮޕީކުރޭ
+	Copy as JSON	JSON ގޮތުގައި ކޮޕީކުރޭ
+	Copy with Base Point	ބޭސް ޕޮއިންޓާއެކު ކޮޕީކުރޭ
+	Count	ޢަދަދު
+	Count List	ޢަދަދުގެ ލިސްޓް
+	Count Table	ޢަދަދުގެ ޓޭބަލް
+	Create Block	ބްލޮކް އުފައްދާ
+	Creates a user parameter	ޔޫޒަރ ޕެރެމީޓަރއެއް އުފައްދައި
+	Crosshair size	ކްރޮސްހެއާގެ ބޮޑުމިން
+	Ctrl+Enter to finish	ނިންމުމަށް Ctrl+Enter
+	Current Scale Only	މިހާރުގެ ސްކޭލް އެކަނި
+	Current layer	މިހާރުގެ ލޭޔަރ
+	Current selection	މިހާރުގެ ސެލެކްޝަން
+	Current: {color}	މިހާރު: {color}
+	Cut	ކަޓްކުރޭ
+	Cut with Base Point	ބޭސް ޕޮއިންޓާއެކު ކަޓްކުރޭ
+	Cyan	ސައިއަން
+	Cylinder	ސިލިންޑަރ
+	DWG	DWG
+	DWG Reference...	DWG ރެފަރެންސް...
+	DXF	DXF
+	Dark	އަނދިރި
+	Data Extraction...	ޑޭޓާ ނެގުން...
+	Data Link...	ޑޭޓާ ލިންކް...
+	Default	ޑިފޯލްޓް
+	Default Save Format	ޑިފޯލްޓް ސޭވް ފޯމެޓް
+	Default Save Version	ޑިފޯލްޓް ސޭވް ވާޝަން
+	Default save version	ޑިފޯލްޓް ސޭވް ވާޝަން
+	Define Attributes	އެޓްރިބިއުޓް ޑިފައިންކުރޭ
+	Define Attributes...	އެޓްރިބިއުޓް ޑިފައިންކުރޭ...
+	Defined width	ކަނޑައެޅި ފުޅާމިން
+	Degree	ޑިގްރީ
+	Degrees of Freedom	މިނިވަންކަމުގެ ޑިގްރީތައް
+	Degrees of freedom: {n}	މިނިވަންކަމުގެ ޑިގްރީ: {n}
+	Delete	ފޮހެލާ
+	Delete Column	ކޮލަމް ފޮހެލާ
+	Delete Constraints	ކޮންސްޓްރެއިންޓްތައް ފޮހެލާ
+	Delete Current Scale	މިހާރުގެ ސްކޭލް ފޮހެލާ
+	Delete Dimension Style	ޑައިމެންޝަން ސްޓައިލް ފޮހެލާ
+	Delete Duplicate Objects	ދެފަހަރު ހުރި އޮބްޖެކްޓްތައް ފޮހެލާ
+	Delete Layer	ލޭޔަރ ފޮހެލާ
+	Delete Layer State	ލޭޔަރ ސްޓޭޓް ފޮހެލާ
+	Delete Layout	ލޭއައުޓް ފޮހެލާ
+	Delete Row	ރޯ ފޮހެލާ
+	Delete Text Style	ޓެކްސްޓް ސްޓައިލް ފޮހެލާ
+	Delta X	ޑެލްޓާ X
+	Delta Y	ޑެލްޓާ Y
+	Description	ތަފްސީލު
+	Deselect All	ހުރިހާ ހޮވުމެއް ދޫކޮށްލާ
+	Detach	ވަކިކުރޭ
+	Diameter	ޑައިމީޓަރ
+	Dim style	ޑައިމް ސްޓައިލް
+	Dimension	ޑައިމެންޝަން
+	Dimension Break	ޑައިމެންޝަން ބްރޭކް
+	Dimension Edit	ޑައިމެންޝަން އެޑިޓް
+	Dimension Objects Only	ޑައިމެންޝަން އޮބްޖެކްޓް އެކަނި
+	Dimension Space	ޑައިމެންޝަން ސްޕޭސް
+	Dimension Style Override	ޑައިމެންޝަން ސްޓައިލް އޯވަރރައިޑް
+	Dimension Style...	ޑައިމެންޝަން ސްޓައިލް...
+	Dimension Text Edit	ޑައިމެންޝަން ލިޔުން އެޑިޓް
+	Dimension style	ޑައިމެންޝަން ސްޓައިލް
+	Dimensional Constraint	ޑައިމެންޝަނަލް ކޮންސްޓްރެއިންޓް
+	Dimensional Constraint Parameters	ޑައިމެންޝަނަލް ކޮންސްޓްރެއިންޓްގެ ޕެރެމީޓަރތައް
+	Dimensional Constraints	ޑައިމެންޝަނަލް ކޮންސްޓްރެއިންޓްތައް
+	Disassociate Dimensions	ޑައިމެންޝަންތަކުގެ ގުޅުން ކަނޑާލާ
+	Display	ދެއްކުން
+	Display name	ދައްކާ ނަން
+	Display plot styles	ޕްލޮޓް ސްޓައިލްތައް ދައްކާ
+	Distance	ދުރުމިން
+	Divide	ބަހާލާ
+	Do not plot (click: plot)	ޕްލޮޓް ނުކުރާ (ކްލިކް: ޕްލޮޓްކުރޭ)
+	Donut	ޑޯނަޓް
+	Double-click to edit the description	ތަފްސީލު އެޑިޓްކުރުމަށް ޑަބަލް-ކްލިކްކުރޭ
+	Down	ތިރިއަށް
+	Drafting	ޑްރާފްޓިންގ
+	Drafting Settings	ޑްރާފްޓިންގ ސެޓިންގްސް
+	Drafting Settings...	ޑްރާފްޓިންގ ސެޓިންގްސް...
+	Draw	ކުރަހާ
+	Draw Order	ކުރެހުމުގެ ތަރުތީބު
+	Drawing (DWG)	ޑްރޯއިންގ (DWG)
+	Drawing (DXF)	ޑްރޯއިންގ (DXF)
+	Drawing Limits	ޑްރޯއިންގގެ ލިމިޓްތައް
+	Drawing Recovery Manager...	ޑްރޯއިންގ ރިކަވަރީ މެނޭޖަރ...
+	Drawing Template (DWT)	ޑްރޯއިންގ ޓެމްޕްލޭޓް (DWT)
+	Drawing Utilities	ޑްރޯއިންގ ޔޫޓިލިޓީތައް
+	Drawing as bytes	ބައިޓްތަކެއްގެ ގޮތުގައި ޑްރޯއިންގ
+	Drawings (DWG, DXF)	ޑްރޯއިންގތައް (DWG, DXF)
+	Drawings with no file yet are saved in the default version. 0 minutes turns automatic save off.	އަދި ފައިލެއް ނެތް ޑްރޯއިންގތައް ސޭވްވާނީ ޑިފޯލްޓް ވާޝަނުގައި. 0 މިނިޓުން އޮޓޯ ސޭވް ނިއްވާލެވޭނެ.
+	Dynamic	ޑައިނަމިކް
+	Dynamic Dimensions	ޑައިނަމިކް ޑައިމެންޝަންތައް
+	Dynamic Input	ޑައިނަމިކް އިންޕުޓް
+	Dynamic Input (F12)	ޑައިނަމިކް އިންޕުޓް (F12)
+	Edit	އެޑިޓް
+	Edit Array	އެރޭ އެޑިޓްކުރޭ
+	Edit Attributes...	އެޓްރިބިއުޓް އެޑިޓްކުރޭ...
+	Edit Table Cell	ޓޭބަލް ސެލް އެޑިޓްކުރޭ
+	Edit Text...	ލިޔުން އެޑިޓްކުރޭ...
+	Elevation	އެލެވޭޝަން
+	Ellipse	އިލިޕްސް
+	Elliptical Arc	އިލިޕްޓިކަލް އާކް
+	Enable 3D mouse navigation	3D މައުސް ނެވިގޭޝަން ހުޅުވާ
+	Enable Dynamic Input (F12)	ޑައިނަމިކް އިންޕުޓް ހުޅުވާ (F12)
+	End Object Isolation	އޮބްޖެކްޓް އައިސޮލޭޝަން ނިންމާ
+	End Width	ނިމޭ ފުޅާމިން
+	End X	ނިމޭ X
+	End Y	ނިމޭ Y
+	End angle	ނިމޭ ކޯޅު
+	Endpoint	ނިމޭ ނުކުތާ
+	Enter	އެންޓަރ
+	Enter Top, Zero or Bottom.	Top، Zero ނުވަތަ Bottom ޖައްސާ.
+	Enter a fit data option	ފިޓް ޑޭޓާގެ އޮޕްޝަނެއް ޖައްސާ
+	Enter a pattern name	ޕެޓަރންގެ ނަމެއް ޖައްސާ
+	Enter a vertex editing option	ވާޓެކްސް އެޑިޓްކުރުމުގެ އޮޕްޝަނެއް ޖައްސާ
+	Enter an option	އޮޕްޝަނެއް ޖައްސާ
+	Enter angle of xline	އެކްސްލައިންގެ ކޯޅު ޖައްސާ
+	Enter angle of xline (0)	އެކްސްލައިންގެ ކޯޅު ޖައްސާ (0)
+	Enter area of rectangle in current units	ހަތަރެސްކަނުގެ ބޮޑުމިން މިހާރުގެ ޔުނިޓުން ޖައްސާ
+	Enter attribute prompt	އެޓްރިބިއުޓް ޕްރޮމްޕްޓް ޖައްސާ
+	Enter attribute tag name	އެޓްރިބިއުޓް ޓެގްގެ ނަން ޖައްސާ
+	Enter attribute value	އެޓްރިބިއުޓްގެ އަގު ޖައްސާ
+	Enter block name	ބްލޮކްގެ ނަން ޖައްސާ
+	Enter constraint type	ކޮންސްޓްރެއިންޓްގެ ބާވަތް ޖައްސާ
+	Enter continuity	ކޮންޓިނިއުއިޓީ ޖައްސާ
+	Enter default attribute value	ޑިފޯލްޓް އެޓްރިބިއުޓް އަގު ޖައްސާ
+	Enter degree of spline	ސްޕްލައިންގެ ޑިގްރީ ޖައްސާ
+	Enter delta angle	ޑެލްޓާ ކޯޅު ޖައްސާ
+	Enter delta length	ޑެލްޓާ ދިގުމިން ޖައްސާ
+	Enter dimension text	ޑައިމެންޝަން ލިޔުން ޖައްސާ
+	Enter dimension text (<> = measurement)	ޑައިމެންޝަން ލިޔުން ޖައްސާ (<> = މިނުން)
+	Enter dimension value or [name=expression]	ޑައިމެންޝަންގެ އަގު ޖައްސާ ނުވަތަ [name=expression]
+	Enter dimension variable name to override	އޯވަރރައިޑްކުރާ ޑައިމެންޝަން ވެރިއޭބަލްގެ ނަން ޖައްސާ
+	Enter justification type	ޖަސްޓިފިކޭޝަންގެ ބާވަތް ޖައްސާ
+	Enter leader text	ލީޑަރގެ ލިޔުން ޖައްސާ
+	Enter mline scale	އެމްލައިން ސްކޭލް ޖައްސާ
+	Enter mode	މޯޑް ޖައްސާ
+	Enter name of block to insert	ވައްދާ ބްލޮކްގެ ނަން ޖައްސާ
+	Enter new text	އައު ލިޔުން ޖައްސާ
+	Enter next point	ދެން އަންނަ ނުކުތާ ޖައްސާ
+	Enter number of columns	ކޮލަމްގެ ޢަދަދު ޖައްސާ
+	Enter number of data rows	ޑޭޓާ ރޯގެ ޢަދަދު ޖައްސާ
+	Enter number of items	އައިޓަމްގެ ޢަދަދު ޖައްސާ
+	Enter number of items along path	މަގުގައި ހުންނަ އައިޓަމްގެ ޢަދަދު ޖައްސާ
+	Enter number of sides	ފަރާތްތަކުގެ ޢަދަދު ޖައްސާ
+	Enter number of turns	ބުރުގެ ޢަދަދު ޖައްސާ
+	Enter percentage length	ދިގުމިނުގެ ޕަސެންޓް ޖައްސާ
+	Enter rectangle length	ހަތަރެސްކަނުގެ ދިގުމިން ޖައްސާ
+	Enter rectangle width	ހަތަރެސްކަނުގެ ފުޅާމިން ޖައްސާ
+	Enter scale factor	ސްކޭލް ފެކްޓަރ ޖައްސާ
+	Enter text	ލިޔުން ޖައްސާ
+	Enter text (use \P for new paragraphs)	ލިޔުން ޖައްސާ (އައު ޕެރެގްރާފަށް \P ބޭނުންކުރޭ)
+	Enter the number of segments	ސެގްމަންޓްގެ ޢަދަދު ޖައްސާ
+	Enter twist direction of helix	ހެލިކްސްގެ އަނބުރާ ދިމާ ޖައްސާ
+	Entire drawing	މުޅި ޑްރޯއިންގ
+	Equal	އެއްވަރު
+	Erase	ފޮހެލާ
+	Evaluate	ހިސާބުކުރޭ
+	Exclude from new selection set	އައު ސެލެކްޝަން ސެޓުން ބޭރުކުރޭ
+	Explode	ފަޅާލާ
+	Export	އެކްސްޕޯޓްކުރޭ
+	Export Table	ޓޭބަލް އެކްސްޕޯޓްކުރޭ
+	Export to PDF...	PDF އަށް އެކްސްޕޯޓްކުރޭ...
+	Export...	އެކްސްޕޯޓްކުރޭ...
+	Expression	އެކްސްޕްރެޝަން
+	Extend	އެކްސްޓެންޑްކުރޭ
+	Extension	އެކްސްޓެންޝަން
+	Extents	އެކްސްޓެންޓްސް
+	External Reference	އެކްސްޓަރނަލް ރެފަރެންސް
+	External References	އެކްސްޓަރނަލް ރެފަރެންސްތައް
+	Extrude	އެކްސްޓްރޫޑްކުރޭ
+	File	ފައިލް
+	File Tab	ފައިލް ޓެބް
+	Fillet	ފިލެޓް
+	Filter	ފިލްޓަރ
+	Filters	ފިލްޓަރތައް
+	Find and Replace	ހޯދައި ބަދަލުކުރޭ
+	Find...	ހޯދާ...
+	First	ފުރަތަމަ
+	First commit	ފުރަތަމަ ކޮމިޓް
+	Fit Points	ފިޓް ނުކުތާތައް
+	Fix	ހަރުކުރޭ
+	Flatten Objects	އޮބްޖެކްޓްތައް ފްލެޓްކުރޭ
+	Format	ފޯމެޓް
+	Freehand	އަތުން ކުރެހުން
+	Freeze	ފްރީޒްކުރޭ
+	Freeze Layer	ލޭޔަރ ފްރީޒްކުރޭ
+	Freeze in new viewports	އައު ވިއުޕޯޓްތަކުގައި ފްރީޒްކުރޭ
+	Freeze/Thaw	ފްރީޒް/ތޯ
+	Freeze/Thaw in all viewports	ހުރިހާ ވިއުޕޯޓެއްގައި ފްރީޒް/ތޯ
+	Freeze/Thaw in the current viewport	މިހާރުގެ ވިއުޕޯޓްގައި ފްރީޒް/ތޯ
+	From	ފެށޭ ތަން
+	From Template...	ޓެމްޕްލޭޓުން...
+	General	ޢާއްމު
+	Geometric Center	ޖިއޮމެޓްރިކް މެދު
+	Geometric Constraint	ޖިއޮމެޓްރިކް ކޮންސްޓްރެއިންޓް
+	Geometric Constraints	ޖިއޮމެޓްރިކް ކޮންސްޓްރެއިންޓްތައް
+	Geometry	ޖިއޮމެޓްރީ
+	Get Variable	ވެރިއޭބަލް ހޯދާ
+	Get View	ވިއު ހޯދާ
+	Get from the Drawing	ޑްރޯއިންގއިން ހޯދާ
+	Global	ގްލޯބަލް
+	Global width	ގްލޯބަލް ފުޅާމިން
+	Grab bag	ތަފާތު ތަކެތި
+	Gradient	ގްރޭޑިއަންޓް
+	Gradient...	ގްރޭޑިއަންޓް...
+	Grayscale	ގްރޭސްކޭލް
+	Green	ފެހި
+	Grid (F7)	ގްރިޑް (F7)
+	Grid Display	ގްރިޑް ދެއްކުން
+	Grid On (F7)	ގްރިޑް އޮން (F7)
+	Grid snap	ގްރިޑް ސްނެޕް
+	Grid spacing	ގްރިޑްގެ ދުރުމިން
+	Grip Edit	ގްރިޕް އެޑިޓް
+	Grip Mirror	ގްރިޕް މިރަރ
+	Grip Option	ގްރިޕް އޮޕްޝަން
+	Grip Rotate	ގްރިޕް ރޮޓޭޓް
+	Grip Scale	ގްރިޕް ސްކޭލް
+	Grip Stretch	ގްރިޕް ސްޓްރެޗް
+	Grip size	ގްރިޕްގެ ބޮޑުމިން
+	Group	ގްރޫޕް
+	Group Edit	ގްރޫޕް އެޑިޓް
+	Group Options	ގްރޫޕް އޮޕްޝަންތައް
+	Group Selection	ގްރޫޕް ސެލެކްޝަން
+	Hatch	ހެޗް
+	Hatch Edit	ހެޗް އެޑިޓް
+	Hatch Pattern	ހެޗް ޕެޓަރން
+	Hatch Patterns	ހެޗް ޕެޓަރންތައް
+	Hatch...	ހެޗް...
+	Height	އުސްމިން
+	Height: {height}	އުސްމިން: {height}
+	Helix	ހެލިކްސް
+	Help	އެހީ
+	Hide All	ހުރިހާ އެއްޗެއް ފޮރުވާ
+	Hide All Constraint Bars	ހުރިހާ ކޮންސްޓްރެއިންޓް ބާއެއް ފޮރުވާ
+	Hide All Dynamic Dimensions	ހުރިހާ ޑައިނަމިކް ޑައިމެންޝަނެއް ފޮރުވާ
+	Hide DraftCraft	DraftCraft ފޮރުވާ
+	Hide Layer List	ލޭޔަރ ލިސްޓް ފޮރުވާ
+	Hide Objects	އޮބްޖެކްޓްތައް ފޮރުވާ
+	Hide Others	އެހެންތައް ފޮރުވާ
+	Hide Palette	ޕެލެޓް ފޮރުވާ
+	Hide Palettes	ޕެލެޓްތައް ފޮރުވާ
+	History	ހިސްޓްރީ
+	Hold Shift to add to the selection	ސެލެކްޝަނަށް އިތުރުކުރުމަށް Shift ފިތާލާ ހިފަހައްޓާ
+	Home	ހޯމް
+	Horizontal	ހޮރައިޒޮންޓަލް
+	HorizontalDistance	ހޮރައިޒޮންޓަލް ދުރުމިން
+	How to apply:	ހިންގާނެ ގޮތް:
+	ID Point	ނުކުތާގެ ID
+	Import	އިމްޕޯޓްކުރޭ
+	Import...	އިމްޕޯޓްކުރޭ...
+	In	ބޮޑުކުރޭ
+	In-window Menu Bar	ވިންޑޯގެ ތެރޭގެ މެނޫ ބާ
+	Include in new selection set	އައު ސެލެކްޝަން ސެޓުގައި ހިމަނާ
+	Increment angle	ކޯޅު އިތުރުވާ މިންވަރު
+	Index Color	އިންޑެކްސް ކުލަ
+	Index color: {index}	އިންޑެކްސް ކުލަ: {index}
+	Infer Constraints	ކޮންސްޓްރެއިންޓްތައް ލަފާކުރޭ
+	Inquiry	ސުވާލު
+	Insert	ވައްދާ
+	Insert Block	ބްލޮކް ވައްދާ
+	Insert Column	ކޮލަމް ވައްދާ
+	Insert Row	ރޯ ވައްދާ
+	Insert Table Formula	ޓޭބަލް ފޯމިއުލާ ވައްދާ
+	Insert tab	ވެއްދުމުގެ ޓެބް
+	Insert this block	މި ބްލޮކް ވައްދާ
+	Insertion	ވެއްދުން
+	Insertion X	ވެއްދޭ X
+	Insertion Y	ވެއްދޭ Y
+	Insertion Z	ވެއްދޭ Z
+	Inspect Constraints	ކޮންސްޓްރެއިންޓްތައް ބަލާ
+	Inspect Drawing	ޑްރޯއިންގ ބަލާ
+	Inspection	ބެލުން
+	Interface Language	އިންޓަރފޭސްގެ ބަސް
+	Interface Theme	އިންޓަރފޭސްގެ ތީމް
+	Interface language	އިންޓަރފޭސްގެ ބަސް
+	Interface theme	އިންޓަރފޭސްގެ ތީމް
+	Intersect	އިންޓަރސެކްޓް
+	Intersection	އިންޓަރސެކްޝަން
+	Isolate	އައިސޮލޭޓްކުރޭ
+	Isolate Layer	ލޭޔަރ އައިސޮލޭޓްކުރޭ
+	Isolate Objects	އޮބްޖެކްޓްތައް އައިސޮލޭޓްކުރޭ
+	Isometric Drafting	އައިސޮމެޓްރިކް ޑްރާފްޓިންގ
+	Isometric Plane	އައިސޮމެޓްރިކް ޕްލޭން
+	Isometric snap	އައިސޮމެޓްރިކް ސްނެޕް
+	Jogged	ޖޮގްޑް
+	Jogged Linear	ޖޮގްޑް ލީނިއަރ
+	Join	ގުޅާ
+	Keep an editable copy of this table in the drawing	މި ޓޭބަލްގެ އެޑިޓްކުރެވޭ ކޮޕީއެއް ޑްރޯއިންގގައި ބަހައްޓާ
+	Keep the system cursor visible over the drawing area	ޑްރޯއިންގ ސަރަޙައްދުގެ މަތީގައި ސިސްޓަމް ކާސަރ ފެންނަން ބަހައްޓާ
+	Language	ބަސް
+	Largest array	އެންމެ ބޮޑު އެރޭ
+	Last	އެންމެ ފަހު
+	Last commit	އެންމެ ފަހު ކޮމިޓް
+	Layer	ލޭޔަރ
+	Layer Delete	ލޭޔަރ ފޮހެލުން
+	Layer Match	ލޭޔަރ ދިމާކުރުން
+	Layer Merge	ލޭޔަރ އެއްކުރުން
+	Layer Off	ލޭޔަރ އޮފް
+	Layer Properties	ލޭޔަރގެ ސިފަތައް
+	Layer Properties Manager	ލޭޔަރގެ ސިފަތަކުގެ މެނޭޖަރ
+	Layer Properties Manager — current viewport	ލޭޔަރގެ ސިފަތަކުގެ މެނޭޖަރ — މިހާރުގެ ވިއުޕޯޓް
+	Layer State	ލޭޔަރ ސްޓޭޓް
+	Layer States Manager...	ލޭޔަރ ސްޓޭޓް މެނޭޖަރ...
+	Layer Tools	ލޭޔަރ ޓޫލްސް
+	Layer contains objects (double-click to make current)	ލޭޔަރގައި އޮބްޖެކްޓް އެބަހުއްޓެވެ (މިހާރުގެ ލޭޔަރ ކުރުމަށް ޑަބަލް-ކްލިކްކުރޭ)
+	Layer is empty (double-click to make current)	ލޭޔަރ ހުސް (މިހާރުގެ ލޭޔަރ ކުރުމަށް ޑަބަލް-ކްލިކްކުރޭ)
+	Layers	ލޭޔަރތައް
+	Layers Palette	ލޭޔަރ ޕެލެޓް
+	Layers displayed: {shown} of {total}.   Current layer: {layer}	ދައްކާ ލޭޔަރ: {total} ގެ ތެރެއިން {shown}.   މިހާރުގެ ލޭޔަރ: {layer}
+	Layout	ލޭއައުޓް
+	Layout list	ލޭއައުޓް ލިސްޓް
+	Layout paper	ލޭއައުޓް ކަރުދާސް
+	Layout {name}: {table}	ލޭއައުޓް {name}: {table}
+	Leader	ލީޑަރ
+	Leaders Only	ލީޑަރ އެކަނި
+	Left	ވާތް
+	Left device button: zoom extents. Right device button: calibrate.	ޑިވައިސްގެ ވާތް ބަޓަން: ޒޫމް އެކްސްޓެންޓްސް. ކަނާތް ބަޓަން: ކެލިބްރޭޓް.
+	Length	ދިގުމިން
+	Length X	ދިގުމިން X
+	Length Y	ދިގުމިން Y
+	Lengthen	ދިގުކުރޭ
+	Light	އަލި
+	Line	ލައިން
+	Line delta	ލައިން ޑެލްޓާ
+	Linear	ލީނިއަރ
+	Lines +/−	ސަތުރު +/−
+	Lines added	އިތުރުކުރި ސަތުރު
+	Lines deleted	ފޮހެލި ސަތުރު
+	Lines of Command History	ކޮމާންޑް ހިސްޓްރީގެ ސަތުރު
+	Linetype	ލައިންޓައިޕް
+	Linetype Scale	ލައިންޓައިޕް ސްކޭލް
+	Linetype scale	ލައިންޓައިޕް ސްކޭލް
+	Linetype...	ލައިންޓައިޕް...
+	Lineweight	ލައިންވެއިޓް
+	Lineweight...	ލައިންވެއިޓް...
+	List	ލިސްޓް
+	List Blocks	ބްލޮކްތަކުގެ ލިސްޓް
+	List Dimension Styles	ޑައިމެންޝަން ސްޓައިލްތަކުގެ ލިސްޓް
+	List Groups	ގްރޫޕްތަކުގެ ލިސްޓް
+	List Layer States	ލޭޔަރ ސްޓޭޓްތަކުގެ ލިސްޓް
+	List Layouts	ލޭއައުޓްތަކުގެ ލިސްޓް
+	List System Variables	ސިސްޓަމް ވެރިއޭބަލްތަކުގެ ލިސްޓް
+	List Text Styles	ޓެކްސްޓް ސްޓައިލްތަކުގެ ލިސްޓް
+	Load all	ހުރިހާ އެއްޗެއް ލޯޑްކުރޭ
+	Load...	ލޯޑްކުރޭ...
+	Loaded	ލޯޑްކުރެވިފައި
+	Loaded linetypes	ލޯޑްކުރެވިފައިވާ ލައިންޓައިޕްތައް
+	Lock	ތަޅުލާ
+	Lock Layer	ލޭޔަރ ތަޅުލާ
+	Lock viewport	ވިއުޕޯޓް ތަޅުލާ
+	Lock/Unlock	ތަޅުލާ/ތަޅުހުޅުވާ
+	Loft	ލޮފްޓް
+	Ltscale	Ltscale
+	MIT OR Apache-2.0. Not affiliated with Autodesk, Inc.	MIT OR Apache-2.0. Autodesk, Inc. އާ ގުޅުމެއް ނެތް.
+	MODEL	މޮޑެލް
+	MText	MText
+	Magenta	މެޖެންޓާ
+	Major line every	މައި ލައިން ކޮންމެ
+	Make Current	މިހާރުގެ ކުރޭ
+	Make Object's Layer Current	އޮބްޖެކްޓްގެ ލޭޔަރ މިހާރުގެ ކުރޭ
+	Make it a block of this drawing, keeping its layer names	ލޭޔަރތަކުގެ ނަންތައް ބަހައްޓައިގެން މި ޑްރޯއިންގގެ ބްލޮކެއް ކުރޭ
+	Make it a block of this drawing; its layers become NAME$0$LAYER	މި ޑްރޯއިންގގެ ބްލޮކެއް ކުރޭ؛ އޭގެ ލޭޔަރތައް ވާނީ NAME$0$LAYER
+	Make...	ހަދާ...
+	Match Layer	ލޭޔަރ ދިމާކުރޭ
+	Match Properties	ސިފަތައް ދިމާކުރޭ
+	Measure	މިނާ
+	Measure Distance	ދުރުމިން މިނާ
+	Measure Geometry	ޖިއޮމެޓްރީ މިނާ
+	Merge Cells	ސެލްތައް އެއްކުރޭ
+	Merged PRs	މާޖްކުރި PR ތައް
+	Mid Between 2 Points	2 ނުކުތާގެ މެދު
+	Midpoint	މެދު ނުކުތާ
+	Mirror	މިރަރ
+	Model	މޮޑެލް
+	Model Space (in viewport)	މޮޑެލް ސްޕޭސް (ވިއުޕޯޓްގައި)
+	Model background	މޮޑެލްގެ ފަސްބިން
+	Modeling	މޮޑެލިންގ
+	Models	މޮޑެލްތައް
+	Modify	ބަދަލުކުރޭ
+	More toolbar commands	އިތުރު ޓޫލްބާ ކޮމާންޑްތައް
+	Move	މޫވްކުރޭ
+	Move sideways to pan; push/pull or twist to zoom.	ޕޭންކުރުމަށް ފަރާތަކަށް ހިއްލާ؛ ޒޫމްކުރުމަށް ދަމާ/ކޮށްޕާ ނުވަތަ އަނބުރާ.
+	Multileader	މަލްޓިލީޑަރ
+	Multileader Style...	މަލްޓިލީޑަރ ސްޓައިލް...
+	Multileader style	މަލްޓިލީޑަރ ސްޓައިލް
+	Multiline	މަލްޓިލައިން
+	Multiline Style...	މަލްޓިލައިން ސްޓައިލް...
+	Multiline Text	ގިނަ ސަތުރުގެ ލިޔުން
+	Multiline Text...	ގިނަ ސަތުރުގެ ލިޔުން...
+	Multiline...	މަލްޓިލައިން...
+	Multiple	ގިނަ
+	Multiple Point	ގިނަ ނުކުތާ
+	My	އަހަރެންގެ
+	My properties: not available yet	އަހަރެންގެ ސިފަތައް: އަދި ނުލިބޭ
+	Name	ނަން
+	Name (A–Z)	ނަން (A–Z)
+	Named	ނަން ދީފައިވާ
+	Named Viewports...	ނަން ދީފައިވާ ވިއުޕޯޓްތައް...
+	Named Views...	ނަން ދީފައިވާ ވިއުތައް...
+	Nearest	އެންމެ ކައިރި
+	New	އައު
+	New (metric)	އައު (މެޓްރިކް)
+	New CTB	އައު CTB
+	New Drawing	އައު ޑްރޯއިންގ
+	New Drawing (⌘N)	އައު ޑްރޯއިންގ (⌘N)
+	New Drawing...	އައު ޑްރޯއިންގ...
+	New Layer	އައު ލޭޔަރ
+	New Layout	އައު ލޭއައުޓް
+	New STB	އައު STB
+	New VP Freeze	އައު VP ފްރީޒް
+	New Viewports...	އައު ވިއުޕޯޓްތައް...
+	New from Template...	ޓެމްޕްލޭޓުން އައު...
+	New layout	އައު ލޭއައުޓް
+	New state name	އައު ސްޓޭޓްގެ ނަން
+	New style	އައު ސްޓައިލް
+	Next Change	ދެން އަންނަ ބަދަލު
+	No	ނޫން
+	No blocks defined in this drawing.	މި ޑްރޯއިންގގައި އެއްވެސް ބްލޮކެއް ޑިފައިންކޮށްފައި ނެތް.
+	No contributor data was built into this copy.	މި ކޮޕީގައި ހިއްސާވި މީހުންގެ ޑޭޓާއެއް ބިލްޑްކޮށްފައި ނެތް.
+	No external references are attached.	އެއްވެސް އެކްސްޓަރނަލް ރެފަރެންސެއް އެޓޭޗްކޮށްފައި ނެތް.
+	No model credits were built into this copy.	މި ކޮޕީގައި މޮޑެލްތަކުގެ ކްރެޑިޓެއް ބިލްޑްކޮށްފައި ނެތް.
+	No plot style tables.	ޕްލޮޓް ސްޓައިލް ޓޭބަލެއް ނެތް.
+	No saved layer states	ސޭވްކުރި ލޭޔަރ ސްޓޭޓެއް ނެތް
+	No selection	ސެލެކްޝަނެއް ނެތް
+	No supported 3D mouse found	ސަޕޯޓްކުރާ 3D މައުސެއް ނުފެނުނު
+	Node	ނޯޑް
+	None	ނެތް
+	Normal	ނޯމަލް
+	Not Found	ނުފެނުނު
+	Not available	ނުލިބޭ
+	Not available yet	އަދި ނުލިބޭ
+	Not loaded	ލޯޑްކުރެވިފައި ނެތް
+	Numbered list	ނަންބަރު ޖަހާފައިވާ ލިސްޓް
+	OK	އޯކޭ
+	Object	އޮބްޖެކްޓް
+	Object Snap	އޮބްޖެކްޓް ސްނެޕް
+	Object Snap (F3)	އޮބްޖެކްޓް ސްނެޕް (F3)
+	Object Snap On (F3)	އޮބްޖެކްޓް ސްނެޕް އޮން (F3)
+	Object Snap Tracking	އޮބްޖެކްޓް ސްނެޕް ޓްރެކިންގ
+	Object Snap Tracking (F11)	އޮބްޖެކްޓް ސްނެޕް ޓްރެކިންގ (F11)
+	Object Snap Tracking Settings	އޮބްޖެކްޓް ސްނެޕް ޓްރެކިންގ ސެޓިންގްސް
+	Object snap aperture	އޮބްޖެކްޓް ސްނެޕް އެޕަރޗަރ
+	Object snap marker size	އޮބްޖެކްޓް ސްނެޕް މާކަރގެ ބޮޑުމިން
+	Object type:	އޮބްޖެކްޓްގެ ބާވަތް:
+	Oblique	އޮބްލީކް
+	Off	އޮފް
+	Offset	އޮފްސެޓް
+	On	އޮން
+	On/Off	އޮން/އޮފް
+	Only in this drawing: {n}	މި ޑްރޯއިންގގައި އެކަނި: {n}
+	Only in {name}: {n}	{name} ގައި އެކަނި: {n}
+	Oops	ފޮހެލި އެއްޗެހި އަނބުރާ ގެންނާ
+	Open	ހުޅުވާ
+	Open (⌘O)	ހުޅުވާ (⌘O)
+	Open Sample Drawing	ނަމޫނާ ޑްރޯއިންގ ހުޅުވާ
+	Open Xref	Xref ހުޅުވާ
+	Open a drawing first.	ފުރަތަމަ ޑްރޯއިންގއެއް ހުޅުވާ.
+	Open and Save	ހުޅުވުމާއި ސޭވްކުރުން
+	Open sample drawing	ނަމޫނާ ޑްރޯއިންގ ހުޅުވާ
+	Open...	ހުޅުވާ...
+	Operator:	އޮޕަރޭޓަރ:
+	Options	އޮޕްޝަންތައް
+	Options...	އޮޕްޝަންތައް...
+	Orbit	އޯބިޓް
+	Ordinate	އޯޑިނޭޓް
+	Ortho (F8)	އޯތޯ (F8)
+	Ortho Mode	އޯތޯ މޯޑް
+	Ortho Mode (F8)	އޯތޯ މޯޑް (F8)
+	Osnap Settings...	އޮސްނެޕް ސެޓިންގްސް...
+	Out	ކުޑަކުރޭ
+	Over-constrained	ގިނަ ކޮންސްޓްރެއިންޓް
+	Overlay	އޯވަރލޭ
+	Override	އޯވަރރައިޑް
+	PAPER	ކަރުދާސް
+	PRs	PR ތައް
+	Page Setup Manager	ޕޭޖް ސެޓަޕް މެނޭޖަރ
+	Page Setup Manager...	ޕޭޖް ސެޓަޕް މެނޭޖަރ...
+	Pan	ޕޭން
+	Pan Down	ތިރިއަށް ޕޭން
+	Pan Left	ވާތަށް ޕޭން
+	Pan Right	ކަނާތަށް ޕޭން
+	Pan Up	މައްޗަށް ޕޭން
+	Pan sensitivity	ޕޭންގެ ހަސާސިއްޔަތު
+	Paper Space	ކަރުދާސް ސްޕޭސް
+	Parallel	ޕެރެލަލް
+	Parameters Manager	ޕެރެމީޓަރ މެނޭޖަރ
+	Parametric	ޕެރެމެޓްރިކް
+	Paste	ޕޭސްޓްކުރޭ
+	Paste as Block	ބްލޮކެއްގެ ގޮތުގައި ޕޭސްޓްކުރޭ
+	Paste to Command Line	ކޮމާންޑް ލައިނަށް ޕޭސްޓްކުރޭ
+	Paste to Original Coordinates	އަސްލު ކޯޑިނޭޓްތަކަށް ޕޭސްޓްކުރޭ
+	Path Array	މަގުގެ އެރޭ
+	Pattern	ޕެޓަރން
+	Percent	ޕަސެންޓް
+	Perpendicular	ޕާޕެންޑިކިއުލަރ
+	Pickbox size	ޕިކްބޮކްސްގެ ބޮޑުމިން
+	Plot	ޕްލޮޓް
+	Plot (click: do not plot)	ޕްލޮޓްކުރޭ (ކްލިކް: ޕްލޮޓް ނުކުރާ)
+	Plot Preview	ޕްލޮޓް ޕްރިވިއު
+	Plot Style Manager	ޕްލޮޓް ސްޓައިލް މެނޭޖަރ
+	Plot Style Manager...	ޕްލޮޓް ސްޓައިލް މެނޭޖަރ...
+	Plot Style...	ޕްލޮޓް ސްޓައިލް...
+	Plot Styles...	ޕްލޮޓް ސްޓައިލްތައް...
+	Plot Window	ޕްލޮޓް ވިންޑޯ
+	Plot style	ޕްލޮޓް ސްޓައިލް
+	Plot style attached to	ޕްލޮޓް ސްޓައިލް އެޓޭޗްކޮށްފައިވަނީ
+	Plot style table	ޕްލޮޓް ސްޓައިލް ޓޭބަލް
+	Plot table type	ޕްލޮޓް ޓޭބަލްގެ ބާވަތް
+	Plotter Manager	ޕްލޮޓަރ މެނޭޖަރ
+	Plotter Manager...	ޕްލޮޓަރ މެނޭޖަރ...
+	Plus/minus	ޕްލަސް/މައިނަސް
+	Point	ނުކުތާ
+	Point Filters	ނުކުތާ ފިލްޓަރތައް
+	Point Style...	ނުކުތާގެ ސްޓައިލް...
+	Polar (distance < angle)	ޕޯލަރ (ދުރުމިން < ކޯޅު)
+	Polar Array	ޕޯލަރ އެރޭ
+	Polar Tracking	ޕޯލަރ ޓްރެކިންގ
+	Polar Tracking (F10)	ޕޯލަރ ޓްރެކިންގ (F10)
+	Polar Tracking On (F10)	ޕޯލަރ ޓްރެކިންގ އޮން (F10)
+	Polar angle measurement	ޕޯލަރ ކޯޅު މިނުން
+	Polar distance	ޕޯލަރ ދުރުމިން
+	Polar: {distance} < {angle}°	ޕޯލަރ: {distance} < {angle}°
+	PolarSnap	ޕޯލަރސްނެޕް
+	Polygon	ޕޮލިގަން
+	Polygonal	ޕޮލިގޮނަލް
+	Polygonal Viewport	ޕޮލިގޮނަލް ވިއުޕޯޓް
+	Polyline	ޕޮލިލައިން
+	Polyline Edit	ޕޮލިލައިން އެޑިޓް
+	Position X	ހުންނަ ތަން X
+	Position Y	ހުންނަ ތަން Y
+	Position Z	ހުންނަ ތަން Z
+	Previous	ކުރީގެ
+	Previous Change	ކުރީގެ ބަދަލު
+	Previous Layer	ކުރީގެ ލޭޔަރ
+	Primitives	ޕްރިމިޓިވްސް
+	Print	ޕްރިންޓްކުރޭ
+	Print...	ޕްރިންޓްކުރޭ...
+	Profiles	ޕްރޮފައިލްތައް
+	Properties	ސިފަތައް
+	Properties Inspector	ސިފަތައް ބަލާ
+	Properties:	ސިފަތައް:
+	Proxy	ޕްރޮކްސީ
+	Purge	ޕާޖްކުރޭ
+	Pyramid	ޕިރަމިޑް
+	Quadrant	ކްވޮޑްރަންޓް
+	Query Entities	އެންޓިޓީ ސުވާލުކުރޭ
+	Quick	އަވަސް
+	Quick Dimension	އަވަސް ޑައިމެންޝަން
+	Quick Properties	އަވަސް ސިފަތައް
+	Quick Select	އަވަސް ސެލެކްޓް
+	Quick Select Properties	އަވަސް ސެލެކްޓްގެ ސިފަތައް
+	Quick Select...	އަވަސް ސެލެކްޓް...
+	QuickCalc	އަވަސް ހިސާބު
+	QuickCalc Pick	އަވަސް ހިސާބު ހޮވުން
+	Quit DraftCraft	DraftCraft ނިންމާލާ
+	Radius	ރޭޑިއަސް
+	Raster Image	ރާސްޓަރ ފޮޓޯ
+	Ray	ރޭ
+	Read-only	ކިޔަން އެކަނި
+	Real name	އަސްލު ނަން
+	Realtime	ރިއަލްޓައިމް
+	Reassociate Dimensions	ޑައިމެންޝަންތައް އަލުން ގުޅާ
+	Recalculate Table Formulas	ޓޭބަލް ފޯމިއުލާތައް އަލުން ހިސާބުކުރޭ
+	Recent	ފަހުގެ
+	Recent Commands	ފަހުން ބޭނުންކުރި ކޮމާންޑްތައް
+	Recent Input	ފަހުން ޖެއްސި އިންޕުޓް
+	Recover...	ރިކަވަރކުރޭ...
+	Rectangle	ހަތަރެސްކަން
+	Rectangular	ހަތަރެސްކަން ގޮތަށް
+	Rectangular Array	ހަތަރެސްކަން އެރޭ
+	Rectangular snap	ހަތަރެސްކަން ސްނެޕް
+	Red	ރަތް
+	Redo	ރީޑޫ
+	Redo (⇧⌘Z)	ރީޑޫ (⇧⌘Z)
+	Redraw	އަލުން ކުރަހާ
+	Reference Manager	ރެފަރެންސް މެނޭޖަރ
+	Reference Name	ރެފަރެންސްގެ ނަން
+	References: {n}	ރެފަރެންސްތައް: {n}
+	Regen	ރީޖެން
+	Regen All	ހުރިހާ ރީޖެން
+	Region	ރީޖަން
+	Region/Mass Properties	ރީޖަން/މާސް ސިފަތައް
+	Reinitialize	އަލުން ފަށާ
+	Relative	ރިލޭޓިވް
+	Relative to last segment	ފަހު ސެގްމަންޓާ ގުޅޭގޮތުން
+	Release the 3D mouse to calibrate its resting position	3D މައުސްގެ ހަމަޖެހިފައިވާ ހާލަތު ކެލިބްރޭޓްކުރުމަށް އެ ދޫކޮށްލާ
+	Reload	އަލުން ލޯޑްކުރޭ
+	Reload All	ހުރިހާ އެއްޗެއް އަލުން ލޯޑްކުރޭ
+	Remove	ނަގާލާ
+	Remove Leader	ލީޑަރ ނަގާލާ
+	Remove Vertex	ވާޓެކްސް ނަގާލާ
+	Remove the viewport override	ވިއުޕޯޓް އޯވަރރައިޑް ނަގާލާ
+	Rename Dimension Style	ޑައިމެންޝަން ސްޓައިލްގެ ނަން ބަދަލުކުރޭ
+	Rename Layer	ލޭޔަރގެ ނަން ބަދަލުކުރޭ
+	Rename Layer State	ލޭޔަރ ސްޓޭޓްގެ ނަން ބަދަލުކުރޭ
+	Rename Layout	ލޭއައުޓްގެ ނަން ބަދަލުކުރޭ
+	Rename Text Style	ޓެކްސްޓް ސްޓައިލްގެ ނަން ބަދަލުކުރޭ
+	Rename...	ނަން ބަދަލުކުރޭ...
+	Repeat {command}	{command} އަލުން ހިންގާ
+	Replace Block...	ބްލޮކް ބަދަލުކޮށްލާ...
+	Requires a point (x,y, @dx,dy or @d<a).	ނުކުތާއެއް ބޭނުން (x,y، @dx,dy ނުވަތަ @d<a).
+	Reset Palettes	ޕެލެޓްތައް ރީސެޓްކުރޭ
+	Reset Panel Layout	ޕެނަލް ލޭއައުޓް ރީސެޓްކުރޭ
+	Reset keeps the interface language.	ރީސެޓްކުރިޔަސް އިންޓަރފޭސްގެ ބަސް ބަދަލެއް ނުވޭ.
+	Reset to Defaults	ޑިފޯލްޓަށް ރީސެޓްކުރޭ
+	Restore	އަނބުރާ ގެންނާ
+	Restore Layer State	ލޭޔަރ ސްޓޭޓް އަނބުރާ ގެންނާ
+	Reverse	ފުރަގަހަށް
+	Reverse the order	ތަރުތީބު ފުރަގަހަށް
+	Reverse zoom direction	ޒޫމްގެ ދިމާ ފުރަގަހަށް
+	Revision Cloud	ރިވިޝަން ކްލައުޑް
+	Revolve	ރިވޮލްވް
+	Right	ކަނާތް
+	Rotate	ރޮޓޭޓްކުރޭ
+	Rotation	ރޮޓޭޝަން
+	Run Script...	ސްކްރިޕްޓް ހިންގާ...
+	SVG drawings (SVG, SVGZ)	SVG ޑްރޯއިންގތައް (SVG, SVGZ)
+	Save	ސޭވްކުރޭ
+	Save (⌘S)	ސޭވްކުރޭ (⌘S)
+	Save As	އެހެން ނަމެއްގައި ސޭވްކުރޭ
+	Save As...	އެހެން ނަމެއްގައި ސޭވްކުރޭ...
+	Save Layer State	ލޭޔަރ ސްޓޭޓް ސޭވްކުރޭ
+	Save State	ސްޓޭޓް ސޭވްކުރޭ
+	Save new drawings as	އައު ޑްރޯއިންގތައް ސޭވްކުރާނީ
+	Saved Path	ސޭވްކުރި މަގު
+	Scale	ސްކޭލް
+	Scale List...	ސްކޭލް ލިސްޓް...
+	Screen magnifiers, screen readers and recorders follow the system cursor.	ސްކްރީން މެގްނިފަޔަރ، ސްކްރީން ރީޑަރ އަދި ރެކޯޑަރތައް ސިސްޓަމް ކާސަރގެ ފަހަތުން ދެއެވެ.
+	Screening	ސްކްރީނިންގ
+	Search for layer	ލޭޔަރ ހޯދާ
+	Search for parameter	ޕެރެމީޓަރ ހޯދާ
+	Search for pattern	ޕެޓަރން ހޯދާ
+	Second and next points:	ދެވަނަ އަދި ދެން އަންނަ ނުކުތާތައް:
+	Select	ހޮވާ
+	Select 2D polyline	2D ޕޮލިލައިން ހޮވާ
+	Select All	ހުރިހާ އެއްޗެއް ހޮވާ
+	Select Objects	އޮބްޖެކްޓްތައް ހޮވާ
+	Select Similar	އެއްފަދަ ތަކެތި ހޮވާ
+	Select a 2D polyline.	2D ޕޮލިލައިނެއް ހޮވާ.
+	Select a block reference.	ބްލޮކް ރެފަރެންސެއް ހޮވާ.
+	Select a circle or arc.	ވަށެއް ނުވަތަ އާކެއް ހޮވާ.
+	Select a closed polyline	ބަންދު ޕޮލިލައިނެއް ހޮވާ
+	Select a closed polyline, circle, ellipse or closed spline.	ބަންދު ޕޮލިލައިނެއް، ވަށެއް، އިލިޕްސެއް ނުވަތަ ބަންދު ސްޕްލައިނެއް ހޮވާ.
+	Select a closed polyline.	ބަންދު ޕޮލިލައިނެއް ހޮވާ.
+	Select a curve as the path.	މަގުގެ ގޮތުގައި ކާވެއެއް ހޮވާ.
+	Select a dimension constraint type	ޑައިމެންޝަން ކޮންސްޓްރެއިންޓްގެ ބާވަތެއް ހޮވާ
+	Select a line object	ލައިން އޮބްޖެކްޓެއް ހޮވާ
+	Select a line object.	ލައިން އޮބްޖެކްޓެއް ހޮވާ.
+	Select a line or an arc.	ލައިނެއް ނުވަތަ އާކެއް ހޮވާ.
+	Select a line or polyline segment	ލައިނެއް ނުވަތަ ޕޮލިލައިން ސެގްމަންޓެއް ހޮވާ
+	Select a line, arc or open polyline.	ލައިނެއް، އާކެއް ނުވަތަ ހުޅުވިފައިވާ ޕޮލިލައިނެއް ހޮވާ.
+	Select a line, arc, circle, polyline, ellipse or spline as the path.	މަގުގެ ގޮތުގައި ލައިނެއް، އާކެއް، ވަށެއް، ޕޮލިލައިނެއް، އިލިޕްސެއް ނުވަތަ ސްޕްލައިނެއް ހޮވާ.
+	Select a line, circle, arc or polyline segment.	ލައިނެއް، ވަށެއް، އާކެއް ނުވަތަ ޕޮލިލައިން ސެގްމަންޓެއް ހޮވާ.
+	Select a line.	ލައިނެއް ހޮވާ.
+	Select a polyline.	ޕޮލިލައިނެއް ހޮވާ.
+	Select a text, mtext, attribute definition or dimension.	ލިޔުމެއް، އެމްޓެކްސްޓެއް، އެޓްރިބިއުޓް ޑެފިނިޝަނެއް ނުވަތަ ޑައިމެންޝަނެއް ހޮވާ.
+	Select an annotation object	އެނޮޓޭޝަން އޮބްޖެކްޓެއް ހޮވާ
+	Select an arc or circle	އާކެއް ނުވަތަ ވަށެއް ހޮވާ
+	Select an arc.	އާކެއް ހޮވާ.
+	Select an object	އޮބްޖެކްޓެއް ހޮވާ
+	Select an object to change	ބަދަލުކުރާނެ އޮބްޖެކްޓެއް ހޮވާ
+	Select an object to measure	މިނާނެ އޮބްޖެކްޓެއް ހޮވާ
+	Select an object.	އޮބްޖެކްޓެއް ހޮވާ.
+	Select an open curve.	ހުޅުވިފައިވާ ކާވެއެއް ހޮވާ.
+	Select an open line, arc, polyline, ellipse arc or spline.	ހުޅުވިފައިވާ ލައިނެއް، އާކެއް، ޕޮލިލައިނެއް، އިލިޕްސް އާކެއް ނުވަތަ ސްޕްލައިނެއް ހޮވާ.
+	Select arc or circle	އާކް ނުވަތަ ވަށް ހޮވާ
+	Select arc or polyline arc segment	އާކް ނުވަތަ ޕޮލިލައިންގެ އާކް ސެގްމަންޓް ހޮވާ
+	Select arc style	އާކް ސްޓައިލް ހޮވާ
+	Select arc, circle, line	އާކް، ވަށް، ލައިން ހޮވާ
+	Select at least two objects to join.	ގުޅުމަށް މަދުވެގެން ދެ އޮބްޖެކްޓް ހޮވާ.
+	Select circle or arc to add center mark	މެދު ނިޝާން އިތުރުކުރުމަށް ވަށެއް ނުވަތަ އާކެއް ހޮވާ
+	Select closed objects (regions, closed polylines, circles).	ބަންދު އޮބްޖެކްޓްތައް ހޮވާ (ރީޖަން، ބަންދު ޕޮލިލައިން، ވަށް).
+	Select first line	ފުރަތަމަ ލައިން ހޮވާ
+	Select first line or arc	ފުރަތަމަ ލައިން ނުވަތަ އާކް ހޮވާ
+	Select first object	ފުރަތަމަ އޮބްޖެކްޓް ހޮވާ
+	Select first point	ފުރަތަމަ ނުކުތާ ހޮވާ
+	Select nested objects to copy	ކޮޕީކުރާނެ ނެސްޓެޑް އޮބްޖެކްޓްތައް ހޮވާ
+	Select object	އޮބްޖެކްޓް ހޮވާ
+	Select object to dimension	ޑައިމެންޝަން ކުރާނެ އޮބްޖެކްޓް ހޮވާ
+	Select object to divide	ބަހާލާނެ އޮބްޖެކްޓް ހޮވާ
+	Select object to extend or shift-select to trim	އެކްސްޓެންޑްކުރާނެ އޮބްޖެކްޓް ހޮވާ ނުވަތަ ޓްރިމްކުރުމަށް shift-ހޮވާ
+	Select object to measure	މިނާނެ އޮބްޖެކްޓް ހޮވާ
+	Select object to offset	އޮފްސެޓްކުރާނެ އޮބްޖެކްޓް ހޮވާ
+	Select object to trim or shift-select to extend	ޓްރިމްކުރާނެ އޮބްޖެކްޓް ހޮވާ ނުވަތަ އެކްސްޓެންޑްކުރުމަށް shift-ހޮވާ
+	Select objects	އޮބްޖެކްޓްތައް ހޮވާ
+	Select objects (crossing window first corner)	އޮބްޖެކްޓްތައް ހޮވާ (ކްރޮސިންގ ވިންޑޯގެ ފުރަތަމަ ކަން)
+	Select objects first, then choose a command	ފުރަތަމަ އޮބްޖެކްޓްތައް ހޮވާ، ދެން ކޮމާންޑެއް ހޮވާ
+	Select objects to array.	އެރޭ ކުރާނެ އޮބްޖެކްޓްތައް ހޮވާ.
+	Select objects to stretch by crossing-window or crossing-polygon...	ކްރޮސިންގ ވިންޑޯ ނުވަތަ ކްރޮސިންގ ޕޮލިގަނުން ސްޓްރެޗްކުރާނެ އޮބްޖެކްޓްތައް ހޮވާ...
+	Select objects:	އޮބްޖެކްޓްތައް ހޮވާ:
+	Select one polyline (Multiple is available through the JSON form).	އެއް ޕޮލިލައިން ހޮވާ (ގިނަ ގޮތް ލިބެނީ JSON ފޯމުން).
+	Select path curve	މަގުގެ ކާވް ހޮވާ
+	Select point or object	ނުކުތާ ނުވަތަ އޮބްޖެކްޓް ހޮވާ
+	Select polyline	ޕޮލިލައިން ހޮވާ
+	Select second line	ދެވަނަ ލައިން ހޮވާ
+	Select second line or shift-select to apply corner	ދެވަނަ ލައިން ހޮވާ ނުވަތަ ކަން ހިންގުމަށް shift-ހޮވާ
+	Select second object	ދެވަނަ އޮބްޖެކްޓް ހޮވާ
+	Select second object or shift-select to apply corner	ދެވަނަ އޮބްޖެކްޓް ހޮވާ ނުވަތަ ކަން ހިންގުމަށް shift-ހޮވާ
+	Select second point	ދެވަނަ ނުކުތާ ހޮވާ
+	Select spline	ސްޕްލައިން ހޮވާ
+	Select symmetry line	ސިމެޓްރީ ލައިން ހޮވާ
+	Select two points	ދެ ނުކުތާ ހޮވާ
+	Selection	ސެލެކްޝަން
+	Selection Cycling	ސެލެކްޝަން ސައިކްލިންގ
+	Send Hatches to Back	ހެޗްތައް ފަހަތަށް ފޮނުވާ
+	Send Under Objects	އޮބްޖެކްޓްތަކުގެ ދަށަށް ފޮނުވާ
+	Send to Back	ފަހަތަށް ފޮނުވާ
+	Services	ސާވިސްތައް
+	Set Current	މިހާރުގެ ކުރޭ
+	Set Current Dimension Style	މިހާރުގެ ޑައިމެންޝަން ސްޓައިލް ކަނޑައަޅާ
+	Set Current Text Style	މިހާރުގެ ޓެކްސްޓް ސްޓައިލް ކަނޑައަޅާ
+	Set Current Viewport	މިހާރުގެ ވިއުޕޯޓް ކަނޑައަޅާ
+	Set Layer Properties	ލޭޔަރގެ ސިފަތައް ކަނޑައަޅާ
+	Set Properties	ސިފަތައް ކަނޑައަޅާ
+	Set Table Cell	ޓޭބަލް ސެލް ކަނޑައަޅާ
+	Set Table Cell Style	ޓޭބަލް ސެލް ސްޓައިލް ކަނޑައަޅާ
+	Set Variable	ވެރިއޭބަލް ކަނޑައަޅާ
+	Set View	ވިއު ކަނޑައަޅާ
+	Settings...	ސެޓިންގްސް...
+	Share	ހިއްސާކުރޭ
+	Show	ދައްކާ
+	Show All	ހުރިހާ އެއްޗެއް ދައްކާ
+	Show All Constraint Bars	ހުރިހާ ކޮންސްޓްރެއިންޓް ބާއެއް ދައްކާ
+	Show All Dynamic Dimensions	ހުރިހާ ޑައިނަމިކް ޑައިމެންޝަނެއް ދައްކާ
+	Show Annotative Objects	އެނޮޓޭޓިވް އޮބްޖެކްޓްތައް ދައްކާ
+	Show Layer List	ލޭޔަރ ލިސްޓް ދައްކާ
+	Show Quick Properties for selected objects	ހޮވާފައިވާ އޮބްޖެކްޓްތަކުގެ އަވަސް ސިފަތައް ދައްކާ
+	Show System Cursor	ސިސްޓަމް ކާސަރ ދައްކާ
+	Show and hide the tools of this category	މި ބާވަތުގެ ޓޫލްތައް ދައްކާ އަދި ފޮރުވާ
+	Show command prompting near the crosshairs	ކްރޮސްހެއާ ކައިރީގައި ކޮމާންޑް ޕްރޮމްޕްޓް ދައްކާ
+	Show in Tool Sets	ޓޫލް ސެޓްތަކުގައި ދައްކާ
+	Show/Hide Lineweight	ލައިންވެއިޓް ދައްކާ/ފޮރުވާ
+	Show/Hide Transparency	ޓްރާންސްޕެރެންސީ ދައްކާ/ފޮރުވާ
+	Single Line Text	އެއް ސަތުރުގެ ލިޔުން
+	Single Point	އެއް ނުކުތާ
+	Single...	އެކަނި...
+	Smooth	ސްމޫތް
+	Snap	ސްނެޕް
+	Snap Mode	ސްނެޕް މޯޑް
+	Snap Mode (F9)	ސްނެޕް މޯޑް (F9)
+	Snap On (F9)	ސްނެޕް އޮން (F9)
+	Snap Overrides	ސްނެޕް އޯވަރރައިޑްތައް
+	Snap X spacing	ސްނެޕް X ދުރުމިން
+	Snap and Grid	ސްނެޕް އަދި ގްރިޑް
+	Snap type	ސްނެޕްގެ ބާވަތް
+	Snap, grid, polar tracking and Dynamic Input:	ސްނެޕް، ގްރިޑް، ޕޯލަރ ޓްރެކިންގ އަދި ޑައިނަމިކް އިންޕުޓް:
+	Solid	ސޮލިޑް
+	Solid Editing	ސޮލިޑް އެޑިޓިންގ
+	Sort	ތަރުތީބުކުރޭ
+	Specify a point	ނުކުތާއެއް ކަނޑައަޅާ
+	Specify a scale for the hatch pattern	ހެޗް ޕެޓަރނަށް ސްކޭލެއް ކަނޑައަޅާ
+	Specify a second extension line origin	ދެވަނަ އެކްސްޓެންޝަން ލައިންގެ އޮރިޖިން ކަނޑައަޅާ
+	Specify an angle for the hatch pattern	ހެޗް ޕެޓަރނަށް ކޯޅެއް ކަނޑައަޅާ
+	Specify angle end point	ކޯޅުގެ ނިމޭ ނުކުތާ ކަނޑައަޅާ
+	Specify angle of dimension line	ޑައިމެންޝަން ލައިންގެ ކޯޅު ކަނޑައަޅާ
+	Specify angle of dimension text	ޑައިމެންޝަން ލިޔުމުގެ ކޯޅު ކަނޑައަޅާ
+	Specify angle start point	ކޯޅުގެ ފެށޭ ނުކުތާ ކަނޑައަޅާ
+	Specify angle vertex	ކޯޅުގެ ވާޓެކްސް ކަނޑައަޅާ
+	Specify angle vertex point	ކޯޅުގެ ވާޓެކްސް ނުކުތާ ކަނޑައަޅާ
+	Specify arc length dimension location	އާކް ދިގުމިނުގެ ޑައިމެންޝަން ހުންނަ ތަން ކަނޑައަޅާ
+	Specify axis endpoint of ellipse	އިލިޕްސްގެ އެކްސިސްގެ ނިމޭ ނުކުތާ ކަނޑައަޅާ
+	Specify base diameter	ބޭސްގެ ޑައިމީޓަރ ކަނޑައަޅާ
+	Specify base point	ބޭސް ޕޮއިންޓް ކަނޑައަޅާ
+	Specify base point or displacement (drag with the middle mouse button for realtime pan)	ބޭސް ޕޮއިންޓް ނުވަތަ ޑިސްޕްލޭސްމަންޓް ކަނޑައަޅާ (ރިއަލްޓައިމް ޕޭނަށް މައުސްގެ މެދު ބަޓަނުން ދަމާ)
+	Specify base radius	ބޭސްގެ ރޭޑިއަސް ކަނޑައަޅާ
+	Specify center of donut	ޑޯނަޓްގެ މެދު ކަނޑައަޅާ
+	Specify center of ellipse	އިލިޕްސްގެ މެދު ކަނޑައަޅާ
+	Specify center of polygon	ޕޮލިގަންގެ މެދު ކަނޑައަޅާ
+	Specify center point for circle	ވަށުގެ މެދު ނުކުތާ ކަނޑައަޅާ
+	Specify center point of arc	އާކްގެ މެދު ނުކުތާ ކަނޑައަޅާ
+	Specify center point of arc (hold Ctrl to switch direction)	އާކްގެ މެދު ނުކުތާ ކަނޑައަޅާ (ދިމާ ބަދަލުކުރުމަށް Ctrl ހިފަހައްޓާ)
+	Specify center point of array	އެރޭގެ މެދު ނުކުތާ ކަނޑައަޅާ
+	Specify center point of base	ބޭސްގެ މެދު ނުކުތާ ކަނޑައަޅާ
+	Specify corner of viewport	ވިއުޕޯޓްގެ ކަން ކަނޑައަޅާ
+	Specify corner of window, enter a scale factor (nX or nXP)	ވިންޑޯގެ ކަން ކަނޑައަޅާ، ސްކޭލް ފެކްޓަރއެއް ޖައްސާ (nX ނުވަތަ nXP)
+	Specify diameter of circle	ވަށުގެ ޑައިމީޓަރ ކަނޑައަޅާ
+	Specify dimension arc line location	ޑައިމެންޝަން އާކް ލައިން ހުންނަ ތަން ކަނޑައަޅާ
+	Specify dimension line location	ޑައިމެންޝަން ލައިން ހުންނަ ތަން ކަނޑައަޅާ
+	Specify distance between turns	ބުރުތަކުގެ ދެމެދުގެ ދުރުމިން ކަނޑައަޅާ
+	Specify distance to other axis	އަނެއް އެކްސިސްއަށް ދުރުމިން ކަނޑައަޅާ
+	Specify end angle	ނިމޭ ކޯޅު ކަނޑައަޅާ
+	Specify end point of arc	އާކްގެ ނިމޭ ނުކުތާ ކަނޑައަޅާ
+	Specify end point of arc (hold Ctrl to switch direction)	އާކްގެ ނިމޭ ނުކުތާ ކަނޑައަޅާ (ދިމާ ބަދަލުކުރުމަށް Ctrl ހިފަހައްޓާ)
+	Specify ending width	ނިމޭ ފުޅާމިން ކަނޑައަޅާ
+	Specify ending width for next segment	ދެން އަންނަ ސެގްމަންޓްގެ ނިމޭ ފުޅާމިން ކަނޑައަޅާ
+	Specify endpoint of arc	އާކްގެ ކޮޅު ނުކުތާ ކަނޑައަޅާ
+	Specify endpoint of axis	އެކްސިސްގެ ކޮޅު ނުކުތާ ކަނޑައަޅާ
+	Specify endpoint of line	ލައިންގެ ކޮޅު ނުކުތާ ކަނޑައަޅާ
+	Specify feature location	ފީޗަރ ހުންނަ ތަން ކަނޑައަޅާ
+	Specify fillet radius	ފިލެޓް ރޭޑިއަސް ކަނޑައަޅާ
+	Specify fillet radius for rectangles	ހަތަރެސްކަންތަކަށް ފިލެޓް ރޭޑިއަސް ކަނޑައަޅާ
+	Specify first angle endpoint	ފުރަތަމަ ކޯޅުގެ ކޮޅު ނުކުތާ ކަނޑައަޅާ
+	Specify first chamfer distance	ފުރަތަމަ ޗެމްފަރ ދުރުމިން ކަނޑައަޅާ
+	Specify first chamfer distance for rectangles	ހަތަރެސްކަންތަކަށް ފުރަތަމަ ޗެމްފަރ ދުރުމިން ކަނޑައަޅާ
+	Specify first constraint point	ފުރަތަމަ ކޮންސްޓްރެއިންޓް ނުކުތާ ކަނޑައަޅާ
+	Specify first corner	ފުރަތަމަ ކަން ކަނޑައަޅާ
+	Specify first corner point	ފުރަތަމަ ކަނުގެ ނުކުތާ ކަނޑައަޅާ
+	Specify first destination point	ފުރަތަމަ މަންޒިލު ނުކުތާ ކަނޑައަޅާ
+	Specify first end point of circle's diameter	ވަށުގެ ޑައިމީޓަރގެ ފުރަތަމަ ކޮޅު ނުކުތާ ކަނޑައަޅާ
+	Specify first endpoint of edge	އެޖްގެ ފުރަތަމަ ކޮޅު ނުކުތާ ކަނޑައަޅާ
+	Specify first extension line origin	ފުރަތަމަ އެކްސްޓެންޝަން ލައިންގެ އޮރިޖިން ކަނޑައަޅާ
+	Specify first point	ފުރަތަމަ ނުކުތާ ކަނޑައަޅާ
+	Specify first point of mirror line	މިރަރ ލައިންގެ ފުރަތަމަ ނުކުތާ ކަނޑައަޅާ
+	Specify first point on circle	ވަށުގެ މަތީގައި ފުރަތަމަ ނުކުތާ ކަނޑައަޅާ
+	Specify first point on circle: _tan to	ވަށުގެ މަތީގައި ފުރަތަމަ ނުކުތާ ކަނޑައަޅާ: _tan to
+	Specify first source point	ފުރަތަމަ ސޯސް ނުކުތާ ކަނޑައަޅާ
+	Specify height	އުސްމިން ކަނޑައަޅާ
+	Specify helix height	ހެލިކްސްގެ އުސްމިން ކަނޑައަޅާ
+	Specify included angle	ހިމެނޭ ކޯޅު ކަނޑައަޅާ
+	Specify included angle (hold Ctrl to switch direction)	ހިމެނޭ ކޯޅު ކަނޑައަޅާ (ދިމާ ބަދަލުކުރުމަށް Ctrl ހިފަހައްޓާ)
+	Specify insertion base point	ވެއްދޭ ބޭސް ޕޮއިންޓް ކަނޑައަޅާ
+	Specify insertion point	ވެއްދޭ ނުކުތާ ކަނޑައަޅާ
+	Specify inside diameter of donut	ޑޯނަޓްގެ ތެރޭގެ ޑައިމީޓަރ ކަނޑައަޅާ
+	Specify leader arrowhead location	ލީޑަރގެ ތިރިކޮޅު ހުންނަ ތަން ކަނޑައަޅާ
+	Specify leader endpoint	ލީޑަރގެ ކޮޅު ނުކުތާ ކަނޑައަޅާ
+	Specify leader landing location	ލީޑަރ ލޭންޑިންގ ހުންނަ ތަން ކަނޑައަޅާ
+	Specify length for rectangles	ހަތަރެސްކަންތަކަށް ދިގުމިން ކަނޑައަޅާ
+	Specify length of chord	ކޯޑްގެ ދިގުމިން ކަނޑައަޅާ
+	Specify length of chord (hold Ctrl to switch direction)	ކޯޑްގެ ދިގުމިން ކަނޑައަޅާ (ދިމާ ބަދަލުކުރުމަށް Ctrl ހިފަހައްޓާ)
+	Specify length of segment	ސެގްމަންޓްގެ ދިގުމިން ކަނޑައަޅާ
+	Specify line width for rectangles	ހަތަރެސްކަންތަކަށް ލައިންގެ ފުޅާމިން ކަނޑައަޅާ
+	Specify location for new vertex	އައު ވާޓެކްސް ހުންނަ ތަން ކަނޑައަޅާ
+	Specify minimum length of arc	އާކްގެ އެންމެ ކުޑަ ދިގުމިން ކަނޑައަޅާ
+	Specify new end point	އައު ނިމޭ ނުކުތާ ކަނޑައަޅާ
+	Specify new location for marked vertex	ފާހަގަކުރި ވާޓެކްސް އައު ތަނެއް ކަނޑައަޅާ
+	Specify new width for all segments	ހުރިހާ ސެގްމަންޓަކަށް އައު ފުޅާމިން ކަނޑައަޅާ
+	Specify next point	ދެން އަންނަ ނުކުތާ ކަނޑައަޅާ
+	Specify offset distance	އޮފްސެޓް ދުރުމިން ކަނޑައަޅާ
+	Specify opposite corner	ދިމާކޮޅުގެ ކަން ކަނޑައަޅާ
+	Specify other corner point	އަނެއް ކަނުގެ ނުކުތާ ކަނޑައަޅާ
+	Specify other endpoint of axis	އެކްސިސްގެ އަނެއް ކޮޅު ނުކުތާ ކަނޑައަޅާ
+	Specify outside diameter of donut	ޑޯނަޓްގެ ބޭރުގެ ޑައިމީޓަރ ކަނޑައަޅާ
+	Specify point	ނުކުތާ ކަނޑައަޅާ
+	Specify point on object for first tangent of circle	ވަށުގެ ފުރަތަމަ ޓޭންޖެންޓަށް އޮބްޖެކްޓް މަތީގައި ނުކުތާ ކަނޑައަޅާ
+	Specify point on object for second tangent of circle	ވަށުގެ ދެވަނަ ޓޭންޖެންޓަށް އޮބްޖެކްޓް މަތީގައި ނުކުތާ ކަނޑައަޅާ
+	Specify point on side to offset	އޮފްސެޓްކުރާ ފަރާތުގައި ނުކުތާ ކަނޑައަޅާ
+	Specify radius of arc	އާކްގެ ރޭޑިއަސް ކަނޑައަޅާ
+	Specify radius of arc (hold Ctrl to switch direction)	އާކްގެ ރޭޑިއަސް ކަނޑައަޅާ (ދިމާ ބަދަލުކުރުމަށް Ctrl ހިފަހައްޓާ)
+	Specify radius of circle	ވަށުގެ ރޭޑިއަސް ކަނޑައަޅާ
+	Specify rotation angle	ރޮޓޭޝަން ކޯޅު ކަނޑައަޅާ
+	Specify rotation angle of text	ލިޔުމުގެ ރޮޓޭޝަން ކޯޅު ކަނޑައަޅާ
+	Specify scale factor	ސްކޭލް ފެކްޓަރ ކަނޑައަޅާ
+	Specify second angle endpoint	ދެވަނަ ކޯޅުގެ ކޮޅު ނުކުތާ ކަނޑައަޅާ
+	Specify second break point	ދެވަނަ ބްރޭކް ނުކުތާ ކަނޑައަޅާ
+	Specify second chamfer distance for rectangles	ހަތަރެސްކަންތަކަށް ދެވަނަ ޗެމްފަރ ދުރުމިން ކަނޑައަޅާ
+	Specify second constraint point	ދެވަނަ ކޮންސްޓްރެއިންޓް ނުކުތާ ކަނޑައަޅާ
+	Specify second destination point	ދެވަނަ މަންޒިލު ނުކުތާ ކަނޑައަޅާ
+	Specify second end point of circle's diameter	ވަށުގެ ޑައިމީޓަރގެ ދެވަނަ ކޮޅު ނުކުތާ ކަނޑައަޅާ
+	Specify second endpoint of edge	އެޖްގެ ދެވަނަ ކޮޅު ނުކުތާ ކަނޑައަޅާ
+	Specify second extension line origin	ދެވަނަ އެކްސްޓެންޝަން ލައިންގެ އޮރިޖިން ކަނޑައަޅާ
+	Specify second point	ދެވަނަ ނުކުތާ ކަނޑައަޅާ
+	Specify second point of arc	އާކްގެ ދެވަނަ ނުކުތާ ކަނޑައަޅާ
+	Specify second point of mirror line	މިރަރ ލައިންގެ ދެވަނަ ނުކުތާ ކަނޑައަޅާ
+	Specify second point on circle	ވަށުގެ މަތީގައި ދެވަނަ ނުކުތާ ކަނޑައަޅާ
+	Specify second point on circle: _tan to	ވަށުގެ މަތީގައި ދެވަނަ ނުކުތާ ކަނޑައަޅާ: _tan to
+	Specify second point or <use first point as displacement>	ދެވަނަ ނުކުތާ ކަނޑައަޅާ ނުވަތަ <ފުރަތަމަ ނުކުތާ ޑިސްޕްލޭސްމަންޓްގެ ގޮތުގައި ބޭނުންކުރޭ>
+	Specify second source point	ދެވަނަ ސޯސް ނުކުތާ ކަނޑައަޅާ
+	Specify side to offset	އޮފްސެޓްކުރާ ފަރާތް ކަނޑައަޅާ
+	Specify start angle	ފެށޭ ކޯޅު ކަނޑައަޅާ
+	Specify start point	ފެށޭ ނުކުތާ ކަނޑައަޅާ
+	Specify start point of arc	އާކްގެ ފެށޭ ނުކުތާ ކަނޑައަޅާ
+	Specify start point of polyline	ޕޮލިލައިންގެ ފެށޭ ނުކުތާ ކަނޑައަޅާ
+	Specify start point of text	ލިޔުމުގެ ފެށޭ ނުކުތާ ކަނޑައަޅާ
+	Specify starting width	ފެށޭ ފުޅާމިން ކަނޑައަޅާ
+	Specify starting width for next segment	ދެން އަންނަ ސެގްމަންޓްގެ ފެށޭ ފުޅާމިން ކަނޑައަޅާ
+	Specify tangent direction for the start point of arc	އާކްގެ ފެށޭ ނުކުތާއަށް ޓޭންޖެންޓް ދިމާ ކަނޑައަޅާ
+	Specify the elevation for rectangles	ހަތަރެސްކަންތަކަށް އެލެވޭޝަން ކަނޑައަޅާ
+	Specify thickness for rectangles	ހަތަރެސްކަންތަކަށް ތިކްނެސް ކަނޑައަޅާ
+	Specify third point on circle	ވަށުގެ މަތީގައި ތިންވަނަ ނުކުތާ ކަނޑައަޅާ
+	Specify third point on circle: _tan to	ވަށުގެ މަތީގައި ތިންވަނަ ނުކުތާ ކަނޑައަޅާ: _tan to
+	Specify third source point or <continue>	ތިންވަނަ ސޯސް ނުކުތާ ކަނޑައަޅާ ނުވަތަ <ކުރިއަށް>
+	Specify through point	ފާއިތުވާ ނުކުތާ ކަނޑައަޅާ
+	Specify top diameter	މަތީގެ ޑައިމީޓަރ ކަނޑައަޅާ
+	Specify top radius	މަތީގެ ރޭޑިއަސް ކަނޑައަޅާ
+	Specify total angle	ޖުމްލަ ކޯޅު ކަނޑައަޅާ
+	Specify total length	ޖުމްލަ ދިގުމިން ކަނޑައަޅާ
+	Specify width for rectangles	ހަތަރެސްކަންތަކަށް ފުޅާމިން ކަނޑައަޅާ
+	Sphere	ސްފިއަރ
+	Spline	ސްޕްލައިން
+	Spline Edit	ސްޕްލައިން އެޑިޓް
+	Stack (type 1/2 then select)	ސްޓެކް (1/2 ޖަހާ ދެން ހޮވާ)
+	Standard	ސްޓޭންޑަރޑް
+	Start	ފެށުން
+	Start Width	ފެށޭ ފުޅާމިން
+	Start X	ފެށޭ X
+	Start Y	ފެށޭ Y
+	Start angle	ފެށޭ ކޯޅު
+	Start, Center, Angle	ފެށުން، މެދު، ކޯޅު
+	Start, Center, End	ފެށުން، މެދު، ނިމުން
+	Start, Center, Length	ފެށުން، މެދު، ދިގުމިން
+	Start, End, Angle	ފެށުން، ނިމުން، ކޯޅު
+	Start, End, Direction	ފެށުން، ނިމުން، ދިމާ
+	Start, End, Radius	ފެށުން، ނިމުން، ރޭޑިއަސް
+	Status	ހާލަތު
+	Status Bar	ސްޓޭޓަސް ބާ
+	Stretch	ސްޓްރެޗްކުރޭ
+	Stretch Vertex	ވާޓެކްސް ސްޓްރެޗްކުރޭ
+	Style: Standard	ސްޓައިލް: Standard
+	Subtract	އުނިކުރޭ
+	Sweep	ސްވީޕް
+	Switch Drawing	ޑްރޯއިންގ ބަދަލުކުރޭ
+	Switch Layout	ލޭއައުޓް ބަދަލުކުރޭ
+	Switch between model space in a viewport and paper space	ވިއުޕޯޓެއްގައިވާ މޮޑެލް ސްޕޭސްއާއި ކަރުދާސް ސްޕޭސްއާ ދެމެދު ބަދަލުވޭ
+	Symmetric	ސިމެޓްރިކް
+	Synchronize Attributes	އެޓްރިބިއުޓްތައް ސިންކްރޮނައިޒްކުރޭ
+	Synchronize Multiple-scale Positions	ގިނަ-ސްކޭލްގެ ހުންނަ ތަންތައް ސިންކްރޮނައިޒްކުރޭ
+	TOP	މަތި
+	Table	ޓޭބަލް
+	Table Breaks	ޓޭބަލް ބްރޭކްތައް
+	Table Cell Style	ޓޭބަލް ސެލް ސްޓައިލް
+	Table Style...	ޓޭބަލް ސްޓައިލް...
+	Table style	ޓޭބަލް ސްޓައިލް
+	Table...	ޓޭބަލް...
+	Tan, Tan, Radius	ޓޭން، ޓޭން، ރޭޑިއަސް
+	Tan, Tan, Tan	ޓޭން، ޓޭން، ޓޭން
+	Tangent	ޓޭންޖެންޓް
+	Temporary track point	ވަގުތީ ޓްރެކް ނުކުތާ
+	Text	ލިޔުން
+	Text Editor	ލިޔުން އެޑިޓަރ
+	Text Height	ލިޔުމުގެ އުސްމިން
+	Text Objects Only	ލިޔުމުގެ އޮބްޖެކްޓް އެކަނި
+	Text Style...	ޓެކްސްޓް ސްޓައިލް...
+	Text height	ލިޔުމުގެ އުސްމިން
+	Text override	ލިޔުން އޯވަރރައިޑް
+	Text style	ޓެކްސްޓް ސްޓައިލް
+	Thaw All Layers	ހުރިހާ ލޭޔަރެއް ތޯކުރޭ
+	Thaw Layer	ލޭޔަރ ތޯކުރޭ
+	The aperture is how near the cursor must come to a point for an object snap to find it.	އެޕަރޗަރ އަކީ އޮބްޖެކްޓް ސްނެޕަކަށް ނުކުތާއެއް ފެނުމަށް ކާސަރ އެ ނުކުތާއާ ކިހާ ކައިރިއަށް ދާން ޖެހޭތޯއެވެ.
+	There is nothing here yet.	މިތާ އަދި އެއްވެސް އެއްޗެއް ނެތް.
+	Thickness	ތިކްނެސް
+	Time	ވަގުތު
+	Time-sensitive right-click: a quick click is Enter, holding opens the menu	ވަގުތަށް ބަލާ ކަނާތް-ކްލިކް: އަވަސް ކްލިކަކީ Enter، ހިފަހައްޓައިފިނަމަ މެނޫ ހުޅުވޭ
+	To	އަށް
+	To get started, create or open a drawing.	ފެށުމަށް، ޑްރޯއިންގއެއް އުފައްދާ ނުވަތަ ހުޅުވާ.
+	Toggle PICKADD (off: each pick replaces the selection)	PICKADD ބަދަލުކުރޭ (އޮފް: ކޮންމެ ހޮވުމަކުން ސެލެކްޝަން ބަދަލުވޭ)
+	Toggle PICKADD (on: picks add to the selection)	PICKADD ބަދަލުކުރޭ (އޮން: ހޮވާ ތަކެތި ސެލެކްޝަނަށް އިތުރުވޭ)
+	Tolerance...	ޓޮލަރެންސް...
+	Tool Bar	ޓޫލް ބާ
+	Tool Sets	ޓޫލް ސެޓްތައް
+	Tools	ޓޫލްސް
+	Torus	ޓޯރަސް
+	Trace	ޓްރޭސް
+	Track orthogonally only	އޯތޮގޮނަލް ގޮތަށް އެކަނި ޓްރެކްކުރޭ
+	Track using all polar angle settings	ހުރިހާ ޕޯލަރ ކޯޅު ސެޓިންގއެއް ބޭނުންކޮށްގެން ޓްރެކްކުރޭ
+	Transparency	ޓްރާންސްޕެރެންސީ
+	Trim	ޓްރިމްކުރޭ
+	True Color	ޓްރޫ ކަލަރ
+	Turn All Layers On	ހުރިހާ ލޭޔަރެއް އޮންކުރޭ
+	Turn Off Layer	ލޭޔަރ އޮފްކުރޭ
+	Turn On Layer	ލޭޔަރ އޮންކުރޭ
+	Turn Quick Properties off (QPMODE)	އަވަސް ސިފަތައް އޮފްކުރޭ (QPMODE)
+	Turned off, a right-click while a command runs always opens the shortcut menu.	އޮފްކޮށްފިނަމަ، ކޮމާންޑެއް ހިނގަމުންދާއިރު ކަނާތް-ކްލިކް ކުރުމުން އަބަދުވެސް ޝޯޓްކަޓް މެނޫ ހުޅުވޭ.
+	Type	ބާވަތް
+	Type a command	ކޮމާންޑެއް ޖަހާ
+	Type text; Enter starts a new paragraph	ލިޔުން ޖަހާ؛ Enter އިން އައު ޕެރެގްރާފެއް ފެށޭ
+	UCS Icon	UCS އައިކަން
+	Undo	އަންޑޫ
+	Undo (⌘Z)	އަންޑޫ (⌘Z)
+	Ungroup	ގްރޫޕް ވަކިކުރޭ
+	Union	ޔޫނިއަން
+	Unisolate Layer	ލޭޔަރ އައިސޮލޭޝަން ނިންމާ
+	Units Conversion	ޔުނިޓް ބަދަލުކުރުން
+	Units...	ޔުނިޓް...
+	Unload	އަންލޯޑްކުރޭ
+	Unloaded	އަންލޯޑްކުރެވިފައި
+	Unlock Layer	ލޭޔަރ ތަޅުހުޅުވާ
+	Unlock viewport	ވިއުޕޯޓް ތަޅުހުޅުވާ
+	Unmerge Cells	ސެލްތައް ވަކިކުރޭ
+	Unreferenced	ރެފަރެންސް ނުކުރެވޭ
+	Unresolved	ހައްލު ނުކުރެވޭ
+	Unsaved Layer State	ސޭވް ނުކުރާ ލޭޔަރ ސްޓޭޓް
+	Up	މައްޗަށް
+	Update	އަޕްޑޭޓްކުރޭ
+	Update Data Links	ޑޭޓާ ލިންކްތައް އަޕްޑޭޓްކުރޭ
+	Use System Setting	ސިސްޓަމް ސެޓިންގ ބޭނުންކުރޭ
+	Use for this layout	މި ލޭއައުޓަށް ބޭނުންކުރޭ
+	Use object linetype	އޮބްޖެކްޓްގެ ލައިންޓައިޕް ބޭނުންކުރޭ
+	Use object lineweight	އޮބްޖެކްޓްގެ ލައިންވެއިޓް ބޭނުންކުރޭ
+	User	ޔޫޒަރ
+	User Parameters	ޔޫޒަރ ޕެރެމީޓަރތައް
+	User Preferences	ޔޫޒަރ ޕްރިފަރެންސްތައް
+	Username	ޔޫޒަރ ނަން
+	VP Color	VP ކުލަ
+	VP Freeze	VP ފްރީޒް
+	Value	އަގު
+	Value:	އަގު:
+	Variables	ވެރިއޭބަލްތައް
+	Version	ވާޝަން
+	Version 2000	ވާޝަން 2000
+	Version 2004	ވާޝަން 2004
+	Version 2007	ވާޝަން 2007
+	Version 2010	ވާޝަން 2010
+	Version 2013	ވާޝަން 2013
+	Version 2018	ވާޝަން 2018
+	Version {version}	ވާޝަން {version}
+	Vertical	ވާޓިކަލް
+	VerticalDistance	ވާޓިކަލް ދުރުމިން
+	View	ވިއު
+	ViewCube	ViewCube
+	Viewport	ވިއުޕޯޓް
+	Viewport Layer Freeze	ވިއުޕޯޓް ލޭޔަރ ފްރީޒް
+	Viewport Properties	ވިއުޕޯޓްގެ ސިފަތައް
+	Viewport is locked	ވިއުޕޯޓް ތަޅުލާފައި
+	Viewport scale	ވިއުޕޯޓް ސްކޭލް
+	Viewport {id}	ވިއުޕޯޓް {id}
+	Viewports	ވިއުޕޯޓްތައް
+	Volume	ވޮލިއުމް
+	WCS	WCS
+	White	ހުދު
+	Width factor	ފުޅާމިނުގެ ފެކްޓަރ
+	Window	ވިންޑޯ
+	Wipeout	ވައިޕްއައުޓް
+	Workspace Switching	ވޯކްސްޕޭސް ބަދަލުކުރުން
+	Write Block	ބްލޮކް ލިޔޭ
+	X	X
+	Xline	އެކްސްލައިން
+	Y	Y
+	Yellow	ރީނދޫ
+	Yes	އާން
+	Zoom	ޒޫމް
+	Zoom All	ހުރިހާ އެއްޗެއް ޒޫމްކުރޭ
+	Zoom Dynamic	ޑައިނަމިކް ޒޫމް
+	Zoom Extents	އެކްސްޓެންޓްސް ޒޫމް
+	Zoom In	ބޮޑުކޮށް ޒޫމްކުރޭ
+	Zoom Object	އޮބްޖެކްޓް ޒޫމް
+	Zoom Out	ކުޑަކޮށް ޒޫމްކުރޭ
+	Zoom Previous	ކުރީގެ ޒޫމް
+	Zoom Realtime	ރިއަލްޓައިމް ޒޫމް
+	Zoom Window	ވިންޑޯ ޒޫމް
+	Zoom sensitivity	ޒޫމްގެ ހަސާސިއްޔަތު
+	error	މައްސަލަ
+	min	މިނިޓް
+	objects	އޮބްޖެކްޓް
+	{contributors} · {commits}	{contributors} · {commits}
+	{kind} (constraint {id})	{kind} (ކޮންސްޓްރެއިންޓް {id})
+	{kind} constraint {name} = {expression}  (double-click to edit)	{kind} ކޮންސްޓްރެއިންޓް {name} = {expression}  (އެޑިޓްކުރުމަށް ޑަބަލް-ކްލިކްކުރޭ)
+	{name}: {distance} < {angle}°	{name}: {distance} < {angle}°
+	ƒx  New User Parameter	ƒx  އައު ޔޫޒަރ ޕެރެމީޓަރ
+	ΔLOC	Δސަތުރު
+	−Bin	−Bin
+	−LOC	−ސަތުރު
+	⌘↩ to finish	ނިންމުމަށް ⌘↩
+@plural	{n} commit	{n} ކޮމިޓް|{n} ކޮމިޓް
+@plural	{n} contributor	{n} ހިއްސާވި މީހާ|{n} ހިއްސާވި މީހުން
+	Check for Updates…	އަޕްޑޭޓް ބަލާ…
+	DraftCraft is up to date.	DraftCraft އަކީ އެންމެ ފަހުގެ ވާޝަން.
+	Could not check for updates.	އަޕްޑޭޓް ބަލައިނުލެވުނު.
+	Add to Working Set	ވޯކިންގ ސެޓަށް އިތުރުކުރޭ
+	Add: Pick points	އިތުރުކުރޭ: ނުކުތާތައް ހޮވާ
+	Add: Select objects	އިތުރުކުރޭ: އޮބްޖެކްޓްތައް ހޮވާ
+	Add…	އިތުރުކުރޭ…
+	Alias	އޭލިއަސް
+	Alias file: {file}	އޭލިއަސް ފައިލް: {file}
+	Align Multileaders	މަލްޓިލީޑަރތައް އެލައިންކުރޭ
+	Analyze Shapes	ޝޭޕްތައް ދިރާސާކުރޭ
+	Analyze Usage	ބޭނުންކުރުން ދިރާސާކުރޭ
+	Animation Effects	އެނިމޭޝަން އިފެކްޓްތައް
+	Animation effects	އެނިމޭޝަން އިފެކްޓްތައް
+	Associative	އެސޯސިއޭޓިވް
+	Backup copy	ބެކަޕް ކޮޕީ
+	Block to create or edit	އުފައްދާ ނުވަތަ އެޑިޓްކުރާ ބްލޮކް
+	Bottom left	ތިރި ވާތް
+	Bottom right	ތިރި ކަނާތް
+	Boundaries	ބައުންޑަރީތައް
+	Boundaries picked: {n}	ހޮވި ބައުންޑަރީ: {n}
+	Break-line Symbol	ބްރޭކް-ލައިން ނިޝާން
+	Centered	މެދަށް
+	Change Properties	ސިފަތައް ބަދަލުކުރޭ
+	Choose the command the alias starts.	އޭލިއަސް ފަށާ ކޮމާންޑް ހޮވާ.
+	Click the ruler to add a tab stop, right-click to remove one	ޓެބް ސްޓޮޕެއް އިތުރުކުރުމަށް ރޫލަރ ކްލިކްކުރޭ، ނަގާލުމަށް ކަނާތް-ކްލިކްކުރޭ
+	Click to set new origin	އައު އޮރިޖިން ކަނޑައެޅުމަށް ކްލިކްކުރޭ
+	Close Block Editor	ބްލޮކް އެޑިޓަރ ބަންދުކުރޭ
+	Collect	އެއްކުރޭ
+	Collect Multileaders	މަލްޓިލީޑަރތައް އެއްކުރޭ
+	Color 1	ކުލަ 1
+	Color 2	ކުލަ 2
+	Command	ކޮމާންޑް
+	Convert Text to Mtext	ލިޔުން Mtext އަށް ބަދަލުކުރޭ
+	Create backup copy with each save	ކޮންމެ ސޭވަކާއެކު ބެކަޕް ކޮޕީއެއް އުފައްދާ
+	Create separate hatches	ވަކި ވަކި ހެޗް އުފައްދާ
+	Crossing selection color:	ކްރޮސިންގ ސެލެކްޝަންގެ ކުލަ:
+	Curved	ވަޅިގަނޑު
+	Customize	ކަސްޓަމައިޒްކުރޭ
+	Default to boundary extents	ޑިފޯލްޓަކަށް ބައުންޑަރީގެ އެކްސްޓެންޓްސް
+	Define each corner of the selection window with a separate click.	ސެލެކްޝަން ވިންޑޯގެ ކޮންމެ ކަނެއް ވަކި ކްލިކަކުން ކަނޑައަޅާ.
+	Discard	ބާޠިލުކުރޭ
+	Drag Dynamic Grip	ޑައިނަމިކް ގްރިޕް ދަމާ
+	Dynamic Block Data	ޑައިނަމިކް ބްލޮކް ޑޭޓާ
+	Dynamic Block Grips	ޑައިނަމިކް ބްލޮކް ގްރިޕްތައް
+	Dynamic Block Reference	ޑައިނަމިކް ބްލޮކް ރެފަރެންސް
+	Edit Block Definition	ބްލޮކް ޑެފިނިޝަން އެޑިޓްކުރޭ
+	Edit Command Aliases (PGP)...	ކޮމާންޑް އޭލިއަސްތައް އެޑިޓްކުރޭ (PGP)...
+	Edit Multileader	މަލްޓިލީޑަރ އެޑިޓްކުރޭ
+	Edit Reference In-Place	ރެފަރެންސް އޭގެ ތަނުގައި އެޑިޓްކުރޭ
+	Edit…	އެޑިޓް…
+	Evaluate LISP	LISP ހިސާބުކުރޭ
+	Exclude:	ބޭރުކުރާ:
+	Explode Attributes to Text	އެޓްރިބިއުޓްތައް ލިޔުމަށް ފަޅާލާ
+	Express Tools	Express ޓޫލްސް
+	Font	ފޮންޓް
+	Grips	ގްރިޕްތައް
+	Groups	ގްރޫޕްތައް
+	Hatch Pick	ހެޗް ހޮވުން
+	Hatch and Gradient	ހެޗް އަދި ގްރޭޑިއަންޓް
+	Hatch origin	ހެޗްގެ އޮރިޖިން
+	Hatches	ހެޗްތައް
+	Hemispherical	ބައި ގޯޅި
+	Ignore	ދޫކޮށްލާ
+	Imperial (inches)	އިމްޕީރިއަލް (އިންޗި)
+	Implied Loops	ފާޅުނުވާ ލޫޕްތައް
+	Indicate selection area	ސެލެކްޝަން ސަރަޙައްދު ދައްކާ
+	Interface scale	އިންޓަރފޭސް ސްކޭލް
+	Inverted	އަނބުރާލި
+	Island	އައިލެންޑް
+	Island detection	އައިލެންޑް ހޯދުން
+	Italic	އިޓަލިކް
+	Justify	ޖަސްޓިފައިކުރޭ
+	Load Application...	އެޕްލިކޭޝަން ލޯޑްކުރޭ...
+	Metric (millimetres)	މެޓްރިކް (މިލިމީޓަރ)
+	More than {n} aliases.	{n} އަށްވުރެ ގިނަ އޭލިއަސް.
+	Move/Copy/Rotate	މޫވް/ކޮޕީ/ރޮޓޭޓް
+	Multiline text	ގިނަ ސަތުރުގެ ލިޔުން
+	New and the first drawing at startup use these units unless a default template is set (QNEWTEMPLATE).	ޑިފޯލްޓް ޓެމްޕްލޭޓެއް ކަނޑައަޅާފައި ނުވާނަމަ (QNEWTEMPLATE)، އައު އަދި ފެށޭއިރު ފުރަތަމަ ޑްރޯއިންގ މި ޔުނިޓް ބޭނުންކުރޭ.
+	New block	އައު ބްލޮކް
+	No alias file loaded. REINIT replaces these aliases with a file's.	އޭލިއަސް ފައިލެއް ލޯޑްކޮށްފައި ނެތް. REINIT އިން މި އޭލިއަސްތައް ފައިލެއްގެ އޭލިއަސްތަކުން ބަދަލުކުރޭ.
+	Not a number or distance: {text}	ނަންބަރެއް ނުވަތަ ދުރުމިނެއް ނޫން: {text}
+	Object grouping	އޮބްޖެކްޓް ގްރޫޕްކުރުން
+	Object selection limit for display of grips	ގްރިޕް ދެއްކުމަށް އޮބްޖެކްޓް ހޮވުމުގެ ލިމިޓް
+	Objects on locked layers	ތަޅުލާފައިވާ ލޭޔަރތަކުގައިވާ އޮބްޖެކްޓްތައް
+	Open in Block Editor	ބްލޮކް އެޑިޓަރގައި ހުޅުވާ
+	Origin: {x}, {y}	އޮރިޖިން: {x}، {y}
+	Outer	ބޭރު
+	Overline	މަތީ ރޮނގު
+	Preview	ޕްރިވިއު
+	Query Texts	ލިޔުންތައް ސުވާލުކުރޭ
+	Save Block	ބްލޮކް ސޭވްކުރޭ
+	Save Block As	ބްލޮކް އެހެން ނަމެއްގައި ސޭވްކުރޭ
+	Save Layout as Template	ލޭއައުޓް ޓެމްޕްލޭޓެއްގެ ގޮތުގައި ސޭވްކުރޭ
+	Save Reference Edits	ރެފަރެންސް އެޑިޓްތައް ސޭވްކުރޭ
+	Save alias	އޭލިއަސް ސޭވްކުރޭ
+	Save changes to block "{name}"?	ބްލޮކް "{name}" ގެ ބަދަލުތައް ސޭވްކުރަންތޯ؟
+	Select boundaries to remove	ނަގާލާނެ ބައުންޑަރީތައް ހޮވާ
+	Select using two clicks only	ދެ ކްލިކަކުން އެކަނި ހޮވާ
+	Selection Area Effect	ސެލެކްޝަން ސަރަޙައްދުގެ އިފެކްޓް
+	Selection Preview Filter	ސެލެކްޝަން ޕްރިވިއު ފިލްޓަރ
+	Selection area opacity:	ސެލެކްޝަން ސަރަޙައްދުގެ އޮޕޭސިޓީ:
+	Selection effect color	ސެލެކްޝަން އިފެކްޓްގެ ކުލަ
+	Selection modes	ސެލެކްޝަން މޯޑްތައް
+	Selection preview	ސެލެކްޝަން ޕްރިވިއު
+	Set Dynamic Property	ޑައިނަމިކް ސިފަ ކަނޑައަޅާ
+	Shape	ޝޭޕް
+	Sheet Books to PDF...	ޝީޓް ބުކްސް PDF އަށް...
+	Show grips	ގްރިޕްތައް ދައްކާ
+	Specified origin	ކަނޑައެޅި އޮރިޖިން
+	Spherical	ގޯޅި
+	Tables	ޓޭބަލްތައް
+	Text color	ލިޔުމުގެ ކުލަ
+	Top left	މަތި ވާތް
+	Top right	މަތި ކަނާތް
+	Type an alias name.	އޭލިއަސްގެ ނަމެއް ޖަހާ.
+	Underline	ދަށު ރޮނގު
+	Units of new drawings	އައު ޑްރޯއިންގތަކުގެ ޔުނިޓް
+	Unsaved changes	ސޭވް ނުކުރާ ބަދަލުތައް
+	Use current origin	މިހާރުގެ އޮރިޖިން ބޭނުންކުރޭ
+	Visual Effect Settings	ވިޝުއަލް އިފެކްޓް ސެޓިންގްސް
+	Visual Effect Settings...	ވިޝުއަލް އިފެކްޓް ސެޓިންގްސް...
+	When a command is active	ކޮމާންޑެއް ހިނގަމުންދާއިރު
+	When no command is active	އެއްވެސް ކޮމާންޑެއް ނުހިނގާއިރު
+	Window selection color:	ވިންޑޯ ސެލެކްޝަންގެ ކުލަ:
+	Working Set	ވޯކިންގ ސެޓް
+	Xref and Block In-place Editing	Xref އާއި ބްލޮކް އޭގެ ތަނުގައި އެޑިޓްކުރުން
+	Xrefs	Xref ތައް
+	built-in	ބިލްޓް-އިން
+	overrides built-in	ބިލްޓް-އިން އޯވަރރައިޑްކުރޭ
+	{alias} is already defined; select it and use Edit.	{alias} ކުރިން ޑިފައިންކޮށްފައި؛ އެ ހޮވައި އެޑިޓް ބޭނުންކުރޭ.
+	{command} is an unknown command.	{command} އަކީ ނޭނގޭ ކޮމާންޑެއް.
+	Find All	ހުރިހާ އެއްޗެއް ހޯދާ
+	Find what:	ހޯދާނީ:
+	Match case	ބޮޑު ކުޑަ އަކުރު ދިމާކުރޭ
+	Replace	ބަދަލުކޮށްލާ
+	Replace All	ހުރިހާ އެއްޗެއް ބަދަލުކޮށްލާ
+	Replace with:	ބަދަލުކުރާނީ:
+	Replacement text	ބަދަލުގައި ލިޔާ ލިޔުން
+	Results	ނަތީޖާ
+	Searches the current space.	މިހާރުގެ ސްޕޭސްގައި ހޯދާ.
+	Text to find	ހޯދާނެ ލިޔުން
+	Whole words	ފުރިހަމަ ބަސްތައް
+	Nothing found	އެއްވެސް އެއްޗެއް ނުފެނުނު
+	E	E
+	N	N
+	S	S
+	W	W
+	B	B
+	DraftCraft	DraftCraft
+	Clear Recent Files	ފަހުން ހުޅުވި ފައިލްތައް ސާފުކުރޭ
+	contains authoring elements. Open in Block Editor?	ގައި އޯތަރިންގ އެލިމެންޓްސް ހިމެނޭ. ބްލޮކް އެޑިޓަރގައި ހުޅުވާނަންތޯ؟
+	Custom	ކަސްޓަމް
+	Open Recent	ފަހުން ހުޅުވި
+	This drawing	މި ޑްރޯއިންގ
+	Arrow size	އެރޯގެ ބޮޑުމިން
+	Dim scale overall	ޑައިމް ސްކޭލް ޖުމްލަ
+	Precision	ޕްރިސިޝަން
+	Apply to Layout	ލޭއައުޓަށް ހިންގާ
+	Center the plot	ޕްލޮޓް މެދަށް ލާ
+	Enter block names to extract	ނަގާނެ ބްލޮކްތަކުގެ ނަންތައް ޖައްސާ
+	Enter geometric characteristic	ޖިއޮމެޓްރިކް ސިފަ ޖައްސާ
+	Enter name of LISP file to load	ލޯޑްކުރާނެ LISP ފައިލްގެ ނަން ޖައްސާ
+	First corner	ފުރަތަމަ ކަން
+	Fit to paper	ކަރުދާހަށް ފިޓްކުރޭ
+	Landscape	ލޭންޑްސްކޭޕް
+	Limits	ލިމިޓްތައް
+	Opposite corner	ދިމާކޮޅުގެ ކަން
+	Orientation	އޮރިއެންޓޭޝަން
+	Paper size	ކަރުދާހުގެ ސައިޒް
+	Plot area	ޕްލޮޓް ސަރަޙައްދު
+	Plot object lineweights	އޮބްޖެކްޓް ލައިންވެއިޓްތައް ޕްލޮޓްކުރޭ
+	Plot offset	ޕްލޮޓް އޮފްސެޓް
+	Plot transparency	ޓްރާންސްޕެރެންސީ ޕްލޮޓްކުރޭ
+	Portrait	ޕޯޓްރެއިޓް
+	Printer/plotter	ޕްރިންޓަރ/ޕްލޮޓަރ
+	Window <	ވިންޑޯ <
+	X offset (mm)	X އޮފްސެޓް (mm)
+	Y offset (mm)	Y އޮފްސެޓް (mm)
+	AutoLISP (LSP)	AutoLISP (LSP)
+	Angstroms	އެންގްސްޓްރޯމް
+	Architectural	އާކިޓެކްޗަރަލް
+	Astronomical Units	އެސްޓްރޮނޮމިކަލް ޔުނިޓް
+	Centimeters	ސެންޓިމީޓަރ
+	Decameters	ޑެކަމީޓަރ
+	Decimal	ޑެސިމަލް
+	Decimal Degrees	ޑެސިމަލް ޑިގްރީ
+	Decimeters	ޑެސިމީޓަރ
+	Deg/Min/Sec	ޑިގްރީ/މިނިޓް/ސިކުންތު
+	Don't Save	ސޭވް ނުކުރާ
+	Drawing Units	ޑްރޯއިންގ ޔުނިޓް
+	Engineering	އިންޖިނިއަރިންގ
+	Feet	ފޫޓު
+	Fractional	ފްރެކްޝަނަލް
+	Gigameters	ގިގަމީޓަރ
+	Grads	ގްރޭޑް
+	Hectometers	ހެކްޓޯމީޓަރ
+	Inches	އިންޗި
+	Insertion scale	ވެއްދުމުގެ ސްކޭލް
+	Kilometers	ކިލޯމީޓަރ
+	Light Years	ލައިޓް އަހަރު
+	Meters	މީޓަރ
+	Microinches	މައިކްރޯއިންޗި
+	Microns	މައިކްރޯން
+	Miles	މޭލު
+	Millimeters	މިލިމީޓަރ
+	Mils	މިލް
+	Nanometers	ނެނޯމީޓަރ
+	Parsecs	ޕާސެކް
+	Radians	ރޭޑިއަން
+	Sample output	ނަމޫނާ ނަތީޖާ
+	Save changes to {name}?	{name} ގެ ބަދަލުތައް ސޭވްކުރަންތޯ؟
+	Scientific	ސައިންޓިފިކް
+	Surveyor's Units	ސާވޭޔަރގެ ޔުނިޓް
+	Unitless	ޔުނިޓެއް ނެތް
+	Units to scale inserted content	ވައްދާ ތަކެތި ސްކޭލްކުރާ ޔުނިޓް
+	US Survey Feet	US ސާވޭ ފޫޓު
+	US Survey Inch	US ސާވޭ އިންޗި
+	US Survey Mile	US ސާވޭ މޭލު
+	US Survey Yard	US ސާވޭ ޔާޑު
+	Yards	ޔާޑު
+	Your changes will be lost if you don't save them.	ސޭވް ނުކޮށްފިނަމަ ތިބާގެ ބަދަލުތައް ގެއްލިގެން ދާނެ.
+	Layouts	ލޭއައުޓްތައް
+	Associate	ގުޅާ
+	Clip Xref	Xref ކްލިޕްކުރޭ
+	Xref Clip Frame	Xref ކްލިޕް ފްރޭމް
+	Minimize	ކުޑަކުރޭ
+	Maximize	ބޮޑުކުރޭ
+	Restore Down	ކުރީގެ ސައިޒަށް
+	DraftCraft and the DraftCraft logo are trademarks of DraftCraft Engineering Ventures.	DraftCraft އާއި DraftCraft ލޯގޯއަކީ DraftCraft Engineering Ventures ގެ ޓްރޭޑްމާކްތަކެވެ.
+	Conic	ކޯނިކް
+	Spline Fit	ސްޕްލައިން ފިޓް
+	Spline CV	ސްޕްލައިން CV
+	Specify start point of conic	ކޯނިކްގެ ފެށޭ ނުކުތާ ކަނޑައަޅާ
+	Specify apex (where the end tangents meet)	އޭޕެކްސް ކަނޑައަޅާ (ކޮޅުގެ ޓޭންޖެންޓްތައް ބައްދަލުވާ ތަން)
+	Specify end point of conic	ކޯނިކްގެ ނިމޭ ނުކުތާ ކަނޑައަޅާ
+	Specify rho or a point on the conic	rho ނުވަތަ ކޯނިކްގެ މަތީގައި ނުކުތާއެއް ކަނޑައަޅާ
+	Check for Updates...	އަޕްޑޭޓް ބަލާ...
+	Check for Updates	އަޕްޑޭޓް ބަލާ
+	Update Available	އަޕްޑޭޓެއް ލިބެން އެބަހުއްޓެވެ
+	DraftCraft {version} is available.	DraftCraft {version} ލިބެން އެބަހުއްޓެވެ.
+	You have version {version}.	ތިބާގެ ކައިރީގައިވަނީ ވާޝަން {version}.
+	Do you want to download the update?	އަޕްޑޭޓް ޑައުންލޯޑްކުރަން ބޭނުންތޯ؟
+	What's new	އައު ކަންތައްތައް
+	What's New	އައު ކަންތައްތައް
+	Download	ޑައުންލޯޑްކުރޭ
+	Later	ފަހުން
+	Skip This Version	މި ވާޝަން ދޫކޮށްލާ
+	DraftCraft is up to date (version {version}).	DraftCraft އަކީ އެންމެ ފަހުގެ ވާޝަން (ވާޝަން {version}).
+	Do you want to install the update now?	އަޕްޑޭޓް މިހާރު އިންސްޓޯލްކުރަން ބޭނުންތޯ؟
+	Update Now	މިހާރު އަޕްޑޭޓްކުރޭ
+	Open the release page	ރިލީސް ޕޭޖް ހުޅުވާ
+	This copy of DraftCraft can't update itself.	DraftCraft ގެ މި ކޮޕީއަށް އަމިއްލައަށް އަޕްޑޭޓެއް ނުކުރެވޭ.
+	Updating DraftCraft	DraftCraft އަޕްޑޭޓްކުރަނީ
+	Update Failed	އަޕްޑޭޓް ނުކުރެވުނު
+	Installing DraftCraft {version}	DraftCraft {version} އިންސްޓޯލްކުރަނީ
+	Downloading: {done} of {total} MB	ޑައުންލޯޑްކުރަނީ: {total} MB ގެ ތެރެއިން {done}
+	Installing…	އިންސްޓޯލްކުރަނީ…
+	Starting the download…	ޑައުންލޯޑް ފަށަނީ…
+	The connection dropped; trying again…	ކަނެކްޝަން ކެނޑުނު؛ އަލުން މަސައްކަތްކުރަނީ…
+	DraftCraft {version} is installed.	DraftCraft {version} އިންސްޓޯލްކުރެވިއްޖެ.
+	Restart DraftCraft to use it. If you restart later, it opens the next time you start DraftCraft.	އެ ބޭނުންކުރުމަށް DraftCraft ރީސްޓާޓްކުރޭ. ފަހުން ރީސްޓާޓްކުރާނަމަ، ދެން DraftCraft ފަށާއިރު އެ ހުޅުވޭނެ.
+	Restart Now	މިހާރު ރީސްޓާޓްކުރޭ
+	The update could not be installed.	އަޕްޑޭޓް އިންސްޓޯލްއެއް ނުކުރެވުނު.
+	You can download it from the release page instead.	އޭގެ ބަދަލުގައި ރިލީސް ޕޭޖުން އެ ޑައުންލޯޑްކުރެވޭނެ.
+	2D Wireframe	2D ވަޔަރފްރޭމް
+	Annotate	އެނޮޓޭޓް
+	Blocks Palette	ބްލޮކްސް ޕެލެޓް
+	CAD Standards	CAD ސްޓޭންޑަރޑްސް
+	Commands	ކޮމާންޑްތައް
+	2D Drafting	2D ޑްރާފްޓިންގ
+	Edit Aliases	އޭލިއަސްތައް އެޑިޓްކުރޭ
+	Image	ފޮޓޯ
+	Palettes	ޕެލެޓްތައް
+	Top	މަތި
+	Units	ޔުނިޓް
+	Workspace	ވޯކްސްޕޭސް
+	Ribbon	ރިބަން
+	PDF Underlay...	PDF އަންޑަރލޭ...
+	PDF Import	PDF އިމްޕޯޓް
+	PDF Underlay	PDF އަންޑަރލޭ
+	Underlay Layers	އަންޑަރލޭ ލޭޔަރތައް
+	Raster Image Reference...	ރާސްޓަރ ފޮޓޯ ރެފަރެންސް...
+	Close Text Editor	ލިޔުން އެޑިޓަރ ބަންދުކުރޭ
+	Image Clip	ފޮޓޯ ކްލިޕް
+	PDF Clip	PDF ކްލިޕް
+	Image Adjust	ފޮޓޯ ހަމަޖައްސާ
+	PDF Adjust	PDF ހަމަޖައްސާ
+	Adjust...	ހަމަޖައްސާ...
+	Parameter	ޕެރެމީޓަރ
+	Action	އެކްޝަން
+	DesignCenter	DesignCenter
+	Tool Palettes	ޓޫލް ޕެލެޓްތައް
+	Sheet Set Manager	ޝީޓް ސެޓް މެނޭޖަރ
+	Type the drawing's path, then press Enter.	ޑްރޯއިންގގެ މަގު ޖަހައި، ދެން Enter ފިތާލާ.
+	Drawing file	ޑްރޯއިންގ ފައިލް
+	Folder	ފޯލްޑަރ
+	Linetypes	ލައިންޓައިޕްތައް
+	Text Styles	ޓެކްސްޓް ސްޓައިލްތައް
+	Dimension Styles	ޑައިމެންޝަން ސްޓައިލްތައް
+	Table Styles	ޓޭބަލް ސްޓައިލްތައް
+	Multileader Styles	މަލްޓިލީޑަރ ސްޓައިލްތައް
+	Multiline Styles	މަލްޓިލައިން ސްޓައިލްތައް
+	Add to Drawing	ޑްރޯއިންގއަށް އިތުރުކުރޭ
+	Create Tool Palette	ޓޫލް ޕެލެޓް އުފައްދާ
+	Nothing of this kind in the file.	ފައިލްގައި މި ބާވަތުގެ އެއްވެސް އެއްޗެއް ނެތް.
+	Open a drawing to see its blocks, layers and styles.	ބްލޮކްތަކާއި ލޭޔަރތަކާއި ސްޓައިލްތައް ފެނުމަށް ޑްރޯއިންގއެއް ހުޅުވާ.
+	Delete Palette	ޕެލެޓް ފޮހެލާ
+	New Palette	އައު ޕެލެޓް
+	No tool palettes.	ޓޫލް ޕެލެޓެއް ނެތް.
+	This palette is empty: add a command below, or make a palette from DesignCenter.	މި ޕެލެޓް ހުސް: ތިރީގައި ކޮމާންޑެއް އިތުރުކުރޭ، ނުވަތަ DesignCenter އިން ޕެލެޓެއް ހަދާ.
+	Delete Tool	ޓޫލް ފޮހެލާ
+	Add Command	ކޮމާންޑް އިތުރުކުރޭ
+	New Sheet Set...	އައު ޝީޓް ސެޓް...
+	Open Sheet Set...	ޝީޓް ސެޓް ހުޅުވާ...
+	Sheet sets (DCSS)	ޝީޓް ސެޓްތައް (DCSS)
+	Sheet set file	ޝީޓް ސެޓް ފައިލް
+	Make or open a sheet set to list its sheets.	ޝީޓްތައް ލިސްޓްކުރުމަށް ޝީޓް ސެޓެއް ހަދާ ނުވަތަ ހުޅުވާ.
+	Add Drawing...	ޑްރޯއިންގ އިތުރުކުރޭ...
+	Publish to PDF...	PDF އަށް ޕަބްލިޝްކުރޭ...
+	No sheets yet: add a drawing's layouts.	އަދި ޝީޓެއް ނެތް: ޑްރޯއިންގއެއްގެ ލޭއައުޓްތައް އިތުރުކުރޭ.
+	Number	ނަންބަރު
+	Title	ސުރުޚީ
+	Move Up	މައްޗަށް ގެންދާ
+	Move Down	ތިރިއަށް ގެންދާ
+	Sheet Set (DCSS)	ޝީޓް ސެޓް (DCSS)
+	Close Tool Palettes	ޓޫލް ޕެލެޓްތައް ބަންދުކުރޭ
+	Close DesignCenter	DesignCenter ބަންދުކުރޭ
+	Close Sheet Set Manager	ޝީޓް ސެޓް މެނޭޖަރ ބަންދުކުރޭ
+	Manage Tool Palettes	ޓޫލް ޕެލެޓްތައް މެނޭޖްކުރޭ
+	Changes apply at once; Save Current As keeps them in a workspace.	ބަދަލުތައް އަވަހަށް ހިނގާ؛ "މިހާރުގެ ގޮތް ސޭވްކުރޭ" އިން އެތައް ވޯކްސްޕޭސްއެއްގައި ބަހައްޓާ.
+	Click layers to show only them; Ctrl or Shift adds to the choice.	ހަމައެކަނި އެ ލޭޔަރތައް ދެއްކުމަށް ލޭޔަރތަކަށް ކްލިކްކުރޭ؛ Ctrl ނުވަތަ Shift އިން ހޮވުމަށް އިތުރުވޭ.
+	Current Workspace	މިހާރުގެ ވޯކްސްޕޭސް
+	Customize Interface	އިންޓަރފޭސް ކަސްޓަމައިޒްކުރޭ
+	Customize User Interface	ޔޫޒަރ އިންޓަރފޭސް ކަސްޓަމައިޒްކުރޭ
+	Customize...	ކަސްޓަމައިޒްކުރޭ...
+	Edit Aliases...	އޭލިއަސްތައް އެޑިޓްކުރޭ...
+	Force object color and linetype to ByLayer	އޮބްޖެކްޓްގެ ކުލައާއި ލައިންޓައިޕް ByLayer އަށް މަޖުބޫރުކުރޭ
+	Geographic Location	ޖޯގްރަފިކް ލޮކޭޝަން
+	Geographic Location...	ޖޯގްރަފިކް ލޮކޭޝަން...
+	Latitude	ލެޓިޓިއުޑް
+	Longitude	ލޮންޖިޓިއުޑް
+	North direction	އުތުރުގެ ދިމާ
+	Layer Translation Mappings	ލޭޔަރ ޓްރާންސްލޭޝަން މެޕިންގްސް
+	Layer Translator	ލޭޔަރ ޓްރާންސްލޭޓަރ
+	Layer Translator...	ލޭޔަރ ޓްރާންސްލޭޓަރ...
+	Layer Walk	ލޭޔަރ ވޯކް
+	Layer Walk...	ލޭޔަރ ވޯކް...
+	Location	ލޮކޭޝަން
+	Set Location	ލޮކޭޝަން ކަނޑައަޅާ
+	Remove Location	ލޮކޭޝަން ނަގާލާ
+	The drawing's origin is at this place (WGS 84 degrees).	ޑްރޯއިންގގެ އޮރިޖިން ހުރީ މި ތަނުގައި (WGS 84 ޑިގްރީ).
+	Map	މެޕްކުރޭ
+	New layer name	އައު ލޭޔަރގެ ނަން
+	No mappings yet: pick layers on the left, a name on the right, then Map.	އަދި މެޕިންގއެއް ނެތް: ވާތުން ލޭޔަރތައް، ކަނާތުން ނަމެއް ހޮވައި، ދެން މެޕްކުރޭ.
+	Translate	ތަރުޖަމާކުރޭ
+	Translate From	ތަރުޖަމާކުރާނީ
+	Translate To	ތަރުޖަމާކުރާނީ މިއަށް
+	Restore on exit	ނިކުމެއްޖެނަމަ އަނބުރާ ގެންނާ
+	Point Cloud	ޕޮއިންޓް ކްލައުޑް
+	Point Cloud...	ޕޮއިންޓް ކްލައުޑް...
+	Point clouds (XYZ, LAS)	ޕޮއިންޓް ކްލައުޑްތައް (XYZ, LAS)
+	ZIP archive	ZIP އާކައިވް
+	eTransmit	eTransmit
+	eTransmit...	eTransmit...
+	Quick Access Toolbar	އަވަސް އެކްސެސް ޓޫލްބާ
+	Rename	ނަން ބަދަލުކުރޭ
+	Reset to Standard	ސްޓޭންޑަރޑަށް ރީސެޓްކުރޭ
+	Ribbon Tabs	ރިބަން ޓެބްތައް
+	Save Current As	މިހާރުގެ ގޮތް ސޭވްކުރޭ
+	Save Current As...	މިހާރުގެ ގޮތް ސޭވްކުރޭ...
+	Save Workspace	ވޯކްސްޕޭސް ސޭވްކުރޭ
+	User Interface	ޔޫޒަރ އިންޓަރފޭސް
+	Workspace Settings	ވޯކްސްޕޭސް ސެޓިންގްސް
+	Workspace Settings...	ވޯކްސްޕޭސް ސެޓިންގްސް...
+	Workspace name	ވޯކްސްޕޭސްގެ ނަން
+	Workspace:	ވޯކްސްޕޭސް:
+	Workspaces	ވޯކްސްޕޭސްތައް
+	Interface...	އިންޓަރފޭސް...
+	Export Attribute Information...	އެޓްރިބިއުޓް މަޢުލޫމާތު އެކްސްޕޯޓްކުރޭ...
+	Import Attribute Information...	އެޓްރިބިއުޓް މަޢުލޫމާތު އިމްޕޯޓްކުރޭ...
+	Export Attributes	އެޓްރިބިއުޓްތައް އެކްސްޕޯޓްކުރޭ
+	Import Attributes	އެޓްރިބިއުޓްތައް އިމްޕޯޓްކުރޭ
+	Text, tab-delimited (TXT)	ލިޔުން، ޓެބުން ވަކިކުރެވިފައި (TXT)
+	Import Settings	ސެޓިންގްސް އިމްޕޯޓްކުރޭ
+	Export Settings	ސެޓިންގްސް އެކްސްޕޯޓްކުރޭ
+	Import Settings...	ސެޓިންގްސް އިމްޕޯޓްކުރޭ...
+	Export Settings...	ސެޓިންގްސް އެކްސްޕޯޓްކުރޭ...
+	DraftCraft settings (TOML)	DraftCraft ސެޓިންގްސް (TOML)
+	Total Area and Length	ޖުމްލަ ބޮޑުމިނާއި ދިގުމިން
+	Total Area	ޖުމްލަ ބޮޑުމިން
+	Specify point to place the totals as text	ޖުމްލަތައް ލިޔުމެއްގެ ގޮތުގައި ބަހައްޓާނެ ނުކުތާ ކަނޑައަޅާ
+	Metric	މެޓްރިކް
+	Imperial	އިމްޕީރިއަލް
+	A new drawing in millimeters	މިލިމީޓަރުން އައު ޑްރޯއިންގއެއް
+	A new drawing in inches	އިންޗިން އައު ޑްރޯއިންގއެއް
+	A new drawing in centimeters	ސެންޓިމީޓަރުން އައު ޑްރޯއިންގއެއް
+	Metric (centimetres)	މެޓްރިކް (ސެންޓިމީޓަރ)
+	Join the ArtCraft Discord…	ArtCraft Discord އަށް ގުޅޭ…
+	Join us on Discord	Discord ގައި އަހަރެމެންނާ ގުޅޭ
+	One of the Crafting Apps by the ArtCraft team and community.	ArtCraft ޓީމާއި ކޮމިއުނިޓީގެ Crafting Apps ގެ ތެރެއިން އެއް އެޕް.
+	Change	ބަދަލުކުރޭ
+	Multiple Insert	ގިނަ ވެއްދުން
+	Ctrl+Enter to apply	ހިންގުމަށް Ctrl+Enter
+	Edit Text	ލިޔުން އެޑިޓްކުރޭ
+	The drawing changed. Close the window and open it again.	ޑްރޯއިންގ ބަދަލުވެއްޖެ. ވިންޑޯ ބަންދުކޮށް އަލުން ހުޅުވާ.
+	DView	DView
+	Raster Images	ރާސްޓަރ ފޮޓޯތައް
+	Xref	Xref
+	Backup copies are off, so the current file will be replaced.	ބެކަޕް ކޮޕީ އޮފްކޮށްފައިވާތީ، މިހާރުގެ ފައިލް ބަދަލުކުރެވޭނެ.
+	DXF 2010 and earlier keep them. Use Save As to keep them in the drawing.	DXF 2010 އާއި އޭގެ ކުރީގެ ވާޝަންތަކުގައި އެތައް ބެހެއްޓޭ. ޑްރޯއިންގގައި އެތައް ބެހެއްޓުމަށް "އެހެން ނަމެއްގައި ސޭވްކުރޭ" ބޭނުންކުރޭ.
+	DXF keeps them. Use Save As to keep them in the drawing.	DXF ގައި އެތައް ބެހެއްޓޭ. ޑްރޯއިންގގައި އެތައް ބެހެއްޓުމަށް "އެހެން ނަމެއްގައި ސޭވްކުރޭ" ބޭނުންކުރޭ.
+	Save Anyway	ކޮންމެ ގޮތެއްވިޔަސް ސޭވްކުރޭ
+	Save cancelled: {path} was not changed.	ސޭވް ކެންސަލްކުރެވުނު: {path} އަށް ބަދަލެއް ނާދޭ.
+	Saving {name} will remove content	{name} ސޭވްކުރުމުން ބައެއް ތަކެތި ނެތިގެންދާނެ
+	The current file doesn't look whole, so {name} stays as it is and the current file will be replaced.	މިހާރުގެ ފައިލް ފުރިހަމައަކަށް ނުފެންނާތީ، {name} އޮތް ގޮތަށް ބެހެއްޓި، މިހާރުގެ ފައިލް ބަދަލުކުރެވޭނެ.
+	The current file is kept as {name} until the next save.	ދެން ސޭވްކުރާހާ ހިނދަކު މިހާރުގެ ފައިލް {name} ގެ ގޮތުގައި ބެހެއްޓޭނެ.
+	This format can't keep these objects yet: {objects}.	މި ފޯމެޓުގައި އަދި މި އޮބްޖެކްޓްތައް ނުބެހެއްޓޭ: {objects}.
+	{count} more types	އިތުރު {count} ބާވަތް
+	Additional Tools	އިތުރު ޓޫލްސް
+	Keyboard Shortcuts...	ކީބޯޑް ޝޯޓްކަޓްތައް...
+	Keyboard Shortcuts	ކީބޯޑް ޝޯޓްކަޓްތައް
+	Replaces the shortcut of {commands}	{commands} ގެ ޝޯޓްކަޓް ބަދަލުކޮށްލައި
+	Needs Ctrl, Alt or a function key	Ctrl، Alt ނުވަތަ ފަންކްޝަން ކީއެއް ބޭނުން
+	Press the keys	ކީތައް ފިތާލާ
+	Back to DraftCraft's shortcut	DraftCraft ގެ ޝޯޓްކަޓަށް އަނބުރާ
+	A shortcut you give wins over DraftCraft's own. Changes apply at once and are kept for next time.	ތިބާ ދޭ ޝޯޓްކަޓަކީ DraftCraft ގެ އަމިއްލަ ޝޯޓްކަޓަށްވުރެ ކުރިއަށް ބެލޭނެ އެއްޗެކެވެ. ބަދަލުތައް އަވަހަށް ހިނގައި، ދެން ފަހަރަށް ބެހެއްޓޭނެ.
+	Turned off, a right-click while a command runs does what Right-Click Customization sets for Command mode.	އޮފްކޮށްފިނަމަ، ކޮމާންޑެއް ހިނގަމުންދާއިރު ކަނާތް-ކްލިކް ކުރާނީ ކަނާތް-ކްލިކް ކަސްޓަމައިޒޭޝަނުގައި ކޮމާންޑް މޯޑަށް ކަނޑައަޅާ ގޮތަށް.
+	Right-Click Customization...	ކަނާތް-ކްލިކް ކަސްޓަމައިޒޭޝަން...
+	Right-Click Customization	ކަނާތް-ކްލިކް ކަސްޓަމައިޒޭޝަން
+	Turn on time-sensitive right-click	ވަގުތަށް ބަލާ ކަނާތް-ކްލިކް އޮންކުރޭ
+	Longer click duration:	ދިގު ކްލިކްގެ މުއްދަތު:
+	milliseconds	މިލީސިކުންތު
+	While a command runs, a quick click is Enter and a longer click opens the shortcut menu.	ކޮމާންޑެއް ހިނގަމުންދާއިރު، އަވަސް ކްލިކަކީ Enter، އަދި ދިގު ކްލިކަކުން ޝޯޓްކަޓް މެނޫ ހުޅުވޭ.
+	Default Mode	ޑިފޯލްޓް މޯޑް
+	No objects selected and no command running:	އެއްވެސް އޮބްޖެކްޓެއް ހޮވާފައި ނެތް، އަދި އެއްވެސް ކޮމާންޑެއް ނުހިނގާ:
+	Edit Mode	އެޑިޓް މޯޑް
+	Objects selected and no command running:	އޮބްޖެކްޓް ހޮވާފައި، އެއްވެސް ކޮމާންޑެއް ނުހިނގާ:
+	Repeat last command	ފަހު ކޮމާންޑް އަލުން ހިންގާ
+	Shortcut Menu	ޝޯޓްކަޓް މެނޫ
+	Command Mode	ކޮމާންޑް މޯޑް
+	While a command runs:	ކޮމާންޑެއް ހިނގަމުންދާއިރު:
+	ENTER	ENTER
+	Shortcut Menu: always enabled	ޝޯޓްކަޓް މެނޫ: އަބަދުވެސް ހުޅުވިފައި
+	Shortcut Menu: enabled when command options are present	ޝޯޓްކަޓް މެނޫ: ކޮމާންޑް އޮޕްޝަން ހުރިއިރު ހުޅުވިފައި
+	Import: there is no file dialog here; run ALIASEDIT with the file's contents using its text parameter.	އިމްޕޯޓް: މިތާ ފައިލް ޑައިލޮގެއް ނެތް؛ ފައިލްގެ ތެރޭގައިވާ ތަކެތި އޭގެ text ޕެރެމީޓަރ ބޭނުންކޮށްގެން ALIASEDIT ހިންގާ.
+	Aliases are saved in your DraftCraft profile and survive restarts.	އޭލިއަސްތައް ސޭވްވަނީ ތިބާގެ DraftCraft ޕްރޮފައިލްގައި، އަދި ރީސްޓާޓްކުރިޔަސް ބާކީ ހުންނާނެ.
+	Import…	އިމްޕޯޓްކުރޭ…
+	Run ALIASEDIT with the file's contents using its text parameter.	ފައިލްގެ ތެރޭގައިވާ ތަކެތި އޭގެ text ޕެރެމީޓަރ ބޭނުންކޮށްގެން ALIASEDIT ހިންގާ.
+	Importing a file replaces your {n} aliases, and any changes not applied yet.	ފައިލެއް އިމްޕޯޓްކުރުމުން ތިބާގެ {n} އޭލިއަސް އާއި، އަދި ނުހިންގާ ބަދަލުތައް ބަދަލުވެގެންދާނެ.
+	Import and replace	އިމްޕޯޓްކޮށް ބަދަލުކުރޭ
+	Keep my aliases	އަހަރެންގެ އޭލިއަސްތައް ބަހައްޓާ
+	{n} more warnings; see the command line.	އިތުރު {n} ވޯނިންގ؛ ކޮމާންޑް ލައިން ބައްލަވާ.
+	Unit	ޔުނިޓް
+	Drawing units: {unit}, {format}	ޑްރޯއިންގ ޔުނިޓް: {unit}، {format}
+	NEW DRAWING	އައު ޑްރޯއިންގ
+	OPEN	ހުޅުވާ
+	WORKSPACE	ވޯކްސްޕޭސް

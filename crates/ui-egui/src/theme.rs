@@ -830,8 +830,91 @@ const LAO: UiScript = UiScript {
     ],
 };
 
+const ETHIOPIC: UiScript = UiScript {
+    script: "Ethi",
+    block: '\u{1200}'..='\u{137f}',
+    macos: &["/System/Library/Fonts/Kefa.ttc", "/System/Library/Fonts/Supplemental/Kefa.ttc"],
+    windows: &["C:\\Windows\\Fonts\\Ebrima.ttf", "C:\\Windows\\Fonts\\nyala.ttf"],
+    linux: &[
+        "/usr/share/fonts/truetype/noto/NotoSansEthiopic-Regular.ttf",
+        "/usr/share/fonts/noto/NotoSansEthiopic-Regular.ttf",
+        "/usr/share/fonts/google-noto/NotoSansEthiopic-Regular.ttf",
+        "/usr/share/fonts/truetype/abyssinica/AbyssinicaSIL-Regular.ttf",
+        "/usr/share/fonts/truetype/freefont/FreeSerif.ttf",
+    ],
+};
+
+const ARMENIAN: UiScript = UiScript {
+    script: "Armn",
+    block: '\u{0530}'..='\u{058f}',
+    macos: &["/System/Library/Fonts/Supplemental/Mshtakan.ttc", "/System/Library/Fonts/Mshtakan.ttc"],
+    windows: &["C:\\Windows\\Fonts\\segoeui.ttf", "C:\\Windows\\Fonts\\sylfaen.ttf", "C:\\Windows\\Fonts\\arial.ttf"],
+    linux: &[
+        "/usr/share/fonts/truetype/noto/NotoSansArmenian-Regular.ttf",
+        "/usr/share/fonts/noto/NotoSansArmenian-Regular.ttf",
+        "/usr/share/fonts/google-noto/NotoSansArmenian-Regular.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/TTF/DejaVuSans.ttf",
+        "/usr/share/fonts/truetype/freefont/FreeSans.ttf",
+    ],
+};
+
+const MYANMAR: UiScript = UiScript {
+    script: "Mymr",
+    block: '\u{1000}'..='\u{109f}',
+    macos: &["/System/Library/Fonts/Supplemental/Myanmar Sangam MN.ttc", "/System/Library/Fonts/Supplemental/Myanmar MN.ttc"],
+    windows: &["C:\\Windows\\Fonts\\mmrtext.ttf"],
+    linux: &[
+        "/usr/share/fonts/truetype/noto/NotoSansMyanmar-Regular.ttf",
+        "/usr/share/fonts/noto/NotoSansMyanmar-Regular.ttf",
+        "/usr/share/fonts/google-noto/NotoSansMyanmar-Regular.ttf",
+        "/usr/share/fonts/truetype/padauk/Padauk-Regular.ttf",
+        "/usr/share/fonts/truetype/padauk/Padauk.ttf",
+    ],
+};
+
+const THAANA: UiScript = UiScript {
+    script: "Thaa",
+    block: '\u{0780}'..='\u{07bf}',
+    macos: &["/Library/Fonts/NotoSansThaana-Regular.ttf"],
+    windows: &["C:\\Windows\\Fonts\\mvboli.ttf"],
+    linux: &[
+        "/usr/share/fonts/truetype/noto/NotoSansThaana-Regular.ttf",
+        "/usr/share/fonts/noto/NotoSansThaana-Regular.ttf",
+        "/usr/share/fonts/google-noto/NotoSansThaana-Regular.ttf",
+        "/usr/share/fonts/truetype/freefont/FreeSerif.ttf",
+    ],
+};
+
+const KHMER: UiScript = UiScript {
+    script: "Khmr",
+    block: '\u{1780}'..='\u{17ff}',
+    macos: &["/System/Library/Fonts/Supplemental/Khmer Sangam MN.ttf", "/System/Library/Fonts/Supplemental/Khmer MN.ttc"],
+    windows: &["C:\\Windows\\Fonts\\KhmerUI.ttf", "C:\\Windows\\Fonts\\daunpenh.ttf"],
+    linux: &[
+        "/usr/share/fonts/truetype/noto/NotoSansKhmer-Regular.ttf",
+        "/usr/share/fonts/noto/NotoSansKhmer-Regular.ttf",
+        "/usr/share/fonts/google-noto/NotoSansKhmer-Regular.ttf",
+        "/usr/share/fonts/truetype/khmeros/KhmerOS.ttf",
+        "/usr/share/fonts/truetype/khmeros-base/KhmerOS.ttf",
+    ],
+};
+
+const SINHALA: UiScript = UiScript {
+    script: "Sinh",
+    block: '\u{0d80}'..='\u{0dff}',
+    macos: &["/System/Library/Fonts/Supplemental/Sinhala Sangam MN.ttc", "/System/Library/Fonts/Supplemental/Sinhala MN.ttc"],
+    windows: &["C:\\Windows\\Fonts\\Nirmala.ttc", "C:\\Windows\\Fonts\\Nirmala.ttf", "C:\\Windows\\Fonts\\iskpota.ttf"],
+    linux: &[
+        "/usr/share/fonts/truetype/noto/NotoSansSinhala-Regular.ttf",
+        "/usr/share/fonts/noto/NotoSansSinhala-Regular.ttf",
+        "/usr/share/fonts/google-noto/NotoSansSinhala-Regular.ttf",
+        "/usr/share/fonts/truetype/lklug/lklug.ttf",
+    ],
+};
+
 /// The interface languages that take a [`UiScript`] font, in the order of [`script_font`]'s cache.
-const SCRIPT_LANGUAGES: [&str; 10] = ["he", "hi", "mr", "ne", "bn", "te", "th", "lo", "fa", "ur"];
+const SCRIPT_LANGUAGES: [&str; 17] = ["he", "hi", "mr", "ne", "bn", "te", "th", "lo", "fa", "ur", "am", "hy", "my", "dv", "km", "si", "ps"];
 
 /// The script `language`'s interface needs a font for, if it is one of [`SCRIPT_LANGUAGES`].
 pub fn ui_script(language: &str) -> Option<&'static UiScript> {
@@ -842,13 +925,18 @@ pub fn ui_script(language: &str) -> Option<&'static UiScript> {
         "te" => Some(&TELUGU),
         "th" => Some(&THAI),
         "lo" => Some(&LAO),
-        "fa" | "ur" => Some(&ARABIC),
+        "fa" | "ur" | "ps" => Some(&ARABIC),
+        "am" => Some(&ETHIOPIC),
+        "hy" => Some(&ARMENIAN),
+        "my" => Some(&MYANMAR),
+        "dv" => Some(&THAANA),
+        "km" => Some(&KHMER),
+        "si" => Some(&SINHALA),
         _ => None,
     }
 }
 
 /// The letters of `script` that `language`'s interface shows: its catalog and its own name.
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
 fn script_letters(language: &str, script: &UiScript) -> std::collections::BTreeSet<char> {
     crate::i18n::LANGUAGES
         .iter()
@@ -886,6 +974,25 @@ pub fn script_font(language: &str) -> Option<&'static std::path::Path> {
         let _ = language;
         None
     }
+}
+
+/// Whether a face this build embedded from craft-fonts for the script of `language` has every
+/// letter of it the interface shows (the Arabic face lacks two Pashto letters, for one). Checked
+/// once per language.
+fn embedded_covers(language: &str, script: &UiScript) -> bool {
+    static FOUND: [std::sync::OnceLock<bool>; SCRIPT_LANGUAGES.len()] = [const { std::sync::OnceLock::new() }; SCRIPT_LANGUAGES.len()];
+    let Some(found) = SCRIPT_LANGUAGES.iter().position(|l| *l == language).and_then(|i| FOUND.get(i)) else {
+        return false;
+    };
+    *found.get_or_init(|| {
+        let letters = script_letters(language, script);
+        draftcraft_fonts::CRAFT_FONTS.iter().filter(|f| f.style == "Regular" && f.scripts.contains(&script.script)).any(|f| {
+            draftcraft_fonts::ttf::faces(&std::sync::Arc::new(f.bytes.to_vec()))
+                .into_iter()
+                .next()
+                .is_some_and(|face| letters.iter().all(|c| face.has_glyph(*c)))
+        })
+    })
 }
 
 /// Whether the interface in `current` shows the letters of `language`'s own name: only an
@@ -1139,7 +1246,7 @@ pub fn can_show(language: &str) -> bool {
         }
         // עברית, हिन्दी, मराठी, नेपाली, বাংলা, తెలుగు, ไทย, ລາວ, فارسی, اردو: an installed font for
         // the script ([`script_font`]) or the craft-fonts face that carries it.
-        l => ui_script(l).is_none_or(|s| script_font(l).is_some() || embedded_script(s.script)),
+        l => ui_script(l).is_none_or(|s| script_font(l).is_some() || embedded_covers(l, s)),
     }
 }
 
