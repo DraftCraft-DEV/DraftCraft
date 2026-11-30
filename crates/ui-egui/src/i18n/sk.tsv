@@ -1693,3 +1693,94 @@
 	NEW DRAWING	NOVÝ VÝKRES
 	OPEN	OTVORIŤ
 	WORKSPACE	PRACOVNÝ PRIESTOR
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	Blok s týmto názvom už existuje. Predefinovať ho?
+	Action Parameters	Parametre akcií
+	Allow exploding	Povoliť rozloženie
+	Allow press and drag for Lasso	Povoliť laso stlačením a ťahaním
+	Annotative	Poznámkový
+	Base point	Základný bod
+	Behavior	Správanie
+	Block unit:	Jednotka bloku:
+	Block:	Blok:
+	Change Case	Zmeniť veľkosť písmen
+	Close the text editor to pick an object for a field.	Ak chcete vybrať objekt pre pole, zatvorte editor textu.
+	Convert to block	Previesť na blok
+	Date & Time	Dátum a čas
+	Delete from drawing	Odstrániť z výkresu
+	Destination	Cieľ
+	Document	Dokument
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	Ťahaním po výkrese nakreslite výber voľnou rukou: doprava okno, doľava pretínajúce okno. Medzerník prepne na Plot.
+	Drag to move the text editor	Ťahaním presuniete editor textu
+	Editor Settings	Nastavenia editora
+	Enter to finish	Enter na dokončenie
+	Export to PDF	Exportovať do PDF
+	Field	Pole
+	Field...	Pole...
+	Field category:	Kategória poľa:
+	Field expression:	Výraz poľa:
+	Field names:	Názvy polí:
+	File name and path:	Názov súboru a cesta:
+	Folders	Priečinky
+	Folders can't be browsed in the web build.	Vo webovej verzii nie je možné prehliadať priečinky.
+	Format:	Formát:
+	Hyperlink:	Hypertextové prepojenie:
+	Layout Viewports	Výrezy rozvrhnutia
+	Linear Parameter	Lineárny parameter
+	Move Action	Akcia posunutia
+	Name:	Názov:
+	Named Views	Pomenované pohľady
+	No drawings here.	Nie sú tu žiadne výkresy.
+	No objects selected	Nie sú vybrané žiadne objekty
+	No other drawing is open.	Nie je otvorený žiadny iný výkres.
+	Object:	Objekt:
+	Objects	Objekty
+	Open Drawings	Otvorené výkresy
+	Open in block editor	Otvoriť v editore blokov
+	Other	Iné
+	Page Setup	Nastavenie strany
+	Pick point	Určiť bod
+	Point Parameter	Bodový parameter
+	Preview:	Náhľad:
+	Property:	Vlastnosť:
+	Redefine	Predefinovať
+	Refresh	Obnoviť
+	Retain	Ponechať
+	Scale uniformly	Meniť mierku rovnomerne
+	Show Background	Zobraziť pozadie
+	Show Ruler	Zobraziť pravítko
+	Show Toolbar	Zobraziť panel nástrojov
+	Source	Zdroj
+	Stretch Action	Akcia natiahnutia
+	Symbol	Symbol
+	System variable:	Systémová premenná:
+	That drawing is no longer open.	Tento výkres už nie je otvorený.
+	The drawings you look at appear here.	Tu sa zobrazia výkresy, ktoré si prezeráte.
+	Up one level	O úroveň vyššie
+	Written to	Zapísané do
+	none	žiadne
+	objects selected	vybraných objektov
+	Insert Field...	Vložiť pole...
+	UPPERCASE	VEĽKÉ PÍSMENÁ
+	lowercase	malé písmená
+	Remove Formatting	Odstrániť formátovanie
+	Not equal	Nerovná sa
+	Almost equal	Približne rovné
+	(none)	(žiadne)
+	Uppercase	Veľké písmená
+	Lowercase	Malé písmená
+	First capital	Prvé veľké
+	Title case	Veľké začiatočné písmená
+	Name and extension	Názov a prípona
+	Name only	Iba názov
+	Full path	Úplná cesta
+	Current units	Aktuálne jednotky
+	Decimal, 0 places	Desatinné, 0 miest
+	Decimal, 1 place	Desatinné, 1 miesto
+	Decimal, 2 places	Desatinné, 2 miesta
+	Decimal, 3 places	Desatinné, 3 miesta
+	Decimal, 4 places	Desatinné, 4 miesta
+	Dialog Pick	Výber v dialógovom okne
+	Insert View	Vložiť pohľad
+	VP Layer	Hladina výrezu
+	Update Fields	Aktualizovať polia

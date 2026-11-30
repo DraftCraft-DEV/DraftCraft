@@ -1693,3 +1693,94 @@
 	NEW DRAWING	НОВИ ЦРТЕЖ
 	OPEN	ОТВОРИ
 	WORKSPACE	РАДНИ ПРОСТОР
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	Блок са тим именом већ постоји. Редефинисати га?
+	Action Parameters	Параметри акција
+	Allow exploding	Дозволи растављање
+	Allow press and drag for Lasso	Дозволи ласо притиском и превлачењем
+	Annotative	Напоменски
+	Base point	Базна тачка
+	Behavior	Понашање
+	Block unit:	Јединица блока:
+	Block:	Блок:
+	Change Case	Промени величину слова
+	Close the text editor to pick an object for a field.	Затворите уређивач текста да изаберете објекат за поље.
+	Convert to block	Претвори у блок
+	Date & Time	Датум и време
+	Delete from drawing	Обриши из цртежа
+	Destination	Одредиште
+	Document	Документ
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	Превуците по цртежу да нацртате избор слободном руком: удесно прозор, улево пресецање. Размакница прелази на режим Ограда.
+	Drag to move the text editor	Превуците да померите уређивач текста
+	Editor Settings	Подешавања уређивача
+	Enter to finish	Enter за завршетак
+	Export to PDF	Извези у PDF
+	Field	Поље
+	Field...	Поље...
+	Field category:	Категорија поља:
+	Field expression:	Израз поља:
+	Field names:	Имена поља:
+	File name and path:	Име датотеке и путања:
+	Folders	Фасцикле
+	Folders can't be browsed in the web build.	У веб верзији није могуће прегледати фасцикле.
+	Format:	Формат:
+	Hyperlink:	Хипервеза:
+	Layout Viewports	Прозори приказа распореда
+	Linear Parameter	Линеарни параметар
+	Move Action	Акција померања
+	Name:	Име:
+	Named Views	Именовани погледи
+	No drawings here.	Овде нема цртежа.
+	No objects selected	Нема изабраних објеката
+	No other drawing is open.	Ниједан други цртеж није отворен.
+	Object:	Објекат:
+	Objects	Објекти
+	Open Drawings	Отворени цртежи
+	Open in block editor	Отвори у уређивачу блокова
+	Other	Остало
+	Page Setup	Подешавање странице
+	Pick point	Изабери тачку
+	Point Parameter	Тачкасти параметар
+	Preview:	Преглед:
+	Property:	Својство:
+	Redefine	Редефиниши
+	Refresh	Освежи
+	Retain	Задржи
+	Scale uniformly	Равномерно скалирање
+	Show Background	Прикажи позадину
+	Show Ruler	Прикажи лењир
+	Show Toolbar	Прикажи траку са алатима
+	Source	Извор
+	Stretch Action	Акција развлачења
+	Symbol	Симбол
+	System variable:	Системска променљива:
+	That drawing is no longer open.	Тај цртеж више није отворен.
+	The drawings you look at appear here.	Овде се приказују цртежи које прегледате.
+	Up one level	Један ниво горе
+	Written to	Записано у
+	none	ништа
+	objects selected	изабраних објеката
+	Insert Field...	Уметни поље...
+	UPPERCASE	ВЕЛИКА СЛОВА
+	lowercase	мала слова
+	Remove Formatting	Уклони форматирање
+	Not equal	Није једнако
+	Almost equal	Приближно једнако
+	(none)	(ништа)
+	Uppercase	Велика слова
+	Lowercase	Мала слова
+	First capital	Прво велико
+	Title case	Велика почетна слова
+	Name and extension	Име и екстензија
+	Name only	Само име
+	Full path	Пуна путања
+	Current units	Тренутне јединице
+	Decimal, 0 places	Децимално, 0 места
+	Decimal, 1 place	Децимално, 1 место
+	Decimal, 2 places	Децимално, 2 места
+	Decimal, 3 places	Децимално, 3 места
+	Decimal, 4 places	Децимално, 4 места
+	Dialog Pick	Избор у дијалогу
+	Insert View	Уметни поглед
+	VP Layer	Слој прозора приказа
+	Update Fields	Ажурирај поља
