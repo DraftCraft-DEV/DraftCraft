@@ -1029,16 +1029,25 @@ pub fn locale_language(tag: &str) -> Option<&'static str> {
 thread_local! {
     // Scoped to a single app's render. Headless calls and parallel tests default to English.
     static CURRENT: Cell<&'static str> = const { Cell::new("en") };
+    // Whether the current language's close-call fallback ([`close_call`]) was chosen by the user.
+    static RELATED: Cell<bool> = const { Cell::new(false) };
 }
 
 pub fn with_language<R>(language: &'static str, draw: impl FnOnce() -> R) -> R {
-    struct Restore(&'static str);
+    with_language_and_fallback(language, false, draw)
+}
+
+/// [`with_language`], with the user's answer for a close-call language: `related` looks a missing
+/// string up in the [`close_call`] language before English.
+pub fn with_language_and_fallback<R>(language: &'static str, related: bool, draw: impl FnOnce() -> R) -> R {
+    struct Restore(&'static str, bool);
     impl Drop for Restore {
         fn drop(&mut self) {
             CURRENT.set(self.0);
+            RELATED.set(self.1);
         }
     }
-    let _restore = Restore(CURRENT.replace(language));
+    let _restore = Restore(CURRENT.replace(language), RELATED.replace(related));
     draw()
 }
 
@@ -1078,13 +1087,75 @@ pub fn overlay_base(language: &str) -> Option<&'static str> {
     }
 }
 
-/// The translation of `source` in `context` for `language`, from its own catalog or, for an
-/// overlay, its base's.
+/// Where a string `language` has no row for is looked up next, in order, before English: the
+/// closest languages its users read, by family, in the same alphabet (`docs/localization.md`,
+/// "Fallback languages"). A language whose nearest relative is written differently, or whose
+/// fallback is a matter of preference, has none here and falls back to English (see
+/// [`close_call`]). Each chain is explicit; a fallback's own fallbacks are not followed.
+pub fn fallbacks(language: &str) -> &'static [&'static str] {
+    match language {
+        // Romance: Latin American Spanish is the main Spanish; Portuguese and Galician lean on it.
+        "es" | "es-MX" | "pt-BR" | "gn" => &["es-419"],
+        "pt-PT" => &["pt-BR", "es-419"],
+        "gl" => &["pt-PT", "pt-BR", "es-419"],
+        "ca" => &["es", "es-419"],
+        // Slavic in Cyrillic reads Russian; Serbian, Croatian and Bosnian read each other.
+        "be" => &["ru"],
+        "bg" => &["mk", "ru"],
+        "mk" => &["bg", "ru"],
+        "sr" => &["sr-Latn", "hr", "bs", "ru"],
+        "sr-Latn" => &["hr", "bs", "sr"],
+        "hr" => &["bs", "sr-Latn"],
+        "bs" => &["hr", "sr-Latn"],
+        "cs" => &["sk"],
+        "sk" => &["cs"],
+        // Cyrillic Central Asia and Mongolia read Russian.
+        "kk" | "ky" | "mn" | "tg" => &["ru"],
+        "zh-TW" => &["zh"],
+        "ps" => &["fa"],
+        "mr" | "ne" => &["hi"],
+        "af" => &["nl"],
+        "da" => &["nb", "sv"],
+        "nb" => &["da", "sv"],
+        "sv" => &["nb", "da"],
+        "az" => &["tr"],
+        "ms" => &["id"],
+        "id" => &["ms"],
+        "et" => &["fi"],
+        _ => &[],
+    }
+}
+
+/// A language with two sensible fallbacks, a related language or English, where the choice is
+/// the user's (asked once in Interface Language; English until they answer, and for automation).
+pub fn close_call(language: &str) -> Option<&'static str> {
+    match language {
+        "uk" => Some("ru"),
+        "ro" | "sq" => Some("it"),
+        "uz" => Some("tr"),
+        "so" => Some("ar"),
+        _ => None,
+    }
+}
+
+/// The languages a string for `language` is looked for in, in order (English comes after).
+fn chain(language: &str, related: bool) -> impl Iterator<Item = &str> {
+    let close = if related { close_call(language) } else { None };
+    std::iter::once(language).chain(overlay_base(language)).chain(fallbacks(language).iter().copied()).chain(close)
+}
+
+/// The translation of `source` in `context` for `language` and the language it was found in:
+/// its own catalog, an overlay's base, then its fallbacks.
+fn lookup_in(language: &str, context: &str, source: &str) -> Option<(&'static str, &'static str)> {
+    let related = CURRENT.with(Cell::get) == language && RELATED.with(Cell::get);
+    chain(language, related).find_map(|l| {
+        let code = LANGUAGES.iter().find(|x| x.code == l)?.code;
+        catalog(l).and_then(|c| c.get(&(context, source))).map(|v| (*v, code))
+    })
+}
+
 fn lookup(language: &str, context: &str, source: &str) -> Option<&'static str> {
-    catalog(language)
-        .and_then(|c| c.get(&(context, source)))
-        .or_else(|| overlay_base(language).and_then(catalog).and_then(|c| c.get(&(context, source))))
-        .copied()
+    lookup_in(language, context, source).map(|(v, _)| v)
 }
 
 pub fn tr<'a>(language: &str, source: &'a str) -> &'a str {
@@ -1251,8 +1322,9 @@ pub fn plural_cs(n: u64) -> usize {
 
 pub fn count(n: u64, one: &str, other: &str) -> String {
     let language = CURRENT.get();
-    let source = lookup(language, "@plural", one);
-    let plural = LANGUAGES.iter().find(|l| l.code == language).map_or(plural_en as fn(u64) -> usize, |l| l.plural);
+    // A fallback's forms follow the fallback's own plural rule.
+    let (source, from) = lookup_in(language, "@plural", one).map_or((None, language), |(v, l)| (Some(v), l));
+    let plural = LANGUAGES.iter().find(|l| l.code == from).map_or(plural_en as fn(u64) -> usize, |l| l.plural);
     let form = source.and_then(|s| s.split('|').nth(plural(n))).unwrap_or(if n == 1 { one } else { other });
     format(form, &[("n", n.to_string())])
 }

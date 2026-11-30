@@ -1784,3 +1784,5 @@
 	Insert View	Ko‘rinish qo‘yish
 	VP Layer	KO qatlami
 	Update Fields	Maydonlarni yangilash
+	Some phrases aren't translated into {language} yet. Show them in:	Baʼzi iboralar hali {language} tiliga tarjima qilinmagan. Ularni quyidagi tilda ko‘rsatish:
+	When a phrase isn't translated, show it in:	Ibora tarjima qilinmagan bo‘lsa, uni quyidagi tilda ko‘rsatish:

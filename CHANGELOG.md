@@ -12,6 +12,7 @@ How to write it (see AGENTS.md):
 ## Unreleased
 
 ### New
+- When a phrase isn't translated into your language yet, it is shown in the closest language written in the same alphabet (Latin American Spanish for Spain's Spanish and Portuguese, Russian for Belarusian, Simplified Chinese for Traditional, and so on) before English. For Ukrainian, Romanian, Albanian, Uzbek and Somali, Interface Language asks which you prefer.
 - Spanish comes in three versions: Español (España), Español (Latinoamérica) and Español (México). Latin America gets neutral Latin American Spanish, Mexico the same with Mexico's own words where they differ, and Spain a complete catalog in Spain's Spanish.
 - The interface in 8 more languages: Amharic, Armenian, Burmese, Dhivehi, Khmer, Pashto, Sinhala and Portuguese as written in Portugal (Portuguese systems outside Brazil now pick it). The script languages need an installed font for their script; none has been reviewed by native speakers yet.
 - The interface in 17 more languages: Bengali, Guarani, Hebrew, Hindi, Icelandic, Lao, Latvian, Lithuanian, Macedonian, Marathi, Nepali, Persian, Romanian, Slovenian, Telugu, Thai and Urdu. Languages in their own script need a font for it, installed or built in; they have not been reviewed by native speakers yet.
@@ -26,6 +27,7 @@ How to write it (see AGENTS.md):
 - LAYERDLGMODE 0 opens the classic Layer Properties Manager, a dialog with OK, Cancel and Apply.
 
 ### Improved
+- French, Russian, Arabic and Chinese now translate every part of the interface.
 - The workspace button on the status bar and in the Quick Access Toolbar opens a menu of the workspaces, as in AutoCAD.
 - TEXTEDIT and double-clicking a text or multileader edit the text in place, in the drawing, with the editor's shortcut menu (select all, symbols, change case, remove formatting, editor settings); Enter finishes a single-line text.
 - The Block Editor tab has Linear and Point parameters, Move and Stretch actions, and attribute tools (Attribute Definition, Manage Attributes, Synchronize).

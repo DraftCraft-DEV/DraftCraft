@@ -1741,3 +1741,11 @@ menu	CAD Standards	CAD 标准
 	Decimal, 4 places	十进制，4 位小数
 	Insert View	插入视图
 	VP Layer	视口图层
+# Strings added since the original catalog: WithShalom (Shalom) with Claude Code (AI-assisted), 2026-11-30; not yet reviewed by a native speaker.
+	Drawing units: {unit}, {format}	图形单位：{unit}，{format}
+	NEW DRAWING	新图形
+	OPEN	打开
+	Unit	单位
+	WORKSPACE	工作空间
+	Some phrases aren't translated into {language} yet. Show them in:	部分短语尚未翻译为{language}。以下列语言显示:
+	When a phrase isn't translated, show it in:	短语未翻译时，以下列语言显示:

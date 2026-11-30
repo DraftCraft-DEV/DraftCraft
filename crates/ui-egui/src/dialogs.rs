@@ -438,6 +438,33 @@ fn language(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
                 }
             }
         });
+        fallback_choice(app, ui);
+    });
+}
+
+/// For a close-call language ([`crate::i18n::close_call`]): which language its missing strings
+/// show in. Unanswered, it asks (English meanwhile); answered, it stays here to be changed.
+fn fallback_choice(app: &mut CadApp, ui: &mut egui::Ui) {
+    let code = app.language();
+    let Some(related) = crate::i18n::close_call(code) else { return };
+    let Some(related_pref) = crate::i18n::Preference::parse(related) else { return };
+    let chosen = app.ui.interface_fallback.get(code).cloned();
+    ui.add_space(6.0);
+    if chosen.is_none() {
+        let name = crate::i18n::Preference::parse(code).map_or(code.to_string(), |p| p.name().to_string());
+        ui.label(egui::RichText::new(crate::tf!("Some phrases aren't translated into {language} yet. Show them in:", language = name)).strong());
+    } else {
+        ui.label(crate::tl!("When a phrase isn't translated, show it in:"));
+    }
+    ui.horizontal(|ui| {
+        for (choice, label) in [(related, related_pref.name()), ("en", "English")] {
+            if ui.selectable_label(chosen.as_deref() == Some(choice), label).clicked() {
+                // The preference as it is (Auto stays Auto), with the answer for the shown language.
+                let lang = app.ui.interface_language.code();
+                let _ = app.run("ui.language", serde_json::json!({"lang": lang, "fallback": choice}));
+                ui.ctx().request_repaint();
+            }
+        }
     });
 }
 
