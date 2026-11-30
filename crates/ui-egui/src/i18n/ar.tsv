@@ -1570,3 +1570,107 @@ menu	View	عرض
 	eTransmit...	eTransmit...
 	Some phrases aren't translated into {language} yet. Show them in:	بعض العبارات غير مترجمة بعد إلى {language}. اعرضها بـ:
 	When a phrase isn't translated, show it in:	عندما لا تكون العبارة مترجمة، اعرضها بـ:
+# Ribbon labels: WithShalom (Shalom) with Claude Code (AI-assisted), 2026-11-30; not yet reviewed by a native speaker.
+	2-Point	نقطتان
+	3-Point	3 نقاط
+	Action Recorder	مسجل الإجراءات
+	Add-ins	الوظائف الإضافية
+	Add/Delete Scales	إضافة/حذف مقاييس
+	Adjust	ضبط
+	Adjust Space	ضبط التباعد
+	Annotate	التعليقات التوضيحية
+	Annotation	التعليق التوضيحي
+	Annotation Scaling	تحجيم التعليقات التوضيحية
+	Applications	التطبيقات
+	AutoLISP	AutoLISP
+	Batch Plot	طباعة دفعية
+	Blend Curves	منحنيات المزج
+	Block Attribute Manager	مدير سمات الكتل
+	Block Definition	تعريف الكتلة
+	Blocks Palette	لوحة الكتل
+	Clipping	القص
+	Collaborate	التعاون
+	Commands	الأوامر
+	Compare	مقارنة
+	Convert to MText	تحويل إلى نص متعدد الأسطر
+	Copy Clip	نسخ إلى الحافظة
+	Create	إنشاء
+	Create Clipping Boundary	إنشاء حد قص
+	Customization	التخصيص
+	DWG Compare	مقارنة DWG
+	Data	البيانات
+	Data Link	ارتباط البيانات
+	Dimension Style	نمط الأبعاد
+	Dimensional	بُعدية
+	Dimensions	الأبعاد
+	Edit Aliases	تحرير الأسماء المستعارة
+	Edit Attribute	تحرير السمة
+	Edit Attributes	تحرير السمات
+	Edit Block	تحرير الكتلة
+	Explode Attributes	تفجير السمات
+	Export Attributes	تصدير السمات
+	Export PDF	تصدير PDF
+	Export Settings	تصدير الإعدادات
+	Export to DWF/PDF	تصدير إلى DWF/PDF
+	Extra Tools	أدوات إضافية
+	Extract Data	استخراج البيانات
+	File Tabs	علامات تبويب الملفات
+	Find	بحث
+	Find Text	البحث عن نص
+	Formatting	التنسيق
+	Four	أربعة
+	Geometric	هندسية
+	Group Selection On/Off	تشغيل/إيقاف تحديد المجموعة
+	Hatch Editor	محرر التهشير
+	Import Attributes	استيراد السمات
+	Import Settings	استيراد الإعدادات
+	Inspect	فحص
+	Interface	الواجهة
+	Layer States	حالات الطبقات
+	Leaders	خطوط الإشارة
+	Limits	الحدود
+	Load Application	تحميل تطبيق
+	Location	الموقع
+	Manage	إدارة
+	Manage Attributes	إدارة السمات
+	Markup	الترميز
+	Menu Bar	شريط القوائم
+	Merge	دمج
+	Model Viewports	منافذ عرض النموذج
+	Navigate	التنقل
+	Open Reference	فتح المرجع
+	Open/Save	فتح/حفظ
+	Output	الإخراج
+	Overkill	إزالة التكرار
+	Paragraph	الفقرة
+	Point Cloud	سحابة النقاط
+	Recover	استرداد
+	Reference	المرجع
+	Replace Block	استبدال الكتلة
+	Run Script	تشغيل برنامج نصي
+	Scale List	قائمة المقاييس
+	Set Location	تعيين الموقع
+	Settings	الإعدادات
+	Share Drawing	مشاركة الرسم
+	Single	مفرد
+	Single Line	سطر واحد
+	Spline CV	سبلاين بنقاط التحكم
+	Spline Fit	سبلاين بنقاط المطابقة
+	Synchronize	مزامنة
+	System Variables	متغيرات النظام
+	Table Style	نمط الجدول
+	Text Angle	زاوية النص
+	Text Style	نمط النص
+	Text Window	نافذة النص
+	Text to Front	النص إلى الأمام
+	Text to MText	نص إلى نص متعدد الأسطر
+	Tolerance	التفاوت
+	Total Area	المساحة الكلية
+	Two	اثنان
+	Unisolate	إلغاء العزل
+	Unlock	إلغاء القفل
+	User Interface	واجهة المستخدم
+	Utilities	الأدوات المساعدة
+	View Cube	مكعب العرض
+	Viewport Configuration	تكوين منافذ العرض
+	Viewport Tools	أدوات منافذ العرض

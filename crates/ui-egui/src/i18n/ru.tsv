@@ -1517,3 +1517,107 @@
 	{command} is an unknown command.	{command} — неизвестная команда.
 	Some phrases aren't translated into {language} yet. Show them in:	Некоторые фразы ещё не переведены ({language}). Показывать их:
 	When a phrase isn't translated, show it in:	Если фраза не переведена, показывать её:
+# Ribbon labels: WithShalom (Shalom) with Claude Code (AI-assisted), 2026-11-30; not yet reviewed by a native speaker.
+	2-Point	По 2 точкам
+	3-Point	По 3 точкам
+	Action Recorder	Запись действий
+	Add-ins	Надстройки
+	Add/Delete Scales	Добавить/удалить масштабы
+	Adjust	Настроить
+	Adjust Space	Настроить интервал
+	Annotate	Аннотации
+	Annotation	Аннотация
+	Annotation Scaling	Масштабирование аннотаций
+	Applications	Приложения
+	AutoLISP	AutoLISP
+	Batch Plot	Пакетная печать
+	Blend Curves	Сопряжение кривых
+	Block Attribute Manager	Диспетчер атрибутов блоков
+	Block Definition	Определение блока
+	Blocks Palette	Палитра блоков
+	Clipping	Подрезка
+	Collaborate	Совместная работа
+	Commands	Команды
+	Compare	Сравнить
+	Convert to MText	Преобразовать в многострочный текст
+	Copy Clip	Копировать подрезку
+	Create	Создать
+	Create Clipping Boundary	Создать контур подрезки
+	Customization	Адаптация
+	DWG Compare	Сравнение DWG
+	Data	Данные
+	Data Link	Связь с данными
+	Dimension Style	Размерный стиль
+	Dimensional	Размерные
+	Dimensions	Размеры
+	Edit Aliases	Изменить псевдонимы
+	Edit Attribute	Изменить атрибут
+	Edit Attributes	Изменить атрибуты
+	Edit Block	Изменить блок
+	Explode Attributes	Расчленить атрибуты
+	Export Attributes	Экспорт атрибутов
+	Export PDF	Экспорт в PDF
+	Export Settings	Экспорт параметров
+	Export to DWF/PDF	Экспорт в DWF/PDF
+	Extra Tools	Доп. инструменты
+	Extract Data	Извлечь данные
+	File Tabs	Вкладки файлов
+	Find	Найти
+	Find Text	Найти текст
+	Formatting	Форматирование
+	Four	Четыре
+	Geometric	Геометрические
+	Group Selection On/Off	Выбор групп вкл/откл
+	Hatch Editor	Редактор штриховки
+	Import Attributes	Импорт атрибутов
+	Import Settings	Импорт параметров
+	Inspect	Проверить
+	Interface	Интерфейс
+	Layer States	Состояния слоёв
+	Leaders	Выноски
+	Limits	Лимиты
+	Load Application	Загрузить приложение
+	Location	Местоположение
+	Manage	Управление
+	Manage Attributes	Управление атрибутами
+	Markup	Пометки
+	Menu Bar	Строка меню
+	Merge	Объединить
+	Model Viewports	Видовые экраны модели
+	Navigate	Навигация
+	Open Reference	Открыть ссылку
+	Open/Save	Открыть/Сохранить
+	Output	Вывод
+	Overkill	Удалить дубликаты
+	Paragraph	Абзац
+	Point Cloud	Облако точек
+	Recover	Восстановить
+	Reference	Ссылка
+	Replace Block	Заменить блок
+	Run Script	Выполнить сценарий
+	Scale List	Список масштабов
+	Set Location	Задать местоположение
+	Settings	Параметры
+	Share Drawing	Поделиться чертежом
+	Single	Один
+	Single Line	Однострочный
+	Spline CV	Сплайн по вершинам
+	Spline Fit	Сплайн по точкам
+	Synchronize	Синхронизировать
+	System Variables	Системные переменные
+	Table Style	Стиль таблицы
+	Text Angle	Угол текста
+	Text Style	Стиль текста
+	Text Window	Текстовое окно
+	Text to Front	Текст на передний план
+	Text to MText	Текст в многострочный текст
+	Tolerance	Допуск
+	Total Area	Общая площадь
+	Two	Два
+	Unisolate	Отменить изоляцию
+	Unlock	Разблокировать
+	User Interface	Пользовательский интерфейс
+	Utilities	Утилиты
+	View Cube	Видовой куб
+	Viewport Configuration	Конфигурация видовых экранов
+	Viewport Tools	Инструменты видовых экранов

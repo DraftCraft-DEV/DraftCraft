@@ -1786,3 +1786,91 @@
 	Update Fields	עדכון שדות
 	Some phrases aren't translated into {language} yet. Show them in:	חלק מהביטויים עדיין לא תורגמו ל{language}. להציג אותם ב:
 	When a phrase isn't translated, show it in:	כאשר ביטוי לא תורגם, להציג אותו ב:
+# Ribbon labels: WithShalom (Shalom) with Claude Code (AI-assisted), 2026-11-30; not yet reviewed by a native speaker.
+	2-Point	2 נקודות
+	3-Point	3 נקודות
+	Action Recorder	מקליט פעולות
+	Add-ins	תוספות
+	Add/Delete Scales	הוספה/מחיקה של קני מידה
+	Adjust	כוונון
+	Adjust Space	כוונון מרווח
+	Annotation	ביאור
+	Annotation Scaling	קנה מידה לביאורים
+	Applications	יישומים
+	AutoLISP	AutoLISP
+	Batch Plot	הדפסה באצווה
+	Blend Curves	עקומות מעבר
+	Block Attribute Manager	מנהל תכונות בלוקים
+	Block Definition	הגדרת בלוק
+	Clipping	חיתוך
+	Collaborate	שיתוף פעולה
+	Compare	השוואה
+	Convert to MText	המרה לטקסט מרובה שורות
+	Copy Clip	העתקה ללוח העריכה
+	Create	יצירה
+	Create Clipping Boundary	יצירת גבול חיתוך
+	Customization	התאמה אישית
+	DWG Compare	השוואת DWG
+	Data	נתונים
+	Data Link	קישור נתונים
+	Dimension Style	סגנון מידות
+	Dimensional	ממדי
+	Dimensions	מידות
+	Edit Attribute	עריכת תכונה
+	Edit Attributes	עריכת תכונות
+	Edit Block	עריכת בלוק
+	Explode Attributes	פירוק תכונות
+	Export PDF	ייצוא PDF
+	Export to DWF/PDF	ייצוא ל-DWF/PDF
+	Extra Tools	כלים נוספים
+	Extract Data	חילוץ נתונים
+	File Tabs	כרטיסיות קבצים
+	Find	חיפוש
+	Find Text	חיפוש טקסט
+	Formatting	עיצוב
+	Four	ארבעה
+	Geometric	גאומטרי
+	Group Selection On/Off	בחירת קבוצה מופעלת/כבויה
+	Hatch Editor	עורך קווקוו
+	Inspect	בדיקה
+	Interface	ממשק
+	Layer States	מצבי שכבות
+	Leaders	קווים מובילים
+	Load Application	טעינת יישום
+	Manage	ניהול
+	Manage Attributes	ניהול תכונות
+	Markup	סימון
+	Menu Bar	שורת תפריטים
+	Merge	מיזוג
+	Model Viewports	חלונות תצוגה של מודל
+	Navigate	ניווט
+	Open Reference	פתיחת הפניה
+	Open/Save	פתיחה/שמירה
+	Output	פלט
+	Overkill	הסרת כפילויות
+	Paragraph	פסקה
+	Recover	שחזור
+	Reference	הפניה
+	Replace Block	החלפת בלוק
+	Run Script	הרצת סקריפט
+	Scale List	רשימת קני מידה
+	Settings	הגדרות
+	Share Drawing	שיתוף שרטוט
+	Single	יחיד
+	Single Line	שורה אחת
+	Synchronize	סנכרון
+	System Variables	משתני מערכת
+	Table Style	סגנון טבלה
+	Text Angle	זווית טקסט
+	Text Style	סגנון טקסט
+	Text Window	חלון טקסט
+	Text to Front	טקסט לחזית
+	Text to MText	טקסט לטקסט מרובה שורות
+	Tolerance	סבולת
+	Two	שניים
+	Unisolate	ביטול בידוד
+	Unlock	ביטול נעילה
+	Utilities	כלי עזר
+	View Cube	קוביית תצוגה
+	Viewport Configuration	תצורת חלונות תצוגה
+	Viewport Tools	כלי חלונות תצוגה

@@ -172,34 +172,40 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
             // Edit and Remove act only on a selected row the filter shows.
             let mut selected_shown = false;
             egui::ScrollArea::vertical().max_height(240.0).auto_shrink([false, true]).show(ui, |ui| {
-                egui::Grid::new("alias_rows").striped(true).num_columns(3).show(ui, |ui| {
-                    ui.strong(crate::tl!("Alias"));
-                    ui.strong(crate::tl!("Command"));
-                    ui.label("");
-                    ui.end_row();
-                    for name in names {
-                        let (command, mine) = match st.user.get(name) {
-                            Some(c) => (c, true),
-                            None => (built.get(name).unwrap_or(name), false),
-                        };
-                        if !f.is_empty() && !name.contains(&f) && !command.contains(&f) {
-                            continue;
-                        }
-                        let selected = st.selected.as_deref() == Some(name.as_str());
-                        selected_shown |= selected;
-                        let text = RichText::new(name.to_ascii_uppercase());
-                        if ui.selectable_label(selected, if mine { text } else { text.weak() }).clicked() {
-                            st.selected = Some(name.clone());
-                        }
-                        ui.label(if mine { RichText::new(command.to_ascii_uppercase()) } else { RichText::new(command.to_ascii_uppercase()).weak() });
-                        let note = match (mine, built.contains_key(name)) {
-                            (true, true) => crate::tl!("overrides built-in"),
-                            (true, false) => "",
-                            (false, _) => crate::tl!("built-in"),
-                        };
-                        ui.label(RichText::new(note).small());
+                crate::rtl::grid(ui, |ui| {
+                    egui::Grid::new("alias_rows").striped(true).num_columns(3).show(ui, |ui| {
+                        ui.strong(crate::tl!("Alias"));
+                        ui.strong(crate::tl!("Command"));
+                        ui.label("");
                         ui.end_row();
-                    }
+                        for name in names {
+                            let (command, mine) = match st.user.get(name) {
+                                Some(c) => (c, true),
+                                None => (built.get(name).unwrap_or(name), false),
+                            };
+                            if !f.is_empty() && !name.contains(&f) && !command.contains(&f) {
+                                continue;
+                            }
+                            let selected = st.selected.as_deref() == Some(name.as_str());
+                            selected_shown |= selected;
+                            let text = RichText::new(name.to_ascii_uppercase());
+                            if ui.selectable_label(selected, if mine { text } else { text.weak() }).clicked() {
+                                st.selected = Some(name.clone());
+                            }
+                            ui.label(if mine {
+                                RichText::new(command.to_ascii_uppercase())
+                            } else {
+                                RichText::new(command.to_ascii_uppercase()).weak()
+                            });
+                            let note = match (mine, built.contains_key(name)) {
+                                (true, true) => crate::tl!("overrides built-in"),
+                                (true, false) => "",
+                                (false, _) => crate::tl!("built-in"),
+                            };
+                            ui.label(RichText::new(note).small());
+                            ui.end_row();
+                        }
+                    })
                 });
             });
             let sel = st.selected.clone().filter(|_| selected_shown);
@@ -228,13 +234,15 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
             let mut discard = false;
             if let Some(form) = st.form.as_mut() {
                 ui.group(|ui| {
-                    egui::Grid::new("alias_form").num_columns(2).show(ui, |ui| {
-                        let alias_label = ui.label(crate::tl!("Alias"));
-                        ui.text_edit_singleline(&mut form.alias).labelled_by(alias_label.id);
-                        ui.end_row();
-                        let command_label = ui.label(crate::tl!("Command"));
-                        ui.text_edit_singleline(&mut form.command).labelled_by(command_label.id);
-                        ui.end_row();
+                    crate::rtl::grid(ui, |ui| {
+                        egui::Grid::new("alias_form").num_columns(2).show(ui, |ui| {
+                            let alias_label = ui.label(crate::tl!("Alias"));
+                            ui.text_edit_singleline(&mut form.alias).labelled_by(alias_label.id);
+                            ui.end_row();
+                            let command_label = ui.label(crate::tl!("Command"));
+                            ui.text_edit_singleline(&mut form.command).labelled_by(command_label.id);
+                            ui.end_row();
+                        })
                     });
                     // A few commands starting with what was typed, to pick from.
                     let typed = form.command.trim().trim_start_matches('*').to_ascii_lowercase();

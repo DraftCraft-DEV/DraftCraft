@@ -233,12 +233,14 @@ pub(super) fn geo(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Act
     egui::Window::new(crate::tl!("Geographic Location")).open(open).collapsible(false).resizable(false).show(ctx, |ui| {
         crate::rtl::body(ui, |ui| {
             ui.label(RichText::new(crate::tl!("The drawing's origin is at this place (WGS 84 degrees).")).color(t.text_dim));
-            egui::Grid::new("geo-grid").num_columns(2).spacing(vec2(8.0, 6.0)).show(ui, |ui| {
-                for (label, value) in [("Latitude", &mut st.latitude), ("Longitude", &mut st.longitude), ("North direction", &mut st.north)] {
-                    let l = ui.label(crate::i18n::t(label));
-                    ui.add(egui::TextEdit::singleline(value).desired_width(140.0)).labelled_by(l.id);
-                    ui.end_row();
-                }
+            crate::rtl::grid(ui, |ui| {
+                egui::Grid::new("geo-grid").num_columns(2).spacing(vec2(8.0, 6.0)).show(ui, |ui| {
+                    for (label, value) in [("Latitude", &mut st.latitude), ("Longitude", &mut st.longitude), ("North direction", &mut st.north)] {
+                        let l = ui.label(crate::i18n::t(label));
+                        ui.add(egui::TextEdit::singleline(value).desired_width(140.0)).labelled_by(l.id);
+                        ui.end_row();
+                    }
+                })
             });
             ui.horizontal(|ui| {
                 let num = |s: &str| s.trim().replace(',', ".").parse::<f64>().ok().filter(|v| v.is_finite());

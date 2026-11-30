@@ -113,20 +113,22 @@ fn dsettings(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
                     s.osmode |= draftcraft_engine::snap::mode::OFF;
                 }
             }
-            egui::Grid::new("osnap_grid").num_columns(2).show(ui, |ui| {
-                for (i, (bit, name)) in draftcraft_engine::snap::mode::ALL.iter().enumerate() {
-                    let mut v = s.osmode & bit != 0;
-                    if ui.checkbox(&mut v, crate::i18n::t(name)).changed() {
-                        if v {
-                            s.osmode |= bit;
-                        } else {
-                            s.osmode &= !bit;
+            crate::rtl::grid(ui, |ui| {
+                egui::Grid::new("osnap_grid").num_columns(2).show(ui, |ui| {
+                    for (i, (bit, name)) in draftcraft_engine::snap::mode::ALL.iter().enumerate() {
+                        let mut v = s.osmode & bit != 0;
+                        if ui.checkbox(&mut v, crate::i18n::t(name)).changed() {
+                            if v {
+                                s.osmode |= bit;
+                            } else {
+                                s.osmode &= !bit;
+                            }
+                        }
+                        if i % 2 == 1 {
+                            ui.end_row();
                         }
                     }
-                    if i % 2 == 1 {
-                        ui.end_row();
-                    }
-                }
+                })
             });
             ui.separator();
             ui.checkbox(&mut s.dynmode, crate::tl!("Enable Dynamic Input (F12)"));
@@ -275,37 +277,39 @@ fn units(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
         crate::rtl::body(ui, |ui| {
             let [lu, lp, au, ap, ins] = &mut v;
             let types = |t: &[(i64, &str)]| t.iter().map(|(k, l)| (*k, l.to_string())).collect::<Vec<_>>();
-            egui::Grid::new("units_grid").num_columns(2).spacing(vec2(12.0, 6.0)).show(ui, |ui| {
-                ui.strong("Length");
-                ui.end_row();
-                ui.label("Type");
-                pick(ui, "units_lunits", lu, &types(&LENGTH_TYPES));
-                ui.end_row();
-                ui.label("Precision");
-                pick(ui, "units_luprec", lp, &length_precisions(*lu));
-                ui.end_row();
-                ui.strong("Angle");
-                ui.end_row();
-                ui.label("Type");
-                pick(ui, "units_aunits", au, &types(&ANGLE_TYPES));
-                ui.end_row();
-                ui.label("Precision");
-                pick(ui, "units_auprec", ap, &(0..=8).map(|p| (p, format_angle(45f64.to_radians(), *au, p))).collect::<Vec<_>>());
-                ui.end_row();
-                ui.strong("Insertion scale");
-                ui.end_row();
-                ui.label("Units to scale inserted content");
-                let names = INSERTION_UNITS.iter().enumerate().map(|(k, l)| (k as i64, l.to_string())).collect::<Vec<_>>();
-                pick(ui, "units_insunits", ins, &names);
-                ui.end_row();
-                ui.strong("Sample output");
-                ui.end_row();
-                ui.label("");
-                ui.label(format!("{},{},{}", format_distance(1.5, *lu, *lp), format_distance(2.0039, *lu, *lp), format_distance(0.0, *lu, *lp)));
-                ui.end_row();
-                ui.label("");
-                ui.label(format_angle(45f64.to_radians(), *au, *ap));
-                ui.end_row();
+            crate::rtl::grid(ui, |ui| {
+                egui::Grid::new("units_grid").num_columns(2).spacing(vec2(12.0, 6.0)).show(ui, |ui| {
+                    ui.strong("Length");
+                    ui.end_row();
+                    ui.label("Type");
+                    pick(ui, "units_lunits", lu, &types(&LENGTH_TYPES));
+                    ui.end_row();
+                    ui.label("Precision");
+                    pick(ui, "units_luprec", lp, &length_precisions(*lu));
+                    ui.end_row();
+                    ui.strong("Angle");
+                    ui.end_row();
+                    ui.label("Type");
+                    pick(ui, "units_aunits", au, &types(&ANGLE_TYPES));
+                    ui.end_row();
+                    ui.label("Precision");
+                    pick(ui, "units_auprec", ap, &(0..=8).map(|p| (p, format_angle(45f64.to_radians(), *au, p))).collect::<Vec<_>>());
+                    ui.end_row();
+                    ui.strong("Insertion scale");
+                    ui.end_row();
+                    ui.label("Units to scale inserted content");
+                    let names = INSERTION_UNITS.iter().enumerate().map(|(k, l)| (k as i64, l.to_string())).collect::<Vec<_>>();
+                    pick(ui, "units_insunits", ins, &names);
+                    ui.end_row();
+                    ui.strong("Sample output");
+                    ui.end_row();
+                    ui.label("");
+                    ui.label(format!("{},{},{}", format_distance(1.5, *lu, *lp), format_distance(2.0039, *lu, *lp), format_distance(0.0, *lu, *lp)));
+                    ui.end_row();
+                    ui.label("");
+                    ui.label(format_angle(45f64.to_radians(), *au, *ap));
+                    ui.end_row();
+                })
             });
             ui.separator();
             ui.horizontal(|ui| {
@@ -376,24 +380,27 @@ fn commands(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
             let f = filter.to_lowercase();
             egui::ScrollArea::vertical().show(ui, |ui| {
                 crate::rtl::body(ui, |ui| {
-                    egui::Grid::new("cmdref").striped(true).num_columns(3).show(ui, |ui| {
-                        for c in draftcraft_engine::command_specs() {
-                            if !f.is_empty()
-                                && !c.id.contains(&f)
-                                && !c.label.to_ascii_lowercase().contains(&f)
-                                && !crate::i18n::t(c.label).to_lowercase().contains(&f)
-                            {
-                                continue;
+                    crate::rtl::grid(ui, |ui| {
+                        egui::Grid::new("cmdref").striped(true).num_columns(3).show(ui, |ui| {
+                            for c in draftcraft_engine::command_specs() {
+                                if !f.is_empty()
+                                    && !c.id.contains(&f)
+                                    && !c.label.to_ascii_lowercase().contains(&f)
+                                    && !crate::i18n::t(c.label).to_lowercase().contains(&f)
+                                {
+                                    continue;
+                                }
+                                if ui.link(c.id.to_ascii_uppercase()).clicked() {
+                                    start = Some(c.id);
+                                }
+                                ui.label(crate::i18n::t(c.label));
+                                ui.label(
+                                    RichText::new(if c.aliases.is_empty() { String::new() } else { c.aliases.join(", ").to_ascii_uppercase() })
+                                        .small(),
+                                );
+                                ui.end_row();
                             }
-                            if ui.link(c.id.to_ascii_uppercase()).clicked() {
-                                start = Some(c.id);
-                            }
-                            ui.label(crate::i18n::t(c.label));
-                            ui.label(
-                                RichText::new(if c.aliases.is_empty() { String::new() } else { c.aliases.join(", ").to_ascii_uppercase() }).small(),
-                            );
-                            ui.end_row();
-                        }
+                        })
                     });
                 })
             });

@@ -119,21 +119,23 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Option<
             ui.separator();
             {
                 egui::ScrollArea::vertical().max_height(180.0).auto_shrink([false, true]).show(ui, |ui| {
-                    egui::Grid::new("battman_grid").striped(true).num_columns(4).spacing(vec2(16.0, 4.0)).show(ui, |ui| {
-                        for h in ["Tag", "Prompt", "Default", "Modes"] {
-                            ui.label(RichText::new(h).strong());
-                        }
-                        ui.end_row();
-                        for r in &rows {
-                            if ui.selectable_label(sel.as_deref() == Some(r.tag.as_str()), &r.tag).clicked() {
-                                sel = Some(r.tag.clone());
+                    crate::rtl::grid(ui, |ui| {
+                        egui::Grid::new("battman_grid").striped(true).num_columns(4).spacing(vec2(16.0, 4.0)).show(ui, |ui| {
+                            for h in ["Tag", "Prompt", "Default", "Modes"] {
+                                ui.label(RichText::new(h).strong());
                             }
-                            ui.label(&r.prompt);
-                            ui.label(&r.default);
-                            let modes = [(r.invisible, "I"), (r.constant, "C")].iter().filter(|(on, _)| *on).map(|(_, m)| *m).collect::<String>();
-                            ui.label(RichText::new(modes).color(t.text_dim));
                             ui.end_row();
-                        }
+                            for r in &rows {
+                                if ui.selectable_label(sel.as_deref() == Some(r.tag.as_str()), &r.tag).clicked() {
+                                    sel = Some(r.tag.clone());
+                                }
+                                ui.label(&r.prompt);
+                                ui.label(&r.default);
+                                let modes = [(r.invisible, "I"), (r.constant, "C")].iter().filter(|(on, _)| *on).map(|(_, m)| *m).collect::<String>();
+                                ui.label(RichText::new(modes).color(t.text_dim));
+                                ui.end_row();
+                            }
+                        })
                     });
                 });
                 ui.horizontal(|ui| {
@@ -157,49 +159,51 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Option<
             if let Some(r) = sel.as_ref().and_then(|s| rows.iter().find(|r| r.tag == *s)) {
                 ui.label(RichText::new(format!("Edit attribute {}", r.tag)).strong());
                 let edit = |key: &str, v: Value| json!({ "name": block, "action": "edit", "tag": r.tag, key: v });
-                egui::Grid::new("battman_edit").num_columns(2).spacing(vec2(10.0, 6.0)).show(ui, |ui| {
-                    let label = ui.label("Tag");
-                    if let Some(v) = text_field(ui, egui::Id::unique(("battman_tag", &block, &r.tag)), &r.tag, label.id) {
-                        action = act(edit("newTag", json!(v)), apply);
-                        sel = Some(v.trim().to_ascii_uppercase());
-                    }
-                    ui.end_row();
-                    let label = ui.label("Prompt");
-                    if let Some(v) = text_field(ui, egui::Id::unique(("battman_prompt", &block, &r.tag)), &r.prompt, label.id) {
-                        action = act(edit("prompt", json!(v)), apply);
-                    }
-                    ui.end_row();
-                    let label = ui.label("Default");
-                    if let Some(v) = text_field(ui, egui::Id::unique(("battman_default", &block, &r.tag)), &r.default, label.id) {
-                        action = act(edit("default", json!(v)), apply);
-                    }
-                    ui.end_row();
-                    ui.label("Mode");
-                    ui.horizontal(|ui| {
-                        let (mut inv, mut con) = (r.invisible, r.constant);
-                        if ui.checkbox(&mut inv, "Invisible").changed() {
-                            action = act(edit("invisible", json!(inv)), apply);
+                crate::rtl::grid(ui, |ui| {
+                    egui::Grid::new("battman_edit").num_columns(2).spacing(vec2(10.0, 6.0)).show(ui, |ui| {
+                        let label = ui.label("Tag");
+                        if let Some(v) = text_field(ui, egui::Id::unique(("battman_tag", &block, &r.tag)), &r.tag, label.id) {
+                            action = act(edit("newTag", json!(v)), apply);
+                            sel = Some(v.trim().to_ascii_uppercase());
                         }
-                        if ui.checkbox(&mut con, "Constant").changed() {
-                            action = act(edit("constant", json!(con)), apply);
+                        ui.end_row();
+                        let label = ui.label("Prompt");
+                        if let Some(v) = text_field(ui, egui::Id::unique(("battman_prompt", &block, &r.tag)), &r.prompt, label.id) {
+                            action = act(edit("prompt", json!(v)), apply);
                         }
-                    });
-                    ui.end_row();
-                    let label = ui.label("Height");
-                    let height = text_field(ui, egui::Id::unique(("battman_height", &block, &r.tag)), &fmt_num(r.height), label.id);
-                    if let Some(h) = height.and_then(|v| v.trim().parse::<f64>().ok()).filter(|h| h.is_finite() && *h > 0.0) {
-                        action = act(edit("height", json!(h)), apply);
-                    }
-                    ui.end_row();
-                    ui.label("Layer");
-                    craft_ui::ComboBox::from_id_salt("battman_layer").selected_text(r.layer.as_str()).show_ui(ui, |ui| {
-                        for l in &layers {
-                            if ui.selectable_label(*l == r.layer, l).clicked() && *l != r.layer {
-                                action = act(edit("layer", json!(l)), apply);
+                        ui.end_row();
+                        let label = ui.label("Default");
+                        if let Some(v) = text_field(ui, egui::Id::unique(("battman_default", &block, &r.tag)), &r.default, label.id) {
+                            action = act(edit("default", json!(v)), apply);
+                        }
+                        ui.end_row();
+                        ui.label("Mode");
+                        ui.horizontal(|ui| {
+                            let (mut inv, mut con) = (r.invisible, r.constant);
+                            if ui.checkbox(&mut inv, "Invisible").changed() {
+                                action = act(edit("invisible", json!(inv)), apply);
                             }
+                            if ui.checkbox(&mut con, "Constant").changed() {
+                                action = act(edit("constant", json!(con)), apply);
+                            }
+                        });
+                        ui.end_row();
+                        let label = ui.label("Height");
+                        let height = text_field(ui, egui::Id::unique(("battman_height", &block, &r.tag)), &fmt_num(r.height), label.id);
+                        if let Some(h) = height.and_then(|v| v.trim().parse::<f64>().ok()).filter(|h| h.is_finite() && *h > 0.0) {
+                            action = act(edit("height", json!(h)), apply);
                         }
-                    });
-                    ui.end_row();
+                        ui.end_row();
+                        ui.label("Layer");
+                        craft_ui::ComboBox::from_id_salt("battman_layer").selected_text(r.layer.as_str()).show_ui(ui, |ui| {
+                            for l in &layers {
+                                if ui.selectable_label(*l == r.layer, l).clicked() && *l != r.layer {
+                                    action = act(edit("layer", json!(l)), apply);
+                                }
+                            }
+                        });
+                        ui.end_row();
+                    })
                 });
             }
             ui.separator();

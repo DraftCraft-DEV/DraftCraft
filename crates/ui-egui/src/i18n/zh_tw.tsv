@@ -1746,3 +1746,92 @@ menu	CAD Standards	CAD 標準
 	WORKSPACE	工作空間
 	Some phrases aren't translated into {language} yet. Show them in:	部分詞句尚未翻譯為{language}。以下列語言顯示:
 	When a phrase isn't translated, show it in:	詞句未翻譯時，以下列語言顯示:
+# Ribbon labels: WithShalom (Shalom) with Claude Code (AI-assisted), 2026-11-30; not yet reviewed by a native speaker.
+	2-Point	兩點
+	3-Point	三點
+	Action Recorder	動作錄製器
+	Add-ins	增益集
+	Add/Delete Scales	加入/刪除比例
+	Adjust	調整
+	Adjust Space	調整間距
+	Annotation	註解
+	Annotation Scaling	註解縮放
+	Applications	應用程式
+	AutoLISP	AutoLISP
+	Batch Plot	批次出圖
+	Blend Curves	混成曲線
+	Block Attribute Manager	圖塊屬性管理員
+	Block Definition	圖塊定義
+	Blocks Palette	圖塊選項板
+	Clipping	截取
+	Collaborate	協同合作
+	Compare	比較
+	Convert to MText	轉換為多行文字
+	Copy Clip	複製到剪貼簿
+	Create	建立
+	Create Clipping Boundary	建立截取邊界
+	Customization	自訂
+	DWG Compare	DWG 比較
+	Data	資料
+	Data Link	資料連結
+	Dimension Style	標註型式
+	Dimensional	標註
+	Dimensions	標註
+	Edit Attribute	編輯屬性
+	Edit Attributes	編輯屬性
+	Edit Block	編輯圖塊
+	Explode Attributes	分解屬性
+	Export PDF	匯出 PDF
+	Export to DWF/PDF	匯出至 DWF/PDF
+	Extra Tools	其他工具
+	Extract Data	擷取資料
+	File Tabs	檔案頁籤
+	Find	尋找
+	Find Text	尋找文字
+	Formatting	格式
+	Four	四個
+	Geometric	幾何
+	Group Selection On/Off	群組選取開/關
+	Hatch Editor	填充線編輯器
+	Inspect	檢查
+	Interface	介面
+	Layer States	圖層狀態
+	Leaders	引線
+	Load Application	載入應用程式
+	Manage	管理
+	Manage Attributes	管理屬性
+	Markup	註記
+	Menu Bar	功能表列
+	Merge	合併
+	Model Viewports	模型視埠
+	Navigate	導覽
+	Open Reference	開啟參考
+	Open/Save	開啟/儲存
+	Output	輸出
+	Overkill	刪除重複物件
+	Paragraph	段落
+	Recover	修復
+	Reference	參考
+	Replace Block	取代圖塊
+	Run Script	執行腳本
+	Scale List	比例清單
+	Settings	設定
+	Share Drawing	共用圖面
+	Single	單一
+	Single Line	單行
+	Synchronize	同步
+	System Variables	系統變數
+	Table Style	表格型式
+	Text Angle	文字角度
+	Text Style	文字型式
+	Text Window	文字視窗
+	Text to Front	文字移至最前
+	Text to MText	文字轉多行文字
+	Tolerance	公差
+	Two	兩個
+	Unisolate	取消隔離
+	Unlock	解除鎖定
+	Utilities	公用程式
+	View Cube	視圖方塊
+	Viewport Configuration	視埠配置
+	Viewport Tools	視埠工具

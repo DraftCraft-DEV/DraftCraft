@@ -12,12 +12,122 @@ pub fn is_rtl(language: &str) -> bool {
 /// line up on the right edge and every row (`ui.horizontal`) runs right to left. Left to right
 /// otherwise, unchanged.
 pub fn body<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
-    if ui.style().right_to_left { ui.with_layout(egui::Layout::top_down(egui::Align::Max), add).inner } else { add(ui) }
+    if !ui.style().right_to_left {
+        return add(ui);
+    }
+    // Right-aligned contents fill the width they are given, and an auto-sized window grows to fit
+    // them: given the whole available width, the window would grow without bound. So they are laid
+    // out at the width they needed last frame (the widest line), and laid out as usual the first
+    // time, which measures it.
+    let id = ui.scope_id().with("rtl_body_width");
+    let last = ui.ctx().data(|d| d.get_temp::<f32>(id)).filter(|w| w.is_finite() && *w > 0.0);
+    let available = ui.available_width();
+    let (inner, width) = match last {
+        Some(w) => {
+            let w = if available.is_finite() { w.min(available) } else { w };
+            let r = ui.allocate_ui_with_layout(egui::vec2(w, ui.available_height()), egui::Layout::top_down(egui::Align::Max), add);
+            (r.inner, r.response.rect.width())
+        }
+        None => {
+            let r = ui.scope(add);
+            (r.inner, r.response.rect.width())
+        }
+    };
+    if width.is_finite() && width > 0.0 {
+        ui.ctx().data_mut(|d| d.insert_temp(id, width));
+    }
+    inner
+}
+
+/// A grid (`egui::Grid`) in a dialog. egui cannot lay a grid out in a right-aligned layout inside
+/// an auto-sized window (it places it at infinity), so the grid keeps a left-aligned layout of its
+/// own; in a right-to-left interface the block it fills sits at the dialog's right edge.
+pub fn grid<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
+    if ui.layout().horizontal_align() == egui::Align::Max {
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Min), |ui| ui.with_layout(egui::Layout::top_down(egui::Align::Min), add).inner).inner
+    } else {
+        add(ui)
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// An unbounded width (an auto-sized window's first pass) does not put anything at infinity.
+    #[test]
+    fn an_unbounded_width_lays_out_without_nan() {
+        let ctx = egui::Context::default();
+        ctx.all_styles_mut(|s| s.right_to_left = true);
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(400.0, 300.0))), ..Default::default() };
+        for _ in 0..3 {
+            let mut output = ctx.run_ui(input.clone(), |ui| {
+                egui::Window::new("auto").resizable(false).show(ui.ctx(), |ui| {
+                    body(ui, |ui| {
+                        ui.label("Label");
+                        ui.horizontal(|ui| {
+                            let _ = ui.button("First");
+                            let _ = ui.button("Second");
+                        });
+                    });
+                });
+            });
+            output.textures_delta.clear();
+        }
+    }
+
+    /// Each kind of widget a dialog holds, in an auto-sized right-to-left window, over several
+    /// frames: nothing lands at infinity (egui asserts on a NaN rect).
+    #[test]
+    fn widgets_in_an_auto_sized_window_stay_finite() {
+        type Case = fn(&mut egui::Ui);
+        let cases: [(&str, Case); 5] = [
+            ("separator", |ui| {
+                ui.label("Label");
+                ui.separator();
+            }),
+            ("grid", |ui| {
+                grid(ui, |ui| {
+                    egui::Grid::new("g").num_columns(2).show(ui, |ui| {
+                        let _ = ui.checkbox(&mut true, "One");
+                        let _ = ui.checkbox(&mut true, "Two");
+                        ui.end_row();
+                    })
+                });
+            }),
+            ("indent", |ui| {
+                ui.indent("i", |ui| {
+                    ui.label("Indented");
+                });
+            }),
+            ("enabled", |ui| {
+                ui.add_enabled_ui(true, |ui| {
+                    ui.horizontal(|ui| {
+                        ui.label("A");
+                        let _ = ui.button("B");
+                    });
+                });
+            }),
+            ("heading", |ui| {
+                ui.heading("Heading");
+            }),
+        ];
+        for (name, case) in cases {
+            let ctx = egui::Context::default();
+            ctx.all_styles_mut(|s| s.right_to_left = true);
+            let input =
+                egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0))), ..Default::default() };
+            for _ in 0..3 {
+                let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    let mut output = ctx.run_ui(input.clone(), |ui| {
+                        egui::Window::new("w").resizable(false).show(ui.ctx(), |ui| body(ui, case));
+                    });
+                    output.textures_delta.clear();
+                }));
+                assert!(r.is_ok(), "{name}");
+            }
+        }
+    }
 
     #[test]
     fn the_right_to_left_languages() {
@@ -38,23 +148,27 @@ mod tests {
             ctx.all_styles_mut(|s| s.right_to_left = rtl);
             let input =
                 egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(400.0, 300.0))), ..Default::default() };
-            let mut label = egui::Rect::NOTHING;
+            let (mut long, mut short) = (egui::Rect::NOTHING, egui::Rect::NOTHING);
             let (mut first, mut second) = (egui::Rect::NOTHING, egui::Rect::NOTHING);
-            let mut output = ctx.run_ui(input, |ui| {
-                body(ui, |ui| {
-                    label = ui.label("Label").rect;
-                    ui.horizontal(|ui| {
-                        first = ui.button("First").rect;
-                        second = ui.button("Second").rect;
+            // The first frame measures; the next ones line up on the right.
+            for _ in 0..3 {
+                let mut output = ctx.run_ui(input.clone(), |ui| {
+                    body(ui, |ui| {
+                        long = ui.label("A longer line of text").rect;
+                        short = ui.label("Label").rect;
+                        ui.horizontal(|ui| {
+                            first = ui.button("First").rect;
+                            second = ui.button("Second").rect;
+                        });
                     });
                 });
-            });
-            output.textures_delta.clear();
+                output.textures_delta.clear();
+            }
             if rtl {
-                assert!(label.right() > 300.0, "on the right: {label:?}");
-                assert!(first.left() > second.left(), "the first item is the rightmost");
+                assert!((short.right() - long.right()).abs() < 1.0, "lines end on the same right edge: {short:?} {long:?}");
+                assert!(first.left() > second.left(), "the first item is the rightmost: {first:?} {second:?}");
             } else {
-                assert!(label.left() < 100.0, "on the left: {label:?}");
+                assert!((short.left() - long.left()).abs() < 1.0, "lines start on the same left edge");
                 assert!(first.left() < second.left());
             }
         }

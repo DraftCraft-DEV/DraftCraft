@@ -124,78 +124,80 @@ fn window(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
                 ui.label(RichText::new(crate::tl!("A built-in table: editing it keeps an edited copy in the drawing.")).color(t.text_faint));
             }
             egui::ScrollArea::vertical().id_salt("pstyle_rows").max_height(300.0).auto_shrink([false, true]).show(ui, |ui| {
-                egui::Grid::new("pstyle_grid").striped(true).num_columns(if named { 7 } else { 6 }).spacing(vec2(12.0, 4.0)).show(ui, |ui| {
-                    for h in [
-                        crate::tl!("Plot style"),
-                        crate::tl!("Color"),
-                        crate::tl!("Grayscale"),
-                        crate::tl!("Screening"),
-                        crate::tl!("Linetype"),
-                        crate::tl!("Lineweight"),
-                    ] {
-                        ui.label(RichText::new(h).strong());
-                    }
-                    if named {
-                        ui.label("");
-                    }
-                    ui.end_row();
-                    for st in &table.styles {
-                        let style = |k: &str, v: Value| json!({ "name": st.name, k: v });
-                        ui.label(&st.name);
-                        ui.horizontal(|ui| {
-                            let mut object = st.color.is_none();
-                            if ui.checkbox(&mut object, crate::tl!("Object")).changed() {
-                                action = set(&table.name, style("color", if object { Value::Null } else { json!("#000000") }));
-                            }
-                            if let Some(c) = st.color {
-                                let mut rgb = [c.0, c.1, c.2];
-                                if ui.color_edit_button_srgb(&mut rgb).changed() {
-                                    action = set(&table.name, style("color", json!(draftcraft_color::Rgb(rgb[0], rgb[1], rgb[2]).hex())));
-                                }
-                            }
-                        });
-                        let mut gray = st.grayscale;
-                        if ui.checkbox(&mut gray, "").changed() {
-                            action = set(&table.name, style("grayscale", json!(gray)));
+                crate::rtl::grid(ui, |ui| {
+                    egui::Grid::new("pstyle_grid").striped(true).num_columns(if named { 7 } else { 6 }).spacing(vec2(12.0, 4.0)).show(ui, |ui| {
+                        for h in [
+                            crate::tl!("Plot style"),
+                            crate::tl!("Color"),
+                            crate::tl!("Grayscale"),
+                            crate::tl!("Screening"),
+                            crate::tl!("Linetype"),
+                            crate::tl!("Lineweight"),
+                        ] {
+                            ui.label(RichText::new(h).strong());
                         }
-                        let mut screen = st.screening.min(100);
-                        if ui.add(egui::DragValue::new(&mut screen).range(0..=100).suffix(" %")).changed() {
-                            action = set(&table.name, style("screening", json!(screen)));
-                        }
-                        let lt = st.linetype.clone().unwrap_or_else(|| crate::tl!("Use object linetype").to_string());
-                        craft_ui::ComboBox::from_id_salt(("pstyle_lt", &st.name)).selected_text(lt).width(140.0).show_ui(ui, |ui| {
-                            if ui.selectable_label(st.linetype.is_none(), crate::tl!("Use object linetype")).clicked() {
-                                action = set(&table.name, style("linetype", Value::Null));
-                            }
-                            for n in &linetypes {
-                                if ui.selectable_label(st.linetype.as_deref().is_some_and(|x| x.eq_ignore_ascii_case(n)), n).clicked() {
-                                    action = set(&table.name, style("linetype", json!(n)));
-                                }
-                            }
-                        });
-                        let lw = st
-                            .lineweight
-                            .map(|w| format!("{:.2} mm", f64::from(w) / 100.0))
-                            .unwrap_or_else(|| crate::tl!("Use object lineweight").to_string());
-                        craft_ui::ComboBox::from_id_salt(("pstyle_lw", &st.name)).selected_text(lw).width(140.0).show_ui(ui, |ui| {
-                            if ui.selectable_label(st.lineweight.is_none(), crate::tl!("Use object lineweight")).clicked() {
-                                action = set(&table.name, style("lineweight", Value::Null));
-                            }
-                            for mm in LINEWEIGHTS {
-                                let hundredths = (mm * 100.0).round() as u16;
-                                if ui.selectable_label(st.lineweight == Some(hundredths), format!("{mm:.2} mm")).clicked() {
-                                    action = set(&table.name, style("lineweight", json!(mm)));
-                                }
-                            }
-                        });
                         if named {
-                            let normal = st.name.eq_ignore_ascii_case(draftcraft_doc::NORMAL_STYLE);
-                            if ui.add_enabled(!normal, egui::Button::new(crate::tl!("Remove"))).clicked() {
-                                action = Some(("stylesmanager", json!({ "action": "set", "name": table.name, "removeStyle": st.name })));
-                            }
+                            ui.label("");
                         }
                         ui.end_row();
-                    }
+                        for st in &table.styles {
+                            let style = |k: &str, v: Value| json!({ "name": st.name, k: v });
+                            ui.label(&st.name);
+                            ui.horizontal(|ui| {
+                                let mut object = st.color.is_none();
+                                if ui.checkbox(&mut object, crate::tl!("Object")).changed() {
+                                    action = set(&table.name, style("color", if object { Value::Null } else { json!("#000000") }));
+                                }
+                                if let Some(c) = st.color {
+                                    let mut rgb = [c.0, c.1, c.2];
+                                    if ui.color_edit_button_srgb(&mut rgb).changed() {
+                                        action = set(&table.name, style("color", json!(draftcraft_color::Rgb(rgb[0], rgb[1], rgb[2]).hex())));
+                                    }
+                                }
+                            });
+                            let mut gray = st.grayscale;
+                            if ui.checkbox(&mut gray, "").changed() {
+                                action = set(&table.name, style("grayscale", json!(gray)));
+                            }
+                            let mut screen = st.screening.min(100);
+                            if ui.add(egui::DragValue::new(&mut screen).range(0..=100).suffix(" %")).changed() {
+                                action = set(&table.name, style("screening", json!(screen)));
+                            }
+                            let lt = st.linetype.clone().unwrap_or_else(|| crate::tl!("Use object linetype").to_string());
+                            craft_ui::ComboBox::from_id_salt(("pstyle_lt", &st.name)).selected_text(lt).width(140.0).show_ui(ui, |ui| {
+                                if ui.selectable_label(st.linetype.is_none(), crate::tl!("Use object linetype")).clicked() {
+                                    action = set(&table.name, style("linetype", Value::Null));
+                                }
+                                for n in &linetypes {
+                                    if ui.selectable_label(st.linetype.as_deref().is_some_and(|x| x.eq_ignore_ascii_case(n)), n).clicked() {
+                                        action = set(&table.name, style("linetype", json!(n)));
+                                    }
+                                }
+                            });
+                            let lw = st
+                                .lineweight
+                                .map(|w| format!("{:.2} mm", f64::from(w) / 100.0))
+                                .unwrap_or_else(|| crate::tl!("Use object lineweight").to_string());
+                            craft_ui::ComboBox::from_id_salt(("pstyle_lw", &st.name)).selected_text(lw).width(140.0).show_ui(ui, |ui| {
+                                if ui.selectable_label(st.lineweight.is_none(), crate::tl!("Use object lineweight")).clicked() {
+                                    action = set(&table.name, style("lineweight", Value::Null));
+                                }
+                                for mm in LINEWEIGHTS {
+                                    let hundredths = (mm * 100.0).round() as u16;
+                                    if ui.selectable_label(st.lineweight == Some(hundredths), format!("{mm:.2} mm")).clicked() {
+                                        action = set(&table.name, style("lineweight", json!(mm)));
+                                    }
+                                }
+                            });
+                            if named {
+                                let normal = st.name.eq_ignore_ascii_case(draftcraft_doc::NORMAL_STYLE);
+                                if ui.add_enabled(!normal, egui::Button::new(crate::tl!("Remove"))).clicked() {
+                                    action = Some(("stylesmanager", json!({ "action": "set", "name": table.name, "removeStyle": st.name })));
+                                }
+                            }
+                            ui.end_row();
+                        }
+                    })
                 });
             });
             if named {

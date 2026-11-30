@@ -90,7 +90,7 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, name: &str, open: &mut bool
 }
 
 fn grid(ui: &mut egui::Ui, id: &str, add: impl FnOnce(&mut egui::Ui)) {
-    egui::Grid::new(id).num_columns(2).spacing(vec2(14.0, 8.0)).show(ui, add);
+    crate::rtl::grid(ui, |ui| egui::Grid::new(id).num_columns(2).spacing(vec2(14.0, 8.0)).show(ui, add));
 }
 
 fn hint(ui: &mut egui::Ui, text: &str) {

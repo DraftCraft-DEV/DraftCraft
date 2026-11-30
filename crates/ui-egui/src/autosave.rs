@@ -206,18 +206,20 @@ pub fn show(app: &mut CadApp, ctx: &egui::Context) {
         ui.add_space(4.0);
         ui.label("DraftCraft did not close normally. These drawings were autosaved:");
         ui.add_space(6.0);
-        egui::Grid::new("cc_recovery_list").num_columns(4).spacing(vec2(12.0, 6.0)).show(ui, |ui| {
-            for (i, item) in app.recovery.items.iter().enumerate() {
-                ui.label(&item.drawing);
-                ui.label(RichText::new(format!("{} UTC · {} KB", utc(item.modified), item.bytes.div_ceil(1024))).color(t.text_dim));
-                if ui.button("Open").clicked() {
-                    open = Some(i);
+        crate::rtl::grid(ui, |ui| {
+            egui::Grid::new("cc_recovery_list").num_columns(4).spacing(vec2(12.0, 6.0)).show(ui, |ui| {
+                for (i, item) in app.recovery.items.iter().enumerate() {
+                    ui.label(&item.drawing);
+                    ui.label(RichText::new(format!("{} UTC · {} KB", utc(item.modified), item.bytes.div_ceil(1024))).color(t.text_dim));
+                    if ui.button("Open").clicked() {
+                        open = Some(i);
+                    }
+                    if ui.button("Discard").clicked() {
+                        discard = Some(i);
+                    }
+                    ui.end_row();
                 }
-                if ui.button("Discard").clicked() {
-                    discard = Some(i);
-                }
-                ui.end_row();
-            }
+            })
         });
         ui.add_space(6.0);
         ui.label(RichText::new("Opened drawings have no file name: save them to keep them.").color(t.text_dim));

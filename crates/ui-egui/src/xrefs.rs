@@ -152,23 +152,25 @@ pub fn section(app: &mut CadApp, ui: &mut egui::Ui) {
     } else {
         ui.horizontal(|ui| {
             ui.add_space(8.0);
-            egui::Grid::new("xref-grid").num_columns(4).striped(true).spacing([10.0, 4.0]).show(ui, |ui| {
-                for h in [crate::tl!("Reference Name"), crate::tl!("Status"), crate::tl!("Type"), crate::tl!("Saved Path")] {
-                    ui.label(RichText::new(h).color(t.text_dim));
-                }
-                ui.end_row();
-                for r in &rows {
-                    let on = selected.as_deref() == Some(r.name.as_str());
-                    if ui.selectable_label(on, &r.name).clicked() {
-                        selected = Some(r.name.clone());
-                        ui.data_mut(|d| d.remove::<String>(path_id));
+            crate::rtl::grid(ui, |ui| {
+                egui::Grid::new("xref-grid").num_columns(4).striped(true).spacing([10.0, 4.0]).show(ui, |ui| {
+                    for h in [crate::tl!("Reference Name"), crate::tl!("Status"), crate::tl!("Type"), crate::tl!("Saved Path")] {
+                        ui.label(RichText::new(h).color(t.text_dim));
                     }
-                    let bad = matches!(r.status.as_str(), "Not Found" | "Unresolved");
-                    ui.label(RichText::new(crate::i18n::t(&r.status)).color(if bad { t.warn } else { t.text }));
-                    ui.label(crate::i18n::t(if r.overlay { "Overlay" } else { "Attach" }));
-                    ui.label(&r.path).on_hover_text(crate::tf!("References: {n}", n = r.references));
                     ui.end_row();
-                }
+                    for r in &rows {
+                        let on = selected.as_deref() == Some(r.name.as_str());
+                        if ui.selectable_label(on, &r.name).clicked() {
+                            selected = Some(r.name.clone());
+                            ui.data_mut(|d| d.remove::<String>(path_id));
+                        }
+                        let bad = matches!(r.status.as_str(), "Not Found" | "Unresolved");
+                        ui.label(RichText::new(crate::i18n::t(&r.status)).color(if bad { t.warn } else { t.text }));
+                        ui.label(crate::i18n::t(if r.overlay { "Overlay" } else { "Attach" }));
+                        ui.label(&r.path).on_hover_text(crate::tf!("References: {n}", n = r.references));
+                        ui.end_row();
+                    }
+                })
             });
         });
     }

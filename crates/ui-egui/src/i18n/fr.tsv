@@ -1517,3 +1517,107 @@
 	{command} is an unknown command.	{command} est une commande inconnue.
 	Some phrases aren't translated into {language} yet. Show them in:	Certaines phrases ne sont pas encore traduites en {language}. Les afficher en :
 	When a phrase isn't translated, show it in:	Quand une phrase n'est pas traduite, l'afficher en :
+# Ribbon labels: WithShalom (Shalom) with Claude Code (AI-assisted), 2026-11-30; not yet reviewed by a native speaker.
+	2-Point	2 points
+	3-Point	3 points
+	Action Recorder	Enregistreur d'actions
+	Add-ins	Compléments
+	Add/Delete Scales	Ajouter/supprimer des échelles
+	Adjust	Ajuster
+	Adjust Space	Ajuster l'espacement
+	Annotate	Annoter
+	Annotation	Annotation
+	Annotation Scaling	Mise à l'échelle des annotations
+	Applications	Applications
+	AutoLISP	AutoLISP
+	Batch Plot	Tracé par lots
+	Blend Curves	Raccorder les courbes
+	Block Attribute Manager	Gestionnaire d'attributs de bloc
+	Block Definition	Définition de bloc
+	Blocks Palette	Palette Blocs
+	Clipping	Découpage
+	Collaborate	Collaborer
+	Commands	Commandes
+	Compare	Comparer
+	Convert to MText	Convertir en texte multiligne
+	Copy Clip	Copier le découpage
+	Create	Créer
+	Create Clipping Boundary	Créer un contour de découpage
+	Customization	Personnalisation
+	DWG Compare	Comparaison DWG
+	Data	Données
+	Data Link	Liaison de données
+	Dimension Style	Style de cote
+	Dimensional	Dimensionnelles
+	Dimensions	Cotes
+	Edit Aliases	Modifier les alias
+	Edit Attribute	Modifier l'attribut
+	Edit Attributes	Modifier les attributs
+	Edit Block	Modifier le bloc
+	Explode Attributes	Décomposer les attributs
+	Export Attributes	Exporter les attributs
+	Export PDF	Exporter en PDF
+	Export Settings	Exporter les paramètres
+	Export to DWF/PDF	Exporter en DWF/PDF
+	Extra Tools	Outils supplémentaires
+	Extract Data	Extraire les données
+	File Tabs	Onglets de fichier
+	Find	Rechercher
+	Find Text	Rechercher du texte
+	Formatting	Mise en forme
+	Four	Quatre
+	Geometric	Géométriques
+	Group Selection On/Off	Sélection de groupe oui/non
+	Hatch Editor	Éditeur de hachures
+	Import Attributes	Importer les attributs
+	Import Settings	Importer les paramètres
+	Inspect	Inspecter
+	Interface	Interface
+	Layer States	États de calque
+	Leaders	Repères
+	Limits	Limites
+	Load Application	Charger une application
+	Location	Emplacement
+	Manage	Gérer
+	Manage Attributes	Gérer les attributs
+	Markup	Annotations
+	Menu Bar	Barre de menus
+	Merge	Fusionner
+	Model Viewports	Fenêtres du modèle
+	Navigate	Naviguer
+	Open Reference	Ouvrir la référence
+	Open/Save	Ouvrir/Enregistrer
+	Output	Sortie
+	Overkill	Nettoyer les doublons
+	Paragraph	Paragraphe
+	Point Cloud	Nuage de points
+	Recover	Récupérer
+	Reference	Référence
+	Replace Block	Remplacer le bloc
+	Run Script	Exécuter un script
+	Scale List	Liste des échelles
+	Set Location	Définir l'emplacement
+	Settings	Paramètres
+	Share Drawing	Partager le dessin
+	Single	Unique
+	Single Line	Ligne simple
+	Spline CV	Spline par sommets
+	Spline Fit	Spline par lissage
+	Synchronize	Synchroniser
+	System Variables	Variables système
+	Table Style	Style de tableau
+	Text Angle	Angle du texte
+	Text Style	Style de texte
+	Text Window	Fenêtre de texte
+	Text to Front	Texte au premier plan
+	Text to MText	Texte en texte multiligne
+	Tolerance	Tolérance
+	Total Area	Aire totale
+	Two	Deux
+	Unisolate	Annuler l'isolement
+	Unlock	Déverrouiller
+	User Interface	Interface utilisateur
+	Utilities	Utilitaires
+	View Cube	ViewCube
+	Viewport Configuration	Configuration des fenêtres
+	Viewport Tools	Outils de fenêtre

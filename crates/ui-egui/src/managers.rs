@@ -164,30 +164,32 @@ fn linetype(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
             ui.label(RichText::new(format!("Current linetype: {current}")).color(t.text_dim));
             ui.separator();
             egui::ScrollArea::vertical().max_height(240.0).auto_shrink([false, true]).show(ui, |ui| {
-                egui::Grid::new("ltmgr_grid").striped(true).num_columns(3).spacing(vec2(16.0, 4.0)).show(ui, |ui| {
-                    for h in ["Linetype", "Appearance", "Description"] {
-                        ui.label(RichText::new(h).strong());
-                    }
-                    ui.end_row();
-                    for (name, desc, pattern) in &rows {
-                        let mut label = RichText::new(name);
-                        if name.eq_ignore_ascii_case(&current) {
-                            label = label.strong();
+                crate::rtl::grid(ui, |ui| {
+                    egui::Grid::new("ltmgr_grid").striped(true).num_columns(3).spacing(vec2(16.0, 4.0)).show(ui, |ui| {
+                        for h in ["Linetype", "Appearance", "Description"] {
+                            ui.label(RichText::new(h).strong());
                         }
-                        let r = ui.selectable_label(sel.eq_ignore_ascii_case(name), label);
-                        if r.clicked() {
-                            sel = name.clone();
-                        }
-                        if r.double_clicked() {
-                            action = Some(("linetype", json!({ "current": name })));
-                        }
-                        let (rect, _) = ui.allocate_exact_size(vec2(120.0, 14.0), Sense::hover());
-                        if !matches!(name.as_str(), "ByLayer" | "ByBlock") {
-                            draw_pattern(ui.painter(), rect, pattern, Stroke::new(1.5, t.text));
-                        }
-                        ui.label(RichText::new(desc).color(t.text_dim));
                         ui.end_row();
-                    }
+                        for (name, desc, pattern) in &rows {
+                            let mut label = RichText::new(name);
+                            if name.eq_ignore_ascii_case(&current) {
+                                label = label.strong();
+                            }
+                            let r = ui.selectable_label(sel.eq_ignore_ascii_case(name), label);
+                            if r.clicked() {
+                                sel = name.clone();
+                            }
+                            if r.double_clicked() {
+                                action = Some(("linetype", json!({ "current": name })));
+                            }
+                            let (rect, _) = ui.allocate_exact_size(vec2(120.0, 14.0), Sense::hover());
+                            if !matches!(name.as_str(), "ByLayer" | "ByBlock") {
+                                draw_pattern(ui.painter(), rect, pattern, Stroke::new(1.5, t.text));
+                            }
+                            ui.label(RichText::new(desc).color(t.text_dim));
+                            ui.end_row();
+                        }
+                    })
                 });
             });
             ui.separator();
@@ -276,25 +278,27 @@ fn point_style(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action
     let mut action = None;
     egui::Window::new("Point Style").open(open).collapsible(false).resizable(false).show(ctx, |ui| {
         crate::rtl::body(ui, |ui| {
-            egui::Grid::new("ptype_grid").spacing(vec2(6.0, 6.0)).show(ui, |ui| {
-                for (i, v) in PDMODES.iter().enumerate() {
-                    let (rect, r) = ui.allocate_exact_size(vec2(44.0, 36.0), Sense::click());
-                    let fill = if *v == mode {
-                        t.accent
-                    } else if r.hovered() {
-                        t.control_hover
-                    } else {
-                        t.control
-                    };
-                    ui.painter().rect_filled(rect, 3.0, fill);
-                    draw_point(ui.painter(), rect.center(), 9.0, *v, Stroke::new(1.5, t.text));
-                    if r.on_hover_text(format!("PDMODE {v}")).clicked() && *v != mode {
-                        action = set(*v, size, rel);
+            crate::rtl::grid(ui, |ui| {
+                egui::Grid::new("ptype_grid").spacing(vec2(6.0, 6.0)).show(ui, |ui| {
+                    for (i, v) in PDMODES.iter().enumerate() {
+                        let (rect, r) = ui.allocate_exact_size(vec2(44.0, 36.0), Sense::click());
+                        let fill = if *v == mode {
+                            t.accent
+                        } else if r.hovered() {
+                            t.control_hover
+                        } else {
+                            t.control
+                        };
+                        ui.painter().rect_filled(rect, 3.0, fill);
+                        draw_point(ui.painter(), rect.center(), 9.0, *v, Stroke::new(1.5, t.text));
+                        if r.on_hover_text(format!("PDMODE {v}")).clicked() && *v != mode {
+                            action = set(*v, size, rel);
+                        }
+                        if i % 5 == 4 {
+                            ui.end_row();
+                        }
                     }
-                    if i % 5 == 4 {
-                        ui.end_row();
-                    }
-                }
+                })
             });
             ui.add_space(6.0);
             ui.horizontal(|ui| {
@@ -453,36 +457,38 @@ fn style_manager(ctx: &egui::Context, open: &mut bool, title: &str, cmd: &'stati
                 });
                 right.label(RichText::new(format!("Properties of {sel}")).strong());
                 let Some(style) = styles.iter().find(|s| s.name == sel) else { return };
-                egui::Grid::new((cmd, "props")).num_columns(2).spacing(vec2(10.0, 6.0)).show(right, |ui| {
-                    for f in &style.fields {
-                        let change = match f {
-                            Field::Num(key, label, v) => {
-                                let field_label = ui.label(*label);
-                                num_field(ui, (cmd, &style.name, *key), *v, Some(field_label.id)).filter(|v| *v >= 0.0).map(|v| (*key, json!(v)))
-                            }
-                            Field::Bool(key, label, v) => {
-                                ui.label("");
-                                let mut b = *v;
-                                ui.checkbox(&mut b, *label).changed().then(|| (*key, json!(b)))
-                            }
-                            Field::Choice(key, label, v, choices) => {
-                                ui.label(*label);
-                                let mut picked = None;
-                                craft_ui::ComboBox::from_id_salt((cmd, *key)).selected_text(v.as_str()).show_ui(ui, |ui| {
-                                    for c in choices.iter() {
-                                        if ui.selectable_label(c == v, c).clicked() && c != v {
-                                            picked = Some(c.clone());
+                crate::rtl::grid(right, |right| {
+                    egui::Grid::new((cmd, "props")).num_columns(2).spacing(vec2(10.0, 6.0)).show(right, |ui| {
+                        for f in &style.fields {
+                            let change = match f {
+                                Field::Num(key, label, v) => {
+                                    let field_label = ui.label(*label);
+                                    num_field(ui, (cmd, &style.name, *key), *v, Some(field_label.id)).filter(|v| *v >= 0.0).map(|v| (*key, json!(v)))
+                                }
+                                Field::Bool(key, label, v) => {
+                                    ui.label("");
+                                    let mut b = *v;
+                                    ui.checkbox(&mut b, *label).changed().then(|| (*key, json!(b)))
+                                }
+                                Field::Choice(key, label, v, choices) => {
+                                    ui.label(*label);
+                                    let mut picked = None;
+                                    craft_ui::ComboBox::from_id_salt((cmd, *key)).selected_text(v.as_str()).show_ui(ui, |ui| {
+                                        for c in choices.iter() {
+                                            if ui.selectable_label(c == v, c).clicked() && c != v {
+                                                picked = Some(c.clone());
+                                            }
                                         }
-                                    }
-                                });
-                                picked.map(|c| (*key, json!(c)))
+                                    });
+                                    picked.map(|c| (*key, json!(c)))
+                                }
+                            };
+                            if let Some((key, v)) = change {
+                                action = Some((cmd, json!({ "name": style.name, key: v, "current": false })));
                             }
-                        };
-                        if let Some((key, v)) = change {
-                            action = Some((cmd, json!({ "name": style.name, key: v, "current": false })));
+                            ui.end_row();
                         }
-                        ui.end_row();
-                    }
+                    })
                 });
             });
         })
@@ -532,10 +538,12 @@ fn page_setup(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action 
                 right.label(RichText::new(format!("Page setup of {name}")).strong());
                 // Layout plotting always prints the whole sheet, so only that area is offered.
                 let rows = PageRows { areas: &["layout"], scale: true, center: true };
-                egui::Grid::new("pagesetup_grid").num_columns(2).spacing(vec2(10.0, 6.0)).show(right, |ui| {
-                    if let Some((k, v)) = page_rows(ui, egui::Id::unique(("pagesetup", name)), page, &rows, &choices, None) {
-                        action = Some(("pagesetup", json!({ "layout": name, k: v })));
-                    }
+                crate::rtl::grid(right, |right| {
+                    egui::Grid::new("pagesetup_grid").num_columns(2).spacing(vec2(10.0, 6.0)).show(right, |ui| {
+                        if let Some((k, v)) = page_rows(ui, egui::Id::unique(("pagesetup", name)), page, &rows, &choices, None) {
+                            action = Some(("pagesetup", json!({ "layout": name, k: v })));
+                        }
+                    })
                 });
                 let (w, h) = if page.landscape { (page.height_mm, page.width_mm) } else { (page.width_mm, page.height_mm) };
                 right.label(RichText::new(format!("{w:.1} × {h:.1} mm")).color(t.text_dim));
@@ -967,50 +975,54 @@ fn plot(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
     let center = ctx.content_rect().center();
     egui::Window::new("Plot").open(open).collapsible(false).resizable(false).pivot(egui::Align2::CENTER_CENTER).default_pos(center).show(ctx, |ui| {
         crate::rtl::body(ui, |ui| {
-            egui::Grid::new("plot_target").num_columns(2).spacing(vec2(10.0, 6.0)).show(ui, |ui| {
-                ui.label("Layout");
-                craft_ui::ComboBox::from_id_salt("plot_layout").selected_text(st.target.as_str()).width(190.0).show_ui(ui, |ui| {
-                    for n in &targets {
-                        if ui.selectable_label(*n == st.target, n).clicked() && *n != st.target {
-                            st.page = plot_page(d, n);
-                            st.target = n.clone();
+            crate::rtl::grid(ui, |ui| {
+                egui::Grid::new("plot_target").num_columns(2).spacing(vec2(10.0, 6.0)).show(ui, |ui| {
+                    ui.label("Layout");
+                    craft_ui::ComboBox::from_id_salt("plot_layout").selected_text(st.target.as_str()).width(190.0).show_ui(ui, |ui| {
+                        for n in &targets {
+                            if ui.selectable_label(*n == st.target, n).clicked() && *n != st.target {
+                                st.page = plot_page(d, n);
+                                st.target = n.clone();
+                            }
                         }
-                    }
-                });
-                ui.end_row();
+                    });
+                    ui.end_row();
+                })
             });
             ui.separator();
             ui.horizontal_top(|ui| {
-                egui::Grid::new("plot_grid").num_columns(2).spacing(vec2(10.0, 6.0)).show(ui, |ui| {
-                    let rows = if model {
-                        PageRows { areas: MODEL_AREAS, scale: true, center: false }
-                    } else {
-                        PageRows { areas: &["layout"], scale: false, center: false }
-                    };
-                    let placement = model.then_some((&mut st.center, &mut st.offset_mm, offset_supported));
-                    if let Some((k, v)) = page_rows(ui, egui::Id::unique(("plot", st.target.as_str())), &st.page, &rows, &choices, placement) {
-                        apply_page_change(&mut st.page, k, &v);
-                    }
-                    if model && st.page.plot_area == "window" {
-                        for (i, label) in [(0, "First corner"), (2, "Opposite corner")] {
-                            ui.label(label);
-                            ui.horizontal(|ui| {
-                                for (j, axis) in ["X", "Y"].iter().enumerate() {
-                                    let axis_label = ui.label(*axis);
-                                    let k = i + j;
-                                    if let Some(slot) = st.window.get_mut(k)
-                                        && let Some(v) = num_field(ui, ("plot_window", k), *slot, Some(axis_label.id))
-                                    {
-                                        *slot = v;
+                crate::rtl::grid(ui, |ui| {
+                    egui::Grid::new("plot_grid").num_columns(2).spacing(vec2(10.0, 6.0)).show(ui, |ui| {
+                        let rows = if model {
+                            PageRows { areas: MODEL_AREAS, scale: true, center: false }
+                        } else {
+                            PageRows { areas: &["layout"], scale: false, center: false }
+                        };
+                        let placement = model.then_some((&mut st.center, &mut st.offset_mm, offset_supported));
+                        if let Some((k, v)) = page_rows(ui, egui::Id::unique(("plot", st.target.as_str())), &st.page, &rows, &choices, placement) {
+                            apply_page_change(&mut st.page, k, &v);
+                        }
+                        if model && st.page.plot_area == "window" {
+                            for (i, label) in [(0, "First corner"), (2, "Opposite corner")] {
+                                ui.label(label);
+                                ui.horizontal(|ui| {
+                                    for (j, axis) in ["X", "Y"].iter().enumerate() {
+                                        let axis_label = ui.label(*axis);
+                                        let k = i + j;
+                                        if let Some(slot) = st.window.get_mut(k)
+                                            && let Some(v) = num_field(ui, ("plot_window", k), *slot, Some(axis_label.id))
+                                        {
+                                            *slot = v;
+                                        }
                                     }
-                                }
-                            });
+                                });
+                                ui.end_row();
+                            }
+                            ui.label("");
+                            pick = ui.button("Window <").on_hover_text("Pick the window's corners in the drawing").clicked();
                             ui.end_row();
                         }
-                        ui.label("");
-                        pick = ui.button("Window <").on_hover_text("Pick the window's corners in the drawing").clicked();
-                        ui.end_row();
-                    }
+                    })
                 });
                 sheet_sketch(ui, &st.page, &t);
             });
@@ -1146,30 +1158,34 @@ fn constraint_settings(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -
             ui.separator();
             ui.heading("AutoConstrain");
             ui.label(RichText::new("Constraint types AUTOCONSTRAIN applies").color(t.text_dim));
-            egui::Grid::new("csettings_types").num_columns(3).show(ui, |ui| {
-                for (i, ty) in types.iter().enumerate() {
-                    let mut on = s.auto_types.iter().any(|a| a.eq_ignore_ascii_case(ty));
-                    if ui.checkbox(&mut on, ty.as_str()).changed() {
-                        let list: Vec<&String> =
-                            types.iter().filter(|x| if *x == ty { on } else { s.auto_types.iter().any(|a| a.eq_ignore_ascii_case(x)) }).collect();
-                        action = set("autoTypes", json!(list));
+            crate::rtl::grid(ui, |ui| {
+                egui::Grid::new("csettings_types").num_columns(3).show(ui, |ui| {
+                    for (i, ty) in types.iter().enumerate() {
+                        let mut on = s.auto_types.iter().any(|a| a.eq_ignore_ascii_case(ty));
+                        if ui.checkbox(&mut on, ty.as_str()).changed() {
+                            let list: Vec<&String> =
+                                types.iter().filter(|x| if *x == ty { on } else { s.auto_types.iter().any(|a| a.eq_ignore_ascii_case(x)) }).collect();
+                            action = set("autoTypes", json!(list));
+                        }
+                        if i % 3 == 2 {
+                            ui.end_row();
+                        }
                     }
-                    if i % 3 == 2 {
-                        ui.end_row();
-                    }
-                }
+                })
             });
-            egui::Grid::new("csettings_tol").num_columns(2).show(ui, |ui| {
-                let label = ui.label("Distance tolerance");
-                if let Some(v) = num_field(ui, "csettings_dist", s.distance_tolerance, Some(label.id)) {
-                    action = set("distanceTolerance", json!(v));
-                }
-                ui.end_row();
-                let label = ui.label("Angle tolerance (degrees)");
-                if let Some(v) = num_field(ui, "csettings_angle", s.angle_tolerance, Some(label.id)) {
-                    action = set("angleTolerance", json!(v));
-                }
-                ui.end_row();
+            crate::rtl::grid(ui, |ui| {
+                egui::Grid::new("csettings_tol").num_columns(2).show(ui, |ui| {
+                    let label = ui.label("Distance tolerance");
+                    if let Some(v) = num_field(ui, "csettings_dist", s.distance_tolerance, Some(label.id)) {
+                        action = set("distanceTolerance", json!(v));
+                    }
+                    ui.end_row();
+                    let label = ui.label("Angle tolerance (degrees)");
+                    if let Some(v) = num_field(ui, "csettings_angle", s.angle_tolerance, Some(label.id)) {
+                        action = set("angleTolerance", json!(v));
+                    }
+                    ui.end_row();
+                })
             });
         })
     });
