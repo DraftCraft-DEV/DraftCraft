@@ -263,7 +263,8 @@ fn base_section(ui: &mut egui::Ui, base: &mut Vec2) -> bool {
 fn objects_line(ui: &mut egui::Ui, objects: &[Handle]) -> bool {
     let pick = ui.button(crate::tl!("Select objects")).clicked();
     let n = objects.len();
-    ui.label(if n == 0 { crate::tl!("No objects selected").to_string() } else { format!("{n} {}", crate::tl!("objects selected")) });
+    // One template with the count in it, so each language words it and places the number its way.
+    ui.label(if n == 0 { crate::tl!("No objects selected").to_string() } else { crate::tf!("Objects selected: {n}", n = n) });
     pick
 }
 
@@ -503,7 +504,7 @@ pub fn wblock_dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
         match app.run("wblock", wblock_params(&st)) {
             Ok(r) => {
                 *open = false;
-                app.session.echo(format!("{} {}", crate::tl!("Written to"), r["path"].as_str().unwrap_or_default()));
+                app.session.echo(crate::tf!("Written to {path}", path = r["path"].as_str().unwrap_or_default()));
             }
             Err(e) => {
                 st.error = Some(e);
