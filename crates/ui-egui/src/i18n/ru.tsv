@@ -1028,3 +1028,95 @@
 	Text to find	Text to find
 	Whole words	Whole words
 	Nothing found	Nothing found
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	Блок с таким именем уже существует. Переопределить его?
+	Action Parameters	Параметры действий
+	Allow exploding	Разрешить расчленение
+	Allow press and drag for Lasso	Разрешить лассо нажатием и перетаскиванием
+	Annotative	Аннотативный
+	Base point	Базовая точка
+	Behavior	Поведение
+	Block unit:	Единицы блока:
+	Block:	Блок:
+	Change Case	Регистр
+	Close the text editor to pick an object for a field.	Закройте текстовый редактор, чтобы выбрать объект для поля.
+	Convert to block	Преобразовать в блок
+	Date & Time	Дата и время
+	Delete from drawing	Удалить из чертежа
+	Destination	Назначение
+	Document	Документ
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	Перетащите курсор по чертежу, чтобы обвести выбор от руки: вправо — рамка, влево — секущая рамка. Пробел переключает в режим «Линия».
+	Drag to move the text editor	Перетащите, чтобы переместить текстовый редактор
+	Editor Settings	Параметры редактора
+	Enter to finish	Enter для завершения
+	Export to PDF	Экспортировать в PDF
+	Field	Поле
+	Field...	Поле...
+	Field category:	Категория полей:
+	Field expression:	Выражение поля:
+	Field names:	Имена полей:
+	File name and path:	Имя файла и путь:
+	Folders	Папки
+	Folders can't be browsed in the web build.	В веб-версии нельзя просматривать папки.
+	Format:	Формат:
+	Hyperlink:	Гиперссылка:
+	Layout Viewports	Видовые экраны листа
+	Linear Parameter	Линейный параметр
+	Move Action	Действие перемещения
+	Name:	Название:
+	Named Views	Именованные виды
+	No drawings here.	Здесь нет чертежей.
+	No objects selected	Нет выбранных объектов
+	No other drawing is open.	Других открытых чертежей нет.
+	Object:	Объект:
+	Objects	Объекты
+	Open Drawings	Открытые чертежи
+	Open in block editor	Открыть в редакторе блоков
+	Other	Другое
+	Page Setup	Параметры листа
+	Pick point	Указать точку
+	Point Parameter	Параметр точки
+	Preview:	Предварительный просмотр:
+	Property:	Свойство:
+	Redefine	Переопределить
+	Refresh	Обновить
+	Retain	Оставить
+	Scale uniformly	Масштабировать равномерно
+	Show Background	Показать фон
+	Show Ruler	Показать линейку
+	Show Toolbar	Показать панель инструментов
+	Source	Источник
+	Stretch Action	Действие растяжения
+	Symbol	Символ
+	System variable:	Системная переменная:
+	That drawing is no longer open.	Этот чертеж больше не открыт.
+	The drawings you look at appear here.	Здесь появляются просмотренные вами чертежи.
+	Up one level	На уровень вверх
+	Written to	Записано в
+	none	нет
+	objects selected	объект(ов) выбрано
+	Insert Field...	Вставить поле...
+	UPPERCASE	ВЕРХНИЙ РЕГИСТР
+	lowercase	нижний регистр
+	Remove Formatting	Удалить форматирование
+	Not equal	Не равно
+	Almost equal	Почти равно
+	(none)	(нет)
+	Uppercase	Верхний регистр
+	Lowercase	Нижний регистр
+	First capital	Первая прописная
+	Title case	Каждое слово с прописной
+	Name and extension	Имя и расширение
+	Name only	Только имя
+	Full path	Полный путь
+	Current units	Текущие единицы
+	Decimal, 0 places	Десятичные, 0 знаков
+	Decimal, 1 place	Десятичные, 1 знак
+	Decimal, 2 places	Десятичные, 2 знака
+	Decimal, 3 places	Десятичные, 3 знака
+	Decimal, 4 places	Десятичные, 4 знака
+	Layouts	Листы
+	Dialog Pick	Выбор для диалога
+	Insert View	Вставить вид
+	VP Layer	Слой видового экрана
+	Update Fields	Обновить поля

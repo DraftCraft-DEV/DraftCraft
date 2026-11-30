@@ -1693,3 +1693,94 @@
 	NEW DRAWING	ЖАҢЫ ЧИЙМЕ
 	OPEN	АЧУУ
 	WORKSPACE	ИШ МЕЙКИНДИГИ
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	Мындай аталыштагы блок мурунтан эле бар. Аны кайра аныктайсызбы?
+	Action Parameters	Аракет параметрлери
+	Allow exploding	Жарып чачууга уруксат берүү
+	Allow press and drag for Lasso	Лассону басып сүйрөө менен колдонууга уруксат берүү
+	Annotative	Аннотациялык
+	Base point	Базалык чекит
+	Behavior	Жүрүм-турум
+	Block unit:	Блоктун бирдиги:
+	Block:	Блок:
+	Change Case	Регистрди өзгөртүү
+	Close the text editor to pick an object for a field.	Талаага объект тандоо үчүн текст редакторун жабыңыз.
+	Convert to block	Блокко айландыруу
+	Date & Time	Күн жана убакыт
+	Delete from drawing	Чиймеден өчүрүү
+	Destination	Максаттуу жер
+	Document	Документ
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	Кол менен тандоо үчүн чийме боюнча сүйрөңүз: оңго — терезе, солго — кесилүүчү терезе. Боштук баскычы Сызык режимине которот.
+	Drag to move the text editor	Текст редакторун жылдыруу үчүн сүйрөңүз
+	Editor Settings	Редактордун жөндөөлөрү
+	Enter to finish	Бүтүрүү үчүн Enter
+	Export to PDF	PDF'ке экспорттоо
+	Field	Талаа
+	Field...	Талаа...
+	Field category:	Талаа категориясы:
+	Field expression:	Талаа туюнтмасы:
+	Field names:	Талаа аттары:
+	File name and path:	Файлдын аты жана жолу:
+	Folders	Папкалар
+	Folders can't be browsed in the web build.	Веб версиясында папкаларды карап чыгууга болбойт.
+	Format:	Формат:
+	Hyperlink:	Гипершилтеме:
+	Layout Viewports	Макеттин көрүү терезелери
+	Linear Parameter	Сызыктуу параметр
+	Move Action	Жылдыруу аракети
+	Name:	Аты:
+	Named Views	Аталган көрүнүштөр
+	No drawings here.	Бул жерде чиймелер жок.
+	No objects selected	Объекттер тандалган эмес
+	No other drawing is open.	Башка ачык чийме жок.
+	Object:	Объект:
+	Objects	Объекттер
+	Open Drawings	Ачык чиймелер
+	Open in block editor	Блок редакторунда ачуу
+	Other	Башка
+	Page Setup	Барак жөндөөлөрү
+	Pick point	Чекитти көрсөтүү
+	Point Parameter	Чекит параметри
+	Preview:	Алдын ала көрүү:
+	Property:	Касиет:
+	Redefine	Кайра аныктоо
+	Refresh	Жаңыртуу
+	Retain	Сактап калуу
+	Scale uniformly	Бирдей масштабдоо
+	Show Background	Фонду көрсөтүү
+	Show Ruler	Сызгычты көрсөтүү
+	Show Toolbar	Куралдар тилкесин көрсөтүү
+	Source	Булак
+	Stretch Action	Созуу аракети
+	Symbol	Символ
+	System variable:	Тутум өзгөрмөсү:
+	That drawing is no longer open.	Ал чийме мындан ары ачык эмес.
+	The drawings you look at appear here.	Сиз караган чиймелер бул жерде көрүнөт.
+	Up one level	Бир деңгээл өйдө
+	Written to	Жазылды:
+	none	жок
+	objects selected	объект тандалды
+	Insert Field...	Талаа кыстаруу...
+	UPPERCASE	БАШ ТАМГАЛАР
+	lowercase	кичине тамгалар
+	Remove Formatting	Форматтоону алып салуу
+	Not equal	Барабар эмес
+	Almost equal	Болжол менен барабар
+	(none)	(жок)
+	Uppercase	Баш тамгалар
+	Lowercase	Кичине тамгалар
+	First capital	Биринчи тамга баш
+	Title case	Ар бир сөз баш тамга менен
+	Name and extension	Аты жана кеңейтүүсү
+	Name only	Аты гана
+	Full path	Толук жол
+	Current units	Учурдагы бирдиктер
+	Decimal, 0 places	Ондук, 0 белги
+	Decimal, 1 place	Ондук, 1 белги
+	Decimal, 2 places	Ондук, 2 белги
+	Decimal, 3 places	Ондук, 3 белги
+	Decimal, 4 places	Ондук, 4 белги
+	Dialog Pick	Диалог үчүн тандоо
+	Insert View	Көрүнүштү кыстаруу
+	VP Layer	Көрүү терезесинин катмары
+	Update Fields	Талааларды жаңыртуу

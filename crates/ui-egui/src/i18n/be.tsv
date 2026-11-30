@@ -1693,3 +1693,94 @@
 	NEW DRAWING	НОВЫ ЧАРЦЁЖ
 	OPEN	АДКРЫЦЬ
 	WORKSPACE	ПРАСТОРА РАБОТЫ
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	Блок з такой назвай ужо існуе. Перавызначыць яго?
+	Action Parameters	Параметры дзеянняў
+	Allow exploding	Дазволіць расчляненне
+	Allow press and drag for Lasso	Дазволіць ласо націсканнем і перацягваннем
+	Annotative	Анатацыйны
+	Base point	Базавы пункт
+	Behavior	Паводзіны
+	Block unit:	Адзінкі блока:
+	Block:	Блок:
+	Change Case	Рэгістр
+	Close the text editor to pick an object for a field.	Закрыйце тэкставы рэдактар, каб выбраць аб'ект для поля.
+	Convert to block	Пераўтварыць у блок
+	Date & Time	Дата і час
+	Delete from drawing	Выдаліць з чарцяжа
+	Destination	Прызначэнне
+	Document	Дакумент
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	Перацягніце па чарцяжы, каб абвесці выбар ад рукі: управа — рамка, улева — сякучая рамка. Прабел пераключае ў рэжым «Лінія».
+	Drag to move the text editor	Перацягніце, каб перамясціць тэкставы рэдактар
+	Editor Settings	Налады рэдактара
+	Enter to finish	Enter для завяршэння
+	Export to PDF	Экспартаваць у PDF
+	Field	Поле
+	Field...	Поле...
+	Field category:	Катэгорыя палёў:
+	Field expression:	Выраз поля:
+	Field names:	Назвы палёў:
+	File name and path:	Імя файла і шлях:
+	Folders	Папкі
+	Folders can't be browsed in the web build.	У вэб-версіі нельга праглядаць папкі.
+	Format:	Фармат:
+	Hyperlink:	Гіперспасылка:
+	Layout Viewports	Відавыя экраны аркуша
+	Linear Parameter	Лінейны параметр
+	Move Action	Дзеянне перамяшчэння
+	Name:	Назва:
+	Named Views	Іменаваныя віды
+	No drawings here.	Тут няма чарцяжоў.
+	No objects selected	Няма выбраных аб'ектаў
+	No other drawing is open.	Іншых адкрытых чарцяжоў няма.
+	Object:	Аб'ект:
+	Objects	Аб'екты
+	Open Drawings	Адкрытыя чарцяжы
+	Open in block editor	Адкрыць у рэдактары блокаў
+	Other	Іншае
+	Page Setup	Параметры аркуша
+	Pick point	Указаць пункт
+	Point Parameter	Параметр пункта
+	Preview:	Папярэдні прагляд:
+	Property:	Уласцівасць:
+	Redefine	Перавызначыць
+	Refresh	Абнавіць
+	Retain	Пакінуць
+	Scale uniformly	Маштабаваць раўнамерна
+	Show Background	Паказаць фон
+	Show Ruler	Паказаць лінейку
+	Show Toolbar	Паказаць панэль інструментаў
+	Source	Крыніца
+	Stretch Action	Дзеянне расцягвання
+	Symbol	Сімвал
+	System variable:	Сістэмная зменная:
+	That drawing is no longer open.	Гэты чарцёж ужо не адкрыты.
+	The drawings you look at appear here.	Тут з'яўляюцца чарцяжы, якія вы праглядалі.
+	Up one level	На ўзровень вышэй
+	Written to	Запісана ў
+	none	няма
+	objects selected	аб'ект(аў) выбрана
+	Insert Field...	Уставіць поле...
+	UPPERCASE	ВЯЛІКІЯ ЛІТАРЫ
+	lowercase	малыя літары
+	Remove Formatting	Выдаліць фарматаванне
+	Not equal	Не роўна
+	Almost equal	Амаль роўна
+	(none)	(няма)
+	Uppercase	Вялікія літары
+	Lowercase	Малыя літары
+	First capital	Першая вялікая
+	Title case	Кожнае слова з вялікай
+	Name and extension	Імя і пашырэнне
+	Name only	Толькі імя
+	Full path	Поўны шлях
+	Current units	Бягучыя адзінкі
+	Decimal, 0 places	Дзесятковыя, 0 знакаў
+	Decimal, 1 place	Дзесятковыя, 1 знак
+	Decimal, 2 places	Дзесятковыя, 2 знакі
+	Decimal, 3 places	Дзесятковыя, 3 знакі
+	Decimal, 4 places	Дзесятковыя, 4 знакі
+	Dialog Pick	Выбар для дыялогу
+	Insert View	Уставіць від
+	VP Layer	Слой відавога экрана
+	Update Fields	Абнавіць палі

@@ -1693,3 +1693,94 @@
 	NEW DRAWING	НАҚШАИ НАВ
 	OPEN	КУШОДАН
 	WORKSPACE	ФАЗОИ КОРӢ
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	Блок бо ин ном аллакай вуҷуд дорад. Онро аз нав муайян кунед?
+	Action Parameters	Параметрҳои амал
+	Allow exploding	Иҷозати таҷзия
+	Allow press and drag for Lasso	Иҷозати лассо бо пахш ва кашидан
+	Annotative	Шарҳдиҳанда
+	Base point	Нуқтаи асос
+	Behavior	Рафтор
+	Block unit:	Воҳиди блок:
+	Block:	Блок:
+	Change Case	Тағйири ҳарфҳои калону хурд
+	Close the text editor to pick an object for a field.	Муҳаррири матнро пӯшед, то барои майдон объект интихоб кунед.
+	Convert to block	Табдил ба блок
+	Date & Time	Сана ва вақт
+	Delete from drawing	Нест кардан аз нақша
+	Destination	Ҷойи таъинот
+	Document	Ҳуҷҷат
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	Барои интихоби дастӣ дар нақша кашед: ба рост — равзана, ба чап — равзанаи буранда. Тугмаи фосила ба ҳолати Хат мегузаронад.
+	Drag to move the text editor	Барои кӯчондани муҳаррири матн кашед
+	Editor Settings	Танзимоти муҳаррир
+	Enter to finish	Барои анҷом Enter
+	Export to PDF	Содирот ба PDF
+	Field	Майдон
+	Field...	Майдон...
+	Field category:	Категорияи майдон:
+	Field expression:	Ифодаи майдон:
+	Field names:	Номҳои майдон:
+	File name and path:	Ном ва роҳи файл:
+	Folders	Ҷузвдонҳо
+	Folders can't be browsed in the web build.	Дар версияи веб ҷузвдонҳоро дидан ғайриимкон аст.
+	Format:	Формат:
+	Hyperlink:	Гиперпайванд:
+	Layout Viewports	Равзанаҳои намоиши тарҳбандӣ
+	Linear Parameter	Параметри хаттӣ
+	Move Action	Амали кӯчондан
+	Name:	Ном:
+	Named Views	Намоҳои номдор
+	No drawings here.	Дар ин ҷо нақша нест.
+	No objects selected	Ягон объект интихоб нашудааст
+	No other drawing is open.	Нақшаи дигари кушода нест.
+	Object:	Объект:
+	Objects	Объектҳо
+	Open Drawings	Нақшаҳои кушода
+	Open in block editor	Кушодан дар муҳаррири блок
+	Other	Дигар
+	Page Setup	Танзимоти саҳифа
+	Pick point	Интихоби нуқта
+	Point Parameter	Параметри нуқта
+	Preview:	Пешнамоиш:
+	Property:	Хусусият:
+	Redefine	Аз нав муайян кардан
+	Refresh	Аз нав бор кардан
+	Retain	Нигоҳ доштан
+	Scale uniformly	Миқёси якхела
+	Show Background	Нишон додани замина
+	Show Ruler	Нишон додани хаткаш
+	Show Toolbar	Нишон додани лавҳаи асбоб
+	Source	Манбаъ
+	Stretch Action	Амали кашиш
+	Symbol	Аломат
+	System variable:	Тағйирёбандаи система:
+	That drawing is no longer open.	Он нақша дигар кушода нест.
+	The drawings you look at appear here.	Нақшаҳое, ки шумо дидаед, дар ин ҷо пайдо мешаванд.
+	Up one level	Як сатҳ боло
+	Written to	Навишта шуд ба
+	none	ҳеҷ
+	objects selected	объект интихоб шуд
+	Insert Field...	Ворид кардани майдон...
+	UPPERCASE	ҲАРФҲОИ КАЛОН
+	lowercase	ҳарфҳои хурд
+	Remove Formatting	Хориҷ кардани форматкунӣ
+	Not equal	Баробар нест
+	Almost equal	Тақрибан баробар
+	(none)	(ҳеҷ)
+	Uppercase	Ҳарфҳои калон
+	Lowercase	Ҳарфҳои хурд
+	First capital	Ҳарфи аввал калон
+	Title case	Ҳар калима бо ҳарфи калон
+	Name and extension	Ном ва васеъшавӣ
+	Name only	Танҳо ном
+	Full path	Роҳи пурра
+	Current units	Воҳидҳои ҷорӣ
+	Decimal, 0 places	Даҳӣ, 0 рақам
+	Decimal, 1 place	Даҳӣ, 1 рақам
+	Decimal, 2 places	Даҳӣ, 2 рақам
+	Decimal, 3 places	Даҳӣ, 3 рақам
+	Decimal, 4 places	Даҳӣ, 4 рақам
+	Dialog Pick	Интихоб барои муколама
+	Insert View	Ворид кардани намо
+	VP Layer	Қабати равзанаи намоиш
+	Update Fields	Навсозии майдонҳо

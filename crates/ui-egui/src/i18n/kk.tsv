@@ -1693,3 +1693,94 @@
 	NEW DRAWING	ЖАҢА СЫЗБА
 	OPEN	АШУ
 	WORKSPACE	ЖҰМЫС КЕҢІСТІГІ
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	Мұндай атаулы блок бұрыннан бар. Оны қайта анықтау керек пе?
+	Action Parameters	Әрекет параметрлері
+	Allow exploding	Жаруға рұқсат ету
+	Allow press and drag for Lasso	Лассоны басып сүйреу арқылы қолдануға рұқсат ету
+	Annotative	Аннотативті
+	Base point	Базалық нүкте
+	Behavior	Мінез-құлық
+	Block unit:	Блок бірлігі:
+	Block:	Блок:
+	Change Case	Регистрді өзгерту
+	Close the text editor to pick an object for a field.	Өріске нысан таңдау үшін мәтін редакторын жабыңыз.
+	Convert to block	Блокқа түрлендіру
+	Date & Time	Күн мен уақыт
+	Delete from drawing	Сызбадан жою
+	Destination	Мақсатты орын
+	Document	Құжат
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	Қолмен таңдау сызу үшін сызба бойымен сүйреңіз: оңға қарай — рамка, солға қарай — қиюшы рамка. Бос орын пернесі Сызық режиміне ауыстырады.
+	Drag to move the text editor	Мәтін редакторын жылжыту үшін сүйреңіз
+	Editor Settings	Редактор баптаулары
+	Enter to finish	Аяқтау үшін Enter
+	Export to PDF	PDF-ке экспорттау
+	Field	Өріс
+	Field...	Өріс...
+	Field category:	Өріс санаты:
+	Field expression:	Өріс өрнегі:
+	Field names:	Өріс атаулары:
+	File name and path:	Файл атауы және жолы:
+	Folders	Қалталар
+	Folders can't be browsed in the web build.	Веб нұсқасында қалталарды шолу мүмкін емес.
+	Format:	Пішім:
+	Hyperlink:	Гиперсілтеме:
+	Layout Viewports	Парақ көрініс терезелері
+	Linear Parameter	Сызықтық параметр
+	Move Action	Жылжыту әрекеті
+	Name:	Атауы:
+	Named Views	Атаулы көріністер
+	No drawings here.	Мұнда сызбалар жоқ.
+	No objects selected	Нысандар таңдалмаған
+	No other drawing is open.	Басқа ашық сызба жоқ.
+	Object:	Нысан:
+	Objects	Нысандар
+	Open Drawings	Ашық сызбалар
+	Open in block editor	Блок редакторында ашу
+	Other	Басқа
+	Page Setup	Бет параметрлері
+	Pick point	Нүктені көрсету
+	Point Parameter	Нүкте параметрі
+	Preview:	Алдын ала қарау:
+	Property:	Сипат:
+	Redefine	Қайта анықтау
+	Refresh	Жаңарту
+	Retain	Сақтау
+	Scale uniformly	Біркелкі масштабтау
+	Show Background	Фонды көрсету
+	Show Ruler	Сызғышты көрсету
+	Show Toolbar	Құралдар тақтасын көрсету
+	Source	Дереккөз
+	Stretch Action	Созу әрекеті
+	Symbol	Таңба
+	System variable:	Жүйелік айнымалы:
+	That drawing is no longer open.	Бұл сызба енді ашық емес.
+	The drawings you look at appear here.	Қаралған сызбалар осында көрсетіледі.
+	Up one level	Бір деңгей жоғары
+	Written to	Жазылды:
+	none	жоқ
+	objects selected	нысан таңдалды
+	Insert Field...	Өріс кірістіру...
+	UPPERCASE	БАС ӘРІПТЕР
+	lowercase	кіші әріптер
+	Remove Formatting	Пішімдеуді алып тастау
+	Not equal	Тең емес
+	Almost equal	Шамамен тең
+	(none)	(жоқ)
+	Uppercase	Бас әріптер
+	Lowercase	Кіші әріптер
+	First capital	Бірінші әріп бас
+	Title case	Әр сөз бас әріппен
+	Name and extension	Атауы және кеңейтімі
+	Name only	Тек атауы
+	Full path	Толық жол
+	Current units	Ағымдағы бірліктер
+	Decimal, 0 places	Ондық, 0 таңба
+	Decimal, 1 place	Ондық, 1 таңба
+	Decimal, 2 places	Ондық, 2 таңба
+	Decimal, 3 places	Ондық, 3 таңба
+	Decimal, 4 places	Ондық, 4 таңба
+	Dialog Pick	Диалог үшін таңдау
+	Insert View	Көріністі кірістіру
+	VP Layer	Көрініс терезесінің қабаты
+	Update Fields	Өрістерді жаңарту
