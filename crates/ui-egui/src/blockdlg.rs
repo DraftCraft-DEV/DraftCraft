@@ -291,88 +291,90 @@ pub fn block_dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
     egui::Window::new(crate::tl!("Block Definition")).id(egui::Id::unique("block_definition")).open(open).collapsible(false).resizable(false).show(
         ctx,
         |ui| {
-            ui.label(crate::tl!("Name:"));
-            ui.horizontal(|ui| {
-                let r = ui.add(egui::TextEdit::singleline(&mut st.name).desired_width(380.0));
-                if r.changed() {
-                    st.error = None;
-                    st.confirm_redefine = false;
-                }
-                craft_ui::ComboBox::from_id_salt("block_names").selected_text("").width(24.0).show_ui(ui, |ui| {
-                    for n in &names {
-                        if ui.selectable_label(st.name.eq_ignore_ascii_case(n), n).clicked() {
-                            st.name.clone_from(n);
-                            st.error = None;
-                            st.confirm_redefine = false;
-                        }
+            crate::rtl::body(ui, |ui| {
+                ui.label(crate::tl!("Name:"));
+                ui.horizontal(|ui| {
+                    let r = ui.add(egui::TextEdit::singleline(&mut st.name).desired_width(380.0));
+                    if r.changed() {
+                        st.error = None;
+                        st.confirm_redefine = false;
                     }
-                });
-            });
-            ui.add_space(6.0);
-            ui.horizontal_top(|ui| {
-                ui.vertical(|ui| {
-                    ui.set_width(130.0);
-                    if base_section(ui, &mut st.base) {
-                        pick = Some(Picking::Base);
-                    }
-                });
-                ui.add_space(14.0);
-                ui.vertical(|ui| {
-                    ui.set_width(140.0);
-                    ui.label(egui::RichText::new(crate::tl!("Objects")).strong());
-                    if objects_line(ui, &st.objects) {
-                        pick = Some(Picking::Objects);
-                    }
-                    ui.radio_value(&mut st.keep, Keep::Retain, crate::tl!("Retain"));
-                    ui.radio_value(&mut st.keep, Keep::Convert, crate::tl!("Convert to block"));
-                    ui.radio_value(&mut st.keep, Keep::Delete, crate::tl!("Delete"));
-                });
-                ui.add_space(14.0);
-                ui.vertical(|ui| {
-                    ui.set_width(150.0);
-                    ui.label(egui::RichText::new(crate::tl!("Behavior")).strong());
-                    ui.checkbox(&mut st.annotative, crate::tl!("Annotative"));
-                    ui.checkbox(&mut st.scale_uniformly, crate::tl!("Scale uniformly"));
-                    ui.checkbox(&mut st.explodable, crate::tl!("Allow exploding"));
-                });
-            });
-            ui.add_space(6.0);
-            ui.horizontal_top(|ui| {
-                ui.vertical(|ui| {
-                    ui.set_width(200.0);
-                    ui.label(egui::RichText::new(crate::tl!("Settings")).strong());
-                    ui.label(crate::tl!("Block unit:"));
-                    let shown = crate::dialogs::INSERTION_UNITS.get(usize::from(st.units)).copied().unwrap_or("Unitless");
-                    craft_ui::ComboBox::from_id_salt("block_units").selected_text(crate::i18n::t(shown)).width(190.0).show_ui(ui, |ui| {
-                        for (i, u) in crate::dialogs::INSERTION_UNITS.iter().enumerate().take(21) {
-                            if let Ok(code) = u8::try_from(i) {
-                                ui.selectable_value(&mut st.units, code, crate::i18n::t(u));
+                    craft_ui::ComboBox::from_id_salt("block_names").selected_text("").width(24.0).show_ui(ui, |ui| {
+                        for n in &names {
+                            if ui.selectable_label(st.name.eq_ignore_ascii_case(n), n).clicked() {
+                                st.name.clone_from(n);
+                                st.error = None;
+                                st.confirm_redefine = false;
                             }
                         }
                     });
-                    ui.label(crate::tl!("Hyperlink:"));
-                    ui.add(egui::TextEdit::singleline(&mut st.hyperlink).desired_width(190.0).hint_text("https://").char_limit(255));
                 });
-                ui.add_space(14.0);
-                ui.vertical(|ui| {
-                    ui.label(egui::RichText::new(crate::tl!("Description")).strong());
-                    ui.add(egui::TextEdit::multiline(&mut st.description).desired_width(230.0).desired_rows(4).char_limit(255));
+                ui.add_space(6.0);
+                ui.horizontal_top(|ui| {
+                    ui.vertical(|ui| {
+                        ui.set_width(130.0);
+                        if base_section(ui, &mut st.base) {
+                            pick = Some(Picking::Base);
+                        }
+                    });
+                    ui.add_space(14.0);
+                    ui.vertical(|ui| {
+                        ui.set_width(140.0);
+                        ui.label(egui::RichText::new(crate::tl!("Objects")).strong());
+                        if objects_line(ui, &st.objects) {
+                            pick = Some(Picking::Objects);
+                        }
+                        ui.radio_value(&mut st.keep, Keep::Retain, crate::tl!("Retain"));
+                        ui.radio_value(&mut st.keep, Keep::Convert, crate::tl!("Convert to block"));
+                        ui.radio_value(&mut st.keep, Keep::Delete, crate::tl!("Delete"));
+                    });
+                    ui.add_space(14.0);
+                    ui.vertical(|ui| {
+                        ui.set_width(150.0);
+                        ui.label(egui::RichText::new(crate::tl!("Behavior")).strong());
+                        ui.checkbox(&mut st.annotative, crate::tl!("Annotative"));
+                        ui.checkbox(&mut st.scale_uniformly, crate::tl!("Scale uniformly"));
+                        ui.checkbox(&mut st.explodable, crate::tl!("Allow exploding"));
+                    });
                 });
-            });
-            ui.add_space(6.0);
-            ui.checkbox(&mut st.open_editor, crate::tl!("Open in block editor"));
-            if let Some(e) = &st.error {
-                ui.colored_label(crate::theme::Tokens::get().warn, e);
-            }
-            if st.confirm_redefine {
-                ui.label(format!("{} \"{}\"", crate::tl!("A block with this name already exists. Redefine it?"), st.name.trim()));
-            }
-            ui.add_space(6.0);
-            let ready = !st.name.trim().is_empty() && !st.objects.is_empty();
-            let label = if st.confirm_redefine { crate::tl!("Redefine") } else { crate::tl!("OK") };
-            let (o, c) = buttons(ui, label, ready);
-            pressed_ok |= o;
-            cancel |= c;
+                ui.add_space(6.0);
+                ui.horizontal_top(|ui| {
+                    ui.vertical(|ui| {
+                        ui.set_width(200.0);
+                        ui.label(egui::RichText::new(crate::tl!("Settings")).strong());
+                        ui.label(crate::tl!("Block unit:"));
+                        let shown = crate::dialogs::INSERTION_UNITS.get(usize::from(st.units)).copied().unwrap_or("Unitless");
+                        craft_ui::ComboBox::from_id_salt("block_units").selected_text(crate::i18n::t(shown)).width(190.0).show_ui(ui, |ui| {
+                            for (i, u) in crate::dialogs::INSERTION_UNITS.iter().enumerate().take(21) {
+                                if let Ok(code) = u8::try_from(i) {
+                                    ui.selectable_value(&mut st.units, code, crate::i18n::t(u));
+                                }
+                            }
+                        });
+                        ui.label(crate::tl!("Hyperlink:"));
+                        ui.add(egui::TextEdit::singleline(&mut st.hyperlink).desired_width(190.0).hint_text("https://").char_limit(255));
+                    });
+                    ui.add_space(14.0);
+                    ui.vertical(|ui| {
+                        ui.label(egui::RichText::new(crate::tl!("Description")).strong());
+                        ui.add(egui::TextEdit::multiline(&mut st.description).desired_width(230.0).desired_rows(4).char_limit(255));
+                    });
+                });
+                ui.add_space(6.0);
+                ui.checkbox(&mut st.open_editor, crate::tl!("Open in block editor"));
+                if let Some(e) = &st.error {
+                    ui.colored_label(crate::theme::Tokens::get().warn, e);
+                }
+                if st.confirm_redefine {
+                    ui.label(format!("{} \"{}\"", crate::tl!("A block with this name already exists. Redefine it?"), st.name.trim()));
+                }
+                ui.add_space(6.0);
+                let ready = !st.name.trim().is_empty() && !st.objects.is_empty();
+                let label = if st.confirm_redefine { crate::tl!("Redefine") } else { crate::tl!("OK") };
+                let (o, c) = buttons(ui, label, ready);
+                pressed_ok |= o;
+                cancel |= c;
+            })
         },
     );
     if ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
@@ -428,62 +430,64 @@ pub fn wblock_dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
     let names = block_names(app);
     let (mut pressed_ok, mut cancel, mut pick, mut browse) = (false, false, None, false);
     egui::Window::new(crate::tl!("Write Block")).id(egui::Id::unique("write_block")).open(open).collapsible(false).resizable(false).show(ctx, |ui| {
-        ui.label(egui::RichText::new(crate::tl!("Source")).strong());
-        ui.horizontal(|ui| {
-            ui.add_enabled_ui(!names.is_empty(), |ui| ui.radio_value(&mut st.source, Source::Block, crate::tl!("Block:")));
-            ui.add_enabled_ui(st.source == Source::Block, |ui| {
-                craft_ui::ComboBox::from_id_salt("wblock_block").selected_text(st.block.as_str()).width(220.0).show_ui(ui, |ui| {
-                    for n in &names {
-                        ui.selectable_value(&mut st.block, n.clone(), n);
-                    }
+        crate::rtl::body(ui, |ui| {
+            ui.label(egui::RichText::new(crate::tl!("Source")).strong());
+            ui.horizontal(|ui| {
+                ui.add_enabled_ui(!names.is_empty(), |ui| ui.radio_value(&mut st.source, Source::Block, crate::tl!("Block:")));
+                ui.add_enabled_ui(st.source == Source::Block, |ui| {
+                    craft_ui::ComboBox::from_id_salt("wblock_block").selected_text(st.block.as_str()).width(220.0).show_ui(ui, |ui| {
+                        for n in &names {
+                            ui.selectable_value(&mut st.block, n.clone(), n);
+                        }
+                    });
                 });
             });
-        });
-        ui.radio_value(&mut st.source, Source::Whole, crate::tl!("Entire drawing"));
-        ui.radio_value(&mut st.source, Source::Objects, crate::tl!("Objects"));
-        ui.add_space(6.0);
-        ui.add_enabled_ui(st.source == Source::Objects, |ui| {
-            ui.horizontal_top(|ui| {
-                ui.vertical(|ui| {
-                    ui.set_width(150.0);
-                    if base_section(ui, &mut st.base) {
-                        pick = Some(Picking::Base);
-                    }
-                });
-                ui.add_space(14.0);
-                ui.vertical(|ui| {
-                    ui.set_width(180.0);
-                    ui.label(egui::RichText::new(crate::tl!("Objects")).strong());
-                    if objects_line(ui, &st.objects) {
-                        pick = Some(Picking::Objects);
-                    }
-                    ui.radio_value(&mut st.delete, false, crate::tl!("Retain"));
-                    ui.radio_value(&mut st.delete, true, crate::tl!("Delete from drawing"));
+            ui.radio_value(&mut st.source, Source::Whole, crate::tl!("Entire drawing"));
+            ui.radio_value(&mut st.source, Source::Objects, crate::tl!("Objects"));
+            ui.add_space(6.0);
+            ui.add_enabled_ui(st.source == Source::Objects, |ui| {
+                ui.horizontal_top(|ui| {
+                    ui.vertical(|ui| {
+                        ui.set_width(150.0);
+                        if base_section(ui, &mut st.base) {
+                            pick = Some(Picking::Base);
+                        }
+                    });
+                    ui.add_space(14.0);
+                    ui.vertical(|ui| {
+                        ui.set_width(180.0);
+                        ui.label(egui::RichText::new(crate::tl!("Objects")).strong());
+                        if objects_line(ui, &st.objects) {
+                            pick = Some(Picking::Objects);
+                        }
+                        ui.radio_value(&mut st.delete, false, crate::tl!("Retain"));
+                        ui.radio_value(&mut st.delete, true, crate::tl!("Delete from drawing"));
+                    });
                 });
             });
-        });
-        ui.add_space(6.0);
-        ui.label(egui::RichText::new(crate::tl!("Destination")).strong());
-        ui.label(crate::tl!("File name and path:"));
-        ui.horizontal(|ui| {
-            if ui.add(egui::TextEdit::singleline(&mut st.path).desired_width(330.0)).changed() {
-                st.error = None;
+            ui.add_space(6.0);
+            ui.label(egui::RichText::new(crate::tl!("Destination")).strong());
+            ui.label(crate::tl!("File name and path:"));
+            ui.horizontal(|ui| {
+                if ui.add(egui::TextEdit::singleline(&mut st.path).desired_width(330.0)).changed() {
+                    st.error = None;
+                }
+                browse |= ui.add_enabled(app.services.pick_save.is_some(), egui::Button::new("…")).clicked();
+            });
+            if let Some(e) = &st.error {
+                ui.colored_label(crate::theme::Tokens::get().warn, e);
             }
-            browse |= ui.add_enabled(app.services.pick_save.is_some(), egui::Button::new("…")).clicked();
-        });
-        if let Some(e) = &st.error {
-            ui.colored_label(crate::theme::Tokens::get().warn, e);
-        }
-        ui.add_space(6.0);
-        let ready = !st.path.trim().is_empty()
-            && match st.source {
-                Source::Block => !st.block.is_empty(),
-                Source::Whole => true,
-                Source::Objects => !st.objects.is_empty(),
-            };
-        let (o, c) = buttons(ui, crate::tl!("OK"), ready);
-        pressed_ok |= o;
-        cancel |= c;
+            ui.add_space(6.0);
+            let ready = !st.path.trim().is_empty()
+                && match st.source {
+                    Source::Block => !st.block.is_empty(),
+                    Source::Whole => true,
+                    Source::Objects => !st.objects.is_empty(),
+                };
+            let (o, c) = buttons(ui, crate::tl!("OK"), ready);
+            pressed_ok |= o;
+            cancel |= c;
+        })
     });
     if ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
         cancel = true;

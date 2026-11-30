@@ -587,13 +587,15 @@ fn row(ui: &mut egui::Ui, args: LayerRow<'_>) {
                 ui.separator();
                 ui.menu_button("Load...", |ui| {
                     egui::ScrollArea::vertical().max_height(300.0).show(ui, |ui| {
-                        for n in library {
-                            if ui.button(n).clicked() {
-                                actions.push(("linetype", json!({ "load": n })));
-                                actions.push(("layer.set", json!({ "name": name, "linetype": n })));
-                                ui.close();
+                        crate::rtl::body(ui, |ui| {
+                            for n in library {
+                                if ui.button(n).clicked() {
+                                    actions.push(("linetype", json!({ "load": n })));
+                                    actions.push(("layer.set", json!({ "name": name, "linetype": n })));
+                                    ui.close();
+                                }
                             }
-                        }
+                        })
                     });
                     ui.separator();
                     if ui.button(crate::tl!("Load all")).clicked() {

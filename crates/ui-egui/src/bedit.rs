@@ -62,20 +62,22 @@ pub fn authoring_dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) 
         .pivot(egui::Align2::CENTER_CENTER)
         .default_pos(ctx.content_rect().center())
         .show(ctx, |ui| {
-            ui.set_max_width(420.0);
-            ui.label(format!("{name} {}", crate::i18n::t("contains authoring elements. Open in Block Editor?")));
-            ui.add_space(8.0);
-            ui.horizontal(|ui| {
-                if ui.button(crate::tl!("Yes")).clicked() {
-                    choice = Some("yes");
-                }
-                if ui.button(crate::tl!("No")).clicked() {
-                    choice = Some("no");
-                }
-                if ui.button(crate::tl!("Cancel")).clicked() {
-                    choice = Some("cancel");
-                }
-            });
+            crate::rtl::body(ui, |ui| {
+                ui.set_max_width(420.0);
+                ui.label(format!("{name} {}", crate::i18n::t("contains authoring elements. Open in Block Editor?")));
+                ui.add_space(8.0);
+                ui.horizontal(|ui| {
+                    if ui.button(crate::tl!("Yes")).clicked() {
+                        choice = Some("yes");
+                    }
+                    if ui.button(crate::tl!("No")).clicked() {
+                        choice = Some("no");
+                    }
+                    if ui.button(crate::tl!("Cancel")).clicked() {
+                        choice = Some("cancel");
+                    }
+                });
+            })
         });
     let Some(c) = choice else { return };
     *open = false;
@@ -180,64 +182,66 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
         .pivot(egui::Align2::CENTER_CENTER)
         .default_pos(ctx.content_rect().center())
         .show(ctx, |ui| {
-            let name_label = ui.label(crate::tl!("Block to create or edit"));
-            let edit = ui.add(egui::TextEdit::singleline(&mut app.bedit.name).desired_width(460.0)).labelled_by(name_label.id);
-            if edit.changed() {
-                app.bedit.error = None;
-            }
-            if edit.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
-                ok = true;
-            }
-            ui.add_space(4.0);
-            ui.horizontal_top(|ui| {
-                egui::Frame::new().fill(t.field).stroke(Stroke::new(1.0, t.border)).corner_radius(4.0).inner_margin(4.0).show(ui, |ui| {
-                    ui.set_min_size(vec2(222.0, 250.0));
-                    egui::ScrollArea::vertical().id_salt("bedit-blocks").max_height(250.0).min_scrolled_height(250.0).show(ui, |ui| {
-                        ui.set_width(222.0);
-                        ui.with_layout(egui::Layout::top_down_justified(egui::Align::Min), |ui| {
-                            for n in &names {
-                                let row = ui.selectable_label(existing.as_deref() == Some(n.as_str()), n);
-                                if row.clicked() {
-                                    app.bedit.name = n.clone();
-                                    app.bedit.error = None;
+            crate::rtl::body(ui, |ui| {
+                let name_label = ui.label(crate::tl!("Block to create or edit"));
+                let edit = ui.add(egui::TextEdit::singleline(&mut app.bedit.name).desired_width(460.0)).labelled_by(name_label.id);
+                if edit.changed() {
+                    app.bedit.error = None;
+                }
+                if edit.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+                    ok = true;
+                }
+                ui.add_space(4.0);
+                ui.horizontal_top(|ui| {
+                    egui::Frame::new().fill(t.field).stroke(Stroke::new(1.0, t.border)).corner_radius(4.0).inner_margin(4.0).show(ui, |ui| {
+                        ui.set_min_size(vec2(222.0, 250.0));
+                        egui::ScrollArea::vertical().id_salt("bedit-blocks").max_height(250.0).min_scrolled_height(250.0).show(ui, |ui| {
+                            ui.set_width(222.0);
+                            ui.with_layout(egui::Layout::top_down_justified(egui::Align::Min), |ui| {
+                                for n in &names {
+                                    let row = ui.selectable_label(existing.as_deref() == Some(n.as_str()), n);
+                                    if row.clicked() {
+                                        app.bedit.name = n.clone();
+                                        app.bedit.error = None;
+                                    }
+                                    if row.double_clicked() {
+                                        ok = true;
+                                    }
                                 }
-                                if row.double_clicked() {
-                                    ok = true;
-                                }
-                            }
+                            });
                         });
                     });
+                    ui.vertical(|ui| {
+                        ui.label(RichText::new(crate::tl!("Preview")).color(t.text_dim));
+                        let note = if typed.is_empty() {
+                            String::new()
+                        } else if existing.is_none() {
+                            crate::tl!("New block").to_string()
+                        } else {
+                            String::new()
+                        };
+                        draw_preview(ui, list.as_deref(), &note);
+                        ui.add_space(4.0);
+                        ui.label(RichText::new(crate::tl!("Description")).color(t.text_dim));
+                        let text = if description.is_empty() { "—".to_string() } else { description.clone() };
+                        ui.add(egui::Label::new(text).wrap());
+                    });
                 });
-                ui.vertical(|ui| {
-                    ui.label(RichText::new(crate::tl!("Preview")).color(t.text_dim));
-                    let note = if typed.is_empty() {
-                        String::new()
-                    } else if existing.is_none() {
-                        crate::tl!("New block").to_string()
-                    } else {
-                        String::new()
-                    };
-                    draw_preview(ui, list.as_deref(), &note);
-                    ui.add_space(4.0);
-                    ui.label(RichText::new(crate::tl!("Description")).color(t.text_dim));
-                    let text = if description.is_empty() { "—".to_string() } else { description.clone() };
-                    ui.add(egui::Label::new(text).wrap());
+                if let Some(e) = &app.bedit.error {
+                    ui.colored_label(t.warn, e);
+                }
+                ui.separator();
+                ui.horizontal(|ui| {
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if ui.button(crate::tl!("Cancel")).clicked() {
+                            cancel = true;
+                        }
+                        if ui.add_enabled(!typed.is_empty(), egui::Button::new(crate::tl!("OK"))).clicked() {
+                            ok = true;
+                        }
+                    });
                 });
-            });
-            if let Some(e) = &app.bedit.error {
-                ui.colored_label(t.warn, e);
-            }
-            ui.separator();
-            ui.horizontal(|ui| {
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if ui.button(crate::tl!("Cancel")).clicked() {
-                        cancel = true;
-                    }
-                    if ui.add_enabled(!typed.is_empty(), egui::Button::new(crate::tl!("OK"))).clicked() {
-                        ok = true;
-                    }
-                });
-            });
+            })
         });
     if cancel || (ok && confirm(app)) {
         *open = false;
@@ -256,20 +260,22 @@ fn save_question(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
         .pivot(egui::Align2::CENTER_CENTER)
         .default_pos(ctx.content_rect().center())
         .show(ctx, |ui| {
-            ui.set_max_width(420.0);
-            ui.label(crate::tf!("Save changes to block \"{name}\"?", name = current));
-            ui.add_space(8.0);
-            ui.horizontal(|ui| {
-                if ui.button(crate::tl!("Yes")).clicked() {
-                    answer = Some(Some(true));
-                }
-                if ui.button(crate::tl!("No")).clicked() {
-                    answer = Some(Some(false));
-                }
-                if ui.button(crate::tl!("Cancel")).clicked() {
-                    answer = Some(None);
-                }
-            });
+            crate::rtl::body(ui, |ui| {
+                ui.set_max_width(420.0);
+                ui.label(crate::tf!("Save changes to block \"{name}\"?", name = current));
+                ui.add_space(8.0);
+                ui.horizontal(|ui| {
+                    if ui.button(crate::tl!("Yes")).clicked() {
+                        answer = Some(Some(true));
+                    }
+                    if ui.button(crate::tl!("No")).clicked() {
+                        answer = Some(Some(false));
+                    }
+                    if ui.button(crate::tl!("Cancel")).clicked() {
+                        answer = Some(None);
+                    }
+                });
+            })
         });
     let Some(answer) = answer else { return };
     app.bedit.ask_save = false;

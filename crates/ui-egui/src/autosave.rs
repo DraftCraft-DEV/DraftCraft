@@ -258,7 +258,7 @@ pub fn gpu_notice(app: &mut CadApp, ctx: &egui::Context) {
         .collapsible(false)
         .resizable(false)
         .anchor(egui::Align2::CENTER_TOP, vec2(0.0, 48.0))
-        .show(ctx, |ui| {
+        .show(ctx, |ui| crate::rtl::body(ui, |ui| {
             ui.set_width(440.0);
             if n.fault.lost {
                 ui.label("The graphics device stopped working (a driver reset or a GPU that stopped responding). DraftCraft can't draw again until it restarts.");
@@ -283,7 +283,7 @@ pub fn gpu_notice(app: &mut CadApp, ctx: &egui::Context) {
                     dismiss = true;
                 }
             });
-        });
+        }));
     if dismiss {
         app.gpu_notice = None;
     }
@@ -301,19 +301,21 @@ pub fn failure_notice(app: &mut CadApp, ctx: &egui::Context) {
         .resizable(false)
         .anchor(egui::Align2::CENTER_TOP, vec2(0.0, 48.0))
         .show(ctx, |ui| {
-            ui.set_width(440.0);
-            ui.label("DraftCraft could not write a recovery copy, so recent changes would be lost if the app stopped now.");
-            ui.label(RichText::new("Save your work. Autosave tries again after the SAVETIME interval; its folder is in Options.").strong());
-            ui.add_space(4.0);
-            ui.collapsing("Details", |ui| {
-                ui.label(RichText::new(&n.message).color(t.text_dim).monospace());
-            });
-            // A row just as tall as the button (a plain right-to-left layout takes the rest).
-            ui.allocate_ui_with_layout(vec2(ui.available_width(), 0.0), egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if ui.button("Dismiss").clicked() {
-                    dismiss = true;
-                }
-            });
+            crate::rtl::body(ui, |ui| {
+                ui.set_width(440.0);
+                ui.label("DraftCraft could not write a recovery copy, so recent changes would be lost if the app stopped now.");
+                ui.label(RichText::new("Save your work. Autosave tries again after the SAVETIME interval; its folder is in Options.").strong());
+                ui.add_space(4.0);
+                ui.collapsing("Details", |ui| {
+                    ui.label(RichText::new(&n.message).color(t.text_dim).monospace());
+                });
+                // A row just as tall as the button (a plain right-to-left layout takes the rest).
+                ui.allocate_ui_with_layout(vec2(ui.available_width(), 0.0), egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if ui.button("Dismiss").clicked() {
+                        dismiss = true;
+                    }
+                });
+            })
         });
     if dismiss && let Some(n) = &mut app.autosave_notice {
         n.dismissed = true;
