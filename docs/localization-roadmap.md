@@ -1,18 +1,18 @@
 # Interface language roadmap
 
-Written 2026-11-26, updated 2026-11-27. The aim: a route to as many languages as CadCraft Studio offers, its 75 being the goalpost
+Written 2026-11-26, updated 2026-11-30. The aim: a route to as many languages as CadCraft Studio offers, its 75 being the goalpost
 for breadth only. What is measured is marked as measured; the rest is marked as reading.
 
 ## Where we are
 
 | | Languages besides English | Source |
 |---|---|---|
-| DraftCraft | **49**: the 21 below plus the 28 of wave 1 | `crates/ui-egui/src/i18n.rs` |
+| DraftCraft | **76**: the 21 below, the 28 of wave 1, the 17 of wave 2, the 8 of wave 3, Latin American Spanish and its Mexican overlay | `crates/ui-egui/src/i18n.rs` |
 | Before wave 1 | 21: ar bs cs de el es fr hu it ka ko pl pt-BR ru sv ta tr uk vi zh zh-TW | |
 | CadCraft Studio (`getcadcraft/studio`, `hub/lang`) | **75** (76 files with `en`) | 0.11.0, `8fd681c` (2026-11-23) |
 
-Of Studio's 75, we now cover 50 (our one Spanish stands for both of its Spanish variants); 25 remain: 17 in wave 2, 7 in wave 3, and
-Portuguese (Portugal).
+Every one of Studio's 75 is now covered, with both Spanish variants as separate catalogs (`es` for Spain, `es-419` for Latin America, and `es-MX` as a Mexican overlay on it). What remains is review by native
+speakers, and fonts for the wave-3 scripts in craft-fonts.
 
 ## Wave 1: shipped, waiting for native review
 
@@ -76,6 +76,87 @@ and correct anything that reads wrong. Points the translators flagged:
 
 When a language has been reviewed, its `ATTRIBUTION.md` row and the catalog header say so, and the reviewer is credited there.
 
+## Wave 2: shipped, waiting for native review
+
+The 17 wave-2 languages are in (`bn fa gn he hi is lo lt lv mk mr ne ro sl te th ur`), written the same way as wave 1: from DraftCraft's own
+English strings, by WithShalom (Shalom) with Claude Code, nothing taken from Studio or any other product. Each catalog has the same 1,688 rows.
+
+- **Plural rules:** Lithuanian and Latvian (three forms each; Latvian's first is "zero"), Slovenian (four), Romanian (three, "de" from 20),
+  Hebrew (one, two, other), Icelandic and Macedonian (one for counts ending in 1 except 11). Guarani has no CLDR rule; it takes one form.
+- **Fonts:** Hebrew, Devanagari (Hindi, Marathi, Nepali), Bengali, Telugu, Thai, Lao and Arabic-script Persian and Urdu take an installed
+  font for the script that has every letter the catalog uses, or the craft-fonts face. `CRAFT_FONTS_REF` is raised to `baf0f2c` (packages
+  and CI) for the Bengali, Telugu and Lao faces. Guarani, like Azerbaijani, takes a system interface font with ẽ and ỹ.
+- **Checked on screen** (release build with craft-fonts, 2026-11-29): Hebrew, Persian and Urdu read right to left inside each label and
+  the shell keeps its left-to-right layout, as Arabic does; Devanagari conjuncts, Thai and Lao marks and Telugu and Bengali vowel signs shape
+  correctly; Persian joins across its zero-width non-joiners.
+
+### Limitations
+
+- **No native speaker has reviewed any of them.** Terms are provisional.
+- **Right-to-left is per label, not per window.** Hebrew, Persian and Urdu text reads correctly, but the ribbon, menus and panels stay in
+  left-to-right order, as for Arabic. A mirrored layout is separate work.
+- **Without a font, a language stays English.** Windows and macOS ship fonts for every wave-2 script; Linux needs the Noto (or Lohit, tlwg,
+  Culmus) package, unless the build embeds craft-fonts as release builds do. The deployed web build does not embed craft-fonts, so it shows
+  these languages in English.
+- **Long labels:** Hindi and Marathi ribbon labels are long and some are cut off in narrow panels.
+- **Guarani** has thin technical vocabulary; the catalog keeps Spanish loans for CAD nouns and coins several verbs.
+
+### Requests for native speakers
+
+| Language | Please check |
+|---|---|
+| Bengali `bn` | স্তর (layer), মাত্রা (dimension; also "degree"), অঙ্কন (drawing), সীমাবদ্ধতা (constraint); গলান (thaw) may read oddly; compass পূ/উ/দ/প |
+| Guarani `gn` | coined ta'ãngahai (drawing), Mboro'ysã/Mosãso (freeze/thaw), Mbotypa (lock), Mbojoko (clip); Spanish loans for CAD nouns (capa, bloque, cota); Reverse "Invertir", Subtract "Ñenohẽ" |
+| Hebrew `he` | קווקוו (hatch), חלון תצוגה (viewport), הצמדה (snap), פריסה (layout), היסט (offset); compass letters צ/ד/מז/מע; verbal nouns for commands (שמירה) |
+| Hindi `hi` | आयाम (dimension) vs the loanword डाइमेंशन, बाधा (constraint), लिमिट्स (limits) vs सीमा (boundary); compass उ/पू/द/प |
+| Icelandic `is` | Skástrikun (hatch), Málsetning (dimension), Útlit (layout), Skoðunargluggi (viewport), Festing (snap), Handföng (grips); "innsending" for commit |
+| Lao `lo` | ມິຕິ (dimension) vs the longer ເສັ້ນບອກຂະໜາດ, ໂຄງຮ່າງ (layout), loanwords ແຮັດ (hatch), ອໍໂທ (ortho), ອອບເຊັດ (offset); Plot and Print are both ພິມ; coined ເສັ້ນຊີ້ຫຼາຍສ່ວນ (multileader) |
+| Latvian `lv` | skatvieta (viewport), šrafējums (hatch), piesaiste (snap), tvērējs (grip), norāde (leader), izkārtojums (layout); zero form uses the nominative plural ("0 iesūtījumi") |
+| Lithuanian `lt` | peržiūros langas (viewport), brūkšniuotė (hatch), pritraukimas (snap), rankenėlė (grip), išnaša (leader), maketas (layout) |
+| Macedonian `mk` | прилепување (snap), прозорец за приказ (viewport) and ПП, распоред (layout), "Паралелно поместување" (offset) is long, размер (scale) |
+| Marathi `mr` | परिमाण (dimension), बंधन (constraint), आदेश (command), भाष्य (annotation); ॲरे uses U+0972 ॲ |
+| Nepali `ne` | तह (layer), आयाम (dimension), रेखाचित्र (drawing), बन्धन (constraint); compass पू/उ/द/प |
+| Persian `fa` | هاشور (hatch), پنجره دید (viewport), گیره (snap), طرح‌بندی (layout), آفست (offset); compass letters ش/ج/خ/ب; zero-width non-joiners (می‌شود) |
+| Romanian `ro` | Machetă (layout), Ancorare (snap), Fereastră de vizualizare (viewport); Undo and Cancel are both "Anulează" |
+| Slovenian `sl` | pripenjanje (snap), pogledno okno (viewport) and PO, postavitev (layout), zlepek (spline); "uveljavitev" (commit) overlaps with Redo "Uveljavi"; opisna črta (leader) is long |
+| Telugu `te` | కొలత (dimension), నిర్బంధం (constraint), పాదం (quadrant snap), మడత గల (jogged); zero-width non-joiners in ఫైల్‌లు |
+| Thai `th` | ภาพวาด (drawing), มิติ (dimension) vs เส้นบอกขนาด, ตรึง/เลิกตรึง (freeze/thaw), แบบหักมุม (jogged) |
+| Urdu `ur` | پرت (layer) vs the loanword لیئر, وصف (attribute), پابندی (constraint); پیمائش (dimension) and ناپ (measure) look alike |
+
+## Wave 3: shipped, waiting for native review
+
+The last 8 are in (`am dv hy km my ps si pt-PT`), written the same way: from DraftCraft's own English strings, by WithShalom (Shalom)
+with Claude Code, nothing taken from Studio or any other product. Each catalog has the same 1,688 rows.
+
+- **Fonts:** Ethiopic, Armenian, Myanmar, Thaana, Khmer and Sinhala take an installed font for the script (`UiScript` table in `theme.rs`);
+  Pashto takes an Arabic-script font that has its own letters. A craft-fonts face counts only when it has every letter the catalog uses
+  (the craft-fonts Arabic face lacks two Pashto letters, so it does not count for Pashto).
+- **Portuguese (Portugal):** `pt-PT` and the other regions outside Brazil (`pt-AO`, `pt-MZ`, `pt-CV`, `pt-GW`, `pt-ST`, `pt-TL`, `pt-MO`,
+  `pt-CH`, `pt-LU`, `pt-GQ`) select it; Brazil and a bare `pt` keep Brazilian Portuguese.
+- **Checked on screen** (release build, installed Noto fonts, 2026-11-30): every wave-3 language renders and shapes correctly; Dhivehi and
+  Pashto read right to left inside each label.
+
+### Limitations
+
+- **No native speaker has reviewed any of them.**
+- **craft-fonts has no face for these six scripts**, so release builds cannot bundle them: Windows and macOS ship fonts for all of them
+  except Thaana on macOS; Linux needs the Noto Sans package for the script. The web build shows them in English.
+- **Right-to-left is per label**, as for the other right-to-left languages (see wave 2).
+- **Several catalogs lean on loanwords** (Dhivehi most, then Burmese and Khmer), where the languages have little settled CAD vocabulary.
+
+### Requests for native speakers
+
+| Language | Please check |
+|---|---|
+| Amharic `am` | loanword ሀች (hatch), ማጣበቂያ (snap) vs ስናፕ, አቀማመጥ (layout) also covers Position, መገለጫ (attribute), ትይዩ ቅዳ (offset) |
+| Armenian `hy` | ցուցագիծ (leader), դասավորություն (layout) vs թերթ, Տեղադրել (paste) vs Ներդնել (insert), կառչում (snap) |
+| Burmese `my` | loanwords ဗျူးပို့ (viewport), လေးအောက် (layout), ဟက်ချ် (hatch), စနပ် (snap), ဂရစ်ပ် (grip); ကန့်သတ်ချက် (constraint) |
+| Dhivehi `dv` | most CAD terms are English loans in Thaana (ލޭޔަރ layer, ހެޗް hatch, ވިއުޕޯޓް viewport); commands are loan + ކުރޭ (މޫވްކުރޭ) — native verbs may read better |
+| Khmer `km` | ច្រកមើល (viewport), ប្លង់ (layout; also "plan"), loanwords ហាច់ (hatch), ស្នាប (snap); កំហិត vs លក្ខខណ្ឌកំណត់ (constraint) |
+| Pashto `ps` | native پوړ (layer) vs the loan لېیر; اندازه for both dimension and size; loans لېاوټ (layout), ویوپورټ (viewport), سنیپ (snap), هېچ (hatch) |
+| Portuguese (Portugal) `pt-PT` | esboço (layout) vs "layout", linha de chamada (leader) vs extension line, trama (hatch), plotar (plot), friso (ribbon), pega (grip); Snap, Offset, Pan, Loft, Spline kept as loanwords |
+| Sinhala `si` | ස්තරය (layer), හැච් (hatch), මානය (dimension), දර්ශන කවුළුව (viewport), පිරිසැලසුම (layout), දසුන චලනය (pan), සමමාන (isometric) |
+
 ## Why we do not take Studio's translations
 
 DraftCraft's catalogs are written from DraftCraft's own English strings, in DraftCraft's own format. CadCraft Studio is a separate
@@ -100,7 +181,7 @@ addition first (a plural rule, a pin bump, or a right-to-left or complex-script 
 | `de` | German · Deutsch | Latn | ✓ | ✓ | egui | 2 (one = 1) | — |
 | `el` | Greek · Ελληνικά | Grek | ✓ | ✓ | egui | 2 (one = 1) | — |
 | `es-ES` | Spanish (Spain) · Español (España) | Latn | ✓ | ✓ | egui | 2 (one = 1) | — |
-| `es-MX` | Spanish (Mexico) · Español (México) | Latn | ✓ | ✓ | egui | 2 (one = 1) | — |
+| `es-MX` | Spanish (Mexico) · Español (México) | Latn | ✓ (`es-MX` overlay on `es-419`) | ✓ | egui | 2 (one = 1) | ✓ (wave 3) |
 | `fr` | French · Français | Latn | ✓ | ✓ | egui | 2 (0 and 1) | — |
 | `hu` | Hungarian · Magyar | Latn | ✓ | ✓ | egui | 1 form | — |
 | `it` | Italian · Italiano | Latn | ✓ | ✓ | egui | 2 (one = 1) | — |
@@ -144,31 +225,31 @@ addition first (a plural rule, a pin bump, or a right-to-left or complex-script 
 | `tg` | Tajik · Тоҷикӣ | Cyrl | ✓ | – | egui | 2, verify | ✓ (wave 1) |
 | `uz` | Uzbek · O‘zbekcha | Latn | ✓ | ✓ | shipped | 2 (one = 1) | ✓ (wave 1) |
 | `zu` | Zulu · isiZulu | Latn | ✓ | – | egui | 2 (0 and 1) | ✓ (wave 1) |
-| `bn` | Bengali · বাংলা | Beng | – | ✓ | pin bump | 2 (0 and 1) | 2 |
-| `fa` | Persian · فارسی | Arab RTL | – | ✓ | shipped | 2 (0 and 1) | 2 |
-| `gn` | Guarani · Guarani | Latn | – | – | shipped | unknown, verify | 2 |
-| `he` | Hebrew · עברית | Hebr RTL | – | ✓ | shipped | new rule | 2 |
-| `hi` | Hindi · हिन्दी | Deva | – | ✓ | shipped | 2 (0 and 1) | 2 |
-| `is` | Icelandic · Íslenska | Latn | – | – | egui | new rule | 2 |
-| `lo` | Lao · ລາວ | Laoo | – | – | pin bump | 1 form | 2 |
-| `lt` | Lithuanian · Lietuvių | Latn | – | ✓ | egui | new rule | 2 |
-| `lv` | Latvian · Latviešu | Latn | – | ✓ | egui | new rule | 2 |
-| `mk` | Macedonian · Македонски | Cyrl | – | – | egui | new rule | 2 |
-| `mr` | Marathi · मराठी | Deva | – | ✓ | shipped | 2 (one = 1) | 2 |
-| `ne` | Nepali · नेपाली | Deva | – | – | shipped | 2 (one = 1) | 2 |
-| `ro` | Romanian · Română | Latn | – | ✓ | egui | new rule | 2 |
-| `sl` | Slovenian · Slovenščina | Latn | – | ✓ | egui | new rule | 2 |
-| `te` | Telugu · తెలుగు | Telu | – | ✓ | pin bump | 2 (one = 1) | 2 |
-| `th` | Thai · ไทย | Thai | – | ✓ | shipped | 1 form | 2 |
-| `ur` | Urdu · اردو | Arab RTL | – | ✓ | shipped | 2 (one = 1) | 2 |
-| `am` | Amharic · አማርኛ | Ethi | – | – | none | 2 (0 and 1) | 3 |
-| `dv` | Dhivehi · ދިވެހި | Thaa RTL | – | – | none | 2 (one = 1) | 3 |
-| `hy` | Armenian · Հայերեն | Armn | – | – | none | 2 (0 and 1) | 3 |
-| `km` | Khmer · ខ្មែរ | Khmr | – | – | none | 1 form | 3 |
-| `my` | Burmese · မြန်မာ | Mymr | – | ✓ | none | 1 form | 3 |
-| `ps` | Pashto · پښتو | Arab RTL | – | – | none (2 letters) | 2 (one = 1) | 3 |
-| `si` | Sinhala · සිංහල | Sinh | – | – | none | 2 (0 and 1) | 3 |
-| `pt-PT` | Portuguese (Portugal) · Português (Portugal) | Latn | – | ✓ | egui | 2 (one = 1) | V |
+| `bn` | Bengali · বাংলা | Beng | ✓ | ✓ | pin bump | 2 (0 and 1) | ✓ (wave 2) |
+| `fa` | Persian · فارسی | Arab RTL | ✓ | ✓ | shipped | 2 (0 and 1) | ✓ (wave 2) |
+| `gn` | Guarani · Guarani | Latn | ✓ | – | shipped | unknown, verify | ✓ (wave 2) |
+| `he` | Hebrew · עברית | Hebr RTL | ✓ | ✓ | shipped | new rule | ✓ (wave 2) |
+| `hi` | Hindi · हिन्दी | Deva | ✓ | ✓ | shipped | 2 (0 and 1) | ✓ (wave 2) |
+| `is` | Icelandic · Íslenska | Latn | ✓ | – | egui | new rule | ✓ (wave 2) |
+| `lo` | Lao · ລາວ | Laoo | ✓ | – | pin bump | 1 form | ✓ (wave 2) |
+| `lt` | Lithuanian · Lietuvių | Latn | ✓ | ✓ | egui | new rule | ✓ (wave 2) |
+| `lv` | Latvian · Latviešu | Latn | ✓ | ✓ | egui | new rule | ✓ (wave 2) |
+| `mk` | Macedonian · Македонски | Cyrl | ✓ | – | egui | new rule | ✓ (wave 2) |
+| `mr` | Marathi · मराठी | Deva | ✓ | ✓ | shipped | 2 (one = 1) | ✓ (wave 2) |
+| `ne` | Nepali · नेपाली | Deva | ✓ | – | shipped | 2 (one = 1) | ✓ (wave 2) |
+| `ro` | Romanian · Română | Latn | ✓ | ✓ | egui | new rule | ✓ (wave 2) |
+| `sl` | Slovenian · Slovenščina | Latn | ✓ | ✓ | egui | new rule | ✓ (wave 2) |
+| `te` | Telugu · తెలుగు | Telu | ✓ | ✓ | pin bump | 2 (one = 1) | ✓ (wave 2) |
+| `th` | Thai · ไทย | Thai | ✓ | ✓ | shipped | 1 form | ✓ (wave 2) |
+| `ur` | Urdu · اردو | Arab RTL | ✓ | ✓ | shipped | 2 (one = 1) | ✓ (wave 2) |
+| `am` | Amharic · አማርኛ | Ethi | ✓ | – | none | 2 (0 and 1) | ✓ (wave 3) |
+| `dv` | Dhivehi · ދިވެހި | Thaa RTL | ✓ | – | none | 2 (one = 1) | ✓ (wave 3) |
+| `hy` | Armenian · Հայերեն | Armn | ✓ | – | none | 2 (0 and 1) | ✓ (wave 3) |
+| `km` | Khmer · ខ្មែរ | Khmr | ✓ | – | none | 1 form | ✓ (wave 3) |
+| `my` | Burmese · မြန်မာ | Mymr | ✓ | ✓ | none | 1 form | ✓ (wave 3) |
+| `ps` | Pashto · پښتو | Arab RTL | ✓ | – | none (2 letters) | 2 (one = 1) | ✓ (wave 3) |
+| `si` | Sinhala · සිංහල | Sinh | ✓ | – | none | 2 (0 and 1) | ✓ (wave 3) |
+| `pt-PT` | Portuguese (Portugal) · Português (Portugal) | Latn | ✓ | ✓ | egui | 2 (one = 1) | ✓ (wave 3) |
 
 Counts of Studio's 75: covered by us 22, wave 1: 28, wave 2: 17, wave 3: 7, variant 1 (22 + 28 + 17 + 7 + 1 = 75).
 
@@ -177,13 +258,9 @@ Counts of Studio's 75: covered by us 22, wave 1: 28, wave 2: 17, wave 3: 7, vari
 - **Fonts (wave 3).** No `craft-fonts` face covers Amharic (Ethiopic), Dhivehi (Thaana), Armenian, Khmer, Burmese (Myanmar) or Sinhala, and two Pashto
   letters. Noto Sans has all of them under the SIL OFL; they have to be added to `craft-fonts` (or embedded here) and the web build's size budget
   checked (Cloudflare Pages: 25 MiB per file).
-- **Shaping and bidi.** The egui fork we pin includes `harfrust` (HarfBuzz) and `unicode-bidi`, so complex scripts and right-to-left text are
-  handled at the text layer. Whether the whole UI lays out correctly right-to-left (Hebrew, Persian, Urdu, Pashto, Dhivehi) beyond what Arabic already does, and
-  how Devanagari, Bengali, Thai and Lao look in our panels, has not been checked; each needs a screenshot test before its catalog ships.
-- **Plural rules (wave 2).** New rules are needed for Lithuanian, Latvian, Slovenian, Romanian, Hebrew, Macedonian and Icelandic; Guarani needs a lookup; Filipino
-  and Tajik should be checked. Everything else maps to a rule we already have.
-- **Variants.** Spanish: our `es` serves every `es-*` tag, so Studio's es-ES and es-MX are covered. Portuguese: `pt` serves Brazil only; Portugal (`pt-PT`)
-  would be a second catalog. Decide whether to split.
+- **Shaping and bidi.** The egui fork we pin includes `harfrust` (HarfBuzz) and `unicode-bidi`; wave 2 confirmed on screen that labels in
+  Hebrew, Arabic script, Devanagari, Bengali, Telugu, Thai and Lao render correctly. A mirrored right-to-left window layout is still not done.
+- **Variants (done in wave 3).** Spanish: `es` (Spain), `es-419` (Latin America) and `es-MX` (a Mexican overlay on `es-419`). Portuguese: `pt-BR` and `pt-PT`.
 - **Size.** Our 21 catalogs are 1.4 MB (about 67 KB each; Indic scripts 120 KB or more). 53 more would add roughly 4 MB to a build, and to the web build too
   unless catalogs load on demand.
 - **Review.** The repository already records AI-assisted catalogs with a note that no native speaker has reviewed them (`ATTRIBUTION.md`). The same row
@@ -200,9 +277,8 @@ Counts of Studio's 75: covered by us 22, wave 1: 28, wave 2: 17, wave 3: 7, vari
 
 ## Proposed next steps
 
-1. **Native review of wave 1** (see the table above), one language at a time, crediting the reviewer in `ATTRIBUTION.md`.
-2. **Wave 2** in its own pull request: the plural rules for Lithuanian, Latvian, Slovenian, Romanian, Hebrew, Macedonian and Icelandic
-   (and a lookup for Guarani), right-to-left checks for Hebrew, Persian and Urdu, and screenshots for Devanagari, Bengali, Telugu, Thai and Lao.
-3. **Raise `CRAFT_FONTS_REF`** to `83c36c8` or later so Tamil, Bengali and Telugu (and Lao, at `baf0f2c`) show without an installed font.
-4. **Wave 3** after the six missing scripts (Ethiopic, Thaana, Armenian, Khmer, Myanmar, Sinhala) are added to `craft-fonts`.
-5. **Portuguese (Portugal)** as a second Portuguese catalog, if we decide to split `pt`.
+1. **Native review of all three waves** (see the tables above), one language at a time, crediting the reviewer in `ATTRIBUTION.md`.
+2. **Ethiopic, Armenian, Myanmar, Thaana, Khmer and Sinhala faces in craft-fonts** (Noto Sans, SIL OFL), and the two Pashto letters in its
+   Arabic face, so release builds show wave 3 without an installed font.
+3. **Mirrored layout** for right-to-left interfaces (Arabic, Hebrew, Persian, Urdu, Pashto, Dhivehi), once a native speaker has reviewed one.
+4. **craft-fonts in the web build**, so the deployed site can show the script languages.

@@ -1,0 +1,1695 @@
+# DraftCraft Khmer (ខ្មែរ) interface catalog — original translations.
+# License: MIT OR Apache-2.0 (the repository LICENSE-MIT and LICENSE-APACHE).
+# Written from DraftCraft's English strings by WithShalom (Shalom) with Claude Code (AI-assisted); not yet reviewed by a native speaker.
+# No proprietary translations or other products' string tables were consulted or copied.
+# UTF-8: context<TAB>English source<TAB>translation.
+# Empty context = ordinary label; @plural = |-separated plural forms with {n}.
+# Keep command IDs, keywords, technology/product names and user data unchanged.
+	  Cancel  	  បោះបង់  
+	  OK  	  យល់ព្រម  
+	 or [	 ឬ [
+	% of all commits	% នៃ commit ទាំងអស់
+	* Wildcard Match	* ផ្គូផ្គង Wildcard
+	*VARIES*	*ខុសៗគ្នា*
+	+  |  Top  |  2D Wireframe	+  |  ខាងលើ  |  2D ខ្សែស៊ុម
+	+Bin	+ប៊ីណារី
+	+LOC	+ជួរកូដ
+	1 Viewport	ច្រកមើល 1
+	2 Points	2 ចំណុច
+	2 Viewports	ច្រកមើល 2
+	2D Solid	2D សូលីដ
+	3 Points	3 ចំណុច
+	3 Viewports	ច្រកមើល 3
+	3D Face	3D ផ្ទៃ
+	3D Mouse	កណ្ដុរ 3D
+	3D Mouse Navigation	ការរុករកដោយកណ្ដុរ 3D
+	3D Mouse...	កណ្ដុរ 3D...
+	3D Operations	ប្រតិបត្តិការ 3D
+	3D Polyline	3D ពហុបន្ទាត់
+	3D mouse busy, possibly 3DxWare or missing device permissions	កណ្ដុរ 3D រវល់ ប្រហែលដោយសារ 3DxWare ឬខ្វះសិទ្ធិឧបករណ៍
+	3D mouse connected	កណ្ដុរ 3D បានភ្ជាប់
+	3D mouse disconnected	កណ្ដុរ 3D បានផ្ដាច់
+	3D mouse input could not be started	មិនអាចចាប់ផ្ដើមការបញ្ចូលពីកណ្ដុរ 3D បានទេ
+	3D mouse input is unavailable on this platform	ការបញ្ចូលពីកណ្ដុរ 3D មិនមាននៅលើប្រព័ន្ធនេះទេ
+	4 Viewports	ច្រកមើល 4
+	< Less than	< តូចជាង
+	<> Not Equal	<> មិនស្មើ
+	= Equals	= ស្មើ
+	> Greater than	> ធំជាង
+	A built-in table: editing it keeps an edited copy in the drawing.	តារាងស្រាប់៖ ការកែវានឹងរក្សាច្បាប់ចម្លងដែលបានកែក្នុងគំនូរ។
+	A drawing opened from a file keeps that file's format.	គំនូរដែលបើកពីឯកសារ រក្សាទម្រង់របស់ឯកសារនោះ។
+	A variable name starts with a letter and has only letters, digits and _	ឈ្មោះអថេរចាប់ផ្ដើមដោយអក្សរ ហើយមានតែអក្សរ លេខ និង _
+	About	អំពី
+	About DraftCraft	អំពី DraftCraft
+	Absolute	ដាច់ខាត
+	Accessibility	ភាពងាយស្រួលប្រើ
+	Add	បន្ថែម
+	Add Current Scale	បន្ថែមមាត្រដ្ឋានបច្ចុប្បន្ន
+	Add Leader	បន្ថែមបន្ទាត់ចង្អុល
+	Add Vertex	បន្ថែមកំពូល
+	Add/Delete Scales...	បន្ថែម/លុបមាត្រដ្ឋាន...
+	Additional angles	មុំបន្ថែម
+	Align	តម្រឹម
+	Align Text	តម្រឹមអត្ថបទ
+	Aligned	តម្រឹមស្រប
+	All	ទាំងអស់
+	All Annotation Objects	វត្ថុចំណារពន្យល់ទាំងអស់
+	All Scales	មាត្រដ្ឋានទាំងអស់
+	All Used Layers	ស្រទាប់ដែលបានប្រើទាំងអស់
+	All files	ឯកសារទាំងអស់
+	An array that would create more objects than this is refused.	អារេដែលនឹងបង្កើតវត្ថុច្រើនជាងនេះ ត្រូវបានបដិសេធ។
+	Angle	មុំ
+	Angular	មុំ
+	Annotation Visibility	ភាពមើលឃើញនៃចំណារពន្យល់
+	Annotation scale	មាត្រដ្ឋានចំណារពន្យល់
+	Annotative Object Scale	មាត្រដ្ឋានវត្ថុចំណារពន្យល់
+	Annotative Update	ធ្វើបច្ចុប្បន្នភាពចំណារពន្យល់
+	Apparent Intersection	ចំណុចប្រសព្វប្រហាក់ប្រហែល
+	Append to current selection set	បន្ថែមទៅសំណុំជម្រើសបច្ចុប្បន្ន
+	Apply	អនុវត្ត
+	Apply to:	អនុវត្តចំពោះ៖
+	Apply true color	អនុវត្តពណ៌ពិត
+	Arc	ធ្នូ
+	Arc Length	ប្រវែងធ្នូ
+	Area	ផ្ទៃក្រឡា
+	Arrange Panel	រៀបចំបន្ទះ
+	Array	អារេ
+	Attach	ភ្ជាប់
+	Attach DWG...	ភ្ជាប់ DWG...
+	Attribute	លក្ខណៈ
+	Attribute Definition	និយមន័យលក្ខណៈ
+	Attribute Display	ការបង្ហាញលក្ខណៈ
+	Audit	ត្រួតពិនិត្យ
+	Auto (system language)	ស្វ័យប្រវត្តិ (ភាសាប្រព័ន្ធ)
+	Auto Constrain	កំហិតស្វ័យប្រវត្តិ
+	AutoConstrain	កំហិតស្វ័យប្រវត្តិ
+	Automatic save every	រក្សាទុកស្វ័យប្រវត្តិរៀងរាល់
+	Automatic save file location	ទីតាំងឯកសាររក្សាទុកស្វ័យប្រវត្តិ
+	Axis, End	អ័ក្ស ចុង
+	Base	មូលដ្ឋាន
+	Baseline	បន្ទាត់មូលដ្ឋាន
+	Batch Publish	ផ្សាយជាបាច់
+	Batch Publish...	ផ្សាយជាបាច់...
+	Binary assets added	ឯកសារប៊ីណារីដែលបានបន្ថែម
+	Binary assets removed	ឯកសារប៊ីណារីដែលបានដកចេញ
+	Bind	ចងភ្ជាប់
+	Bind...	ចងភ្ជាប់...
+	Blend	លាយបញ្ចូល
+	Block	ប្លុក
+	Block Attribute Manager...	កម្មវិធីគ្រប់គ្រងលក្ខណៈប្លុក...
+	Block Description...	ការពិពណ៌នាប្លុក...
+	Block Editor	កម្មវិធីកែប្លុក
+	Block Reference	ឯកសារយោងប្លុក
+	Block...	ប្លុក...
+	Blocks	ប្លុក
+	Blue	ខៀវ
+	Bold	ដិត
+	Boolean	ប៊ូលីន
+	Boundary	ព្រំដែន
+	Boundary...	ព្រំដែន...
+	Box	ប្រអប់
+	Break	បំបែក
+	Break At Point	បំបែកត្រង់ចំណុច
+	Bring Above Objects	នាំមកលើវត្ថុ
+	Bring Annotations to Front	នាំចំណារពន្យល់មកមុខ
+	Bring to Front	នាំមកមុខគេ
+	Bulleted list	បញ្ជីចំណុច
+	ByBlock	ByBlock
+	ByColor	ByColor
+	ByLayer	ByLayer
+	DraftCraft Help	ជំនួយ DraftCraft
+	DraftCraft keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts.	DraftCraft រក្សាចំណូលចិត្ត មុខងារស្នាបវត្ថុ និងកុងតាក់គូរទាំងនេះសម្រាប់គណនីរបស់អ្នក ហើយស្ដារវាឡើងវិញពេលចាប់ផ្ដើម។
+	Calibrate	ក្រិតតាមខ្នាត
+	Calibrate 3D Mouse	ក្រិតខ្នាតកណ្ដុរ 3D
+	Cancel	បោះបង់
+	Cartesian (x, y)	កាតេស្យង់ (x, y)
+	Center	ផ្ចិត
+	Center Line	បន្ទាត់ផ្ចិត
+	Center Mark	សញ្ញាផ្ចិត
+	Center X	ផ្ចិត X
+	Center Y	ផ្ចិត Y
+	Center Z	ផ្ចិត Z
+	Center, Diameter	ផ្ចិត អង្កត់ផ្ចិត
+	Center, Radius	ផ្ចិត កាំ
+	Center, Start, Angle	ផ្ចិត ចំណុចចាប់ផ្ដើម មុំ
+	Center, Start, End	ផ្ចិត ចំណុចចាប់ផ្ដើម ចុង
+	Center, Start, Length	ផ្ចិត ចំណុចចាប់ផ្ដើម ប្រវែង
+	Chamfer	កាត់ជ្រុង
+	Change Space	ប្ដូរលំហ
+	Change to Current Layer	ប្ដូរទៅស្រទាប់បច្ចុប្បន្ន
+	Changed: {n}	បានប្ដូរ៖ {n}
+	Changes apply at once and are kept for next time.	ការប្ដូរអនុវត្តភ្លាមៗ ហើយរក្សាទុកសម្រាប់លើកក្រោយ។
+	Circle	រង្វង់
+	Circumference	បរិមាត្ររង្វង់
+	Clear	សម្អាត
+	Clear Command History	សម្អាតប្រវត្តិពាក្យបញ្ជា
+	Reset Suggestion Order	កំណត់លំដាប់ការណែនាំឡើងវិញ
+	Clear History	សម្អាតប្រវត្តិ
+	Clip	កាត់ផ្នែក
+	Clip Viewport	កាត់ផ្នែកច្រកមើល
+	Clipboard	ក្ដារតម្បៀតខ្ទាស់
+	Close	បិទ
+	Close All	បិទទាំងអស់
+	Close All Other Drawings	បិទគំនូរផ្សេងទៀតទាំងអស់
+	Close Array Editing	បិទការកែអារេ
+	Close Comparison	បិទការប្រៀបធៀប
+	Export Comparison	នាំចេញការប្រៀបធៀប
+	Closed	បិទជិត
+	Coincident	ចំណុចជួបគ្នា
+	Collapse Palettes	បង្រួមផាឡែត
+	Collapse Tool Sets	បង្រួមសំណុំឧបករណ៍
+	Collinear	នៅលើបន្ទាត់តែមួយ
+	Color	ពណ៌
+	Color 8	ពណ៌ 8
+	Color 9	ពណ៌ 9
+	Color Index	លិបិក្រមពណ៌
+	Color-dependent	អាស្រ័យលើពណ៌
+	Color...	ពណ៌...
+	Command Aliases	ឈ្មោះហៅពាក្យបញ្ជា
+	Command History	ប្រវត្តិពាក្យបញ្ជា
+	Command Line	បន្ទាត់ពាក្យបញ្ជា
+	Command Line History Lines	ចំនួនជួរប្រវត្តិបន្ទាត់ពាក្យបញ្ជា
+	Command Reference	ឯកសារយោងពាក្យបញ្ជា
+	Command line history	ប្រវត្តិបន្ទាត់ពាក្យបញ្ជា
+	Commits	Commit
+	Company	ក្រុមហ៊ុន
+	Compare Drawings...	ប្រៀបធៀបគំនូរ...
+	Computer-aided design and drafting: an open-source, clean-room CAD application written in pure Rust.	ការរចនា និងការគូរប្លង់ដោយកុំព្យូទ័រ៖ កម្មវិធី CAD ប្រភពបើកចំហ clean-room ដែលសរសេរដោយ Rust សុទ្ធ។
+	Concentric	ផ្ចិតរួម
+	Cone	កោណ
+	Constraint Bars	របារកំហិត
+	Constraint Settings	ការកំណត់កំហិត
+	Construction Line	បន្ទាត់សំណង់
+	Contents	មាតិកា
+	Continue	បន្ត
+	Contributors	អ្នករួមចំណែក
+	Control Vertices	កំពូលត្រួតពិនិត្យ
+	Convert	បម្លែង
+	Convert to Arc	បម្លែងទៅធ្នូ
+	Convert to Line	បម្លែងទៅបន្ទាត់
+	Copy	ចម្លង
+	Copy Full File Path	ចម្លងផ្លូវឯកសារពេញ
+	Copy History	ចម្លងប្រវត្តិ
+	Copy Layout	ចម្លងប្លង់
+	Copy Nested Objects	ចម្លងវត្ថុខាងក្នុង
+	Copy Selection	ចម្លងជម្រើស
+	Copy as JSON	ចម្លងជា JSON
+	Copy with Base Point	ចម្លងជាមួយចំណុចមូលដ្ឋាន
+	Count	រាប់
+	Count List	បញ្ជីរាប់
+	Count Table	តារាងរាប់
+	Create Block	បង្កើតប្លុក
+	Creates a user parameter	បង្កើតប៉ារ៉ាម៉ែត្រអ្នកប្រើ
+	Crosshair size	ទំហំសញ្ញាបូក
+	Ctrl+Enter to finish	Ctrl+Enter ដើម្បីបញ្ចប់
+	Current Scale Only	តែមាត្រដ្ឋានបច្ចុប្បន្ន
+	Current layer	ស្រទាប់បច្ចុប្បន្ន
+	Current selection	ជម្រើសបច្ចុប្បន្ន
+	Current: {color}	បច្ចុប្បន្ន៖ {color}
+	Cut	កាត់
+	Cut with Base Point	កាត់ជាមួយចំណុចមូលដ្ឋាន
+	Cyan	ស៊ីយ៉ាន
+	Cylinder	ស៊ីឡាំង
+	DWG	DWG
+	DWG Reference...	ឯកសារយោង DWG...
+	DXF	DXF
+	Dark	ងងឹត
+	Data Extraction...	ទាញយកទិន្នន័យ...
+	Data Link...	តំណទិន្នន័យ...
+	Default	លំនាំដើម
+	Default Save Format	ទម្រង់រក្សាទុកលំនាំដើម
+	Default Save Version	កំណែរក្សាទុកលំនាំដើម
+	Default save version	កំណែរក្សាទុកលំនាំដើម
+	Define Attributes	កំណត់លក្ខណៈ
+	Define Attributes...	កំណត់លក្ខណៈ...
+	Defined width	ទទឹងដែលបានកំណត់
+	Degree	ដឺក្រេ
+	Degrees of Freedom	ដឺក្រេនៃសេរីភាព
+	Degrees of freedom: {n}	ដឺក្រេនៃសេរីភាព៖ {n}
+	Delete	លុប
+	Delete Column	លុបជួរឈរ
+	Delete Constraints	លុបកំហិត
+	Delete Current Scale	លុបមាត្រដ្ឋានបច្ចុប្បន្ន
+	Delete Dimension Style	លុបរចនាប័ទ្មវិមាត្រ
+	Delete Duplicate Objects	លុបវត្ថុស្ទួន
+	Delete Layer	លុបស្រទាប់
+	Delete Layer State	លុបស្ថានភាពស្រទាប់
+	Delete Layout	លុបប្លង់
+	Delete Row	លុបជួរដេក
+	Delete Text Style	លុបរចនាប័ទ្មអត្ថបទ
+	Delta X	Delta X
+	Delta Y	Delta Y
+	Description	ការពិពណ៌នា
+	Deselect All	ឈប់ជ្រើសទាំងអស់
+	Detach	ផ្ដាច់
+	Diameter	អង្កត់ផ្ចិត
+	Dim style	រចនាប័ទ្មវិមាត្រ
+	Dimension	វិមាត្រ
+	Dimension Break	បំបែកវិមាត្រ
+	Dimension Edit	កែវិមាត្រ
+	Dimension Objects Only	តែវត្ថុវិមាត្រ
+	Dimension Space	គម្លាតវិមាត្រ
+	Dimension Style Override	ការជំនួសរចនាប័ទ្មវិមាត្រ
+	Dimension Style...	រចនាប័ទ្មវិមាត្រ...
+	Dimension Text Edit	កែអត្ថបទវិមាត្រ
+	Dimension style	រចនាប័ទ្មវិមាត្រ
+	Dimensional Constraint	កំហិតវិមាត្រ
+	Dimensional Constraint Parameters	ប៉ារ៉ាម៉ែត្រកំហិតវិមាត្រ
+	Dimensional Constraints	កំហិតវិមាត្រ
+	Disassociate Dimensions	ផ្ដាច់ទំនាក់ទំនងវិមាត្រ
+	Display	ការបង្ហាញ
+	Display name	ឈ្មោះបង្ហាញ
+	Display plot styles	បង្ហាញរចនាប័ទ្មបោះពុម្ព
+	Distance	ចម្ងាយ
+	Divide	ចែក
+	Do not plot (click: plot)	កុំបោះពុម្ព (ចុច៖ បោះពុម្ព)
+	Donut	ដូណាត់
+	Double-click to edit the description	ចុចពីរដងដើម្បីកែការពិពណ៌នា
+	Down	ចុះក្រោម
+	Drafting	ការគូរប្លង់
+	Drafting Settings	ការកំណត់ការគូរ
+	Drafting Settings...	ការកំណត់ការគូរ...
+	Draw	គូរ
+	Draw Order	លំដាប់គូរ
+	Drawing (DWG)	គំនូរ (DWG)
+	Drawing (DXF)	គំនូរ (DXF)
+	Drawing Limits	ដែនកំណត់គំនូរ
+	Drawing Recovery Manager...	កម្មវិធីគ្រប់គ្រងការស្ដារគំនូរ...
+	Drawing Template (DWT)	គំរូគំនូរ (DWT)
+	Drawing Utilities	ឧបករណ៍ប្រើប្រាស់គំនូរ
+	Drawing as bytes	គំនូរជាបៃ
+	Drawings (DWG, DXF)	គំនូរ (DWG, DXF)
+	Drawings with no file yet are saved in the default version. 0 minutes turns automatic save off.	គំនូរដែលមិនទាន់មានឯកសារ ត្រូវរក្សាទុកក្នុងកំណែលំនាំដើម។ 0 នាទីបិទការរក្សាទុកស្វ័យប្រវត្តិ។
+	Dynamic	ឌីណាមិក
+	Dynamic Dimensions	វិមាត្រឌីណាមិក
+	Dynamic Input	ការបញ្ចូលឌីណាមិក
+	Dynamic Input (F12)	ការបញ្ចូលឌីណាមិក (F12)
+	Edit	កែសម្រួល
+	Edit Array	កែអារេ
+	Edit Attributes...	កែលក្ខណៈ...
+	Edit Table Cell	កែក្រឡាតារាង
+	Edit Text...	កែអត្ថបទ...
+	Elevation	នីវ៉ូកម្ពស់
+	Ellipse	អេលីប
+	Elliptical Arc	ធ្នូអេលីប
+	Enable 3D mouse navigation	បើកការរុករកដោយកណ្ដុរ 3D
+	Enable Dynamic Input (F12)	បើកការបញ្ចូលឌីណាមិក (F12)
+	End Object Isolation	បញ្ចប់ការញែកវត្ថុ
+	End Width	ទទឹងចុង
+	End X	ចុង X
+	End Y	ចុង Y
+	End angle	មុំចុង
+	Endpoint	ចំណុចចុង
+	Enter	Enter
+	Enter Top, Zero or Bottom.	បញ្ចូល Top, Zero ឬ Bottom។
+	Enter a fit data option	បញ្ចូលជម្រើសទិន្នន័យសម
+	Enter a pattern name	បញ្ចូលឈ្មោះលំនាំ
+	Enter a vertex editing option	បញ្ចូលជម្រើសកែកំពូល
+	Enter an option	បញ្ចូលជម្រើស
+	Enter angle of xline	បញ្ចូលមុំនៃបន្ទាត់សំណង់
+	Enter angle of xline (0)	បញ្ចូលមុំនៃបន្ទាត់សំណង់ (0)
+	Enter area of rectangle in current units	បញ្ចូលផ្ទៃក្រឡាចតុកោណកែងជាឯកតាបច្ចុប្បន្ន
+	Enter attribute prompt	បញ្ចូលសំណួរលក្ខណៈ
+	Enter attribute tag name	បញ្ចូលឈ្មោះស្លាកលក្ខណៈ
+	Enter attribute value	បញ្ចូលតម្លៃលក្ខណៈ
+	Enter block name	បញ្ចូលឈ្មោះប្លុក
+	Enter constraint type	បញ្ចូលប្រភេទកំហិត
+	Enter continuity	បញ្ចូលភាពជាប់
+	Enter default attribute value	បញ្ចូលតម្លៃលក្ខណៈលំនាំដើម
+	Enter degree of spline	បញ្ចូលដឺក្រេនៃស្ព្លាញ
+	Enter delta angle	បញ្ចូលមុំកំណើន
+	Enter delta length	បញ្ចូលប្រវែងកំណើន
+	Enter dimension text	បញ្ចូលអត្ថបទវិមាត្រ
+	Enter dimension text (<> = measurement)	បញ្ចូលអត្ថបទវិមាត្រ (<> = ការវាស់)
+	Enter dimension value or [name=expression]	បញ្ចូលតម្លៃវិមាត្រ ឬ [name=expression]
+	Enter dimension variable name to override	បញ្ចូលឈ្មោះអថេរវិមាត្រដែលត្រូវជំនួស
+	Enter justification type	បញ្ចូលប្រភេទការតម្រឹម
+	Enter leader text	បញ្ចូលអត្ថបទបន្ទាត់ចង្អុល
+	Enter mline scale	បញ្ចូលមាត្រដ្ឋាន mline
+	Enter mode	បញ្ចូលមុខងារ
+	Enter name of block to insert	បញ្ចូលឈ្មោះប្លុកដែលត្រូវបញ្ចូល
+	Enter new text	បញ្ចូលអត្ថបទថ្មី
+	Enter next point	បញ្ចូលចំណុចបន្ទាប់
+	Enter number of columns	បញ្ចូលចំនួនជួរឈរ
+	Enter number of data rows	បញ្ចូលចំនួនជួរទិន្នន័យ
+	Enter number of items	បញ្ចូលចំនួនធាតុ
+	Enter number of items along path	បញ្ចូលចំនួនធាតុតាមផ្លូវ
+	Enter number of sides	បញ្ចូលចំនួនជ្រុង
+	Enter number of turns	បញ្ចូលចំនួនជុំ
+	Enter percentage length	បញ្ចូលប្រវែងជាភាគរយ
+	Enter rectangle length	បញ្ចូលប្រវែងចតុកោណកែង
+	Enter rectangle width	បញ្ចូលទទឹងចតុកោណកែង
+	Enter scale factor	បញ្ចូលកត្តាមាត្រដ្ឋាន
+	Enter text	បញ្ចូលអត្ថបទ
+	Enter text (use \P for new paragraphs)	បញ្ចូលអត្ថបទ (ប្រើ \P សម្រាប់កថាខណ្ឌថ្មី)
+	Enter the number of segments	បញ្ចូលចំនួនផ្នែក
+	Enter twist direction of helix	បញ្ចូលទិសរមួលនៃខ្សែរង្វេល
+	Entire drawing	គំនូរទាំងមូល
+	Equal	ស្មើ
+	Erase	លុប
+	Evaluate	វាយតម្លៃ
+	Exclude from new selection set	មិនរាប់បញ្ចូលក្នុងសំណុំជម្រើសថ្មី
+	Explode	បំបែកធាតុ
+	Export	នាំចេញ
+	Export Table	នាំចេញតារាង
+	Export to PDF...	នាំចេញជា PDF...
+	Export...	នាំចេញ...
+	Expression	កន្សោម
+	Extend	ពន្លាត
+	Extension	ផ្នែកបន្ត
+	Extents	វិសាលភាព
+	External Reference	ឯកសារយោងខាងក្រៅ
+	External References	ឯកសារយោងខាងក្រៅ
+	Extrude	រុញចេញ
+	File	ឯកសារ
+	File Tab	ផ្ទាំងឯកសារ
+	Fillet	មូលជ្រុង
+	Filter	តម្រង
+	Filters	តម្រង
+	Find and Replace	ស្វែងរក និងជំនួស
+	Find...	ស្វែងរក...
+	First	ទីមួយ
+	First commit	commit ដំបូង
+	Fit Points	ចំណុចសម
+	Fix	ចាក់សោទីតាំង
+	Flatten Objects	ធ្វើវត្ថុឲ្យរាបស្មើ
+	Format	ទម្រង់
+	Freehand	គូរដោយដៃ
+	Freeze	បង្កក
+	Freeze Layer	បង្កកស្រទាប់
+	Freeze in new viewports	បង្កកក្នុងច្រកមើលថ្មី
+	Freeze/Thaw	បង្កក/រំលាយ
+	Freeze/Thaw in all viewports	បង្កក/រំលាយក្នុងច្រកមើលទាំងអស់
+	Freeze/Thaw in the current viewport	បង្កក/រំលាយក្នុងច្រកមើលបច្ចុប្បន្ន
+	From	ពី
+	From Template...	ពីគំរូ...
+	General	ទូទៅ
+	Geometric Center	ផ្ចិតធរណីមាត្រ
+	Geometric Constraint	កំហិតធរណីមាត្រ
+	Geometric Constraints	កំហិតធរណីមាត្រ
+	Geometry	ធរណីមាត្រ
+	Get Variable	យកអថេរ
+	Get View	យកទិដ្ឋភាព
+	Get from the Drawing	យកពីគំនូរ
+	Global	សកល
+	Global width	ទទឹងសកល
+	Grab bag	ផ្សេងៗ
+	Gradient	ពណ៌ជម្រាល
+	Gradient...	ពណ៌ជម្រាល...
+	Grayscale	ពណ៌ប្រផេះ
+	Green	បៃតង
+	Grid (F7)	ក្រឡាចត្រង្គ (F7)
+	Grid Display	ការបង្ហាញក្រឡាចត្រង្គ
+	Grid On (F7)	បើកក្រឡាចត្រង្គ (F7)
+	Grid snap	ស្នាបក្រឡាចត្រង្គ
+	Grid spacing	គម្លាតក្រឡាចត្រង្គ
+	Grip Edit	កែដោយចំណុចចាប់
+	Grip Mirror	ឆ្លុះដោយចំណុចចាប់
+	Grip Option	ជម្រើសចំណុចចាប់
+	Grip Rotate	បង្វិលដោយចំណុចចាប់
+	Grip Scale	ប្ដូរមាត្រដ្ឋានដោយចំណុចចាប់
+	Grip Stretch	ទាញពន្លូតដោយចំណុចចាប់
+	Grip size	ទំហំចំណុចចាប់
+	Group	ក្រុម
+	Group Edit	កែក្រុម
+	Group Options	ជម្រើសក្រុម
+	Group Selection	ការជ្រើសក្រុម
+	Hatch	ហាច់
+	Hatch Edit	កែហាច់
+	Hatch Pattern	លំនាំហាច់
+	Hatch Patterns	លំនាំហាច់
+	Hatch...	ហាច់...
+	Height	កម្ពស់
+	Height: {height}	កម្ពស់៖ {height}
+	Helix	ខ្សែរង្វេល
+	Help	ជំនួយ
+	Hide All	លាក់ទាំងអស់
+	Hide All Constraint Bars	លាក់របារកំហិតទាំងអស់
+	Hide All Dynamic Dimensions	លាក់វិមាត្រឌីណាមិកទាំងអស់
+	Hide DraftCraft	លាក់ DraftCraft
+	Hide Layer List	លាក់បញ្ជីស្រទាប់
+	Hide Objects	លាក់វត្ថុ
+	Hide Others	លាក់ផ្សេងទៀត
+	Hide Palette	លាក់ផាឡែត
+	Hide Palettes	លាក់ផាឡែត
+	History	ប្រវត្តិ
+	Hold Shift to add to the selection	សង្កត់ Shift ដើម្បីបន្ថែមទៅជម្រើស
+	Home	ដើម
+	Horizontal	ផ្ដេក
+	HorizontalDistance	ចម្ងាយផ្ដេក
+	How to apply:	របៀបអនុវត្ត៖
+	ID Point	ចំណុច ID
+	Import	នាំចូល
+	Import...	នាំចូល...
+	In	ពង្រីក
+	In-window Menu Bar	របារម៉ឺនុយក្នុងបង្អួច
+	Include in new selection set	រាប់បញ្ចូលក្នុងសំណុំជម្រើសថ្មី
+	Increment angle	មុំកំណើន
+	Index Color	ពណ៌លិបិក្រម
+	Index color: {index}	ពណ៌លិបិក្រម៖ {index}
+	Infer Constraints	សន្និដ្ឋានកំហិត
+	Inquiry	ការសាកសួរ
+	Insert	បញ្ចូល
+	Insert Block	បញ្ចូលប្លុក
+	Insert Column	បញ្ចូលជួរឈរ
+	Insert Row	បញ្ចូលជួរដេក
+	Insert Table Formula	បញ្ចូលរូបមន្តតារាង
+	Insert tab	ផ្ទាំងបញ្ចូល
+	Insert this block	បញ្ចូលប្លុកនេះ
+	Insertion	ការបញ្ចូល
+	Insertion X	ការបញ្ចូល X
+	Insertion Y	ការបញ្ចូល Y
+	Insertion Z	ការបញ្ចូល Z
+	Inspect Constraints	ពិនិត្យកំហិត
+	Inspect Drawing	ពិនិត្យគំនូរ
+	Inspection	ការត្រួតពិនិត្យ
+	Interface Language	ភាសាចំណុចប្រទាក់
+	Interface Theme	រូបរាងចំណុចប្រទាក់
+	Interface language	ភាសាចំណុចប្រទាក់
+	Interface theme	រូបរាងចំណុចប្រទាក់
+	Intersect	ប្រសព្វ
+	Intersection	ចំណុចប្រសព្វ
+	Isolate	ញែក
+	Isolate Layer	ញែកស្រទាប់
+	Isolate Objects	ញែកវត្ថុ
+	Isometric Drafting	ការគូរអ៊ីសូម៉ែត្រ
+	Isometric Plane	ប្លង់អ៊ីសូម៉ែត្រ
+	Isometric snap	ស្នាបអ៊ីសូម៉ែត្រ
+	Jogged	បត់
+	Jogged Linear	លីនេអ៊ែរបត់
+	Join	តភ្ជាប់
+	Keep an editable copy of this table in the drawing	រក្សាច្បាប់ចម្លងដែលអាចកែបាននៃតារាងនេះក្នុងគំនូរ
+	Keep the system cursor visible over the drawing area	ឲ្យទស្សន៍ទ្រនិចប្រព័ន្ធមើលឃើញលើផ្ទៃគូរ
+	Language	ភាសា
+	Largest array	អារេធំបំផុត
+	Last	ចុងក្រោយ
+	Last commit	commit ចុងក្រោយ
+	Layer	ស្រទាប់
+	Layer Delete	លុបស្រទាប់
+	Layer Match	ផ្គូផ្គងស្រទាប់
+	Layer Merge	បញ្ចូលស្រទាប់រួមគ្នា
+	Layer Off	បិទស្រទាប់
+	Layer Properties	លក្ខណសម្បត្តិស្រទាប់
+	Layer Properties Manager	កម្មវិធីគ្រប់គ្រងលក្ខណសម្បត្តិស្រទាប់
+	Layer Properties Manager — current viewport	កម្មវិធីគ្រប់គ្រងលក្ខណសម្បត្តិស្រទាប់ — ច្រកមើលបច្ចុប្បន្ន
+	Layer State	ស្ថានភាពស្រទាប់
+	Layer States Manager...	កម្មវិធីគ្រប់គ្រងស្ថានភាពស្រទាប់...
+	Layer Tools	ឧបករណ៍ស្រទាប់
+	Layer contains objects (double-click to make current)	ស្រទាប់មានវត្ថុ (ចុចពីរដងដើម្បីធ្វើជាបច្ចុប្បន្ន)
+	Layer is empty (double-click to make current)	ស្រទាប់ទទេ (ចុចពីរដងដើម្បីធ្វើជាបច្ចុប្បន្ន)
+	Layers	ស្រទាប់
+	Layers Palette	ផាឡែតស្រទាប់
+	Layers displayed: {shown} of {total}.   Current layer: {layer}	ស្រទាប់ដែលបង្ហាញ៖ {shown} នៃ {total}។   ស្រទាប់បច្ចុប្បន្ន៖ {layer}
+	Layout	ប្លង់
+	Layout list	បញ្ជីប្លង់
+	Layout paper	ក្រដាសប្លង់
+	Layout {name}: {table}	ប្លង់ {name}៖ {table}
+	Leader	បន្ទាត់ចង្អុល
+	Leaders Only	តែបន្ទាត់ចង្អុល
+	Left	ឆ្វេង
+	Left device button: zoom extents. Right device button: calibrate.	ប៊ូតុងឆ្វេងនៃឧបករណ៍៖ ពង្រីកពេញវិសាលភាព។ ប៊ូតុងស្ដាំនៃឧបករណ៍៖ ក្រិតខ្នាត។
+	Length	ប្រវែង
+	Length X	ប្រវែង X
+	Length Y	ប្រវែង Y
+	Lengthen	ពន្លូត
+	Light	ភ្លឺ
+	Line	បន្ទាត់
+	Line delta	ភាពខុសគ្នានៃជួរ
+	Linear	លីនេអ៊ែរ
+	Lines +/−	ជួរ +/−
+	Lines added	ជួរដែលបានបន្ថែម
+	Lines deleted	ជួរដែលបានលុប
+	Lines of Command History	ចំនួនជួរប្រវត្តិពាក្យបញ្ជា
+	Linetype	ប្រភេទបន្ទាត់
+	Linetype Scale	មាត្រដ្ឋានប្រភេទបន្ទាត់
+	Linetype scale	មាត្រដ្ឋានប្រភេទបន្ទាត់
+	Linetype...	ប្រភេទបន្ទាត់...
+	Lineweight	កម្រាស់បន្ទាត់
+	Lineweight...	កម្រាស់បន្ទាត់...
+	List	បញ្ជី
+	List Blocks	បញ្ជីប្លុក
+	List Dimension Styles	បញ្ជីរចនាប័ទ្មវិមាត្រ
+	List Groups	បញ្ជីក្រុម
+	List Layer States	បញ្ជីស្ថានភាពស្រទាប់
+	List Layouts	បញ្ជីប្លង់
+	List System Variables	បញ្ជីអថេរប្រព័ន្ធ
+	List Text Styles	បញ្ជីរចនាប័ទ្មអត្ថបទ
+	Load all	ផ្ទុកទាំងអស់
+	Load...	ផ្ទុក...
+	Loaded	បានផ្ទុក
+	Loaded linetypes	ប្រភេទបន្ទាត់ដែលបានផ្ទុក
+	Lock	ចាក់សោ
+	Lock Layer	ចាក់សោស្រទាប់
+	Lock viewport	ចាក់សោច្រកមើល
+	Lock/Unlock	ចាក់សោ/ដោះសោ
+	Loft	ឡូហ្វ
+	Ltscale	មាត្រដ្ឋានប្រភេទបន្ទាត់
+	MIT OR Apache-2.0. Not affiliated with Autodesk, Inc.	MIT OR Apache-2.0។ មិនមានទំនាក់ទំនងជាមួយ Autodesk, Inc. ទេ។
+	MODEL	ម៉ូដែល
+	MText	MText
+	Magenta	ស្វាយ
+	Major line every	បន្ទាត់ធំរៀងរាល់
+	Make Current	ធ្វើជាបច្ចុប្បន្ន
+	Make Object's Layer Current	ធ្វើស្រទាប់របស់វត្ថុជាបច្ចុប្បន្ន
+	Make it a block of this drawing, keeping its layer names	ធ្វើវាជាប្លុកនៃគំនូរនេះ ដោយរក្សាឈ្មោះស្រទាប់របស់វា
+	Make it a block of this drawing; its layers become NAME$0$LAYER	ធ្វើវាជាប្លុកនៃគំនូរនេះ ស្រទាប់របស់វាក្លាយជា NAME$0$LAYER
+	Make...	បង្កើត...
+	Match Layer	ផ្គូផ្គងស្រទាប់
+	Match Properties	ផ្គូផ្គងលក្ខណសម្បត្តិ
+	Measure	វាស់
+	Measure Distance	វាស់ចម្ងាយ
+	Measure Geometry	វាស់ធរណីមាត្រ
+	Merge Cells	បញ្ចូលក្រឡារួមគ្នា
+	Merged PRs	PR ដែលបានបញ្ចូល
+	Mid Between 2 Points	កណ្ដាលរវាង 2 ចំណុច
+	Midpoint	ចំណុចកណ្ដាល
+	Mirror	ឆ្លុះ
+	Model	ម៉ូដែល
+	Model Space (in viewport)	លំហម៉ូដែល (ក្នុងច្រកមើល)
+	Model background	ផ្ទៃខាងក្រោយម៉ូដែល
+	Modeling	ការធ្វើម៉ូដែល
+	Models	ម៉ូដែល
+	Modify	កែប្រែ
+	More toolbar commands	ពាក្យបញ្ជារបារឧបករណ៍ច្រើនទៀត
+	Move	ផ្លាស់ទី
+	Move sideways to pan; push/pull or twist to zoom.	រំកិលទៅចំហៀងដើម្បីអូសទិដ្ឋភាព រុញ/ទាញ ឬបង្វិលដើម្បីពង្រីកបង្រួម។
+	Multileader	បន្ទាត់ចង្អុលច្រើន
+	Multileader Style...	រចនាប័ទ្មបន្ទាត់ចង្អុលច្រើន...
+	Multileader style	រចនាប័ទ្មបន្ទាត់ចង្អុលច្រើន
+	Multiline	បន្ទាត់ស្របច្រើន
+	Multiline Style...	រចនាប័ទ្មបន្ទាត់ស្របច្រើន...
+	Multiline Text	អត្ថបទច្រើនជួរ
+	Multiline Text...	អត្ថបទច្រើនជួរ...
+	Multiline...	បន្ទាត់ស្របច្រើន...
+	Multiple	ច្រើន
+	Multiple Point	ចំណុចច្រើន
+	My	របស់ខ្ញុំ
+	My properties: not available yet	លក្ខណសម្បត្តិរបស់ខ្ញុំ៖ មិនទាន់មាននៅឡើយ
+	Name	ឈ្មោះ
+	Name (A–Z)	ឈ្មោះ (A–Z)
+	Named	ដែលមានឈ្មោះ
+	Named Viewports...	ច្រកមើលដែលមានឈ្មោះ...
+	Named Views...	ទិដ្ឋភាពដែលមានឈ្មោះ...
+	Nearest	ជិតបំផុត
+	New	ថ្មី
+	New (metric)	ថ្មី (ម៉ែត្រ)
+	New CTB	CTB ថ្មី
+	New Drawing	គំនូរថ្មី
+	New Drawing (⌘N)	គំនូរថ្មី (⌘N)
+	New Drawing...	គំនូរថ្មី...
+	New Layer	ស្រទាប់ថ្មី
+	New Layout	ប្លង់ថ្មី
+	New STB	STB ថ្មី
+	New VP Freeze	បង្កកក្នុង VP ថ្មី
+	New Viewports...	ច្រកមើលថ្មី...
+	New from Template...	ថ្មីពីគំរូ...
+	New layout	ប្លង់ថ្មី
+	New state name	ឈ្មោះស្ថានភាពថ្មី
+	New style	រចនាប័ទ្មថ្មី
+	Next Change	ការប្ដូរបន្ទាប់
+	No	ទេ
+	No blocks defined in this drawing.	គ្មានប្លុកកំណត់ក្នុងគំនូរនេះទេ។
+	No contributor data was built into this copy.	គ្មានទិន្នន័យអ្នករួមចំណែកត្រូវបានបញ្ចូលក្នុងច្បាប់ចម្លងនេះទេ។
+	No external references are attached.	គ្មានឯកសារយោងខាងក្រៅត្រូវបានភ្ជាប់ទេ។
+	No model credits were built into this copy.	គ្មានការទទួលស្គាល់ម៉ូដែលត្រូវបានបញ្ចូលក្នុងច្បាប់ចម្លងនេះទេ។
+	No plot style tables.	គ្មានតារាងរចនាប័ទ្មបោះពុម្ពទេ។
+	No saved layer states	គ្មានស្ថានភាពស្រទាប់ដែលបានរក្សាទុក
+	No selection	គ្មានជម្រើស
+	No supported 3D mouse found	រកមិនឃើញកណ្ដុរ 3D ដែលគាំទ្រ
+	Node	ថ្នាំង
+	None	គ្មាន
+	Normal	ធម្មតា
+	Not Found	រកមិនឃើញ
+	Not available	មិនមាន
+	Not available yet	មិនទាន់មាននៅឡើយ
+	Not loaded	មិនបានផ្ទុក
+	Numbered list	បញ្ជីលេខរៀង
+	OK	យល់ព្រម
+	Object	វត្ថុ
+	Object Snap	ស្នាបវត្ថុ
+	Object Snap (F3)	ស្នាបវត្ថុ (F3)
+	Object Snap On (F3)	បើកស្នាបវត្ថុ (F3)
+	Object Snap Tracking	តាមដានស្នាបវត្ថុ
+	Object Snap Tracking (F11)	តាមដានស្នាបវត្ថុ (F11)
+	Object Snap Tracking Settings	ការកំណត់តាមដានស្នាបវត្ថុ
+	Object snap aperture	ប្រហោងស្នាបវត្ថុ
+	Object snap marker size	ទំហំសញ្ញាស្នាបវត្ថុ
+	Object type:	ប្រភេទវត្ថុ៖
+	Oblique	ទ្រេត
+	Off	បិទ
+	Offset	អុហ្វសិត
+	On	បើក
+	On/Off	បើក/បិទ
+	Only in this drawing: {n}	តែក្នុងគំនូរនេះ៖ {n}
+	Only in {name}: {n}	តែក្នុង {name}៖ {n}
+	Oops	ស្ដារវត្ថុដែលបានលុប
+	Open	បើក
+	Open (⌘O)	បើក (⌘O)
+	Open Sample Drawing	បើកគំនូរគំរូ
+	Open Xref	បើក Xref
+	Open a drawing first.	សូមបើកគំនូរជាមុនសិន។
+	Open and Save	បើក និងរក្សាទុក
+	Open sample drawing	បើកគំនូរគំរូ
+	Open...	បើក...
+	Operator:	ប្រមាណវិធី៖
+	Options	ជម្រើស
+	Options...	ជម្រើស...
+	Orbit	គោចរ
+	Ordinate	អរដោនេ
+	Ortho (F8)	Ortho (F8)
+	Ortho Mode	មុខងារ Ortho
+	Ortho Mode (F8)	មុខងារ Ortho (F8)
+	Osnap Settings...	ការកំណត់ Osnap...
+	Out	បង្រួម
+	Over-constrained	កំហិតលើស
+	Overlay	ត្រួតលើ
+	Override	ជំនួស
+	PAPER	ក្រដាស
+	PRs	PR
+	Page Setup Manager	កម្មវិធីគ្រប់គ្រងការរៀបចំទំព័រ
+	Page Setup Manager...	កម្មវិធីគ្រប់គ្រងការរៀបចំទំព័រ...
+	Pan	អូសទិដ្ឋភាព
+	Pan Down	អូសទិដ្ឋភាពចុះក្រោម
+	Pan Left	អូសទិដ្ឋភាពទៅឆ្វេង
+	Pan Right	អូសទិដ្ឋភាពទៅស្ដាំ
+	Pan Up	អូសទិដ្ឋភាពឡើងលើ
+	Pan sensitivity	ភាពរសើបនៃការអូសទិដ្ឋភាព
+	Paper Space	លំហក្រដាស
+	Parallel	ស្រប
+	Parameters Manager	កម្មវិធីគ្រប់គ្រងប៉ារ៉ាម៉ែត្រ
+	Parametric	ប៉ារ៉ាម៉ែត្រិក
+	Paste	បិទភ្ជាប់
+	Paste as Block	បិទភ្ជាប់ជាប្លុក
+	Paste to Command Line	បិទភ្ជាប់ទៅបន្ទាត់ពាក្យបញ្ជា
+	Paste to Original Coordinates	បិទភ្ជាប់ទៅកូអរដោនេដើម
+	Path Array	អារេតាមផ្លូវ
+	Pattern	លំនាំ
+	Percent	ភាគរយ
+	Perpendicular	កែង
+	Pickbox size	ទំហំប្រអប់ជ្រើស
+	Plot	បោះពុម្ព
+	Plot (click: do not plot)	បោះពុម្ព (ចុច៖ កុំបោះពុម្ព)
+	Plot Preview	មើលមុនការបោះពុម្ព
+	Plot Style Manager	កម្មវិធីគ្រប់គ្រងរចនាប័ទ្មបោះពុម្ព
+	Plot Style Manager...	កម្មវិធីគ្រប់គ្រងរចនាប័ទ្មបោះពុម្ព...
+	Plot Style...	រចនាប័ទ្មបោះពុម្ព...
+	Plot Styles...	រចនាប័ទ្មបោះពុម្ព...
+	Plot Window	បង្អួចបោះពុម្ព
+	Plot style	រចនាប័ទ្មបោះពុម្ព
+	Plot style attached to	រចនាប័ទ្មបោះពុម្ពភ្ជាប់ទៅ
+	Plot style table	តារាងរចនាប័ទ្មបោះពុម្ព
+	Plot table type	ប្រភេទតារាងបោះពុម្ព
+	Plotter Manager	កម្មវិធីគ្រប់គ្រងផ្លុតទ័រ
+	Plotter Manager...	កម្មវិធីគ្រប់គ្រងផ្លុតទ័រ...
+	Plus/minus	បូក/ដក
+	Point	ចំណុច
+	Point Filters	តម្រងចំណុច
+	Point Style...	រចនាប័ទ្មចំណុច...
+	Polar (distance < angle)	ប៉ូល (ចម្ងាយ < មុំ)
+	Polar Array	អារេប៉ូល
+	Polar Tracking	ការតាមដានប៉ូល
+	Polar Tracking (F10)	ការតាមដានប៉ូល (F10)
+	Polar Tracking On (F10)	បើកការតាមដានប៉ូល (F10)
+	Polar angle measurement	ការវាស់មុំប៉ូល
+	Polar distance	ចម្ងាយប៉ូល
+	Polar: {distance} < {angle}°	ប៉ូល៖ {distance} < {angle}°
+	PolarSnap	ស្នាបប៉ូល
+	Polygon	ពហុកោណ
+	Polygonal	ពហុកោណ
+	Polygonal Viewport	ច្រកមើលពហុកោណ
+	Polyline	ពហុបន្ទាត់
+	Polyline Edit	កែពហុបន្ទាត់
+	Position X	ទីតាំង X
+	Position Y	ទីតាំង Y
+	Position Z	ទីតាំង Z
+	Previous	មុន
+	Previous Change	ការប្ដូរមុន
+	Previous Layer	ស្រទាប់មុន
+	Primitives	រូបរាងមូលដ្ឋាន
+	Print	បោះពុម្ព
+	Print...	បោះពុម្ព...
+	Profiles	ប្រវត្តិរូប
+	Properties	លក្ខណសម្បត្តិ
+	Properties Inspector	កម្មវិធីពិនិត្យលក្ខណសម្បត្តិ
+	Properties:	លក្ខណសម្បត្តិ៖
+	Proxy	ប្រូកស៊ី
+	Purge	សម្អាតចោល
+	Pyramid	ពីរ៉ាមីត
+	Quadrant	ចំណុចមួយភាគបួន
+	Query Entities	សាកសួរធាតុ
+	Quick	រហ័ស
+	Quick Dimension	វិមាត្ររហ័ស
+	Quick Properties	លក្ខណសម្បត្តិរហ័ស
+	Quick Select	ជ្រើសរហ័ស
+	Quick Select Properties	លក្ខណសម្បត្តិជ្រើសរហ័ស
+	Quick Select...	ជ្រើសរហ័ស...
+	QuickCalc	ម៉ាស៊ីនគិតលេខរហ័ស
+	QuickCalc Pick	ជ្រើសពីម៉ាស៊ីនគិតលេខរហ័ស
+	Quit DraftCraft	ចាកចេញពី DraftCraft
+	Radius	កាំ
+	Raster Image	រូបភាពរ៉ាស្ទ័រ
+	Ray	កាំរស្មី
+	Read-only	សម្រាប់តែអាន
+	Real name	ឈ្មោះពិត
+	Realtime	ពេលវេលាជាក់ស្ដែង
+	Reassociate Dimensions	ភ្ជាប់ទំនាក់ទំនងវិមាត្រឡើងវិញ
+	Recalculate Table Formulas	គណនារូបមន្តតារាងឡើងវិញ
+	Recent	ថ្មីៗ
+	Recent Commands	ពាក្យបញ្ជាថ្មីៗ
+	Recent Input	ការបញ្ចូលថ្មីៗ
+	Recover...	ស្ដារ...
+	Rectangle	ចតុកោណកែង
+	Rectangular	ចតុកោណកែង
+	Rectangular Array	អារេចតុកោណកែង
+	Rectangular snap	ស្នាបចតុកោណកែង
+	Red	ក្រហម
+	Redo	ធ្វើវិញ
+	Redo (⇧⌘Z)	ធ្វើវិញ (⇧⌘Z)
+	Redraw	គូរឡើងវិញ
+	Reference Manager	កម្មវិធីគ្រប់គ្រងឯកសារយោង
+	Reference Name	ឈ្មោះឯកសារយោង
+	References: {n}	ឯកសារយោង៖ {n}
+	Regen	បង្កើតឡើងវិញ
+	Regen All	បង្កើតឡើងវិញទាំងអស់
+	Region	តំបន់
+	Region/Mass Properties	លក្ខណសម្បត្តិតំបន់/ម៉ាស
+	Reinitialize	ចាប់ផ្ដើមឡើងវិញ
+	Relative	ធៀប
+	Relative to last segment	ធៀបនឹងផ្នែកចុងក្រោយ
+	Release the 3D mouse to calibrate its resting position	លែងកណ្ដុរ 3D ដើម្បីក្រិតខ្នាតទីតាំងសម្រាករបស់វា
+	Reload	ផ្ទុកឡើងវិញ
+	Reload All	ផ្ទុកឡើងវិញទាំងអស់
+	Remove	ដកចេញ
+	Remove Leader	ដកបន្ទាត់ចង្អុលចេញ
+	Remove Vertex	ដកកំពូលចេញ
+	Remove the viewport override	ដកការជំនួសច្រកមើលចេញ
+	Rename Dimension Style	ប្ដូរឈ្មោះរចនាប័ទ្មវិមាត្រ
+	Rename Layer	ប្ដូរឈ្មោះស្រទាប់
+	Rename Layer State	ប្ដូរឈ្មោះស្ថានភាពស្រទាប់
+	Rename Layout	ប្ដូរឈ្មោះប្លង់
+	Rename Text Style	ប្ដូរឈ្មោះរចនាប័ទ្មអត្ថបទ
+	Rename...	ប្ដូរឈ្មោះ...
+	Repeat {command}	ធ្វើ {command} ម្ដងទៀត
+	Replace Block...	ជំនួសប្លុក...
+	Requires a point (x,y, @dx,dy or @d<a).	ត្រូវការចំណុចមួយ (x,y, @dx,dy ឬ @d<a)។
+	Reset Palettes	កំណត់ផាឡែតឡើងវិញ
+	Reset Panel Layout	កំណត់ប្លង់បន្ទះឡើងវិញ
+	Reset keeps the interface language.	ការកំណត់ឡើងវិញរក្សាភាសាចំណុចប្រទាក់។
+	Reset to Defaults	កំណត់ទៅលំនាំដើមវិញ
+	Restore	ស្ដារ
+	Restore Layer State	ស្ដារស្ថានភាពស្រទាប់
+	Reverse	បញ្ច្រាស
+	Reverse the order	បញ្ច្រាសលំដាប់
+	Reverse zoom direction	បញ្ច្រាសទិសពង្រីកបង្រួម
+	Revision Cloud	ពពកកែប្រែ
+	Revolve	បង្វិលជុំ
+	Right	ស្ដាំ
+	Rotate	បង្វិល
+	Rotation	ការបង្វិល
+	Run Script...	ដំណើរការស្គ្រីប...
+	SVG drawings (SVG, SVGZ)	គំនូរ SVG (SVG, SVGZ)
+	Save	រក្សាទុក
+	Save (⌘S)	រក្សាទុក (⌘S)
+	Save As	រក្សាទុកជា
+	Save As...	រក្សាទុកជា...
+	Save Layer State	រក្សាទុកស្ថានភាពស្រទាប់
+	Save State	រក្សាទុកស្ថានភាព
+	Save new drawings as	រក្សាទុកគំនូរថ្មីជា
+	Saved Path	ផ្លូវដែលបានរក្សាទុក
+	Scale	មាត្រដ្ឋាន
+	Scale List...	បញ្ជីមាត្រដ្ឋាន...
+	Screen magnifiers, screen readers and recorders follow the system cursor.	កម្មវិធីពង្រីកអេក្រង់ កម្មវិធីអានអេក្រង់ និងកម្មវិធីថត តាមទស្សន៍ទ្រនិចប្រព័ន្ធ។
+	Screening	ការធ្វើឲ្យស្រអាប់
+	Search for layer	ស្វែងរកស្រទាប់
+	Search for parameter	ស្វែងរកប៉ារ៉ាម៉ែត្រ
+	Search for pattern	ស្វែងរកលំនាំ
+	Second and next points:	ចំណុចទីពីរ និងបន្ទាប់៖
+	Select	ជ្រើសរើស
+	Select 2D polyline	ជ្រើសរើសពហុបន្ទាត់ 2D
+	Select All	ជ្រើសរើសទាំងអស់
+	Select Objects	ជ្រើសរើសវត្ថុ
+	Select Similar	ជ្រើសរើសវត្ថុស្រដៀង
+	Select a 2D polyline.	ជ្រើសរើសពហុបន្ទាត់ 2D មួយ។
+	Select a block reference.	ជ្រើសរើសឯកសារយោងប្លុកមួយ។
+	Select a circle or arc.	ជ្រើសរើសរង្វង់ ឬធ្នូមួយ។
+	Select a closed polyline	ជ្រើសរើសពហុបន្ទាត់បិទជិតមួយ
+	Select a closed polyline, circle, ellipse or closed spline.	ជ្រើសរើសពហុបន្ទាត់បិទជិត រង្វង់ អេលីប ឬស្ព្លាញបិទជិតមួយ។
+	Select a closed polyline.	ជ្រើសរើសពហុបន្ទាត់បិទជិតមួយ។
+	Select a curve as the path.	ជ្រើសរើសខ្សែកោងមួយជាផ្លូវ។
+	Select a dimension constraint type	ជ្រើសរើសប្រភេទកំហិតវិមាត្រ
+	Select a line object	ជ្រើសរើសវត្ថុបន្ទាត់មួយ
+	Select a line object.	ជ្រើសរើសវត្ថុបន្ទាត់មួយ។
+	Select a line or an arc.	ជ្រើសរើសបន្ទាត់ ឬធ្នូមួយ។
+	Select a line or polyline segment	ជ្រើសរើសបន្ទាត់ ឬផ្នែកពហុបន្ទាត់មួយ
+	Select a line, arc or open polyline.	ជ្រើសរើសបន្ទាត់ ធ្នូ ឬពហុបន្ទាត់បើកចំហមួយ។
+	Select a line, arc, circle, polyline, ellipse or spline as the path.	ជ្រើសរើសបន្ទាត់ ធ្នូ រង្វង់ ពហុបន្ទាត់ អេលីប ឬស្ព្លាញមួយជាផ្លូវ។
+	Select a line, circle, arc or polyline segment.	ជ្រើសរើសបន្ទាត់ រង្វង់ ធ្នូ ឬផ្នែកពហុបន្ទាត់មួយ។
+	Select a line.	ជ្រើសរើសបន្ទាត់មួយ។
+	Select a polyline.	ជ្រើសរើសពហុបន្ទាត់មួយ។
+	Select a text, mtext, attribute definition or dimension.	ជ្រើសរើសអត្ថបទ mtext និយមន័យលក្ខណៈ ឬវិមាត្រមួយ។
+	Select an annotation object	ជ្រើសរើសវត្ថុចំណារពន្យល់មួយ
+	Select an arc or circle	ជ្រើសរើសធ្នូ ឬរង្វង់មួយ
+	Select an arc.	ជ្រើសរើសធ្នូមួយ។
+	Select an object	ជ្រើសរើសវត្ថុមួយ
+	Select an object to change	ជ្រើសរើសវត្ថុដែលត្រូវប្ដូរ
+	Select an object to measure	ជ្រើសរើសវត្ថុដែលត្រូវវាស់
+	Select an object.	ជ្រើសរើសវត្ថុមួយ។
+	Select an open curve.	ជ្រើសរើសខ្សែកោងបើកចំហមួយ។
+	Select an open line, arc, polyline, ellipse arc or spline.	ជ្រើសរើសបន្ទាត់ ធ្នូ ពហុបន្ទាត់ ធ្នូអេលីប ឬស្ព្លាញបើកចំហមួយ។
+	Select arc or circle	ជ្រើសរើសធ្នូ ឬរង្វង់
+	Select arc or polyline arc segment	ជ្រើសរើសធ្នូ ឬផ្នែកធ្នូនៃពហុបន្ទាត់
+	Select arc style	ជ្រើសរើសរចនាប័ទ្មធ្នូ
+	Select arc, circle, line	ជ្រើសរើសធ្នូ រង្វង់ បន្ទាត់
+	Select at least two objects to join.	ជ្រើសរើសវត្ថុយ៉ាងហោចណាស់ពីរដើម្បីតភ្ជាប់។
+	Select circle or arc to add center mark	ជ្រើសរើសរង្វង់ ឬធ្នូដើម្បីបន្ថែមសញ្ញាផ្ចិត
+	Select closed objects (regions, closed polylines, circles).	ជ្រើសរើសវត្ថុបិទជិត (តំបន់ ពហុបន្ទាត់បិទជិត រង្វង់)។
+	Select first line	ជ្រើសរើសបន្ទាត់ទីមួយ
+	Select first line or arc	ជ្រើសរើសបន្ទាត់ ឬធ្នូទីមួយ
+	Select first object	ជ្រើសរើសវត្ថុទីមួយ
+	Select first point	ជ្រើសរើសចំណុចទីមួយ
+	Select nested objects to copy	ជ្រើសរើសវត្ថុខាងក្នុងដែលត្រូវចម្លង
+	Select object	ជ្រើសរើសវត្ថុ
+	Select object to dimension	ជ្រើសរើសវត្ថុដែលត្រូវដាក់វិមាត្រ
+	Select object to divide	ជ្រើសរើសវត្ថុដែលត្រូវចែក
+	Select object to extend or shift-select to trim	ជ្រើសរើសវត្ថុដែលត្រូវពន្លាត ឬជ្រើសដោយ Shift ដើម្បីកាត់តម្រឹម
+	Select object to measure	ជ្រើសរើសវត្ថុដែលត្រូវវាស់
+	Select object to offset	ជ្រើសរើសវត្ថុដែលត្រូវអុហ្វសិត
+	Select object to trim or shift-select to extend	ជ្រើសរើសវត្ថុដែលត្រូវកាត់តម្រឹម ឬជ្រើសដោយ Shift ដើម្បីពន្លាត
+	Select objects	ជ្រើសរើសវត្ថុ
+	Select objects (crossing window first corner)	ជ្រើសរើសវត្ថុ (ជ្រុងទីមួយនៃបង្អួចកាត់ឆ្លង)
+	Select objects first, then choose a command	ជ្រើសរើសវត្ថុជាមុន បន្ទាប់មកជ្រើសពាក្យបញ្ជា
+	Select objects to array.	ជ្រើសរើសវត្ថុដែលត្រូវធ្វើអារេ។
+	Select objects to stretch by crossing-window or crossing-polygon...	ជ្រើសរើសវត្ថុដែលត្រូវទាញពន្លូតដោយបង្អួចកាត់ឆ្លង ឬពហុកោណកាត់ឆ្លង...
+	Select objects:	ជ្រើសរើសវត្ថុ៖
+	Select one polyline (Multiple is available through the JSON form).	ជ្រើសរើសពហុបន្ទាត់មួយ (Multiple មានតាមរយៈទម្រង់ JSON)។
+	Select path curve	ជ្រើសរើសខ្សែកោងផ្លូវ
+	Select point or object	ជ្រើសរើសចំណុច ឬវត្ថុ
+	Select polyline	ជ្រើសរើសពហុបន្ទាត់
+	Select second line	ជ្រើសរើសបន្ទាត់ទីពីរ
+	Select second line or shift-select to apply corner	ជ្រើសរើសបន្ទាត់ទីពីរ ឬជ្រើសដោយ Shift ដើម្បីអនុវត្តជ្រុង
+	Select second object	ជ្រើសរើសវត្ថុទីពីរ
+	Select second object or shift-select to apply corner	ជ្រើសរើសវត្ថុទីពីរ ឬជ្រើសដោយ Shift ដើម្បីអនុវត្តជ្រុង
+	Select second point	ជ្រើសរើសចំណុចទីពីរ
+	Select spline	ជ្រើសរើសស្ព្លាញ
+	Select symmetry line	ជ្រើសរើសបន្ទាត់ស៊ីមេទ្រី
+	Select two points	ជ្រើសរើសចំណុចពីរ
+	Selection	ជម្រើស
+	Selection Cycling	ការជ្រើសរើសជារង្វិល
+	Send Hatches to Back	បញ្ជូនហាច់ទៅក្រោយគេ
+	Send Under Objects	បញ្ជូនទៅក្រោមវត្ថុ
+	Send to Back	បញ្ជូនទៅក្រោយគេ
+	Services	សេវាកម្ម
+	Set Current	កំណត់ជាបច្ចុប្បន្ន
+	Set Current Dimension Style	កំណត់រចនាប័ទ្មវិមាត្របច្ចុប្បន្ន
+	Set Current Text Style	កំណត់រចនាប័ទ្មអត្ថបទបច្ចុប្បន្ន
+	Set Current Viewport	កំណត់ច្រកមើលបច្ចុប្បន្ន
+	Set Layer Properties	កំណត់លក្ខណសម្បត្តិស្រទាប់
+	Set Properties	កំណត់លក្ខណសម្បត្តិ
+	Set Table Cell	កំណត់ក្រឡាតារាង
+	Set Table Cell Style	កំណត់រចនាប័ទ្មក្រឡាតារាង
+	Set Variable	កំណត់អថេរ
+	Set View	កំណត់ទិដ្ឋភាព
+	Settings...	ការកំណត់...
+	Share	ចែករំលែក
+	Show	បង្ហាញ
+	Show All	បង្ហាញទាំងអស់
+	Show All Constraint Bars	បង្ហាញរបារកំហិតទាំងអស់
+	Show All Dynamic Dimensions	បង្ហាញវិមាត្រឌីណាមិកទាំងអស់
+	Show Annotative Objects	បង្ហាញវត្ថុចំណារពន្យល់
+	Show Layer List	បង្ហាញបញ្ជីស្រទាប់
+	Show Quick Properties for selected objects	បង្ហាញលក្ខណសម្បត្តិរហ័សសម្រាប់វត្ថុដែលបានជ្រើស
+	Show System Cursor	បង្ហាញទស្សន៍ទ្រនិចប្រព័ន្ធ
+	Show and hide the tools of this category	បង្ហាញ និងលាក់ឧបករណ៍នៃប្រភេទនេះ
+	Show command prompting near the crosshairs	បង្ហាញសំណួរពាក្យបញ្ជានៅជិតសញ្ញាបូក
+	Show in Tool Sets	បង្ហាញក្នុងសំណុំឧបករណ៍
+	Show/Hide Lineweight	បង្ហាញ/លាក់កម្រាស់បន្ទាត់
+	Show/Hide Transparency	បង្ហាញ/លាក់ភាពថ្លា
+	Single Line Text	អត្ថបទមួយជួរ
+	Single Point	ចំណុចតែមួយ
+	Single...	តែមួយ...
+	Smooth	រលោង
+	Snap	ស្នាប
+	Snap Mode	មុខងារស្នាប
+	Snap Mode (F9)	មុខងារស្នាប (F9)
+	Snap On (F9)	បើកស្នាប (F9)
+	Snap Overrides	ការជំនួសស្នាប
+	Snap X spacing	គម្លាតស្នាប X
+	Snap and Grid	ស្នាប និងក្រឡាចត្រង្គ
+	Snap type	ប្រភេទស្នាប
+	Snap, grid, polar tracking and Dynamic Input:	ស្នាប ក្រឡាចត្រង្គ ការតាមដានប៉ូល និងការបញ្ចូលឌីណាមិក៖
+	Solid	សូលីដ
+	Solid Editing	ការកែសូលីដ
+	Sort	តម្រៀប
+	Specify a point	បញ្ជាក់ចំណុចមួយ
+	Specify a scale for the hatch pattern	បញ្ជាក់មាត្រដ្ឋានសម្រាប់លំនាំហាច់
+	Specify a second extension line origin	បញ្ជាក់ប្រភពបន្ទាត់បន្លាយទីពីរ
+	Specify an angle for the hatch pattern	បញ្ជាក់មុំសម្រាប់លំនាំហាច់
+	Specify angle end point	បញ្ជាក់ចំណុចចុងនៃមុំ
+	Specify angle of dimension line	បញ្ជាក់មុំនៃបន្ទាត់វិមាត្រ
+	Specify angle of dimension text	បញ្ជាក់មុំនៃអត្ថបទវិមាត្រ
+	Specify angle start point	បញ្ជាក់ចំណុចចាប់ផ្ដើមនៃមុំ
+	Specify angle vertex	បញ្ជាក់កំពូលមុំ
+	Specify angle vertex point	បញ្ជាក់ចំណុចកំពូលមុំ
+	Specify arc length dimension location	បញ្ជាក់ទីតាំងវិមាត្រប្រវែងធ្នូ
+	Specify axis endpoint of ellipse	បញ្ជាក់ចំណុចចុងអ័ក្សនៃអេលីប
+	Specify base diameter	បញ្ជាក់អង្កត់ផ្ចិតបាត
+	Specify base point	បញ្ជាក់ចំណុចមូលដ្ឋាន
+	Specify base point or displacement (drag with the middle mouse button for realtime pan)	បញ្ជាក់ចំណុចមូលដ្ឋាន ឬការផ្លាស់ទី (អូសដោយប៊ូតុងកណ្ដាលកណ្ដុរដើម្បីអូសទិដ្ឋភាពពេលវេលាជាក់ស្ដែង)
+	Specify base radius	បញ្ជាក់កាំបាត
+	Specify center of donut	បញ្ជាក់ផ្ចិតនៃដូណាត់
+	Specify center of ellipse	បញ្ជាក់ផ្ចិតនៃអេលីប
+	Specify center of polygon	បញ្ជាក់ផ្ចិតនៃពហុកោណ
+	Specify center point for circle	បញ្ជាក់ចំណុចផ្ចិតសម្រាប់រង្វង់
+	Specify center point of arc	បញ្ជាក់ចំណុចផ្ចិតនៃធ្នូ
+	Specify center point of arc (hold Ctrl to switch direction)	បញ្ជាក់ចំណុចផ្ចិតនៃធ្នូ (សង្កត់ Ctrl ដើម្បីប្ដូរទិស)
+	Specify center point of array	បញ្ជាក់ចំណុចផ្ចិតនៃអារេ
+	Specify center point of base	បញ្ជាក់ចំណុចផ្ចិតនៃបាត
+	Specify corner of viewport	បញ្ជាក់ជ្រុងនៃច្រកមើល
+	Specify corner of window, enter a scale factor (nX or nXP)	បញ្ជាក់ជ្រុងនៃបង្អួច បញ្ចូលកត្តាមាត្រដ្ឋាន (nX ឬ nXP)
+	Specify diameter of circle	បញ្ជាក់អង្កត់ផ្ចិតនៃរង្វង់
+	Specify dimension arc line location	បញ្ជាក់ទីតាំងធ្នូវិមាត្រ
+	Specify dimension line location	បញ្ជាក់ទីតាំងបន្ទាត់វិមាត្រ
+	Specify distance between turns	បញ្ជាក់ចម្ងាយរវាងជុំ
+	Specify distance to other axis	បញ្ជាក់ចម្ងាយទៅអ័ក្សផ្សេងទៀត
+	Specify end angle	បញ្ជាក់មុំចុង
+	Specify end point of arc	បញ្ជាក់ចំណុចចុងនៃធ្នូ
+	Specify end point of arc (hold Ctrl to switch direction)	បញ្ជាក់ចំណុចចុងនៃធ្នូ (សង្កត់ Ctrl ដើម្បីប្ដូរទិស)
+	Specify ending width	បញ្ជាក់ទទឹងចុង
+	Specify ending width for next segment	បញ្ជាក់ទទឹងចុងសម្រាប់ផ្នែកបន្ទាប់
+	Specify endpoint of arc	បញ្ជាក់ចំណុចចុងនៃធ្នូ
+	Specify endpoint of axis	បញ្ជាក់ចំណុចចុងនៃអ័ក្ស
+	Specify endpoint of line	បញ្ជាក់ចំណុចចុងនៃបន្ទាត់
+	Specify feature location	បញ្ជាក់ទីតាំងលក្ខណៈពិសេស
+	Specify fillet radius	បញ្ជាក់កាំមូលជ្រុង
+	Specify fillet radius for rectangles	បញ្ជាក់កាំមូលជ្រុងសម្រាប់ចតុកោណកែង
+	Specify first angle endpoint	បញ្ជាក់ចំណុចចុងមុំទីមួយ
+	Specify first chamfer distance	បញ្ជាក់ចម្ងាយកាត់ជ្រុងទីមួយ
+	Specify first chamfer distance for rectangles	បញ្ជាក់ចម្ងាយកាត់ជ្រុងទីមួយសម្រាប់ចតុកោណកែង
+	Specify first constraint point	បញ្ជាក់ចំណុចកំហិតទីមួយ
+	Specify first corner	បញ្ជាក់ជ្រុងទីមួយ
+	Specify first corner point	បញ្ជាក់ចំណុចជ្រុងទីមួយ
+	Specify first destination point	បញ្ជាក់ចំណុចគោលដៅទីមួយ
+	Specify first end point of circle's diameter	បញ្ជាក់ចំណុចចុងទីមួយនៃអង្កត់ផ្ចិតរង្វង់
+	Specify first endpoint of edge	បញ្ជាក់ចំណុចចុងទីមួយនៃគែម
+	Specify first extension line origin	បញ្ជាក់ប្រភពបន្ទាត់បន្លាយទីមួយ
+	Specify first point	បញ្ជាក់ចំណុចទីមួយ
+	Specify first point of mirror line	បញ្ជាក់ចំណុចទីមួយនៃបន្ទាត់ឆ្លុះ
+	Specify first point on circle	បញ្ជាក់ចំណុចទីមួយលើរង្វង់
+	Specify first point on circle: _tan to	បញ្ជាក់ចំណុចទីមួយលើរង្វង់៖ _tan to
+	Specify first source point	បញ្ជាក់ចំណុចប្រភពទីមួយ
+	Specify height	បញ្ជាក់កម្ពស់
+	Specify helix height	បញ្ជាក់កម្ពស់ខ្សែរង្វេល
+	Specify included angle	បញ្ជាក់មុំរួមបញ្ចូល
+	Specify included angle (hold Ctrl to switch direction)	បញ្ជាក់មុំរួមបញ្ចូល (សង្កត់ Ctrl ដើម្បីប្ដូរទិស)
+	Specify insertion base point	បញ្ជាក់ចំណុចមូលដ្ឋាននៃការបញ្ចូល
+	Specify insertion point	បញ្ជាក់ចំណុចបញ្ចូល
+	Specify inside diameter of donut	បញ្ជាក់អង្កត់ផ្ចិតខាងក្នុងនៃដូណាត់
+	Specify leader arrowhead location	បញ្ជាក់ទីតាំងក្បាលព្រួញនៃបន្ទាត់ចង្អុល
+	Specify leader endpoint	បញ្ជាក់ចំណុចចុងនៃបន្ទាត់ចង្អុល
+	Specify leader landing location	បញ្ជាក់ទីតាំងចុះចតនៃបន្ទាត់ចង្អុល
+	Specify length for rectangles	បញ្ជាក់ប្រវែងសម្រាប់ចតុកោណកែង
+	Specify length of chord	បញ្ជាក់ប្រវែងខ្សែធ្នូ
+	Specify length of chord (hold Ctrl to switch direction)	បញ្ជាក់ប្រវែងខ្សែធ្នូ (សង្កត់ Ctrl ដើម្បីប្ដូរទិស)
+	Specify length of segment	បញ្ជាក់ប្រវែងផ្នែក
+	Specify line width for rectangles	បញ្ជាក់ទទឹងបន្ទាត់សម្រាប់ចតុកោណកែង
+	Specify location for new vertex	បញ្ជាក់ទីតាំងសម្រាប់កំពូលថ្មី
+	Specify minimum length of arc	បញ្ជាក់ប្រវែងអប្បបរមានៃធ្នូ
+	Specify new end point	បញ្ជាក់ចំណុចចុងថ្មី
+	Specify new location for marked vertex	បញ្ជាក់ទីតាំងថ្មីសម្រាប់កំពូលដែលបានសម្គាល់
+	Specify new width for all segments	បញ្ជាក់ទទឹងថ្មីសម្រាប់ផ្នែកទាំងអស់
+	Specify next point	បញ្ជាក់ចំណុចបន្ទាប់
+	Specify offset distance	បញ្ជាក់ចម្ងាយអុហ្វសិត
+	Specify opposite corner	បញ្ជាក់ជ្រុងទល់មុខ
+	Specify other corner point	បញ្ជាក់ចំណុចជ្រុងផ្សេងទៀត
+	Specify other endpoint of axis	បញ្ជាក់ចំណុចចុងផ្សេងទៀតនៃអ័ក្ស
+	Specify outside diameter of donut	បញ្ជាក់អង្កត់ផ្ចិតខាងក្រៅនៃដូណាត់
+	Specify point	បញ្ជាក់ចំណុច
+	Specify point on object for first tangent of circle	បញ្ជាក់ចំណុចលើវត្ថុសម្រាប់តង់សង់ទីមួយនៃរង្វង់
+	Specify point on object for second tangent of circle	បញ្ជាក់ចំណុចលើវត្ថុសម្រាប់តង់សង់ទីពីរនៃរង្វង់
+	Specify point on side to offset	បញ្ជាក់ចំណុចនៅខាងដែលត្រូវអុហ្វសិត
+	Specify radius of arc	បញ្ជាក់កាំនៃធ្នូ
+	Specify radius of arc (hold Ctrl to switch direction)	បញ្ជាក់កាំនៃធ្នូ (សង្កត់ Ctrl ដើម្បីប្ដូរទិស)
+	Specify radius of circle	បញ្ជាក់កាំនៃរង្វង់
+	Specify rotation angle	បញ្ជាក់មុំបង្វិល
+	Specify rotation angle of text	បញ្ជាក់មុំបង្វិលនៃអត្ថបទ
+	Specify scale factor	បញ្ជាក់កត្តាមាត្រដ្ឋាន
+	Specify second angle endpoint	បញ្ជាក់ចំណុចចុងមុំទីពីរ
+	Specify second break point	បញ្ជាក់ចំណុចបំបែកទីពីរ
+	Specify second chamfer distance for rectangles	បញ្ជាក់ចម្ងាយកាត់ជ្រុងទីពីរសម្រាប់ចតុកោណកែង
+	Specify second constraint point	បញ្ជាក់ចំណុចកំហិតទីពីរ
+	Specify second destination point	បញ្ជាក់ចំណុចគោលដៅទីពីរ
+	Specify second end point of circle's diameter	បញ្ជាក់ចំណុចចុងទីពីរនៃអង្កត់ផ្ចិតរង្វង់
+	Specify second endpoint of edge	បញ្ជាក់ចំណុចចុងទីពីរនៃគែម
+	Specify second extension line origin	បញ្ជាក់ប្រភពបន្ទាត់បន្លាយទីពីរ
+	Specify second point	បញ្ជាក់ចំណុចទីពីរ
+	Specify second point of arc	បញ្ជាក់ចំណុចទីពីរនៃធ្នូ
+	Specify second point of mirror line	បញ្ជាក់ចំណុចទីពីរនៃបន្ទាត់ឆ្លុះ
+	Specify second point on circle	បញ្ជាក់ចំណុចទីពីរលើរង្វង់
+	Specify second point on circle: _tan to	បញ្ជាក់ចំណុចទីពីរលើរង្វង់៖ _tan to
+	Specify second point or <use first point as displacement>	បញ្ជាក់ចំណុចទីពីរ ឬ <ប្រើចំណុចទីមួយជាការផ្លាស់ទី>
+	Specify second source point	បញ្ជាក់ចំណុចប្រភពទីពីរ
+	Specify side to offset	បញ្ជាក់ខាងដែលត្រូវអុហ្វសិត
+	Specify start angle	បញ្ជាក់មុំចាប់ផ្ដើម
+	Specify start point	បញ្ជាក់ចំណុចចាប់ផ្ដើម
+	Specify start point of arc	បញ្ជាក់ចំណុចចាប់ផ្ដើមនៃធ្នូ
+	Specify start point of polyline	បញ្ជាក់ចំណុចចាប់ផ្ដើមនៃពហុបន្ទាត់
+	Specify start point of text	បញ្ជាក់ចំណុចចាប់ផ្ដើមនៃអត្ថបទ
+	Specify starting width	បញ្ជាក់ទទឹងចាប់ផ្ដើម
+	Specify starting width for next segment	បញ្ជាក់ទទឹងចាប់ផ្ដើមសម្រាប់ផ្នែកបន្ទាប់
+	Specify tangent direction for the start point of arc	បញ្ជាក់ទិសតង់សង់សម្រាប់ចំណុចចាប់ផ្ដើមនៃធ្នូ
+	Specify the elevation for rectangles	បញ្ជាក់នីវ៉ូកម្ពស់សម្រាប់ចតុកោណកែង
+	Specify thickness for rectangles	បញ្ជាក់កម្រាស់សម្រាប់ចតុកោណកែង
+	Specify third point on circle	បញ្ជាក់ចំណុចទីបីលើរង្វង់
+	Specify third point on circle: _tan to	បញ្ជាក់ចំណុចទីបីលើរង្វង់៖ _tan to
+	Specify third source point or <continue>	បញ្ជាក់ចំណុចប្រភពទីបី ឬ <បន្ត>
+	Specify through point	បញ្ជាក់ចំណុចឆ្លងកាត់
+	Specify top diameter	បញ្ជាក់អង្កត់ផ្ចិតកំពូល
+	Specify top radius	បញ្ជាក់កាំកំពូល
+	Specify total angle	បញ្ជាក់មុំសរុប
+	Specify total length	បញ្ជាក់ប្រវែងសរុប
+	Specify width for rectangles	បញ្ជាក់ទទឹងសម្រាប់ចតុកោណកែង
+	Sphere	ស្វ៊ែរ
+	Spline	ស្ព្លាញ
+	Spline Edit	កែស្ព្លាញ
+	Stack (type 1/2 then select)	ជង់ (វាយ 1/2 រួចជ្រើស)
+	Standard	ស្តង់ដារ
+	Start	ចាប់ផ្ដើម
+	Start Width	ទទឹងចាប់ផ្ដើម
+	Start X	ចាប់ផ្ដើម X
+	Start Y	ចាប់ផ្ដើម Y
+	Start angle	មុំចាប់ផ្ដើម
+	Start, Center, Angle	ចាប់ផ្ដើម ផ្ចិត មុំ
+	Start, Center, End	ចាប់ផ្ដើម ផ្ចិត ចុង
+	Start, Center, Length	ចាប់ផ្ដើម ផ្ចិត ប្រវែង
+	Start, End, Angle	ចាប់ផ្ដើម ចុង មុំ
+	Start, End, Direction	ចាប់ផ្ដើម ចុង ទិស
+	Start, End, Radius	ចាប់ផ្ដើម ចុង កាំ
+	Status	ស្ថានភាព
+	Status Bar	របារស្ថានភាព
+	Stretch	ទាញពន្លូត
+	Stretch Vertex	ទាញពន្លូតកំពូល
+	Style: Standard	រចនាប័ទ្ម៖ Standard
+	Subtract	ដក
+	Sweep	បោសតាមផ្លូវ
+	Switch Drawing	ប្ដូរគំនូរ
+	Switch Layout	ប្ដូរប្លង់
+	Switch between model space in a viewport and paper space	ប្ដូររវាងលំហម៉ូដែលក្នុងច្រកមើល និងលំហក្រដាស
+	Symmetric	ស៊ីមេទ្រី
+	Synchronize Attributes	ធ្វើសមកាលកម្មលក្ខណៈ
+	Synchronize Multiple-scale Positions	ធ្វើសមកាលកម្មទីតាំងពហុមាត្រដ្ឋាន
+	TOP	ខាងលើ
+	Table	តារាង
+	Table Breaks	ការបំបែកតារាង
+	Table Cell Style	រចនាប័ទ្មក្រឡាតារាង
+	Table Style...	រចនាប័ទ្មតារាង...
+	Table style	រចនាប័ទ្មតារាង
+	Table...	តារាង...
+	Tan, Tan, Radius	តង់សង់ តង់សង់ កាំ
+	Tan, Tan, Tan	តង់សង់ តង់សង់ តង់សង់
+	Tangent	តង់សង់
+	Temporary track point	ចំណុចតាមដានបណ្ដោះអាសន្ន
+	Text	អត្ថបទ
+	Text Editor	កម្មវិធីកែអត្ថបទ
+	Text Height	កម្ពស់អត្ថបទ
+	Text Objects Only	តែវត្ថុអត្ថបទ
+	Text Style...	រចនាប័ទ្មអត្ថបទ...
+	Text height	កម្ពស់អត្ថបទ
+	Text override	ការជំនួសអត្ថបទ
+	Text style	រចនាប័ទ្មអត្ថបទ
+	Thaw All Layers	រំលាយស្រទាប់ទាំងអស់
+	Thaw Layer	រំលាយស្រទាប់
+	The aperture is how near the cursor must come to a point for an object snap to find it.	ប្រហោងគឺចម្ងាយដែលទស្សន៍ទ្រនិចត្រូវមកជិតចំណុចមួយ ដើម្បីឲ្យស្នាបវត្ថុរកឃើញវា។
+	There is nothing here yet.	មិនទាន់មានអ្វីនៅទីនេះទេ។
+	Thickness	កម្រាស់
+	Time	ពេលវេលា
+	Time-sensitive right-click: a quick click is Enter, holding opens the menu	ចុចស្ដាំតាមពេលវេលា៖ ចុចរហ័សគឺ Enter សង្កត់ជាប់បើកម៉ឺនុយ
+	To	ទៅ
+	To get started, create or open a drawing.	ដើម្បីចាប់ផ្ដើម សូមបង្កើត ឬបើកគំនូរ។
+	Toggle PICKADD (off: each pick replaces the selection)	បិទ/បើក PICKADD (បិទ៖ ការជ្រើសនីមួយៗជំនួសជម្រើស)
+	Toggle PICKADD (on: picks add to the selection)	បិទ/បើក PICKADD (បើក៖ ការជ្រើសបន្ថែមទៅជម្រើស)
+	Tolerance...	គម្លាតអនុញ្ញាត...
+	Tool Bar	របារឧបករណ៍
+	Tool Sets	សំណុំឧបករណ៍
+	Tools	ឧបករណ៍
+	Torus	តូរ៉ូស
+	Trace	ដាន
+	Track orthogonally only	តាមដានតែកែងប៉ុណ្ណោះ
+	Track using all polar angle settings	តាមដានដោយប្រើការកំណត់មុំប៉ូលទាំងអស់
+	Transparency	ភាពថ្លា
+	Trim	កាត់តម្រឹម
+	True Color	ពណ៌ពិត
+	Turn All Layers On	បើកស្រទាប់ទាំងអស់
+	Turn Off Layer	បិទស្រទាប់
+	Turn On Layer	បើកស្រទាប់
+	Turn Quick Properties off (QPMODE)	បិទលក្ខណសម្បត្តិរហ័ស (QPMODE)
+	Turned off, a right-click while a command runs always opens the shortcut menu.	ពេលបិទ ការចុចស្ដាំខណៈពាក្យបញ្ជាកំពុងដំណើរការ តែងតែបើកម៉ឺនុយផ្លូវកាត់។
+	Type	ប្រភេទ
+	Type a command	វាយពាក្យបញ្ជា
+	Type text; Enter starts a new paragraph	វាយអត្ថបទ Enter ចាប់ផ្ដើមកថាខណ្ឌថ្មី
+	UCS Icon	រូបតំណាង UCS
+	Undo	មិនធ្វើវិញ
+	Undo (⌘Z)	មិនធ្វើវិញ (⌘Z)
+	Ungroup	បំបែកក្រុម
+	Union	រួមបញ្ចូល
+	Unisolate Layer	ឈប់ញែកស្រទាប់
+	Units Conversion	ការបម្លែងឯកតា
+	Units...	ឯកតា...
+	Unload	ឈប់ផ្ទុក
+	Unloaded	បានឈប់ផ្ទុក
+	Unlock Layer	ដោះសោស្រទាប់
+	Unlock viewport	ដោះសោច្រកមើល
+	Unmerge Cells	បំបែកក្រឡាដែលបានបញ្ចូល
+	Unreferenced	មិនបានយោង
+	Unresolved	មិនបានដោះស្រាយ
+	Unsaved Layer State	ស្ថានភាពស្រទាប់មិនបានរក្សាទុក
+	Up	ឡើងលើ
+	Update	ធ្វើបច្ចុប្បន្នភាព
+	Update Data Links	ធ្វើបច្ចុប្បន្នភាពតំណទិន្នន័យ
+	Use System Setting	ប្រើការកំណត់ប្រព័ន្ធ
+	Use for this layout	ប្រើសម្រាប់ប្លង់នេះ
+	Use object linetype	ប្រើប្រភេទបន្ទាត់របស់វត្ថុ
+	Use object lineweight	ប្រើកម្រាស់បន្ទាត់របស់វត្ថុ
+	User	អ្នកប្រើ
+	User Parameters	ប៉ារ៉ាម៉ែត្រអ្នកប្រើ
+	User Preferences	ចំណូលចិត្តអ្នកប្រើ
+	Username	ឈ្មោះអ្នកប្រើ
+	VP Color	ពណ៌ VP
+	VP Freeze	បង្កក VP
+	Value	តម្លៃ
+	Value:	តម្លៃ៖
+	Variables	អថេរ
+	Version	កំណែ
+	Version 2000	កំណែ 2000
+	Version 2004	កំណែ 2004
+	Version 2007	កំណែ 2007
+	Version 2010	កំណែ 2010
+	Version 2013	កំណែ 2013
+	Version 2018	កំណែ 2018
+	Version {version}	កំណែ {version}
+	Vertical	បញ្ឈរ
+	VerticalDistance	ចម្ងាយបញ្ឈរ
+	View	ទិដ្ឋភាព
+	ViewCube	ViewCube
+	Viewport	ច្រកមើល
+	Viewport Layer Freeze	បង្កកស្រទាប់ច្រកមើល
+	Viewport Properties	លក្ខណសម្បត្តិច្រកមើល
+	Viewport is locked	ច្រកមើលត្រូវបានចាក់សោ
+	Viewport scale	មាត្រដ្ឋានច្រកមើល
+	Viewport {id}	ច្រកមើល {id}
+	Viewports	ច្រកមើល
+	Volume	មាឌ
+	WCS	WCS
+	White	ស
+	Width factor	កត្តាទទឹង
+	Window	បង្អួច
+	Wipeout	គ្របលុប
+	Workspace Switching	ការប្ដូរកន្លែងធ្វើការ
+	Write Block	សរសេរប្លុក
+	X	X
+	Xline	បន្ទាត់សំណង់
+	Y	Y
+	Yellow	លឿង
+	Yes	បាទ/ចាស
+	Zoom	ពង្រីកបង្រួម
+	Zoom All	ពង្រីកបង្រួមទាំងអស់
+	Zoom Dynamic	ពង្រីកបង្រួមឌីណាមិក
+	Zoom Extents	ពង្រីកពេញវិសាលភាព
+	Zoom In	ពង្រីក
+	Zoom Object	ពង្រីកវត្ថុ
+	Zoom Out	បង្រួម
+	Zoom Previous	ពង្រីកបង្រួមមុន
+	Zoom Realtime	ពង្រីកបង្រួមពេលវេលាជាក់ស្ដែង
+	Zoom Window	ពង្រីកបង្អួច
+	Zoom sensitivity	ភាពរសើបនៃការពង្រីកបង្រួម
+	error	កំហុស
+	min	នាទី
+	objects	វត្ថុ
+	{contributors} · {commits}	{contributors} · {commits}
+	{kind} (constraint {id})	{kind} (កំហិត {id})
+	{kind} constraint {name} = {expression}  (double-click to edit)	កំហិត {kind} {name} = {expression}  (ចុចពីរដងដើម្បីកែ)
+	{name}: {distance} < {angle}°	{name}៖ {distance} < {angle}°
+	ƒx  New User Parameter	ƒx  ប៉ារ៉ាម៉ែត្រអ្នកប្រើថ្មី
+	ΔLOC	ΔLOC
+	−Bin	−ប៊ីណារី
+	−LOC	−ជួរកូដ
+	⌘↩ to finish	⌘↩ ដើម្បីបញ្ចប់
+@plural	{n} commit	commit {n}
+@plural	{n} contributor	អ្នករួមចំណែក {n} នាក់
+	Check for Updates…	ពិនិត្យរកបច្ចុប្បន្នភាព…
+	DraftCraft is up to date.	DraftCraft ជាកំណែចុងក្រោយ។
+	Could not check for updates.	មិនអាចពិនិត្យរកបច្ចុប្បន្នភាពបានទេ។
+	Add to Working Set	បន្ថែមទៅសំណុំការងារ
+	Add: Pick points	បន្ថែម៖ ជ្រើសចំណុច
+	Add: Select objects	បន្ថែម៖ ជ្រើសវត្ថុ
+	Add…	បន្ថែម…
+	Alias	ឈ្មោះហៅ
+	Alias file: {file}	ឯកសារឈ្មោះហៅ៖ {file}
+	Align Multileaders	តម្រឹមបន្ទាត់ចង្អុលច្រើន
+	Analyze Shapes	វិភាគរូបរាង
+	Analyze Usage	វិភាគការប្រើប្រាស់
+	Animation Effects	បែបផែនចលនា
+	Animation effects	បែបផែនចលនា
+	Associative	ផ្សារភ្ជាប់
+	Backup copy	ច្បាប់ចម្លងបម្រុង
+	Block to create or edit	ប្លុកដែលត្រូវបង្កើត ឬកែ
+	Bottom left	ខាងក្រោមឆ្វេង
+	Bottom right	ខាងក្រោមស្ដាំ
+	Boundaries	ព្រំដែន
+	Boundaries picked: {n}	ព្រំដែនដែលបានជ្រើស៖ {n}
+	Break-line Symbol	និមិត្តសញ្ញាបន្ទាត់កាត់
+	Centered	នៅកណ្ដាល
+	Change Properties	ប្ដូរលក្ខណសម្បត្តិ
+	Choose the command the alias starts.	ជ្រើសពាក្យបញ្ជាដែលឈ្មោះហៅចាប់ផ្ដើម។
+	Click the ruler to add a tab stop, right-click to remove one	ចុចលើបន្ទាត់វាស់ដើម្បីបន្ថែមចំណុចឈប់ tab ចុចស្ដាំដើម្បីដកចេញ
+	Click to set new origin	ចុចដើម្បីកំណត់ប្រភពថ្មី
+	Close Block Editor	បិទកម្មវិធីកែប្លុក
+	Collect	ប្រមូល
+	Collect Multileaders	ប្រមូលបន្ទាត់ចង្អុលច្រើន
+	Color 1	ពណ៌ 1
+	Color 2	ពណ៌ 2
+	Command	ពាក្យបញ្ជា
+	Convert Text to Mtext	បម្លែងអត្ថបទទៅ Mtext
+	Create backup copy with each save	បង្កើតច្បាប់ចម្លងបម្រុងរាល់ពេលរក្សាទុក
+	Create separate hatches	បង្កើតហាច់ដាច់ដោយឡែក
+	Crossing selection color:	ពណ៌ជម្រើសកាត់ឆ្លង៖
+	Curved	កោង
+	Customize	ប្ដូរតាមបំណង
+	Default to boundary extents	លំនាំដើមតាមវិសាលភាពព្រំដែន
+	Define each corner of the selection window with a separate click.	កំណត់ជ្រុងនីមួយៗនៃបង្អួចជម្រើសដោយការចុចដាច់ដោយឡែក។
+	Discard	បោះចោល
+	Drag Dynamic Grip	អូសចំណុចចាប់ឌីណាមិក
+	Dynamic Block Data	ទិន្នន័យប្លុកឌីណាមិក
+	Dynamic Block Grips	ចំណុចចាប់ប្លុកឌីណាមិក
+	Dynamic Block Reference	ឯកសារយោងប្លុកឌីណាមិក
+	Edit Block Definition	កែនិយមន័យប្លុក
+	Edit Command Aliases (PGP)...	កែឈ្មោះហៅពាក្យបញ្ជា (PGP)...
+	Edit Multileader	កែបន្ទាត់ចង្អុលច្រើន
+	Edit Reference In-Place	កែឯកសារយោងនៅនឹងកន្លែង
+	Edit…	កែសម្រួល…
+	Evaluate LISP	វាយតម្លៃ LISP
+	Exclude:	មិនរាប់បញ្ចូល៖
+	Explode Attributes to Text	បំបែកលក្ខណៈជាអត្ថបទ
+	Express Tools	Express Tools
+	Font	ពុម្ពអក្សរ
+	Grips	ចំណុចចាប់
+	Groups	ក្រុម
+	Hatch Pick	ជ្រើសហាច់
+	Hatch and Gradient	ហាច់ និងពណ៌ជម្រាល
+	Hatch origin	ប្រភពហាច់
+	Hatches	ហាច់
+	Hemispherical	អឌ្ឍស្វ៊ែរ
+	Ignore	មិនអើពើ
+	Imperial (inches)	អង់គ្លេស (អ៊ីញ)
+	Implied Loops	រង្វិលជុំដោយប្រយោល
+	Indicate selection area	បង្ហាញតំបន់ជម្រើស
+	Interface scale	មាត្រដ្ឋានចំណុចប្រទាក់
+	Inverted	បញ្ច្រាស
+	Island	កោះ
+	Island detection	ការរកឃើញកោះ
+	Italic	ទ្រេត
+	Justify	តម្រឹមសងខាង
+	Load Application...	ផ្ទុកកម្មវិធី...
+	Metric (millimetres)	ម៉ែត្រ (មីលីម៉ែត្រ)
+	More than {n} aliases.	ឈ្មោះហៅច្រើនជាង {n}។
+	Move/Copy/Rotate	ផ្លាស់ទី/ចម្លង/បង្វិល
+	Multiline text	អត្ថបទច្រើនជួរ
+	New and the first drawing at startup use these units unless a default template is set (QNEWTEMPLATE).	New និងគំនូរដំបូងពេលចាប់ផ្ដើម ប្រើឯកតាទាំងនេះ លុះត្រាតែបានកំណត់គំរូលំនាំដើម (QNEWTEMPLATE)។
+	New block	ប្លុកថ្មី
+	No alias file loaded. REINIT replaces these aliases with a file's.	មិនបានផ្ទុកឯកសារឈ្មោះហៅទេ។ REINIT ជំនួសឈ្មោះហៅទាំងនេះដោយឈ្មោះហៅពីឯកសារ។
+	Not a number or distance: {text}	មិនមែនជាលេខ ឬចម្ងាយ៖ {text}
+	Object grouping	ការដាក់វត្ថុជាក្រុម
+	Object selection limit for display of grips	ដែនកំណត់ការជ្រើសវត្ថុសម្រាប់បង្ហាញចំណុចចាប់
+	Objects on locked layers	វត្ថុលើស្រទាប់ដែលបានចាក់សោ
+	Open in Block Editor	បើកក្នុងកម្មវិធីកែប្លុក
+	Origin: {x}, {y}	ប្រភព៖ {x}, {y}
+	Outer	ខាងក្រៅ
+	Overline	គូសបន្ទាត់លើ
+	Preview	មើលជាមុន
+	Query Texts	សាកសួរអត្ថបទ
+	Save Block	រក្សាទុកប្លុក
+	Save Block As	រក្សាទុកប្លុកជា
+	Save Layout as Template	រក្សាទុកប្លង់ជាគំរូ
+	Save Reference Edits	រក្សាទុកការកែឯកសារយោង
+	Save alias	រក្សាទុកឈ្មោះហៅ
+	Save changes to block "{name}"?	រក្សាទុកការប្ដូរទៅប្លុក "{name}" ឬ?
+	Select boundaries to remove	ជ្រើសព្រំដែនដែលត្រូវដកចេញ
+	Select using two clicks only	ជ្រើសដោយចុចតែពីរដង
+	Selection Area Effect	បែបផែនតំបន់ជម្រើស
+	Selection Preview Filter	តម្រងមើលជម្រើសជាមុន
+	Selection area opacity:	ភាពស្រអាប់នៃតំបន់ជម្រើស៖
+	Selection effect color	ពណ៌បែបផែនជម្រើស
+	Selection modes	មុខងារជម្រើស
+	Selection preview	មើលជម្រើសជាមុន
+	Set Dynamic Property	កំណត់លក្ខណសម្បត្តិឌីណាមិក
+	Shape	រូបរាង
+	Sheet Books to PDF...	សៀវភៅសន្លឹកទៅ PDF...
+	Show grips	បង្ហាញចំណុចចាប់
+	Specified origin	ប្រភពដែលបានបញ្ជាក់
+	Spherical	ស្វ៊ែរ
+	Tables	តារាង
+	Text color	ពណ៌អត្ថបទ
+	Top left	ខាងលើឆ្វេង
+	Top right	ខាងលើស្ដាំ
+	Type an alias name.	វាយឈ្មោះហៅ។
+	Underline	គូសបន្ទាត់ក្រោម
+	Units of new drawings	ឯកតានៃគំនូរថ្មី
+	Unsaved changes	ការប្ដូរមិនបានរក្សាទុក
+	Use current origin	ប្រើប្រភពបច្ចុប្បន្ន
+	Visual Effect Settings	ការកំណត់បែបផែនមើលឃើញ
+	Visual Effect Settings...	ការកំណត់បែបផែនមើលឃើញ...
+	When a command is active	ពេលពាក្យបញ្ជាកំពុងដំណើរការ
+	When no command is active	ពេលគ្មានពាក្យបញ្ជាកំពុងដំណើរការ
+	Window selection color:	ពណ៌ជម្រើសបង្អួច៖
+	Working Set	សំណុំការងារ
+	Xref and Block In-place Editing	ការកែ Xref និងប្លុកនៅនឹងកន្លែង
+	Xrefs	Xref
+	built-in	ស្រាប់
+	overrides built-in	ជំនួសលំនាំស្រាប់
+	{alias} is already defined; select it and use Edit.	{alias} ត្រូវបានកំណត់រួចហើយ ជ្រើសវា ហើយប្រើ កែសម្រួល។
+	{command} is an unknown command.	{command} ជាពាក្យបញ្ជាមិនស្គាល់។
+	Find All	ស្វែងរកទាំងអស់
+	Find what:	ស្វែងរក៖
+	Match case	ផ្គូផ្គងអក្សរធំតូច
+	Replace	ជំនួស
+	Replace All	ជំនួសទាំងអស់
+	Replace with:	ជំនួសដោយ៖
+	Replacement text	អត្ថបទជំនួស
+	Results	លទ្ធផល
+	Searches the current space.	ស្វែងរកក្នុងលំហបច្ចុប្បន្ន។
+	Text to find	អត្ថបទដែលត្រូវស្វែងរក
+	Whole words	ពាក្យពេញ
+	Nothing found	រកមិនឃើញអ្វីទេ
+	E	E
+	N	N
+	S	S
+	W	W
+	B	B
+	DraftCraft	DraftCraft
+	Clear Recent Files	សម្អាតឯកសារថ្មីៗ
+	contains authoring elements. Open in Block Editor?	មានធាតុសម្រាប់និពន្ធ។ បើកក្នុងកម្មវិធីកែប្លុកឬ?
+	Custom	ផ្ទាល់ខ្លួន
+	Open Recent	បើកឯកសារថ្មីៗ
+	This drawing	គំនូរនេះ
+	Arrow size	ទំហំព្រួញ
+	Dim scale overall	មាត្រដ្ឋានវិមាត្រសរុប
+	Precision	ភាពជាក់លាក់
+	Apply to Layout	អនុវត្តចំពោះប្លង់
+	Center the plot	ដាក់ការបោះពុម្ពនៅកណ្ដាល
+	Enter block names to extract	បញ្ចូលឈ្មោះប្លុកដែលត្រូវទាញយក
+	Enter geometric characteristic	បញ្ចូលលក្ខណៈធរណីមាត្រ
+	Enter name of LISP file to load	បញ្ចូលឈ្មោះឯកសារ LISP ដែលត្រូវផ្ទុក
+	First corner	ជ្រុងទីមួយ
+	Fit to paper	សមនឹងក្រដាស
+	Landscape	ផ្ដេក
+	Limits	ដែនកំណត់
+	Opposite corner	ជ្រុងទល់មុខ
+	Orientation	ទិស
+	Paper size	ទំហំក្រដាស
+	Plot area	តំបន់បោះពុម្ព
+	Plot object lineweights	បោះពុម្ពកម្រាស់បន្ទាត់វត្ថុ
+	Plot offset	អុហ្វសិតបោះពុម្ព
+	Plot transparency	បោះពុម្ពភាពថ្លា
+	Portrait	បញ្ឈរ
+	Printer/plotter	ម៉ាស៊ីនព្រីន/ផ្លុតទ័រ
+	Window <	បង្អួច <
+	X offset (mm)	អុហ្វសិត X (mm)
+	Y offset (mm)	អុហ្វសិត Y (mm)
+	AutoLISP (LSP)	AutoLISP (LSP)
+	Angstroms	អង់ស្ត្រូម
+	Architectural	ស្ថាបត្យកម្ម
+	Astronomical Units	ឯកតាតារាសាស្ត្រ
+	Centimeters	សង់ទីម៉ែត្រ
+	Decameters	ដេកាម៉ែត្រ
+	Decimal	ទសភាគ
+	Decimal Degrees	ដឺក្រេទសភាគ
+	Decimeters	ដេស៊ីម៉ែត្រ
+	Deg/Min/Sec	ដឺក្រេ/នាទី/វិនាទី
+	Don't Save	កុំរក្សាទុក
+	Drawing Units	ឯកតាគំនូរ
+	Engineering	វិស្វកម្ម
+	Feet	ហ្វីត
+	Fractional	ប្រភាគ
+	Gigameters	ជីហ្គាម៉ែត្រ
+	Grads	ក្រាដ
+	Hectometers	ហិចតូម៉ែត្រ
+	Inches	អ៊ីញ
+	Insertion scale	មាត្រដ្ឋានបញ្ចូល
+	Kilometers	គីឡូម៉ែត្រ
+	Light Years	ឆ្នាំពន្លឺ
+	Meters	ម៉ែត្រ
+	Microinches	មីក្រូអ៊ីញ
+	Microns	មីក្រុង
+	Miles	ម៉ាយ
+	Millimeters	មីលីម៉ែត្រ
+	Mils	មីល
+	Nanometers	ណាណូម៉ែត្រ
+	Parsecs	ផាសេក
+	Radians	រ៉ាដ្យង់
+	Sample output	លទ្ធផលគំរូ
+	Save changes to {name}?	រក្សាទុកការប្ដូរទៅ {name} ឬ?
+	Scientific	វិទ្យាសាស្ត្រ
+	Surveyor's Units	ឯកតាអ្នកវាស់ដី
+	Unitless	គ្មានឯកតា
+	Units to scale inserted content	ឯកតាសម្រាប់ប្ដូរមាត្រដ្ឋានមាតិកាដែលបានបញ្ចូល
+	US Survey Feet	ហ្វីតវាស់ដីអាមេរិក
+	US Survey Inch	អ៊ីញវាស់ដីអាមេរិក
+	US Survey Mile	ម៉ាយវាស់ដីអាមេរិក
+	US Survey Yard	យ៉ាតវាស់ដីអាមេរិក
+	Yards	យ៉ាត
+	Your changes will be lost if you don't save them.	ការប្ដូររបស់អ្នកនឹងបាត់ ប្រសិនបើអ្នកមិនរក្សាទុក។
+	Layouts	ប្លង់
+	Associate	ផ្សារភ្ជាប់
+	Clip Xref	កាត់ផ្នែក Xref
+	Xref Clip Frame	ស៊ុមកាត់ផ្នែក Xref
+	Minimize	បង្រួមអប្បបរមា
+	Maximize	ពង្រីកអតិបរមា
+	Restore Down	ស្ដារទំហំចុះ
+	DraftCraft and the DraftCraft logo are trademarks of DraftCraft Engineering Ventures.	DraftCraft និងឡូហ្គោ DraftCraft គឺជាពាណិជ្ជសញ្ញារបស់ DraftCraft Engineering Ventures។
+	Conic	កោនិក
+	Spline Fit	ស្ព្លាញតាមចំណុចសម
+	Spline CV	ស្ព្លាញ CV
+	Specify start point of conic	បញ្ជាក់ចំណុចចាប់ផ្ដើមនៃកោនិក
+	Specify apex (where the end tangents meet)	បញ្ជាក់កំពូល (កន្លែងដែលតង់សង់ចុងជួបគ្នា)
+	Specify end point of conic	បញ្ជាក់ចំណុចចុងនៃកោនិក
+	Specify rho or a point on the conic	បញ្ជាក់ rho ឬចំណុចមួយលើកោនិក
+	Check for Updates...	ពិនិត្យរកបច្ចុប្បន្នភាព...
+	Check for Updates	ពិនិត្យរកបច្ចុប្បន្នភាព
+	Update Available	មានបច្ចុប្បន្នភាព
+	DraftCraft {version} is available.	DraftCraft {version} មានហើយ។
+	You have version {version}.	អ្នកមានកំណែ {version}។
+	Do you want to download the update?	តើអ្នកចង់ទាញយកបច្ចុប្បន្នភាពទេ?
+	What's new	អ្វីដែលថ្មី
+	What's New	អ្វីដែលថ្មី
+	Download	ទាញយក
+	Later	ពេលក្រោយ
+	Skip This Version	រំលងកំណែនេះ
+	DraftCraft is up to date (version {version}).	DraftCraft ជាកំណែចុងក្រោយ (កំណែ {version})។
+	Do you want to install the update now?	តើអ្នកចង់ដំឡើងបច្ចុប្បន្នភាពឥឡូវទេ?
+	Update Now	ធ្វើបច្ចុប្បន្នភាពឥឡូវ
+	Open the release page	បើកទំព័រចេញផ្សាយ
+	This copy of DraftCraft can't update itself.	ច្បាប់ចម្លង DraftCraft នេះមិនអាចធ្វើបច្ចុប្បន្នភាពខ្លួនឯងបានទេ។
+	Updating DraftCraft	កំពុងធ្វើបច្ចុប្បន្នភាព DraftCraft
+	Update Failed	ការធ្វើបច្ចុប្បន្នភាពបរាជ័យ
+	Installing DraftCraft {version}	កំពុងដំឡើង DraftCraft {version}
+	Downloading: {done} of {total} MB	កំពុងទាញយក៖ {done} នៃ {total} MB
+	Installing…	កំពុងដំឡើង…
+	Starting the download…	កំពុងចាប់ផ្ដើមទាញយក…
+	The connection dropped; trying again…	ការតភ្ជាប់បានដាច់ កំពុងព្យាយាមម្ដងទៀត…
+	DraftCraft {version} is installed.	DraftCraft {version} ត្រូវបានដំឡើង។
+	Restart DraftCraft to use it. If you restart later, it opens the next time you start DraftCraft.	ចាប់ផ្ដើម DraftCraft ឡើងវិញដើម្បីប្រើវា។ ប្រសិនបើអ្នកចាប់ផ្ដើមឡើងវិញពេលក្រោយ វានឹងបើកនៅពេលអ្នកចាប់ផ្ដើម DraftCraft លើកក្រោយ។
+	Restart Now	ចាប់ផ្ដើមឡើងវិញឥឡូវ
+	The update could not be installed.	មិនអាចដំឡើងបច្ចុប្បន្នភាពបានទេ។
+	You can download it from the release page instead.	អ្នកអាចទាញយកវាពីទំព័រចេញផ្សាយជំនួសវិញ។
+	2D Wireframe	2D ខ្សែស៊ុម
+	Annotate	ចំណារពន្យល់
+	Blocks Palette	ផាឡែតប្លុក
+	CAD Standards	ស្តង់ដារ CAD
+	Commands	ពាក្យបញ្ជា
+	2D Drafting	ការគូរប្លង់ 2D
+	Edit Aliases	កែឈ្មោះហៅ
+	Image	រូបភាព
+	Palettes	ផាឡែត
+	Top	ខាងលើ
+	Units	ឯកតា
+	Workspace	កន្លែងធ្វើការ
+	Ribbon	រីបោន
+	PDF Underlay...	ស្រទាប់ក្រោម PDF...
+	PDF Import	នាំចូល PDF
+	PDF Underlay	ស្រទាប់ក្រោម PDF
+	Underlay Layers	ស្រទាប់នៃស្រទាប់ក្រោម
+	Raster Image Reference...	ឯកសារយោងរូបភាពរ៉ាស្ទ័រ...
+	Close Text Editor	បិទកម្មវិធីកែអត្ថបទ
+	Image Clip	កាត់ផ្នែករូបភាព
+	PDF Clip	កាត់ផ្នែក PDF
+	Image Adjust	កែតម្រូវរូបភាព
+	PDF Adjust	កែតម្រូវ PDF
+	Adjust...	កែតម្រូវ...
+	Parameter	ប៉ារ៉ាម៉ែត្រ
+	Action	សកម្មភាព
+	DesignCenter	DesignCenter
+	Tool Palettes	ផាឡែតឧបករណ៍
+	Sheet Set Manager	កម្មវិធីគ្រប់គ្រងសំណុំសន្លឹក
+	Type the drawing's path, then press Enter.	វាយផ្លូវរបស់គំនូរ រួចចុច Enter។
+	Drawing file	ឯកសារគំនូរ
+	Folder	ថត
+	Linetypes	ប្រភេទបន្ទាត់
+	Text Styles	រចនាប័ទ្មអត្ថបទ
+	Dimension Styles	រចនាប័ទ្មវិមាត្រ
+	Table Styles	រចនាប័ទ្មតារាង
+	Multileader Styles	រចនាប័ទ្មបន្ទាត់ចង្អុលច្រើន
+	Multiline Styles	រចនាប័ទ្មបន្ទាត់ស្របច្រើន
+	Add to Drawing	បន្ថែមទៅគំនូរ
+	Create Tool Palette	បង្កើតផាឡែតឧបករណ៍
+	Nothing of this kind in the file.	គ្មានប្រភេទនេះក្នុងឯកសារទេ។
+	Open a drawing to see its blocks, layers and styles.	បើកគំនូរមួយដើម្បីមើលប្លុក ស្រទាប់ និងរចនាប័ទ្មរបស់វា។
+	Delete Palette	លុបផាឡែត
+	New Palette	ផាឡែតថ្មី
+	No tool palettes.	គ្មានផាឡែតឧបករណ៍ទេ។
+	This palette is empty: add a command below, or make a palette from DesignCenter.	ផាឡែតនេះទទេ៖ បន្ថែមពាក្យបញ្ជាខាងក្រោម ឬបង្កើតផាឡែតពី DesignCenter។
+	Delete Tool	លុបឧបករណ៍
+	Add Command	បន្ថែមពាក្យបញ្ជា
+	New Sheet Set...	សំណុំសន្លឹកថ្មី...
+	Open Sheet Set...	បើកសំណុំសន្លឹក...
+	Sheet sets (DCSS)	សំណុំសន្លឹក (DCSS)
+	Sheet set file	ឯកសារសំណុំសន្លឹក
+	Make or open a sheet set to list its sheets.	បង្កើត ឬបើកសំណុំសន្លឹកដើម្បីរាយសន្លឹករបស់វា។
+	Add Drawing...	បន្ថែមគំនូរ...
+	Publish to PDF...	ផ្សាយជា PDF...
+	No sheets yet: add a drawing's layouts.	មិនទាន់មានសន្លឹកទេ៖ បន្ថែមប្លង់របស់គំនូរមួយ។
+	Number	លេខ
+	Title	ចំណងជើង
+	Move Up	ផ្លាស់ឡើងលើ
+	Move Down	ផ្លាស់ចុះក្រោម
+	Sheet Set (DCSS)	សំណុំសន្លឹក (DCSS)
+	Close Tool Palettes	បិទផាឡែតឧបករណ៍
+	Close DesignCenter	បិទ DesignCenter
+	Close Sheet Set Manager	បិទកម្មវិធីគ្រប់គ្រងសំណុំសន្លឹក
+	Manage Tool Palettes	គ្រប់គ្រងផាឡែតឧបករណ៍
+	Changes apply at once; Save Current As keeps them in a workspace.	ការប្ដូរអនុវត្តភ្លាមៗ រក្សាទុកបច្ចុប្បន្នជា រក្សាវាក្នុងកន្លែងធ្វើការមួយ។
+	Click layers to show only them; Ctrl or Shift adds to the choice.	ចុចស្រទាប់ដើម្បីបង្ហាញតែស្រទាប់ទាំងនោះ Ctrl ឬ Shift បន្ថែមទៅជម្រើស។
+	Current Workspace	កន្លែងធ្វើការបច្ចុប្បន្ន
+	Customize Interface	ប្ដូរចំណុចប្រទាក់តាមបំណង
+	Customize User Interface	ប្ដូរចំណុចប្រទាក់អ្នកប្រើតាមបំណង
+	Customize...	ប្ដូរតាមបំណង...
+	Edit Aliases...	កែឈ្មោះហៅ...
+	Force object color and linetype to ByLayer	បង្ខំពណ៌ និងប្រភេទបន្ទាត់វត្ថុទៅជា ByLayer
+	Geographic Location	ទីតាំងភូមិសាស្ត្រ
+	Geographic Location...	ទីតាំងភូមិសាស្ត្រ...
+	Latitude	រយៈទទឹង
+	Longitude	រយៈបណ្ដោយ
+	North direction	ទិសខាងជើង
+	Layer Translation Mappings	ការផ្គូផ្គងការបកប្រែស្រទាប់
+	Layer Translator	កម្មវិធីបកប្រែស្រទាប់
+	Layer Translator...	កម្មវិធីបកប្រែស្រទាប់...
+	Layer Walk	ដើរកាត់ស្រទាប់
+	Layer Walk...	ដើរកាត់ស្រទាប់...
+	Location	ទីតាំង
+	Set Location	កំណត់ទីតាំង
+	Remove Location	ដកទីតាំងចេញ
+	The drawing's origin is at this place (WGS 84 degrees).	ប្រភពរបស់គំនូរស្ថិតនៅកន្លែងនេះ (ដឺក្រេ WGS 84)។
+	Map	ផ្គូផ្គង
+	New layer name	ឈ្មោះស្រទាប់ថ្មី
+	No mappings yet: pick layers on the left, a name on the right, then Map.	មិនទាន់មានការផ្គូផ្គងទេ៖ ជ្រើសស្រទាប់នៅខាងឆ្វេង ឈ្មោះមួយនៅខាងស្ដាំ រួចចុច ផ្គូផ្គង។
+	Translate	បកប្រែ
+	Translate From	បកប្រែពី
+	Translate To	បកប្រែទៅ
+	Restore on exit	ស្ដារពេលចាកចេញ
+	Point Cloud	ពពកចំណុច
+	Point Cloud...	ពពកចំណុច...
+	Point clouds (XYZ, LAS)	ពពកចំណុច (XYZ, LAS)
+	ZIP archive	បណ្ណសារ ZIP
+	eTransmit	eTransmit
+	eTransmit...	eTransmit...
+	Quick Access Toolbar	របារឧបករណ៍ចូលប្រើរហ័ស
+	Rename	ប្ដូរឈ្មោះ
+	Reset to Standard	កំណត់ទៅស្តង់ដារវិញ
+	Ribbon Tabs	ផ្ទាំងរីបោន
+	Save Current As	រក្សាទុកបច្ចុប្បន្នជា
+	Save Current As...	រក្សាទុកបច្ចុប្បន្នជា...
+	Save Workspace	រក្សាទុកកន្លែងធ្វើការ
+	User Interface	ចំណុចប្រទាក់អ្នកប្រើ
+	Workspace Settings	ការកំណត់កន្លែងធ្វើការ
+	Workspace Settings...	ការកំណត់កន្លែងធ្វើការ...
+	Workspace name	ឈ្មោះកន្លែងធ្វើការ
+	Workspace:	កន្លែងធ្វើការ៖
+	Workspaces	កន្លែងធ្វើការ
+	Interface...	ចំណុចប្រទាក់...
+	Export Attribute Information...	នាំចេញព័ត៌មានលក្ខណៈ...
+	Import Attribute Information...	នាំចូលព័ត៌មានលក្ខណៈ...
+	Export Attributes	នាំចេញលក្ខណៈ
+	Import Attributes	នាំចូលលក្ខណៈ
+	Text, tab-delimited (TXT)	អត្ថបទ បំបែកដោយ tab (TXT)
+	Import Settings	នាំចូលការកំណត់
+	Export Settings	នាំចេញការកំណត់
+	Import Settings...	នាំចូលការកំណត់...
+	Export Settings...	នាំចេញការកំណត់...
+	DraftCraft settings (TOML)	ការកំណត់ DraftCraft (TOML)
+	Total Area and Length	ផ្ទៃក្រឡា និងប្រវែងសរុប
+	Total Area	ផ្ទៃក្រឡាសរុប
+	Specify point to place the totals as text	បញ្ជាក់ចំណុចដើម្បីដាក់ផលសរុបជាអត្ថបទ
+	Metric	ម៉ែត្រ
+	Imperial	អង់គ្លេស
+	A new drawing in millimeters	គំនូរថ្មីជាមីលីម៉ែត្រ
+	A new drawing in inches	គំនូរថ្មីជាអ៊ីញ
+	A new drawing in centimeters	គំនូរថ្មីជាសង់ទីម៉ែត្រ
+	Metric (centimetres)	ម៉ែត្រ (សង់ទីម៉ែត្រ)
+	Join the ArtCraft Discord…	ចូលរួម ArtCraft Discord…
+	Join us on Discord	ចូលរួមជាមួយយើងលើ Discord
+	One of the Crafting Apps by the ArtCraft team and community.	កម្មវិធីមួយក្នុងចំណោម Crafting Apps ដោយក្រុម ArtCraft និងសហគមន៍។
+	Change	ប្ដូរ
+	Multiple Insert	បញ្ចូលច្រើន
+	Ctrl+Enter to apply	Ctrl+Enter ដើម្បីអនុវត្ត
+	Edit Text	កែអត្ថបទ
+	The drawing changed. Close the window and open it again.	គំនូរបានប្ដូរ។ បិទបង្អួច ហើយបើកវាម្ដងទៀត។
+	DView	DView
+	Raster Images	រូបភាពរ៉ាស្ទ័រ
+	Xref	Xref
+	Backup copies are off, so the current file will be replaced.	ច្បាប់ចម្លងបម្រុងត្រូវបានបិទ ដូច្នេះឯកសារបច្ចុប្បន្ននឹងត្រូវជំនួស។
+	DXF 2010 and earlier keep them. Use Save As to keep them in the drawing.	DXF 2010 និងមុននោះរក្សាវាទុក។ ប្រើ រក្សាទុកជា ដើម្បីរក្សាវាក្នុងគំនូរ។
+	DXF keeps them. Use Save As to keep them in the drawing.	DXF រក្សាវាទុក។ ប្រើ រក្សាទុកជា ដើម្បីរក្សាវាក្នុងគំនូរ។
+	Save Anyway	រក្សាទុកទោះយ៉ាងណាក៏ដោយ
+	Save cancelled: {path} was not changed.	បានបោះបង់ការរក្សាទុក៖ {path} មិនត្រូវបានប្ដូរទេ។
+	Saving {name} will remove content	ការរក្សាទុក {name} នឹងដកមាតិកាចេញ
+	The current file doesn't look whole, so {name} stays as it is and the current file will be replaced.	ឯកសារបច្ចុប្បន្នមើលទៅមិនពេញលេញ ដូច្នេះ {name} នៅដដែល ហើយឯកសារបច្ចុប្បន្ននឹងត្រូវជំនួស។
+	The current file is kept as {name} until the next save.	ឯកសារបច្ចុប្បន្នត្រូវរក្សាទុកជា {name} រហូតដល់ការរក្សាទុកលើកក្រោយ។
+	This format can't keep these objects yet: {objects}.	ទម្រង់នេះមិនទាន់អាចរក្សាវត្ថុទាំងនេះបានទេ៖ {objects}។
+	{count} more types	ប្រភេទ {count} ទៀត
+	Additional Tools	ឧបករណ៍បន្ថែម
+	Keyboard Shortcuts...	ផ្លូវកាត់ក្ដារចុច...
+	Keyboard Shortcuts	ផ្លូវកាត់ក្ដារចុច
+	Replaces the shortcut of {commands}	ជំនួសផ្លូវកាត់របស់ {commands}
+	Needs Ctrl, Alt or a function key	ត្រូវការ Ctrl, Alt ឬគ្រាប់ចុចមុខងារ
+	Press the keys	ចុចគ្រាប់ចុច
+	Back to DraftCraft's shortcut	ត្រឡប់ទៅផ្លូវកាត់របស់ DraftCraft
+	A shortcut you give wins over DraftCraft's own. Changes apply at once and are kept for next time.	ផ្លូវកាត់ដែលអ្នកកំណត់ឈ្នះលើផ្លូវកាត់របស់ DraftCraft។ ការប្ដូរអនុវត្តភ្លាមៗ ហើយរក្សាទុកសម្រាប់លើកក្រោយ។
+	Turned off, a right-click while a command runs does what Right-Click Customization sets for Command mode.	ពេលបិទ ការចុចស្ដាំខណៈពាក្យបញ្ជាកំពុងដំណើរការ ធ្វើតាមអ្វីដែល ការប្ដូរការចុចស្ដាំតាមបំណង កំណត់សម្រាប់ មុខងារពាក្យបញ្ជា។
+	Right-Click Customization...	ការប្ដូរការចុចស្ដាំតាមបំណង...
+	Right-Click Customization	ការប្ដូរការចុចស្ដាំតាមបំណង
+	Turn on time-sensitive right-click	បើកការចុចស្ដាំតាមពេលវេលា
+	Longer click duration:	រយៈពេលចុចយូរជាង៖
+	milliseconds	មិល្លីវិនាទី
+	While a command runs, a quick click is Enter and a longer click opens the shortcut menu.	ខណៈពាក្យបញ្ជាកំពុងដំណើរការ ការចុចរហ័សគឺ Enter ហើយការចុចយូរជាងបើកម៉ឺនុយផ្លូវកាត់។
+	Default Mode	មុខងារលំនាំដើម
+	No objects selected and no command running:	គ្មានវត្ថុត្រូវបានជ្រើស និងគ្មានពាក្យបញ្ជាកំពុងដំណើរការ៖
+	Edit Mode	មុខងារកែ
+	Objects selected and no command running:	មានវត្ថុត្រូវបានជ្រើស និងគ្មានពាក្យបញ្ជាកំពុងដំណើរការ៖
+	Repeat last command	ធ្វើពាក្យបញ្ជាចុងក្រោយម្ដងទៀត
+	Shortcut Menu	ម៉ឺនុយផ្លូវកាត់
+	Command Mode	មុខងារពាក្យបញ្ជា
+	While a command runs:	ខណៈពាក្យបញ្ជាកំពុងដំណើរការ៖
+	ENTER	ENTER
+	Shortcut Menu: always enabled	ម៉ឺនុយផ្លូវកាត់៖ បើកជានិច្ច
+	Shortcut Menu: enabled when command options are present	ម៉ឺនុយផ្លូវកាត់៖ បើកពេលមានជម្រើសពាក្យបញ្ជា
+	Import: there is no file dialog here; run ALIASEDIT with the file's contents using its text parameter.	នាំចូល៖ គ្មានប្រអប់ឯកសារនៅទីនេះទេ សូមដំណើរការ ALIASEDIT ជាមួយមាតិកាឯកសារ ដោយប្រើប៉ារ៉ាម៉ែត្រ text របស់វា។
+	Aliases are saved in your DraftCraft profile and survive restarts.	ឈ្មោះហៅត្រូវបានរក្សាទុកក្នុងប្រវត្តិរូប DraftCraft របស់អ្នក ហើយនៅដដែលបន្ទាប់ពីចាប់ផ្ដើមឡើងវិញ។
+	Import…	នាំចូល…
+	Run ALIASEDIT with the file's contents using its text parameter.	ដំណើរការ ALIASEDIT ជាមួយមាតិកាឯកសារ ដោយប្រើប៉ារ៉ាម៉ែត្រ text របស់វា។
+	Importing a file replaces your {n} aliases, and any changes not applied yet.	ការនាំចូលឯកសារជំនួសឈ្មោះហៅ {n} របស់អ្នក និងការប្ដូរណាដែលមិនទាន់អនុវត្ត។
+	Import and replace	នាំចូល និងជំនួស
+	Keep my aliases	រក្សាឈ្មោះហៅរបស់ខ្ញុំ
+	{n} more warnings; see the command line.	ការព្រមាន {n} ទៀត សូមមើលបន្ទាត់ពាក្យបញ្ជា។
+	Unit	ឯកតា
+	Drawing units: {unit}, {format}	ឯកតាគំនូរ៖ {unit}, {format}
+	NEW DRAWING	គំនូរថ្មី
+	OPEN	បើក
+	WORKSPACE	កន្លែងធ្វើការ

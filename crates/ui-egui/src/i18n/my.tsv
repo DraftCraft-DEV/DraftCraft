@@ -1,0 +1,1695 @@
+# DraftCraft Burmese (မြန်မာ) interface catalog — original translations.
+# License: MIT OR Apache-2.0 (the repository LICENSE-MIT and LICENSE-APACHE).
+# Written from DraftCraft's English strings by WithShalom (Shalom) with Claude Code (AI-assisted); not yet reviewed by a native speaker.
+# No proprietary translations or other products' string tables were consulted or copied.
+# UTF-8: context<TAB>English source<TAB>translation.
+# Empty context = ordinary label; @plural = |-separated plural forms with {n}.
+# Keep command IDs, keywords, technology/product names and user data unchanged.
+	  Cancel  	  မလုပ်တော့  
+	  OK  	  အိုကေ  
+	 or [	 သို့မဟုတ် [
+	% of all commits	commit အားလုံး၏ %
+	* Wildcard Match	* Wildcard ကိုက်ညီမှု
+	*VARIES*	*ကွဲပြားသည်*
+	+  |  Top  |  2D Wireframe	+  |  အပေါ်  |  2D ဝါယာဖရိမ်
+	+Bin	+ဘိုင်နရီ
+	+LOC	+ကုဒ်လိုင်း
+	1 Viewport	ဗျူးပို့ 1 ခု
+	2 Points	အမှတ် 2 ခု
+	2 Viewports	ဗျူးပို့ 2 ခု
+	2D Solid	2D အစိုင်အခဲ
+	3 Points	အမှတ် 3 ခု
+	3 Viewports	ဗျူးပို့ 3 ခု
+	3D Face	3D မျက်နှာပြင်
+	3D Mouse	3D မောက်စ်
+	3D Mouse Navigation	3D မောက်စ်ဖြင့်လမ်းကြောင်းရှာခြင်း
+	3D Mouse...	3D မောက်စ်...
+	3D Operations	3D လုပ်ဆောင်ချက်များ
+	3D Polyline	3D ပိုလီလိုင်း
+	3D mouse busy, possibly 3DxWare or missing device permissions	3D မောက်စ်အလုပ်များနေသည်၊ 3DxWare သို့မဟုတ် စက်ပစ္စည်းခွင့်ပြုချက်မရှိခြင်းကြောင့်ဖြစ်နိုင်သည်
+	3D mouse connected	3D မောက်စ်ချိတ်ဆက်ပြီး
+	3D mouse disconnected	3D မောက်စ်ချိတ်ဆက်မှုပြတ်သွားသည်
+	3D mouse input could not be started	3D မောက်စ်ထည့်သွင်းမှုကိုစတင်၍မရပါ
+	3D mouse input is unavailable on this platform	ဤပလက်ဖောင်းတွင် 3D မောက်စ်ထည့်သွင်းမှုမရနိုင်ပါ
+	4 Viewports	ဗျူးပို့ 4 ခု
+	< Less than	< ထက်ငယ်
+	<> Not Equal	<> မညီ
+	= Equals	= ညီ
+	> Greater than	> ထက်ကြီး
+	A built-in table: editing it keeps an edited copy in the drawing.	ပါဝင်ပြီးသားဇယား- ၎င်းကိုပြင်ဆင်လျှင် ပြင်ထားသောမိတ္တူကို ပုံထဲတွင်သိမ်းထားမည်။
+	A drawing opened from a file keeps that file's format.	ဖိုင်မှဖွင့်ထားသောပုံသည် ထိုဖိုင်၏ဖော်မတ်ကိုဆက်ထားသည်။
+	A variable name starts with a letter and has only letters, digits and _	ကိန်းရှင်အမည်သည် စာလုံးဖြင့်စပြီး စာလုံး၊ ဂဏန်းနှင့် _ သာပါရမည်
+	About	အကြောင်း
+	About DraftCraft	DraftCraft အကြောင်း
+	Absolute	အကြွင်းမဲ့
+	Accessibility	အသုံးပြုရလွယ်ကူမှု
+	Add	ထည့်
+	Add Current Scale	လက်ရှိစကေးထည့်
+	Add Leader	ညွှန်မျဉ်းထည့်
+	Add Vertex	ထိပ်စွန်းထည့်
+	Add/Delete Scales...	စကေးများထည့်/ဖျက်...
+	Additional angles	နောက်ထပ်ထောင့်များ
+	Align	ညှိ
+	Align Text	စာသားညှိ
+	Aligned	ညှိထားသော
+	All	အားလုံး
+	All Annotation Objects	မှတ်ချက်အရာဝတ္ထုအားလုံး
+	All Scales	စကေးအားလုံး
+	All Used Layers	အသုံးပြုထားသောအလွှာအားလုံး
+	All files	ဖိုင်အားလုံး
+	An array that would create more objects than this is refused.	ဤထက်ပိုများသောအရာဝတ္ထုများဖန်တီးမည့်အာရေးကို ငြင်းပယ်သည်။
+	Angle	ထောင့်
+	Angular	ထောင့်ဆိုင်ရာ
+	Annotation Visibility	မှတ်ချက်မြင်နိုင်မှု
+	Annotation scale	မှတ်ချက်စကေး
+	Annotative Object Scale	မှတ်ချက်အရာဝတ္ထုစကေး
+	Annotative Update	မှတ်ချက်အပ်ဒိတ်
+	Apparent Intersection	မြင်သာသောဖြတ်မှတ်
+	Append to current selection set	လက်ရှိရွေးချယ်မှုအစုသို့ထပ်ထည့်
+	Apply	အသုံးချ
+	Apply to:	အသုံးချမည့်နေရာ-
+	Apply true color	True color အသုံးချ
+	Arc	မျဉ်းကွေး
+	Arc Length	မျဉ်းကွေးအလျား
+	Area	ဧရိယာ
+	Arrange Panel	အကန့်စီစဉ်
+	Array	အာရေး
+	Attach	ချိတ်တွဲ
+	Attach DWG...	DWG ချိတ်တွဲ...
+	Attribute	အထူးပြုချက်
+	Attribute Definition	အထူးပြုချက်သတ်မှတ်ချက်
+	Attribute Display	အထူးပြုချက်ပြသမှု
+	Audit	စစ်ဆေး
+	Auto (system language)	အလိုအလျောက် (စနစ်ဘာသာစကား)
+	Auto Constrain	အလိုအလျောက်ကန့်သတ်
+	AutoConstrain	အလိုအလျောက်ကန့်သတ်ချက်
+	Automatic save every	အလိုအလျောက်သိမ်းချိန်ကြား
+	Automatic save file location	အလိုအလျောက်သိမ်းဖိုင်တည်နေရာ
+	Axis, End	ဝင်ရိုး၊ အဆုံး
+	Base	အခြေ
+	Baseline	အခြေမျဉ်း
+	Batch Publish	အစုလိုက်ထုတ်ဝေ
+	Batch Publish...	အစုလိုက်ထုတ်ဝေ...
+	Binary assets added	ထည့်ထားသောဘိုင်နရီဖိုင်များ
+	Binary assets removed	ဖယ်ထားသောဘိုင်နရီဖိုင်များ
+	Bind	ပေါင်းစည်း
+	Bind...	ပေါင်းစည်း...
+	Blend	ရောစပ်
+	Block	ဘလောက်
+	Block Attribute Manager...	ဘလောက်အထူးပြုချက်စီမံခန့်ခွဲ...
+	Block Description...	ဘလောက်ဖော်ပြချက်...
+	Block Editor	ဘလောက်တည်းဖြတ်ကိရိယာ
+	Block Reference	ဘလောက်ကိုးကား
+	Block...	ဘလောက်...
+	Blocks	ဘလောက်များ
+	Blue	အပြာ
+	Bold	စာလုံးထူ
+	Boolean	ဘူလီယန်
+	Boundary	နယ်နိမိတ်
+	Boundary...	နယ်နိမိတ်...
+	Box	သေတ္တာ
+	Break	ဖြတ်
+	Break At Point	အမှတ်တွင်ဖြတ်
+	Bring Above Objects	အရာဝတ္ထုများအပေါ်သို့ယူ
+	Bring Annotations to Front	မှတ်ချက်များကိုရှေ့ဆုံးသို့ယူ
+	Bring to Front	ရှေ့ဆုံးသို့ယူ
+	Bulleted list	ကျည်ဆံစာရင်း
+	ByBlock	ByBlock
+	ByColor	ByColor
+	ByLayer	ByLayer
+	DraftCraft Help	DraftCraft အကူအညီ
+	DraftCraft keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts.	DraftCraft သည် ဤဦးစားပေးချက်များ၊ အရာဝတ္ထုစနပ်မုဒ်များနှင့် ပုံဆွဲခလုတ်များကို သင့်အကောင့်အတွက်သိမ်းထားပြီး စတင်ချိန်တွင်ပြန်ထားပေးသည်။
+	Calibrate	ချိန်ညှိ
+	Calibrate 3D Mouse	3D မောက်စ်ချိန်ညှိ
+	Cancel	မလုပ်တော့
+	Cartesian (x, y)	ကာတီးရှန်း (x, y)
+	Center	ဗဟို
+	Center Line	ဗဟိုမျဉ်း
+	Center Mark	ဗဟိုအမှတ်အသား
+	Center X	ဗဟို X
+	Center Y	ဗဟို Y
+	Center Z	ဗဟို Z
+	Center, Diameter	ဗဟို၊ အချင်း
+	Center, Radius	ဗဟို၊ အချင်းဝက်
+	Center, Start, Angle	ဗဟို၊ အစ၊ ထောင့်
+	Center, Start, End	ဗဟို၊ အစ၊ အဆုံး
+	Center, Start, Length	ဗဟို၊ အစ၊ အလျား
+	Chamfer	ထောင့်စောင်း
+	Change Space	နေရာပြောင်း
+	Change to Current Layer	လက်ရှိအလွှာသို့ပြောင်း
+	Changed: {n}	ပြောင်းထားသည်- {n}
+	Changes apply at once and are kept for next time.	အပြောင်းအလဲများကိုချက်ချင်းအသုံးချပြီး နောက်တစ်ကြိမ်အတွက်သိမ်းထားသည်။
+	Circle	စက်ဝိုင်း
+	Circumference	လုံးပတ်
+	Clear	ရှင်း
+	Clear Command History	အမိန့်မှတ်တမ်းရှင်း
+	Reset Suggestion Order	အကြံပြုချက်အစီအစဉ်ပြန်သတ်မှတ်
+	Clear History	မှတ်တမ်းရှင်း
+	Clip	ဖြတ်တောက်
+	Clip Viewport	ဗျူးပို့ဖြတ်တောက်
+	Clipboard	ကလစ်ဘုတ်
+	Close	ပိတ်
+	Close All	အားလုံးပိတ်
+	Close All Other Drawings	အခြားပုံအားလုံးပိတ်
+	Close Array Editing	အာရေးတည်းဖြတ်ခြင်းပိတ်
+	Close Comparison	နှိုင်းယှဉ်ချက်ပိတ်
+	Export Comparison	နှိုင်းယှဉ်ချက်ထုတ်ယူ
+	Closed	ပိတ်ထားသော
+	Coincident	ထပ်တူကျ
+	Collapse Palettes	ပယ်လက်များခေါက်
+	Collapse Tool Sets	ကိရိယာအစုများခေါက်
+	Collinear	တစ်တန်းတည်း
+	Color	အရောင်
+	Color 8	အရောင် 8
+	Color 9	အရောင် 9
+	Color Index	အရောင်အညွှန်း
+	Color-dependent	အရောင်ပေါ်မူတည်
+	Color...	အရောင်...
+	Command Aliases	အမိန့်အမည်ပွားများ
+	Command History	အမိန့်မှတ်တမ်း
+	Command Line	အမိန့်လိုင်း
+	Command Line History Lines	အမိန့်လိုင်းမှတ်တမ်းလိုင်းများ
+	Command Reference	အမိန့်ကိုးကားလမ်းညွှန်
+	Command line history	အမိန့်လိုင်းမှတ်တမ်း
+	Commits	Commit များ
+	Company	ကုမ္ပဏီ
+	Compare Drawings...	ပုံများနှိုင်းယှဉ်...
+	Computer-aided design and drafting: an open-source, clean-room CAD application written in pure Rust.	ကွန်ပျူတာအကူအညီဖြင့်ဒီဇိုင်းနှင့်ပုံဆွဲခြင်း- pure Rust ဖြင့်ရေးထားသော open-source၊ clean-room CAD အက်ပ်။
+	Concentric	ဗဟိုတူ
+	Cone	ကတော့
+	Constraint Bars	ကန့်သတ်ချက်ဘားများ
+	Constraint Settings	ကန့်သတ်ချက်ဆက်တင်များ
+	Construction Line	အကူမျဉ်း
+	Contents	မာတိကာ
+	Continue	ဆက်လုပ်
+	Contributors	ပါဝင်ကူညီသူများ
+	Control Vertices	ထိန်းချုပ်ထိပ်စွန်းများ
+	Convert	ပြောင်း
+	Convert to Arc	မျဉ်းကွေးသို့ပြောင်း
+	Convert to Line	မျဉ်းသို့ပြောင်း
+	Copy	ကူးယူ
+	Copy Full File Path	ဖိုင်လမ်းကြောင်းအပြည့်ကူးယူ
+	Copy History	မှတ်တမ်းကူးယူ
+	Copy Layout	လေးအောက်ကူးယူ
+	Copy Nested Objects	အတွင်းအရာဝတ္ထုများကူးယူ
+	Copy Selection	ရွေးချယ်မှုကူးယူ
+	Copy as JSON	JSON အဖြစ်ကူးယူ
+	Copy with Base Point	အခြေအမှတ်ဖြင့်ကူးယူ
+	Count	ရေတွက်
+	Count List	ရေတွက်စာရင်း
+	Count Table	ရေတွက်ဇယား
+	Create Block	ဘလောက်ဖန်တီး
+	Creates a user parameter	အသုံးပြုသူပါရာမီတာဖန်တီးသည်
+	Crosshair size	ကြက်ခြေခတ်အရွယ်အစား
+	Ctrl+Enter to finish	ပြီးဆုံးရန် Ctrl+Enter
+	Current Scale Only	လက်ရှိစကေးသာ
+	Current layer	လက်ရှိအလွှာ
+	Current selection	လက်ရှိရွေးချယ်မှု
+	Current: {color}	လက်ရှိ- {color}
+	Cut	ဖြတ်ယူ
+	Cut with Base Point	အခြေအမှတ်ဖြင့်ဖြတ်ယူ
+	Cyan	စိမ်းပြာ
+	Cylinder	ဆလင်ဒါ
+	DWG	DWG
+	DWG Reference...	DWG ကိုးကား...
+	DXF	DXF
+	Dark	အမှောင်
+	Data Extraction...	ဒေတာထုတ်ယူ...
+	Data Link...	ဒေတာလင့်ခ်...
+	Default	မူလ
+	Default Save Format	မူလသိမ်းဖော်မတ်
+	Default Save Version	မူလသိမ်းဗားရှင်း
+	Default save version	မူလသိမ်းဗားရှင်း
+	Define Attributes	အထူးပြုချက်များသတ်မှတ်
+	Define Attributes...	အထူးပြုချက်များသတ်မှတ်...
+	Defined width	သတ်မှတ်ထားသောအကျယ်
+	Degree	ဒီဂရီ
+	Degrees of Freedom	လွတ်လပ်မှုဒီဂရီ
+	Degrees of freedom: {n}	လွတ်လပ်မှုဒီဂရီ- {n}
+	Delete	ဖျက်
+	Delete Column	ကော်လံဖျက်
+	Delete Constraints	ကန့်သတ်ချက်များဖျက်
+	Delete Current Scale	လက်ရှိစကေးဖျက်
+	Delete Dimension Style	အတိုင်းအတာပုံစံဖျက်
+	Delete Duplicate Objects	ထပ်နေသောအရာဝတ္ထုများဖျက်
+	Delete Layer	အလွှာဖျက်
+	Delete Layer State	အလွှာအခြေအနေဖျက်
+	Delete Layout	လေးအောက်ဖျက်
+	Delete Row	အတန်းဖျက်
+	Delete Text Style	စာသားပုံစံဖျက်
+	Delta X	Delta X
+	Delta Y	Delta Y
+	Description	ဖော်ပြချက်
+	Deselect All	ရွေးချယ်မှုအားလုံးဖြုတ်
+	Detach	ဖြုတ်
+	Diameter	အချင်း
+	Dim style	အတိုင်းအတာပုံစံ
+	Dimension	အတိုင်းအတာ
+	Dimension Break	အတိုင်းအတာဖြတ်
+	Dimension Edit	အတိုင်းအတာတည်းဖြတ်
+	Dimension Objects Only	အတိုင်းအတာအရာဝတ္ထုများသာ
+	Dimension Space	အတိုင်းအတာအကွာ
+	Dimension Style Override	အတိုင်းအတာပုံစံအစားထိုး
+	Dimension Style...	အတိုင်းအတာပုံစံ...
+	Dimension Text Edit	အတိုင်းအတာစာသားတည်းဖြတ်
+	Dimension style	အတိုင်းအတာပုံစံ
+	Dimensional Constraint	အတိုင်းအတာကန့်သတ်ချက်
+	Dimensional Constraint Parameters	အတိုင်းအတာကန့်သတ်ချက်ပါရာမီတာများ
+	Dimensional Constraints	အတိုင်းအတာကန့်သတ်ချက်များ
+	Disassociate Dimensions	အတိုင်းအတာများ၏ဆက်စပ်မှုဖြုတ်
+	Display	ပြသမှု
+	Display name	ပြသမည့်အမည်
+	Display plot styles	ပုံနှိပ်ပုံစံများပြ
+	Distance	အကွာအဝေး
+	Divide	ပိုင်းခြား
+	Do not plot (click: plot)	ပုံမနှိပ် (နှိပ်- ပုံနှိပ်)
+	Donut	ဒိုးနတ်
+	Double-click to edit the description	ဖော်ပြချက်ကိုတည်းဖြတ်ရန် နှစ်ချက်နှိပ်ပါ
+	Down	အောက်
+	Drafting	ပုံဆွဲခြင်း
+	Drafting Settings	ပုံဆွဲဆက်တင်များ
+	Drafting Settings...	ပုံဆွဲဆက်တင်များ...
+	Draw	ဆွဲ
+	Draw Order	ဆွဲသည့်အစီအစဉ်
+	Drawing (DWG)	ပုံ (DWG)
+	Drawing (DXF)	ပုံ (DXF)
+	Drawing Limits	ပုံနယ်ကန့်သတ်ချက်
+	Drawing Recovery Manager...	ပုံပြန်လည်ရယူမှုစီမံခန့်ခွဲ...
+	Drawing Template (DWT)	ပုံပုံစံခွက် (DWT)
+	Drawing Utilities	ပုံအသုံးဝင်ကိရိယာများ
+	Drawing as bytes	ဘိုက်များအဖြစ်ပုံ
+	Drawings (DWG, DXF)	ပုံများ (DWG, DXF)
+	Drawings with no file yet are saved in the default version. 0 minutes turns automatic save off.	ဖိုင်မရှိသေးသောပုံများကို မူလဗားရှင်းဖြင့်သိမ်းသည်။ 0 မိနစ်ဆိုလျှင် အလိုအလျောက်သိမ်းခြင်းပိတ်သည်။
+	Dynamic	ပြောင်းလဲနိုင်သော
+	Dynamic Dimensions	ပြောင်းလဲနိုင်သောအတိုင်းအတာများ
+	Dynamic Input	ပြောင်းလဲနိုင်သောထည့်သွင်းမှု
+	Dynamic Input (F12)	ပြောင်းလဲနိုင်သောထည့်သွင်းမှု (F12)
+	Edit	တည်းဖြတ်
+	Edit Array	အာရေးတည်းဖြတ်
+	Edit Attributes...	အထူးပြုချက်များတည်းဖြတ်...
+	Edit Table Cell	ဇယားအကွက်တည်းဖြတ်
+	Edit Text...	စာသားတည်းဖြတ်...
+	Elevation	အမြင့်အဆင့်
+	Ellipse	ဘဲဥပုံ
+	Elliptical Arc	ဘဲဥမျဉ်းကွေး
+	Enable 3D mouse navigation	3D မောက်စ်လမ်းကြောင်းရှာခြင်းဖွင့်
+	Enable Dynamic Input (F12)	ပြောင်းလဲနိုင်သောထည့်သွင်းမှုဖွင့် (F12)
+	End Object Isolation	အရာဝတ္ထုခွဲထားမှုအဆုံးသတ်
+	End Width	အဆုံးအကျယ်
+	End X	အဆုံး X
+	End Y	အဆုံး Y
+	End angle	အဆုံးထောင့်
+	Endpoint	အဆုံးအမှတ်
+	Enter	Enter
+	Enter Top, Zero or Bottom.	Top၊ Zero သို့မဟုတ် Bottom ထည့်ပါ။
+	Enter a fit data option	Fit data ရွေးချယ်စရာထည့်ပါ
+	Enter a pattern name	ပုံစံကွက်အမည်ထည့်ပါ
+	Enter a vertex editing option	ထိပ်စွန်းတည်းဖြတ်ရွေးချယ်စရာထည့်ပါ
+	Enter an option	ရွေးချယ်စရာထည့်ပါ
+	Enter angle of xline	အကူမျဉ်း၏ထောင့်ထည့်ပါ
+	Enter angle of xline (0)	အကူမျဉ်း၏ထောင့်ထည့်ပါ (0)
+	Enter area of rectangle in current units	လက်ရှိယူနစ်ဖြင့်စတုဂံဧရိယာထည့်ပါ
+	Enter attribute prompt	အထူးပြုချက်မေးခွန်းထည့်ပါ
+	Enter attribute tag name	အထူးပြုချက်တက်ဂ်အမည်ထည့်ပါ
+	Enter attribute value	အထူးပြုချက်တန်ဖိုးထည့်ပါ
+	Enter block name	ဘလောက်အမည်ထည့်ပါ
+	Enter constraint type	ကန့်သတ်ချက်အမျိုးအစားထည့်ပါ
+	Enter continuity	ဆက်တိုက်ဖြစ်မှုထည့်ပါ
+	Enter default attribute value	မူလအထူးပြုချက်တန်ဖိုးထည့်ပါ
+	Enter degree of spline	စပလိုင်း၏ဒီဂရီထည့်ပါ
+	Enter delta angle	ထောင့်ကွာခြားချက်ထည့်ပါ
+	Enter delta length	အလျားကွာခြားချက်ထည့်ပါ
+	Enter dimension text	အတိုင်းအတာစာသားထည့်ပါ
+	Enter dimension text (<> = measurement)	အတိုင်းအတာစာသားထည့်ပါ (<> = တိုင်းတာချက်)
+	Enter dimension value or [name=expression]	အတိုင်းအတာတန်ဖိုး သို့မဟုတ် [name=expression] ထည့်ပါ
+	Enter dimension variable name to override	အစားထိုးမည့်အတိုင်းအတာကိန်းရှင်အမည်ထည့်ပါ
+	Enter justification type	ညှိပုံအမျိုးအစားထည့်ပါ
+	Enter leader text	ညွှန်မျဉ်းစာသားထည့်ပါ
+	Enter mline scale	Mline စကေးထည့်ပါ
+	Enter mode	မုဒ်ထည့်ပါ
+	Enter name of block to insert	ထည့်သွင်းမည့်ဘလောက်အမည်ထည့်ပါ
+	Enter new text	စာသားအသစ်ထည့်ပါ
+	Enter next point	နောက်အမှတ်ထည့်ပါ
+	Enter number of columns	ကော်လံအရေအတွက်ထည့်ပါ
+	Enter number of data rows	ဒေတာအတန်းအရေအတွက်ထည့်ပါ
+	Enter number of items	အရာအရေအတွက်ထည့်ပါ
+	Enter number of items along path	လမ်းကြောင်းတစ်လျှောက်အရာအရေအတွက်ထည့်ပါ
+	Enter number of sides	အနားအရေအတွက်ထည့်ပါ
+	Enter number of turns	အပတ်ရေထည့်ပါ
+	Enter percentage length	ရာခိုင်နှုန်းအလျားထည့်ပါ
+	Enter rectangle length	စတုဂံအလျားထည့်ပါ
+	Enter rectangle width	စတုဂံအကျယ်ထည့်ပါ
+	Enter scale factor	စကေးဆခွဲကိန်းထည့်ပါ
+	Enter text	စာသားထည့်ပါ
+	Enter text (use \P for new paragraphs)	စာသားထည့်ပါ (စာပိုဒ်အသစ်အတွက် \P သုံးပါ)
+	Enter the number of segments	အပိုင်းအရေအတွက်ထည့်ပါ
+	Enter twist direction of helix	ဝက်အူလှည့်ပတ်၏လိမ်လှည့်ဦးတည်ချက်ထည့်ပါ
+	Entire drawing	ပုံတစ်ခုလုံး
+	Equal	ညီမျှ
+	Erase	ဖျက်
+	Evaluate	တွက်ချက်
+	Exclude from new selection set	ရွေးချယ်မှုအစုအသစ်မှဖယ်
+	Explode	ဖြိုခွဲ
+	Export	ထုတ်ယူ
+	Export Table	ဇယားထုတ်ယူ
+	Export to PDF...	PDF သို့ထုတ်ယူ...
+	Export...	ထုတ်ယူ...
+	Expression	ဖော်မြူလာ
+	Extend	ဆန့်ထုတ်
+	Extension	ဆက်လက်ဆန့်ထွက်မှု
+	Extents	အပြည့်အဝ
+	External Reference	ပြင်ပကိုးကား
+	External References	ပြင်ပကိုးကားများ
+	Extrude	ထုထည်ဆွဲထုတ်
+	File	ဖိုင်
+	File Tab	ဖိုင်တဘ်
+	Fillet	ထောင့်ဝိုင်း
+	Filter	စစ်ထုတ်
+	Filters	စစ်ထုတ်မှုများ
+	Find and Replace	ရှာပြီးအစားထိုး
+	Find...	ရှာ...
+	First	ပထမ
+	First commit	ပထမ commit
+	Fit Points	ကိုက်ညီအမှတ်များ
+	Fix	ပုံသေ
+	Flatten Objects	အရာဝတ္ထုများပြားချ
+	Format	ဖော်မတ်
+	Freehand	လက်ဖြင့်ဆွဲ
+	Freeze	အေးခဲ
+	Freeze Layer	အလွှာအေးခဲ
+	Freeze in new viewports	ဗျူးပို့အသစ်များတွင်အေးခဲ
+	Freeze/Thaw	အေးခဲ/ပြန်ဖြေ
+	Freeze/Thaw in all viewports	ဗျူးပို့အားလုံးတွင်အေးခဲ/ပြန်ဖြေ
+	Freeze/Thaw in the current viewport	လက်ရှိဗျူးပို့တွင်အေးခဲ/ပြန်ဖြေ
+	From	မှ
+	From Template...	ပုံစံခွက်မှ...
+	General	အထွေထွေ
+	Geometric Center	ဂျီဩမေတြီဗဟို
+	Geometric Constraint	ဂျီဩမေတြီကန့်သတ်ချက်
+	Geometric Constraints	ဂျီဩမေတြီကန့်သတ်ချက်များ
+	Geometry	ဂျီဩမေတြီ
+	Get Variable	ကိန်းရှင်ယူ
+	Get View	မြင်ကွင်းယူ
+	Get from the Drawing	ပုံမှယူ
+	Global	အားလုံးဆိုင်ရာ
+	Global width	အားလုံးဆိုင်ရာအကျယ်
+	Grab bag	အထွေထွေ
+	Gradient	အရောင်ပြောင်းဖြည့်
+	Gradient...	အရောင်ပြောင်းဖြည့်...
+	Grayscale	မီးခိုးရောင်စကေး
+	Green	အစိမ်း
+	Grid (F7)	ဇယားကွက် (F7)
+	Grid Display	ဇယားကွက်ပြသမှု
+	Grid On (F7)	ဇယားကွက်ဖွင့် (F7)
+	Grid snap	ဇယားကွက်စနပ်
+	Grid spacing	ဇယားကွက်အကွာ
+	Grip Edit	ဂရစ်ပ်တည်းဖြတ်
+	Grip Mirror	ဂရစ်ပ်ပုံပြန်
+	Grip Option	ဂရစ်ပ်ရွေးချယ်စရာ
+	Grip Rotate	ဂရစ်ပ်လှည့်
+	Grip Scale	ဂရစ်ပ်စကေး
+	Grip Stretch	ဂရစ်ပ်ဆွဲဆန့်
+	Grip size	ဂရစ်ပ်အရွယ်အစား
+	Group	အုပ်စု
+	Group Edit	အုပ်စုတည်းဖြတ်
+	Group Options	အုပ်စုရွေးချယ်စရာများ
+	Group Selection	အုပ်စုရွေးချယ်မှု
+	Hatch	ဟက်ချ်
+	Hatch Edit	ဟက်ချ်တည်းဖြတ်
+	Hatch Pattern	ဟက်ချ်ပုံစံကွက်
+	Hatch Patterns	ဟက်ချ်ပုံစံကွက်များ
+	Hatch...	ဟက်ချ်...
+	Height	အမြင့်
+	Height: {height}	အမြင့်- {height}
+	Helix	ဝက်အူလှည့်ပတ်
+	Help	အကူအညီ
+	Hide All	အားလုံးဖျောက်
+	Hide All Constraint Bars	ကန့်သတ်ချက်ဘားအားလုံးဖျောက်
+	Hide All Dynamic Dimensions	ပြောင်းလဲနိုင်သောအတိုင်းအတာအားလုံးဖျောက်
+	Hide DraftCraft	DraftCraft ဖျောက်
+	Hide Layer List	အလွှာစာရင်းဖျောက်
+	Hide Objects	အရာဝတ္ထုများဖျောက်
+	Hide Others	အခြားများဖျောက်
+	Hide Palette	ပယ်လက်ဖျောက်
+	Hide Palettes	ပယ်လက်များဖျောက်
+	History	မှတ်တမ်း
+	Hold Shift to add to the selection	ရွေးချယ်မှုထဲထည့်ရန် Shift ဖိထားပါ
+	Home	ပင်မ
+	Horizontal	အလျားလိုက်
+	HorizontalDistance	အလျားလိုက်အကွာအဝေး
+	How to apply:	အသုံးချပုံ-
+	ID Point	ID အမှတ်
+	Import	တင်သွင်း
+	Import...	တင်သွင်း...
+	In	ချဲ့
+	In-window Menu Bar	ဝင်းဒိုးတွင်းမီနူးဘား
+	Include in new selection set	ရွေးချယ်မှုအစုအသစ်ထဲထည့်
+	Increment angle	ထောင့်တိုးနှုန်း
+	Index Color	အညွှန်းအရောင်
+	Index color: {index}	အညွှန်းအရောင်- {index}
+	Infer Constraints	ကန့်သတ်ချက်များခန့်မှန်း
+	Inquiry	စုံစမ်း
+	Insert	ထည့်သွင်း
+	Insert Block	ဘလောက်ထည့်သွင်း
+	Insert Column	ကော်လံထည့်သွင်း
+	Insert Row	အတန်းထည့်သွင်း
+	Insert Table Formula	ဇယားဖော်မြူလာထည့်သွင်း
+	Insert tab	ထည့်သွင်းတဘ်
+	Insert this block	ဤဘလောက်ကိုထည့်သွင်း
+	Insertion	ထည့်သွင်းမှု
+	Insertion X	ထည့်သွင်း X
+	Insertion Y	ထည့်သွင်း Y
+	Insertion Z	ထည့်သွင်း Z
+	Inspect Constraints	ကန့်သတ်ချက်များစစ်ဆေး
+	Inspect Drawing	ပုံစစ်ဆေး
+	Inspection	စစ်ဆေးမှု
+	Interface Language	အင်တာဖေ့စ်ဘာသာစကား
+	Interface Theme	အင်တာဖေ့စ်အပြင်အဆင်
+	Interface language	အင်တာဖေ့စ်ဘာသာစကား
+	Interface theme	အင်တာဖေ့စ်အပြင်အဆင်
+	Intersect	ဖြတ်ဆုံ
+	Intersection	ဖြတ်မှတ်
+	Isolate	ခွဲထား
+	Isolate Layer	အလွှာခွဲထား
+	Isolate Objects	အရာဝတ္ထုများခွဲထား
+	Isometric Drafting	အိုင်ဆိုမက်ထရစ်ပုံဆွဲခြင်း
+	Isometric Plane	အိုင်ဆိုမက်ထရစ်မျက်နှာပြင်
+	Isometric snap	အိုင်ဆိုမက်ထရစ်စနပ်
+	Jogged	ချိုးထားသော
+	Jogged Linear	ချိုးထားသောမျဉ်းဖြောင့်
+	Join	ပေါင်းဆက်
+	Keep an editable copy of this table in the drawing	ဤဇယား၏တည်းဖြတ်နိုင်သောမိတ္တူကို ပုံထဲတွင်ထားပါ
+	Keep the system cursor visible over the drawing area	ပုံဆွဲဧရိယာပေါ်တွင် စနစ်ကာဆာကိုမြင်နိုင်အောင်ထားပါ
+	Language	ဘာသာစကား
+	Largest array	အကြီးဆုံးအာရေး
+	Last	နောက်ဆုံး
+	Last commit	နောက်ဆုံး commit
+	Layer	အလွှာ
+	Layer Delete	အလွှာဖျက်
+	Layer Match	အလွှာကိုက်ညီစေ
+	Layer Merge	အလွှာပေါင်း
+	Layer Off	အလွှာပိတ်
+	Layer Properties	အလွှာဂုဏ်သတ္တိများ
+	Layer Properties Manager	အလွှာဂုဏ်သတ္တိစီမံခန့်ခွဲ
+	Layer Properties Manager — current viewport	အလွှာဂုဏ်သတ္တိစီမံခန့်ခွဲ — လက်ရှိဗျူးပို့
+	Layer State	အလွှာအခြေအနေ
+	Layer States Manager...	အလွှာအခြေအနေစီမံခန့်ခွဲ...
+	Layer Tools	အလွှာကိရိယာများ
+	Layer contains objects (double-click to make current)	အလွှာတွင်အရာဝတ္ထုများရှိသည် (လက်ရှိဖြစ်စေရန် နှစ်ချက်နှိပ်ပါ)
+	Layer is empty (double-click to make current)	အလွှာဗလာဖြစ်သည် (လက်ရှိဖြစ်စေရန် နှစ်ချက်နှိပ်ပါ)
+	Layers	အလွှာများ
+	Layers Palette	အလွှာပယ်လက်
+	Layers displayed: {shown} of {total}.   Current layer: {layer}	ပြသထားသောအလွှာများ- {total} အနက် {shown}။   လက်ရှိအလွှာ- {layer}
+	Layout	လေးအောက်
+	Layout list	လေးအောက်စာရင်း
+	Layout paper	လေးအောက်စာရွက်
+	Layout {name}: {table}	လေးအောက် {name}- {table}
+	Leader	ညွှန်မျဉ်း
+	Leaders Only	ညွှန်မျဉ်းများသာ
+	Left	ဘယ်
+	Left device button: zoom extents. Right device button: calibrate.	ဘယ်စက်ခလုတ်- အပြည့်ချဲ့။ ညာစက်ခလုတ်- ချိန်ညှိ။
+	Length	အလျား
+	Length X	အလျား X
+	Length Y	အလျား Y
+	Lengthen	အလျားပြောင်း
+	Light	အလင်း
+	Line	မျဉ်း
+	Line delta	လိုင်းကွာခြားချက်
+	Linear	မျဉ်းဖြောင့်
+	Lines +/−	လိုင်း +/−
+	Lines added	ထည့်ထားသောလိုင်းများ
+	Lines deleted	ဖျက်ထားသောလိုင်းများ
+	Lines of Command History	အမိန့်မှတ်တမ်းလိုင်းများ
+	Linetype	မျဉ်းအမျိုးအစား
+	Linetype Scale	မျဉ်းအမျိုးအစားစကေး
+	Linetype scale	မျဉ်းအမျိုးအစားစကေး
+	Linetype...	မျဉ်းအမျိုးအစား...
+	Lineweight	မျဉ်းအထူ
+	Lineweight...	မျဉ်းအထူ...
+	List	စာရင်း
+	List Blocks	ဘလောက်စာရင်း
+	List Dimension Styles	အတိုင်းအတာပုံစံစာရင်း
+	List Groups	အုပ်စုစာရင်း
+	List Layer States	အလွှာအခြေအနေစာရင်း
+	List Layouts	လေးအောက်စာရင်း
+	List System Variables	စနစ်ကိန်းရှင်စာရင်း
+	List Text Styles	စာသားပုံစံစာရင်း
+	Load all	အားလုံးဖွင့်တင်
+	Load...	ဖွင့်တင်...
+	Loaded	ဖွင့်တင်ထားသည်
+	Loaded linetypes	ဖွင့်တင်ထားသောမျဉ်းအမျိုးအစားများ
+	Lock	သော့ခတ်
+	Lock Layer	အလွှာသော့ခတ်
+	Lock viewport	ဗျူးပို့သော့ခတ်
+	Lock/Unlock	သော့ခတ်/ဖွင့်
+	Loft	လော့ဖ်
+	Ltscale	မျဉ်းအမျိုးအစားစကေး
+	MIT OR Apache-2.0. Not affiliated with Autodesk, Inc.	MIT OR Apache-2.0။ Autodesk, Inc. နှင့်မဆက်စပ်ပါ။
+	MODEL	မော်ဒယ်
+	MText	MText
+	Magenta	ပန်းခရမ်း
+	Major line every	အဓိကမျဉ်းကြား
+	Make Current	လက်ရှိဖြစ်စေ
+	Make Object's Layer Current	အရာဝတ္ထု၏အလွှာကိုလက်ရှိဖြစ်စေ
+	Make it a block of this drawing, keeping its layer names	ဤပုံ၏ဘလောက်အဖြစ်ပြုလုပ်ပြီး ၎င်း၏အလွှာအမည်များကိုထားပါ
+	Make it a block of this drawing; its layers become NAME$0$LAYER	ဤပုံ၏ဘလောက်အဖြစ်ပြုလုပ်ပါ၊ ၎င်း၏အလွှာများသည် NAME$0$LAYER ဖြစ်လာမည်
+	Make...	ပြုလုပ်...
+	Match Layer	အလွှာကိုက်ညီစေ
+	Match Properties	ဂုဏ်သတ္တိများကိုက်ညီစေ
+	Measure	တိုင်းတာ
+	Measure Distance	အကွာအဝေးတိုင်း
+	Measure Geometry	ဂျီဩမေတြီတိုင်း
+	Merge Cells	အကွက်များပေါင်း
+	Merged PRs	ပေါင်းထားသော PR များ
+	Mid Between 2 Points	အမှတ် 2 ခုကြားအလယ်
+	Midpoint	အလယ်မှတ်
+	Mirror	ပုံပြန်
+	Model	မော်ဒယ်
+	Model Space (in viewport)	မော်ဒယ်နေရာ (ဗျူးပို့ထဲ)
+	Model background	မော်ဒယ်နောက်ခံ
+	Modeling	မော်ဒယ်ပြုလုပ်ခြင်း
+	Models	မော်ဒယ်များ
+	Modify	ပြင်ဆင်
+	More toolbar commands	နောက်ထပ်ကိရိယာဘားအမိန့်များ
+	Move	ရွှေ့
+	Move sideways to pan; push/pull or twist to zoom.	ရွှေ့ကြည့်ရန် ဘေးတိုက်ရွှေ့ပါ၊ ချဲ့ချုံ့ရန် တွန်း/ဆွဲ သို့မဟုတ် လှည့်ပါ။
+	Multileader	ညွှန်မျဉ်းများစွာ
+	Multileader Style...	ညွှန်မျဉ်းများစွာပုံစံ...
+	Multileader style	ညွှန်မျဉ်းများစွာပုံစံ
+	Multiline	မျဉ်းပြိုင်များစွာ
+	Multiline Style...	မျဉ်းပြိုင်များစွာပုံစံ...
+	Multiline Text	လိုင်းများစွာစာသား
+	Multiline Text...	လိုင်းများစွာစာသား...
+	Multiline...	မျဉ်းပြိုင်များစွာ...
+	Multiple	အများ
+	Multiple Point	အမှတ်များစွာ
+	My	ကျွန်ုပ်၏
+	My properties: not available yet	ကျွန်ုပ်၏ဂုဏ်သတ္တိများ- မရနိုင်သေးပါ
+	Name	အမည်
+	Name (A–Z)	အမည် (A–Z)
+	Named	အမည်ပေးထားသော
+	Named Viewports...	အမည်ပေးထားသောဗျူးပို့များ...
+	Named Views...	အမည်ပေးထားသောမြင်ကွင်းများ...
+	Nearest	အနီးဆုံး
+	New	အသစ်
+	New (metric)	အသစ် (မက်ထရစ်)
+	New CTB	CTB အသစ်
+	New Drawing	ပုံအသစ်
+	New Drawing (⌘N)	ပုံအသစ် (⌘N)
+	New Drawing...	ပုံအသစ်...
+	New Layer	အလွှာအသစ်
+	New Layout	လေးအောက်အသစ်
+	New STB	STB အသစ်
+	New VP Freeze	VP အသစ်တွင်အေးခဲ
+	New Viewports...	ဗျူးပို့အသစ်များ...
+	New from Template...	ပုံစံခွက်မှအသစ်...
+	New layout	လေးအောက်အသစ်
+	New state name	အခြေအနေအမည်အသစ်
+	New style	ပုံစံအသစ်
+	Next Change	နောက်အပြောင်းအလဲ
+	No	မဟုတ်
+	No blocks defined in this drawing.	ဤပုံတွင်ဘလောက်များမသတ်မှတ်ထားပါ။
+	No contributor data was built into this copy.	ဤမိတ္တူတွင် ပါဝင်ကူညီသူဒေတာမပါဝင်ပါ။
+	No external references are attached.	ပြင်ပကိုးကားများမချိတ်တွဲထားပါ။
+	No model credits were built into this copy.	ဤမိတ္တူတွင် မော်ဒယ်ချီးကျူးစာရင်းမပါဝင်ပါ။
+	No plot style tables.	ပုံနှိပ်ပုံစံဇယားများမရှိပါ။
+	No saved layer states	သိမ်းထားသောအလွှာအခြေအနေများမရှိပါ
+	No selection	ရွေးချယ်မှုမရှိ
+	No supported 3D mouse found	ပံ့ပိုးထားသော 3D မောက်စ်မတွေ့ပါ
+	Node	နုတ်
+	None	မရှိ
+	Normal	ပုံမှန်
+	Not Found	မတွေ့ပါ
+	Not available	မရနိုင်ပါ
+	Not available yet	မရနိုင်သေးပါ
+	Not loaded	ဖွင့်မတင်ရသေး
+	Numbered list	နံပါတ်စာရင်း
+	OK	အိုကေ
+	Object	အရာဝတ္ထု
+	Object Snap	အရာဝတ္ထုစနပ်
+	Object Snap (F3)	အရာဝတ္ထုစနပ် (F3)
+	Object Snap On (F3)	အရာဝတ္ထုစနပ်ဖွင့် (F3)
+	Object Snap Tracking	အရာဝတ္ထုစနပ်ခြေရာခံ
+	Object Snap Tracking (F11)	အရာဝတ္ထုစနပ်ခြေရာခံ (F11)
+	Object Snap Tracking Settings	အရာဝတ္ထုစနပ်ခြေရာခံဆက်တင်များ
+	Object snap aperture	အရာဝတ္ထုစနပ်အပေါက်
+	Object snap marker size	အရာဝတ္ထုစနပ်အမှတ်အသားအရွယ်
+	Object type:	အရာဝတ္ထုအမျိုးအစား-
+	Oblique	စောင်း
+	Off	ပိတ်
+	Offset	အော့ဖ်ဆက်
+	On	ဖွင့်
+	On/Off	ဖွင့်/ပိတ်
+	Only in this drawing: {n}	ဤပုံတွင်သာ- {n}
+	Only in {name}: {n}	{name} တွင်သာ- {n}
+	Oops	ဖျက်ထားသည်များပြန်ယူ
+	Open	ဖွင့်
+	Open (⌘O)	ဖွင့် (⌘O)
+	Open Sample Drawing	နမူနာပုံဖွင့်
+	Open Xref	Xref ဖွင့်
+	Open a drawing first.	ပုံတစ်ခုကိုအရင်ဖွင့်ပါ။
+	Open and Save	ဖွင့်ခြင်းနှင့်သိမ်းခြင်း
+	Open sample drawing	နမူနာပုံဖွင့်
+	Open...	ဖွင့်...
+	Operator:	အော်ပရေတာ-
+	Options	ရွေးချယ်စရာများ
+	Options...	ရွေးချယ်စရာများ...
+	Orbit	ပတ်ကြည့်
+	Ordinate	အော်ဒိနိတ်
+	Ortho (F8)	အော်သို (F8)
+	Ortho Mode	အော်သိုမုဒ်
+	Ortho Mode (F8)	အော်သိုမုဒ် (F8)
+	Osnap Settings...	Osnap ဆက်တင်များ...
+	Out	ချုံ့
+	Over-constrained	ကန့်သတ်ချက်ပိုလွန်
+	Overlay	ထပ်အုပ်
+	Override	အစားထိုး
+	PAPER	စာရွက်
+	PRs	PR များ
+	Page Setup Manager	စာမျက်နှာသတ်မှတ်စီမံခန့်ခွဲ
+	Page Setup Manager...	စာမျက်နှာသတ်မှတ်စီမံခန့်ခွဲ...
+	Pan	ရွှေ့ကြည့်
+	Pan Down	အောက်သို့ရွှေ့ကြည့်
+	Pan Left	ဘယ်သို့ရွှေ့ကြည့်
+	Pan Right	ညာသို့ရွှေ့ကြည့်
+	Pan Up	အပေါ်သို့ရွှေ့ကြည့်
+	Pan sensitivity	ရွှေ့ကြည့်အာရုံခံနိုင်မှု
+	Paper Space	စာရွက်နေရာ
+	Parallel	မျဉ်းပြိုင်
+	Parameters Manager	ပါရာမီတာစီမံခန့်ခွဲ
+	Parametric	ပါရာမက်ထရစ်
+	Paste	ကူးထည့်
+	Paste as Block	ဘလောက်အဖြစ်ကူးထည့်
+	Paste to Command Line	အမိန့်လိုင်းသို့ကူးထည့်
+	Paste to Original Coordinates	မူလကိုဩဒိနိတ်သို့ကူးထည့်
+	Path Array	လမ်းကြောင်းအာရေး
+	Pattern	ပုံစံကွက်
+	Percent	ရာခိုင်နှုန်း
+	Perpendicular	ထောင့်မတ်
+	Pickbox size	ရွေးသေတ္တာအရွယ်
+	Plot	ပုံနှိပ်
+	Plot (click: do not plot)	ပုံနှိပ် (နှိပ်- ပုံမနှိပ်)
+	Plot Preview	ပုံနှိပ်အစမ်းကြည့်
+	Plot Style Manager	ပုံနှိပ်ပုံစံစီမံခန့်ခွဲ
+	Plot Style Manager...	ပုံနှိပ်ပုံစံစီမံခန့်ခွဲ...
+	Plot Style...	ပုံနှိပ်ပုံစံ...
+	Plot Styles...	ပုံနှိပ်ပုံစံများ...
+	Plot Window	ပုံနှိပ်ဝင်းဒိုး
+	Plot style	ပုံနှိပ်ပုံစံ
+	Plot style attached to	ပုံနှိပ်ပုံစံချိတ်ထားရာ
+	Plot style table	ပုံနှိပ်ပုံစံဇယား
+	Plot table type	ပုံနှိပ်ဇယားအမျိုးအစား
+	Plotter Manager	ပလော်တာစီမံခန့်ခွဲ
+	Plotter Manager...	ပလော်တာစီမံခန့်ခွဲ...
+	Plus/minus	အပေါင်း/အနုတ်
+	Point	အမှတ်
+	Point Filters	အမှတ်စစ်ထုတ်မှုများ
+	Point Style...	အမှတ်ပုံစံ...
+	Polar (distance < angle)	ပိုလာ (အကွာအဝေး < ထောင့်)
+	Polar Array	ပိုလာအာရေး
+	Polar Tracking	ပိုလာခြေရာခံ
+	Polar Tracking (F10)	ပိုလာခြေရာခံ (F10)
+	Polar Tracking On (F10)	ပိုလာခြေရာခံဖွင့် (F10)
+	Polar angle measurement	ပိုလာထောင့်တိုင်းတာမှု
+	Polar distance	ပိုလာအကွာအဝေး
+	Polar: {distance} < {angle}°	ပိုလာ- {distance} < {angle}°
+	PolarSnap	ပိုလာစနပ်
+	Polygon	ဗဟုဂံ
+	Polygonal	ဗဟုဂံပုံ
+	Polygonal Viewport	ဗဟုဂံဗျူးပို့
+	Polyline	ပိုလီလိုင်း
+	Polyline Edit	ပိုလီလိုင်းတည်းဖြတ်
+	Position X	တည်နေရာ X
+	Position Y	တည်နေရာ Y
+	Position Z	တည်နေရာ Z
+	Previous	ယခင်
+	Previous Change	ယခင်အပြောင်းအလဲ
+	Previous Layer	ယခင်အလွှာ
+	Primitives	အခြေခံပုံသဏ္ဌာန်များ
+	Print	ပုံနှိပ်
+	Print...	ပုံနှိပ်...
+	Profiles	ပရိုဖိုင်များ
+	Properties	ဂုဏ်သတ္တိများ
+	Properties Inspector	ဂုဏ်သတ္တိစစ်ဆေးကိရိယာ
+	Properties:	ဂုဏ်သတ္တိများ-
+	Proxy	ပရောက်စီ
+	Purge	ရှင်းလင်း
+	Pyramid	ပိရမစ်
+	Quadrant	လေးပုံတစ်ပုံမှတ်
+	Query Entities	အရာဝတ္ထုများမေးမြန်း
+	Quick	အမြန်
+	Quick Dimension	အမြန်အတိုင်းအတာ
+	Quick Properties	အမြန်ဂုဏ်သတ္တိများ
+	Quick Select	အမြန်ရွေး
+	Quick Select Properties	အမြန်ရွေးဂုဏ်သတ္တိများ
+	Quick Select...	အမြန်ရွေး...
+	QuickCalc	အမြန်ဂဏန်းတွက်
+	QuickCalc Pick	အမြန်ဂဏန်းတွက်ရွေး
+	Quit DraftCraft	DraftCraft မှထွက်
+	Radius	အချင်းဝက်
+	Raster Image	ရက်စတာပုံ
+	Ray	တန်းမျဉ်း
+	Read-only	ဖတ်ရန်သာ
+	Real name	အမည်ရင်း
+	Realtime	အချိန်နှင့်တပြေးညီ
+	Reassociate Dimensions	အတိုင်းအတာများပြန်ဆက်စပ်
+	Recalculate Table Formulas	ဇယားဖော်မြူလာများပြန်တွက်
+	Recent	မကြာသေးမီ
+	Recent Commands	မကြာသေးမီအမိန့်များ
+	Recent Input	မကြာသေးမီထည့်သွင်းမှု
+	Recover...	ပြန်လည်ရယူ...
+	Rectangle	စတုဂံ
+	Rectangular	စတုဂံပုံ
+	Rectangular Array	စတုဂံအာရေး
+	Rectangular snap	စတုဂံစနပ်
+	Red	အနီ
+	Redo	ပြန်လုပ်
+	Redo (⇧⌘Z)	ပြန်လုပ် (⇧⌘Z)
+	Redraw	ပြန်ဆွဲ
+	Reference Manager	ကိုးကားစီမံခန့်ခွဲ
+	Reference Name	ကိုးကားအမည်
+	References: {n}	ကိုးကားများ- {n}
+	Regen	ပြန်ထုတ်
+	Regen All	အားလုံးပြန်ထုတ်
+	Region	ဒေသ
+	Region/Mass Properties	ဒေသ/ထုထည်ဂုဏ်သတ္တိများ
+	Reinitialize	ပြန်စတင်သတ်မှတ်
+	Relative	ဆက်စပ်
+	Relative to last segment	နောက်ဆုံးအပိုင်းနှင့်ဆက်စပ်
+	Release the 3D mouse to calibrate its resting position	အနားယူနေရာကိုချိန်ညှိရန် 3D မောက်စ်ကိုလွှတ်ထားပါ
+	Reload	ပြန်ဖွင့်တင်
+	Reload All	အားလုံးပြန်ဖွင့်တင်
+	Remove	ဖယ်
+	Remove Leader	ညွှန်မျဉ်းဖယ်
+	Remove Vertex	ထိပ်စွန်းဖယ်
+	Remove the viewport override	ဗျူးပို့အစားထိုးမှုကိုဖယ်
+	Rename Dimension Style	အတိုင်းအတာပုံစံအမည်ပြောင်း
+	Rename Layer	အလွှာအမည်ပြောင်း
+	Rename Layer State	အလွှာအခြေအနေအမည်ပြောင်း
+	Rename Layout	လေးအောက်အမည်ပြောင်း
+	Rename Text Style	စာသားပုံစံအမည်ပြောင်း
+	Rename...	အမည်ပြောင်း...
+	Repeat {command}	{command} ထပ်လုပ်
+	Replace Block...	ဘလောက်အစားထိုး...
+	Requires a point (x,y, @dx,dy or @d<a).	အမှတ်တစ်ခုလိုအပ်သည် (x,y, @dx,dy သို့မဟုတ် @d<a)။
+	Reset Palettes	ပယ်လက်များပြန်သတ်မှတ်
+	Reset Panel Layout	အကန့်အပြင်အဆင်ပြန်သတ်မှတ်
+	Reset keeps the interface language.	ပြန်သတ်မှတ်ခြင်းသည် အင်တာဖေ့စ်ဘာသာစကားကိုဆက်ထားသည်။
+	Reset to Defaults	မူလအတိုင်းပြန်သတ်မှတ်
+	Restore	ပြန်ထား
+	Restore Layer State	အလွှာအခြေအနေပြန်ထား
+	Reverse	ပြောင်းပြန်
+	Reverse the order	အစီအစဉ်ပြောင်းပြန်
+	Reverse zoom direction	ချဲ့ချုံ့ဦးတည်ချက်ပြောင်းပြန်
+	Revision Cloud	ပြင်ဆင်ချက်တိမ်တိုက်
+	Revolve	လှည့်ပတ်ထုထည်
+	Right	ညာ
+	Rotate	လှည့်
+	Rotation	လှည့်ထောင့်
+	Run Script...	စခရစ်ပ်ပြေး...
+	SVG drawings (SVG, SVGZ)	SVG ပုံများ (SVG, SVGZ)
+	Save	သိမ်း
+	Save (⌘S)	သိမ်း (⌘S)
+	Save As	အမည်ပြောင်းသိမ်း
+	Save As...	အမည်ပြောင်းသိမ်း...
+	Save Layer State	အလွှာအခြေအနေသိမ်း
+	Save State	အခြေအနေသိမ်း
+	Save new drawings as	ပုံအသစ်များကိုသိမ်းမည့်ပုံစံ
+	Saved Path	သိမ်းထားသောလမ်းကြောင်း
+	Scale	စကေး
+	Scale List...	စကေးစာရင်း...
+	Screen magnifiers, screen readers and recorders follow the system cursor.	မျက်နှာပြင်ချဲ့ကိရိယာ၊ မျက်နှာပြင်ဖတ်ကိရိယာနှင့် ရိုက်ကူးကိရိယာများသည် စနစ်ကာဆာကိုလိုက်သည်။
+	Screening	မှိန်စေခြင်း
+	Search for layer	အလွှာရှာ
+	Search for parameter	ပါရာမီတာရှာ
+	Search for pattern	ပုံစံကွက်ရှာ
+	Second and next points:	ဒုတိယနှင့်နောက်အမှတ်များ-
+	Select	ရွေး
+	Select 2D polyline	2D ပိုလီလိုင်းရွေးပါ
+	Select All	အားလုံးရွေး
+	Select Objects	အရာဝတ္ထုများရွေး
+	Select Similar	ဆင်တူရွေး
+	Select a 2D polyline.	2D ပိုလီလိုင်းတစ်ခုရွေးပါ။
+	Select a block reference.	ဘလောက်ကိုးကားတစ်ခုရွေးပါ။
+	Select a circle or arc.	စက်ဝိုင်း သို့မဟုတ် မျဉ်းကွေးတစ်ခုရွေးပါ။
+	Select a closed polyline	ပိတ်ထားသောပိုလီလိုင်းတစ်ခုရွေးပါ
+	Select a closed polyline, circle, ellipse or closed spline.	ပိတ်ထားသောပိုလီလိုင်း၊ စက်ဝိုင်း၊ ဘဲဥပုံ သို့မဟုတ် ပိတ်ထားသောစပလိုင်းတစ်ခုရွေးပါ။
+	Select a closed polyline.	ပိတ်ထားသောပိုလီလိုင်းတစ်ခုရွေးပါ။
+	Select a curve as the path.	လမ်းကြောင်းအဖြစ် မျဉ်းကောက်တစ်ခုရွေးပါ။
+	Select a dimension constraint type	အတိုင်းအတာကန့်သတ်ချက်အမျိုးအစားရွေးပါ
+	Select a line object	မျဉ်းအရာဝတ္ထုတစ်ခုရွေးပါ
+	Select a line object.	မျဉ်းအရာဝတ္ထုတစ်ခုရွေးပါ။
+	Select a line or an arc.	မျဉ်း သို့မဟုတ် မျဉ်းကွေးတစ်ခုရွေးပါ။
+	Select a line or polyline segment	မျဉ်း သို့မဟုတ် ပိုလီလိုင်းအပိုင်းတစ်ခုရွေးပါ
+	Select a line, arc or open polyline.	မျဉ်း၊ မျဉ်းကွေး သို့မဟုတ် ပွင့်နေသောပိုလီလိုင်းတစ်ခုရွေးပါ။
+	Select a line, arc, circle, polyline, ellipse or spline as the path.	လမ်းကြောင်းအဖြစ် မျဉ်း၊ မျဉ်းကွေး၊ စက်ဝိုင်း၊ ပိုလီလိုင်း၊ ဘဲဥပုံ သို့မဟုတ် စပလိုင်းတစ်ခုရွေးပါ။
+	Select a line, circle, arc or polyline segment.	မျဉ်း၊ စက်ဝိုင်း၊ မျဉ်းကွေး သို့မဟုတ် ပိုလီလိုင်းအပိုင်းတစ်ခုရွေးပါ။
+	Select a line.	မျဉ်းတစ်ခုရွေးပါ။
+	Select a polyline.	ပိုလီလိုင်းတစ်ခုရွေးပါ။
+	Select a text, mtext, attribute definition or dimension.	စာသား၊ mtext၊ အထူးပြုချက်သတ်မှတ်ချက် သို့မဟုတ် အတိုင်းအတာတစ်ခုရွေးပါ။
+	Select an annotation object	မှတ်ချက်အရာဝတ္ထုတစ်ခုရွေးပါ
+	Select an arc or circle	မျဉ်းကွေး သို့မဟုတ် စက်ဝိုင်းတစ်ခုရွေးပါ
+	Select an arc.	မျဉ်းကွေးတစ်ခုရွေးပါ။
+	Select an object	အရာဝတ္ထုတစ်ခုရွေးပါ
+	Select an object to change	ပြောင်းမည့်အရာဝတ္ထုတစ်ခုရွေးပါ
+	Select an object to measure	တိုင်းမည့်အရာဝတ္ထုတစ်ခုရွေးပါ
+	Select an object.	အရာဝတ္ထုတစ်ခုရွေးပါ။
+	Select an open curve.	ပွင့်နေသောမျဉ်းကောက်တစ်ခုရွေးပါ။
+	Select an open line, arc, polyline, ellipse arc or spline.	ပွင့်နေသောမျဉ်း၊ မျဉ်းကွေး၊ ပိုလီလိုင်း၊ ဘဲဥမျဉ်းကွေး သို့မဟုတ် စပလိုင်းတစ်ခုရွေးပါ။
+	Select arc or circle	မျဉ်းကွေး သို့မဟုတ် စက်ဝိုင်းရွေးပါ
+	Select arc or polyline arc segment	မျဉ်းကွေး သို့မဟုတ် ပိုလီလိုင်းမျဉ်းကွေးအပိုင်းရွေးပါ
+	Select arc style	မျဉ်းကွေးပုံစံရွေးပါ
+	Select arc, circle, line	မျဉ်းကွေး၊ စက်ဝိုင်း၊ မျဉ်းရွေးပါ
+	Select at least two objects to join.	ပေါင်းဆက်ရန် အနည်းဆုံးအရာဝတ္ထုနှစ်ခုရွေးပါ။
+	Select circle or arc to add center mark	ဗဟိုအမှတ်အသားထည့်ရန် စက်ဝိုင်း သို့မဟုတ် မျဉ်းကွေးရွေးပါ
+	Select closed objects (regions, closed polylines, circles).	ပိတ်ထားသောအရာဝတ္ထုများ (ဒေသ၊ ပိတ်ထားသောပိုလီလိုင်း၊ စက်ဝိုင်း) ရွေးပါ။
+	Select first line	ပထမမျဉ်းရွေးပါ
+	Select first line or arc	ပထမမျဉ်း သို့မဟုတ် မျဉ်းကွေးရွေးပါ
+	Select first object	ပထမအရာဝတ္ထုရွေးပါ
+	Select first point	ပထမအမှတ်ရွေးပါ
+	Select nested objects to copy	ကူးယူမည့်အတွင်းအရာဝတ္ထုများရွေးပါ
+	Select object	အရာဝတ္ထုရွေးပါ
+	Select object to dimension	အတိုင်းအတာပေးမည့်အရာဝတ္ထုရွေးပါ
+	Select object to divide	ပိုင်းခြားမည့်အရာဝတ္ထုရွေးပါ
+	Select object to extend or shift-select to trim	ဆန့်ထုတ်မည့်အရာဝတ္ထုရွေးပါ သို့မဟုတ် ဖြတ်ညှိရန် Shift ဖြင့်ရွေးပါ
+	Select object to measure	တိုင်းမည့်အရာဝတ္ထုရွေးပါ
+	Select object to offset	အော့ဖ်ဆက်မည့်အရာဝတ္ထုရွေးပါ
+	Select object to trim or shift-select to extend	ဖြတ်ညှိမည့်အရာဝတ္ထုရွေးပါ သို့မဟုတ် ဆန့်ထုတ်ရန် Shift ဖြင့်ရွေးပါ
+	Select objects	အရာဝတ္ထုများရွေးပါ
+	Select objects (crossing window first corner)	အရာဝတ္ထုများရွေးပါ (ဖြတ်ကျော်ဝင်းဒိုး ပထမထောင့်)
+	Select objects first, then choose a command	အရာဝတ္ထုများကိုအရင်ရွေးပြီး အမိန့်တစ်ခုရွေးပါ
+	Select objects to array.	အာရေးလုပ်မည့်အရာဝတ္ထုများရွေးပါ။
+	Select objects to stretch by crossing-window or crossing-polygon...	ဖြတ်ကျော်ဝင်းဒိုး သို့မဟုတ် ဖြတ်ကျော်ဗဟုဂံဖြင့် ဆွဲဆန့်မည့်အရာဝတ္ထုများရွေးပါ...
+	Select objects:	အရာဝတ္ထုများရွေးပါ-
+	Select one polyline (Multiple is available through the JSON form).	ပိုလီလိုင်းတစ်ခုရွေးပါ (Multiple ကို JSON ပုံစံဖြင့်ရနိုင်သည်)။
+	Select path curve	လမ်းကြောင်းမျဉ်းကောက်ရွေးပါ
+	Select point or object	အမှတ် သို့မဟုတ် အရာဝတ္ထုရွေးပါ
+	Select polyline	ပိုလီလိုင်းရွေးပါ
+	Select second line	ဒုတိယမျဉ်းရွေးပါ
+	Select second line or shift-select to apply corner	ဒုတိယမျဉ်းရွေးပါ သို့မဟုတ် ထောင့်အသုံးချရန် Shift ဖြင့်ရွေးပါ
+	Select second object	ဒုတိယအရာဝတ္ထုရွေးပါ
+	Select second object or shift-select to apply corner	ဒုတိယအရာဝတ္ထုရွေးပါ သို့မဟုတ် ထောင့်အသုံးချရန် Shift ဖြင့်ရွေးပါ
+	Select second point	ဒုတိယအမှတ်ရွေးပါ
+	Select spline	စပလိုင်းရွေးပါ
+	Select symmetry line	အချိုးညီမျဉ်းရွေးပါ
+	Select two points	အမှတ်နှစ်ခုရွေးပါ
+	Selection	ရွေးချယ်မှု
+	Selection Cycling	ရွေးချယ်မှုလှည့်ပတ်
+	Send Hatches to Back	ဟက်ချ်များကိုနောက်ဆုံးသို့ပို့
+	Send Under Objects	အရာဝတ္ထုများအောက်သို့ပို့
+	Send to Back	နောက်ဆုံးသို့ပို့
+	Services	ဝန်ဆောင်မှုများ
+	Set Current	လက်ရှိသတ်မှတ်
+	Set Current Dimension Style	လက်ရှိအတိုင်းအတာပုံစံသတ်မှတ်
+	Set Current Text Style	လက်ရှိစာသားပုံစံသတ်မှတ်
+	Set Current Viewport	လက်ရှိဗျူးပို့သတ်မှတ်
+	Set Layer Properties	အလွှာဂုဏ်သတ္တိများသတ်မှတ်
+	Set Properties	ဂုဏ်သတ္တိများသတ်မှတ်
+	Set Table Cell	ဇယားအကွက်သတ်မှတ်
+	Set Table Cell Style	ဇယားအကွက်ပုံစံသတ်မှတ်
+	Set Variable	ကိန်းရှင်သတ်မှတ်
+	Set View	မြင်ကွင်းသတ်မှတ်
+	Settings...	ဆက်တင်များ...
+	Share	မျှဝေ
+	Show	ပြ
+	Show All	အားလုံးပြ
+	Show All Constraint Bars	ကန့်သတ်ချက်ဘားအားလုံးပြ
+	Show All Dynamic Dimensions	ပြောင်းလဲနိုင်သောအတိုင်းအတာအားလုံးပြ
+	Show Annotative Objects	မှတ်ချက်အရာဝတ္ထုများပြ
+	Show Layer List	အလွှာစာရင်းပြ
+	Show Quick Properties for selected objects	ရွေးထားသောအရာဝတ္ထုများအတွက် အမြန်ဂုဏ်သတ္တိများပြ
+	Show System Cursor	စနစ်ကာဆာပြ
+	Show and hide the tools of this category	ဤအမျိုးအစား၏ကိရိယာများကိုပြ/ဖျောက်
+	Show command prompting near the crosshairs	ကြက်ခြေခတ်အနီးတွင် အမိန့်မေးခွန်းများပြ
+	Show in Tool Sets	ကိရိယာအစုများတွင်ပြ
+	Show/Hide Lineweight	မျဉ်းအထူပြ/ဖျောက်
+	Show/Hide Transparency	ပွင့်လင်းမြင်သာမှုပြ/ဖျောက်
+	Single Line Text	လိုင်းတစ်ကြောင်းစာသား
+	Single Point	အမှတ်တစ်ခု
+	Single...	တစ်ခုတည်း...
+	Smooth	ချောမွေ့
+	Snap	စနပ်
+	Snap Mode	စနပ်မုဒ်
+	Snap Mode (F9)	စနပ်မုဒ် (F9)
+	Snap On (F9)	စနပ်ဖွင့် (F9)
+	Snap Overrides	စနပ်အစားထိုးမှုများ
+	Snap X spacing	စနပ် X အကွာ
+	Snap and Grid	စနပ်နှင့်ဇယားကွက်
+	Snap type	စနပ်အမျိုးအစား
+	Snap, grid, polar tracking and Dynamic Input:	စနပ်၊ ဇယားကွက်၊ ပိုလာခြေရာခံနှင့် ပြောင်းလဲနိုင်သောထည့်သွင်းမှု-
+	Solid	အစိုင်အခဲ
+	Solid Editing	အစိုင်အခဲတည်းဖြတ်
+	Sort	စီ
+	Specify a point	အမှတ်တစ်ခုသတ်မှတ်ပါ
+	Specify a scale for the hatch pattern	ဟက်ချ်ပုံစံကွက်အတွက် စကေးသတ်မှတ်ပါ
+	Specify a second extension line origin	ဒုတိယတိုးချဲ့မျဉ်းမူလမှတ်သတ်မှတ်ပါ
+	Specify an angle for the hatch pattern	ဟက်ချ်ပုံစံကွက်အတွက် ထောင့်သတ်မှတ်ပါ
+	Specify angle end point	ထောင့်အဆုံးအမှတ်သတ်မှတ်ပါ
+	Specify angle of dimension line	အတိုင်းအတာမျဉ်း၏ထောင့်သတ်မှတ်ပါ
+	Specify angle of dimension text	အတိုင်းအတာစာသား၏ထောင့်သတ်မှတ်ပါ
+	Specify angle start point	ထောင့်အစအမှတ်သတ်မှတ်ပါ
+	Specify angle vertex	ထောင့်ထိပ်သတ်မှတ်ပါ
+	Specify angle vertex point	ထောင့်ထိပ်အမှတ်သတ်မှတ်ပါ
+	Specify arc length dimension location	မျဉ်းကွေးအလျားအတိုင်းအတာတည်နေရာသတ်မှတ်ပါ
+	Specify axis endpoint of ellipse	ဘဲဥပုံ၏ဝင်ရိုးအဆုံးအမှတ်သတ်မှတ်ပါ
+	Specify base diameter	အခြေအချင်းသတ်မှတ်ပါ
+	Specify base point	အခြေအမှတ်သတ်မှတ်ပါ
+	Specify base point or displacement (drag with the middle mouse button for realtime pan)	အခြေအမှတ် သို့မဟုတ် ရွေ့ပြောင်းမှုသတ်မှတ်ပါ (အချိန်နှင့်တပြေးညီရွှေ့ကြည့်ရန် မောက်စ်အလယ်ခလုတ်ဖြင့်ဆွဲပါ)
+	Specify base radius	အခြေအချင်းဝက်သတ်မှတ်ပါ
+	Specify center of donut	ဒိုးနတ်၏ဗဟိုသတ်မှတ်ပါ
+	Specify center of ellipse	ဘဲဥပုံ၏ဗဟိုသတ်မှတ်ပါ
+	Specify center of polygon	ဗဟုဂံ၏ဗဟိုသတ်မှတ်ပါ
+	Specify center point for circle	စက်ဝိုင်းအတွက်ဗဟိုအမှတ်သတ်မှတ်ပါ
+	Specify center point of arc	မျဉ်းကွေး၏ဗဟိုအမှတ်သတ်မှတ်ပါ
+	Specify center point of arc (hold Ctrl to switch direction)	မျဉ်းကွေး၏ဗဟိုအမှတ်သတ်မှတ်ပါ (ဦးတည်ချက်ပြောင်းရန် Ctrl ဖိထားပါ)
+	Specify center point of array	အာရေး၏ဗဟိုအမှတ်သတ်မှတ်ပါ
+	Specify center point of base	အခြေ၏ဗဟိုအမှတ်သတ်မှတ်ပါ
+	Specify corner of viewport	ဗျူးပို့၏ထောင့်သတ်မှတ်ပါ
+	Specify corner of window, enter a scale factor (nX or nXP)	ဝင်းဒိုး၏ထောင့်သတ်မှတ်ပါ၊ စကေးဆခွဲကိန်း (nX သို့မဟုတ် nXP) ထည့်ပါ
+	Specify diameter of circle	စက်ဝိုင်း၏အချင်းသတ်မှတ်ပါ
+	Specify dimension arc line location	အတိုင်းအတာမျဉ်းကွေးတည်နေရာသတ်မှတ်ပါ
+	Specify dimension line location	အတိုင်းအတာမျဉ်းတည်နေရာသတ်မှတ်ပါ
+	Specify distance between turns	အပတ်များကြားအကွာအဝေးသတ်မှတ်ပါ
+	Specify distance to other axis	အခြားဝင်ရိုးသို့အကွာအဝေးသတ်မှတ်ပါ
+	Specify end angle	အဆုံးထောင့်သတ်မှတ်ပါ
+	Specify end point of arc	မျဉ်းကွေး၏အဆုံးအမှတ်သတ်မှတ်ပါ
+	Specify end point of arc (hold Ctrl to switch direction)	မျဉ်းကွေး၏အဆုံးအမှတ်သတ်မှတ်ပါ (ဦးတည်ချက်ပြောင်းရန် Ctrl ဖိထားပါ)
+	Specify ending width	အဆုံးအကျယ်သတ်မှတ်ပါ
+	Specify ending width for next segment	နောက်အပိုင်းအတွက်အဆုံးအကျယ်သတ်မှတ်ပါ
+	Specify endpoint of arc	မျဉ်းကွေး၏အဆုံးအမှတ်သတ်မှတ်ပါ
+	Specify endpoint of axis	ဝင်ရိုး၏အဆုံးအမှတ်သတ်မှတ်ပါ
+	Specify endpoint of line	မျဉ်း၏အဆုံးအမှတ်သတ်မှတ်ပါ
+	Specify feature location	အင်္ဂါရပ်တည်နေရာသတ်မှတ်ပါ
+	Specify fillet radius	ထောင့်ဝိုင်းအချင်းဝက်သတ်မှတ်ပါ
+	Specify fillet radius for rectangles	စတုဂံများအတွက်ထောင့်ဝိုင်းအချင်းဝက်သတ်မှတ်ပါ
+	Specify first angle endpoint	ပထမထောင့်အဆုံးအမှတ်သတ်မှတ်ပါ
+	Specify first chamfer distance	ပထမထောင့်စောင်းအကွာအဝေးသတ်မှတ်ပါ
+	Specify first chamfer distance for rectangles	စတုဂံများအတွက်ပထမထောင့်စောင်းအကွာအဝေးသတ်မှတ်ပါ
+	Specify first constraint point	ပထမကန့်သတ်ချက်အမှတ်သတ်မှတ်ပါ
+	Specify first corner	ပထမထောင့်သတ်မှတ်ပါ
+	Specify first corner point	ပထမထောင့်အမှတ်သတ်မှတ်ပါ
+	Specify first destination point	ပထမဦးတည်ရာအမှတ်သတ်မှတ်ပါ
+	Specify first end point of circle's diameter	စက်ဝိုင်းအချင်း၏ပထမအဆုံးအမှတ်သတ်မှတ်ပါ
+	Specify first endpoint of edge	အနား၏ပထမအဆုံးအမှတ်သတ်မှတ်ပါ
+	Specify first extension line origin	ပထမတိုးချဲ့မျဉ်းမူလမှတ်သတ်မှတ်ပါ
+	Specify first point	ပထမအမှတ်သတ်မှတ်ပါ
+	Specify first point of mirror line	ပုံပြန်မျဉ်း၏ပထမအမှတ်သတ်မှတ်ပါ
+	Specify first point on circle	စက်ဝိုင်းပေါ်ရှိပထမအမှတ်သတ်မှတ်ပါ
+	Specify first point on circle: _tan to	စက်ဝိုင်းပေါ်ရှိပထမအမှတ်သတ်မှတ်ပါ- _tan to
+	Specify first source point	ပထမရင်းမြစ်အမှတ်သတ်မှတ်ပါ
+	Specify height	အမြင့်သတ်မှတ်ပါ
+	Specify helix height	ဝက်အူလှည့်ပတ်အမြင့်သတ်မှတ်ပါ
+	Specify included angle	ပါဝင်ထောင့်သတ်မှတ်ပါ
+	Specify included angle (hold Ctrl to switch direction)	ပါဝင်ထောင့်သတ်မှတ်ပါ (ဦးတည်ချက်ပြောင်းရန် Ctrl ဖိထားပါ)
+	Specify insertion base point	ထည့်သွင်းအခြေအမှတ်သတ်မှတ်ပါ
+	Specify insertion point	ထည့်သွင်းအမှတ်သတ်မှတ်ပါ
+	Specify inside diameter of donut	ဒိုးနတ်၏အတွင်းအချင်းသတ်မှတ်ပါ
+	Specify leader arrowhead location	ညွှန်မျဉ်းမြားခေါင်းတည်နေရာသတ်မှတ်ပါ
+	Specify leader endpoint	ညွှန်မျဉ်းအဆုံးအမှတ်သတ်မှတ်ပါ
+	Specify leader landing location	ညွှန်မျဉ်းဆင်းသက်ရာတည်နေရာသတ်မှတ်ပါ
+	Specify length for rectangles	စတုဂံများအတွက်အလျားသတ်မှတ်ပါ
+	Specify length of chord	ကြိုး၏အလျားသတ်မှတ်ပါ
+	Specify length of chord (hold Ctrl to switch direction)	ကြိုး၏အလျားသတ်မှတ်ပါ (ဦးတည်ချက်ပြောင်းရန် Ctrl ဖိထားပါ)
+	Specify length of segment	အပိုင်း၏အလျားသတ်မှတ်ပါ
+	Specify line width for rectangles	စတုဂံများအတွက်မျဉ်းအကျယ်သတ်မှတ်ပါ
+	Specify location for new vertex	ထိပ်စွန်းအသစ်အတွက်တည်နေရာသတ်မှတ်ပါ
+	Specify minimum length of arc	မျဉ်းကွေး၏အနိမ့်ဆုံးအလျားသတ်မှတ်ပါ
+	Specify new end point	အဆုံးအမှတ်အသစ်သတ်မှတ်ပါ
+	Specify new location for marked vertex	အမှတ်အသားပြုထားသောထိပ်စွန်းအတွက်တည်နေရာအသစ်သတ်မှတ်ပါ
+	Specify new width for all segments	အပိုင်းအားလုံးအတွက်အကျယ်အသစ်သတ်မှတ်ပါ
+	Specify next point	နောက်အမှတ်သတ်မှတ်ပါ
+	Specify offset distance	အော့ဖ်ဆက်အကွာအဝေးသတ်မှတ်ပါ
+	Specify opposite corner	ဆန့်ကျင်ဘက်ထောင့်သတ်မှတ်ပါ
+	Specify other corner point	အခြားထောင့်အမှတ်သတ်မှတ်ပါ
+	Specify other endpoint of axis	ဝင်ရိုး၏အခြားအဆုံးအမှတ်သတ်မှတ်ပါ
+	Specify outside diameter of donut	ဒိုးနတ်၏အပြင်အချင်းသတ်မှတ်ပါ
+	Specify point	အမှတ်သတ်မှတ်ပါ
+	Specify point on object for first tangent of circle	စက်ဝိုင်း၏ပထမထိတွေ့မျဉ်းအတွက် အရာဝတ္ထုပေါ်ရှိအမှတ်သတ်မှတ်ပါ
+	Specify point on object for second tangent of circle	စက်ဝိုင်း၏ဒုတိယထိတွေ့မျဉ်းအတွက် အရာဝတ္ထုပေါ်ရှိအမှတ်သတ်မှတ်ပါ
+	Specify point on side to offset	အော့ဖ်ဆက်မည့်ဘက်ရှိအမှတ်သတ်မှတ်ပါ
+	Specify radius of arc	မျဉ်းကွေး၏အချင်းဝက်သတ်မှတ်ပါ
+	Specify radius of arc (hold Ctrl to switch direction)	မျဉ်းကွေး၏အချင်းဝက်သတ်မှတ်ပါ (ဦးတည်ချက်ပြောင်းရန် Ctrl ဖိထားပါ)
+	Specify radius of circle	စက်ဝိုင်း၏အချင်းဝက်သတ်မှတ်ပါ
+	Specify rotation angle	လှည့်ထောင့်သတ်မှတ်ပါ
+	Specify rotation angle of text	စာသား၏လှည့်ထောင့်သတ်မှတ်ပါ
+	Specify scale factor	စကေးဆခွဲကိန်းသတ်မှတ်ပါ
+	Specify second angle endpoint	ဒုတိယထောင့်အဆုံးအမှတ်သတ်မှတ်ပါ
+	Specify second break point	ဒုတိယဖြတ်မှတ်သတ်မှတ်ပါ
+	Specify second chamfer distance for rectangles	စတုဂံများအတွက်ဒုတိယထောင့်စောင်းအကွာအဝေးသတ်မှတ်ပါ
+	Specify second constraint point	ဒုတိယကန့်သတ်ချက်အမှတ်သတ်မှတ်ပါ
+	Specify second destination point	ဒုတိယဦးတည်ရာအမှတ်သတ်မှတ်ပါ
+	Specify second end point of circle's diameter	စက်ဝိုင်းအချင်း၏ဒုတိယအဆုံးအမှတ်သတ်မှတ်ပါ
+	Specify second endpoint of edge	အနား၏ဒုတိယအဆုံးအမှတ်သတ်မှတ်ပါ
+	Specify second extension line origin	ဒုတိယတိုးချဲ့မျဉ်းမူလမှတ်သတ်မှတ်ပါ
+	Specify second point	ဒုတိယအမှတ်သတ်မှတ်ပါ
+	Specify second point of arc	မျဉ်းကွေး၏ဒုတိယအမှတ်သတ်မှတ်ပါ
+	Specify second point of mirror line	ပုံပြန်မျဉ်း၏ဒုတိယအမှတ်သတ်မှတ်ပါ
+	Specify second point on circle	စက်ဝိုင်းပေါ်ရှိဒုတိယအမှတ်သတ်မှတ်ပါ
+	Specify second point on circle: _tan to	စက်ဝိုင်းပေါ်ရှိဒုတိယအမှတ်သတ်မှတ်ပါ- _tan to
+	Specify second point or <use first point as displacement>	ဒုတိယအမှတ်သတ်မှတ်ပါ သို့မဟုတ် <ပထမအမှတ်ကိုရွေ့ပြောင်းမှုအဖြစ်သုံး>
+	Specify second source point	ဒုတိယရင်းမြစ်အမှတ်သတ်မှတ်ပါ
+	Specify side to offset	အော့ဖ်ဆက်မည့်ဘက်သတ်မှတ်ပါ
+	Specify start angle	အစထောင့်သတ်မှတ်ပါ
+	Specify start point	အစအမှတ်သတ်မှတ်ပါ
+	Specify start point of arc	မျဉ်းကွေး၏အစအမှတ်သတ်မှတ်ပါ
+	Specify start point of polyline	ပိုလီလိုင်း၏အစအမှတ်သတ်မှတ်ပါ
+	Specify start point of text	စာသား၏အစအမှတ်သတ်မှတ်ပါ
+	Specify starting width	အစအကျယ်သတ်မှတ်ပါ
+	Specify starting width for next segment	နောက်အပိုင်းအတွက်အစအကျယ်သတ်မှတ်ပါ
+	Specify tangent direction for the start point of arc	မျဉ်းကွေး၏အစအမှတ်အတွက် ထိတွေ့ဦးတည်ချက်သတ်မှတ်ပါ
+	Specify the elevation for rectangles	စတုဂံများအတွက်အမြင့်အဆင့်သတ်မှတ်ပါ
+	Specify thickness for rectangles	စတုဂံများအတွက်အထူသတ်မှတ်ပါ
+	Specify third point on circle	စက်ဝိုင်းပေါ်ရှိတတိယအမှတ်သတ်မှတ်ပါ
+	Specify third point on circle: _tan to	စက်ဝိုင်းပေါ်ရှိတတိယအမှတ်သတ်မှတ်ပါ- _tan to
+	Specify third source point or <continue>	တတိယရင်းမြစ်အမှတ်သတ်မှတ်ပါ သို့မဟုတ် <ဆက်လုပ်>
+	Specify through point	ဖြတ်သွားမည့်အမှတ်သတ်မှတ်ပါ
+	Specify top diameter	ထိပ်အချင်းသတ်မှတ်ပါ
+	Specify top radius	ထိပ်အချင်းဝက်သတ်မှတ်ပါ
+	Specify total angle	စုစုပေါင်းထောင့်သတ်မှတ်ပါ
+	Specify total length	စုစုပေါင်းအလျားသတ်မှတ်ပါ
+	Specify width for rectangles	စတုဂံများအတွက်အကျယ်သတ်မှတ်ပါ
+	Sphere	စက်လုံး
+	Spline	စပလိုင်း
+	Spline Edit	စပလိုင်းတည်းဖြတ်
+	Stack (type 1/2 then select)	ထပ်စီ (1/2 ရိုက်ပြီးရွေးပါ)
+	Standard	စံ
+	Start	စတင်
+	Start Width	အစအကျယ်
+	Start X	အစ X
+	Start Y	အစ Y
+	Start angle	အစထောင့်
+	Start, Center, Angle	အစ၊ ဗဟို၊ ထောင့်
+	Start, Center, End	အစ၊ ဗဟို၊ အဆုံး
+	Start, Center, Length	အစ၊ ဗဟို၊ အလျား
+	Start, End, Angle	အစ၊ အဆုံး၊ ထောင့်
+	Start, End, Direction	အစ၊ အဆုံး၊ ဦးတည်ချက်
+	Start, End, Radius	အစ၊ အဆုံး၊ အချင်းဝက်
+	Status	အခြေအနေ
+	Status Bar	အခြေအနေဘား
+	Stretch	ဆွဲဆန့်
+	Stretch Vertex	ထိပ်စွန်းဆွဲဆန့်
+	Style: Standard	ပုံစံ- Standard
+	Subtract	နုတ်
+	Sweep	လမ်းကြောင်းတစ်လျှောက်ဆွဲ
+	Switch Drawing	ပုံပြောင်း
+	Switch Layout	လေးအောက်ပြောင်း
+	Switch between model space in a viewport and paper space	ဗျူးပို့ထဲရှိမော်ဒယ်နေရာနှင့် စာရွက်နေရာကြားပြောင်း
+	Symmetric	အချိုးညီ
+	Synchronize Attributes	အထူးပြုချက်များချိန်ကိုက်
+	Synchronize Multiple-scale Positions	စကေးများစွာတည်နေရာများချိန်ကိုက်
+	TOP	အပေါ်
+	Table	ဇယား
+	Table Breaks	ဇယားခွဲများ
+	Table Cell Style	ဇယားအကွက်ပုံစံ
+	Table Style...	ဇယားပုံစံ...
+	Table style	ဇယားပုံစံ
+	Table...	ဇယား...
+	Tan, Tan, Radius	ထိ၊ ထိ၊ အချင်းဝက်
+	Tan, Tan, Tan	ထိ၊ ထိ၊ ထိ
+	Tangent	ထိတွေ့
+	Temporary track point	ယာယီခြေရာခံအမှတ်
+	Text	စာသား
+	Text Editor	စာသားတည်းဖြတ်ကိရိယာ
+	Text Height	စာသားအမြင့်
+	Text Objects Only	စာသားအရာဝတ္ထုများသာ
+	Text Style...	စာသားပုံစံ...
+	Text height	စာသားအမြင့်
+	Text override	စာသားအစားထိုး
+	Text style	စာသားပုံစံ
+	Thaw All Layers	အလွှာအားလုံးပြန်ဖြေ
+	Thaw Layer	အလွှာပြန်ဖြေ
+	The aperture is how near the cursor must come to a point for an object snap to find it.	အပေါက်ဆိုသည်မှာ အရာဝတ္ထုစနပ်က အမှတ်ကိုရှာတွေ့ရန် ကာဆာမည်မျှနီးရမည်ကိုဆိုလိုသည်။
+	There is nothing here yet.	ဤနေရာတွင် ဘာမှမရှိသေးပါ။
+	Thickness	အထူ
+	Time	အချိန်
+	Time-sensitive right-click: a quick click is Enter, holding opens the menu	အချိန်ပေါ်မူတည်သောညာကလစ်- အမြန်နှိပ်လျှင် Enter၊ ဖိထားလျှင် မီနူးဖွင့်သည်
+	To	သို့
+	To get started, create or open a drawing.	စတင်ရန် ပုံတစ်ခုဖန်တီးပါ သို့မဟုတ် ဖွင့်ပါ။
+	Toggle PICKADD (off: each pick replaces the selection)	PICKADD ဖွင့်/ပိတ် (ပိတ်- ရွေးတိုင်းရွေးချယ်မှုကိုအစားထိုးသည်)
+	Toggle PICKADD (on: picks add to the selection)	PICKADD ဖွင့်/ပိတ် (ဖွင့်- ရွေးတိုင်းရွေးချယ်မှုထဲထည့်သည်)
+	Tolerance...	ခံနိုင်ရည်...
+	Tool Bar	ကိရိယာဘား
+	Tool Sets	ကိရိယာအစုများ
+	Tools	ကိရိယာများ
+	Torus	တိုရပ်စ်
+	Trace	ထရေ့စ်
+	Track orthogonally only	ထောင့်မှန်အတိုင်းသာခြေရာခံ
+	Track using all polar angle settings	ပိုလာထောင့်ဆက်တင်အားလုံးဖြင့်ခြေရာခံ
+	Transparency	ပွင့်လင်းမြင်သာမှု
+	Trim	ဖြတ်ညှိ
+	True Color	True Color
+	Turn All Layers On	အလွှာအားလုံးဖွင့်
+	Turn Off Layer	အလွှာပိတ်
+	Turn On Layer	အလွှာဖွင့်
+	Turn Quick Properties off (QPMODE)	အမြန်ဂုဏ်သတ္တိများပိတ် (QPMODE)
+	Turned off, a right-click while a command runs always opens the shortcut menu.	ပိတ်ထားလျှင် အမိန့်လုပ်ဆောင်နေစဉ် ညာကလစ်သည် အမြဲတမ်းဖြတ်လမ်းမီနူးကိုဖွင့်သည်။
+	Type	အမျိုးအစား
+	Type a command	အမိန့်တစ်ခုရိုက်ပါ
+	Type text; Enter starts a new paragraph	စာသားရိုက်ပါ၊ Enter သည် စာပိုဒ်အသစ်စတင်သည်
+	UCS Icon	UCS သင်္ကေတ
+	Undo	နောက်ပြန်
+	Undo (⌘Z)	နောက်ပြန် (⌘Z)
+	Ungroup	အုပ်စုဖျက်
+	Union	ပေါင်းစု
+	Unisolate Layer	အလွှာခွဲထားမှုဖြုတ်
+	Units Conversion	ယူနစ်ပြောင်းလဲခြင်း
+	Units...	ယူနစ်များ...
+	Unload	ဖြုတ်ချ
+	Unloaded	ဖြုတ်ချထားသည်
+	Unlock Layer	အလွှာသော့ဖွင့်
+	Unlock viewport	ဗျူးပို့သော့ဖွင့်
+	Unmerge Cells	အကွက်ပေါင်းမှုဖြုတ်
+	Unreferenced	ကိုးကားမထားသော
+	Unresolved	မဖြေရှင်းရသေး
+	Unsaved Layer State	မသိမ်းရသေးသောအလွှာအခြေအနေ
+	Up	အပေါ်
+	Update	အပ်ဒိတ်
+	Update Data Links	ဒေတာလင့်ခ်များအပ်ဒိတ်
+	Use System Setting	စနစ်ဆက်တင်ကိုသုံး
+	Use for this layout	ဤလေးအောက်အတွက်သုံး
+	Use object linetype	အရာဝတ္ထုမျဉ်းအမျိုးအစားကိုသုံး
+	Use object lineweight	အရာဝတ္ထုမျဉ်းအထူကိုသုံး
+	User	အသုံးပြုသူ
+	User Parameters	အသုံးပြုသူပါရာမီတာများ
+	User Preferences	အသုံးပြုသူဦးစားပေးချက်များ
+	Username	အသုံးပြုသူအမည်
+	VP Color	VP အရောင်
+	VP Freeze	VP အေးခဲ
+	Value	တန်ဖိုး
+	Value:	တန်ဖိုး-
+	Variables	ကိန်းရှင်များ
+	Version	ဗားရှင်း
+	Version 2000	ဗားရှင်း 2000
+	Version 2004	ဗားရှင်း 2004
+	Version 2007	ဗားရှင်း 2007
+	Version 2010	ဗားရှင်း 2010
+	Version 2013	ဗားရှင်း 2013
+	Version 2018	ဗားရှင်း 2018
+	Version {version}	ဗားရှင်း {version}
+	Vertical	ဒေါင်လိုက်
+	VerticalDistance	ဒေါင်လိုက်အကွာအဝေး
+	View	မြင်ကွင်း
+	ViewCube	ViewCube
+	Viewport	ဗျူးပို့
+	Viewport Layer Freeze	ဗျူးပို့အလွှာအေးခဲ
+	Viewport Properties	ဗျူးပို့ဂုဏ်သတ္တိများ
+	Viewport is locked	ဗျူးပို့သော့ခတ်ထားသည်
+	Viewport scale	ဗျူးပို့စကေး
+	Viewport {id}	ဗျူးပို့ {id}
+	Viewports	ဗျူးပို့များ
+	Volume	ထုထည်
+	WCS	WCS
+	White	အဖြူ
+	Width factor	အကျယ်ဆခွဲကိန်း
+	Window	ဝင်းဒိုး
+	Wipeout	ဖုံးဖျက်
+	Workspace Switching	အလုပ်ခွင်ပြောင်းခြင်း
+	Write Block	ဘလောက်ရေးသား
+	X	X
+	Xline	အကူမျဉ်း
+	Y	Y
+	Yellow	အဝါ
+	Yes	ဟုတ်
+	Zoom	ချဲ့ချုံ့
+	Zoom All	အားလုံးချဲ့ချုံ့
+	Zoom Dynamic	ပြောင်းလဲနိုင်သောချဲ့ချုံ့
+	Zoom Extents	အပြည့်ချဲ့ချုံ့
+	Zoom In	ချဲ့
+	Zoom Object	အရာဝတ္ထုချဲ့ချုံ့
+	Zoom Out	ချုံ့
+	Zoom Previous	ယခင်ချဲ့ချုံ့
+	Zoom Realtime	အချိန်နှင့်တပြေးညီချဲ့ချုံ့
+	Zoom Window	ဝင်းဒိုးချဲ့ချုံ့
+	Zoom sensitivity	ချဲ့ချုံ့အာရုံခံနိုင်မှု
+	error	အမှား
+	min	မိနစ်
+	objects	အရာဝတ္ထုများ
+	{contributors} · {commits}	{contributors} · {commits}
+	{kind} (constraint {id})	{kind} (ကန့်သတ်ချက် {id})
+	{kind} constraint {name} = {expression}  (double-click to edit)	{kind} ကန့်သတ်ချက် {name} = {expression}  (တည်းဖြတ်ရန် နှစ်ချက်နှိပ်ပါ)
+	{name}: {distance} < {angle}°	{name}- {distance} < {angle}°
+	ƒx  New User Parameter	ƒx  အသုံးပြုသူပါရာမီတာအသစ်
+	ΔLOC	ΔLOC
+	−Bin	−ဘိုင်နရီ
+	−LOC	−ကုဒ်လိုင်း
+	⌘↩ to finish	ပြီးဆုံးရန် ⌘↩
+@plural	{n} commit	commit {n} ခု
+@plural	{n} contributor	ပါဝင်ကူညီသူ {n} ဦး
+	Check for Updates…	အပ်ဒိတ်စစ်ဆေး…
+	DraftCraft is up to date.	DraftCraft သည် နောက်ဆုံးဗားရှင်းဖြစ်သည်။
+	Could not check for updates.	အပ်ဒိတ်ကိုစစ်ဆေး၍မရပါ။
+	Add to Working Set	အလုပ်အစုထဲထည့်
+	Add: Pick points	ထည့်- အမှတ်များရွေး
+	Add: Select objects	ထည့်- အရာဝတ္ထုများရွေး
+	Add…	ထည့်…
+	Alias	အမည်ပွား
+	Alias file: {file}	အမည်ပွားဖိုင်- {file}
+	Align Multileaders	ညွှန်မျဉ်းများစွာညှိ
+	Analyze Shapes	ပုံသဏ္ဌာန်များခွဲခြမ်းစိတ်ဖြာ
+	Analyze Usage	အသုံးပြုမှုခွဲခြမ်းစိတ်ဖြာ
+	Animation Effects	လှုပ်ရှားမှုအကျိုးသက်ရောက်မှုများ
+	Animation effects	လှုပ်ရှားမှုအကျိုးသက်ရောက်မှုများ
+	Associative	ဆက်စပ်
+	Backup copy	အရန်မိတ္တူ
+	Block to create or edit	ဖန်တီး သို့မဟုတ် တည်းဖြတ်မည့်ဘလောက်
+	Bottom left	ဘယ်အောက်
+	Bottom right	ညာအောက်
+	Boundaries	နယ်နိမိတ်များ
+	Boundaries picked: {n}	ရွေးထားသောနယ်နိမိတ်များ- {n}
+	Break-line Symbol	ဖြတ်မျဉ်းသင်္ကေတ
+	Centered	အလယ်ညှိ
+	Change Properties	ဂုဏ်သတ္တိများပြောင်း
+	Choose the command the alias starts.	အမည်ပွားစတင်မည့်အမိန့်ကိုရွေးပါ။
+	Click the ruler to add a tab stop, right-click to remove one	တဘ်ရပ်မှတ်ထည့်ရန် ပေတံကိုနှိပ်ပါ၊ ဖယ်ရန် ညာကလစ်နှိပ်ပါ
+	Click to set new origin	မူလမှတ်အသစ်သတ်မှတ်ရန် နှိပ်ပါ
+	Close Block Editor	ဘလောက်တည်းဖြတ်ကိရိယာပိတ်
+	Collect	စုစည်း
+	Collect Multileaders	ညွှန်မျဉ်းများစွာစုစည်း
+	Color 1	အရောင် 1
+	Color 2	အရောင် 2
+	Command	အမိန့်
+	Convert Text to Mtext	စာသားကို Mtext သို့ပြောင်း
+	Create backup copy with each save	သိမ်းတိုင်းအရန်မိတ္တူဖန်တီး
+	Create separate hatches	သီးခြားဟက်ချ်များဖန်တီး
+	Crossing selection color:	ဖြတ်ကျော်ရွေးချယ်မှုအရောင်-
+	Curved	ကွေးသော
+	Customize	စိတ်ကြိုက်ပြင်
+	Default to boundary extents	မူလအားဖြင့်နယ်နိမိတ်အပြည့်အဝ
+	Define each corner of the selection window with a separate click.	ရွေးချယ်မှုဝင်းဒိုး၏ထောင့်တစ်ခုစီကို သီးခြားနှိပ်ချက်ဖြင့်သတ်မှတ်ပါ။
+	Discard	စွန့်ပစ်
+	Drag Dynamic Grip	ပြောင်းလဲနိုင်သောဂရစ်ပ်ဆွဲ
+	Dynamic Block Data	ပြောင်းလဲနိုင်သောဘလောက်ဒေတာ
+	Dynamic Block Grips	ပြောင်းလဲနိုင်သောဘလောက်ဂရစ်ပ်များ
+	Dynamic Block Reference	ပြောင်းလဲနိုင်သောဘလောက်ကိုးကား
+	Edit Block Definition	ဘလောက်သတ်မှတ်ချက်တည်းဖြတ်
+	Edit Command Aliases (PGP)...	အမိန့်အမည်ပွားများတည်းဖြတ် (PGP)...
+	Edit Multileader	ညွှန်မျဉ်းများစွာတည်းဖြတ်
+	Edit Reference In-Place	ကိုးကားကိုနေရာတွင်တည်းဖြတ်
+	Edit…	တည်းဖြတ်…
+	Evaluate LISP	LISP တွက်ချက်
+	Exclude:	ဖယ်ထား-
+	Explode Attributes to Text	အထူးပြုချက်များကိုစာသားအဖြစ်ဖြိုခွဲ
+	Express Tools	Express Tools
+	Font	ဖောင့်
+	Grips	ဂရစ်ပ်များ
+	Groups	အုပ်စုများ
+	Hatch Pick	ဟက်ချ်ရွေး
+	Hatch and Gradient	ဟက်ချ်နှင့်အရောင်ပြောင်းဖြည့်
+	Hatch origin	ဟက်ချ်မူလမှတ်
+	Hatches	ဟက်ချ်များ
+	Hemispherical	စက်လုံးခြမ်းပုံ
+	Ignore	လျစ်လျူရှု
+	Imperial (inches)	အင်ပါယာ (လက်မ)
+	Implied Loops	သွယ်ဝိုက်သောကွင်းများ
+	Indicate selection area	ရွေးချယ်ဧရိယာကိုညွှန်ပြ
+	Interface scale	အင်တာဖေ့စ်စကေး
+	Inverted	ပြောင်းပြန်
+	Island	ကျွန်း
+	Island detection	ကျွန်းရှာဖွေမှု
+	Italic	စာလုံးစောင်း
+	Justify	ညှိ
+	Load Application...	အက်ပ်ဖွင့်တင်...
+	Metric (millimetres)	မက်ထရစ် (မီလီမီတာ)
+	More than {n} aliases.	အမည်ပွား {n} ခုထက်ပိုသည်။
+	Move/Copy/Rotate	ရွှေ့/ကူးယူ/လှည့်
+	Multiline text	လိုင်းများစွာစာသား
+	New and the first drawing at startup use these units unless a default template is set (QNEWTEMPLATE).	မူလပုံစံခွက် (QNEWTEMPLATE) မသတ်မှတ်ထားလျှင် New နှင့် စတင်ချိန်ပထမပုံသည် ဤယူနစ်များကိုသုံးသည်။
+	New block	ဘလောက်အသစ်
+	No alias file loaded. REINIT replaces these aliases with a file's.	အမည်ပွားဖိုင်ဖွင့်မတင်ရသေးပါ။ REINIT သည် ဤအမည်ပွားများကို ဖိုင်တစ်ခု၏အမည်ပွားများဖြင့်အစားထိုးသည်။
+	Not a number or distance: {text}	ဂဏန်း သို့မဟုတ် အကွာအဝေးမဟုတ်ပါ- {text}
+	Object grouping	အရာဝတ္ထုအုပ်စုဖွဲ့ခြင်း
+	Object selection limit for display of grips	ဂရစ်ပ်များပြသရန် အရာဝတ္ထုရွေးချယ်မှုကန့်သတ်ချက်
+	Objects on locked layers	သော့ခတ်ထားသောအလွှာပေါ်ရှိအရာဝတ္ထုများ
+	Open in Block Editor	ဘလောက်တည်းဖြတ်ကိရိယာတွင်ဖွင့်
+	Origin: {x}, {y}	မူလမှတ်- {x}, {y}
+	Outer	အပြင်
+	Overline	အပေါ်မျဉ်း
+	Preview	အစမ်းကြည့်
+	Query Texts	စာသားများမေးမြန်း
+	Save Block	ဘလောက်သိမ်း
+	Save Block As	ဘလောက်ကိုအမည်ပြောင်းသိမ်း
+	Save Layout as Template	လေးအောက်ကိုပုံစံခွက်အဖြစ်သိမ်း
+	Save Reference Edits	ကိုးကားတည်းဖြတ်ချက်များသိမ်း
+	Save alias	အမည်ပွားသိမ်း
+	Save changes to block "{name}"?	ဘလောက် "{name}" သို့ အပြောင်းအလဲများသိမ်းမလား?
+	Select boundaries to remove	ဖယ်မည့်နယ်နိမိတ်များရွေးပါ
+	Select using two clicks only	နှိပ်ချက်နှစ်ခုဖြင့်သာရွေး
+	Selection Area Effect	ရွေးချယ်ဧရိယာအကျိုးသက်ရောက်မှု
+	Selection Preview Filter	ရွေးချယ်မှုအစမ်းကြည့်စစ်ထုတ်
+	Selection area opacity:	ရွေးချယ်ဧရိယာအလင်းပိတ်မှု-
+	Selection effect color	ရွေးချယ်မှုအကျိုးသက်ရောက်မှုအရောင်
+	Selection modes	ရွေးချယ်မှုမုဒ်များ
+	Selection preview	ရွေးချယ်မှုအစမ်းကြည့်
+	Set Dynamic Property	ပြောင်းလဲနိုင်သောဂုဏ်သတ္တိသတ်မှတ်
+	Shape	ပုံသဏ္ဌာန်
+	Sheet Books to PDF...	စာရွက်စာအုပ်များကို PDF သို့...
+	Show grips	ဂရစ်ပ်များပြ
+	Specified origin	သတ်မှတ်ထားသောမူလမှတ်
+	Spherical	စက်လုံးပုံ
+	Tables	ဇယားများ
+	Text color	စာသားအရောင်
+	Top left	ဘယ်အပေါ်
+	Top right	ညာအပေါ်
+	Type an alias name.	အမည်ပွားအမည်ရိုက်ပါ။
+	Underline	မျဉ်းသားချ
+	Units of new drawings	ပုံအသစ်များ၏ယူနစ်များ
+	Unsaved changes	မသိမ်းရသေးသောအပြောင်းအလဲများ
+	Use current origin	လက်ရှိမူလမှတ်ကိုသုံး
+	Visual Effect Settings	မြင်ကွင်းအကျိုးသက်ရောက်မှုဆက်တင်များ
+	Visual Effect Settings...	မြင်ကွင်းအကျိုးသက်ရောက်မှုဆက်တင်များ...
+	When a command is active	အမိန့်လုပ်ဆောင်နေစဉ်
+	When no command is active	အမိန့်မလုပ်ဆောင်နေစဉ်
+	Window selection color:	ဝင်းဒိုးရွေးချယ်မှုအရောင်-
+	Working Set	အလုပ်အစု
+	Xref and Block In-place Editing	Xref နှင့်ဘလောက်ကိုနေရာတွင်တည်းဖြတ်ခြင်း
+	Xrefs	Xref များ
+	built-in	ပါဝင်ပြီးသား
+	overrides built-in	ပါဝင်ပြီးသားကိုအစားထိုးသည်
+	{alias} is already defined; select it and use Edit.	{alias} ကိုသတ်မှတ်ပြီးဖြစ်သည်၊ ၎င်းကိုရွေးပြီး တည်းဖြတ် ကိုသုံးပါ။
+	{command} is an unknown command.	{command} သည် မသိသောအမိန့်ဖြစ်သည်။
+	Find All	အားလုံးရှာ
+	Find what:	ရှာမည့်အရာ-
+	Match case	စာလုံးအကြီးအသေးကိုက်ညီ
+	Replace	အစားထိုး
+	Replace All	အားလုံးအစားထိုး
+	Replace with:	အစားထိုးမည့်အရာ-
+	Replacement text	အစားထိုးစာသား
+	Results	ရလဒ်များ
+	Searches the current space.	လက်ရှိနေရာကိုရှာသည်။
+	Text to find	ရှာမည့်စာသား
+	Whole words	စကားလုံးအပြည့်
+	Nothing found	ဘာမှမတွေ့ပါ
+	E	E
+	N	N
+	S	S
+	W	W
+	B	B
+	DraftCraft	DraftCraft
+	Clear Recent Files	မကြာသေးမီဖိုင်များရှင်း
+	contains authoring elements. Open in Block Editor?	တွင် ဖန်တီးမှုဒြပ်စင်များပါဝင်သည်။ ဘလောက်တည်းဖြတ်ကိရိယာတွင်ဖွင့်မလား?
+	Custom	စိတ်ကြိုက်
+	Open Recent	မကြာသေးမီဖိုင်ဖွင့်
+	This drawing	ဤပုံ
+	Arrow size	မြားအရွယ်အစား
+	Dim scale overall	အတိုင်းအတာစကေးစုစုပေါင်း
+	Precision	တိကျမှု
+	Apply to Layout	လေးအောက်သို့အသုံးချ
+	Center the plot	ပုံနှိပ်ကိုအလယ်ထား
+	Enter block names to extract	ထုတ်ယူမည့်ဘလောက်အမည်များထည့်ပါ
+	Enter geometric characteristic	ဂျီဩမေတြီလက္ခဏာထည့်ပါ
+	Enter name of LISP file to load	ဖွင့်တင်မည့် LISP ဖိုင်အမည်ထည့်ပါ
+	First corner	ပထမထောင့်
+	Fit to paper	စာရွက်နှင့်ကိုက်ညီစေ
+	Landscape	အလျားလိုက်
+	Limits	နယ်ကန့်သတ်ချက်များ
+	Opposite corner	ဆန့်ကျင်ဘက်ထောင့်
+	Orientation	ဦးတည်ပုံ
+	Paper size	စာရွက်အရွယ်အစား
+	Plot area	ပုံနှိပ်ဧရိယာ
+	Plot object lineweights	အရာဝတ္ထုမျဉ်းအထူများဖြင့်ပုံနှိပ်
+	Plot offset	ပုံနှိပ်အော့ဖ်ဆက်
+	Plot transparency	ပွင့်လင်းမြင်သာမှုဖြင့်ပုံနှိပ်
+	Portrait	ဒေါင်လိုက်
+	Printer/plotter	ပရင်တာ/ပလော်တာ
+	Window <	ဝင်းဒိုး <
+	X offset (mm)	X အော့ဖ်ဆက် (mm)
+	Y offset (mm)	Y အော့ဖ်ဆက် (mm)
+	AutoLISP (LSP)	AutoLISP (LSP)
+	Angstroms	အင်စထရွမ်
+	Architectural	ဗိသုကာ
+	Astronomical Units	နက္ခတ္တဗေဒယူနစ်
+	Centimeters	စင်တီမီတာ
+	Decameters	ဒက်ကာမီတာ
+	Decimal	ဒဿမ
+	Decimal Degrees	ဒဿမဒီဂရီ
+	Decimeters	ဒက်စီမီတာ
+	Deg/Min/Sec	ဒီဂရီ/မိနစ်/စက္ကန့်
+	Don't Save	မသိမ်းပါ
+	Drawing Units	ပုံယူနစ်များ
+	Engineering	အင်ဂျင်နီယာ
+	Feet	ပေ
+	Fractional	အပိုင်းကိန်း
+	Gigameters	ဂီဂါမီတာ
+	Grads	ဂရက်ဒ်
+	Hectometers	ဟက်တိုမီတာ
+	Inches	လက်မ
+	Insertion scale	ထည့်သွင်းစကေး
+	Kilometers	ကီလိုမီတာ
+	Light Years	အလင်းနှစ်
+	Meters	မီတာ
+	Microinches	မိုက်ခရိုလက်မ
+	Microns	မိုက်ခရွန်
+	Miles	မိုင်
+	Millimeters	မီလီမီတာ
+	Mils	မစ်လ်
+	Nanometers	နာနိုမီတာ
+	Parsecs	ပါဆက်
+	Radians	ရေဒီယန်
+	Sample output	နမူနာရလဒ်
+	Save changes to {name}?	{name} သို့ အပြောင်းအလဲများသိမ်းမလား?
+	Scientific	သိပ္ပံနည်း
+	Surveyor's Units	မြေတိုင်းယူနစ်များ
+	Unitless	ယူနစ်မဲ့
+	Units to scale inserted content	ထည့်သွင်းသောအကြောင်းအရာကိုစကေးချမည့်ယူနစ်များ
+	US Survey Feet	US မြေတိုင်းပေ
+	US Survey Inch	US မြေတိုင်းလက်မ
+	US Survey Mile	US မြေတိုင်းမိုင်
+	US Survey Yard	US မြေတိုင်းကိုက်
+	Yards	ကိုက်
+	Your changes will be lost if you don't save them.	မသိမ်းလျှင် သင့်အပြောင်းအလဲများပျောက်သွားမည်။
+	Layouts	လေးအောက်များ
+	Associate	ဆက်စပ်
+	Clip Xref	Xref ဖြတ်တောက်
+	Xref Clip Frame	Xref ဖြတ်တောက်ဘောင်
+	Minimize	အသေးချ
+	Maximize	အကြီးချဲ့
+	Restore Down	ပြန်ချုံ့
+	DraftCraft and the DraftCraft logo are trademarks of DraftCraft Engineering Ventures.	DraftCraft နှင့် DraftCraft လိုဂိုသည် DraftCraft Engineering Ventures ၏ကုန်အမှတ်တံဆိပ်များဖြစ်သည်။
+	Conic	ကိုနစ်
+	Spline Fit	စပလိုင်းကိုက်ညီ
+	Spline CV	စပလိုင်း CV
+	Specify start point of conic	ကိုနစ်၏အစအမှတ်သတ်မှတ်ပါ
+	Specify apex (where the end tangents meet)	ထိပ်ချွန်သတ်မှတ်ပါ (အဆုံးထိတွေ့မျဉ်းများဆုံရာ)
+	Specify end point of conic	ကိုနစ်၏အဆုံးအမှတ်သတ်မှတ်ပါ
+	Specify rho or a point on the conic	rho သို့မဟုတ် ကိုနစ်ပေါ်ရှိအမှတ်တစ်ခုသတ်မှတ်ပါ
+	Check for Updates...	အပ်ဒိတ်စစ်ဆေး...
+	Check for Updates	အပ်ဒိတ်စစ်ဆေး
+	Update Available	အပ်ဒိတ်ရနိုင်သည်
+	DraftCraft {version} is available.	DraftCraft {version} ရနိုင်ပြီ။
+	You have version {version}.	သင့်တွင် ဗားရှင်း {version} ရှိသည်။
+	Do you want to download the update?	အပ်ဒိတ်ကိုဒေါင်းလုဒ်လုပ်မလား?
+	What's new	အသစ်များ
+	What's New	အသစ်များ
+	Download	ဒေါင်းလုဒ်
+	Later	နောက်မှ
+	Skip This Version	ဤဗားရှင်းကိုကျော်
+	DraftCraft is up to date (version {version}).	DraftCraft သည် နောက်ဆုံးဗားရှင်းဖြစ်သည် (ဗားရှင်း {version})။
+	Do you want to install the update now?	အပ်ဒိတ်ကိုယခုထည့်သွင်းမလား?
+	Update Now	ယခုအပ်ဒိတ်
+	Open the release page	ထုတ်ဝေမှုစာမျက်နှာဖွင့်
+	This copy of DraftCraft can't update itself.	ဤ DraftCraft မိတ္တူသည် ကိုယ်တိုင်အပ်ဒိတ်မလုပ်နိုင်ပါ။
+	Updating DraftCraft	DraftCraft အပ်ဒိတ်လုပ်နေသည်
+	Update Failed	အပ်ဒိတ်မအောင်မြင်ပါ
+	Installing DraftCraft {version}	DraftCraft {version} ထည့်သွင်းနေသည်
+	Downloading: {done} of {total} MB	ဒေါင်းလုဒ်လုပ်နေသည်- {total} MB အနက် {done}
+	Installing…	ထည့်သွင်းနေသည်…
+	Starting the download…	ဒေါင်းလုဒ်စတင်နေသည်…
+	The connection dropped; trying again…	ချိတ်ဆက်မှုပြတ်သွားသည်၊ ထပ်ကြိုးစားနေသည်…
+	DraftCraft {version} is installed.	DraftCraft {version} ထည့်သွင်းပြီးပါပြီ။
+	Restart DraftCraft to use it. If you restart later, it opens the next time you start DraftCraft.	အသုံးပြုရန် DraftCraft ကိုပြန်စတင်ပါ။ နောက်မှပြန်စတင်လျှင် နောက်တစ်ကြိမ် DraftCraft စတင်ချိန်တွင်ဖွင့်မည်။
+	Restart Now	ယခုပြန်စတင်
+	The update could not be installed.	အပ်ဒိတ်ကိုထည့်သွင်း၍မရပါ။
+	You can download it from the release page instead.	၎င်းအစား ထုတ်ဝေမှုစာမျက်နှာမှဒေါင်းလုဒ်လုပ်နိုင်သည်။
+	2D Wireframe	2D ဝါယာဖရိမ်
+	Annotate	မှတ်ချက်
+	Blocks Palette	ဘလောက်ပယ်လက်
+	CAD Standards	CAD စံများ
+	Commands	အမိန့်များ
+	2D Drafting	2D ပုံဆွဲခြင်း
+	Edit Aliases	အမည်ပွားများတည်းဖြတ်
+	Image	ပုံ
+	Palettes	ပယ်လက်များ
+	Top	အပေါ်
+	Units	ယူနစ်များ
+	Workspace	အလုပ်ခွင်
+	Ribbon	ရစ်ဘွန်
+	PDF Underlay...	PDF အောက်ခံ...
+	PDF Import	PDF တင်သွင်း
+	PDF Underlay	PDF အောက်ခံ
+	Underlay Layers	အောက်ခံအလွှာများ
+	Raster Image Reference...	ရက်စတာပုံကိုးကား...
+	Close Text Editor	စာသားတည်းဖြတ်ကိရိယာပိတ်
+	Image Clip	ပုံဖြတ်တောက်
+	PDF Clip	PDF ဖြတ်တောက်
+	Image Adjust	ပုံချိန်ညှိ
+	PDF Adjust	PDF ချိန်ညှိ
+	Adjust...	ချိန်ညှိ...
+	Parameter	ပါရာမီတာ
+	Action	လုပ်ဆောင်ချက်
+	DesignCenter	DesignCenter
+	Tool Palettes	ကိရိယာပယ်လက်များ
+	Sheet Set Manager	စာရွက်အစုစီမံခန့်ခွဲ
+	Type the drawing's path, then press Enter.	ပုံ၏လမ်းကြောင်းကိုရိုက်ပြီး Enter နှိပ်ပါ။
+	Drawing file	ပုံဖိုင်
+	Folder	ဖိုင်တွဲ
+	Linetypes	မျဉ်းအမျိုးအစားများ
+	Text Styles	စာသားပုံစံများ
+	Dimension Styles	အတိုင်းအတာပုံစံများ
+	Table Styles	ဇယားပုံစံများ
+	Multileader Styles	ညွှန်မျဉ်းများစွာပုံစံများ
+	Multiline Styles	မျဉ်းပြိုင်များစွာပုံစံများ
+	Add to Drawing	ပုံထဲထည့်
+	Create Tool Palette	ကိရိယာပယ်လက်ဖန်တီး
+	Nothing of this kind in the file.	ဤဖိုင်တွင် ဤအမျိုးအစားမရှိပါ။
+	Open a drawing to see its blocks, layers and styles.	ဘလောက်၊ အလွှာနှင့်ပုံစံများကိုကြည့်ရန် ပုံတစ်ခုဖွင့်ပါ။
+	Delete Palette	ပယ်လက်ဖျက်
+	New Palette	ပယ်လက်အသစ်
+	No tool palettes.	ကိရိယာပယ်လက်များမရှိပါ။
+	This palette is empty: add a command below, or make a palette from DesignCenter.	ဤပယ်လက်ဗလာဖြစ်သည်- အောက်တွင်အမိန့်ထည့်ပါ သို့မဟုတ် DesignCenter မှပယ်လက်ပြုလုပ်ပါ။
+	Delete Tool	ကိရိယာဖျက်
+	Add Command	အမိန့်ထည့်
+	New Sheet Set...	စာရွက်အစုအသစ်...
+	Open Sheet Set...	စာရွက်အစုဖွင့်...
+	Sheet sets (DCSS)	စာရွက်အစုများ (DCSS)
+	Sheet set file	စာရွက်အစုဖိုင်
+	Make or open a sheet set to list its sheets.	စာရွက်များကိုစာရင်းပြုစုရန် စာရွက်အစုတစ်ခုပြုလုပ်ပါ သို့မဟုတ် ဖွင့်ပါ။
+	Add Drawing...	ပုံထည့်...
+	Publish to PDF...	PDF သို့ထုတ်ဝေ...
+	No sheets yet: add a drawing's layouts.	စာရွက်များမရှိသေးပါ- ပုံတစ်ခု၏လေးအောက်များကိုထည့်ပါ။
+	Number	နံပါတ်
+	Title	ခေါင်းစဉ်
+	Move Up	အပေါ်ရွှေ့
+	Move Down	အောက်ရွှေ့
+	Sheet Set (DCSS)	စာရွက်အစု (DCSS)
+	Close Tool Palettes	ကိရိယာပယ်လက်များပိတ်
+	Close DesignCenter	DesignCenter ပိတ်
+	Close Sheet Set Manager	စာရွက်အစုစီမံခန့်ခွဲကိရိယာပိတ်
+	Manage Tool Palettes	ကိရိယာပယ်လက်များစီမံ
+	Changes apply at once; Save Current As keeps them in a workspace.	အပြောင်းအလဲများချက်ချင်းအသုံးချသည်၊ လက်ရှိကိုအမည်ပြောင်းသိမ်း သည် ၎င်းတို့ကိုအလုပ်ခွင်တစ်ခုတွင်သိမ်းထားသည်။
+	Click layers to show only them; Ctrl or Shift adds to the choice.	ထိုအလွှာများကိုသာပြရန် အလွှာများကိုနှိပ်ပါ၊ Ctrl သို့မဟုတ် Shift သည် ရွေးချယ်မှုထဲထည့်သည်။
+	Current Workspace	လက်ရှိအလုပ်ခွင်
+	Customize Interface	အင်တာဖေ့စ်စိတ်ကြိုက်ပြင်
+	Customize User Interface	အသုံးပြုသူအင်တာဖေ့စ်စိတ်ကြိုက်ပြင်
+	Customize...	စိတ်ကြိုက်ပြင်...
+	Edit Aliases...	အမည်ပွားများတည်းဖြတ်...
+	Force object color and linetype to ByLayer	အရာဝတ္ထုအရောင်နှင့်မျဉ်းအမျိုးအစားကို ByLayer သို့အတင်းပြောင်း
+	Geographic Location	ပထဝီတည်နေရာ
+	Geographic Location...	ပထဝီတည်နေရာ...
+	Latitude	လတ္တီကျု
+	Longitude	လောင်ဂျီကျု
+	North direction	မြောက်ဘက်ဦးတည်ချက်
+	Layer Translation Mappings	အလွှာဘာသာပြန်ဆက်စပ်မှုများ
+	Layer Translator	အလွှာဘာသာပြန်ကိရိယာ
+	Layer Translator...	အလွှာဘာသာပြန်ကိရိယာ...
+	Layer Walk	အလွှာလမ်းလျှောက်
+	Layer Walk...	အလွှာလမ်းလျှောက်...
+	Location	တည်နေရာ
+	Set Location	တည်နေရာသတ်မှတ်
+	Remove Location	တည်နေရာဖယ်
+	The drawing's origin is at this place (WGS 84 degrees).	ပုံ၏မူလမှတ်သည် ဤနေရာတွင်ရှိသည် (WGS 84 ဒီဂရီ)။
+	Map	ဆက်စပ်
+	New layer name	အလွှာအမည်အသစ်
+	No mappings yet: pick layers on the left, a name on the right, then Map.	ဆက်စပ်မှုများမရှိသေးပါ- ဘယ်ဘက်တွင်အလွှာများ၊ ညာဘက်တွင်အမည်တစ်ခုရွေးပြီး ဆက်စပ် ကိုနှိပ်ပါ။
+	Translate	ဘာသာပြန်
+	Translate From	မှဘာသာပြန်
+	Translate To	သို့ဘာသာပြန်
+	Restore on exit	ထွက်ချိန်တွင်ပြန်ထား
+	Point Cloud	အမှတ်တိမ်တိုက်
+	Point Cloud...	အမှတ်တိမ်တိုက်...
+	Point clouds (XYZ, LAS)	အမှတ်တိမ်တိုက်များ (XYZ, LAS)
+	ZIP archive	ZIP မှတ်တမ်းဖိုင်
+	eTransmit	eTransmit
+	eTransmit...	eTransmit...
+	Quick Access Toolbar	အမြန်ဝင်ကိရိယာဘား
+	Rename	အမည်ပြောင်း
+	Reset to Standard	စံအတိုင်းပြန်သတ်မှတ်
+	Ribbon Tabs	ရစ်ဘွန်တဘ်များ
+	Save Current As	လက်ရှိကိုအမည်ပြောင်းသိမ်း
+	Save Current As...	လက်ရှိကိုအမည်ပြောင်းသိမ်း...
+	Save Workspace	အလုပ်ခွင်သိမ်း
+	User Interface	အသုံးပြုသူအင်တာဖေ့စ်
+	Workspace Settings	အလုပ်ခွင်ဆက်တင်များ
+	Workspace Settings...	အလုပ်ခွင်ဆက်တင်များ...
+	Workspace name	အလုပ်ခွင်အမည်
+	Workspace:	အလုပ်ခွင်-
+	Workspaces	အလုပ်ခွင်များ
+	Interface...	အင်တာဖေ့စ်...
+	Export Attribute Information...	အထူးပြုချက်အချက်အလက်ထုတ်ယူ...
+	Import Attribute Information...	အထူးပြုချက်အချက်အလက်တင်သွင်း...
+	Export Attributes	အထူးပြုချက်များထုတ်ယူ
+	Import Attributes	အထူးပြုချက်များတင်သွင်း
+	Text, tab-delimited (TXT)	စာသား၊ tab ဖြင့်ခွဲထားသော (TXT)
+	Import Settings	ဆက်တင်များတင်သွင်း
+	Export Settings	ဆက်တင်များထုတ်ယူ
+	Import Settings...	ဆက်တင်များတင်သွင်း...
+	Export Settings...	ဆက်တင်များထုတ်ယူ...
+	DraftCraft settings (TOML)	DraftCraft ဆက်တင်များ (TOML)
+	Total Area and Length	စုစုပေါင်းဧရိယာနှင့်အလျား
+	Total Area	စုစုပေါင်းဧရိယာ
+	Specify point to place the totals as text	စုစုပေါင်းများကိုစာသားအဖြစ်ထားမည့်အမှတ်သတ်မှတ်ပါ
+	Metric	မက်ထရစ်
+	Imperial	အင်ပါယာ
+	A new drawing in millimeters	မီလီမီတာဖြင့်ပုံအသစ်
+	A new drawing in inches	လက်မဖြင့်ပုံအသစ်
+	A new drawing in centimeters	စင်တီမီတာဖြင့်ပုံအသစ်
+	Metric (centimetres)	မက်ထရစ် (စင်တီမီတာ)
+	Join the ArtCraft Discord…	ArtCraft Discord သို့ပါဝင်…
+	Join us on Discord	Discord တွင်ကျွန်ုပ်တို့နှင့်ပါဝင်ပါ
+	One of the Crafting Apps by the ArtCraft team and community.	ArtCraft အဖွဲ့နှင့်အသိုင်းအဝိုင်း၏ Crafting Apps များအနက်တစ်ခု။
+	Change	ပြောင်း
+	Multiple Insert	အများအပြားထည့်သွင်း
+	Ctrl+Enter to apply	အသုံးချရန် Ctrl+Enter
+	Edit Text	စာသားတည်းဖြတ်
+	The drawing changed. Close the window and open it again.	ပုံပြောင်းလဲသွားသည်။ ဝင်းဒိုးကိုပိတ်ပြီး ပြန်ဖွင့်ပါ။
+	DView	DView
+	Raster Images	ရက်စတာပုံများ
+	Xref	Xref
+	Backup copies are off, so the current file will be replaced.	အရန်မိတ္တူများပိတ်ထားသဖြင့် လက်ရှိဖိုင်ကိုအစားထိုးမည်။
+	DXF 2010 and earlier keep them. Use Save As to keep them in the drawing.	DXF 2010 နှင့်အစောပိုင်းဗားရှင်းများသည် ၎င်းတို့ကိုထားသည်။ ပုံထဲတွင်ထားရန် အမည်ပြောင်းသိမ်း ကိုသုံးပါ။
+	DXF keeps them. Use Save As to keep them in the drawing.	DXF သည် ၎င်းတို့ကိုထားသည်။ ပုံထဲတွင်ထားရန် အမည်ပြောင်းသိမ်း ကိုသုံးပါ။
+	Save Anyway	မည်သို့ပင်ဖြစ်စေသိမ်း
+	Save cancelled: {path} was not changed.	သိမ်းခြင်းပယ်ဖျက်ပြီး- {path} မပြောင်းလဲပါ။
+	Saving {name} will remove content	{name} ကိုသိမ်းလျှင် အကြောင်းအရာအချို့ဖယ်ရှားမည်
+	The current file doesn't look whole, so {name} stays as it is and the current file will be replaced.	လက်ရှိဖိုင်သည် ပြည့်စုံပုံမပေါ်သဖြင့် {name} ကိုမူလအတိုင်းထားပြီး လက်ရှိဖိုင်ကိုအစားထိုးမည်။
+	The current file is kept as {name} until the next save.	လက်ရှိဖိုင်ကို နောက်တစ်ကြိမ်သိမ်းသည်အထိ {name} အဖြစ်ထားသည်။
+	This format can't keep these objects yet: {objects}.	ဤဖော်မတ်သည် ဤအရာဝတ္ထုများကိုမထားနိုင်သေးပါ- {objects}။
+	{count} more types	နောက်ထပ်အမျိုးအစား {count} ခု
+	Additional Tools	နောက်ထပ်ကိရိယာများ
+	Keyboard Shortcuts...	ကီးဘုတ်ဖြတ်လမ်းများ...
+	Keyboard Shortcuts	ကီးဘုတ်ဖြတ်လမ်းများ
+	Replaces the shortcut of {commands}	{commands} ၏ဖြတ်လမ်းကိုအစားထိုးသည်
+	Needs Ctrl, Alt or a function key	Ctrl၊ Alt သို့မဟုတ် function ကီးလိုအပ်သည်
+	Press the keys	ကီးများကိုနှိပ်ပါ
+	Back to DraftCraft's shortcut	DraftCraft ၏ဖြတ်လမ်းသို့ပြန်
+	A shortcut you give wins over DraftCraft's own. Changes apply at once and are kept for next time.	သင်ပေးသောဖြတ်လမ်းသည် DraftCraft ၏ဖြတ်လမ်းထက်ဦးစားပေးသည်။ အပြောင်းအလဲများချက်ချင်းအသုံးချပြီး နောက်တစ်ကြိမ်အတွက်သိမ်းထားသည်။
+	Turned off, a right-click while a command runs does what Right-Click Customization sets for Command mode.	ပိတ်ထားလျှင် အမိန့်လုပ်ဆောင်နေစဉ် ညာကလစ်သည် ညာကလစ်စိတ်ကြိုက်ပြင်ဆင်မှု တွင် အမိန့်မုဒ် အတွက်သတ်မှတ်ထားသည့်အတိုင်းလုပ်ဆောင်သည်။
+	Right-Click Customization...	ညာကလစ်စိတ်ကြိုက်ပြင်ဆင်မှု...
+	Right-Click Customization	ညာကလစ်စိတ်ကြိုက်ပြင်ဆင်မှု
+	Turn on time-sensitive right-click	အချိန်ပေါ်မူတည်သောညာကလစ်ဖွင့်
+	Longer click duration:	ပိုရှည်သောနှိပ်ချိန်-
+	milliseconds	မီလီစက္ကန့်
+	While a command runs, a quick click is Enter and a longer click opens the shortcut menu.	အမိန့်လုပ်ဆောင်နေစဉ် အမြန်နှိပ်လျှင် Enter ဖြစ်ပြီး ကြာကြာနှိပ်လျှင် ဖြတ်လမ်းမီနူးဖွင့်သည်။
+	Default Mode	မူလမုဒ်
+	No objects selected and no command running:	အရာဝတ္ထုမရွေးထားပြီး အမိန့်မလုပ်ဆောင်နေစဉ်-
+	Edit Mode	တည်းဖြတ်မုဒ်
+	Objects selected and no command running:	အရာဝတ္ထုရွေးထားပြီး အမိန့်မလုပ်ဆောင်နေစဉ်-
+	Repeat last command	နောက်ဆုံးအမိန့်ထပ်လုပ်
+	Shortcut Menu	ဖြတ်လမ်းမီနူး
+	Command Mode	အမိန့်မုဒ်
+	While a command runs:	အမိန့်လုပ်ဆောင်နေစဉ်-
+	ENTER	ENTER
+	Shortcut Menu: always enabled	ဖြတ်လမ်းမီနူး- အမြဲဖွင့်ထားသည်
+	Shortcut Menu: enabled when command options are present	ဖြတ်လမ်းမီနူး- အမိန့်ရွေးချယ်စရာများရှိလျှင်ဖွင့်သည်
+	Import: there is no file dialog here; run ALIASEDIT with the file's contents using its text parameter.	တင်သွင်း- ဤနေရာတွင်ဖိုင်ဒိုင်ယာလော့မရှိပါ၊ ALIASEDIT ကို ဖိုင်၏အကြောင်းအရာဖြင့် ၎င်း၏ text ပါရာမီတာကိုသုံး၍လုပ်ဆောင်ပါ။
+	Aliases are saved in your DraftCraft profile and survive restarts.	အမည်ပွားများကို သင်၏ DraftCraft ပရိုဖိုင်တွင်သိမ်းထားပြီး ပြန်စတင်သော်လည်းကျန်ရှိသည်။
+	Import…	တင်သွင်း…
+	Run ALIASEDIT with the file's contents using its text parameter.	ALIASEDIT ကို ဖိုင်၏အကြောင်းအရာဖြင့် ၎င်း၏ text ပါရာမီတာကိုသုံး၍လုပ်ဆောင်ပါ။
+	Importing a file replaces your {n} aliases, and any changes not applied yet.	ဖိုင်တင်သွင်းခြင်းသည် သင်၏အမည်ပွား {n} ခုနှင့် မအသုံးချရသေးသောအပြောင်းအလဲများကိုအစားထိုးသည်။
+	Import and replace	တင်သွင်းပြီးအစားထိုး
+	Keep my aliases	ကျွန်ုပ်၏အမည်ပွားများကိုထား
+	{n} more warnings; see the command line.	နောက်ထပ်သတိပေးချက် {n} ခု၊ အမိန့်လိုင်းကိုကြည့်ပါ။
+	Unit	ယူနစ်
+	Drawing units: {unit}, {format}	ပုံယူနစ်များ- {unit}, {format}
+	NEW DRAWING	ပုံအသစ်
+	OPEN	ဖွင့်
+	WORKSPACE	အလုပ်ခွင်

@@ -71,7 +71,6 @@ fn translation_gaps() {
 }
 
 fn missing_commands_menus_tools_and_snap_labels(language: &str) -> Vec<String> {
-    let catalog = catalog(language).unwrap();
     let mut sources = BTreeSet::new();
     sources.extend(crate::menus::MENUS.iter().copied());
     // File ▸ Open Recent is built at run time, not from a command's menu path.
@@ -91,11 +90,10 @@ fn missing_commands_menus_tools_and_snap_labels(language: &str) -> Vec<String> {
         }
     }
     sources.extend(draftcraft_engine::snap::mode::ALL.iter().map(|(_, name)| *name));
-    sources.into_iter().filter(|s| !s.is_empty() && !catalog.contains_key(&("", *s))).map(str::to_string).collect()
+    sources.into_iter().filter(|s| !s.is_empty() && lookup(language, "", s).is_none()).map(str::to_string).collect()
 }
 
 fn missing_marked_ui_literals(language: &str) -> BTreeSet<String> {
-    let catalog = catalog(language).unwrap();
     let modules = [
         "xrefs",
         "canvas",
@@ -147,7 +145,7 @@ fn missing_marked_ui_literals(language: &str) -> BTreeSet<String> {
                     .unwrap();
                 let key: String = serde_json::from_str(&rest[..end]).unwrap();
                 // Coordinate axes, glyph buttons and product names are not translated.
-                if !["X", "Y", "B", "DraftCraft"].contains(&key.as_str()) && !catalog.contains_key(&("", key.as_str())) {
+                if !["X", "Y", "B", "DraftCraft"].contains(&key.as_str()) && lookup(language, "", key.as_str()).is_none() {
                     missing.insert(key);
                 }
             }
@@ -202,12 +200,24 @@ fn assert_primary_locale_aliases() {
 }
 
 fn assert_portuguese_and_spanish_aliases() {
-    for tag in ["pt", "pt-BR", "pt_BR.UTF-8", "PT-br", "pt-PT"] {
+    for tag in ["pt", "pt-BR", "pt_BR.UTF-8", "PT-br"] {
         assert_eq!(locale_language(tag), Some("pt-BR"), "{tag}");
     }
+    // Portugal and the other regions that write European Portuguese.
+    for tag in ["pt-PT", "pt_PT.UTF-8", "PT-pt", "pt-AO", "pt_MZ.UTF-8", "pt-CV", "pt-TL", "pt-MO", "pt-CH"] {
+        assert_eq!(locale_language(tag), Some("pt-PT"), "{tag}");
+    }
 
-    for tag in ["es", "es-ES", "es_MX.UTF-8", "ES-ar"] {
+    // Spain (and Equatorial Guinea, Andorra) and a bare `es` read Spain's catalog; every other region Latin America's.
+    for tag in ["es", "es-ES", "es_ES.UTF-8", "ES-es", "es-GQ", "es-AD", "es_ES@euro"] {
         assert_eq!(locale_language(tag), Some("es"), "{tag}");
+    }
+    for tag in ["ES-ar", "es-419", "es-CO", "es-US", "es_CL.UTF-8", "es-PE"] {
+        assert_eq!(locale_language(tag), Some("es-419"), "{tag}");
+    }
+    // Mexico reads its overlay on Latin American Spanish.
+    for tag in ["es-MX", "es_MX.UTF-8", "ES-mx"] {
+        assert_eq!(locale_language(tag), Some("es-MX"), "{tag}");
     }
 }
 
@@ -252,6 +262,30 @@ fn assert_additional_locale_aliases() {
         ("tg", &["tg", "tg-TJ", "tg_TJ.UTF-8"]),
         ("uz", &["uz", "uz-UZ", "uz-Latn-UZ", "uz_UZ.UTF-8"]),
         ("zu", &["zu", "zu-ZA", "zu_ZA.UTF-8"]),
+        ("bn", &["bn", "bn-BD", "bn_IN.UTF-8", "BN-in"]),
+        ("fa", &["fa", "fa-IR", "fa_IR.UTF-8", "fa-AF"]),
+        ("gn", &["gn", "gn-PY", "gn_PY.UTF-8"]),
+        ("he", &["he", "he-IL", "he_IL.UTF-8", "iw", "iw-IL"]),
+        ("hi", &["hi", "hi-IN", "hi_IN.UTF-8"]),
+        ("is", &["is", "is-IS", "is_IS.UTF-8"]),
+        ("lo", &["lo", "lo-LA", "lo_LA.UTF-8"]),
+        ("lt", &["lt", "lt-LT", "lt_LT.UTF-8"]),
+        ("lv", &["lv", "lv-LV", "lv_LV.UTF-8"]),
+        ("mk", &["mk", "mk-MK", "mk_MK.UTF-8"]),
+        ("mr", &["mr", "mr-IN", "mr_IN.UTF-8"]),
+        ("ne", &["ne", "ne-NP", "ne_NP.UTF-8", "ne-IN"]),
+        ("ro", &["ro", "ro-RO", "ro_RO.UTF-8", "ro-MD"]),
+        ("sl", &["sl", "sl-SI", "sl_SI.UTF-8"]),
+        ("te", &["te", "te-IN", "te_IN.UTF-8"]),
+        ("th", &["th", "th-TH", "th_TH.UTF-8"]),
+        ("ur", &["ur", "ur-PK", "ur_PK.UTF-8", "ur-IN"]),
+        ("am", &["am", "am-ET", "am_ET.UTF-8"]),
+        ("hy", &["hy", "hy-AM", "hy_AM.UTF-8"]),
+        ("my", &["my", "my-MM", "my_MM.UTF-8"]),
+        ("dv", &["dv", "dv-MV", "dv_MV.UTF-8"]),
+        ("km", &["km", "km-KH", "km_KH.UTF-8"]),
+        ("ps", &["ps", "ps-AF", "ps_AF.UTF-8", "ps-PK"]),
+        ("si", &["si", "si-LK", "si_LK.UTF-8"]),
         ("zh", &["zh", "zh-CN", "zh_CN.UTF-8", "zh-SG", "zh-Hans", "zh-Hans-CN", "zh-Hans-HK", "zh_CN@pinyin"]),
         ("zh-TW", &["zh-TW", "zh_TW.UTF-8", "ZH-tw", " zh-TW ", "zh-HK", "zh_HK.UTF-8", "zh-MO", "zh-Hant", "zh-Hant-TW", "zh-Hant-HK"]),
     ] {
@@ -338,6 +372,16 @@ fn plural_rules_pick_the_cldr_form() {
     let uk = [0, 1, 2, 4, 5, 11, 12, 14, 21, 22, 25, 101, 111, 114, u64::MAX].map(plural_uk);
     assert_eq!(uk, [2, 0, 1, 1, 2, 2, 2, 2, 0, 1, 2, 0, 2, 2, 2]);
     assert_eq!([0, 1, 2, 5, 21, u64::MAX].map(plural_pt), [0, 0, 1, 1, 1, 1]);
+    let counts = [0, 1, 2, 3, 4, 5, 10, 11, 12, 19, 20, 21, 22, 101, 102, 103, 111, 112, 120];
+    assert_eq!(counts.map(plural_lt), [2, 0, 1, 1, 1, 1, 2, 2, 2, 2, 2, 0, 1, 0, 1, 1, 2, 2, 2]);
+    assert_eq!(counts.map(plural_lv), [0, 1, 2, 2, 2, 2, 0, 0, 0, 0, 0, 1, 2, 1, 2, 2, 0, 0, 0]);
+    assert_eq!(counts.map(plural_sl), [3, 0, 1, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 0, 1, 2, 3, 3, 3]);
+    assert_eq!(counts.map(plural_ro), [1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 1, 1, 1, 1, 1, 2]);
+    assert_eq!(counts.map(plural_he), [2, 0, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]);
+    assert_eq!(counts.map(plural_is), [1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1]);
+    assert_eq!([u64::MAX].map(plural_lt), [2]);
+    // u64::MAX ends in 15: few.
+    assert_eq!([u64::MAX].map(plural_ro), [1]);
     let fil = [0, 1, 2, 3, 4, 5, 6, 9, 10, 14, 16, 19, 24, 101, u64::MAX].map(crate::i18n::plural_fil);
     assert_eq!(fil, [0, 0, 0, 0, 1, 0, 1, 1, 0, 1, 1, 1, 1, 0, 0]);
     assert_eq!([0, 1, 2, 4, 5, 11, 21, 22, 25, u64::MAX].map(plural_cs), [2, 0, 1, 1, 2, 2, 2, 2, 2, 2]);
@@ -354,8 +398,8 @@ fn counts_and_templates_follow_each_catalog_and_keep_inserted_text() {
         with_language(language.code, || {
             for (one, other) in [("{n} contributor", "{n} contributors"), ("{n} commit", "{n} commits")] {
                 for n in [0, 1, 2, 3, 5, 11, 21, 22, 101, u64::MAX] {
-                    let form =
-                        catalog(language.code).and_then(|c| c.get(&("@plural", one))).and_then(|forms| forms.split('|').nth((language.plural)(n)));
+                    // An overlay (es-MX) takes its base's forms for rows it doesn't hold.
+                    let form = lookup(language.code, "@plural", one).and_then(|forms| forms.split('|').nth((language.plural)(n)));
                     let expected = form.unwrap_or(if n == 1 { one } else { other }).replace("{n}", &n.to_string());
                     assert_eq!(count(n, one, other), expected, "{}: {n}", language.code);
                 }
@@ -538,7 +582,11 @@ fn dialogs_render_in_every_language_and_keep_their_source_ids() {
 #[test]
 fn interface_fonts_cover_every_letter_in_each_catalog() {
     for language in translated() {
-        let extra_font = ["ko", "zh", "zh-TW", "ar", "vi", "ka", "ta", "ja", "az"].contains(&language.code);
+        let extra_font = [
+            "ko", "zh", "zh-TW", "ar", "vi", "ka", "ta", "ja", "az", "gn", "he", "hi", "mr", "ne", "bn", "te", "th", "lo", "fa", "ur", "am", "hy",
+            "my", "dv", "km", "si", "ps",
+        ]
+        .contains(&language.code);
         if extra_font && !crate::theme::can_show(language.code) {
             continue;
         }
@@ -772,4 +820,107 @@ fn polish_plural_forms() {
     {
         assert_eq!(plural_pl(n), expected, "n={n}");
     }
+}
+
+/// Every language in a script egui's bundled faces lack shows only with a font for it, an installed
+/// one ([`crate::theme::script_font`], [`crate::theme::latin_font`]) or the craft-fonts face that
+/// carries the script. Without one the interface stays English, the status line says why and the
+/// picker reads the English name; with one the interface switches and reads the native name.
+#[test]
+fn languages_in_other_scripts_need_a_font_and_say_why() {
+    let cases = [
+        (Preference::Hebrew, "he", "עברית", "Hebrew", "No Hebrew font"),
+        (Preference::Hindi, "hi", "हिन्दी", "Hindi", "No Devanagari font"),
+        (Preference::Marathi, "mr", "मराठी", "Marathi", "No Devanagari font"),
+        (Preference::Nepali, "ne", "नेपाली", "Nepali", "No Devanagari font"),
+        (Preference::Bengali, "bn", "বাংলা", "Bengali", "No Bengali font"),
+        (Preference::Telugu, "te", "తెలుగు", "Telugu", "No Telugu font"),
+        (Preference::Thai, "th", "ไทย", "Thai", "No Thai font"),
+        (Preference::Lao, "lo", "ລາວ", "Lao", "No Lao font"),
+        (Preference::Persian, "fa", "فارسی", "Persian", "Arabic-script font"),
+        (Preference::Urdu, "ur", "اردو", "Urdu", "Arabic-script font"),
+        (Preference::Guarani, "gn", "Avañe'ẽ", "Guarani", "ẽ and ỹ"),
+        (Preference::Amharic, "am", "አማርኛ", "Amharic", "No Ethiopic font"),
+        (Preference::Armenian, "hy", "Հայերեն", "Armenian", "No Armenian font"),
+        (Preference::Burmese, "my", "မြန်မာ", "Burmese", "No Myanmar font"),
+        (Preference::Dhivehi, "dv", "ދިވެހި", "Dhivehi", "No Thaana font"),
+        (Preference::Khmer, "km", "ខ្មែរ", "Khmer", "No Khmer font"),
+        (Preference::Sinhala, "si", "සිංහල", "Sinhala", "No Sinhala font"),
+        (Preference::Pashto, "ps", "پښتو", "Pashto", "Arabic-script font"),
+    ];
+    for (preference, code, native, english, why) in cases {
+        assert_eq!(Preference::parse(code), Some(preference));
+        assert_eq!(preference.native_name(), native);
+        // A Latin-script name shows wherever the loaded system font has its letters (as Tiếng Việt
+        // does); a name in another script only in an interface in that script.
+        let in_english = if code == "gn" && crate::theme::shows_latin("gn", "en") { native } else { english };
+        assert_eq!(with_language("en", || preference.name()), in_english, "{code}");
+        let mut app = CadApp::new(Session::new(), Services::default());
+        let r = app.run("ui.language", json!({"lang": code})).unwrap();
+        let shown = crate::theme::can_show(code);
+        assert_eq!(r["interfaceLanguage"], code);
+        assert_eq!(r["shown"], if shown { code } else { "en" }, "{code}");
+        if shown {
+            assert_eq!(with_language(code, || preference.name()), native, "{code}");
+        } else {
+            assert!(app.status.as_ref().is_some_and(|(s, _)| s.contains(why)), "{code}: {:?}", app.status);
+            assert_eq!(with_language(code, || preference.name()), english, "{code}");
+        }
+    }
+}
+
+/// Latin and Cyrillic languages added with wave 2 need no extra font, and their counts take the
+/// forms of their own plural rule.
+#[test]
+fn wave_two_counts_take_their_own_forms() {
+    for (code, forms) in [
+        ("lt", 3),
+        ("lv", 3),
+        ("sl", 4),
+        ("ro", 3),
+        ("he", 3),
+        ("is", 2),
+        ("mk", 2),
+        ("fa", 2),
+        ("ur", 2),
+        ("gn", 1),
+        ("am", 2),
+        ("hy", 2),
+        ("my", 1),
+        ("dv", 2),
+        ("km", 1),
+        ("si", 2),
+        ("ps", 2),
+        ("pt-PT", 2),
+    ] {
+        let language = LANGUAGES.iter().find(|l| l.code == code).unwrap();
+        assert_eq!(language.plural_forms, forms, "{code}");
+    }
+    for code in ["lt", "lv", "sl", "ro", "is", "mk", "pt-PT", "es-419"] {
+        assert!(crate::theme::can_show(code), "{code}");
+    }
+}
+
+/// Mexican Spanish is an overlay: its own rows where Mexico's usage differs, Latin American
+/// Spanish for everything else, English only where neither has the string.
+#[test]
+fn mexican_spanish_overlays_latin_american_spanish() {
+    assert_eq!(overlay_base("es-MX"), Some("es-419"));
+    assert_eq!(Preference::parse("es-MX"), Some(Preference::MexicanSpanish));
+    let own = catalog("es-MX").map_or(0, |c| c.len());
+    let base = catalog("es-419").map_or(0, |c| c.len());
+    assert!(own < base, "an overlay holds only the rows that differ");
+    // A row the overlay lacks comes from es-419.
+    let inherited = catalog("es-419")
+        .and_then(|b| b.iter().find(|((ctx, key), _)| ctx.is_empty() && catalog("es-MX").is_none_or(|o| !o.contains_key(&("", *key)))))
+        .map(|((_, key), value)| (*key, *value));
+    if let Some((key, value)) = inherited {
+        assert_eq!(tr("es-MX", key), value);
+    }
+    // A row the overlay holds wins over es-419.
+    if let Some(((_, key), value)) = catalog("es-MX").and_then(|o| o.iter().find(|((ctx, _), _)| ctx.is_empty())) {
+        assert_eq!(tr("es-MX", key), *value);
+    }
+    assert_eq!(tr("es-MX", "a future untranslated label"), "a future untranslated label");
+    with_language("es-MX", || assert_eq!(count(2, "{n} commit", "{n} commits"), with_language("es-419", || count(2, "{n} commit", "{n} commits"))));
 }
