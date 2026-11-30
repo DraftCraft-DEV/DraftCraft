@@ -485,6 +485,7 @@ pub fn vietnamese_font() -> Option<&'static std::path::Path> {
 /// The letters a Latin-script interface needs beyond egui's bundled faces: Azerbaijani ə, and
 /// Guarani's nasal ẽ and ỹ with the combining tilde of g̃ (the bundled Hack face has those, but only
 /// as a monospaced fallback that cannot place the tilde on a proportional g).
+#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
 fn extra_latin_letters(language: &str) -> &'static [char] {
     match language {
         "az" => &['ə', 'Ə'],

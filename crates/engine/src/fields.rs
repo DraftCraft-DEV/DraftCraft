@@ -360,7 +360,7 @@ fn var_value(s: &Session, name: &str, format: &str) -> Option<String> {
 
 /// A Julian date (TDCREATE, TDUPDATE) as a date and time; `None` for none.
 fn julian(jd: f64) -> Option<chrono::NaiveDateTime> {
-    if !jd.is_finite() || jd < 1_721_426.0 || jd > 5_373_484.0 {
+    if !jd.is_finite() || !(1_721_426.0..=5_373_484.0).contains(&jd) {
         return None;
     }
     let days = jd - 2_440_587.5;
