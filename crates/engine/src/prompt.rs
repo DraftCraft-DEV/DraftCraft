@@ -291,6 +291,12 @@ pub trait Interactive: Send {
     fn editing_mtext(&self) -> Option<draftcraft_doc::MText> {
         None
     }
+    /// The text [`Interactive::editing_mtext`] gives is single-line text (TEXT, an attribute
+    /// definition) edited in place: the editor shows no formatting toolbar
+    /// or ruler and hands back plain text.
+    fn editing_single_line(&self) -> bool {
+        false
+    }
     /// What the drawing area shows in place of the drawing while the command runs (DVIEW draws
     /// only its preview set); `None` shows the drawing.
     fn display_only(&self, _s: &Session) -> Option<DisplayOnly> {

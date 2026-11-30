@@ -1693,3 +1693,94 @@
 	NEW DRAWING	UUS JOONIS
 	OPEN	AVA
 	WORKSPACE	TÖÖRUUM
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	Selle nimega plokk on juba olemas. Kas määratleda see uuesti?
+	Action Parameters	Toimingu parameetrid
+	Allow exploding	Luba lõhkumine
+	Allow press and drag for Lasso	Luba lasso jaoks vajutamine ja lohistamine
+	Annotative	Annotatiivne
+	Base point	Baaspunkt
+	Behavior	Käitumine
+	Block unit:	Ploki ühik:
+	Block:	Plokk:
+	Change Case	Muuda tähesuurust
+	Close the text editor to pick an object for a field.	Sulge tekstiredaktor, et valida väljale objekt.
+	Convert to block	Teisenda plokiks
+	Date & Time	Kuupäev ja kellaaeg
+	Delete from drawing	Kustuta joonisest
+	Destination	Sihtkoht
+	Document	Dokument
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	Lohista joonisel vabakäevaliku joonistamiseks: paremale aken, vasakule lõikav aken. Tühikuklahv lülitab valikule Tara.
+	Drag to move the text editor	Lohista tekstiredaktori teisaldamiseks
+	Editor Settings	Redaktori sätted
+	Enter to finish	Enter lõpetab
+	Export to PDF	Ekspordi PDF-i
+	Field	Väli
+	Field...	Väli...
+	Field category:	Välja kategooria:
+	Field expression:	Välja avaldis:
+	Field names:	Väljade nimed:
+	File name and path:	Failinimi ja tee:
+	Folders	Kaustad
+	Folders can't be browsed in the web build.	Veebiversioonis ei saa kaustu sirvida.
+	Format:	Vorming:
+	Hyperlink:	Hüperlink:
+	Layout Viewports	Paigutuse vaateaknad
+	Linear Parameter	Lineaarne parameeter
+	Move Action	Teisaldustoiming
+	Name:	Nimi:
+	Named Views	Nimelised vaated
+	No drawings here.	Siin pole jooniseid.
+	No objects selected	Objekte pole valitud
+	No other drawing is open.	Ühtegi teist joonist pole avatud.
+	Object:	Objekt:
+	Objects	Objektid
+	Open Drawings	Avatud joonised
+	Open in block editor	Ava plokiredaktoris
+	Other	Muu
+	Page Setup	Lehekülje häälestus
+	Pick point	Vali punkt
+	Point Parameter	Punktiparameeter
+	Preview:	Eelvaade:
+	Property:	Omadus:
+	Redefine	Määratle uuesti
+	Refresh	Värskenda
+	Retain	Säilita
+	Scale uniformly	Skaleeri ühtlaselt
+	Show Background	Kuva taust
+	Show Ruler	Kuva joonlaud
+	Show Toolbar	Kuva tööriistariba
+	Source	Allikas
+	Stretch Action	Venitustoiming
+	Symbol	Sümbol
+	System variable:	Süsteemimuutuja:
+	That drawing is no longer open.	See joonis pole enam avatud.
+	The drawings you look at appear here.	Siin kuvatakse joonised, mida vaatad.
+	Up one level	Taseme võrra üles
+	Written to {path}	Kirjutatud asukohta {path}
+	none	puudub
+	Objects selected: {n}	Valitud objekte: {n}
+	Insert Field...	Lisa väli...
+	UPPERCASE	SUURTÄHED
+	lowercase	väiketähed
+	Remove Formatting	Eemalda vorming
+	Not equal	Mittevõrdne
+	Almost equal	Ligikaudu võrdne
+	(none)	(puudub)
+	Uppercase	Suurtähed
+	Lowercase	Väiketähed
+	First capital	Esimene suurtäht
+	Title case	Iga sõna suurtähega
+	Name and extension	Nimi ja laiend
+	Name only	Ainult nimi
+	Full path	Täielik tee
+	Current units	Praegused ühikud
+	Decimal, 0 places	Kümnendmurd, 0 kümnendkohta
+	Decimal, 1 place	Kümnendmurd, 1 kümnendkoht
+	Decimal, 2 places	Kümnendmurd, 2 kümnendkohta
+	Decimal, 3 places	Kümnendmurd, 3 kümnendkohta
+	Decimal, 4 places	Kümnendmurd, 4 kümnendkohta
+	Dialog Pick	Valimine dialoogist
+	Insert View	Lisa vaade
+	VP Layer	VA kiht
+	Update Fields	Värskenda välju

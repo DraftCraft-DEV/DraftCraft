@@ -1693,3 +1693,94 @@
 	NEW DRAWING	ШИНЭ ЗУРАГ
 	OPEN	НЭЭХ
 	WORKSPACE	АЖЛЫН ОРЧИН
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	Ийм нэртэй блок аль хэдийн байна. Дахин тодорхойлох уу?
+	Action Parameters	Үйлдлийн параметрүүд
+	Allow exploding	Задлахыг зөвшөөрөх
+	Allow press and drag for Lasso	Дарж чирэх замаар лассо ашиглахыг зөвшөөрөх
+	Annotative	Тайлбарын
+	Base point	Суурь цэг
+	Behavior	Ажиллагаа
+	Block unit:	Блокийн нэгж:
+	Block:	Блок:
+	Change Case	Том жижиг үсэг солих
+	Close the text editor to pick an object for a field.	Талбарт объект сонгохын тулд текст засварлагчийг хаана уу.
+	Convert to block	Блок болгох
+	Date & Time	Огноо ба цаг
+	Delete from drawing	Зургаас устгах
+	Destination	Очих газар
+	Document	Баримт бичиг
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	Чөлөөт гараар сонголт зурахын тулд зураг дээр чирнэ үү: баруун тийш — цонх, зүүн тийш — огтлох цонх. Хоосон зай товч Хашаа горимд шилжүүлнэ.
+	Drag to move the text editor	Текст засварлагчийг зөөхийн тулд чирнэ үү
+	Editor Settings	Засварлагчийн тохиргоо
+	Enter to finish	Дуусгахын тулд Enter
+	Export to PDF	PDF руу экспортлох
+	Field	Талбар
+	Field...	Талбар...
+	Field category:	Талбарын ангилал:
+	Field expression:	Талбарын илэрхийлэл:
+	Field names:	Талбарын нэрс:
+	File name and path:	Файлын нэр ба зам:
+	Folders	Хавтаснууд
+	Folders can't be browsed in the web build.	Вэб хувилбарт хавтас үзэх боломжгүй.
+	Format:	Формат:
+	Hyperlink:	Гипер холбоос:
+	Layout Viewports	Хуудасны харах цонхнууд
+	Linear Parameter	Шугаман параметр
+	Move Action	Зөөх үйлдэл
+	Name:	Нэр:
+	Named Views	Нэрлэсэн харагдацууд
+	No drawings here.	Энд зураг алга.
+	No objects selected	Объект сонгоогүй
+	No other drawing is open.	Өөр нээлттэй зураг алга.
+	Object:	Объект:
+	Objects	Объектууд
+	Open Drawings	Нээлттэй зургууд
+	Open in block editor	Блок засварлагчид нээх
+	Other	Бусад
+	Page Setup	Хуудасны тохиргоо
+	Pick point	Цэг сонгох
+	Point Parameter	Цэгийн параметр
+	Preview:	Урьдчилан харах:
+	Property:	Шинж чанар:
+	Redefine	Дахин тодорхойлох
+	Refresh	Сэргээх
+	Retain	Хэвээр үлдээх
+	Scale uniformly	Жигд масштаблах
+	Show Background	Дэвсгэрийг харуулах
+	Show Ruler	Хэмжүүрийн шугамыг харуулах
+	Show Toolbar	Багажны мөрийг харуулах
+	Source	Эх сурвалж
+	Stretch Action	Сунгах үйлдэл
+	Symbol	Тэмдэгт
+	System variable:	Системийн хувьсагч:
+	That drawing is no longer open.	Тэр зураг нээлттэй байхаа больсон.
+	The drawings you look at appear here.	Таны үзсэн зургууд энд харагдана.
+	Up one level	Нэг түвшин дээш
+	Written to {path}	Бичсэн байршил: {path}
+	none	байхгүй
+	Objects selected: {n}	Сонгосон объект: {n}
+	Insert Field...	Талбар оруулах...
+	UPPERCASE	ТОМ ҮСЭГ
+	lowercase	жижиг үсэг
+	Remove Formatting	Форматыг арилгах
+	Not equal	Тэнцүү биш
+	Almost equal	Ойролцоогоор тэнцүү
+	(none)	(байхгүй)
+	Uppercase	Том үсэг
+	Lowercase	Жижиг үсэг
+	First capital	Эхний үсэг том
+	Title case	Үг бүрийн эхний үсэг том
+	Name and extension	Нэр ба өргөтгөл
+	Name only	Зөвхөн нэр
+	Full path	Бүтэн зам
+	Current units	Одоогийн нэгж
+	Decimal, 0 places	Аравтын, 0 орон
+	Decimal, 1 place	Аравтын, 1 орон
+	Decimal, 2 places	Аравтын, 2 орон
+	Decimal, 3 places	Аравтын, 3 орон
+	Decimal, 4 places	Аравтын, 4 орон
+	Dialog Pick	Харилцах цонхны сонголт
+	Insert View	Харагдац оруулах
+	VP Layer	Харах цонхны давхарга
+	Update Fields	Талбаруудыг шинэчлэх

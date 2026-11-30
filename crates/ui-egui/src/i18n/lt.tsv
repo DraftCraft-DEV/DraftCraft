@@ -1693,3 +1693,94 @@
 	NEW DRAWING	NAUJAS BRĖŽINYS
 	OPEN	ATIDARYTI
 	WORKSPACE	DARBO SRITIS
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	Blokas tokiu pavadinimu jau yra. Apibrėžti jį iš naujo?
+	Action Parameters	Veiksmų parametrai
+	Allow exploding	Leisti išskaidyti
+	Allow press and drag for Lasso	Leisti lasą paspaudus ir vilkiant
+	Annotative	Anotacinis
+	Base point	Bazinis taškas
+	Behavior	Elgsena
+	Block unit:	Bloko vienetas:
+	Block:	Blokas:
+	Change Case	Keisti raidžių dydį
+	Close the text editor to pick an object for a field.	Uždarykite teksto rengyklę, kad parinktumėte objektą laukui.
+	Convert to block	Konvertuoti į bloką
+	Date & Time	Data ir laikas
+	Delete from drawing	Šalinti iš brėžinio
+	Destination	Paskirtis
+	Document	Dokumentas
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	Vilkite brėžinyje, kad nubrėžtumėte pasirinkimą laisva ranka: į dešinę – langas, į kairę – kertantysis langas. Tarpo klavišas perjungia į tvorą.
+	Drag to move the text editor	Vilkite, kad perkeltumėte teksto rengyklę
+	Editor Settings	Rengyklės nuostatos
+	Enter to finish	Enter – baigti
+	Export to PDF	Eksportuoti į PDF
+	Field	Laukas
+	Field...	Laukas...
+	Field category:	Lauko kategorija:
+	Field expression:	Lauko išraiška:
+	Field names:	Laukų pavadinimai:
+	File name and path:	Failo pavadinimas ir kelias:
+	Folders	Aplankai
+	Folders can't be browsed in the web build.	Žiniatinklio versijoje aplankų naršyti negalima.
+	Format:	Formatas:
+	Hyperlink:	Hipersaitas:
+	Layout Viewports	Maketo peržiūros langai
+	Linear Parameter	Linijinis parametras
+	Move Action	Perkėlimo veiksmas
+	Name:	Pavadinimas:
+	Named Views	Pavadinti rodiniai
+	No drawings here.	Čia brėžinių nėra.
+	No objects selected	Nepasirinkta jokių objektų
+	No other drawing is open.	Kitų atidarytų brėžinių nėra.
+	Object:	Objektas:
+	Objects	Objektai
+	Open Drawings	Atidaryti brėžiniai
+	Open in block editor	Atidaryti blokų rengyklėje
+	Other	Kita
+	Page Setup	Puslapio sąranka
+	Pick point	Parinkti tašką
+	Point Parameter	Taško parametras
+	Preview:	Peržiūra:
+	Property:	Ypatybė:
+	Redefine	Apibrėžti iš naujo
+	Refresh	Atnaujinti
+	Retain	Palikti
+	Scale uniformly	Keisti mastelį tolygiai
+	Show Background	Rodyti foną
+	Show Ruler	Rodyti liniuotę
+	Show Toolbar	Rodyti įrankių juostą
+	Source	Šaltinis
+	Stretch Action	Ištempimo veiksmas
+	Symbol	Simbolis
+	System variable:	Sistemos kintamasis:
+	That drawing is no longer open.	Tas brėžinys nebeatidarytas.
+	The drawings you look at appear here.	Čia rodomi jūsų peržiūrėti brėžiniai.
+	Up one level	Vienu lygiu aukščiau
+	Written to {path}	Įrašyta į {path}
+	none	nėra
+	Objects selected: {n}	Pasirinkta objektų: {n}
+	Insert Field...	Įterpti lauką...
+	UPPERCASE	DIDŽIOSIOS RAIDĖS
+	lowercase	mažosios raidės
+	Remove Formatting	Pašalinti formatavimą
+	Not equal	Nelygu
+	Almost equal	Apytiksliai lygu
+	(none)	(nėra)
+	Uppercase	Didžiosiomis raidėmis
+	Lowercase	Mažosiomis raidėmis
+	First capital	Pirmoji raidė didžioji
+	Title case	Kiekvieno žodžio pirmoji raidė didžioji
+	Name and extension	Pavadinimas ir plėtinys
+	Name only	Tik pavadinimas
+	Full path	Visas kelias
+	Current units	Dabartiniai vienetai
+	Decimal, 0 places	Dešimtainis, 0 skaitmenų
+	Decimal, 1 place	Dešimtainis, 1 skaitmuo
+	Decimal, 2 places	Dešimtainis, 2 skaitmenys
+	Decimal, 3 places	Dešimtainis, 3 skaitmenys
+	Decimal, 4 places	Dešimtainis, 4 skaitmenys
+	Dialog Pick	Parinkimas dialogo lange
+	Insert View	Įterpti rodinį
+	VP Layer	Sluoksnis peržiūros lange
+	Update Fields	Atnaujinti laukus

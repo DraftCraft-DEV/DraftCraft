@@ -258,7 +258,7 @@ fn layer_transparency_and_description_roundtrip() {
 fn block_definition_properties_and_constant_attdefs_roundtrip() {
     let mut d = Drawing::new_metric();
     let mut b = Block::new("Title");
-    (b.description, b.units, b.explodable) = ("Drawing title block".into(), 4, false);
+    (b.description, b.units, b.explodable, b.scale_uniformly) = ("Drawing title block".into(), 4, false, true);
     let text = Text {
         insert: Vec3::ZERO,
         align_pt: None,
@@ -289,7 +289,7 @@ fn block_definition_properties_and_constant_attdefs_roundtrip() {
     d.bump_handseed(Handle(0x510));
     let back = roundtrip(&d);
     let t = back.block("Title").unwrap();
-    assert_eq!((t.description.as_str(), t.units, t.explodable), ("Drawing title block", 4, false));
+    assert_eq!((t.description.as_str(), t.units, t.explodable, t.scale_uniformly), ("Drawing title block", 4, false, true));
     let flags: Vec<(String, bool, bool)> = t
         .entities
         .iter()
@@ -297,7 +297,7 @@ fn block_definition_properties_and_constant_attdefs_roundtrip() {
         .collect();
     assert_eq!(flags, [("COMPANY".into(), false, true), ("SECRET".into(), true, true), ("SHEET".into(), false, false)]);
     let p = back.block("Plain").unwrap();
-    assert_eq!((p.description.as_str(), p.units, p.explodable), ("", 0, true));
+    assert_eq!((p.description.as_str(), p.units, p.explodable, p.scale_uniformly), ("", 0, true, false));
 }
 
 #[test]

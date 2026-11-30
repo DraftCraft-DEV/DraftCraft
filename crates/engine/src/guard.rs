@@ -110,6 +110,15 @@ impl Interactive for Guarded {
             None
         })
     }
+    fn editing_single_line(&self) -> bool {
+        if self.broken.get().is_some() {
+            return false;
+        }
+        catch_unwind(AssertUnwindSafe(|| self.inner.editing_single_line())).unwrap_or_else(|_| {
+            self.broken.set(Some("panic in prompt"));
+            false
+        })
+    }
     fn display_only(&self, s: &Session) -> Option<crate::prompt::DisplayOnly> {
         if self.broken.get().is_some() {
             return None;

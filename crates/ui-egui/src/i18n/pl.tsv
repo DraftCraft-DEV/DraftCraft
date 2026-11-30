@@ -2205,3 +2205,90 @@ menu	Dimension	Wymiarowanie
 	Specify control point	Wskaż punkt sterujący
 	Arrow size	Rozmiar grotu
 	Dim scale overall	Ogólna skala wymiarowania
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	Blok o tej nazwie już istnieje. Zdefiniować go ponownie?
+	Action Parameters	Parametry działań
+	Allow exploding	Zezwalaj na rozbijanie
+	Allow press and drag for Lasso	Zezwalaj na lasso przez naciśnięcie i przeciągnięcie
+	Behavior	Zachowanie
+	Block unit:	Jednostka bloku:
+	Block:	Blok:
+	Change Case	Zmień wielkość liter
+	Close the text editor to pick an object for a field.	Zamknij edytor tekstu, aby wskazać obiekt dla pola.
+	Convert to block	Zamień na blok
+	Date & Time	Data i godzina
+	Delete from drawing	Usuń z rysunku
+	Destination	Miejsce docelowe
+	Document	Dokument
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	Przeciągnij po rysunku, aby narysować zaznaczenie odręczne: w prawo okno, w lewo okno przecinające. Spacja przełącza na linię wyboru.
+	Drag to move the text editor	Przeciągnij, aby przesunąć edytor tekstu
+	Editor Settings	Ustawienia edytora
+	Enter to finish	Enter, aby zakończyć
+	Export to PDF	Eksportuj do PDF
+	Field	Pole
+	Field category:	Kategoria pola:
+	Field expression:	Wyrażenie pola:
+	Field names:	Nazwy pól:
+	File name and path:	Nazwa i ścieżka pliku:
+	Folders	Foldery
+	Folders can't be browsed in the web build.	W wersji przeglądarkowej nie można przeglądać folderów.
+	Format:	Format:
+	Hyperlink:	Hiperłącze:
+	Layout Viewports	Rzutnie arkusza
+	Linear Parameter	Parametr liniowy
+	Move Action	Działanie przesunięcia
+	Name:	Nazwa:
+	Named Views	Widoki nazwane
+	No drawings here.	Nie ma tu rysunków.
+	No objects selected	Nie zaznaczono obiektów
+	No other drawing is open.	Nie jest otwarty żaden inny rysunek.
+	Object:	Obiekt:
+	Objects	Obiekty
+	Open Drawings	Otwarte rysunki
+	Open in block editor	Otwórz w edytorze bloków
+	Other	Inne
+	Page Setup	Ustawienia strony
+	Pick point	Wskaż punkt
+	Point Parameter	Parametr punktu
+	Preview:	Podgląd:
+	Property:	Właściwość:
+	Redefine	Zdefiniuj ponownie
+	Retain	Zachowaj
+	Scale uniformly	Skaluj równomiernie
+	Show Background	Pokaż tło
+	Show Ruler	Pokaż linijkę
+	Show Toolbar	Pokaż pasek narzędzi
+	Source	Źródło
+	Stretch Action	Działanie rozciągania
+	Symbol	Symbol
+	System variable:	Zmienna systemowa:
+	That drawing is no longer open.	Ten rysunek nie jest już otwarty.
+	The drawings you look at appear here.	Tutaj pojawiają się przeglądane rysunki.
+	Up one level	Poziom wyżej
+	Written to {path}	Zapisano w {path}
+	none	brak
+	Objects selected: {n}	Zaznaczone obiekty: {n}
+	Insert Field...	Wstaw pole...
+	UPPERCASE	WIELKIE LITERY
+	lowercase	małe litery
+	Remove Formatting	Usuń formatowanie
+	Not equal	Różne
+	Almost equal	W przybliżeniu równe
+	(none)	(brak)
+	Uppercase	Wielkie litery
+	Lowercase	Małe litery
+	First capital	Pierwsza wielka
+	Title case	Wielkie pierwsze litery wyrazów
+	Name and extension	Nazwa i rozszerzenie
+	Name only	Tylko nazwa
+	Full path	Pełna ścieżka
+	Current units	Bieżące jednostki
+	Decimal, 0 places	Dziesiętne, 0 miejsc
+	Decimal, 1 place	Dziesiętne, 1 miejsce
+	Decimal, 2 places	Dziesiętne, 2 miejsca
+	Decimal, 3 places	Dziesiętne, 3 miejsca
+	Decimal, 4 places	Dziesiętne, 4 miejsca
+	Layouts	Arkusze
+	Dialog Pick	Wybór w oknie dialogowym
+	Insert View	Wstaw widok
+	VP Layer	Warstwa rzutni

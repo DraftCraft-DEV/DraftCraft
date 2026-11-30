@@ -1463,3 +1463,94 @@ menu	Modify	Hiệu chỉnh
 	Text to find	Text to find
 	Whole words	Whole words
 	Nothing found	Nothing found
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	Đã có block mang tên này. Định nghĩa lại?
+	Action Parameters	Tham số hành động
+	Allow exploding	Cho phép phân rã
+	Allow press and drag for Lasso	Cho phép nhấn và kéo để chọn lasso
+	Annotative	Chú thích
+	Base point	Điểm gốc
+	Behavior	Hành vi
+	Block unit:	Đơn vị block:
+	Block:	Block:
+	Change Case	Đổi chữ hoa/thường
+	Close the text editor to pick an object for a field.	Đóng trình soạn thảo chữ để chọn một đối tượng cho trường.
+	Convert to block	Chuyển thành block
+	Date & Time	Ngày và giờ
+	Delete from drawing	Xóa khỏi bản vẽ
+	Destination	Đích
+	Document	Tài liệu
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	Kéo trên bản vẽ để vẽ vùng chọn tự do: sang phải là cửa sổ, sang trái là vùng cắt. Phím cách chuyển sang Hàng rào.
+	Drag to move the text editor	Kéo để di chuyển trình soạn thảo chữ
+	Editor Settings	Cài đặt trình soạn thảo
+	Enter to finish	Enter để kết thúc
+	Export to PDF	Xuất ra PDF
+	Field	Trường
+	Field...	Trường...
+	Field category:	Loại trường:
+	Field expression:	Biểu thức trường:
+	Field names:	Tên trường:
+	File name and path:	Tên tệp và đường dẫn:
+	Folders	Thư mục
+	Folders can't be browsed in the web build.	Không thể duyệt thư mục trong bản web.
+	Format:	Định dạng:
+	Hyperlink:	Siêu liên kết:
+	Layout Viewports	Khung nhìn layout
+	Linear Parameter	Tham số tuyến tính
+	Move Action	Hành động di chuyển
+	Name:	Tên:
+	Named Views	Góc nhìn đã đặt tên
+	No drawings here.	Không có bản vẽ nào ở đây.
+	No objects selected	Chưa chọn đối tượng nào
+	No other drawing is open.	Không có bản vẽ nào khác đang mở.
+	Object:	Đối tượng:
+	Objects	Đối tượng
+	Open Drawings	Bản vẽ đang mở
+	Open in block editor	Mở trong trình sửa block
+	Other	Khác
+	Page Setup	Thiết lập trang
+	Pick point	Chọn điểm
+	Point Parameter	Tham số điểm
+	Preview:	Xem trước:
+	Property:	Thuộc tính:
+	Redefine	Định nghĩa lại
+	Refresh	Làm mới
+	Retain	Giữ lại
+	Scale uniformly	Tỉ lệ đồng đều
+	Show Background	Hiển thị nền
+	Show Ruler	Hiển thị thước
+	Show Toolbar	Hiển thị thanh công cụ
+	Source	Nguồn
+	Stretch Action	Hành động kéo giãn
+	Symbol	Ký hiệu
+	System variable:	Biến hệ thống:
+	That drawing is no longer open.	Bản vẽ đó không còn mở nữa.
+	The drawings you look at appear here.	Các bản vẽ bạn đã xem sẽ hiện ở đây.
+	Up one level	Lên một cấp
+	Written to {path}	Đã ghi vào {path}
+	none	không có
+	Objects selected: {n}	Đối tượng đã chọn: {n}
+	Insert Field...	Chèn trường...
+	UPPERCASE	CHỮ HOA
+	lowercase	chữ thường
+	Remove Formatting	Xóa định dạng
+	Not equal	Không bằng
+	Almost equal	Xấp xỉ bằng
+	(none)	(không có)
+	Uppercase	Chữ hoa
+	Lowercase	Chữ thường
+	First capital	Viết hoa chữ đầu
+	Title case	Viết hoa đầu mỗi từ
+	Name and extension	Tên và phần mở rộng
+	Name only	Chỉ tên
+	Full path	Đường dẫn đầy đủ
+	Current units	Đơn vị hiện hành
+	Decimal, 0 places	Thập phân, 0 chữ số
+	Decimal, 1 place	Thập phân, 1 chữ số
+	Decimal, 2 places	Thập phân, 2 chữ số
+	Decimal, 3 places	Thập phân, 3 chữ số
+	Decimal, 4 places	Thập phân, 4 chữ số
+	Dialog Pick	Chọn từ hộp thoại
+	Insert View	Chèn góc nhìn
+	VP Layer	Layer VP
+	Update Fields	Cập nhật trường

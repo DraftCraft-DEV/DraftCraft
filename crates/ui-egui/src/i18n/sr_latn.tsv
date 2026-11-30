@@ -1693,3 +1693,94 @@
 	NEW DRAWING	NOVI CRTEŽ
 	OPEN	OTVORI
 	WORKSPACE	RADNI PROSTOR
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	Blok s tim nazivom već postoji. Redefinisati ga?
+	Action Parameters	Parametri akcija
+	Allow exploding	Dozvoli rastavljanje
+	Allow press and drag for Lasso	Dozvoli laso pritiskom i prevlačenjem
+	Annotative	Napomenski
+	Base point	Bazna tačka
+	Behavior	Ponašanje
+	Block unit:	Jedinica bloka:
+	Block:	Blok:
+	Change Case	Promeni veličinu slova
+	Close the text editor to pick an object for a field.	Zatvorite uređivač teksta da izaberete objekat za polje.
+	Convert to block	Pretvori u blok
+	Date & Time	Datum i vreme
+	Delete from drawing	Izbriši iz crteža
+	Destination	Odredište
+	Document	Dokument
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	Prevucite po crtežu da nacrtate izbor slobodnom rukom: udesno prozor, ulevo presecanje. Razmaknica prelazi na režim Ograda.
+	Drag to move the text editor	Prevucite da pomerite uređivač teksta
+	Editor Settings	Podešavanja uređivača
+	Enter to finish	Enter za završetak
+	Export to PDF	Izvezi u PDF
+	Field	Polje
+	Field...	Polje...
+	Field category:	Kategorija polja:
+	Field expression:	Izraz polja:
+	Field names:	Nazivi polja:
+	File name and path:	Naziv datoteke i putanja:
+	Folders	Mape
+	Folders can't be browsed in the web build.	U veb verziji nije moguće pregledati mape.
+	Format:	Format:
+	Hyperlink:	Hiperveza:
+	Layout Viewports	Prozori prikaza rasporeda
+	Linear Parameter	Linearni parametar
+	Move Action	Akcija pomeranja
+	Name:	Naziv:
+	Named Views	Imenovani pogledi
+	No drawings here.	Ovde nema crteža.
+	No objects selected	Nema izabranih objekata
+	No other drawing is open.	Nijedan drugi crtež nije otvoren.
+	Object:	Objekat:
+	Objects	Objekti
+	Open Drawings	Otvoreni crteži
+	Open in block editor	Otvori u uređivaču blokova
+	Other	Ostalo
+	Page Setup	Podešavanje stranice
+	Pick point	Izaberi tačku
+	Point Parameter	Tačkasti parametar
+	Preview:	Pregled:
+	Property:	Svojstvo:
+	Redefine	Redefiniši
+	Refresh	Osveži
+	Retain	Zadrži
+	Scale uniformly	Ravnomerno skaliranje
+	Show Background	Prikaži pozadinu
+	Show Ruler	Prikaži lenjir
+	Show Toolbar	Prikaži alatnu traku
+	Source	Izvor
+	Stretch Action	Akcija razvlačenja
+	Symbol	Simbol
+	System variable:	Sistemska varijabla:
+	That drawing is no longer open.	Taj crtež više nije otvoren.
+	The drawings you look at appear here.	Ovde se prikazuju crteži koje pregledate.
+	Up one level	Jedan nivo gore
+	Written to {path}	Zapisano u {path}
+	none	ništa
+	Objects selected: {n}	Izabrani objekti: {n}
+	Insert Field...	Umetni polje...
+	UPPERCASE	VELIKA SLOVA
+	lowercase	mala slova
+	Remove Formatting	Ukloni formatiranje
+	Not equal	Nije jednako
+	Almost equal	Približno jednako
+	(none)	(ništa)
+	Uppercase	Velika slova
+	Lowercase	Mala slova
+	First capital	Prvo veliko
+	Title case	Velika početna slova
+	Name and extension	Naziv i ekstenzija
+	Name only	Samo naziv
+	Full path	Puna putanja
+	Current units	Trenutne jedinice
+	Decimal, 0 places	Decimalne, 0 mesta
+	Decimal, 1 place	Decimalne, 1 mesto
+	Decimal, 2 places	Decimalne, 2 mesta
+	Decimal, 3 places	Decimalne, 3 mesta
+	Decimal, 4 places	Decimalne, 4 mesta
+	Dialog Pick	Izbor u dijalogu
+	Insert View	Umetni pogled
+	VP Layer	Sloj prozora prikaza
+	Update Fields	Ažuriraj polja

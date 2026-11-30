@@ -1693,3 +1693,94 @@
 	NEW DRAWING	YENİ ÇERTYOJ
 	OPEN	AÇ
 	WORKSPACE	İŞ SAHƏSİ
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	Bu adda blok artıq mövcuddur. Yenidən təyin edilsin?
+	Action Parameters	Əməliyyat parametrləri
+	Allow exploding	Parçalamağa icazə ver
+	Allow press and drag for Lasso	Kəmənd üçün basıb dartmağa icazə ver
+	Annotative	Annotativ
+	Base point	Baza nöqtəsi
+	Behavior	Davranış
+	Block unit:	Blok vahidi:
+	Block:	Blok:
+	Change Case	Hərf registrini dəyiş
+	Close the text editor to pick an object for a field.	Sahəyə obyekt seçmək üçün mətn redaktorunu bağlayın.
+	Convert to block	Bloka çevir
+	Date & Time	Tarix və vaxt
+	Delete from drawing	Çertyojdan sil
+	Destination	Təyinat
+	Document	Sənəd
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	Sərbəst seçim çəkmək üçün çertyoj üzərində dartın: sağa doğru pəncərə, sola doğru kəsişən seçim. Boşluq düyməsi Hasar rejiminə keçirir.
+	Drag to move the text editor	Mətn redaktorunu köçürmək üçün dartın
+	Editor Settings	Redaktor parametrləri
+	Enter to finish	Bitirmək üçün Enter
+	Export to PDF	PDF-ə ixrac et
+	Field	Sahə
+	Field...	Sahə...
+	Field category:	Sahə kateqoriyası:
+	Field expression:	Sahə ifadəsi:
+	Field names:	Sahə adları:
+	File name and path:	Fayl adı və yolu:
+	Folders	Qovluqlar
+	Folders can't be browsed in the web build.	Veb versiyasında qovluqlara baxmaq mümkün deyil.
+	Format:	Format:
+	Hyperlink:	Hiperistinad:
+	Layout Viewports	Maket görünüş pəncərələri
+	Linear Parameter	Xətti parametr
+	Move Action	Köçürmə əməliyyatı
+	Name:	Ad:
+	Named Views	Adlı görünüşlər
+	No drawings here.	Burada çertyoj yoxdur.
+	No objects selected	Heç bir obyekt seçilməyib
+	No other drawing is open.	Başqa açıq çertyoj yoxdur.
+	Object:	Obyekt:
+	Objects	Obyektlər
+	Open Drawings	Açıq çertyojlar
+	Open in block editor	Blok redaktorunda aç
+	Other	Digər
+	Page Setup	Səhifə parametrləri
+	Pick point	Nöqtə seç
+	Point Parameter	Nöqtə parametri
+	Preview:	Ön baxış:
+	Property:	Xassə:
+	Redefine	Yenidən təyin et
+	Refresh	Yenilə
+	Retain	Saxla
+	Scale uniformly	Bərabər miqyasla
+	Show Background	Fonu göstər
+	Show Ruler	Xətkeşi göstər
+	Show Toolbar	Alətlər panelini göstər
+	Source	Mənbə
+	Stretch Action	Dartma əməliyyatı
+	Symbol	Simvol
+	System variable:	Sistem dəyişəni:
+	That drawing is no longer open.	O çertyoj artıq açıq deyil.
+	The drawings you look at appear here.	Baxdığınız çertyojlar burada görünür.
+	Up one level	Bir səviyyə yuxarı
+	Written to {path}	Yazıldı: {path}
+	none	heç biri
+	Objects selected: {n}	Seçilmiş obyektlər: {n}
+	Insert Field...	Sahə daxil et...
+	UPPERCASE	BÖYÜK HƏRFLƏR
+	lowercase	kiçik hərflər
+	Remove Formatting	Formatlamanı sil
+	Not equal	Bərabər deyil
+	Almost equal	Təxminən bərabər
+	(none)	(heç biri)
+	Uppercase	Böyük hərflər
+	Lowercase	Kiçik hərflər
+	First capital	İlk hərf böyük
+	Title case	Hər sözün ilk hərfi böyük
+	Name and extension	Ad və uzantı
+	Name only	Yalnız ad
+	Full path	Tam yol
+	Current units	Cari vahidlər
+	Decimal, 0 places	Onluq, 0 rəqəm
+	Decimal, 1 place	Onluq, 1 rəqəm
+	Decimal, 2 places	Onluq, 2 rəqəm
+	Decimal, 3 places	Onluq, 3 rəqəm
+	Decimal, 4 places	Onluq, 4 rəqəm
+	Dialog Pick	Dialoq pəncərəsindən seçim
+	Insert View	Görünüş daxil et
+	VP Layer	GP layı
+	Update Fields	Sahələri yenilə

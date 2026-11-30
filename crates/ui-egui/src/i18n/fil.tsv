@@ -1693,3 +1693,94 @@
 	NEW DRAWING	BAGONG DRAWING
 	OPEN	BUKSAN
 	WORKSPACE	WORKSPACE
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	May block na may ganitong pangalan na. I-redefine ito?
+	Action Parameters	Mga Action Parameter
+	Allow exploding	Payagan ang pag-explode
+	Allow press and drag for Lasso	Payagan ang pagpindot at pag-drag para sa Lasso
+	Annotative	Annotative
+	Base point	Base point
+	Behavior	Pag-uugali
+	Block unit:	Unit ng block:
+	Block:	Block:
+	Change Case	Palitan ang Case
+	Close the text editor to pick an object for a field.	Isara ang text editor para pumili ng object para sa field.
+	Convert to block	Gawing block
+	Date & Time	Petsa at Oras
+	Delete from drawing	Burahin sa drawing
+	Destination	Destinasyon
+	Document	Dokumento
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	Mag-drag sa drawing para gumuhit ng freehand na pagpili: pakanan ay window, pakaliwa ay crossing. Inililipat ng Space sa Fence.
+	Drag to move the text editor	I-drag para ilipat ang text editor
+	Editor Settings	Mga Setting ng Editor
+	Enter to finish	Enter para tapusin
+	Export to PDF	I-export sa PDF
+	Field	Field
+	Field...	Field...
+	Field category:	Kategorya ng field:
+	Field expression:	Expression ng field:
+	Field names:	Mga pangalan ng field:
+	File name and path:	Pangalan at path ng file:
+	Folders	Mga Folder
+	Folders can't be browsed in the web build.	Hindi ma-browse ang mga folder sa web build.
+	Format:	Format:
+	Hyperlink:	Hyperlink:
+	Layout Viewports	Mga Layout Viewport
+	Linear Parameter	Linear Parameter
+	Move Action	Move Action
+	Name:	Pangalan:
+	Named Views	Mga View na may Pangalan
+	No drawings here.	Walang drawing dito.
+	No objects selected	Walang napiling object
+	No other drawing is open.	Walang ibang drawing na nakabukas.
+	Object:	Object:
+	Objects	Mga Object
+	Open Drawings	Mga Bukas na Drawing
+	Open in block editor	Buksan sa block editor
+	Other	Iba pa
+	Page Setup	Page Setup
+	Pick point	Pumili ng punto
+	Point Parameter	Point Parameter
+	Preview:	Preview:
+	Property:	Property:
+	Redefine	I-redefine
+	Refresh	I-refresh
+	Retain	Panatilihin
+	Scale uniformly	I-scale nang pantay
+	Show Background	Ipakita ang Background
+	Show Ruler	Ipakita ang Ruler
+	Show Toolbar	Ipakita ang Toolbar
+	Source	Pinagmulan
+	Stretch Action	Stretch Action
+	Symbol	Simbolo
+	System variable:	System variable:
+	That drawing is no longer open.	Hindi na nakabukas ang drawing na iyon.
+	The drawings you look at appear here.	Lalabas dito ang mga drawing na tiningnan mo.
+	Up one level	Umakyat ng isang level
+	Written to {path}	Isinulat sa {path}
+	none	wala
+	Objects selected: {n}	Mga napiling object: {n}
+	Insert Field...	Ipasok ang Field...
+	UPPERCASE	MALALAKING TITIK
+	lowercase	maliliit na titik
+	Remove Formatting	Alisin ang Formatting
+	Not equal	Hindi pantay
+	Almost equal	Halos pantay
+	(none)	(wala)
+	Uppercase	Malalaking titik
+	Lowercase	Maliliit na titik
+	First capital	Malaki ang unang titik
+	Title case	Malaki ang unang titik ng bawat salita
+	Name and extension	Pangalan at extension
+	Name only	Pangalan lamang
+	Full path	Buong path
+	Current units	Kasalukuyang mga unit
+	Decimal, 0 places	Decimal, 0 digit
+	Decimal, 1 place	Decimal, 1 digit
+	Decimal, 2 places	Decimal, 2 digit
+	Decimal, 3 places	Decimal, 3 digit
+	Decimal, 4 places	Decimal, 4 digit
+	Dialog Pick	Pagpili mula sa Dialog
+	Insert View	Ipasok ang View
+	VP Layer	Layer ng VP
+	Update Fields	I-update ang mga Field

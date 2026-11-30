@@ -1693,3 +1693,94 @@
 	NEW DRAWING	नयाँ रेखाचित्र
 	OPEN	खोल्नुहोस्
 	WORKSPACE	कार्यक्षेत्र
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	यो नामको ब्लक पहिले नै छ। यसलाई पुनः परिभाषित गर्ने?
+	Action Parameters	कार्य प्यारामिटरहरू
+	Allow exploding	विघटन गर्न अनुमति दिनुहोस्
+	Allow press and drag for Lasso	लासोका लागि थिचेर तान्न अनुमति दिनुहोस्
+	Annotative	टिप्पणीमूलक
+	Base point	आधार बिन्दु
+	Behavior	व्यवहार
+	Block unit:	ब्लक एकाइ:
+	Block:	ब्लक:
+	Change Case	अक्षरको केस बदल्नुहोस्
+	Close the text editor to pick an object for a field.	फिल्डका लागि वस्तु छान्न पाठ सम्पादक बन्द गर्नुहोस्।
+	Convert to block	ब्लकमा रूपान्तरण गर्नुहोस्
+	Date & Time	मिति र समय
+	Delete from drawing	रेखाचित्रबाट मेटाउनुहोस्
+	Destination	गन्तव्य
+	Document	कागजात
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	स्वतन्त्र रेखाङ्कनको चयन कोर्न रेखाचित्रमा तान्नुहोस्: दायाँतिर विन्डो, बायाँतिर क्रसिङ। स्पेस थिच्दा फेन्स चयनमा बदलिन्छ।
+	Drag to move the text editor	पाठ सम्पादक सार्न तान्नुहोस्
+	Editor Settings	सम्पादक सेटिङहरू
+	Enter to finish	समाप्त गर्न Enter
+	Export to PDF	PDF मा निर्यात गर्नुहोस्
+	Field	फिल्ड
+	Field...	फिल्ड...
+	Field category:	फिल्डको श्रेणी:
+	Field expression:	फिल्ड अभिव्यक्ति:
+	Field names:	फिल्डका नामहरू:
+	File name and path:	फाइलको नाम र मार्ग:
+	Folders	फोल्डरहरू
+	Folders can't be browsed in the web build.	वेब संस्करणमा फोल्डरहरू ब्राउज गर्न सकिँदैन।
+	Format:	ढाँचा:
+	Hyperlink:	हाइपरलिङ्क:
+	Layout Viewports	लेआउट भ्युपोर्टहरू
+	Linear Parameter	रेखीय प्यारामिटर
+	Move Action	सार्ने कार्य
+	Name:	नाम:
+	Named Views	नामयुक्त दृश्यहरू
+	No drawings here.	यहाँ कुनै रेखाचित्र छैन।
+	No objects selected	कुनै वस्तु चयन गरिएको छैन
+	No other drawing is open.	अरू कुनै रेखाचित्र खुला छैन।
+	Object:	वस्तु:
+	Objects	वस्तुहरू
+	Open Drawings	खुला रेखाचित्रहरू
+	Open in block editor	ब्लक सम्पादकमा खोल्नुहोस्
+	Other	अन्य
+	Page Setup	पृष्ठ सेटअप
+	Pick point	बिन्दु छान्नुहोस्
+	Point Parameter	बिन्दु प्यारामिटर
+	Preview:	पूर्वावलोकन:
+	Property:	गुण:
+	Redefine	पुनः परिभाषित गर्नुहोस्
+	Refresh	ताजा गर्नुहोस्
+	Retain	राख्नुहोस्
+	Scale uniformly	समान रूपमा स्केल गर्नुहोस्
+	Show Background	पृष्ठभूमि देखाउनुहोस्
+	Show Ruler	रुलर देखाउनुहोस्
+	Show Toolbar	उपकरणपट्टी देखाउनुहोस्
+	Source	स्रोत
+	Stretch Action	तन्काउने कार्य
+	Symbol	प्रतीक
+	System variable:	प्रणाली चल:
+	That drawing is no longer open.	त्यो रेखाचित्र अब खुला छैन।
+	The drawings you look at appear here.	तपाईंले हेर्नुभएका रेखाचित्रहरू यहाँ देखिन्छन्।
+	Up one level	एक स्तर माथि
+	Written to {path}	लेखियो: {path}
+	none	कुनै पनि होइन
+	Objects selected: {n}	चयन गरिएका वस्तुहरू: {n}
+	Insert Field...	फिल्ड घुसाउनुहोस्...
+	UPPERCASE	ठूला अक्षर
+	lowercase	साना अक्षर
+	Remove Formatting	ढाँचा हटाउनुहोस्
+	Not equal	बराबर छैन
+	Almost equal	लगभग बराबर
+	(none)	(कुनै पनि होइन)
+	Uppercase	ठूला अक्षर
+	Lowercase	साना अक्षर
+	First capital	पहिलो अक्षर ठूलो
+	Title case	प्रत्येक शब्दको पहिलो अक्षर ठूलो
+	Name and extension	नाम र विस्तार
+	Name only	नाम मात्र
+	Full path	पूरा मार्ग
+	Current units	हालका एकाइहरू
+	Decimal, 0 places	दशमलव, 0 स्थान
+	Decimal, 1 place	दशमलव, 1 स्थान
+	Decimal, 2 places	दशमलव, 2 स्थान
+	Decimal, 3 places	दशमलव, 3 स्थान
+	Decimal, 4 places	दशमलव, 4 स्थान
+	Dialog Pick	संवादबाट छनोट
+	Insert View	दृश्य घुसाउनुहोस्
+	VP Layer	भ्युपोर्ट तह
+	Update Fields	फिल्डहरू अद्यावधिक गर्नुहोस्

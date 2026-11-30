@@ -72,8 +72,10 @@ fn double_click_on_text_starts_textedit_for_that_object() {
 fn double_clicked_text_takes_ime_composition_and_commit() {
     let mut h = harness();
     double_click(&mut h, Vec2::new(4.0, 1.2));
-    assert_eq!(h.state().session.current_prompt().unwrap().message, "Enter new text");
-    // Without a CJK font (none installed, no craft-fonts) the command line draws 中文 as boxes,
+    // The text is edited in place, in a single-line editor on the drawing (cat-tax's feedback).
+    assert!(h.state().session.editing_single_line());
+    assert_eq!(h.state().session.editing_mtext().map(|m| m.contents), Some("HELLO".to_string()));
+    // Without a CJK font (none installed, no craft-fonts) the editor draws 中文 as boxes,
     // which the harness takes for a bug. The IME path below is the same either way.
     let drawable = h.ctx.fonts_mut(|view| {
         [egui::FontFamily::Proportional, egui::FontFamily::Monospace]
@@ -83,18 +85,18 @@ fn double_clicked_text_takes_ime_composition_and_commit() {
     if !drawable {
         h.ctx.set_missing_glyph_policy(egui::MissingGlyphPolicy::Tofu);
     }
-    // Composition is shown, not saved; the commit is inserted exactly once (#1761).
+    // Composition is shown, not saved; the commit is inserted exactly once (#1761), into the
+    // editor and not the command line.
     h.event(Event::Ime(ImeEvent::Preedit { text: "zhong".into(), active_range_chars: None }));
     h.run_steps(1);
-    assert_eq!(h.state().cmd.preedit, "zhong");
-    assert!(h.state().cmd.buffer.is_empty());
     h.event(Event::Ime(ImeEvent::Commit("中文".into())));
     h.run_steps(1);
-    assert!(h.state().cmd.preedit.is_empty());
-    assert_eq!(h.state().cmd.buffer, "中文");
+    assert!(h.state().cmd.buffer.is_empty());
     h.key_press(Key::Enter);
-    h.run_steps(1);
-    assert_eq!(text_at(&h, 0), "中文");
+    h.run_steps(2);
+    let t = text_at(&h, 0);
+    assert_eq!(t.matches("中文").count(), 1, "{t}");
+    assert!(!t.contains("zhong"), "{t}");
 }
 
 #[test]

@@ -11,7 +11,9 @@ mod cmdline;
 mod execute;
 mod files;
 mod interactive;
+mod lasso;
 mod picking;
 mod zoom;
 
+pub use lasso::{LassoMode, PendingLasso};
 pub(crate) use picking::group_10;

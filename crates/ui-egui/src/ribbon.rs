@@ -399,8 +399,13 @@ pub(crate) const TABS: &[RibbonTab] = &[
             RibbonPanel {
                 title: "Data",
                 cols: &[
+                    Large(b(Icon::Field, "field", "Field")),
                     Large(b(Icon::Table, "datalink", "Data Link")),
-                    Small(&[b(Icon::Table, "dataextraction", "Extract Data"), b(Icon::Redo, "datalinkupdate", "Update Fields")]),
+                    Small(&[
+                        b(Icon::Redo, "updatefield", "Update Fields"),
+                        b(Icon::Table, "dataextraction", "Extract Data"),
+                        b(Icon::Redo, "datalinkupdate", "Update Data Links"),
+                    ]),
                 ],
             },
         ],
@@ -1190,34 +1195,8 @@ fn app_bar(app: &mut CadApp, ui: &mut egui::Ui, bar: Rect, out: &mut Out) {
     p.with_clip_rect(ws.shrink(2.0)).text(pos2(ws.left() + 7.0, cy), Align2::LEFT_CENTER, shown, label_font(), t.text);
     arrow(&p, pos2(ws.right() - 9.0, cy), t.text);
     icons::describe_control(ui, &wresp, "Workspace", None, false);
-    let names = crate::workspaces::names(app);
-    let mut switch_to: Option<String> = None;
-    egui::Popup::menu(&wresp).show(|ui| {
-        for n in &names {
-            let label = if n == crate::workspaces::BUILT_IN { crate::i18n::t(n).to_string() } else { n.clone() };
-            if ui.selectable_label(*n == current, label).clicked() && *n != current {
-                switch_to = Some(n.clone());
-                ui.close();
-            }
-        }
-        ui.separator();
-        if ui.button(crate::tl!("Save Current As...")).clicked() {
-            out.command = Some("cui");
-            ui.close();
-        }
-        if ui.button(crate::tl!("Customize...")).clicked() {
-            out.command = Some("cui");
-            ui.close();
-        }
-        if ui.button(crate::tl!("Reset Palettes")).clicked() {
-            out.command = Some("ui.dock.reset");
-            ui.close();
-        }
-    });
-    if let Some(n) = switch_to
-        && let Err(e) = crate::workspaces::set_current(app, &n)
-    {
-        app.set_status(e);
+    if let Some(c) = crate::workspaces::switch_menu(app, &wresp) {
+        out.command = Some(c);
     }
     let qat_end = ws.right() + 14.0;
     // Search box on the right: typed text runs as a command, like the command line.

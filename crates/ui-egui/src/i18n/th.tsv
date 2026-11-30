@@ -1693,3 +1693,94 @@
 	NEW DRAWING	ภาพวาดใหม่
 	OPEN	เปิด
 	WORKSPACE	พื้นที่ทำงาน
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	มีบล็อกชื่อนี้อยู่แล้ว ต้องการนิยามใหม่หรือไม่
+	Action Parameters	พารามิเตอร์การกระทำ
+	Allow exploding	อนุญาตให้แยกส่วน
+	Allow press and drag for Lasso	อนุญาตให้กดแล้วลากสำหรับการเลือกแบบบ่วงบาศ
+	Annotative	คำอธิบายประกอบ
+	Base point	จุดฐาน
+	Behavior	ลักษณะการทำงาน
+	Block unit:	หน่วยบล็อก:
+	Block:	บล็อก:
+	Change Case	เปลี่ยนตัวพิมพ์
+	Close the text editor to pick an object for a field.	ปิดตัวแก้ไขข้อความเพื่อเลือกวัตถุสำหรับฟิลด์
+	Convert to block	แปลงเป็นบล็อก
+	Date & Time	วันที่และเวลา
+	Delete from drawing	ลบออกจากภาพวาด
+	Destination	ปลายทาง
+	Document	เอกสาร
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	ลากบนภาพวาดเพื่อวาดการเลือกแบบอิสระ: ไปทางขวาเป็นหน้าต่าง ไปทางซ้ายเป็นแบบตัดผ่าน แป้นเว้นวรรคสลับไปเป็นแนวรั้ว
+	Drag to move the text editor	ลากเพื่อย้ายตัวแก้ไขข้อความ
+	Editor Settings	การตั้งค่าตัวแก้ไข
+	Enter to finish	Enter เพื่อเสร็จสิ้น
+	Export to PDF	ส่งออกเป็น PDF
+	Field	ฟิลด์
+	Field...	ฟิลด์...
+	Field category:	หมวดหมู่ฟิลด์:
+	Field expression:	นิพจน์ฟิลด์:
+	Field names:	ชื่อฟิลด์:
+	File name and path:	ชื่อไฟล์และเส้นทาง:
+	Folders	โฟลเดอร์
+	Folders can't be browsed in the web build.	ไม่สามารถเรียกดูโฟลเดอร์ในเวอร์ชันเว็บได้
+	Format:	รูปแบบ:
+	Hyperlink:	ไฮเปอร์ลิงก์:
+	Layout Viewports	วิวพอร์ตเลย์เอาต์
+	Linear Parameter	พารามิเตอร์เชิงเส้น
+	Move Action	การกระทำย้าย
+	Name:	ชื่อ:
+	Named Views	มุมมองที่ตั้งชื่อไว้
+	No drawings here.	ไม่มีภาพวาดที่นี่
+	No objects selected	ไม่มีวัตถุที่เลือก
+	No other drawing is open.	ไม่มีภาพวาดอื่นเปิดอยู่
+	Object:	วัตถุ:
+	Objects	วัตถุ
+	Open Drawings	ภาพวาดที่เปิดอยู่
+	Open in block editor	เปิดในตัวแก้ไขบล็อก
+	Other	อื่นๆ
+	Page Setup	การตั้งค่าหน้ากระดาษ
+	Pick point	เลือกจุด
+	Point Parameter	พารามิเตอร์จุด
+	Preview:	แสดงตัวอย่าง:
+	Property:	คุณสมบัติ:
+	Redefine	นิยามใหม่
+	Refresh	รีเฟรช
+	Retain	เก็บไว้
+	Scale uniformly	ปรับมาตราส่วนแบบสม่ำเสมอ
+	Show Background	แสดงพื้นหลัง
+	Show Ruler	แสดงไม้บรรทัด
+	Show Toolbar	แสดงแถบเครื่องมือ
+	Source	ต้นทาง
+	Stretch Action	การกระทำยืด
+	Symbol	สัญลักษณ์
+	System variable:	ตัวแปรระบบ:
+	That drawing is no longer open.	ภาพวาดนั้นไม่ได้เปิดอยู่แล้ว
+	The drawings you look at appear here.	ภาพวาดที่คุณดูจะแสดงที่นี่
+	Up one level	ขึ้นไปหนึ่งระดับ
+	Written to {path}	เขียนไปยัง {path}
+	none	ไม่มี
+	Objects selected: {n}	วัตถุที่เลือก: {n}
+	Insert Field...	แทรกฟิลด์...
+	UPPERCASE	ตัวพิมพ์ใหญ่ทั้งหมด
+	lowercase	ตัวพิมพ์เล็กทั้งหมด
+	Remove Formatting	ล้างการจัดรูปแบบ
+	Not equal	ไม่เท่ากับ
+	Almost equal	เกือบเท่ากับ
+	(none)	(ไม่มี)
+	Uppercase	ตัวพิมพ์ใหญ่
+	Lowercase	ตัวพิมพ์เล็ก
+	First capital	ตัวแรกเป็นตัวพิมพ์ใหญ่
+	Title case	ตัวแรกของทุกคำเป็นตัวพิมพ์ใหญ่
+	Name and extension	ชื่อและนามสกุลไฟล์
+	Name only	ชื่อเท่านั้น
+	Full path	เส้นทางแบบเต็ม
+	Current units	หน่วยปัจจุบัน
+	Decimal, 0 places	ทศนิยม 0 ตำแหน่ง
+	Decimal, 1 place	ทศนิยม 1 ตำแหน่ง
+	Decimal, 2 places	ทศนิยม 2 ตำแหน่ง
+	Decimal, 3 places	ทศนิยม 3 ตำแหน่ง
+	Decimal, 4 places	ทศนิยม 4 ตำแหน่ง
+	Dialog Pick	การเลือกจากกล่องโต้ตอบ
+	Insert View	แทรกมุมมอง
+	VP Layer	เลเยอร์ VP
+	Update Fields	อัปเดตฟิลด์

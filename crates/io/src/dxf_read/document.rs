@@ -284,8 +284,8 @@ pub(super) fn place_blocks(d: &mut Drawing, blocks: Vec<BlockDef>, rx: &mut Rx, 
         let mut b = Block::new(&name);
         b.base = base;
         b.description = description;
-        if let Some(&(units, explodable)) = rx.block_props.get(&up) {
-            (b.units, b.explodable) = (units, explodable);
+        if let Some(&(units, explodable, uniform)) = rx.block_props.get(&up) {
+            (b.units, b.explodable, b.scale_uniformly) = (units, explodable, uniform);
         }
         if xref & 4 != 0 {
             b.xref_path = Some(String::new());

@@ -88,6 +88,12 @@ pub const UI_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
     // The contextual ribbon tabs' buttons (crate::ribbon::context).
     ("ui.context.close", "Close", &[], None),
     ("ui.mtext.bold", "Bold", &[], None),
+    ("ui.mtext.field", "Field", &[], None),
+    ("ui.layout.lock", "Lock", &[], None),
+    ("ui.bedit.linear", "Linear Parameter", &[], None),
+    ("ui.bedit.point", "Point Parameter", &[], None),
+    ("ui.bedit.move", "Move Action", &[], None),
+    ("ui.bedit.stretch", "Stretch Action", &[], None),
     ("ui.mtext.italic", "Italic", &[], None),
     ("ui.mtext.underline", "Underline", &[], None),
     ("ui.mtext.overline", "Overline", &[], None),
@@ -125,6 +131,9 @@ pub fn run_ui_command(app: &mut CadApp, id: &str, params: &Value) -> Option<Resu
 fn route_ui_subsystems(app: &mut CadApp, id: &str, params: &Value) -> Option<Result<Value, String>> {
     if let Some(result) = crate::spacemouse::route(app, id, params) {
         return Some(result);
+    }
+    if params.is_null() && open_drawing_dialog(app, id) {
+        return Some(Ok(Value::Null));
     }
     if let Some(r) = crate::xrefs::route(app, id, params) {
         return Some(r);
@@ -409,6 +418,23 @@ fn attribute_file(app: &mut CadApp, id: &str, params: &Value) -> Option<Result<V
         return Some(Err(e.to_string()));
     }
     Some(Ok(Value::Null))
+}
+
+/// Typed, from the ribbon or a menu (no parameters): the dialogs that act on the drawing open
+/// instead of the command line: the Field dialog (which then asks where the text goes) and the
+/// Block Definition and Write Block dialogs. -BLOCK, -WBLOCK and JSON calls keep the command
+/// line and the JSON form. Returns whether one opened.
+fn open_drawing_dialog(app: &mut CadApp, id: &str) -> bool {
+    if app.session.state().is_err() {
+        return false;
+    }
+    match id {
+        "field" => crate::fielddlg::open(app, crate::fielddlg::Target::Insert),
+        "block" | "b" | "bmake" => crate::blockdlg::open_block(app),
+        "wblock" | "w" if !cfg!(target_arch = "wasm32") => crate::blockdlg::open_wblock(app),
+        _ => return false,
+    }
+    true
 }
 
 fn run_ui_command_inner(app: &mut CadApp, id: &str, params: &Value) -> Option<Result<Value, String>> {

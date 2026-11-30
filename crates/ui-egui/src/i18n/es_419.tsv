@@ -1693,3 +1693,94 @@
 	NEW DRAWING	NUEVO DIBUJO
 	OPEN	ABRIR
 	WORKSPACE	ESPACIO DE TRABAJO
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	Ya existe un bloque con este nombre. ¿Desea redefinirlo?
+	Action Parameters	Parámetros de acción
+	Allow exploding	Permitir descomposición
+	Allow press and drag for Lasso	Permitir presionar y arrastrar para el lazo
+	Annotative	Anotativo
+	Base point	Punto base
+	Behavior	Comportamiento
+	Block unit:	Unidad del bloque:
+	Block:	Bloque:
+	Change Case	Cambiar mayúsculas/minúsculas
+	Close the text editor to pick an object for a field.	Cierre el editor de texto para designar un objeto para un campo.
+	Convert to block	Convertir en bloque
+	Date & Time	Fecha y hora
+	Delete from drawing	Eliminar del dibujo
+	Destination	Destino
+	Document	Documento
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	Arrastre sobre el dibujo para trazar una selección a mano alzada: hacia la derecha, una ventana; hacia la izquierda, una captura. La barra espaciadora cambia a Borde.
+	Drag to move the text editor	Arrastre para mover el editor de texto
+	Editor Settings	Configuración del editor
+	Enter to finish	Enter para terminar
+	Export to PDF	Exportar a PDF
+	Field	Campo
+	Field...	Campo...
+	Field category:	Categoría de campo:
+	Field expression:	Expresión de campo:
+	Field names:	Nombres de campo:
+	File name and path:	Nombre y ruta del archivo:
+	Folders	Carpetas
+	Folders can't be browsed in the web build.	En la versión web no se pueden explorar carpetas.
+	Format:	Formato:
+	Hyperlink:	Hipervínculo:
+	Layout Viewports	Ventanas gráficas de presentación
+	Linear Parameter	Parámetro lineal
+	Move Action	Acción de movimiento
+	Name:	Nombre:
+	Named Views	Vistas guardadas
+	No drawings here.	Aquí no hay dibujos.
+	No objects selected	No hay objetos seleccionados
+	No other drawing is open.	No hay ningún otro dibujo abierto.
+	Object:	Objeto:
+	Objects	Objetos
+	Open Drawings	Dibujos abiertos
+	Open in block editor	Abrir en el Editor de bloques
+	Other	Otros
+	Page Setup	Configuración de página
+	Pick point	Designar punto
+	Point Parameter	Parámetro de punto
+	Preview:	Vista previa:
+	Property:	Propiedad:
+	Redefine	Redefinir
+	Refresh	Actualizar
+	Retain	Conservar
+	Scale uniformly	Escala uniforme
+	Show Background	Mostrar fondo
+	Show Ruler	Mostrar regla
+	Show Toolbar	Mostrar barra de herramientas
+	Source	Origen
+	Stretch Action	Acción de estiramiento
+	Symbol	Símbolo
+	System variable:	Variable del sistema:
+	That drawing is no longer open.	Ese dibujo ya no está abierto.
+	The drawings you look at appear here.	Aquí aparecen los dibujos que consulta.
+	Up one level	Subir un nivel
+	Written to {path}	Escrito en {path}
+	none	ninguno
+	Objects selected: {n}	Objetos seleccionados: {n}
+	Insert Field...	Insertar campo...
+	UPPERCASE	MAYÚSCULAS
+	lowercase	minúsculas
+	Remove Formatting	Quitar formato
+	Not equal	Distinto
+	Almost equal	Aproximadamente igual
+	(none)	(ninguno)
+	Uppercase	Mayúsculas
+	Lowercase	Minúsculas
+	First capital	Primera mayúscula
+	Title case	Iniciales en mayúscula
+	Name and extension	Nombre y extensión
+	Name only	Solo nombre
+	Full path	Ruta completa
+	Current units	Unidades actuales
+	Decimal, 0 places	Decimal, 0 decimales
+	Decimal, 1 place	Decimal, 1 decimal
+	Decimal, 2 places	Decimal, 2 decimales
+	Decimal, 3 places	Decimal, 3 decimales
+	Decimal, 4 places	Decimal, 4 decimales
+	Dialog Pick	Designación desde cuadro de diálogo
+	Insert View	Insertar vista
+	VP Layer	Capa en VG
+	Update Fields	Actualizar campos

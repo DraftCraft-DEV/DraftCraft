@@ -21,6 +21,8 @@ pub(crate) const HATCH_EDITOR: &str = "Hatch Editor";
 pub(crate) const ARRAY: &str = "Array";
 pub(crate) const IMAGE: &str = "Image";
 pub(crate) const PDF_UNDERLAY: &str = "PDF Underlay";
+/// Shown while a layout (paper space) is current and nothing else calls for a tab.
+pub(crate) const LAYOUT: &str = "Layout";
 
 /// Close button of the tabs that a selection opens: it clears the selection.
 const CLOSE_SELECTION: super::Btn = b(Icon::CloseTab, "ui.context.close", "Close");
@@ -59,7 +61,7 @@ pub(crate) const CONTEXT_TABS: &[RibbonTab] = &[
                         b(Icon::Symbol, "ui.mtext.plusminus", "Plus/minus"),
                         b(Icon::DimDiameter, "ui.mtext.diameter", "Diameter"),
                     ]),
-                    Small(&[b(Icon::AlignJustify, "ui.mtext.tab", "Insert tab")]),
+                    Small(&[b(Icon::AlignJustify, "ui.mtext.tab", "Insert tab"), b(Icon::Field, "ui.mtext.field", "Field")]),
                 ],
             },
             RibbonPanel { title: "Close", cols: &[Large(b(Icon::CloseTab, "ui.mtext.ok", "Close Text Editor"))] },
@@ -75,13 +77,22 @@ pub(crate) const CONTEXT_TABS: &[RibbonTab] = &[
                     Small(&[b(Icon::Save, "bsave", "Save Block"), b(Icon::SaveAs, "bsaveas", "Save Block As")]),
                 ],
             },
+            RibbonPanel { title: "Geometry", cols: &[Large(b(Icon::Constraint, "autoconstrain", "Auto Constrain"))] },
             RibbonPanel {
-                title: "Authoring",
-                cols: &[Large(b(Icon::Parameters, "bparameter", "Parameter")), Large(b(Icon::Stretch, "baction", "Action"))],
+                title: "Action Parameters",
+                cols: &[
+                    Large(b(Icon::Parameters, "bparameter", "Parameter")),
+                    Small(&[b(Icon::DimLinear, "ui.bedit.linear", "Linear"), b(Icon::Point, "ui.bedit.point", "Point")]),
+                    Large(b(Icon::Stretch, "baction", "Action")),
+                    Small(&[b(Icon::Move, "ui.bedit.move", "Move"), b(Icon::Stretch, "ui.bedit.stretch", "Stretch")]),
+                ],
             },
             RibbonPanel {
-                title: "Geometry",
-                cols: &[Small(&[b(Icon::AttDef, "attdef", "Define Attributes"), b(Icon::Constraint, "autoconstrain", "Auto Constrain")])],
+                title: "Manage",
+                cols: &[
+                    Large(b(Icon::AttDef, "attdef", "Attribute Definition")),
+                    Small(&[b(Icon::List, "battman", "Manage Attributes"), b(Icon::Redo, "attsync", "Synchronize")]),
+                ],
             },
             RibbonPanel { title: "Close", cols: &[Large(b(Icon::CloseTab, "bclose", "Close Block Editor"))] },
         ],
@@ -136,6 +147,32 @@ pub(crate) const CONTEXT_TABS: &[RibbonTab] = &[
             RibbonPanel { title: "Close", cols: &[Large(CLOSE_SELECTION)] },
         ],
     },
+    RibbonTab {
+        name: LAYOUT,
+        panels: &[
+            RibbonPanel {
+                title: "Layout",
+                cols: &[Large(b(Icon::NewLayout, "layout.new", "New")), Large(b(Icon::PageSetup, "pagesetup", "Page Setup"))],
+            },
+            RibbonPanel {
+                title: "Layout Viewports",
+                cols: &[
+                    Large(b(Icon::Viewport, "mview", "Rectangular")),
+                    Small(&[
+                        b(Icon::Polygon, "mview.polygonal", "Polygonal"),
+                        b(Icon::ClipFrame, "vpclip", "Clip"),
+                        b(Icon::Lock, "ui.layout.lock", "Lock"),
+                    ]),
+                    Large(b(Icon::InsertView, "view", "Named Views")),
+                ],
+            },
+            RibbonPanel {
+                title: "Viewport",
+                cols: &[Small(&[b(Icon::Layers, "vplayer", "Viewport Layer Freeze"), b(Icon::Properties, "properties", "Properties")])],
+            },
+            RibbonPanel { title: "Plot", cols: &[Large(b(Icon::Plot, "plot", "Plot")), Small(&[b(Icon::Pdf, "exportpdf", "Export to PDF")])] },
+        ],
+    },
 ];
 
 /// Which contextual tab is up and the tab the ribbon was on before it.
@@ -180,11 +217,17 @@ pub(crate) fn current(app: &CadApp) -> Option<&'static RibbonTab> {
             None => "",
         })
         .collect();
-    let first = *kinds.first()?;
+    // A layout's own tab while a layout is current (not in a viewport's model space, where the
+    // model is being worked on). It stays while objects without a tab of their own are selected,
+    // so selecting and deselecting in a layout does not switch the ribbon back and forth.
+    let layout = if st.space.layout().is_some() && st.mspace.is_none() { tab(LAYOUT) } else { None };
+    let Some(&first) = kinds.first() else {
+        return layout;
+    };
     // One array at a time (its tab edits one); the other kinds may be many of the same.
     let same = kinds.iter().all(|k| *k == first) && (first != ARRAY || kinds.len() == 1);
     if first.is_empty() || !same {
-        return None;
+        return layout;
     }
     tab(first)
 }
@@ -217,6 +260,27 @@ pub(crate) fn update(app: &mut CadApp) {
 pub(crate) fn route(app: &mut CadApp, id: &str, _params: &Value) -> Option<Result<Value, String>> {
     if id == "ui.context.close" {
         app.session.set_selection(Vec::new());
+        return Some(Ok(Value::Null));
+    }
+    // The Layout tab's Lock: MVIEW's Lock option, which then asks On or Off and the viewports.
+    if id == "ui.layout.lock" {
+        if let Err(e) = app.session.start("mview").and_then(|_| app.session.input(draftcraft_engine::Input::Keyword("Lock".into()))) {
+            return Some(Err(e.to_string()));
+        }
+        return Some(Ok(Value::Null));
+    }
+    // The Block Editor tab's parameter and action buttons: BPARAMETER or BACTION with that type.
+    let typed = match id {
+        "ui.bedit.linear" => Some(("bparameter", "Linear")),
+        "ui.bedit.point" => Some(("bparameter", "Point")),
+        "ui.bedit.move" => Some(("baction", "Move")),
+        "ui.bedit.stretch" => Some(("baction", "Stretch")),
+        _ => None,
+    };
+    if let Some((cmd, kind)) = typed {
+        if let Err(e) = app.session.start(cmd).and_then(|_| app.session.input(draftcraft_engine::Input::Keyword(kind.into()))) {
+            return Some(Err(e.to_string()));
+        }
         return Some(Ok(Value::Null));
     }
     let action = id.strip_prefix("ui.mtext.")?;
@@ -274,6 +338,59 @@ mod tests {
         app.session.set_selection(Vec::new());
         update(&mut app);
         assert_eq!(app.ui.ribbon_tab, "View");
+    }
+
+    #[test]
+    fn a_layout_brings_the_layout_tab() {
+        let mut app = CadApp::new(Session::new(), Services::default());
+        assert!(current(&app).is_none(), "model space has no contextual tab");
+        let name = app.session.doc().unwrap().layouts.iter().find(|l| l.name != "Model").map(|l| l.name.clone()).unwrap();
+        app.session.execute("layout.set", &json!({ "name": name })).unwrap();
+        assert_eq!(current(&app).map(|t| t.name), Some(LAYOUT));
+        // A selection's own tab comes first.
+        let img = image(&mut app, false);
+        app.session.set_selection(vec![img]);
+        assert_eq!(current(&app).map(|t| t.name), Some(IMAGE));
+        app.session.set_selection(Vec::new());
+        // Objects with no tab of their own keep the Layout tab, so the ribbon does not jump to
+        // another tab on every select and back on every deselect.
+        let line = app.session.execute("line", &json!({ "points": [[0, 0], [10, 0]] })).unwrap();
+        let line = line.get("handle").or_else(|| line.get("handles").and_then(|a| a.get(0))).and_then(|h| h.as_str()).unwrap();
+        let line = draftcraft_doc::Handle::parse_hex(line).unwrap();
+        update(&mut app);
+        app.ui.ribbon_tab = "Home".into();
+        app.session.set_selection(vec![line]);
+        assert_eq!(current(&app).map(|t| t.name), Some(LAYOUT));
+        update(&mut app);
+        assert_eq!(app.ui.ribbon_tab, "Home", "a click on Home is kept while selecting a line");
+        app.session.set_selection(Vec::new());
+        update(&mut app);
+        assert_eq!(app.ui.ribbon_tab, "Home", "and while deselecting it");
+        // The Lock button starts MVIEW's Lock option.
+        app.start("ui.layout.lock");
+        assert_eq!(app.session.running.as_ref().map(|r| r.id.as_str()), Some("mview"));
+    }
+
+    #[test]
+    fn the_block_editor_buttons_start_a_parameter_or_action_of_their_kind() {
+        let mut app = CadApp::new(Session::new(), Services::default());
+        // Outside the Block Editor BPARAMETER is refused, and the button says so.
+        assert!(route(&mut app, "ui.bedit.linear", &Value::Null).is_some_and(|r| r.is_err()));
+        let blocks = tab(BLOCK_EDITOR).unwrap();
+        let ids: Vec<&str> = blocks
+            .panels
+            .iter()
+            .flat_map(|p| p.cols.iter())
+            .flat_map(|c| match c {
+                crate::ribbon::Col::Large(b) => std::slice::from_ref(b),
+                crate::ribbon::Col::Small(bs) | crate::ribbon::Col::Icons(bs) => bs,
+                _ => &[],
+            })
+            .map(|b| b.cmd)
+            .collect();
+        for id in ["ui.bedit.linear", "ui.bedit.point", "ui.bedit.move", "ui.bedit.stretch", "attdef", "battman", "attsync"] {
+            assert!(ids.contains(&id), "{id} is on the Block Editor tab");
+        }
     }
 
     #[test]
