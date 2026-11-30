@@ -35,7 +35,7 @@ pub fn specs() -> Vec<CommandSpec> {
         CommandSpec::new("block", "Make...", run_block)
             .menu(&["Draw", "Block", "Make..."])
             .alias(&["b", "bmake"])
-            .params("{name, base: [x,y], handles?, keep?: \"convert\"|\"retain\"|\"delete\" (default \"convert\"), description? (up to 255 characters, one line), annotative?, explodable? (default true), scaleUniformly?, units?: 0-20 (INSUNITS codes), hyperlink? (on the reference the selection becomes)}")
+            .params("{name, base: [x,y], handles?, keep?: \"convert\"|\"retain\"|\"delete\" (default \"convert\"), description? (up to 255 characters, one line), annotative?, explodable? (default true), scaleUniformly?, units?: 0-20 (INSUNITS codes), hyperlink? (up to 255 bytes, on the reference the selection becomes)}")
             .interactive(|_| Ok(Box::new(BlockM::default()))),
         // -BLOCK erases the selected objects once the block is defined.
         CommandSpec::new("-block", "Create Block", run_dash_block)
@@ -301,6 +301,9 @@ fn insert_scaled(
     grid: Grid,
 ) -> Result<Handle> {
     let blk = s.doc()?.block(name).cloned().ok_or_else(|| EngineError::Other(format!("Block \"{name}\" not found.")))?;
+    // A block that scales uniformly takes the X factor for Y and Z, however it is inserted (typed,
+    // JSON, the palettes, DesignCenter).
+    let scale = if blk.scale_uniformly { Vec3::new(scale.x, scale.x, scale.x) } else { scale };
     let mut ins = insert_entity(&blk, at, scale, rotation, base);
     grid.apply(&mut ins);
     let m = ins.transform(blk.base.xy());
@@ -343,8 +346,9 @@ fn run_block(s: &mut Session, p: &Value) -> Result<Value> {
         Some(v) => Some(v.as_u64().filter(|u| *u <= 20).map(|u| u as u8).ok_or_else(|| bad("block", "`units` is an INSUNITS code, 0 to 20"))?),
     };
     let hyperlink = str_param(p, "hyperlink").map(str::trim).filter(|u| !u.is_empty());
-    if hyperlink.is_some_and(|u| u.len() > 2048) {
-        return Err(bad("block", "the hyperlink is too long"));
+    // PE_URL keeps the address in one extended-data string, and DXF allows 255 bytes in one.
+    if hyperlink.is_some_and(|u| u.len() > 255) {
+        return Err(bad("block", "the hyperlink is too long (up to 255 bytes)"));
     }
     let r = make_block(s, &name, base, &hs, keep, description)?;
     {
@@ -421,9 +425,6 @@ fn insert_json(s: &mut Session, p: &Value, cmd: &str, grid: Grid) -> Result<Valu
     if scale.x == 0.0 || scale.y == 0.0 {
         return Err(bad(cmd, "scale cannot be 0"));
     }
-    // A block that scales uniformly takes the X factor for Y too.
-    let uniform = s.doc()?.blocks.iter().any(|(k, b)| k.eq_ignore_ascii_case(&name) && b.scale_uniformly);
-    let scale = if uniform { Vec2::new(scale.x, scale.x) } else { scale };
     let rot = f64_or(p, "rotation", 0.0).to_radians();
     let vals = p.get("attribs").and_then(Value::as_object).cloned().unwrap_or_default();
     let h = insert_scaled(s, &name, at, Vec3::new(scale.x, scale.y, scale.x), rot, point_param(p, "basePoint"), &vals, grid)?;

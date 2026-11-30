@@ -350,7 +350,7 @@ pub fn block_dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
                         }
                     });
                     ui.label(crate::tl!("Hyperlink:"));
-                    ui.add(egui::TextEdit::singleline(&mut st.hyperlink).desired_width(190.0).hint_text("https://"));
+                    ui.add(egui::TextEdit::singleline(&mut st.hyperlink).desired_width(190.0).hint_text("https://").char_limit(255));
                 });
                 ui.add_space(14.0);
                 ui.vertical(|ui| {

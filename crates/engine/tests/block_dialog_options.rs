@@ -29,6 +29,13 @@ fn block_takes_its_behaviour_units_and_hyperlink() {
     let xd = &d.entity(ins).unwrap().common.xdata;
     assert!(xd.iter().any(|t| t.value == "PE_URL") && xd.iter().any(|t| t.value == "https://example.com/bolt"));
     assert!(s.execute("block", &json!({"name": "X", "base": [0, 0], "handles": [], "units": 99})).is_err());
+    // DXF holds 255 bytes in one extended-data string: a longer hyperlink is refused, not written
+    // as an invalid group.
+    let long = format!("https://example.com/{}", "a".repeat(300));
+    let c = circle(&mut s, 30.0);
+    assert!(s.execute("block", &json!({"name": "Long", "base": [0, 0], "handles": [c], "hyperlink": long})).is_err());
+    let fits = format!("https://example.com/{}", "a".repeat(200));
+    assert!(s.execute("block", &json!({"name": "Fits", "base": [0, 0], "handles": [c], "hyperlink": fits})).is_ok());
 }
 
 #[test]
@@ -39,6 +46,26 @@ fn a_block_that_scales_uniformly_is_inserted_with_one_scale() {
     let r = s.execute("insert", &json!({"name": "Even", "at": [10, 10], "scale": [2, 5]})).unwrap();
     let ins = draftcraft_engine::doc::Handle::parse_hex(r["handle"].as_str().unwrap()).unwrap();
     let EntityKind::Insert(i) = &s.doc().unwrap().entity(ins).unwrap().kind else { panic!("not an insert") };
+    assert_eq!((i.scale.x, i.scale.y), (2.0, 2.0));
+}
+
+/// Typed INSERT keeps a uniformly scaling block uniform too, whatever Y factor is typed.
+#[test]
+fn a_typed_insert_of_a_uniform_block_takes_one_scale() {
+    let mut s = Session::new();
+    let h = circle(&mut s, 0.0);
+    s.execute("block", &json!({"name": "Even", "base": [0, 0], "handles": [h], "scaleUniformly": true})).unwrap();
+    for line in ["insert", "Even", "10,10", "2", "5", "0"] {
+        s.cmdline(line).unwrap();
+    }
+    assert!(s.running.is_none());
+    let d = s.doc().unwrap();
+    // The newest reference (BLOCK turned the circle into one at scale 1 first).
+    let i = d.model.iter().filter_map(|e| match &e.kind {
+        EntityKind::Insert(i) if i.block == "Even" => Some(i.clone()),
+        _ => None,
+    });
+    let i = i.last().expect("the block is inserted");
     assert_eq!((i.scale.x, i.scale.y), (2.0, 2.0));
 }
 
