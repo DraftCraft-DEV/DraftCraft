@@ -43,8 +43,15 @@ We follow ArtCraft's rules on this (storytold/craft-contrib `standards/licences.
   panel AutoCAD on Windows puts it in, with an icon drawn in `icons.rs`.
 - No macOS-style tool bar or Tool Sets strip: the Tool Sets and the docked palettes are optional panels,
   closed by default and opened from the ribbon's View tab.
-- Every new interface string gets an Italian translation in `crates/ui-egui/src/i18n/it.tsv`; menu
-  entries also need one in `zh.tsv` (a test checks it).
+- **Required languages.** English is the source and the default; command names (AutoCAD's, typed at the
+  command line), command IDs and icons stay English in every language. Every new interface string gets,
+  in the same change, a translation in the languages our developers speak natively: the other five
+  official languages of the United Nations and Italian and Traditional Chinese:
+  - Arabic `ar.tsv`, Simplified Chinese `zh.tsv`, French `fr.tsv`, Russian `ru.tsv`, Spanish (`es.tsv` for
+    Spain and `es_419.tsv` for Latin America; Mexico's `es_mx.tsv` overlay inherits `es_419.tsv`);
+  - Italian `it.tsv` and Traditional Chinese `zh_tw.tsv`.
+  The other languages may follow later, in their own change; until then they show the English string.
+  Menu entries in `zh.tsv` are checked by a test. Details: `docs/localization.md`, "Required languages".
 
 ## Running and looking at the app
 - `cargo run --release -p draftcraft -- --sample --control PORT` (sample drawing + control channel). Pick a free port.
