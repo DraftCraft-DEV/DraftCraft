@@ -172,10 +172,57 @@ The other interface languages may be translated later, in a change of their own.
 string shows in English; nothing breaks. `cargo xtask i18n` lists what each language still shows in
 English.
 
-These catalogs still lack strings from before this rule, which show in English until they are translated:
-Arabic 93, French 395, Russian 394, and Simplified and Traditional Chinese 5 each (counted 2026-11-30 with
-pull request #41's strings included). Latin American Spanish is complete, and Italian is once #41 is merged. The rule
-applies to new work; closing those gaps is backlog.
+Every required catalog is complete (2026-11-30): nothing in them falls back to English.
+
+Hebrew may join the required languages once the window layout can mirror for right-to-left languages; until
+then no further right-to-left language is added to them.
+
+## Fallback languages
+
+A string a language has no row for is shown in the closest language its users read, and in English only
+when there is none (`i18n::fallbacks`). The rules:
+
+- **Same alphabet, hard-coded.** A language falls back only to languages written in its alphabet. A test
+  (`fallbacks_stay_in_the_same_alphabet`) enforces it. The exceptions: Serbian, whose readers read both
+  alphabets, and Traditional Chinese, which reads Simplified.
+- **Close calls, the user's choice.** Where the nearest relative is a matter of preference (Ukrainian and
+  Russian, for one), the app does not decide: Edit > Interface Language asks once, and keeps the answer.
+  Until it is answered, and for automation (scripts, the control channel, MCP), the fallback is English.
+  `ui.language` takes `"fallback"` to set it: `{"lang": "uk", "fallback": "ru"}` or `"en"`.
+- **Plural forms** follow the language the row came from.
+- Each chain is listed in full; a fallback's own fallbacks are not followed.
+
+| Language | Falls back to, in order, then English |
+|---|---|
+| Spanish (Spain), Spanish (Mexico), Portuguese (Brazil), Guarani | Latin American Spanish |
+| Portuguese (Portugal) | Portuguese (Brazil), Latin American Spanish |
+| Galician | Portuguese (Portugal), Portuguese (Brazil), Latin American Spanish |
+| Catalan | Spanish (Spain), Latin American Spanish |
+| Belarusian, Kazakh, Kyrgyz, Mongolian, Tajik | Russian |
+| Bulgarian | Macedonian, Russian |
+| Macedonian | Bulgarian, Russian |
+| Serbian (Cyrillic) | Serbian (Latin), Croatian, Bosnian, Russian |
+| Serbian (Latin) | Croatian, Bosnian, Serbian (Cyrillic) |
+| Croatian | Bosnian, Serbian (Latin) |
+| Bosnian | Croatian, Serbian (Latin) |
+| Czech / Slovak | each other |
+| Chinese (Traditional) | Chinese (Simplified) |
+| Pashto | Persian |
+| Marathi, Nepali | Hindi |
+| Afrikaans | Dutch |
+| Danish | Norwegian, Swedish |
+| Norwegian | Danish, Swedish |
+| Swedish | Norwegian, Danish |
+| Azerbaijani | Turkish |
+| Malay / Indonesian | each other |
+| Estonian | Finnish |
+
+**Close calls** (the user chooses the related language or English): Ukrainian (Russian), Romanian
+(Italian), Albanian (Italian), Uzbek (Turkish), Somali (Arabic; Somali is written in the Latin alphabet,
+so this one shows Arabic script and needs an Arabic font).
+
+**English, by the alphabet rule:** Polish, Slovenian, Georgian, Armenian, Latvian, Lithuanian, Persian,
+Urdu, Dhivehi, Lao, and every language with no close relative among the catalogs.
 
 ## Adding translations
 

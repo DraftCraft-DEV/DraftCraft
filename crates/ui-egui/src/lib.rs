@@ -453,7 +453,8 @@ impl CadApp {
     /// strings ([`i18n::close_call`]).
     pub fn fallback_related(&self) -> bool {
         let l = self.language();
-        i18n::close_call(l).is_some_and(|r| self.ui.interface_fallback.get(l).is_some_and(|c| c == r))
+        // Only where its letters can be drawn (Somali's related language is written in Arabic script).
+        i18n::close_call(l).is_some_and(|r| self.ui.interface_fallback.get(l).is_some_and(|c| c == r) && theme::can_show(r))
     }
 
     pub fn language(&self) -> &'static str {
