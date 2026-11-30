@@ -253,12 +253,14 @@ pub fn show(app: &mut CadApp, ctx: &egui::Context) {
             .resizable(false)
             .anchor(egui::Align2::CENTER_TOP, vec2(0.0, 120.0))
             .show(ctx, |ui| {
-                ui.set_width(360.0);
-                ui.label(&message);
-                ui.add_space(6.0);
-                ui.allocate_ui_with_layout(vec2(ui.available_width(), 0.0), egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    close = ui.button(crate::tl!("OK")).clicked();
-                });
+                crate::rtl::body(ui, |ui| {
+                    ui.set_width(360.0);
+                    ui.label(&message);
+                    ui.add_space(6.0);
+                    ui.allocate_ui_with_layout(vec2(ui.available_width(), 0.0), egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        close = ui.button(crate::tl!("OK")).clicked();
+                    });
+                })
             });
         if close {
             app.updates_rt.message = None;
@@ -350,59 +352,63 @@ fn job_window(app: &mut CadApp, ctx: &egui::Context) {
         .resizable(false)
         .anchor(egui::Align2::CENTER_TOP, vec2(0.0, 120.0))
         .show(ctx, |ui| {
-            ui.set_width(380.0);
-            match &app.updates_rt.job {
-                Job::Idle => {}
-                Job::Working { version, progress, .. } => {
-                    ui.label(RichText::new(crate::tf!("Installing DraftCraft {version}", version = version)).strong());
-                    ui.add_space(4.0);
-                    let (fraction, text) = match progress {
-                        Some(Progress::Downloading { done, total }) | Some(Progress::Reconnecting { done, total }) => {
-                            let fraction = if *total == 0 { 0.0 } else { (*done as f64 / *total as f64).clamp(0.0, 1.0) as f32 };
-                            let text = crate::tf!("Downloading: {done} of {total} MB", done = mb(*done), total = mb(*total));
-                            (fraction, text)
+            crate::rtl::body(ui, |ui| {
+                ui.set_width(380.0);
+                match &app.updates_rt.job {
+                    Job::Idle => {}
+                    Job::Working { version, progress, .. } => {
+                        ui.label(RichText::new(crate::tf!("Installing DraftCraft {version}", version = version)).strong());
+                        ui.add_space(4.0);
+                        let (fraction, text) = match progress {
+                            Some(Progress::Downloading { done, total }) | Some(Progress::Reconnecting { done, total }) => {
+                                let fraction = if *total == 0 { 0.0 } else { (*done as f64 / *total as f64).clamp(0.0, 1.0) as f32 };
+                                let text = crate::tf!("Downloading: {done} of {total} MB", done = mb(*done), total = mb(*total));
+                                (fraction, text)
+                            }
+                            Some(Progress::Installing) => (1.0, crate::tl!("Installing…").to_string()),
+                            None => (0.0, crate::tl!("Starting the download…").to_string()),
+                        };
+                        ui.add(egui::ProgressBar::new(fraction).text(text));
+                        if matches!(progress, Some(Progress::Reconnecting { .. })) {
+                            ui.label(RichText::new(crate::tl!("The connection dropped; trying again…")).color(t.text_dim));
                         }
-                        Some(Progress::Installing) => (1.0, crate::tl!("Installing…").to_string()),
-                        None => (0.0, crate::tl!("Starting the download…").to_string()),
-                    };
-                    ui.add(egui::ProgressBar::new(fraction).text(text));
-                    if matches!(progress, Some(Progress::Reconnecting { .. })) {
-                        ui.label(RichText::new(crate::tl!("The connection dropped; trying again…")).color(t.text_dim));
+                        ui.add_space(6.0);
+                        ui.allocate_ui_with_layout(vec2(ui.available_width(), 0.0), egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            let installing = matches!(progress, Some(Progress::Installing));
+                            cancel = ui.add_enabled(!installing, egui::Button::new(crate::tl!("Cancel"))).clicked();
+                        });
                     }
-                    ui.add_space(6.0);
-                    ui.allocate_ui_with_layout(vec2(ui.available_width(), 0.0), egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        let installing = matches!(progress, Some(Progress::Installing));
-                        cancel = ui.add_enabled(!installing, egui::Button::new(crate::tl!("Cancel"))).clicked();
-                    });
-                }
-                Job::Installed { version, program } => {
-                    ui.label(RichText::new(crate::tf!("DraftCraft {version} is installed.", version = version)).strong());
-                    ui.label(
-                        RichText::new(crate::tl!("Restart DraftCraft to use it. If you restart later, it opens the next time you start DraftCraft."))
+                    Job::Installed { version, program } => {
+                        ui.label(RichText::new(crate::tf!("DraftCraft {version} is installed.", version = version)).strong());
+                        ui.label(
+                            RichText::new(crate::tl!(
+                                "Restart DraftCraft to use it. If you restart later, it opens the next time you start DraftCraft."
+                            ))
                             .color(t.text_dim),
-                    );
-                    ui.add_space(6.0);
-                    ui.allocate_ui_with_layout(vec2(ui.available_width(), 0.0), egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if ui.add(egui::Button::new(RichText::new(crate::tl!("Restart Now")).strong())).clicked() {
-                            restart = Some(program.clone());
-                        }
-                        close = ui.button(crate::tl!("Later")).clicked();
-                    });
+                        );
+                        ui.add_space(6.0);
+                        ui.allocate_ui_with_layout(vec2(ui.available_width(), 0.0), egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            if ui.add(egui::Button::new(RichText::new(crate::tl!("Restart Now")).strong())).clicked() {
+                                restart = Some(program.clone());
+                            }
+                            close = ui.button(crate::tl!("Later")).clicked();
+                        });
+                    }
+                    Job::Failed { message, url } => {
+                        ui.label(crate::tl!("The update could not be installed."));
+                        ui.label(RichText::new(message).color(t.text_dim));
+                        ui.add_space(4.0);
+                        ui.label(crate::tl!("You can download it from the release page instead."));
+                        ui.add_space(6.0);
+                        ui.allocate_ui_with_layout(vec2(ui.available_width(), 0.0), egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            if ui.button(crate::tl!("Download")).clicked() {
+                                download = Some(url.clone());
+                            }
+                            close = ui.button(crate::tl!("Close")).clicked();
+                        });
+                    }
                 }
-                Job::Failed { message, url } => {
-                    ui.label(crate::tl!("The update could not be installed."));
-                    ui.label(RichText::new(message).color(t.text_dim));
-                    ui.add_space(4.0);
-                    ui.label(crate::tl!("You can download it from the release page instead."));
-                    ui.add_space(6.0);
-                    ui.allocate_ui_with_layout(vec2(ui.available_width(), 0.0), egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if ui.button(crate::tl!("Download")).clicked() {
-                            download = Some(url.clone());
-                        }
-                        close = ui.button(crate::tl!("Close")).clicked();
-                    });
-                }
-            }
+            })
         });
     if cancel && let Job::Working { stop, .. } = &app.updates_rt.job {
         stop.cancel();
@@ -436,42 +442,44 @@ fn offer_window(ctx: &egui::Context, offer: &Offer, can_update: bool) -> Choice 
         .resizable(false)
         .anchor(egui::Align2::CENTER_TOP, vec2(0.0, 120.0))
         .show(ctx, |ui| {
-            ui.set_width(420.0);
-            ui.label(RichText::new(crate::tf!("DraftCraft {version} is available.", version = offer.version)).strong().size(15.0));
-            ui.label(RichText::new(crate::tf!("You have version {version}.", version = running_version())).color(t.text_dim));
-            ui.add_space(4.0);
-            ui.label(if can_update {
-                crate::tl!("Do you want to install the update now?")
-            } else {
-                crate::tl!("Do you want to download the update?")
-            });
-            if !offer.notes.trim().is_empty() {
+            crate::rtl::body(ui, |ui| {
+                ui.set_width(420.0);
+                ui.label(RichText::new(crate::tf!("DraftCraft {version} is available.", version = offer.version)).strong().size(15.0));
+                ui.label(RichText::new(crate::tf!("You have version {version}.", version = running_version())).color(t.text_dim));
                 ui.add_space(4.0);
-                ui.collapsing(crate::tl!("What's new"), |ui| {
-                    egui::ScrollArea::vertical().max_height(220.0).show(ui, |ui| {
-                        ui.label(RichText::new(offer.notes.trim()).color(t.text_dim));
-                    });
+                ui.label(if can_update {
+                    crate::tl!("Do you want to install the update now?")
+                } else {
+                    crate::tl!("Do you want to download the update?")
                 });
-            }
-            ui.add_space(6.0);
-            ui.allocate_ui_with_layout(vec2(ui.available_width(), 0.0), egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if can_update {
-                    if ui.add(egui::Button::new(RichText::new(crate::tl!("Update Now")).strong())).clicked() {
-                        choice = Choice::UpdateNow;
-                    }
-                    if ui.button(crate::tl!("Download")).on_hover_text(crate::tl!("Open the release page")).clicked() {
+                if !offer.notes.trim().is_empty() {
+                    ui.add_space(4.0);
+                    ui.collapsing(crate::tl!("What's new"), |ui| {
+                        egui::ScrollArea::vertical().max_height(220.0).show(ui, |ui| {
+                            ui.label(RichText::new(offer.notes.trim()).color(t.text_dim));
+                        });
+                    });
+                }
+                ui.add_space(6.0);
+                ui.allocate_ui_with_layout(vec2(ui.available_width(), 0.0), egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if can_update {
+                        if ui.add(egui::Button::new(RichText::new(crate::tl!("Update Now")).strong())).clicked() {
+                            choice = Choice::UpdateNow;
+                        }
+                        if ui.button(crate::tl!("Download")).on_hover_text(crate::tl!("Open the release page")).clicked() {
+                            choice = Choice::Download;
+                        }
+                    } else if ui.button(crate::tl!("Download")).clicked() {
                         choice = Choice::Download;
                     }
-                } else if ui.button(crate::tl!("Download")).clicked() {
-                    choice = Choice::Download;
-                }
-                if ui.button(crate::tl!("Later")).clicked() {
-                    choice = Choice::Later;
-                }
-                if ui.button(crate::tl!("Skip This Version")).clicked() {
-                    choice = Choice::Skip;
-                }
-            });
+                    if ui.button(crate::tl!("Later")).clicked() {
+                        choice = Choice::Later;
+                    }
+                    if ui.button(crate::tl!("Skip This Version")).clicked() {
+                        choice = Choice::Skip;
+                    }
+                });
+            })
         });
     choice
 }

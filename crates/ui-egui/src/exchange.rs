@@ -157,22 +157,24 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
     };
     let (mut close, mut print) = (false, false);
     egui::Window::new("Plot Preview").open(open).collapsible(false).resizable(false).show(ctx, |ui| {
-        match &preview.shown {
-            Ok((tex, info)) => {
-                ui.label(info);
-                let size = tex.size_vec2();
-                let k = (760.0 / size.x).min(540.0 / size.y).min(1.0);
-                ui.image((tex.id(), size * k));
+        crate::rtl::body(ui, |ui| {
+            match &preview.shown {
+                Ok((tex, info)) => {
+                    ui.label(info);
+                    let size = tex.size_vec2();
+                    let k = (760.0 / size.x).min(540.0 / size.y).min(1.0);
+                    ui.image((tex.id(), size * k));
+                }
+                Err(e) => {
+                    ui.label(e);
+                }
             }
-            Err(e) => {
-                ui.label(e);
-            }
-        }
-        ui.add_space(4.0);
-        ui.horizontal(|ui| {
-            print = ui.button("Print...").clicked();
-            close = ui.button("Close").clicked();
-        });
+            ui.add_space(4.0);
+            ui.horizontal(|ui| {
+                print = ui.button("Print...").clicked();
+                close = ui.button("Close").clicked();
+            });
+        })
     });
     if ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
         close = true;

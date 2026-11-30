@@ -397,37 +397,45 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
                         cols.extend(["VP Freeze", "VP Color"]);
                     }
                     cols.extend(["New VP Freeze", "Description"]);
-                    egui::Grid::new("lpm_grid").striped(true).num_columns(cols.len()).spacing(vec2(10.0, 3.0)).min_row_height(22.0).show(ui, |ui| {
-                        for h in &cols {
-                            if *h == "Name" {
-                                let arrow = if st.sort_desc { " ▼" } else { " ▲" };
-                                if ui
-                                    .add(egui::Label::new(RichText::new(format!("{}{arrow}", crate::tl!("Name"))).strong()).sense(Sense::click()))
-                                    .clicked()
-                                {
-                                    st.sort_desc = !st.sort_desc;
+                    crate::rtl::grid(ui, |ui| {
+                        egui::Grid::new("lpm_grid").striped(true).num_columns(cols.len()).spacing(vec2(10.0, 3.0)).min_row_height(22.0).show(
+                            ui,
+                            |ui| {
+                                for h in &cols {
+                                    if *h == "Name" {
+                                        let arrow = if st.sort_desc { " ▼" } else { " ▲" };
+                                        if ui
+                                            .add(
+                                                egui::Label::new(RichText::new(format!("{}{arrow}", crate::tl!("Name"))).strong())
+                                                    .sense(Sense::click()),
+                                            )
+                                            .clicked()
+                                        {
+                                            st.sort_desc = !st.sort_desc;
+                                        }
+                                    } else {
+                                        ui.label(RichText::new(crate::i18n::t(h)).strong());
+                                    }
                                 }
-                            } else {
-                                ui.label(RichText::new(crate::i18n::t(h)).strong());
-                            }
-                        }
-                        ui.end_row();
-                        for l in &shown {
-                            row(
-                                ui,
-                                LayerRow {
-                                    layer: l,
-                                    current: &cur,
-                                    used: &used,
-                                    viewport: vp.as_ref(),
-                                    linetypes: &linetypes,
-                                    library: &library,
-                                    state: &mut st,
-                                    actions: &mut actions,
-                                },
-                            );
-                            ui.end_row();
-                        }
+                                ui.end_row();
+                                for l in &shown {
+                                    row(
+                                        ui,
+                                        LayerRow {
+                                            layer: l,
+                                            current: &cur,
+                                            used: &used,
+                                            viewport: vp.as_ref(),
+                                            linetypes: &linetypes,
+                                            library: &library,
+                                            state: &mut st,
+                                            actions: &mut actions,
+                                        },
+                                    );
+                                    ui.end_row();
+                                }
+                            },
+                        )
                     });
                 });
             });
@@ -587,13 +595,15 @@ fn row(ui: &mut egui::Ui, args: LayerRow<'_>) {
                 ui.separator();
                 ui.menu_button("Load...", |ui| {
                     egui::ScrollArea::vertical().max_height(300.0).show(ui, |ui| {
-                        for n in library {
-                            if ui.button(n).clicked() {
-                                actions.push(("linetype", json!({ "load": n })));
-                                actions.push(("layer.set", json!({ "name": name, "linetype": n })));
-                                ui.close();
+                        crate::rtl::body(ui, |ui| {
+                            for n in library {
+                                if ui.button(n).clicked() {
+                                    actions.push(("linetype", json!({ "load": n })));
+                                    actions.push(("layer.set", json!({ "name": name, "linetype": n })));
+                                    ui.close();
+                                }
                             }
-                        }
+                        })
                     });
                     ui.separator();
                     if ui.button(crate::tl!("Load all")).clicked() {

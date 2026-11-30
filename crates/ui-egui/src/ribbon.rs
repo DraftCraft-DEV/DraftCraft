@@ -835,7 +835,7 @@ pub(crate) fn icon_for(cmd: &str) -> Option<Icon> {
     TABS.iter().flat_map(|t| t.panels.iter()).flat_map(all_tools).find(|(_, c, _)| c.eq_ignore_ascii_case(cmd)).map(|(icon, _, _)| icon)
 }
 
-fn all_tools(panel: &RibbonPanel) -> Vec<Tool> {
+pub(crate) fn all_tools(panel: &RibbonPanel) -> Vec<Tool> {
     let mut out: Vec<Tool> = Vec::new();
     let mut push = |b: &Btn| {
         out.push((b.icon, b.cmd, b.label));

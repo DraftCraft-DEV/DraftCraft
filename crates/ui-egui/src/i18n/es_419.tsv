@@ -1786,3 +1786,91 @@
 	Update Fields	Actualizar campos
 	Some phrases aren't translated into {language} yet. Show them in:	Algunas frases aún no están traducidas al {language}. Mostrarlas en:
 	When a phrase isn't translated, show it in:	Cuando una frase no esté traducida, mostrarla en:
+# Ribbon labels: WithShalom (Shalom) with Claude Code (AI-assisted), 2026-11-30; not yet reviewed by a native speaker.
+	2-Point	2 puntos
+	3-Point	3 puntos
+	Action Recorder	Grabadora de acciones
+	Add-ins	Complementos
+	Add/Delete Scales	Agregar/eliminar escalas
+	Adjust	Ajustar
+	Adjust Space	Ajustar espaciado
+	Annotation	Anotación
+	Annotation Scaling	Escala de anotación
+	Applications	Aplicaciones
+	AutoLISP	AutoLISP
+	Batch Plot	Trazado por lotes
+	Blend Curves	Fusionar curvas
+	Block Attribute Manager	Administrador de atributos de bloque
+	Block Definition	Definición de bloque
+	Clipping	Delimitación
+	Collaborate	Colaborar
+	Compare	Comparar
+	Convert to MText	Convertir a texto multilínea
+	Copy Clip	Copiar delimitación
+	Create	Crear
+	Create Clipping Boundary	Crear contorno de delimitación
+	Customization	Personalización
+	DWG Compare	Comparación DWG
+	Data	Datos
+	Data Link	Vínculo de datos
+	Dimension Style	Estilo de acotación
+	Dimensional	Dimensionales
+	Dimensions	Acotaciones
+	Edit Attribute	Editar atributo
+	Edit Attributes	Editar atributos
+	Edit Block	Editar bloque
+	Explode Attributes	Descomponer atributos
+	Export PDF	Exportar PDF
+	Export to DWF/PDF	Exportar a DWF/PDF
+	Extra Tools	Herramientas adicionales
+	Extract Data	Extraer datos
+	File Tabs	Fichas de archivo
+	Find	Buscar
+	Find Text	Buscar texto
+	Formatting	Formato
+	Four	Cuatro
+	Geometric	Geométricas
+	Group Selection On/Off	Selección de grupos sí/no
+	Hatch Editor	Editor de sombreado
+	Inspect	Inspeccionar
+	Interface	Interfaz
+	Layer States	Estados de capa
+	Leaders	Directrices
+	Load Application	Cargar aplicación
+	Manage	Administrar
+	Manage Attributes	Administrar atributos
+	Markup	Marcas de revisión
+	Menu Bar	Barra de menús
+	Merge	Combinar
+	Model Viewports	Ventanas gráficas del modelo
+	Navigate	Navegar
+	Open Reference	Abrir referencia
+	Open/Save	Abrir/Guardar
+	Output	Salida
+	Overkill	Eliminar duplicados
+	Paragraph	Párrafo
+	Recover	Recuperar
+	Reference	Referencia
+	Replace Block	Reemplazar bloque
+	Run Script	Ejecutar script
+	Scale List	Lista de escalas
+	Settings	Configuración
+	Share Drawing	Compartir dibujo
+	Single	Una
+	Single Line	Línea única
+	Synchronize	Sincronizar
+	System Variables	Variables del sistema
+	Table Style	Estilo de tabla
+	Text Angle	Ángulo del texto
+	Text Style	Estilo de texto
+	Text Window	Ventana de texto
+	Text to Front	Texto al frente
+	Text to MText	Texto a texto multilínea
+	Tolerance	Tolerancia
+	Two	Dos
+	Unisolate	Desaislar
+	Unlock	Desbloquear
+	Utilities	Utilidades
+	View Cube	ViewCube
+	Viewport Configuration	Configuración de ventanas gráficas
+	Viewport Tools	Herramientas de ventana gráfica

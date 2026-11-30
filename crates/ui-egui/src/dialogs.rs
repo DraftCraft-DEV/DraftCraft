@@ -49,103 +49,107 @@ fn dsettings(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
     let settings = app.session.drafting_settings();
     let (mut snapunit, mut gridunit) = (settings.snapunit, settings.gridunit);
     egui::Window::new(crate::tl!("Drafting Settings")).id(egui::Id::unique("Drafting Settings")).open(open).resizable(false).show(ctx, |ui| {
-        let s = &mut app.session.settings;
-        ui.heading(crate::tl!("Snap and Grid"));
-        ui.checkbox(&mut s.snapmode, crate::tl!("Snap On (F9)"));
-        // SNAPSTYL: the isometric snap and grid (ISODRAFT).
-        ui.horizontal(|ui| {
-            ui.radio_value(&mut s.isodraft, false, crate::tl!("Rectangular snap"));
-            ui.radio_value(&mut s.isodraft, true, crate::tl!("Isometric snap"));
-        });
-        ui.horizontal(|ui| {
-            let x_label = ui.label(crate::tl!("Snap X spacing"));
-            ui.add(egui::DragValue::new(&mut snapunit.x).speed(0.05).range(0.0001..=1e6).clamp_existing_to_range(false)).labelled_by(x_label.id);
-            let y_label = ui.label(crate::tl!("Y"));
-            ui.add(egui::DragValue::new(&mut snapunit.y).speed(0.05).range(0.0001..=1e6).clamp_existing_to_range(false)).labelled_by(y_label.id);
-        });
-        // SNAPTYPE and POLARDIST.
-        ui.horizontal(|ui| {
-            ui.label(crate::tl!("Snap type"));
-            ui.radio_value(&mut s.polarsnap, false, crate::tl!("Grid snap"));
-            ui.radio_value(&mut s.polarsnap, true, crate::tl!("PolarSnap"));
-        });
-        ui.add_enabled_ui(s.polarsnap, |ui| {
+        crate::rtl::body(ui, |ui| {
+            let s = &mut app.session.settings;
+            ui.heading(crate::tl!("Snap and Grid"));
+            ui.checkbox(&mut s.snapmode, crate::tl!("Snap On (F9)"));
+            // SNAPSTYL: the isometric snap and grid (ISODRAFT).
             ui.horizontal(|ui| {
-                let label = ui.label(crate::tl!("Polar distance"));
-                ui.add(egui::DragValue::new(&mut s.polardist).speed(0.05).range(0.0..=1e6)).labelled_by(label.id);
+                ui.radio_value(&mut s.isodraft, false, crate::tl!("Rectangular snap"));
+                ui.radio_value(&mut s.isodraft, true, crate::tl!("Isometric snap"));
             });
-        });
-        ui.checkbox(&mut s.gridmode, crate::tl!("Grid On (F7)"));
-        ui.horizontal(|ui| {
-            let grid_label = ui.label(crate::tl!("Grid spacing"));
-            ui.add(egui::DragValue::new(&mut gridunit.x).speed(0.05).range(0.0..=1e6).clamp_existing_to_range(false)).labelled_by(grid_label.id);
-            let major_label = ui.label(crate::tl!("Major line every"));
-            ui.add(egui::DragValue::new(&mut s.gridmajor).range(1..=100)).labelled_by(major_label.id);
-        });
-        ui.separator();
-        ui.heading(crate::tl!("Polar Tracking"));
-        ui.checkbox(&mut s.polarmode, crate::tl!("Polar Tracking On (F10)"));
-        // POLARANG is held in radians and 15 or 30 come back as 14.999999999999998: round like
-        // the additional angles, and write back only a newly picked angle.
-        let current = (s.polarang.to_degrees() * 1e6).round() / 1e6;
-        let mut deg = current;
-        ui.horizontal(|ui| {
-            let label = ui.label(crate::tl!("Increment angle"));
-            let combo = craft_ui::ComboBox::from_id_salt("polarang").selected_text(format!("{deg}")).show_ui(ui, |ui| {
-                for a in [90.0, 45.0, 30.0, 22.5, 18.0, 15.0, 10.0, 5.0] {
-                    ui.selectable_value(&mut deg, a, format!("{a}"));
-                }
+            ui.horizontal(|ui| {
+                let x_label = ui.label(crate::tl!("Snap X spacing"));
+                ui.add(egui::DragValue::new(&mut snapunit.x).speed(0.05).range(0.0001..=1e6).clamp_existing_to_range(false)).labelled_by(x_label.id);
+                let y_label = ui.label(crate::tl!("Y"));
+                ui.add(egui::DragValue::new(&mut snapunit.y).speed(0.05).range(0.0001..=1e6).clamp_existing_to_range(false)).labelled_by(y_label.id);
             });
-            combo.response.labelled_by(label.id);
-        });
-        if deg != current {
-            s.polarang = deg.to_radians();
-        }
-        tracking_options(ui, s);
-        ui.separator();
-        ui.heading(crate::tl!("Object Snap"));
-        let mut on = s.osmode & draftcraft_engine::snap::mode::OFF == 0;
-        if ui.checkbox(&mut on, crate::tl!("Object Snap On (F3)")).changed() {
-            if on {
-                s.osmode &= !draftcraft_engine::snap::mode::OFF;
-            } else {
-                s.osmode |= draftcraft_engine::snap::mode::OFF;
-            }
-        }
-        egui::Grid::new("osnap_grid").num_columns(2).show(ui, |ui| {
-            for (i, (bit, name)) in draftcraft_engine::snap::mode::ALL.iter().enumerate() {
-                let mut v = s.osmode & bit != 0;
-                if ui.checkbox(&mut v, crate::i18n::t(name)).changed() {
-                    if v {
-                        s.osmode |= bit;
-                    } else {
-                        s.osmode &= !bit;
+            // SNAPTYPE and POLARDIST.
+            ui.horizontal(|ui| {
+                ui.label(crate::tl!("Snap type"));
+                ui.radio_value(&mut s.polarsnap, false, crate::tl!("Grid snap"));
+                ui.radio_value(&mut s.polarsnap, true, crate::tl!("PolarSnap"));
+            });
+            ui.add_enabled_ui(s.polarsnap, |ui| {
+                ui.horizontal(|ui| {
+                    let label = ui.label(crate::tl!("Polar distance"));
+                    ui.add(egui::DragValue::new(&mut s.polardist).speed(0.05).range(0.0..=1e6)).labelled_by(label.id);
+                });
+            });
+            ui.checkbox(&mut s.gridmode, crate::tl!("Grid On (F7)"));
+            ui.horizontal(|ui| {
+                let grid_label = ui.label(crate::tl!("Grid spacing"));
+                ui.add(egui::DragValue::new(&mut gridunit.x).speed(0.05).range(0.0..=1e6).clamp_existing_to_range(false)).labelled_by(grid_label.id);
+                let major_label = ui.label(crate::tl!("Major line every"));
+                ui.add(egui::DragValue::new(&mut s.gridmajor).range(1..=100)).labelled_by(major_label.id);
+            });
+            ui.separator();
+            ui.heading(crate::tl!("Polar Tracking"));
+            ui.checkbox(&mut s.polarmode, crate::tl!("Polar Tracking On (F10)"));
+            // POLARANG is held in radians and 15 or 30 come back as 14.999999999999998: round like
+            // the additional angles, and write back only a newly picked angle.
+            let current = (s.polarang.to_degrees() * 1e6).round() / 1e6;
+            let mut deg = current;
+            ui.horizontal(|ui| {
+                let label = ui.label(crate::tl!("Increment angle"));
+                let combo = craft_ui::ComboBox::from_id_salt("polarang").selected_text(format!("{deg}")).show_ui(ui, |ui| {
+                    for a in [90.0, 45.0, 30.0, 22.5, 18.0, 15.0, 10.0, 5.0] {
+                        ui.selectable_value(&mut deg, a, format!("{a}"));
                     }
-                }
-                if i % 2 == 1 {
-                    ui.end_row();
+                });
+                combo.response.labelled_by(label.id);
+            });
+            if deg != current {
+                s.polarang = deg.to_radians();
+            }
+            tracking_options(ui, s);
+            ui.separator();
+            ui.heading(crate::tl!("Object Snap"));
+            let mut on = s.osmode & draftcraft_engine::snap::mode::OFF == 0;
+            if ui.checkbox(&mut on, crate::tl!("Object Snap On (F3)")).changed() {
+                if on {
+                    s.osmode &= !draftcraft_engine::snap::mode::OFF;
+                } else {
+                    s.osmode |= draftcraft_engine::snap::mode::OFF;
                 }
             }
-        });
-        ui.separator();
-        ui.checkbox(&mut s.dynmode, crate::tl!("Enable Dynamic Input (F12)"));
-        // Pointer input format for second and next points (DYNPIFORMAT, DYNPICOORDS).
-        ui.indent("dynpi", |ui| {
-            ui.add_enabled_ui(s.dynmode, |ui| {
-                ui.label(crate::tl!("Second and next points:"));
-                ui.horizontal(|ui| {
-                    ui.radio_value(&mut s.dynpi_cartesian, false, crate::tl!("Polar (distance < angle)"));
-                    ui.radio_value(&mut s.dynpi_cartesian, true, crate::tl!("Cartesian (x, y)"));
-                });
-                ui.horizontal(|ui| {
-                    ui.radio_value(&mut s.dynpi_absolute, false, crate::tl!("Relative"));
-                    ui.radio_value(&mut s.dynpi_absolute, true, crate::tl!("Absolute"));
-                });
-                // DYNPROMPT: the prompt and its options (Down Arrow) beside the cursor.
-                ui.checkbox(&mut s.dynprompt, crate::tl!("Show command prompting near the crosshairs"));
+            crate::rtl::grid(ui, |ui| {
+                egui::Grid::new("osnap_grid").num_columns(2).show(ui, |ui| {
+                    for (i, (bit, name)) in draftcraft_engine::snap::mode::ALL.iter().enumerate() {
+                        let mut v = s.osmode & bit != 0;
+                        if ui.checkbox(&mut v, crate::i18n::t(name)).changed() {
+                            if v {
+                                s.osmode |= bit;
+                            } else {
+                                s.osmode &= !bit;
+                            }
+                        }
+                        if i % 2 == 1 {
+                            ui.end_row();
+                        }
+                    }
+                })
             });
-        });
-        ui.checkbox(&mut s.orthomode, crate::tl!("Ortho (F8)"));
+            ui.separator();
+            ui.checkbox(&mut s.dynmode, crate::tl!("Enable Dynamic Input (F12)"));
+            // Pointer input format for second and next points (DYNPIFORMAT, DYNPICOORDS).
+            ui.indent("dynpi", |ui| {
+                ui.add_enabled_ui(s.dynmode, |ui| {
+                    ui.label(crate::tl!("Second and next points:"));
+                    ui.horizontal(|ui| {
+                        ui.radio_value(&mut s.dynpi_cartesian, false, crate::tl!("Polar (distance < angle)"));
+                        ui.radio_value(&mut s.dynpi_cartesian, true, crate::tl!("Cartesian (x, y)"));
+                    });
+                    ui.horizontal(|ui| {
+                        ui.radio_value(&mut s.dynpi_absolute, false, crate::tl!("Relative"));
+                        ui.radio_value(&mut s.dynpi_absolute, true, crate::tl!("Absolute"));
+                    });
+                    // DYNPROMPT: the prompt and its options (Down Arrow) beside the cursor.
+                    ui.checkbox(&mut s.dynprompt, crate::tl!("Show command prompting near the crosshairs"));
+                });
+            });
+            ui.checkbox(&mut s.orthomode, crate::tl!("Ortho (F8)"));
+        })
     });
     // Drawing edits go through the same command as the CLI, including dirty state and undo.
     for (name, before, after) in [("SNAPUNIT", settings.snapunit, snapunit), ("GRIDUNIT", settings.gridunit, gridunit)] {
@@ -270,45 +274,49 @@ fn units(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
     });
     let (mut apply, mut cancel) = (false, false);
     egui::Window::new("Drawing Units").open(open).resizable(false).collapsible(false).show(ctx, |ui| {
-        let [lu, lp, au, ap, ins] = &mut v;
-        let types = |t: &[(i64, &str)]| t.iter().map(|(k, l)| (*k, l.to_string())).collect::<Vec<_>>();
-        egui::Grid::new("units_grid").num_columns(2).spacing(vec2(12.0, 6.0)).show(ui, |ui| {
-            ui.strong("Length");
-            ui.end_row();
-            ui.label("Type");
-            pick(ui, "units_lunits", lu, &types(&LENGTH_TYPES));
-            ui.end_row();
-            ui.label("Precision");
-            pick(ui, "units_luprec", lp, &length_precisions(*lu));
-            ui.end_row();
-            ui.strong("Angle");
-            ui.end_row();
-            ui.label("Type");
-            pick(ui, "units_aunits", au, &types(&ANGLE_TYPES));
-            ui.end_row();
-            ui.label("Precision");
-            pick(ui, "units_auprec", ap, &(0..=8).map(|p| (p, format_angle(45f64.to_radians(), *au, p))).collect::<Vec<_>>());
-            ui.end_row();
-            ui.strong("Insertion scale");
-            ui.end_row();
-            ui.label("Units to scale inserted content");
-            let names = INSERTION_UNITS.iter().enumerate().map(|(k, l)| (k as i64, l.to_string())).collect::<Vec<_>>();
-            pick(ui, "units_insunits", ins, &names);
-            ui.end_row();
-            ui.strong("Sample output");
-            ui.end_row();
-            ui.label("");
-            ui.label(format!("{},{},{}", format_distance(1.5, *lu, *lp), format_distance(2.0039, *lu, *lp), format_distance(0.0, *lu, *lp)));
-            ui.end_row();
-            ui.label("");
-            ui.label(format_angle(45f64.to_radians(), *au, *ap));
-            ui.end_row();
-        });
-        ui.separator();
-        ui.horizontal(|ui| {
-            apply = ui.button("OK").clicked();
-            cancel = ui.button("Cancel").clicked();
-        });
+        crate::rtl::body(ui, |ui| {
+            let [lu, lp, au, ap, ins] = &mut v;
+            let types = |t: &[(i64, &str)]| t.iter().map(|(k, l)| (*k, l.to_string())).collect::<Vec<_>>();
+            crate::rtl::grid(ui, |ui| {
+                egui::Grid::new("units_grid").num_columns(2).spacing(vec2(12.0, 6.0)).show(ui, |ui| {
+                    ui.strong("Length");
+                    ui.end_row();
+                    ui.label("Type");
+                    pick(ui, "units_lunits", lu, &types(&LENGTH_TYPES));
+                    ui.end_row();
+                    ui.label("Precision");
+                    pick(ui, "units_luprec", lp, &length_precisions(*lu));
+                    ui.end_row();
+                    ui.strong("Angle");
+                    ui.end_row();
+                    ui.label("Type");
+                    pick(ui, "units_aunits", au, &types(&ANGLE_TYPES));
+                    ui.end_row();
+                    ui.label("Precision");
+                    pick(ui, "units_auprec", ap, &(0..=8).map(|p| (p, format_angle(45f64.to_radians(), *au, p))).collect::<Vec<_>>());
+                    ui.end_row();
+                    ui.strong("Insertion scale");
+                    ui.end_row();
+                    ui.label("Units to scale inserted content");
+                    let names = INSERTION_UNITS.iter().enumerate().map(|(k, l)| (k as i64, l.to_string())).collect::<Vec<_>>();
+                    pick(ui, "units_insunits", ins, &names);
+                    ui.end_row();
+                    ui.strong("Sample output");
+                    ui.end_row();
+                    ui.label("");
+                    ui.label(format!("{},{},{}", format_distance(1.5, *lu, *lp), format_distance(2.0039, *lu, *lp), format_distance(0.0, *lu, *lp)));
+                    ui.end_row();
+                    ui.label("");
+                    ui.label(format_angle(45f64.to_radians(), *au, *ap));
+                    ui.end_row();
+                })
+            });
+            ui.separator();
+            ui.horizontal(|ui| {
+                apply = ui.button("OK").clicked();
+                cancel = ui.button("Cancel").clicked();
+            });
+        })
     });
     if apply {
         let [lu, lp, au, ap, ins] = v;
@@ -332,25 +340,27 @@ fn about(ctx: &egui::Context, open: &mut bool) {
         .resizable(false)
         .collapsible(false)
         .show(ctx, |ui| {
-            ui.horizontal(|ui| {
-                crate::brand::show(ui, 64.0);
-                ui.vertical(|ui| {
-                    ui.add_space(8.0);
-                    ui.heading(crate::tl!("DraftCraft"));
-                    ui.label(crate::tf!("Version {version}", version = env!("CARGO_PKG_VERSION")));
+            crate::rtl::body(ui, |ui| {
+                ui.horizontal(|ui| {
+                    crate::brand::show(ui, 64.0);
+                    ui.vertical(|ui| {
+                        ui.add_space(8.0);
+                        ui.heading(crate::tl!("DraftCraft"));
+                        ui.label(crate::tf!("Version {version}", version = env!("CARGO_PKG_VERSION")));
+                    });
                 });
-            });
-            ui.label(crate::tl!("Computer-aided design and drafting: an open-source, clean-room CAD application written in pure Rust."));
-            ui.add_space(6.0);
-            ui.hyperlink_to("github.com/DraftCraft-DEV/DraftCraft", "https://github.com/DraftCraft-DEV/DraftCraft");
-            ui.hyperlink_to("Discord", "https://discord.gg/YgRK8Eww9x");
-            ui.add_space(6.0);
-            ui.label(RichText::new(crate::tl!("MIT OR Apache-2.0. Not affiliated with Autodesk, Inc.")).small().color(t.text_faint));
-            ui.label(
-                RichText::new(crate::tl!("DraftCraft and the DraftCraft logo are trademarks of DraftCraft Engineering Ventures."))
-                    .small()
-                    .color(t.text_faint),
-            );
+                ui.label(crate::tl!("Computer-aided design and drafting: an open-source, clean-room CAD application written in pure Rust."));
+                ui.add_space(6.0);
+                ui.hyperlink_to("github.com/DraftCraft-DEV/DraftCraft", "https://github.com/DraftCraft-DEV/DraftCraft");
+                ui.hyperlink_to("Discord", "https://discord.gg/YgRK8Eww9x");
+                ui.add_space(6.0);
+                ui.label(RichText::new(crate::tl!("MIT OR Apache-2.0. Not affiliated with Autodesk, Inc.")).small().color(t.text_faint));
+                ui.label(
+                    RichText::new(crate::tl!("DraftCraft and the DraftCraft logo are trademarks of DraftCraft Engineering Ventures."))
+                        .small()
+                        .color(t.text_faint),
+                );
+            })
         });
 }
 
@@ -369,23 +379,30 @@ fn commands(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
             ui.data_mut(|d| d.insert_temp(id, filter.clone()));
             let f = filter.to_lowercase();
             egui::ScrollArea::vertical().show(ui, |ui| {
-                egui::Grid::new("cmdref").striped(true).num_columns(3).show(ui, |ui| {
-                    for c in draftcraft_engine::command_specs() {
-                        if !f.is_empty()
-                            && !c.id.contains(&f)
-                            && !c.label.to_ascii_lowercase().contains(&f)
-                            && !crate::i18n::t(c.label).to_lowercase().contains(&f)
-                        {
-                            continue;
-                        }
-                        if ui.link(c.id.to_ascii_uppercase()).clicked() {
-                            start = Some(c.id);
-                        }
-                        ui.label(crate::i18n::t(c.label));
-                        ui.label(RichText::new(if c.aliases.is_empty() { String::new() } else { c.aliases.join(", ").to_ascii_uppercase() }).small());
-                        ui.end_row();
-                    }
-                });
+                crate::rtl::body(ui, |ui| {
+                    crate::rtl::grid(ui, |ui| {
+                        egui::Grid::new("cmdref").striped(true).num_columns(3).show(ui, |ui| {
+                            for c in draftcraft_engine::command_specs() {
+                                if !f.is_empty()
+                                    && !c.id.contains(&f)
+                                    && !c.label.to_ascii_lowercase().contains(&f)
+                                    && !crate::i18n::t(c.label).to_lowercase().contains(&f)
+                                {
+                                    continue;
+                                }
+                                if ui.link(c.id.to_ascii_uppercase()).clicked() {
+                                    start = Some(c.id);
+                                }
+                                ui.label(crate::i18n::t(c.label));
+                                ui.label(
+                                    RichText::new(if c.aliases.is_empty() { String::new() } else { c.aliases.join(", ").to_ascii_uppercase() })
+                                        .small(),
+                                );
+                                ui.end_row();
+                            }
+                        })
+                    });
+                })
             });
         },
     );
@@ -399,16 +416,18 @@ fn commands(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
 fn blocks(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
     let mut pick = None;
     egui::Window::new(crate::tl!("Blocks")).id(egui::Id::unique("Blocks")).open(open).default_size(vec2(320.0, 360.0)).show(ctx, |ui| {
-        let Ok(d) = app.session.doc() else { return };
-        let names: Vec<&String> = d.blocks.keys().filter(|k| !k.starts_with('*')).collect();
-        if names.is_empty() {
-            ui.label(crate::tl!("No blocks defined in this drawing."));
-        }
-        for n in names {
-            if ui.button(n).on_hover_text(crate::tl!("Insert this block")).clicked() {
-                pick = Some(n.clone());
+        crate::rtl::body(ui, |ui| {
+            let Ok(d) = app.session.doc() else { return };
+            let names: Vec<&String> = d.blocks.keys().filter(|k| !k.starts_with('*')).collect();
+            if names.is_empty() {
+                ui.label(crate::tl!("No blocks defined in this drawing."));
             }
-        }
+            for n in names {
+                if ui.button(n).on_hover_text(crate::tl!("Insert this block")).clicked() {
+                    pick = Some(n.clone());
+                }
+            }
+        })
     });
     if let Some(n) = pick {
         insert_block(app, &n);
@@ -430,15 +449,17 @@ fn insert_block(app: &mut CadApp, name: &str) {
 /// Interface Language combo; selecting a language runs `ui.language` with its code.
 fn language(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
     egui::Window::new(crate::tl!("Interface Language")).id(egui::Id::unique("interface_language")).open(open).resizable(false).show(ctx, |ui| {
-        craft_ui::ComboBox::from_id_salt("interface_language_choice").selected_text(app.ui.interface_language.name()).show_ui(ui, |ui| {
-            for preference in crate::i18n::Preference::for_picker() {
-                if ui.selectable_label(app.ui.interface_language == preference, preference.name()).clicked() {
-                    let _ = app.run("ui.language", serde_json::json!({"lang": preference.code()}));
-                    ui.ctx().request_repaint();
+        crate::rtl::body(ui, |ui| {
+            craft_ui::ComboBox::from_id_salt("interface_language_choice").selected_text(app.ui.interface_language.name()).show_ui(ui, |ui| {
+                for preference in crate::i18n::Preference::for_picker() {
+                    if ui.selectable_label(app.ui.interface_language == preference, preference.name()).clicked() {
+                        let _ = app.run("ui.language", serde_json::json!({"lang": preference.code()}));
+                        ui.ctx().request_repaint();
+                    }
                 }
-            }
-        });
-        fallback_choice(app, ui);
+            });
+            fallback_choice(app, ui);
+        })
     });
 }
 

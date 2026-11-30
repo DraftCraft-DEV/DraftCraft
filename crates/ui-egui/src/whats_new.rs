@@ -135,26 +135,28 @@ pub fn show(app: &mut CadApp, ctx: &egui::Context) {
         .resizable(false)
         .anchor(egui::Align2::CENTER_TOP, vec2(0.0, 100.0))
         .show(ctx, |ui| {
-            ui.set_width(480.0);
-            egui::ScrollArea::vertical().max_height(400.0).show(ui, |ui| {
-                if shown.is_empty() {
-                    ui.label(RichText::new(crate::tl!("There are no release notes for this version.")).color(t.text_dim));
-                }
-                for (i, r) in shown.iter().enumerate() {
-                    if i > 0 {
-                        ui.add_space(6.0);
-                        ui.separator();
+            crate::rtl::body(ui, |ui| {
+                ui.set_width(480.0);
+                egui::ScrollArea::vertical().max_height(400.0).show(ui, |ui| {
+                    if shown.is_empty() {
+                        ui.label(RichText::new(crate::tl!("There are no release notes for this version.")).color(t.text_dim));
                     }
-                    ui.label(RichText::new(crate::tf!("DraftCraft {version}", version = r.version)).strong().size(16.0));
-                    body(ui, r.body, &t);
-                }
-            });
-            ui.add_space(6.0);
-            ui.allocate_ui_with_layout(vec2(ui.available_width(), 0.0), egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if ui.add(egui::Button::new(RichText::new(crate::tl!("Close")).strong())).clicked() {
-                    close = true;
-                }
-            });
+                    for (i, r) in shown.iter().enumerate() {
+                        if i > 0 {
+                            ui.add_space(6.0);
+                            ui.separator();
+                        }
+                        ui.label(RichText::new(crate::tf!("DraftCraft {version}", version = r.version)).strong().size(16.0));
+                        body(ui, r.body, &t);
+                    }
+                });
+                ui.add_space(6.0);
+                ui.allocate_ui_with_layout(vec2(ui.available_width(), 0.0), egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if ui.add(egui::Button::new(RichText::new(crate::tl!("Close")).strong())).clicked() {
+                        close = true;
+                    }
+                });
+            })
         });
     if !open || close {
         app.whats_new = None;
