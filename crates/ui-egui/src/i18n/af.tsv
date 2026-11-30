@@ -1693,3 +1693,94 @@
 	NEW DRAWING	NUWE TEKENING
 	OPEN	OOP
 	WORKSPACE	WERKRUIMTE
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	’n Blok met hierdie naam bestaan reeds. Wil jy dit herdefinieer?
+	Action Parameters	Aksieparameters
+	Allow exploding	Laat ontploffing toe
+	Allow press and drag for Lasso	Laat druk-en-sleep vir lasso toe
+	Annotative	Annotatief
+	Base point	Basispunt
+	Behavior	Gedrag
+	Block unit:	Blokeenheid:
+	Block:	Blok:
+	Change Case	Verander hoofletters
+	Close the text editor to pick an object for a field.	Sluit die teksredigeerder om ’n objek vir ’n veld te kies.
+	Convert to block	Skakel om na blok
+	Date & Time	Datum en tyd
+	Delete from drawing	Skrap uit tekening
+	Destination	Bestemming
+	Document	Dokument
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	Sleep op die tekening om ’n vryhandseleksie te trek: na regs ’n venster, na links ’n kruisvenster. Spasie skakel oor na Heining.
+	Drag to move the text editor	Sleep om die teksredigeerder te skuif
+	Editor Settings	Redigeerderinstellings
+	Enter to finish	Enter om te voltooi
+	Export to PDF	Voer uit na PDF
+	Field	Veld
+	Field...	Veld...
+	Field category:	Veldkategorie:
+	Field expression:	Velduitdrukking:
+	Field names:	Veldname:
+	File name and path:	Lêernaam en pad:
+	Folders	Vouers
+	Folders can't be browsed in the web build.	Vouers kan nie in die webweergawe deurblaai word nie.
+	Format:	Formaat:
+	Hyperlink:	Hiperskakel:
+	Layout Viewports	Uitlegaansigte
+	Linear Parameter	Lineêre parameter
+	Move Action	Skuifaksie
+	Name:	Naam:
+	Named Views	Benoemde aansigte
+	No drawings here.	Geen tekeninge hier nie.
+	No objects selected	Geen objekte gekies nie
+	No other drawing is open.	Geen ander tekening is oop nie.
+	Object:	Objek:
+	Objects	Objekte
+	Open Drawings	Oop tekeninge
+	Open in block editor	Maak oop in blokredigeerder
+	Other	Ander
+	Page Setup	Bladsyopstelling
+	Pick point	Kies punt
+	Point Parameter	Puntparameter
+	Preview:	Voorskou:
+	Property:	Eienskap:
+	Redefine	Herdefinieer
+	Refresh	Verfris
+	Retain	Behou
+	Scale uniformly	Skaal eenvormig
+	Show Background	Wys agtergrond
+	Show Ruler	Wys liniaal
+	Show Toolbar	Wys nutsbalk
+	Source	Bron
+	Stretch Action	Rekaksie
+	Symbol	Simbool
+	System variable:	Stelselveranderlike:
+	That drawing is no longer open.	Daardie tekening is nie meer oop nie.
+	The drawings you look at appear here.	Die tekeninge wat jy bekyk, verskyn hier.
+	Up one level	Een vlak op
+	Written to	Geskryf na
+	none	geen
+	objects selected	objekte gekies
+	Insert Field...	Voeg veld in...
+	UPPERCASE	HOOFLETTERS
+	lowercase	kleinletters
+	Remove Formatting	Verwyder formatering
+	Not equal	Nie gelyk nie
+	Almost equal	Ongeveer gelyk
+	(none)	(geen)
+	Uppercase	Hoofletters
+	Lowercase	Kleinletters
+	First capital	Eerste hoofletter
+	Title case	Elke woord met hoofletter
+	Name and extension	Naam en uitbreiding
+	Name only	Slegs naam
+	Full path	Volledige pad
+	Current units	Huidige eenhede
+	Decimal, 0 places	Desimaal, 0 plekke
+	Decimal, 1 place	Desimaal, 1 plek
+	Decimal, 2 places	Desimaal, 2 plekke
+	Decimal, 3 places	Desimaal, 3 plekke
+	Decimal, 4 places	Desimaal, 4 plekke
+	Dialog Pick	Kies in dialoog
+	Insert View	Voeg aansig in
+	VP Layer	VP-laag
+	Update Fields	Werk velde by

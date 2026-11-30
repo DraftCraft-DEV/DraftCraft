@@ -1693,3 +1693,94 @@
 	NEW DRAWING	NIEUWE TEKENING
 	OPEN	OPENEN
 	WORKSPACE	WERKRUIMTE
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	Er bestaat al een blok met deze naam. Wilt u het opnieuw definiëren?
+	Action Parameters	Actieparameters
+	Allow exploding	Exploderen toestaan
+	Allow press and drag for Lasso	Indrukken en slepen voor lasso toestaan
+	Annotative	Annotatief
+	Base point	Basispunt
+	Behavior	Gedrag
+	Block unit:	Blokeenheid:
+	Block:	Blok:
+	Change Case	Hoofdlettergebruik wijzigen
+	Close the text editor to pick an object for a field.	Sluit de teksteditor om een object voor een veld te kiezen.
+	Convert to block	Converteren naar blok
+	Date & Time	Datum en tijd
+	Delete from drawing	Verwijderen uit tekening
+	Destination	Bestemming
+	Document	Document
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	Sleep op de tekening om een selectie uit de vrije hand te tekenen: naar rechts een venster, naar links een kruisend venster. Spatie schakelt over naar Hek.
+	Drag to move the text editor	Sleep om de teksteditor te verplaatsen
+	Editor Settings	Editorinstellingen
+	Enter to finish	Enter om te voltooien
+	Export to PDF	Exporteren naar PDF
+	Field	Veld
+	Field...	Veld...
+	Field category:	Veldcategorie:
+	Field expression:	Veldexpressie:
+	Field names:	Veldnamen:
+	File name and path:	Bestandsnaam en pad:
+	Folders	Mappen
+	Folders can't be browsed in the web build.	In de webversie kunnen mappen niet worden doorbladerd.
+	Format:	Opmaak:
+	Hyperlink:	Hyperlink:
+	Layout Viewports	Layoutviewports
+	Linear Parameter	Lineaire parameter
+	Move Action	Verplaatsactie
+	Name:	Naam:
+	Named Views	Benoemde aanzichten
+	No drawings here.	Geen tekeningen hier.
+	No objects selected	Geen objecten geselecteerd
+	No other drawing is open.	Er is geen andere tekening geopend.
+	Object:	Object:
+	Objects	Objecten
+	Open Drawings	Geopende tekeningen
+	Open in block editor	Openen in blokeditor
+	Other	Overig
+	Page Setup	Pagina-instelling
+	Pick point	Punt kiezen
+	Point Parameter	Puntparameter
+	Preview:	Voorbeeld:
+	Property:	Eigenschap:
+	Redefine	Opnieuw definiëren
+	Refresh	Vernieuwen
+	Retain	Behouden
+	Scale uniformly	Uniform schalen
+	Show Background	Achtergrond tonen
+	Show Ruler	Liniaal tonen
+	Show Toolbar	Werkbalk tonen
+	Source	Bron
+	Stretch Action	Rekactie
+	Symbol	Symbool
+	System variable:	Systeemvariabele:
+	That drawing is no longer open.	Die tekening is niet meer geopend.
+	The drawings you look at appear here.	De tekeningen die u bekijkt, verschijnen hier.
+	Up one level	Eén niveau omhoog
+	Written to	Geschreven naar
+	none	geen
+	objects selected	objecten geselecteerd
+	Insert Field...	Veld invoegen...
+	UPPERCASE	HOOFDLETTERS
+	lowercase	kleine letters
+	Remove Formatting	Opmaak verwijderen
+	Not equal	Niet gelijk
+	Almost equal	Ongeveer gelijk
+	(none)	(geen)
+	Uppercase	Hoofdletters
+	Lowercase	Kleine letters
+	First capital	Eerste hoofdletter
+	Title case	Elk woord met hoofdletter
+	Name and extension	Naam en extensie
+	Name only	Alleen naam
+	Full path	Volledig pad
+	Current units	Huidige eenheden
+	Decimal, 0 places	Decimaal, 0 decimalen
+	Decimal, 1 place	Decimaal, 1 decimaal
+	Decimal, 2 places	Decimaal, 2 decimalen
+	Decimal, 3 places	Decimaal, 3 decimalen
+	Decimal, 4 places	Decimaal, 4 decimalen
+	Dialog Pick	Selecteren vanuit dialoogvenster
+	Insert View	Aanzicht invoegen
+	VP Layer	VP-laag
+	Update Fields	Velden bijwerken

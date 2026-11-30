@@ -1482,3 +1482,94 @@ menu	Modify	Ändra
 	The current file is kept as {name} until the next save.	Den aktuella filen sparas som {name} till nästa sparande.
 	This format can't keep these objects yet: {objects}.	Det här formatet kan ännu inte behålla följande objekt: {objects}.
 	{count} more types	{count} typer till
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	Det finns redan ett block med det här namnet. Vill du omdefiniera det?
+	Action Parameters	Åtgärdsparametrar
+	Allow exploding	Tillåt upplösning
+	Allow press and drag for Lasso	Tillåt tryck och dra för lasso
+	Annotative	Annotativ
+	Base point	Baspunkt
+	Behavior	Beteende
+	Block unit:	Blockenhet:
+	Block:	Block:
+	Change Case	Ändra versaler/gemener
+	Close the text editor to pick an object for a field.	Stäng textredigeraren för att välja ett objekt för ett fält.
+	Convert to block	Konvertera till block
+	Date & Time	Datum och tid
+	Delete from drawing	Ta bort från ritningen
+	Destination	Mål
+	Document	Dokument
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	Dra på ritningen för att rita en frihandsmarkering: åt höger ett fönster, åt vänster ett korsande fönster. Blanksteg växlar till Staket.
+	Drag to move the text editor	Dra för att flytta textredigeraren
+	Editor Settings	Redigerarinställningar
+	Enter to finish	Enter för att avsluta
+	Export to PDF	Exportera till PDF
+	Field	Fält
+	Field...	Fält...
+	Field category:	Fältkategori:
+	Field expression:	Fältuttryck:
+	Field names:	Fältnamn:
+	File name and path:	Filnamn och sökväg:
+	Folders	Mappar
+	Folders can't be browsed in the web build.	Det går inte att bläddra i mappar i webbversionen.
+	Format:	Format:
+	Hyperlink:	Hyperlänk:
+	Layout Viewports	Layoutvyfönster
+	Linear Parameter	Linjär parameter
+	Move Action	Flyttåtgärd
+	Name:	Namn:
+	Named Views	Namngivna vyer
+	No drawings here.	Inga ritningar här.
+	No objects selected	Inga objekt markerade
+	No other drawing is open.	Ingen annan ritning är öppen.
+	Object:	Objekt:
+	Objects	Objekt
+	Open Drawings	Öppna ritningar
+	Open in block editor	Öppna i blockredigeraren
+	Other	Övrigt
+	Page Setup	Sidinställningar
+	Pick point	Välj punkt
+	Point Parameter	Punktparameter
+	Preview:	Förhandsvisning:
+	Property:	Egenskap:
+	Redefine	Omdefiniera
+	Refresh	Uppdatera
+	Retain	Behåll
+	Scale uniformly	Skala likformigt
+	Show Background	Visa bakgrund
+	Show Ruler	Visa linjal
+	Show Toolbar	Visa verktygsfält
+	Source	Källa
+	Stretch Action	Sträckåtgärd
+	Symbol	Symbol
+	System variable:	Systemvariabel:
+	That drawing is no longer open.	Den ritningen är inte längre öppen.
+	The drawings you look at appear here.	Ritningarna du tittar på visas här.
+	Up one level	En nivå upp
+	Written to	Skrivet till
+	none	ingen
+	objects selected	objekt markerade
+	Insert Field...	Infoga fält...
+	UPPERCASE	VERSALER
+	lowercase	gemener
+	Remove Formatting	Ta bort formatering
+	Not equal	Inte lika med
+	Almost equal	Ungefär lika med
+	(none)	(ingen)
+	Uppercase	Versaler
+	Lowercase	Gemener
+	First capital	Första versal
+	Title case	Versal i varje ord
+	Name and extension	Namn och filnamnstillägg
+	Name only	Bara namn
+	Full path	Fullständig sökväg
+	Current units	Aktuella enheter
+	Decimal, 0 places	Decimal, 0 decimaler
+	Decimal, 1 place	Decimal, 1 decimal
+	Decimal, 2 places	Decimal, 2 decimaler
+	Decimal, 3 places	Decimal, 3 decimaler
+	Decimal, 4 places	Decimal, 4 decimaler
+	Dialog Pick	Välj i dialogruta
+	Insert View	Infoga vy
+	VP Layer	Lager i vyfönster
+	Update Fields	Uppdatera fält
