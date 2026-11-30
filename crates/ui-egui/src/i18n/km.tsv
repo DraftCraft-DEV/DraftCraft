@@ -1693,3 +1693,94 @@
 	NEW DRAWING	គំនូរថ្មី
 	OPEN	បើក
 	WORKSPACE	កន្លែងធ្វើការ
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	មានប្លុកដែលមានឈ្មោះនេះរួចហើយ។ កំណត់ឡើងវិញឬ?
+	Action Parameters	ប៉ារ៉ាម៉ែត្រសកម្មភាព
+	Allow exploding	អនុញ្ញាតឱ្យបំបែកធាតុ
+	Allow press and drag for Lasso	អនុញ្ញាតឱ្យចុចហើយអូសសម្រាប់ការជ្រើសដោយខ្សែអន្ទាក់
+	Annotative	ចំណារពន្យល់
+	Base point	ចំណុចមូលដ្ឋាន
+	Behavior	ឥរិយាបថ
+	Block unit:	ឯកតាប្លុក៖
+	Block:	ប្លុក៖
+	Change Case	ប្ដូរអក្សរធំតូច
+	Close the text editor to pick an object for a field.	បិទកម្មវិធីកែអត្ថបទ ដើម្បីជ្រើសវត្ថុសម្រាប់វាល។
+	Convert to block	បម្លែងទៅជាប្លុក
+	Date & Time	កាលបរិច្ឆេទ និងពេលវេលា
+	Delete from drawing	លុបចេញពីគំនូរ
+	Destination	គោលដៅ
+	Document	ឯកសារ
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	អូសលើគំនូរ ដើម្បីគូរការជ្រើសដោយដៃ៖ ទៅស្ដាំជាបង្អួច ទៅឆ្វេងជាកាត់ឆ្លង។ គ្រាប់ចុច Space ប្ដូរទៅរបង។
+	Drag to move the text editor	អូសដើម្បីផ្លាស់ទីកម្មវិធីកែអត្ថបទ
+	Editor Settings	ការកំណត់កម្មវិធីកែ
+	Enter to finish	Enter ដើម្បីបញ្ចប់
+	Export to PDF	នាំចេញជា PDF
+	Field	វាល
+	Field...	វាល...
+	Field category:	ប្រភេទវាល៖
+	Field expression:	កន្សោមវាល៖
+	Field names:	ឈ្មោះវាល៖
+	File name and path:	ឈ្មោះឯកសារ និងផ្លូវ៖
+	Folders	ថត
+	Folders can't be browsed in the web build.	មិនអាចរុករកថតក្នុងកំណែវេបបានទេ។
+	Format:	ទម្រង់៖
+	Hyperlink:	តំណភ្ជាប់៖
+	Layout Viewports	ច្រកមើលប្លង់
+	Linear Parameter	ប៉ារ៉ាម៉ែត្រលីនេអ៊ែរ
+	Move Action	សកម្មភាពផ្លាស់ទី
+	Name:	ឈ្មោះ៖
+	Named Views	ទិដ្ឋភាពដែលមានឈ្មោះ
+	No drawings here.	គ្មានគំនូរនៅទីនេះទេ។
+	No objects selected	គ្មានវត្ថុត្រូវបានជ្រើស
+	No other drawing is open.	គ្មានគំនូរផ្សេងទៀតកំពុងបើកទេ។
+	Object:	វត្ថុ៖
+	Objects	វត្ថុ
+	Open Drawings	គំនូរដែលកំពុងបើក
+	Open in block editor	បើកក្នុងកម្មវិធីកែប្លុក
+	Other	ផ្សេងៗ
+	Page Setup	ការរៀបចំទំព័រ
+	Pick point	ជ្រើសចំណុច
+	Point Parameter	ប៉ារ៉ាម៉ែត្រចំណុច
+	Preview:	មើលជាមុន៖
+	Property:	លក្ខណសម្បត្តិ៖
+	Redefine	កំណត់ឡើងវិញ
+	Refresh	ផ្ទុកឡើងវិញ
+	Retain	រក្សា
+	Scale uniformly	ប្ដូរមាត្រដ្ឋានស្មើគ្នា
+	Show Background	បង្ហាញផ្ទៃខាងក្រោយ
+	Show Ruler	បង្ហាញបន្ទាត់វាស់
+	Show Toolbar	បង្ហាញរបារឧបករណ៍
+	Source	ប្រភព
+	Stretch Action	សកម្មភាពទាញពន្លូត
+	Symbol	និមិត្តសញ្ញា
+	System variable:	អថេរប្រព័ន្ធ៖
+	That drawing is no longer open.	គំនូរនោះលែងបើកទៀតហើយ។
+	The drawings you look at appear here.	គំនូរដែលអ្នកមើលបង្ហាញនៅទីនេះ។
+	Up one level	ឡើងមួយកម្រិត
+	Written to {path}	បានសរសេរទៅ {path}
+	none	គ្មាន
+	Objects selected: {n}	វត្ថុដែលបានជ្រើស៖ {n}
+	Insert Field...	បញ្ចូលវាល...
+	UPPERCASE	អក្សរធំទាំងអស់
+	lowercase	អក្សរតូចទាំងអស់
+	Remove Formatting	ដកទម្រង់ចេញ
+	Not equal	មិនស្មើ
+	Almost equal	ប្រហែលស្មើ
+	(none)	(គ្មាន)
+	Uppercase	អក្សរធំ
+	Lowercase	អក្សរតូច
+	First capital	អក្សរទីមួយធំ
+	Title case	អក្សរដើមពាក្យនីមួយៗធំ
+	Name and extension	ឈ្មោះ និងកន្ទុយឯកសារ
+	Name only	ឈ្មោះតែប៉ុណ្ណោះ
+	Full path	ផ្លូវពេញ
+	Current units	ឯកតាបច្ចុប្បន្ន
+	Decimal, 0 places	ទសភាគ 0 ខ្ទង់
+	Decimal, 1 place	ទសភាគ 1 ខ្ទង់
+	Decimal, 2 places	ទសភាគ 2 ខ្ទង់
+	Decimal, 3 places	ទសភាគ 3 ខ្ទង់
+	Decimal, 4 places	ទសភាគ 4 ខ្ទង់
+	Dialog Pick	ការជ្រើសពីប្រអប់
+	Insert View	បញ្ចូលទិដ្ឋភាព
+	VP Layer	ស្រទាប់ VP
+	Update Fields	ធ្វើបច្ចុប្បន្នភាពវាល

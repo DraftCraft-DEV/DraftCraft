@@ -1027,3 +1027,95 @@
 	Text to find	Text to find
 	Whole words	Whole words
 	Nothing found	Nothing found
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	Un bloc portant ce nom existe déjà. Le redéfinir ?
+	Action Parameters	Paramètres d'action
+	Allow exploding	Autoriser la décomposition
+	Allow press and drag for Lasso	Autoriser l'appui et le glissement pour le lasso
+	Annotative	Annotatif
+	Base point	Point de base
+	Behavior	Comportement
+	Block unit:	Unité du bloc :
+	Block:	Bloc :
+	Change Case	Changer la casse
+	Close the text editor to pick an object for a field.	Fermez l'éditeur de texte pour choisir un objet pour un champ.
+	Convert to block	Convertir en bloc
+	Date & Time	Date et heure
+	Delete from drawing	Supprimer du dessin
+	Destination	Destination
+	Document	Document
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	Faites glisser sur le dessin pour tracer une sélection à main levée : vers la droite une fenêtre, vers la gauche une fenêtre de capture. La barre d'espace passe à Trajet.
+	Drag to move the text editor	Faites glisser pour déplacer l'éditeur de texte
+	Editor Settings	Paramètres de l'éditeur
+	Enter to finish	Entrée pour terminer
+	Export to PDF	Exporter en PDF
+	Field	Champ
+	Field...	Champ...
+	Field category:	Catégorie de champ :
+	Field expression:	Expression de champ :
+	Field names:	Noms de champ :
+	File name and path:	Nom et chemin du fichier :
+	Folders	Dossiers
+	Folders can't be browsed in the web build.	Les dossiers ne peuvent pas être parcourus dans la version web.
+	Format:	Format :
+	Hyperlink:	Lien hypertexte :
+	Layout Viewports	Fenêtres de présentation
+	Linear Parameter	Paramètre linéaire
+	Move Action	Action Déplacer
+	Name:	Nom :
+	Named Views	Vues nommées
+	No drawings here.	Aucun dessin ici.
+	No objects selected	Aucun objet sélectionné
+	No other drawing is open.	Aucun autre dessin n'est ouvert.
+	Object:	Objet :
+	Objects	Objets
+	Open Drawings	Dessins ouverts
+	Open in block editor	Ouvrir dans l'éditeur de blocs
+	Other	Autre
+	Page Setup	Mise en page
+	Pick point	Choisir un point
+	Point Parameter	Paramètre de point
+	Preview:	Aperçu :
+	Property:	Propriété :
+	Redefine	Redéfinir
+	Refresh	Actualiser
+	Retain	Conserver
+	Scale uniformly	Mise à l'échelle uniforme
+	Show Background	Afficher l'arrière-plan
+	Show Ruler	Afficher la règle
+	Show Toolbar	Afficher la barre d'outils
+	Source	Source
+	Stretch Action	Action Étirer
+	Symbol	Symbole
+	System variable:	Variable système :
+	That drawing is no longer open.	Ce dessin n'est plus ouvert.
+	The drawings you look at appear here.	Les dessins que vous consultez apparaissent ici.
+	Up one level	Niveau supérieur
+	Written to {path}	Écrit dans {path}
+	none	aucun
+	Objects selected: {n}	Objets sélectionnés : {n}
+	Insert Field...	Insérer un champ...
+	UPPERCASE	MAJUSCULES
+	lowercase	minuscules
+	Remove Formatting	Supprimer la mise en forme
+	Not equal	Différent
+	Almost equal	Presque égal
+	(none)	(aucun)
+	Uppercase	Majuscules
+	Lowercase	Minuscules
+	First capital	Première lettre en majuscule
+	Title case	Initiales en majuscules
+	Name and extension	Nom et extension
+	Name only	Nom seul
+	Full path	Chemin complet
+	Current units	Unités courantes
+	Decimal, 0 places	Décimal, 0 décimale
+	Decimal, 1 place	Décimal, 1 décimale
+	Decimal, 2 places	Décimal, 2 décimales
+	Decimal, 3 places	Décimal, 3 décimales
+	Decimal, 4 places	Décimal, 4 décimales
+	Layouts	Présentations
+	Dialog Pick	Sélection par boîte de dialogue
+	Insert View	Insérer une vue
+	VP Layer	Calque de la fenêtre
+	Update Fields	Mettre à jour les champs

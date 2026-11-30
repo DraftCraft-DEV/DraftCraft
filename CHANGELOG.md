@@ -16,6 +16,20 @@ How to write it (see AGENTS.md):
 - The interface in 8 more languages: Amharic, Armenian, Burmese, Dhivehi, Khmer, Pashto, Sinhala and Portuguese as written in Portugal (Portuguese systems outside Brazil now pick it). The script languages need an installed font for their script; none has been reviewed by native speakers yet.
 - The interface in 17 more languages: Bengali, Guarani, Hebrew, Hindi, Icelandic, Lao, Latvian, Lithuanian, Macedonian, Marathi, Nepali, Persian, Romanian, Slovenian, Telugu, Thai and Urdu. Languages in their own script need a font for it, installed or built in; they have not been reviewed by native speakers yet.
 - The interface in 28 more languages: Afrikaans, Albanian, Azerbaijani, Belarusian, Bulgarian, Catalan, Croatian, Danish, Dutch, Estonian, Filipino, Finnish, Galician, Indonesian, Japanese, Kazakh, Kyrgyz, Malay, Mongolian, Norwegian Bokmål, Serbian (Cyrillic and Latin), Slovak, Somali, Swahili, Tajik, Uzbek and Zulu. They have not been reviewed by native speakers yet.
+- FIELD: put dates, drawing and plot information, system variables and object properties (length, area, radius, layer…) in text that keeps itself up to date; the Field dialog opens from the Insert tab, the Text Editor tab and the text editor's shortcut menu, and UPDATEFIELD refreshes the values.
+- Lasso selection: press and drag on the drawing to draw a freehand selection, a window when dragged rightwards and a crossing when dragged leftwards; Space switches to Fence while dragging. Turn it off in Options › Selection (Allow press and drag for Lasso).
+- The selection options AutoCAD offers at every "Select objects" prompt: Previous, Last, Undo, Remove, Add, BOX, ALL and ? (which lists them).
+- A Layout contextual tab on the ribbon in a layout, with new layouts, page setup, viewports (rectangular, polygonal, clip, lock), named views, viewport layers and plotting.
+- The Block Definition dialog for BLOCK: name, base point, objects (retain, convert or delete), annotative, scale uniformly, allow exploding, block unit, hyperlink, description and "Open in block editor".
+- The Write Block dialog for WBLOCK: write a block, the entire drawing or chosen objects to a file, keeping the objects or deleting them.
+- DesignCenter browses folders for DWG, DXF and DWT drawings, shows the other open drawings and the drawings looked at before (Folders, Open Drawings and History tabs), and adds layouts and xrefs too.
+- LAYERDLGMODE 0 opens the classic Layer Properties Manager, a dialog with OK, Cancel and Apply.
+
+### Improved
+- The workspace button on the status bar and in the Quick Access Toolbar opens a menu of the workspaces, as in AutoCAD.
+- TEXTEDIT and double-clicking a text or multileader edit the text in place, in the drawing, with the editor's shortcut menu (select all, symbols, change case, remove formatting, editor settings); Enter finishes a single-line text.
+- The Block Editor tab has Linear and Point parameters, Move and Stretch actions, and attribute tools (Attribute Definition, Manage Attributes, Synchronize).
+- The ribbon's Insert tab has a Data panel with Field, Update Fields, Data Link, Extract Data and Update Data Links.
 
 ### Fixed
 - A small drawing whose arrays, hatches or wide polylines would need billions of points no longer runs DraftCraft out of memory: the view draws what fits and stops there.

@@ -1693,3 +1693,94 @@
 	NEW DRAWING	DESEN NOU
 	OPEN	DESCHIDE
 	WORKSPACE	SPAȚIU DE LUCRU
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	Există deja un bloc cu acest nume. Îl redefiniți?
+	Action Parameters	Parametri de acțiune
+	Allow exploding	Permite descompunerea
+	Allow press and drag for Lasso	Permite apăsarea și tragerea pentru lasou
+	Annotative	Adnotativ
+	Base point	Punct de bază
+	Behavior	Comportament
+	Block unit:	Unitatea blocului:
+	Block:	Bloc:
+	Change Case	Schimbă majusculele/minusculele
+	Close the text editor to pick an object for a field.	Închideți editorul de text pentru a alege un obiect pentru un câmp.
+	Convert to block	Convertește în bloc
+	Date & Time	Dată și oră
+	Delete from drawing	Șterge din desen
+	Destination	Destinație
+	Document	Document
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	Trageți pe desen pentru a trasa o selecție cu mâna liberă: spre dreapta o fereastră, spre stânga o fereastră de intersectare. Tasta Spațiu comută la Gard.
+	Drag to move the text editor	Trageți pentru a muta editorul de text
+	Editor Settings	Setări editor
+	Enter to finish	Enter pentru a termina
+	Export to PDF	Exportă în PDF
+	Field	Câmp
+	Field...	Câmp...
+	Field category:	Categoria câmpului:
+	Field expression:	Expresia câmpului:
+	Field names:	Nume de câmpuri:
+	File name and path:	Numele și calea fișierului:
+	Folders	Foldere
+	Folders can't be browsed in the web build.	În versiunea web nu se pot răsfoi folderele.
+	Format:	Format:
+	Hyperlink:	Hyperlink:
+	Layout Viewports	Ferestre de vizualizare ale machetei
+	Linear Parameter	Parametru liniar
+	Move Action	Acțiune Mută
+	Name:	Nume:
+	Named Views	Vederi denumite
+	No drawings here.	Niciun desen aici.
+	No objects selected	Niciun obiect selectat
+	No other drawing is open.	Nu este deschis niciun alt desen.
+	Object:	Obiect:
+	Objects	Obiecte
+	Open Drawings	Desene deschise
+	Open in block editor	Deschide în editorul de blocuri
+	Other	Altele
+	Page Setup	Configurare pagină
+	Pick point	Alege punctul
+	Point Parameter	Parametru punct
+	Preview:	Previzualizare:
+	Property:	Proprietate:
+	Redefine	Redefinește
+	Refresh	Reîmprospătează
+	Retain	Păstrează
+	Scale uniformly	Scalare uniformă
+	Show Background	Afișează fundalul
+	Show Ruler	Afișează rigla
+	Show Toolbar	Afișează bara de instrumente
+	Source	Sursă
+	Stretch Action	Acțiune Întinde
+	Symbol	Simbol
+	System variable:	Variabilă de sistem:
+	That drawing is no longer open.	Acel desen nu mai este deschis.
+	The drawings you look at appear here.	Desenele pe care le consultați apar aici.
+	Up one level	Un nivel mai sus
+	Written to {path}	Scris în {path}
+	none	niciunul
+	Objects selected: {n}	Obiecte selectate: {n}
+	Insert Field...	Inserează câmp...
+	UPPERCASE	MAJUSCULE
+	lowercase	minuscule
+	Remove Formatting	Elimină formatarea
+	Not equal	Diferit
+	Almost equal	Aproximativ egal
+	(none)	(niciunul)
+	Uppercase	Majuscule
+	Lowercase	Minuscule
+	First capital	Prima literă mare
+	Title case	Inițiale mari
+	Name and extension	Nume și extensie
+	Name only	Doar numele
+	Full path	Calea completă
+	Current units	Unitățile curente
+	Decimal, 0 places	Zecimale, 0 cifre
+	Decimal, 1 place	Zecimale, 1 cifră
+	Decimal, 2 places	Zecimale, 2 cifre
+	Decimal, 3 places	Zecimale, 3 cifre
+	Decimal, 4 places	Zecimale, 4 cifre
+	Dialog Pick	Selectare din dialog
+	Insert View	Inserează vedere
+	VP Layer	Strat FV
+	Update Fields	Actualizează câmpurile

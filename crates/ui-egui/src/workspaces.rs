@@ -117,6 +117,41 @@ pub fn set_current(app: &mut CadApp, name: &str) -> Result<Value, String> {
     Ok(listing(app))
 }
 
+/// The workspace switching menu under `resp`, the same from the Quick Access Toolbar's list and
+/// from the status bar's Workspace Switching button: the workspaces (choosing one makes it
+/// current), then Save Current As, Workspace Settings, Customize and Reset Palettes. Returns the
+/// command a menu entry asks for, to run once the frame's drawing is done.
+pub fn switch_menu(app: &mut CadApp, resp: &egui::Response) -> Option<&'static str> {
+    let current = current(app);
+    let names = names(app);
+    let mut switch_to: Option<String> = None;
+    let mut command = None;
+    egui::Popup::menu(resp).show(|ui| {
+        for n in &names {
+            let label = if n == BUILT_IN { crate::i18n::t(n).to_string() } else { n.clone() };
+            if ui.selectable_label(*n == current, label).clicked() && *n != current {
+                switch_to = Some(n.clone());
+                ui.close();
+            }
+        }
+        ui.separator();
+        for (label, cmd) in
+            [("Save Current As...", "wssave"), ("Workspace Settings...", "wssettings"), ("Customize...", "cui"), ("Reset Palettes", "ui.dock.reset")]
+        {
+            if ui.button(crate::i18n::t(label)).clicked() {
+                command = Some(cmd);
+                ui.close();
+            }
+        }
+    });
+    if let Some(n) = switch_to
+        && let Err(e) = set_current(app, &n)
+    {
+        app.set_status(e);
+    }
+    command
+}
+
 /// Save the interface as it is now as workspace `name` (replacing one of that name) and make it
 /// current.
 pub fn save_as(app: &mut CadApp, name: &str) -> Result<Value, String> {

@@ -148,6 +148,35 @@ original AI-assisted work contributed by @Camthalion77 with language review; it 
 from Autodesk localization files. Independent native proofreading and visual checks remain
 follow-up work.
 
+## Required languages
+
+English is DraftCraft's source language and its default. Command names (AutoCAD's names, typed at the
+command line), command IDs, keywords and icons are English in every interface language and are never
+translated.
+
+**Every new or changed interface string is translated in the same change** into the languages our
+developers speak natively: the other five official languages of the United Nations, plus Italian and
+Traditional Chinese.
+
+| Language | Catalog | Notes |
+|---|---|---|
+| Arabic | `ar.tsv` | right-to-left |
+| Chinese (Simplified) | `zh.tsv` | menu entries are checked by a test |
+| French | `fr.tsv` | |
+| Russian | `ru.tsv` | three plural forms |
+| Spanish (Latin America) | `es_419.tsv` | `es_mx.tsv` (Mexico) is an overlay: it inherits `es_419.tsv` and needs a row only where Mexico's usage differs. Spain's `es.tsv` is not required and may follow later |
+| Italian | `it.tsv` | |
+| Chinese (Traditional) | `zh_tw.tsv` | |
+
+The other interface languages may be translated later, in a change of their own. Until then a missing
+string shows in English; nothing breaks. `cargo xtask i18n` lists what each language still shows in
+English.
+
+These catalogs still lack strings from before this rule, which show in English until they are translated:
+Arabic 93, French 395, Russian 394, and Simplified and Traditional Chinese 5 each (counted 2026-11-30 with
+pull request #41's strings included). Latin American Spanish is complete, and Italian is once #41 is merged. The rule
+applies to new work; closing those gaps is backlog.
+
 ## Adding translations
 
 Interface strings are translated at display time from catalogs compiled into the app.

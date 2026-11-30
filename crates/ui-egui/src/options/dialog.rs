@@ -393,6 +393,16 @@ fn selection(app: &CadApp, ui: &mut egui::Ui, changes: &mut Map<String, Value>) 
         {
             changes.insert("PICKDRAG".into(), json!(if two_clicks { 0 } else { 2 }));
         }
+        let mut lasso = st.pickauto & 4 != 0;
+        if left
+            .checkbox(&mut lasso, crate::tl!("Allow press and drag for Lasso"))
+            .on_hover_text(crate::tl!(
+                "Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence."
+            ))
+            .changed()
+        {
+            changes.insert("PICKAUTO".into(), json!(if lasso { st.pickauto | 4 } else { st.pickauto & !4 }));
+        }
         if left.checkbox(&mut grouping, crate::tl!("Object grouping")).changed() {
             changes.insert("PICKSTYLE".into(), json!((st.pickstyle & !1) | u8::from(grouping)));
         }

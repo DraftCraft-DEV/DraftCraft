@@ -1693,3 +1693,94 @@
 	NEW DRAWING	NY TEGNING
 	OPEN	ÅPNE
 	WORKSPACE	ARBEIDSOMRÅDE
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	Det finnes allerede en blokk med dette navnet. Vil du omdefinere den?
+	Action Parameters	Handlingsparametere
+	Allow exploding	Tillat oppdeling
+	Allow press and drag for Lasso	Tillat trykk og dra for lasso
+	Annotative	Annotativ
+	Base point	Basispunkt
+	Behavior	Virkemåte
+	Block unit:	Blokkenhet:
+	Block:	Blokk:
+	Change Case	Endre store/små bokstaver
+	Close the text editor to pick an object for a field.	Lukk tekstredigeringen for å velge et objekt til et felt.
+	Convert to block	Konverter til blokk
+	Date & Time	Dato og klokkeslett
+	Delete from drawing	Slett fra tegning
+	Destination	Mål
+	Document	Dokument
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	Dra på tegningen for å tegne et frihåndsutvalg: mot høyre et vindu, mot venstre et kryssvindu. Mellomrom bytter til Gjerde.
+	Drag to move the text editor	Dra for å flytte tekstredigeringen
+	Editor Settings	Redigeringsinnstillinger
+	Enter to finish	Enter for å fullføre
+	Export to PDF	Eksporter til PDF
+	Field	Felt
+	Field...	Felt...
+	Field category:	Feltkategori:
+	Field expression:	Felturtrykk:
+	Field names:	Feltnavn:
+	File name and path:	Filnavn og bane:
+	Folders	Mapper
+	Folders can't be browsed in the web build.	Mapper kan ikke blas gjennom i nettversjonen.
+	Format:	Format:
+	Hyperlink:	Hyperkobling:
+	Layout Viewports	Oppsettvisningsporter
+	Linear Parameter	Lineær parameter
+	Move Action	Flyttehandling
+	Name:	Navn:
+	Named Views	Navngitte visninger
+	No drawings here.	Ingen tegninger her.
+	No objects selected	Ingen objekter valgt
+	No other drawing is open.	Ingen annen tegning er åpen.
+	Object:	Objekt:
+	Objects	Objekter
+	Open Drawings	Åpne tegninger
+	Open in block editor	Åpne i blokkredigering
+	Other	Annet
+	Page Setup	Sideoppsett
+	Pick point	Plukk punkt
+	Point Parameter	Punktparameter
+	Preview:	Forhåndsvisning:
+	Property:	Egenskap:
+	Redefine	Omdefiner
+	Refresh	Oppdater
+	Retain	Behold
+	Scale uniformly	Skaler jevnt
+	Show Background	Vis bakgrunn
+	Show Ruler	Vis linjal
+	Show Toolbar	Vis verktøylinje
+	Source	Kilde
+	Stretch Action	Strekkehandling
+	Symbol	Symbol
+	System variable:	Systemvariabel:
+	That drawing is no longer open.	Den tegningen er ikke lenger åpen.
+	The drawings you look at appear here.	Tegningene du ser på, vises her.
+	Up one level	Ett nivå opp
+	Written to {path}	Skrevet til {path}
+	none	ingen
+	Objects selected: {n}	Valgte objekter: {n}
+	Insert Field...	Sett inn felt...
+	UPPERCASE	STORE BOKSTAVER
+	lowercase	små bokstaver
+	Remove Formatting	Fjern formatering
+	Not equal	Ikke lik
+	Almost equal	Omtrent lik
+	(none)	(ingen)
+	Uppercase	Store bokstaver
+	Lowercase	Små bokstaver
+	First capital	Første stor bokstav
+	Title case	Stor forbokstav i hvert ord
+	Name and extension	Navn og filtype
+	Name only	Bare navn
+	Full path	Full bane
+	Current units	Gjeldende enheter
+	Decimal, 0 places	Desimal, 0 desimaler
+	Decimal, 1 place	Desimal, 1 desimal
+	Decimal, 2 places	Desimal, 2 desimaler
+	Decimal, 3 places	Desimal, 3 desimaler
+	Decimal, 4 places	Desimal, 4 desimaler
+	Dialog Pick	Plukk fra dialogboks
+	Insert View	Sett inn visning
+	VP Layer	VP-lag
+	Update Fields	Oppdater felt

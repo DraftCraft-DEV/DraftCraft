@@ -1693,3 +1693,94 @@
 	NEW DRAWING	UMDWEBO OMUSHA
 	OPEN	VULA
 	WORKSPACE	INDAWO YOKUSEBENZA
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	Ibhulokhu enaleli gama isivele ikhona. Uyayichaza kabusha?
+	Action Parameters	Amapharamitha Esenzo
+	Allow exploding	Vumela ukuqhumisa
+	Allow press and drag for Lasso	Vumela ukucindezela nokuhudula ukukhetha nge-lasso
+	Annotative	Echasisayo
+	Base point	Iphoyinti lesisekelo
+	Behavior	Ukuziphatha
+	Block unit:	Iyunithi yebhulokhu:
+	Block:	Ibhulokhu:
+	Change Case	Shintsha Usayizi Wezinhlamvu
+	Close the text editor to pick an object for a field.	Vala umhleli wombhalo ukuze ukhethe into yenkambu.
+	Convert to block	Guqula ibe yibhulokhu
+	Date & Time	Usuku Nesikhathi
+	Delete from drawing	Susa emdwebeni
+	Destination	Indawo yokuya
+	Document	Idokhumenti
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	Hudula emdwebeni ukuze udwebe ukukhetha ngesandla: ngakwesokudla iwindi, ngakwesobunxele okuwelayo. I-Space ishintshela ekukhetheni ngothango.
+	Drag to move the text editor	Hudula ukuze uhambise umhleli wombhalo
+	Editor Settings	Izilungiselelo Zomhleli
+	Enter to finish	Enter ukuqeda
+	Export to PDF	Thekelisa ku-PDF
+	Field	Inkambu
+	Field...	Inkambu...
+	Field category:	Isigaba senkambu:
+	Field expression:	Isisho senkambu:
+	Field names:	Amagama ezinkambu:
+	File name and path:	Igama lefayela nendlela:
+	Folders	Amafolda
+	Folders can't be browsed in the web build.	Amafolda awakwazi ukupheqululwa enguqulweni yewebhu.
+	Format:	Ifomethi:
+	Hyperlink:	Isixhumanisi:
+	Layout Viewports	Ama-Viewport Esakhiwo
+	Linear Parameter	Ipharamitha Yomugqa
+	Move Action	Isenzo Sokuhambisa
+	Name:	Igama:
+	Named Views	Ukubuka Okunegama
+	No drawings here.	Ayikho imidwebo lapha.
+	No objects selected	Azikho izinto ezikhethiwe
+	No other drawing is open.	Awukho omunye umdwebo ovuliwe.
+	Object:	Into:
+	Objects	Izinto
+	Open Drawings	Imidwebo Evuliwe
+	Open in block editor	Vula kumhleli webhulokhu
+	Other	Okunye
+	Page Setup	Ukusetha Ikhasi
+	Pick point	Khetha iphoyinti
+	Point Parameter	Ipharamitha Yephoyinti
+	Preview:	Ukubuka kuqala:
+	Property:	Isici:
+	Redefine	Chaza kabusha
+	Refresh	Vuselela
+	Retain	Gcina
+	Scale uniformly	I-Scale ngokulinganayo
+	Show Background	Bonisa Ingemuva
+	Show Ruler	Bonisa Irula
+	Show Toolbar	Bonisa Ibha Yamathuluzi
+	Source	Umthombo
+	Stretch Action	Isenzo Sokwelula
+	Symbol	Uphawu
+	System variable:	I-variable yesistimu:
+	That drawing is no longer open.	Lowo mdwebo awusavuliwe.
+	The drawings you look at appear here.	Imidwebo oyibukayo ivela lapha.
+	Up one level	Khuphuka izinga elilodwa
+	Written to {path}	Kubhalwe ku-{path}
+	none	lutho
+	Objects selected: {n}	Izinto ezikhethiwe: {n}
+	Insert Field...	Faka Inkambu...
+	UPPERCASE	OSONHLAMVUKAZI
+	lowercase	osonhlamvwana
+	Remove Formatting	Susa Ukufometha
+	Not equal	Akulingani
+	Almost equal	Cishe kuyalingana
+	(none)	(lutho)
+	Uppercase	Osonhlamvukazi
+	Lowercase	Osonhlamvwana
+	First capital	Uhlamvu lokuqala olukhulu
+	Title case	Uhlamvu lokuqala lwegama ngalinye olukhulu
+	Name and extension	Igama nesandiso
+	Name only	Igama kuphela
+	Full path	Indlela ephelele
+	Current units	Amayunithi amanje
+	Decimal, 0 places	Idesimali, izindawo ezingu-0
+	Decimal, 1 place	Idesimali, indawo engu-1
+	Decimal, 2 places	Idesimali, izindawo ezingu-2
+	Decimal, 3 places	Idesimali, izindawo ezingu-3
+	Decimal, 4 places	Idesimali, izindawo ezingu-4
+	Dialog Pick	Ukukhetha Ngebhokisi Lengxoxo
+	Insert View	Faka Ukubuka
+	VP Layer	Ungqimba Lwe-VP
+	Update Fields	Buyekeza Izinkambu

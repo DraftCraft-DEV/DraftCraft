@@ -1693,3 +1693,94 @@
 	NEW DRAWING	VIZATIM I RI
 	OPEN	HAP
 	WORKSPACE	HAPËSIRA E PUNËS
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	Ekziston tashmë një bllok me këtë emër. Ta ripërkufizosh?
+	Action Parameters	Parametrat e veprimeve
+	Allow exploding	Lejo shpërthimin
+	Allow press and drag for Lasso	Lejo shtypjen dhe tërheqjen për lason
+	Annotative	Shënues
+	Base point	Pika bazë
+	Behavior	Sjellja
+	Block unit:	Njësia e bllokut:
+	Block:	Blloku:
+	Change Case	Ndrysho shkronjat e mëdha/vogla
+	Close the text editor to pick an object for a field.	Mbyll redaktorin e tekstit për të zgjedhur një objekt për fushën.
+	Convert to block	Konverto në bllok
+	Date & Time	Data dhe ora
+	Delete from drawing	Fshi nga vizatimi
+	Destination	Destinacioni
+	Document	Dokumenti
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	Tërhiq në vizatim për të vizatuar një përzgjedhje me dorë të lirë: djathtas një dritare, majtas një përzgjedhje prerëse. Tasti Hapësirë kalon te Gardhi.
+	Drag to move the text editor	Tërhiq për të lëvizur redaktorin e tekstit
+	Editor Settings	Cilësimet e redaktorit
+	Enter to finish	Enter për të përfunduar
+	Export to PDF	Eksporto në PDF
+	Field	Fushë
+	Field...	Fushë...
+	Field category:	Kategoria e fushës:
+	Field expression:	Shprehja e fushës:
+	Field names:	Emrat e fushave:
+	File name and path:	Emri dhe shtegu i skedarit:
+	Folders	Dosjet
+	Folders can't be browsed in the web build.	Në versionin web dosjet nuk mund të shfletohen.
+	Format:	Formati:
+	Hyperlink:	Hiperlidhja:
+	Layout Viewports	Dritaret e pamjes së faqosjes
+	Linear Parameter	Parametër linear
+	Move Action	Veprim lëvizjeje
+	Name:	Emri:
+	Named Views	Pamje të emërtuara
+	No drawings here.	Nuk ka vizatime këtu.
+	No objects selected	Nuk ka objekte të përzgjedhura
+	No other drawing is open.	Nuk ka asnjë vizatim tjetër të hapur.
+	Object:	Objekti:
+	Objects	Objektet
+	Open Drawings	Vizatimet e hapura
+	Open in block editor	Hap në redaktorin e blloqeve
+	Other	Të tjera
+	Page Setup	Konfigurimi i faqes
+	Pick point	Zgjidh pikën
+	Point Parameter	Parametër pike
+	Preview:	Parapamja:
+	Property:	Vetia:
+	Redefine	Ripërkufizo
+	Refresh	Rifresko
+	Retain	Mbaj
+	Scale uniformly	Shkallëzo njëtrajtësisht
+	Show Background	Shfaq sfondin
+	Show Ruler	Shfaq vizoren
+	Show Toolbar	Shfaq shiritin e mjeteve
+	Source	Burimi
+	Stretch Action	Veprim shtrirjeje
+	Symbol	Simbol
+	System variable:	Ndryshorja e sistemit:
+	That drawing is no longer open.	Ai vizatim nuk është më i hapur.
+	The drawings you look at appear here.	Vizatimet që shikon shfaqen këtu.
+	Up one level	Një nivel lart
+	Written to {path}	U shkrua në {path}
+	none	asnjë
+	Objects selected: {n}	Objekte të përzgjedhura: {n}
+	Insert Field...	Fut fushë...
+	UPPERCASE	SHKRONJA TË MËDHA
+	lowercase	shkronja të vogla
+	Remove Formatting	Hiq formatimin
+	Not equal	Jo e barabartë
+	Almost equal	Afërsisht e barabartë
+	(none)	(asnjë)
+	Uppercase	Shkronja të mëdha
+	Lowercase	Shkronja të vogla
+	First capital	Shkronjë e parë e madhe
+	Title case	Çdo fjalë me shkronjë të madhe
+	Name and extension	Emri dhe prapashtesa
+	Name only	Vetëm emri
+	Full path	Shtegu i plotë
+	Current units	Njësitë aktuale
+	Decimal, 0 places	Dhjetore, 0 shifra
+	Decimal, 1 place	Dhjetore, 1 shifër
+	Decimal, 2 places	Dhjetore, 2 shifra
+	Decimal, 3 places	Dhjetore, 3 shifra
+	Decimal, 4 places	Dhjetore, 4 shifra
+	Dialog Pick	Zgjedhje nga dritarja e dialogut
+	Insert View	Fut pamje
+	VP Layer	Shtresa në DP
+	Update Fields	Përditëso fushat

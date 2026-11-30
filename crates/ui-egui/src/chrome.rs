@@ -121,6 +121,10 @@ fn elided(p: &egui::Painter, text: &str, font: egui::FontId, color: egui::Color3
     (galley, cut)
 }
 
+/// The status bar's Workspace Switching button: it opens the workspace menu instead of running a
+/// command.
+const WORKSPACE_MENU: &str = "ui.workspace.menu";
+
 /// Widest layout tab name before it is cut with "…".
 const LAYOUT_TAB_TEXT: f32 = 150.0;
 /// Room the layout tabs leave for the coordinates and messages.
@@ -152,6 +156,7 @@ fn draw_status_toggles(
 ) {
     let (rect, mut rx, size) = layout;
     let mut toggle_cmd = None;
+    let mut menu_cmd = None;
     for &(icon, on, cmd, tip) in toggles {
         let br = Rect::from_min_size(pos2(rx, rect.center().y - size / 2.0), vec2(size, size));
         let resp = ui.interact(br, ui.scope_id().with(("tg", tip)), Sense::click());
@@ -165,6 +170,14 @@ fn draw_status_toggles(
             // Re-tint the icon blue-ish by an underline.
             painter.hline(br.x_range().shrink(4.0), br.bottom() - 1.0, Stroke::new(1.5, t.toggle_on));
         }
+        if cmd == WORKSPACE_MENU {
+            // Workspace Switching opens the same menu as the Quick Access Toolbar's list.
+            icons::describe_control(ui, &resp, tip, None, false);
+            let resp = resp.on_hover_text(crate::i18n::t(tip));
+            menu_cmd = crate::workspaces::switch_menu(app, &resp).or(menu_cmd);
+            rx += size + 4.0;
+            continue;
+        }
         icons::describe_control(ui, &resp, tip, Some(on), false);
         if resp.on_hover_text(crate::i18n::t(tip)).clicked() {
             toggle_cmd = Some(cmd);
@@ -172,6 +185,10 @@ fn draw_status_toggles(
         rx += size + 4.0;
     }
     // The toggles don't cancel the active command (#1108); the dialog buttons start theirs.
+    // A workspace menu entry opens its dialog, as chosen from the Quick Access Toolbar.
+    if let Some(c) = menu_cmd {
+        app.start(c);
+    }
     match toggle_cmd {
         Some(c) if c.starts_with("ui.") => app.start(c),
         Some(c) => crate::menus::run_transparent(app, c),
@@ -214,7 +231,7 @@ pub fn status_bar(app: &mut CadApp, ui: &mut egui::Ui) {
             (Icon::DynInput, s.dynmode, "dynmode", "Dynamic Input (F12)"),
             (Icon::QuickProps, s.qpmode, "qpmode", "Quick Properties"),
             (Icon::Annotation, anno_all, "annovisible.toggle", "Annotation Visibility"),
-            (Icon::Workspace, false, "ui.noop", "Workspace Switching"),
+            (Icon::Workspace, false, WORKSPACE_MENU, "Workspace Switching"),
             (Icon::Gear, false, "ui.dialog.dsettings", "Drafting Settings"),
         ];
         let size = 20.0;

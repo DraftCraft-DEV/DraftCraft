@@ -1693,3 +1693,94 @@
 	NEW DRAWING	НОВ ЧЕРТЕЖ
 	OPEN	ОТВОРИ
 	WORKSPACE	РАБОТНО ПРОСТРАНСТВО
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	Вече съществува блок с това име. Да бъде ли предефиниран?
+	Action Parameters	Параметри на действията
+	Allow exploding	Разреши разглобяване
+	Allow press and drag for Lasso	Разреши ласо с натискане и плъзгане
+	Annotative	Анотативен
+	Base point	Базова точка
+	Behavior	Поведение
+	Block unit:	Единица на блока:
+	Block:	Блок:
+	Change Case	Регистър
+	Close the text editor to pick an object for a field.	Затворете текстовия редактор, за да изберете обект за поле.
+	Convert to block	Преобразувай в блок
+	Date & Time	Дата и час
+	Delete from drawing	Изтрий от чертежа
+	Destination	Местоназначение
+	Document	Документ
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	Плъзнете по чертежа, за да очертаете избор със свободна ръка: надясно – прозорец, наляво – пресичащ прозорец. Интервалът превключва към ограда.
+	Drag to move the text editor	Плъзнете, за да преместите текстовия редактор
+	Editor Settings	Настройки на редактора
+	Enter to finish	Enter за край
+	Export to PDF	Експортирай в PDF
+	Field	Поле
+	Field...	Поле...
+	Field category:	Категория на полето:
+	Field expression:	Израз на полето:
+	Field names:	Имена на полета:
+	File name and path:	Име на файл и път:
+	Folders	Папки
+	Folders can't be browsed in the web build.	В уеб версията не могат да се разглеждат папки.
+	Format:	Формат:
+	Hyperlink:	Хипервръзка:
+	Layout Viewports	Прозорци на изгледа в листа
+	Linear Parameter	Линеен параметър
+	Move Action	Действие „Премести“
+	Name:	Име:
+	Named Views	Именувани изгледи
+	No drawings here.	Тук няма чертежи.
+	No objects selected	Няма избрани обекти
+	No other drawing is open.	Няма друг отворен чертеж.
+	Object:	Обект:
+	Objects	Обекти
+	Open Drawings	Отворени чертежи
+	Open in block editor	Отвори в редактора на блокове
+	Other	Друго
+	Page Setup	Настройка на страницата
+	Pick point	Посочи точка
+	Point Parameter	Параметър на точка
+	Preview:	Преглед:
+	Property:	Свойство:
+	Redefine	Предефинирай
+	Refresh	Опресни
+	Retain	Запази
+	Scale uniformly	Мащабирай равномерно
+	Show Background	Покажи фона
+	Show Ruler	Покажи линийката
+	Show Toolbar	Покажи лентата с инструменти
+	Source	Източник
+	Stretch Action	Действие „Разтегни“
+	Symbol	Символ
+	System variable:	Системна променлива:
+	That drawing is no longer open.	Този чертеж вече не е отворен.
+	The drawings you look at appear here.	Тук се появяват чертежите, които разглеждате.
+	Up one level	Едно ниво нагоре
+	Written to {path}	Записано в {path}
+	none	няма
+	Objects selected: {n}	Избрани обекти: {n}
+	Insert Field...	Вмъкни поле...
+	UPPERCASE	ГЛАВНИ БУКВИ
+	lowercase	малки букви
+	Remove Formatting	Премахни форматирането
+	Not equal	Не е равно
+	Almost equal	Почти равно
+	(none)	(няма)
+	Uppercase	Главни букви
+	Lowercase	Малки букви
+	First capital	Първа главна
+	Title case	Всяка дума с главна
+	Name and extension	Име и разширение
+	Name only	Само име
+	Full path	Пълен път
+	Current units	Текущи единици
+	Decimal, 0 places	Десетични, 0 знака
+	Decimal, 1 place	Десетични, 1 знак
+	Decimal, 2 places	Десетични, 2 знака
+	Decimal, 3 places	Десетични, 3 знака
+	Decimal, 4 places	Десетични, 4 знака
+	Dialog Pick	Избор за диалог
+	Insert View	Вмъкни изглед
+	VP Layer	Слой на прозореца на изгледа
+	Update Fields	Обнови полетата

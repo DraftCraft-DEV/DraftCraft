@@ -1693,3 +1693,94 @@
 	NEW DRAWING	LUKISAN BAHARU
 	OPEN	BUKA
 	WORKSPACE	RUANG KERJA
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	Blok dengan nama ini sudah wujud. Takrif semula?
+	Action Parameters	Parameter Tindakan
+	Allow exploding	Benarkan peleraian
+	Allow press and drag for Lasso	Benarkan tekan dan seret untuk Laso
+	Annotative	Anotatif
+	Base point	Titik asas
+	Behavior	Kelakuan
+	Block unit:	Unit blok:
+	Block:	Blok:
+	Change Case	Tukar Huruf Besar/Kecil
+	Close the text editor to pick an object for a field.	Tutup editor teks untuk memilih objek bagi medan.
+	Convert to block	Tukar kepada blok
+	Date & Time	Tarikh & Masa
+	Delete from drawing	Padam daripada lukisan
+	Destination	Destinasi
+	Document	Dokumen
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	Seret pada lukisan untuk melukis pilihan bebas: ke kanan tetingkap, ke kiri silang. Kekunci ruang bertukar kepada Pagar.
+	Drag to move the text editor	Seret untuk mengalihkan editor teks
+	Editor Settings	Tetapan Editor
+	Enter to finish	Enter untuk selesai
+	Export to PDF	Eksport ke PDF
+	Field	Medan
+	Field...	Medan...
+	Field category:	Kategori medan:
+	Field expression:	Ungkapan medan:
+	Field names:	Nama medan:
+	File name and path:	Nama dan laluan fail:
+	Folders	Folder
+	Folders can't be browsed in the web build.	Folder tidak boleh disemak imbas dalam binaan web.
+	Format:	Format:
+	Hyperlink:	Hiperpautan:
+	Layout Viewports	Port Pandang Susun Atur
+	Linear Parameter	Parameter Linear
+	Move Action	Tindakan Alih
+	Name:	Nama:
+	Named Views	Pandangan Bernama
+	No drawings here.	Tiada lukisan di sini.
+	No objects selected	Tiada objek dipilih
+	No other drawing is open.	Tiada lukisan lain yang dibuka.
+	Object:	Objek:
+	Objects	Objek
+	Open Drawings	Lukisan Terbuka
+	Open in block editor	Buka dalam editor blok
+	Other	Lain-lain
+	Page Setup	Persediaan Halaman
+	Pick point	Pilih titik
+	Point Parameter	Parameter Titik
+	Preview:	Pratonton:
+	Property:	Sifat:
+	Redefine	Takrif semula
+	Refresh	Muat semula
+	Retain	Kekalkan
+	Scale uniformly	Skala seragam
+	Show Background	Tunjukkan Latar Belakang
+	Show Ruler	Tunjukkan Pembaris
+	Show Toolbar	Tunjukkan Bar Alat
+	Source	Sumber
+	Stretch Action	Tindakan Regangkan
+	Symbol	Simbol
+	System variable:	Pemboleh ubah sistem:
+	That drawing is no longer open.	Lukisan itu tidak lagi dibuka.
+	The drawings you look at appear here.	Lukisan yang anda lihat dipaparkan di sini.
+	Up one level	Naik satu aras
+	Written to {path}	Ditulis ke {path}
+	none	tiada
+	Objects selected: {n}	Objek dipilih: {n}
+	Insert Field...	Sisip Medan...
+	UPPERCASE	HURUF BESAR
+	lowercase	huruf kecil
+	Remove Formatting	Buang Pemformatan
+	Not equal	Tidak sama dengan
+	Almost equal	Hampir sama dengan
+	(none)	(tiada)
+	Uppercase	Huruf besar
+	Lowercase	Huruf kecil
+	First capital	Huruf pertama besar
+	Title case	Huruf Besar Setiap Perkataan
+	Name and extension	Nama dan sambungan
+	Name only	Nama sahaja
+	Full path	Laluan penuh
+	Current units	Unit semasa
+	Decimal, 0 places	Perpuluhan, 0 tempat
+	Decimal, 1 place	Perpuluhan, 1 tempat
+	Decimal, 2 places	Perpuluhan, 2 tempat
+	Decimal, 3 places	Perpuluhan, 3 tempat
+	Decimal, 4 places	Perpuluhan, 4 tempat
+	Dialog Pick	Pilih daripada Dialog
+	Insert View	Sisip Pandangan
+	VP Layer	Lapisan VP
+	Update Fields	Kemas Kini Medan

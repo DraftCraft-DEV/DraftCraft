@@ -1693,3 +1693,94 @@
 	NEW DRAWING	නව ඇඳීම
 	OPEN	විවෘත කරන්න
 	WORKSPACE	වැඩබිම
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	මෙම නමින් බ්ලොක් එකක් දැනටමත් පවතී. එය යළි නිර්වචනය කරන්නද?
+	Action Parameters	ක්‍රියා පරාමිති
+	Allow exploding	ඛණ්ඩනයට ඉඩ දෙන්න
+	Allow press and drag for Lasso	ලාසෝ සඳහා ඔබා ඇදීමට ඉඩ දෙන්න
+	Annotative	විවරණ
+	Base point	පාදක ලක්ෂ්‍යය
+	Behavior	හැසිරීම
+	Block unit:	බ්ලොක් ඒකකය:
+	Block:	බ්ලොක්:
+	Change Case	අකුරු ප්‍රමාණය වෙනස් කරන්න
+	Close the text editor to pick an object for a field.	ක්ෂේත්‍රයක් සඳහා වස්තුවක් තේරීමට පෙළ සංස්කාරකය වසන්න.
+	Convert to block	බ්ලොක් බවට පරිවර්තනය කරන්න
+	Date & Time	දිනය සහ වේලාව
+	Delete from drawing	ඇඳීමෙන් මකන්න
+	Destination	ගමනාන්තය
+	Document	ලේඛනය
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	නිදහස් අතින් තේරීමක් ඇඳීමට ඇඳීම මත අදින්න: දකුණට ඇද්දොත් කවුළුවක්, වමට ඇද්දොත් හරස් තේරීමක්. හිස්තැන් යතුර වැට තේරීමට මාරු කරයි.
+	Drag to move the text editor	පෙළ සංස්කාරකය ගෙන යාමට අදින්න
+	Editor Settings	සංස්කාරක සැකසුම්
+	Enter to finish	අවසන් කිරීමට Enter
+	Export to PDF	PDF වෙත අපනයනය කරන්න
+	Field	ක්ෂේත්‍රය
+	Field...	ක්ෂේත්‍රය...
+	Field category:	ක්ෂේත්‍ර කාණ්ඩය:
+	Field expression:	ක්ෂේත්‍ර ප්‍රකාශනය:
+	Field names:	ක්ෂේත්‍ර නාම:
+	File name and path:	ගොනු නාමය සහ මාර්ගය:
+	Folders	ෆෝල්ඩර
+	Folders can't be browsed in the web build.	වෙබ් අනුවාදයේ ෆෝල්ඩර පිරික්සිය නොහැක.
+	Format:	ආකෘතිය:
+	Hyperlink:	අධිසබැඳිය:
+	Layout Viewports	පිරිසැලසුම් දර්ශන කවුළු
+	Linear Parameter	රේඛීය පරාමිතිය
+	Move Action	ගෙන යාමේ ක්‍රියාව
+	Name:	නාමය:
+	Named Views	නම් කළ දසුන්
+	No drawings here.	මෙහි ඇඳීම් නැත.
+	No objects selected	කිසිදු වස්තුවක් තෝරා නැත
+	No other drawing is open.	වෙනත් කිසිදු ඇඳීමක් විවෘතව නැත.
+	Object:	වස්තුව:
+	Objects	වස්තු
+	Open Drawings	විවෘත ඇඳීම්
+	Open in block editor	බ්ලොක් සංස්කාරකයේ විවෘත කරන්න
+	Other	වෙනත්
+	Page Setup	පිටු සැකසුම
+	Pick point	ලක්ෂ්‍යය තෝරන්න
+	Point Parameter	ලක්ෂ්‍ය පරාමිතිය
+	Preview:	පෙරදසුන:
+	Property:	ගුණාංගය:
+	Redefine	යළි නිර්වචනය කරන්න
+	Refresh	නැවුම් කරන්න
+	Retain	රඳවා ගන්න
+	Scale uniformly	ඒකාකාරව පරිමාණය කරන්න
+	Show Background	පසුබිම පෙන්වන්න
+	Show Ruler	රූලය පෙන්වන්න
+	Show Toolbar	මෙවලම් තීරුව පෙන්වන්න
+	Source	මූලාශ්‍රය
+	Stretch Action	ඇදීමේ ක්‍රියාව
+	Symbol	සංකේතය
+	System variable:	පද්ධති විචල්‍යය:
+	That drawing is no longer open.	එම ඇඳීම තවදුරටත් විවෘතව නැත.
+	The drawings you look at appear here.	ඔබ බලන ඇඳීම් මෙහි දිස් වේ.
+	Up one level	එක් මට්ටමක් ඉහළට
+	Written to {path}	ලියන ලදී: {path}
+	none	කිසිවක් නැත
+	Objects selected: {n}	තෝරාගත් වස්තු: {n}
+	Insert Field...	ක්ෂේත්‍රය ඇතුළු කරන්න...
+	UPPERCASE	ලොකු අකුරු
+	lowercase	කුඩා අකුරු
+	Remove Formatting	ආකෘතිකරණය ඉවත් කරන්න
+	Not equal	අසමාන
+	Almost equal	දළ වශයෙන් සමාන
+	(none)	(කිසිවක් නැත)
+	Uppercase	ලොකු අකුරු
+	Lowercase	කුඩා අකුරු
+	First capital	පළමු අකුර ලොකු
+	Title case	සෑම වචනයකම පළමු අකුර ලොකු
+	Name and extension	නාමය සහ දිගුව
+	Name only	නාමය පමණි
+	Full path	සම්පූර්ණ මාර්ගය
+	Current units	වත්මන් ඒකක
+	Decimal, 0 places	දශම, ස්ථාන 0
+	Decimal, 1 place	දශම, ස්ථාන 1
+	Decimal, 2 places	දශම, ස්ථාන 2
+	Decimal, 3 places	දශම, ස්ථාන 3
+	Decimal, 4 places	දශම, ස්ථාන 4
+	Dialog Pick	සංවාදයෙන් තේරීම
+	Insert View	දසුන ඇතුළු කරන්න
+	VP Layer	දර්ශන කවුළු ස්තරය
+	Update Fields	ක්ෂේත්‍ර යාවත්කාලීන කරන්න

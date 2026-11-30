@@ -1693,3 +1693,94 @@
 	NEW DRAWING	UUSI PIIRUSTUS
 	OPEN	AVAA
 	WORKSPACE	TYÖTILA
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	Tämän niminen lohko on jo olemassa. Määritetäänkö se uudelleen?
+	Action Parameters	Toimintoparametrit
+	Allow exploding	Salli purkaminen
+	Allow press and drag for Lasso	Salli painallus ja veto lassovalintaan
+	Annotative	Merkintä
+	Base point	Peruspiste
+	Behavior	Toiminta
+	Block unit:	Lohkon yksikkö:
+	Block:	Lohko:
+	Change Case	Muuta kirjainkokoa
+	Close the text editor to pick an object for a field.	Sulje tekstieditori valitaksesi objektin kenttää varten.
+	Convert to block	Muunna lohkoksi
+	Date & Time	Päivämäärä ja aika
+	Delete from drawing	Poista piirustuksesta
+	Destination	Kohde
+	Document	Asiakirja
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	Piirrä vapaan käden valinta vetämällä piirustuksessa: oikealle ikkuna, vasemmalle leikkaava ikkuna. Välilyönti vaihtaa Aita-valintaan.
+	Drag to move the text editor	Siirrä tekstieditoria vetämällä
+	Editor Settings	Editorin asetukset
+	Enter to finish	Enter lopettaa
+	Export to PDF	Vie PDF-muotoon
+	Field	Kenttä
+	Field...	Kenttä...
+	Field category:	Kenttäluokka:
+	Field expression:	Kenttälauseke:
+	Field names:	Kenttien nimet:
+	File name and path:	Tiedostonimi ja polku:
+	Folders	Kansiot
+	Folders can't be browsed in the web build.	Kansioita ei voi selata verkkoversiossa.
+	Format:	Muoto:
+	Hyperlink:	Hyperlinkki:
+	Layout Viewports	Asettelun näkymäikkunat
+	Linear Parameter	Lineaarinen parametri
+	Move Action	Siirtotoiminto
+	Name:	Nimi:
+	Named Views	Nimetyt näkymät
+	No drawings here.	Ei piirustuksia täällä.
+	No objects selected	Ei valittuja objekteja
+	No other drawing is open.	Muita piirustuksia ei ole auki.
+	Object:	Objekti:
+	Objects	Objektit
+	Open Drawings	Avoimet piirustukset
+	Open in block editor	Avaa lohkoeditorissa
+	Other	Muut
+	Page Setup	Sivuasetukset
+	Pick point	Poimi piste
+	Point Parameter	Pisteparametri
+	Preview:	Esikatselu:
+	Property:	Ominaisuus:
+	Redefine	Määritä uudelleen
+	Refresh	Päivitä
+	Retain	Säilytä
+	Scale uniformly	Skaalaa tasaisesti
+	Show Background	Näytä tausta
+	Show Ruler	Näytä viivain
+	Show Toolbar	Näytä työkalurivi
+	Source	Lähde
+	Stretch Action	Venytystoiminto
+	Symbol	Symboli
+	System variable:	Järjestelmämuuttuja:
+	That drawing is no longer open.	Se piirustus ei ole enää auki.
+	The drawings you look at appear here.	Katselemasi piirustukset näkyvät tässä.
+	Up one level	Tasoa ylemmäs
+	Written to {path}	Kirjoitettu kohteeseen {path}
+	none	ei mitään
+	Objects selected: {n}	Valittuja objekteja: {n}
+	Insert Field...	Lisää kenttä...
+	UPPERCASE	ISOT KIRJAIMET
+	lowercase	pienet kirjaimet
+	Remove Formatting	Poista muotoilu
+	Not equal	Erisuuri
+	Almost equal	Likimain yhtä suuri
+	(none)	(ei mitään)
+	Uppercase	Isot kirjaimet
+	Lowercase	Pienet kirjaimet
+	First capital	Ensimmäinen iso kirjain
+	Title case	Jokainen sana isolla
+	Name and extension	Nimi ja tunniste
+	Name only	Vain nimi
+	Full path	Koko polku
+	Current units	Nykyiset yksiköt
+	Decimal, 0 places	Desimaali, 0 desimaalia
+	Decimal, 1 place	Desimaali, 1 desimaali
+	Decimal, 2 places	Desimaali, 2 desimaalia
+	Decimal, 3 places	Desimaali, 3 desimaalia
+	Decimal, 4 places	Desimaali, 4 desimaalia
+	Dialog Pick	Valinta valintaikkunasta
+	Insert View	Lisää näkymä
+	VP Layer	NI-taso
+	Update Fields	Päivitä kentät

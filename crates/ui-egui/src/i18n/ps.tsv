@@ -1693,3 +1693,94 @@
 	NEW DRAWING	نوې نقشه
 	OPEN	پرانیستل
 	WORKSPACE	کاري ځای
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	په دې نوم یو بلاک له مخکې شته. بیا دې تعریف شي؟
+	Action Parameters	د کړنې پارامیټرونه
+	Allow exploding	د ټوټه کولو اجازه
+	Allow press and drag for Lasso	د کمند لپاره د کېکاږلو او کش کولو اجازه
+	Annotative	یادښتي
+	Base point	د بنسټ ټکی
+	Behavior	چلند
+	Block unit:	د بلاک واحد:
+	Block:	بلاک:
+	Change Case	د تورو کوچنی او لوی والی بدلول
+	Close the text editor to pick an object for a field.	د فیلډ لپاره د یو شي د ټاکلو لپاره د متن سمونګر بند کړئ.
+	Convert to block	په بلاک اړول
+	Date & Time	نېټه او وخت
+	Delete from drawing	له نقشې ړنګول
+	Destination	منزل
+	Document	لاسوند
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	د لاسي ټاکنې د رسمولو لپاره پر نقشه کش کړئ: ښي لوري ته کړکۍ، کیڼ لوري ته کراسینګ. Space تڼۍ فېنس ته اړوي.
+	Drag to move the text editor	د متن د سمونګر د خوځولو لپاره کش کړئ
+	Editor Settings	د سمونګر تنظیمات
+	Enter to finish	د پای ته رسولو لپاره Enter
+	Export to PDF	PDF ته صادرول
+	Field	فیلډ
+	Field...	فیلډ...
+	Field category:	د فیلډ ډله:
+	Field expression:	د فیلډ افاده:
+	Field names:	د فیلډ نومونه:
+	File name and path:	د فایل نوم او پته:
+	Folders	پوښۍ
+	Folders can't be browsed in the web build.	په وېب نسخه کې پوښۍ نشي کتل کېدای.
+	Format:	بڼه:
+	Hyperlink:	هایپرلینک:
+	Layout Viewports	د لېاوټ ویوپورټونه
+	Linear Parameter	خطي پارامیټر
+	Move Action	د خوځولو کړنه
+	Name:	نوم:
+	Named Views	نوم لرونکي لیدونه
+	No drawings here.	دلته هېڅ نقشه نشته.
+	No objects selected	هېڅ شی نه دی ټاکل شوی
+	No other drawing is open.	بله هېڅ نقشه پرانیستې نه ده.
+	Object:	شی:
+	Objects	شیان
+	Open Drawings	پرانیستې نقشې
+	Open in block editor	د بلاک په سمونګر کې پرانیستل
+	Other	نور
+	Page Setup	د پاڼې تنظیم
+	Pick point	ټکی ټاکل
+	Point Parameter	د ټکي پارامیټر
+	Preview:	مخکتنه:
+	Property:	ځانګړتیا:
+	Redefine	بیا تعریفول
+	Refresh	تازه کول
+	Retain	ساتل
+	Scale uniformly	یوشان پیمانه
+	Show Background	شالید ښودل
+	Show Ruler	خط‌کش ښودل
+	Show Toolbar	د وسایلو پټۍ ښودل
+	Source	سرچینه
+	Stretch Action	د غځولو کړنه
+	Symbol	نښه
+	System variable:	د سیستم متغیر:
+	That drawing is no longer open.	هغه نقشه نور پرانیستې نه ده.
+	The drawings you look at appear here.	هغه نقشې چې تاسو یې ګورئ دلته ښکاري.
+	Up one level	یوه کچه پورته
+	Written to {path}	په {path} کې ولیکل شو
+	none	هېڅ
+	Objects selected: {n}	ټاکل شوي شیان: {n}
+	Insert Field...	فیلډ ورګډول...
+	UPPERCASE	ټول لوی توري
+	lowercase	ټول کوچني توري
+	Remove Formatting	بڼه لرې کول
+	Not equal	نامساوي
+	Almost equal	نږدې مساوي
+	(none)	(هېڅ)
+	Uppercase	لوی توري
+	Lowercase	کوچني توري
+	First capital	لومړی توری لوی
+	Title case	د هر ټکي لومړی توری لوی
+	Name and extension	نوم او پسوند
+	Name only	یوازې نوم
+	Full path	بشپړه پته
+	Current units	اوسني واحدونه
+	Decimal, 0 places	لسیز، 0 ځایونه
+	Decimal, 1 place	لسیز، 1 ځای
+	Decimal, 2 places	لسیز، 2 ځایونه
+	Decimal, 3 places	لسیز، 3 ځایونه
+	Decimal, 4 places	لسیز، 4 ځایونه
+	Dialog Pick	له ډیالوګ څخه ټاکنه
+	Insert View	لید ورګډول
+	VP Layer	د VP پوړ
+	Update Fields	فیلډونه تازه کول

@@ -1693,3 +1693,94 @@
 	NEW DRAWING	ՆՈՐ ԳԾԱԳԻՐ
 	OPEN	ԲԱՑԵԼ
 	WORKSPACE	ԱՇԽԱՏԱՏԱՐԱԾՔ
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	Այս անունով բլոկ արդեն կա. Վերասահմանե՞լ այն
+	Action Parameters	Գործողության պարամետրեր
+	Allow exploding	Թույլատրել մասնատումը
+	Allow press and drag for Lasso	Թույլատրել սեղմել և քաշել լասոյով ընտրության համար
+	Annotative	Անոտացիոն
+	Base point	Բազային կետ
+	Behavior	Վարքագիծ
+	Block unit:	Բլոկի միավոր:
+	Block:	Բլոկ:
+	Change Case	Փոխել տառերի չափը
+	Close the text editor to pick an object for a field.	Փակեք տեքստի խմբագրիչը՝ դաշտի համար օբյեկտ ընտրելու համար.
+	Convert to block	Փոխարկել բլոկի
+	Date & Time	Ամսաթիվ և ժամ
+	Delete from drawing	Ջնջել գծագրից
+	Destination	Նպատակակետ
+	Document	Փաստաթուղթ
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	Քաշեք գծագրի վրա՝ ազատ ձեռքով ընտրություն գծելու համար. դեպի աջ՝ շրջանակով ընտրություն, դեպի ձախ՝ հատող ընտրություն. Space ստեղնը անցնում է ցանկապատով ընտրության.
+	Drag to move the text editor	Քաշեք՝ տեքստի խմբագրիչը տեղափոխելու համար
+	Editor Settings	Խմբագրիչի կարգավորումներ
+	Enter to finish	Enter՝ ավարտելու համար
+	Export to PDF	Արտահանել PDF
+	Field	Դաշտ
+	Field...	Դաշտ...
+	Field category:	Դաշտի կատեգորիա:
+	Field expression:	Դաշտի արտահայտություն:
+	Field names:	Դաշտերի անուններ:
+	File name and path:	Ֆայլի անուն և ուղի:
+	Folders	Թղթապանակներ
+	Folders can't be browsed in the web build.	Վեբ տարբերակում թղթապանակները հնարավոր չէ դիտել.
+	Format:	Ձևաչափ:
+	Hyperlink:	Հիպերհղում:
+	Layout Viewports	Դասավորության դիտապատուհաններ
+	Linear Parameter	Գծային պարամետր
+	Move Action	Տեղափոխման գործողություն
+	Name:	Անուն:
+	Named Views	Անվանված տեսքեր
+	No drawings here.	Այստեղ գծագրեր չկան.
+	No objects selected	Օբյեկտներ ընտրված չեն
+	No other drawing is open.	Այլ գծագիր բացված չէ.
+	Object:	Օբյեկտ:
+	Objects	Օբյեկտներ
+	Open Drawings	Բաց գծագրեր
+	Open in block editor	Բացել բլոկների խմբագրիչում
+	Other	Այլ
+	Page Setup	Էջի կարգավորում
+	Pick point	Նշել կետ
+	Point Parameter	Կետային պարամետր
+	Preview:	Նախադիտում:
+	Property:	Հատկություն:
+	Redefine	Վերասահմանել
+	Refresh	Թարմացնել
+	Retain	Պահպանել
+	Scale uniformly	Մասշտաբավորել միատեսակ
+	Show Background	Ցույց տալ ֆոնը
+	Show Ruler	Ցույց տալ քանոնը
+	Show Toolbar	Ցույց տալ գործիքագոտին
+	Source	Աղբյուր
+	Stretch Action	Ձգման գործողություն
+	Symbol	Նշան
+	System variable:	Համակարգային փոփոխական:
+	That drawing is no longer open.	Այդ գծագիրն այլևս բաց չէ.
+	The drawings you look at appear here.	Ձեր դիտած գծագրերը հայտնվում են այստեղ.
+	Up one level	Մեկ մակարդակ վեր
+	Written to {path}	Գրվել է՝ {path}
+	none	ոչ մեկը
+	Objects selected: {n}	Ընտրված օբյեկտներ: {n}
+	Insert Field...	Ներդնել դաշտ...
+	UPPERCASE	ՄԵԾԱՏԱՌԵՐ
+	lowercase	փոքրատառեր
+	Remove Formatting	Հեռացնել ձևաչափումը
+	Not equal	Հավասար չէ
+	Almost equal	Մոտավորապես հավասար
+	(none)	(ոչ մեկը)
+	Uppercase	Մեծատառ
+	Lowercase	Փոքրատառ
+	First capital	Առաջին տառը մեծատառ
+	Title case	Յուրաքանչյուր բառի առաջին տառը մեծատառ
+	Name and extension	Անուն և ընդլայնում
+	Name only	Միայն անուն
+	Full path	Ամբողջական ուղի
+	Current units	Ընթացիկ միավորներ
+	Decimal, 0 places	Տասնորդական, 0 նիշ
+	Decimal, 1 place	Տասնորդական, 1 նիշ
+	Decimal, 2 places	Տասնորդական, 2 նիշ
+	Decimal, 3 places	Տասնորդական, 3 նիշ
+	Decimal, 4 places	Տասնորդական, 4 նիշ
+	Dialog Pick	Ընտրել երկխոսությունից
+	Insert View	Ներդնել տեսք
+	VP Layer	Դիտապատուհանի շերտ
+	Update Fields	Թարմացնել դաշտերը

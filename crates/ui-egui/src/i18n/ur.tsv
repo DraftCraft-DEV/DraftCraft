@@ -1693,3 +1693,94 @@
 	NEW DRAWING	نئی ڈرائنگ
 	OPEN	کھولیں
 	WORKSPACE	ورک اسپیس
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	اس نام کا بلاک پہلے سے موجود ہے۔ کیا اس کی دوبارہ تعریف کی جائے؟
+	Action Parameters	عمل کے پیرامیٹرز
+	Allow exploding	منتشر کرنے کی اجازت دیں
+	Allow press and drag for Lasso	لاسو کے لیے دبا کر گھسیٹنے کی اجازت دیں
+	Annotative	تشریحی
+	Base point	بنیادی نقطہ
+	Behavior	رویہ
+	Block unit:	بلاک کی اکائی:
+	Block:	بلاک:
+	Change Case	حروف کی بڑائی چھوٹائی تبدیل کریں
+	Close the text editor to pick an object for a field.	فیلڈ کے لیے آبجیکٹ چننے کے لیے متن ایڈیٹر بند کریں۔
+	Convert to block	بلاک میں تبدیل کریں
+	Date & Time	تاریخ اور وقت
+	Delete from drawing	ڈرائنگ سے حذف کریں
+	Destination	منزل
+	Document	دستاویز
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	فری ہینڈ انتخاب بنانے کے لیے ڈرائنگ پر گھسیٹیں: دائیں جانب ونڈو، بائیں جانب کراسنگ۔ Space دبانے سے فینس پر چلے جاتے ہیں۔
+	Drag to move the text editor	متن ایڈیٹر منتقل کرنے کے لیے گھسیٹیں
+	Editor Settings	ایڈیٹر کی ترتیبات
+	Enter to finish	ختم کرنے کے لیے Enter
+	Export to PDF	PDF میں برآمد کریں
+	Field	فیلڈ
+	Field...	فیلڈ...
+	Field category:	فیلڈ کا زمرہ:
+	Field expression:	فیلڈ کی عبارت:
+	Field names:	فیلڈ کے نام:
+	File name and path:	فائل کا نام اور راستہ:
+	Folders	فولڈرز
+	Folders can't be browsed in the web build.	ویب ورژن میں فولڈرز براؤز نہیں کیے جا سکتے۔
+	Format:	فارمیٹ:
+	Hyperlink:	ہائپر لنک:
+	Layout Viewports	لے آؤٹ ویو پورٹس
+	Linear Parameter	خطی پیرامیٹر
+	Move Action	منتقلی کا عمل
+	Name:	نام:
+	Named Views	نام والے مناظر
+	No drawings here.	یہاں کوئی ڈرائنگ نہیں۔
+	No objects selected	کوئی آبجیکٹ منتخب نہیں
+	No other drawing is open.	کوئی دوسری ڈرائنگ کھلی نہیں ہے۔
+	Object:	آبجیکٹ:
+	Objects	آبجیکٹس
+	Open Drawings	کھلی ڈرائنگز
+	Open in block editor	بلاک ایڈیٹر میں کھولیں
+	Other	دیگر
+	Page Setup	صفحہ سیٹ اپ
+	Pick point	نقطہ چنیں
+	Point Parameter	نقطہ پیرامیٹر
+	Preview:	پیش منظر:
+	Property:	خصوصیت:
+	Redefine	دوبارہ تعریف کریں
+	Refresh	ریفریش کریں
+	Retain	برقرار رکھیں
+	Scale uniformly	یکساں پیمانہ
+	Show Background	پس منظر دکھائیں
+	Show Ruler	رولر دکھائیں
+	Show Toolbar	ٹول بار دکھائیں
+	Source	ماخذ
+	Stretch Action	کھینچنے کا عمل
+	Symbol	علامت
+	System variable:	سسٹم متغیر:
+	That drawing is no longer open.	وہ ڈرائنگ اب کھلی نہیں ہے۔
+	The drawings you look at appear here.	آپ جو ڈرائنگز دیکھتے ہیں وہ یہاں ظاہر ہوتی ہیں۔
+	Up one level	ایک سطح اوپر
+	Written to {path}	یہاں لکھا گیا: {path}
+	none	کوئی نہیں
+	Objects selected: {n}	منتخب آبجیکٹس: {n}
+	Insert Field...	فیلڈ داخل کریں...
+	UPPERCASE	تمام بڑے حروف
+	lowercase	تمام چھوٹے حروف
+	Remove Formatting	فارمیٹنگ ہٹائیں
+	Not equal	برابر نہیں
+	Almost equal	تقریباً برابر
+	(none)	(کوئی نہیں)
+	Uppercase	بڑے حروف
+	Lowercase	چھوٹے حروف
+	First capital	پہلا حرف بڑا
+	Title case	ہر لفظ کا پہلا حرف بڑا
+	Name and extension	نام اور ایکسٹینشن
+	Name only	صرف نام
+	Full path	مکمل راستہ
+	Current units	موجودہ اکائیاں
+	Decimal, 0 places	اعشاری، 0 مقامات
+	Decimal, 1 place	اعشاری، 1 مقام
+	Decimal, 2 places	اعشاری، 2 مقامات
+	Decimal, 3 places	اعشاری، 3 مقامات
+	Decimal, 4 places	اعشاری، 4 مقامات
+	Dialog Pick	ڈائیلاگ سے انتخاب
+	Insert View	منظر داخل کریں
+	VP Layer	ویو پورٹ پرت
+	Update Fields	فیلڈز اپ ڈیٹ کریں

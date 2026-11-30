@@ -1693,3 +1693,94 @@
 	NEW DRAWING	NÝ TEIKNING
 	OPEN	OPNA
 	WORKSPACE	VINNUSVÆÐI
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	Blokk með þessu heiti er þegar til. Viltu endurskilgreina hana?
+	Action Parameters	Aðgerðastikar
+	Allow exploding	Leyfa sundrun
+	Allow press and drag for Lasso	Leyfa að ýta og draga fyrir snöru
+	Annotative	Skýringar
+	Base point	Grunnpunktur
+	Behavior	Hegðun
+	Block unit:	Eining blokkar:
+	Block:	Blokk:
+	Change Case	Breyta há-/lágstöfum
+	Close the text editor to pick an object for a field.	Lokaðu textaritlinum til að velja hlut fyrir svæði.
+	Convert to block	Umbreyta í blokk
+	Date & Time	Dagsetning og tími
+	Delete from drawing	Eyða úr teikningu
+	Destination	Áfangastaður
+	Document	Skjal
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	Dragðu á teikningunni til að draga fríhendisval: til hægri gluggi, til vinstri skurðargluggi. Bilslá skiptir yfir í Girðingu.
+	Drag to move the text editor	Dragðu til að færa textaritilinn
+	Editor Settings	Stillingar ritils
+	Enter to finish	Enter til að ljúka
+	Export to PDF	Flytja út í PDF
+	Field	Svæði
+	Field...	Svæði...
+	Field category:	Flokkur svæðis:
+	Field expression:	Segð svæðis:
+	Field names:	Heiti svæða:
+	File name and path:	Skráarheiti og slóð:
+	Folders	Möppur
+	Folders can't be browsed in the web build.	Ekki er hægt að vafra um möppur í vefútgáfunni.
+	Format:	Snið:
+	Hyperlink:	Tengill:
+	Layout Viewports	Skoðunargluggar útlits
+	Linear Parameter	Línulegur stiki
+	Move Action	Færsluaðgerð
+	Name:	Heiti:
+	Named Views	Nefndar sýnir
+	No drawings here.	Engar teikningar hér.
+	No objects selected	Engir hlutir valdir
+	No other drawing is open.	Engin önnur teikning er opin.
+	Object:	Hlutur:
+	Objects	Hlutir
+	Open Drawings	Opnar teikningar
+	Open in block editor	Opna í blokkaritli
+	Other	Annað
+	Page Setup	Síðuuppsetning
+	Pick point	Velja punkt
+	Point Parameter	Punktstiki
+	Preview:	Forskoðun:
+	Property:	Eiginleiki:
+	Redefine	Endurskilgreina
+	Refresh	Endurnýja
+	Retain	Halda
+	Scale uniformly	Skala jafnt
+	Show Background	Sýna bakgrunn
+	Show Ruler	Sýna reglustiku
+	Show Toolbar	Sýna tækjastiku
+	Source	Uppruni
+	Stretch Action	Teygjuaðgerð
+	Symbol	Tákn
+	System variable:	Kerfisbreyta:
+	That drawing is no longer open.	Sú teikning er ekki lengur opin.
+	The drawings you look at appear here.	Teikningarnar sem þú skoðar birtast hér.
+	Up one level	Upp um eitt stig
+	Written to {path}	Skrifað í {path}
+	none	ekkert
+	Objects selected: {n}	Valdir hlutir: {n}
+	Insert Field...	Setja inn svæði...
+	UPPERCASE	HÁSTAFIR
+	lowercase	lágstafir
+	Remove Formatting	Fjarlægja snið
+	Not equal	Ekki jafnt
+	Almost equal	Um það bil jafnt
+	(none)	(ekkert)
+	Uppercase	Hástafir
+	Lowercase	Lágstafir
+	First capital	Fyrsti stafur hástafur
+	Title case	Hástafur í hverju orði
+	Name and extension	Heiti og skráarending
+	Name only	Aðeins heiti
+	Full path	Full slóð
+	Current units	Núverandi einingar
+	Decimal, 0 places	Tugabrot, 0 aukastafir
+	Decimal, 1 place	Tugabrot, 1 aukastafur
+	Decimal, 2 places	Tugabrot, 2 aukastafir
+	Decimal, 3 places	Tugabrot, 3 aukastafir
+	Decimal, 4 places	Tugabrot, 4 aukastafir
+	Dialog Pick	Velja úr glugga
+	Insert View	Setja inn sýn
+	VP Layer	Gluggalag
+	Update Fields	Uppfæra svæði

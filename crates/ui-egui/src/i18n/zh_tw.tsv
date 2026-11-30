@@ -1647,3 +1647,94 @@ menu	CAD Standards	CAD 標準
 	Imperial	英制
 	A new drawing in millimeters	以公釐為單位的新圖形
 	A new drawing in inches	以英寸為單位的新圖形
+	Dialog Pick	對話方塊拾取
+	Field	欄位
+	Field...	欄位...
+	Update Fields	更新欄位
+	Linear Parameter	線性參數
+	Point Parameter	點參數
+	Move Action	移動動作
+	Stretch Action	拉伸動作
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	已存在同名的圖塊。要重新定義嗎？
+	Action Parameters	動作參數
+	Allow exploding	允許分解
+	Allow press and drag for Lasso	允許按住並拖曳進行套索選取
+	Annotative	可註解
+	Base point	基點
+	Behavior	行為
+	Block unit:	圖塊單位：
+	Block:	圖塊：
+	Change Case	變更大小寫
+	Close the text editor to pick an object for a field.	關閉文字編輯器以便為欄位拾取物件。
+	Convert to block	轉換為圖塊
+	Date & Time	日期和時間
+	Delete from drawing	從圖形中刪除
+	Destination	目標
+	Document	文件
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	在圖形上拖曳以繪製徒手選取範圍：向右拖曳為視窗選取，向左拖曳為交叉選取。按空白鍵切換為籬選。
+	Drag to move the text editor	拖曳以移動文字編輯器
+	Editor Settings	編輯器設定
+	Enter to finish	Enter 完成
+	Export to PDF	匯出為 PDF
+	Field category:	欄位類別：
+	Field expression:	欄位運算式：
+	Field names:	欄位名稱：
+	File name and path:	檔案名稱和路徑：
+	Folders	資料夾
+	Folders can't be browsed in the web build.	網頁版無法瀏覽資料夾。
+	Format:	格式：
+	Hyperlink:	超連結：
+	Layout Viewports	配置視埠
+	Name:	名稱：
+	Named Views	命名視圖
+	No drawings here.	這裡沒有圖形。
+	No objects selected	未選擇物件
+	No other drawing is open.	沒有開啟其他圖形。
+	Object:	物件：
+	Objects	物件
+	Open Drawings	開啟的圖形
+	Open in block editor	在圖塊編輯器中開啟
+	Other	其他
+	Page Setup	頁面設定
+	Pick point	拾取點
+	Preview:	預覽：
+	Property:	性質：
+	Redefine	重新定義
+	Refresh	重新整理
+	Retain	保留
+	Scale uniformly	均勻縮放
+	Show Background	顯示背景
+	Show Ruler	顯示尺規
+	Show Toolbar	顯示工具列
+	Source	來源
+	Symbol	符號
+	System variable:	系統變數：
+	That drawing is no longer open.	該圖形已不再開啟。
+	The drawings you look at appear here.	您檢視過的圖形會顯示在這裡。
+	Up one level	上移一層
+	Written to {path}	已寫入 {path}
+	none	無
+	Objects selected: {n}	已選擇物件: {n}
+	Insert Field...	插入欄位...
+	UPPERCASE	全部大寫
+	lowercase	全部小寫
+	Remove Formatting	移除格式
+	Not equal	不等於
+	Almost equal	約等於
+	(none)	（無）
+	Uppercase	大寫
+	Lowercase	小寫
+	First capital	句首字母大寫
+	Title case	每個單字首字母大寫
+	Name and extension	名稱和副檔名
+	Name only	僅名稱
+	Full path	完整路徑
+	Current units	目前單位
+	Decimal, 0 places	十進制，0 位小數
+	Decimal, 1 place	十進制，1 位小數
+	Decimal, 2 places	十進制，2 位小數
+	Decimal, 3 places	十進制，3 位小數
+	Decimal, 4 places	十進制，4 位小數
+	Insert View	插入視圖
+	VP Layer	視埠圖層

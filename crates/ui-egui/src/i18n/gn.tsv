@@ -1693,3 +1693,94 @@
 	NEW DRAWING	TA'ÃNGAHAI PYAHU
 	OPEN	MBOJURUJA
 	WORKSPACE	TEMBIAPOHA
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	Oĩma peteĩ bloque ko téra reheve. ¿Emyesakã jey?
+	Action Parameters	Tembiapo parámetro
+	Allow exploding	Moneĩ mbosarambi
+	Allow press and drag for Lasso	Moneĩ ejopy ha egueraha jeporavo lazo-pe g̃uarã
+	Annotative	Anotativo
+	Base point	Kyta pyenda
+	Behavior	Teko
+	Block unit:	Bloque unidad:
+	Block:	Bloque:
+	Change Case	Moambue tai tuicha/michĩ
+	Close the text editor to pick an object for a field.	Emboty moñe'ẽrã mbosako'iha eiporavo hag̃ua peteĩ mba'e campo-pe g̃uarã.
+	Convert to block	Mbohasa bloque-pe
+	Date & Time	Ára ha aravo
+	Delete from drawing	Mboguete ta'ãngahaigui
+	Destination	Ojehupytytáva
+	Document	Kuatiañe'ẽ
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	Egueraha ta'ãngahai ári ejapo hag̃ua jeporavo po rupi: akatúa gotyo ovetã, asu gotyo ojekurusúva. Space omoambue jeporavo kora rupi.
+	Drag to move the text editor	Egueraha emongu'e hag̃ua moñe'ẽrã mbosako'iha
+	Editor Settings	Mbosako'iha ñemboheko
+	Enter to finish	Enter emohu'ã hag̃ua
+	Export to PDF	Guerahauka PDF-pe
+	Field	Campo
+	Field...	Campo...
+	Field category:	Campo aty:
+	Field expression:	Campo expresión:
+	Field names:	Campokuéra réra:
+	File name and path:	Marandurenda réra ha rape:
+	Folders	Ñongatuhakuéra
+	Folders can't be browsed in the web build.	Ndaikatúi ojeheka ñongatuhakuérape web versión-pe.
+	Format:	Formato:
+	Hyperlink:	Hiperenlace:
+	Layout Viewports	Presentación ovetã gráfica
+	Linear Parameter	Parámetro lineal
+	Move Action	Mongu'e tembiapo
+	Name:	Téra:
+	Named Views	Jehecha héra reheve
+	No drawings here.	Ndaipóri ta'ãngahai ko'ápe.
+	No objects selected	Ndaipóri mba'e poravopyre
+	No other drawing is open.	Ndaipóri ambue ta'ãngahai ijurujáva.
+	Object:	Mba'e:
+	Objects	Mba'ekuéra
+	Open Drawings	Ta'ãngahai ijurujáva
+	Open in block editor	Mbojuruja bloque mbosako'ihápe
+	Other	Ambue
+	Page Setup	Kuatiarogue ñemboheko
+	Pick point	Poravo kyta
+	Point Parameter	Kyta parámetro
+	Preview:	Jehecha raẽ:
+	Property:	Propiedad:
+	Redefine	Myesakã jey
+	Refresh	Mbopyahu
+	Retain	Ñongatu
+	Scale uniformly	Escala joja
+	Show Background	Hechauka fondo
+	Show Ruler	Hechauka regla
+	Show Toolbar	Hechauka tembipuru renda
+	Source	Ypyguáva
+	Stretch Action	Mbopuku tembiapo
+	Symbol	Techaukaha
+	System variable:	Sistema variable:
+	That drawing is no longer open.	Upe ta'ãngahai ndaijurujavéima.
+	The drawings you look at appear here.	Ta'ãngahai rehecháva ojehechauka ko'ápe.
+	Up one level	Peteĩ nivel yvate gotyo
+	Written to {path}	Ojehai ko'ápe: {path}
+	none	mba'eve
+	Objects selected: {n}	Mba'e poravopyre: {n}
+	Insert Field...	Moinge campo...
+	UPPERCASE	TAI TUICHA
+	lowercase	tai michĩ
+	Remove Formatting	Mboguete formato
+	Not equal	Nojojái
+	Almost equal	Haimete ojoja
+	(none)	(mba'eve)
+	Uppercase	Tai tuicha
+	Lowercase	Tai michĩ
+	First capital	Tai peteĩha tuicha
+	Title case	Ñe'ẽ ñavõ tai peteĩha tuicha
+	Name and extension	Téra ha extensión
+	Name only	Téra añoite
+	Full path	Rape opaite
+	Current units	Unidad ko'ag̃agua
+	Decimal, 0 places	Decimal, 0 tenda
+	Decimal, 1 place	Decimal, 1 tenda
+	Decimal, 2 places	Decimal, 2 tenda
+	Decimal, 3 places	Decimal, 3 tenda
+	Decimal, 4 places	Decimal, 4 tenda
+	Dialog Pick	Poravo diálogo rupi
+	Insert View	Moinge jehecha
+	VP Layer	Ovetã gráfica capa
+	Update Fields	Mbohekopyahu campokuéra

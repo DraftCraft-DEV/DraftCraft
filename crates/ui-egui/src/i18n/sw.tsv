@@ -1693,3 +1693,94 @@
 	NEW DRAWING	MCHORO MPYA
 	OPEN	FUNGUA
 	WORKSPACE	ENEO LA KAZI
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	Bloku yenye jina hili tayari ipo. Uifafanue upya?
+	Action Parameters	Vigezo vya kitendo
+	Allow exploding	Ruhusu kupasua
+	Allow press and drag for Lasso	Ruhusu kubonyeza na kuburuta kwa uteuzi wa kitanzi
+	Annotative	Ya maelezo
+	Base point	Nukta ya msingi
+	Behavior	Tabia
+	Block unit:	Vipimo vya bloku:
+	Block:	Bloku:
+	Change Case	Badilisha herufi kubwa/ndogo
+	Close the text editor to pick an object for a field.	Funga kihariri cha maandishi ili kuchagua kitu kwa uga.
+	Convert to block	Geuza kuwa bloku
+	Date & Time	Tarehe na saa
+	Delete from drawing	Futa kutoka kwenye mchoro
+	Destination	Kulengwa
+	Document	Hati
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	Buruta kwenye mchoro kuchora uteuzi wa mkono huru: kuelekea kulia ni dirisha, kuelekea kushoto ni kukatiza. Space hubadilisha kwenda uteuzi wa uzio.
+	Drag to move the text editor	Buruta kusogeza kihariri cha maandishi
+	Editor Settings	Mipangilio ya kihariri
+	Enter to finish	Enter kumaliza
+	Export to PDF	Hamisha kwenda PDF
+	Field	Uga
+	Field...	Uga...
+	Field category:	Kategoria ya uga:
+	Field expression:	Usemi wa uga:
+	Field names:	Majina ya nyuga:
+	File name and path:	Jina la faili na njia:
+	Folders	Folda
+	Folders can't be browsed in the web build.	Folda haziwezi kuvinjariwa katika toleo la wavuti.
+	Format:	Muundo:
+	Hyperlink:	Kiungo:
+	Layout Viewports	Madirisha-tazamo ya mpangilio wa ukurasa
+	Linear Parameter	Kigezo cha mstari
+	Move Action	Kitendo cha kusogeza
+	Name:	Jina:
+	Named Views	Mionekano yenye majina
+	No drawings here.	Hakuna michoro hapa.
+	No objects selected	Hakuna vitu vilivyochaguliwa
+	No other drawing is open.	Hakuna mchoro mwingine uliofunguliwa.
+	Object:	Kitu:
+	Objects	Vitu
+	Open Drawings	Michoro iliyofunguliwa
+	Open in block editor	Fungua katika kihariri cha bloku
+	Other	Nyingine
+	Page Setup	Usanidi wa ukurasa
+	Pick point	Chagua nukta
+	Point Parameter	Kigezo cha nukta
+	Preview:	Hakiki:
+	Property:	Sifa:
+	Redefine	Fafanua upya
+	Refresh	Onyesha upya
+	Retain	Bakiza
+	Scale uniformly	Badilisha kipimo kwa usawa
+	Show Background	Onyesha mandharinyuma
+	Show Ruler	Onyesha rula
+	Show Toolbar	Onyesha upau wa zana
+	Source	Chanzo
+	Stretch Action	Kitendo cha kunyoosha
+	Symbol	Alama
+	System variable:	Kigeu cha mfumo:
+	That drawing is no longer open.	Mchoro huo haujafunguliwa tena.
+	The drawings you look at appear here.	Michoro unayoitazama huonekana hapa.
+	Up one level	Panda ngazi moja
+	Written to {path}	Imeandikwa kwenye {path}
+	none	hakuna
+	Objects selected: {n}	Vitu vilivyochaguliwa: {n}
+	Insert Field...	Ingiza uga...
+	UPPERCASE	HERUFI KUBWA
+	lowercase	herufi ndogo
+	Remove Formatting	Ondoa uumbizaji
+	Not equal	Si sawa
+	Almost equal	Karibu sawa
+	(none)	(hakuna)
+	Uppercase	Herufi kubwa
+	Lowercase	Herufi ndogo
+	First capital	Herufi ya kwanza kubwa
+	Title case	Herufi ya kwanza ya kila neno kubwa
+	Name and extension	Jina na kiendelezi
+	Name only	Jina tu
+	Full path	Njia kamili
+	Current units	Vipimo vya sasa
+	Decimal, 0 places	Desimali, tarakimu 0
+	Decimal, 1 place	Desimali, tarakimu 1
+	Decimal, 2 places	Desimali, tarakimu 2
+	Decimal, 3 places	Desimali, tarakimu 3
+	Decimal, 4 places	Desimali, tarakimu 4
+	Dialog Pick	Chagua kwa kisanduku cha mazungumzo
+	Insert View	Ingiza mwonekano
+	VP Layer	Tabaka la VP
+	Update Fields	Sasisha nyuga

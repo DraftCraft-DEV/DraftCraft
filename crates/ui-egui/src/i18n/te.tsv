@@ -1693,3 +1693,94 @@
 	NEW DRAWING	కొత్త డ్రాయింగ్
 	OPEN	తెరువు
 	WORKSPACE	వర్క్‌స్పేస్
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	ఈ పేరుతో ఒక బ్లాక్ ఇప్పటికే ఉంది. దాన్ని పునర్నిర్వచించాలా?
+	Action Parameters	చర్య పరామితులు
+	Allow exploding	విడదీయడానికి అనుమతించు
+	Allow press and drag for Lasso	లాసో కోసం నొక్కి లాగడానికి అనుమతించు
+	Annotative	ఉల్లేఖన
+	Base point	ఆధార బిందువు
+	Behavior	ప్రవర్తన
+	Block unit:	బ్లాక్ యూనిట్:
+	Block:	బ్లాక్:
+	Change Case	కేస్ మార్చు
+	Close the text editor to pick an object for a field.	ఫీల్డ్ కోసం వస్తువును ఎంచుకోవడానికి వచన ఎడిటర్‌ను మూసివేయండి.
+	Convert to block	బ్లాక్‌గా మార్చు
+	Date & Time	తేదీ మరియు సమయం
+	Delete from drawing	డ్రాయింగ్ నుండి తొలగించు
+	Destination	గమ్యం
+	Document	పత్రం
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	ఫ్రీహ్యాండ్ ఎంపికను గీయడానికి డ్రాయింగ్‌పై లాగండి: కుడివైపుకు లాగితే విండో, ఎడమవైపుకు లాగితే క్రాసింగ్. స్పేస్ నొక్కితే ఫెన్స్ ఎంపికకు మారుతుంది.
+	Drag to move the text editor	వచన ఎడిటర్‌ను తరలించడానికి లాగండి
+	Editor Settings	ఎడిటర్ సెట్టింగ్‌లు
+	Enter to finish	ముగించడానికి Enter
+	Export to PDF	PDFకి ఎగుమతి చేయి
+	Field	ఫీల్డ్
+	Field...	ఫీల్డ్...
+	Field category:	ఫీల్డ్ వర్గం:
+	Field expression:	ఫీల్డ్ వ్యక్తీకరణ:
+	Field names:	ఫీల్డ్ పేర్లు:
+	File name and path:	ఫైల్ పేరు మరియు పాత్:
+	Folders	ఫోల్డర్‌లు
+	Folders can't be browsed in the web build.	వెబ్ వెర్షన్‌లో ఫోల్డర్‌లను బ్రౌజ్ చేయలేరు.
+	Format:	ఫార్మాట్:
+	Hyperlink:	హైపర్‌లింక్:
+	Layout Viewports	లేఅవుట్ వ్యూపోర్ట్‌లు
+	Linear Parameter	రేఖీయ పరామితి
+	Move Action	తరలింపు చర్య
+	Name:	పేరు:
+	Named Views	పేరు గల వీక్షణలు
+	No drawings here.	ఇక్కడ డ్రాయింగ్‌లు లేవు.
+	No objects selected	వస్తువులు ఎంచుకోలేదు
+	No other drawing is open.	వేరే ఏ డ్రాయింగ్ తెరిచి లేదు.
+	Object:	వస్తువు:
+	Objects	వస్తువులు
+	Open Drawings	తెరిచిన డ్రాయింగ్‌లు
+	Open in block editor	బ్లాక్ ఎడిటర్‌లో తెరువు
+	Other	ఇతర
+	Page Setup	పేజీ సెటప్
+	Pick point	బిందువును ఎంచుకో
+	Point Parameter	బిందువు పరామితి
+	Preview:	ప్రివ్యూ:
+	Property:	లక్షణం:
+	Redefine	పునర్నిర్వచించు
+	Refresh	రిఫ్రెష్ చేయి
+	Retain	అలాగే ఉంచు
+	Scale uniformly	ఏకరీతిగా స్కేల్ చేయి
+	Show Background	నేపథ్యాన్ని చూపు
+	Show Ruler	రూలర్‌ను చూపు
+	Show Toolbar	టూల్‌బార్‌ను చూపు
+	Source	సోర్స్
+	Stretch Action	సాగదీత చర్య
+	Symbol	చిహ్నం
+	System variable:	సిస్టమ్ వేరియబుల్:
+	That drawing is no longer open.	ఆ డ్రాయింగ్ ఇప్పుడు తెరిచి లేదు.
+	The drawings you look at appear here.	మీరు చూసే డ్రాయింగ్‌లు ఇక్కడ కనిపిస్తాయి.
+	Up one level	ఒక స్థాయి పైకి
+	Written to {path}	రాయబడింది: {path}
+	none	ఏదీ లేదు
+	Objects selected: {n}	ఎంచుకున్న వస్తువులు: {n}
+	Insert Field...	ఫీల్డ్‌ను చొప్పించు...
+	UPPERCASE	పెద్ద అక్షరాలు
+	lowercase	చిన్న అక్షరాలు
+	Remove Formatting	ఫార్మాటింగ్‌ను తీసివేయి
+	Not equal	సమానం కాదు
+	Almost equal	దాదాపు సమానం
+	(none)	(ఏదీ లేదు)
+	Uppercase	పెద్ద అక్షరాలు
+	Lowercase	చిన్న అక్షరాలు
+	First capital	మొదటి అక్షరం పెద్దది
+	Title case	ప్రతి పదం మొదటి అక్షరం పెద్దది
+	Name and extension	పేరు మరియు పొడిగింపు
+	Name only	పేరు మాత్రమే
+	Full path	పూర్తి పాత్
+	Current units	ప్రస్తుత యూనిట్‌లు
+	Decimal, 0 places	దశాంశ, 0 స్థానాలు
+	Decimal, 1 place	దశాంశ, 1 స్థానం
+	Decimal, 2 places	దశాంశ, 2 స్థానాలు
+	Decimal, 3 places	దశాంశ, 3 స్థానాలు
+	Decimal, 4 places	దశాంశ, 4 స్థానాలు
+	Dialog Pick	డైలాగ్ నుండి ఎంపిక
+	Insert View	వీక్షణను చొప్పించు
+	VP Layer	వ్యూపోర్ట్ లేయర్
+	Update Fields	ఫీల్డ్‌లను నవీకరించు

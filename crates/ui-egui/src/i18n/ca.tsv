@@ -1693,3 +1693,94 @@
 	NEW DRAWING	DIBUIX NOU
 	OPEN	OBRE
 	WORKSPACE	ESPAI DE TREBALL
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	Ja existeix un bloc amb aquest nom. Voleu redefinir-lo?
+	Action Parameters	Paràmetres d'acció
+	Allow exploding	Permet descompondre
+	Allow press and drag for Lasso	Permet prémer i arrossegar per al llaç
+	Annotative	Anotatiu
+	Base point	Punt base
+	Behavior	Comportament
+	Block unit:	Unitat del bloc:
+	Block:	Bloc:
+	Change Case	Canvia majúscules/minúscules
+	Close the text editor to pick an object for a field.	Tanqueu l'editor de text per triar un objecte per a un camp.
+	Convert to block	Converteix en bloc
+	Date & Time	Data i hora
+	Delete from drawing	Suprimeix del dibuix
+	Destination	Destinació
+	Document	Document
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	Arrossegueu sobre el dibuix per traçar una selecció a mà alçada: cap a la dreta una finestra, cap a l'esquerra una finestra de captura. La barra espaiadora canvia a Tanca.
+	Drag to move the text editor	Arrossegueu per moure l'editor de text
+	Editor Settings	Paràmetres de l'editor
+	Enter to finish	Retorn per acabar
+	Export to PDF	Exporta a PDF
+	Field	Camp
+	Field...	Camp...
+	Field category:	Categoria del camp:
+	Field expression:	Expressió del camp:
+	Field names:	Noms de camp:
+	File name and path:	Nom i camí del fitxer:
+	Folders	Carpetes
+	Folders can't be browsed in the web build.	A la versió web no es poden explorar carpetes.
+	Format:	Format:
+	Hyperlink:	Hiperenllaç:
+	Layout Viewports	Finestres gràfiques de presentació
+	Linear Parameter	Paràmetre lineal
+	Move Action	Acció Desplaça
+	Name:	Nom:
+	Named Views	Vistes amb nom
+	No drawings here.	Aquí no hi ha cap dibuix.
+	No objects selected	Cap objecte seleccionat
+	No other drawing is open.	No hi ha cap altre dibuix obert.
+	Object:	Objecte:
+	Objects	Objectes
+	Open Drawings	Dibuixos oberts
+	Open in block editor	Obre a l'editor de blocs
+	Other	Altres
+	Page Setup	Configuració de pàgina
+	Pick point	Designa un punt
+	Point Parameter	Paràmetre de punt
+	Preview:	Vista prèvia:
+	Property:	Propietat:
+	Redefine	Redefineix
+	Refresh	Refresca
+	Retain	Conserva
+	Scale uniformly	Escala uniforme
+	Show Background	Mostra el fons
+	Show Ruler	Mostra el regle
+	Show Toolbar	Mostra la barra d'eines
+	Source	Origen
+	Stretch Action	Acció Estira
+	Symbol	Símbol
+	System variable:	Variable de sistema:
+	That drawing is no longer open.	Aquell dibuix ja no està obert.
+	The drawings you look at appear here.	Aquí apareixen els dibuixos que consulteu.
+	Up one level	Un nivell amunt
+	Written to {path}	Escrit a {path}
+	none	cap
+	Objects selected: {n}	Objectes seleccionats: {n}
+	Insert Field...	Insereix un camp...
+	UPPERCASE	MAJÚSCULES
+	lowercase	minúscules
+	Remove Formatting	Elimina el format
+	Not equal	Diferent
+	Almost equal	Aproximadament igual
+	(none)	(cap)
+	Uppercase	Majúscules
+	Lowercase	Minúscules
+	First capital	Primera en majúscula
+	Title case	Inicials en majúscula
+	Name and extension	Nom i extensió
+	Name only	Només el nom
+	Full path	Camí complet
+	Current units	Unitats actuals
+	Decimal, 0 places	Decimals, 0 xifres
+	Decimal, 1 place	Decimals, 1 xifra
+	Decimal, 2 places	Decimals, 2 xifres
+	Decimal, 3 places	Decimals, 3 xifres
+	Decimal, 4 places	Decimals, 4 xifres
+	Dialog Pick	Selecció des del diàleg
+	Insert View	Insereix una vista
+	VP Layer	Capa FG
+	Update Fields	Actualitza els camps
