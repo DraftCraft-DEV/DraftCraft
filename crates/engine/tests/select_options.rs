@@ -212,3 +212,23 @@ fn a_lasso_dragged_along_a_line_selects_as_a_window_corner_to_corner() {
     assert_eq!(s.selection(), vec![a]);
     assert!(!s.selection().contains(&b));
 }
+
+/// A figure-eight lasso round two circles, ending where it began, selects both: its two lobes'
+/// signed areas cancel, but it is a closed loop, not a drag along a line.
+#[test]
+fn a_figure_eight_lasso_selects_what_both_lobes_surround() {
+    let mut s = Session::new();
+    let a = circle(&mut s, 0.0);
+    let b = circle(&mut s, 10.0);
+    let right = [(8.0, 3.0), (12.0, 3.0), (12.0, -3.0), (8.0, -3.0)];
+    let left = [(2.0, 3.0), (-2.0, 3.0), (-2.0, -3.0), (2.0, -3.0)];
+    let mut pts = vec![(5.0, 0.0)];
+    pts.extend(right);
+    pts.push((5.0, 0.0));
+    pts.extend(left);
+    pts.push((5.0, 0.2));
+    lasso(&mut s, &pts);
+    s.finish_lasso(false).unwrap();
+    let sel = s.selection();
+    assert!(sel.contains(&a) && sel.contains(&b), "{sel:?}");
+}

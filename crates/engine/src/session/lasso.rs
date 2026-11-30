@@ -165,8 +165,11 @@ impl Session {
     }
 }
 
-/// A lasso that encloses less than a tenth of the box round it (a drag along a line): the
-/// rectangle from its first point to its last, so it selects as the window it was meant to be.
+/// A lasso that encloses less than a tenth of the box round it and ends well away from where it
+/// began (a drag along a line): the rectangle from its first point to its last, so it selects as
+/// the window it was meant to be. A loop that comes back to its start stays a lasso even when its
+/// signed area is small: a figure-eight's two lobes cancel, and a thin L-shaped loop encloses
+/// little of its box, yet both surround what they were drawn round.
 fn thin_drag(pts: &[Vec2]) -> Option<Vec<Vec2>> {
     let (&a, &b) = (pts.first()?, pts.last()?);
     let (mut lo, mut hi) = (a, a);
@@ -178,5 +181,7 @@ fn thin_drag(pts: &[Vec2]) -> Option<Vec<Vec2>> {
     let twice: f64 = pts.iter().zip(pts.iter().cycle().skip(1)).map(|(p, q)| p.x * q.y - q.x * p.y).sum();
     let enclosed = (twice / 2.0).abs();
     let thin = !boxed.is_finite() || boxed <= 0.0 || enclosed < boxed * 0.1;
-    (thin && a.dist(b) > 0.0).then(|| vec![a, Vec2::new(b.x, a.y), b, Vec2::new(a.x, b.y)])
+    let diagonal = lo.dist(hi);
+    let open = a.dist(b) > 0.0 && (!diagonal.is_finite() || a.dist(b) >= diagonal * 0.5);
+    (thin && open).then(|| vec![a, Vec2::new(b.x, a.y), b, Vec2::new(a.x, b.y)])
 }

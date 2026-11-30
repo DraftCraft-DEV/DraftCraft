@@ -181,7 +181,8 @@ fn copy_layouts(d: &mut Drawing, src: &Drawing, names: &[String]) -> Result<(Vec
                 EntityKind::Dimension(dm) => dm.block.clone(),
                 _ => None,
             })
-            .filter(|b| src.blocks.contains_key(b))
+            // Block names match ignoring case, as everywhere else: a reference to "bolt" brings "BOLT".
+            .filter_map(|b| src.blocks.keys().find(|k| k.eq_ignore_ascii_case(&b)).cloned())
             .collect();
         let renames = if refs.is_empty() { BTreeMap::new() } else { bring_blocks(d, src, &refs.into_iter().collect::<Vec<_>>())?.2 };
         let (mut layers, mut linetypes) = (BTreeSet::new(), BTreeSet::new());
@@ -381,7 +382,8 @@ mod tests {
         let mut src = source();
         let mut sheet = Layout::new("Sheet A", 3);
         let ins = Insert {
-            block: "BOLT".into(),
+            // In another case than the block's key: names match ignoring case.
+            block: "bolt".into(),
             insert: Vec3::ZERO,
             scale: Vec3::new(1.0, 1.0, 1.0),
             rotation: 0.0,
