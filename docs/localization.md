@@ -164,7 +164,7 @@ Traditional Chinese.
 | Chinese (Simplified) | `zh.tsv` | menu entries are checked by a test |
 | French | `fr.tsv` | |
 | Russian | `ru.tsv` | three plural forms |
-| Spanish | `es.tsv` (Spain) and `es_419.tsv` (Latin America) | `es_mx.tsv` (Mexico) is an overlay: it inherits `es_419.tsv` and needs a row only where Mexico's usage differs |
+| Spanish (Latin America) | `es_419.tsv` | `es_mx.tsv` (Mexico) is an overlay: it inherits `es_419.tsv` and needs a row only where Mexico's usage differs. Spain's `es.tsv` is not required and may follow later |
 | Italian | `it.tsv` | |
 | Chinese (Traditional) | `zh_tw.tsv` | |
 
@@ -174,7 +174,7 @@ English.
 
 These catalogs still lack strings from before this rule, which show in English until they are translated:
 Arabic 93, French 395, Russian 394, and Simplified and Traditional Chinese 5 each (counted 2026-11-30 with
-pull request #41's strings included). Spanish is complete, and Italian is once #41 is merged. The rule
+pull request #41's strings included). Latin American Spanish is complete, and Italian is once #41 is merged. The rule
 applies to new work; closing those gaps is backlog.
 
 ## Adding translations
