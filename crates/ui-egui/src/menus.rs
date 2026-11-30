@@ -125,7 +125,7 @@ pub fn is_ui_command(id: &str) -> bool {
 
 /// Run a UI-only command. `None` if `id` isn't one.
 pub fn run_ui_command(app: &mut CadApp, id: &str, params: &Value) -> Option<Result<Value, String>> {
-    crate::i18n::with_language(app.language(), || run_ui_command_inner(app, id, params))
+    crate::i18n::with_language_and_fallback(app.language(), app.fallback_related(), || run_ui_command_inner(app, id, params))
 }
 
 fn route_ui_subsystems(app: &mut CadApp, id: &str, params: &Value) -> Option<Result<Value, String>> {
@@ -324,6 +324,18 @@ fn run_language_command(app: &mut CadApp, id: &str, params: &Value) -> Option<Re
         return Some(Err(format!("language must be {}", crate::i18n::Preference::codes())));
     };
     app.ui.interface_language = preference;
+    // A close-call language's fallback, when given ("ru" or "en" for Ukrainian). Never asked here:
+    // automation does not open dialogs, and an unanswered language falls back to English.
+    let code = preference.resolve(&app.system_languages);
+    if let Some(f) = params.get("fallback").and_then(Value::as_str) {
+        match crate::i18n::close_call(code) {
+            Some(related) if f == related || f == "en" => {
+                app.ui.interface_fallback.insert(code.to_string(), f.to_string());
+            }
+            Some(related) => return Some(Err(format!("fallback for {code} must be {related} or en"))),
+            None => return Some(Err(format!("{code} has no fallback to choose"))),
+        }
+    }
     let shown = app.language();
     if shown != preference.resolve(&app.system_languages) {
         app.set_status(match preference.resolve(&app.system_languages) {
@@ -355,7 +367,8 @@ fn run_language_command(app: &mut CadApp, id: &str, params: &Value) -> Option<Re
             _ => "No Chinese font is installed, so the interface stays in English. Install one (Noto Sans CJK, for example) to use Chinese.",
         });
     }
-    Some(Ok(json!({"interfaceLanguage": preference.code(), "shown": shown})))
+    let fallback = app.ui.interface_fallback.get(code).cloned();
+    Some(Ok(json!({"interfaceLanguage": preference.code(), "shown": shown, "fallback": fallback})))
 }
 
 fn run_close_command(app: &mut CadApp, id: &str, params: &Value) -> Option<Result<Value, String>> {

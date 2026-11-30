@@ -102,6 +102,9 @@ pub struct UiState {
     pub docking: docking::Workspace,
 
     pub interface_language: i18n::Preference,
+    /// For a close-call language ([`i18n::close_call`]), the user's answer: the related language's
+    /// code or "en". A language not in the map was not asked yet and falls back to English.
+    pub interface_fallback: std::collections::BTreeMap<String, String>,
     pub show_toolsets: bool,
     pub show_palettes: bool,
     pub show_toolbar: bool,
@@ -208,6 +211,7 @@ impl Default for UiState {
             docking: docking::default_workspace(),
 
             interface_language: i18n::Preference::default(),
+            interface_fallback: std::collections::BTreeMap::new(),
             // The Windows layout: the ribbon on top, no Tool Sets or docked palettes (they open
             // from the ribbon's View tab).
             show_toolsets: false,
@@ -445,6 +449,14 @@ impl CadApp {
 
     /// The interface language shown: the chosen one, or English when this computer has no font
     /// for it (Chinese or Korean without a suitable font would be boxes).
+    /// Whether the user chose the related language over English for the shown language's missing
+    /// strings ([`i18n::close_call`]).
+    pub fn fallback_related(&self) -> bool {
+        let l = self.language();
+        // Only where its letters can be drawn (Somali's related language is written in Arabic script).
+        i18n::close_call(l).is_some_and(|r| self.ui.interface_fallback.get(l).is_some_and(|c| c == r) && theme::can_show(r))
+    }
+
     pub fn language(&self) -> &'static str {
         let l = self.ui.interface_language.resolve(&self.system_languages);
         if theme::can_show(l) { l } else { "en" }
@@ -548,6 +560,7 @@ impl CadApp {
             "theme": self.ui.theme.as_str(),
             "animations": self.ui.animations.as_str(),
             "interfaceLanguage": self.ui.interface_language.code(),
+            "interfaceFallback": self.ui.interface_fallback,
             "saveFormat": self.ui.save_format.as_str(),
             "saveVersion": self.ui.save_version,
             "quickcalc": self.quickcalc.prefs(),
@@ -588,6 +601,16 @@ impl CadApp {
         }
         if let Some(l) = v.get("interfaceLanguage").and_then(Value::as_str).and_then(i18n::Preference::parse) {
             self.ui.interface_language = l;
+        }
+        if let Some(m) = v.get("interfaceFallback").and_then(Value::as_object) {
+            // Only answers that are still valid: a close-call language and its related one or English.
+            for (lang, choice) in m.iter().take(64) {
+                if let Some(c) = choice.as_str()
+                    && i18n::close_call(lang).is_some_and(|r| c == r || c == "en")
+                {
+                    self.ui.interface_fallback.insert(lang.clone(), c.to_string());
+                }
+            }
         }
         if let Some(f) = v.get("saveFormat").and_then(Value::as_str).and_then(SaveFormat::parse) {
             self.ui.save_format = f;
@@ -888,7 +911,7 @@ impl CadApp {
         // The settled geometry and ppp of this pass, before drawing and after the frame's saved
         // interface zoom was applied (egui applies a new zoom at the start of a pass).
         capture::note_pass_geometry(self, &ctx);
-        i18n::with_language(self.language(), || self.draw(ui));
+        i18n::with_language_and_fallback(self.language(), self.fallback_related(), || self.draw(ui));
         if first_pass {
             // The batch reached an actual Ui callback; a discarded pass still consumed it.
             self.synthetic_injected = false;

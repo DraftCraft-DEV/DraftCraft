@@ -50,9 +50,16 @@ We follow ArtCraft's rules on this (storytold/craft-contrib `standards/licences.
   - Arabic `ar.tsv`, Simplified Chinese `zh.tsv`, French `fr.tsv`, Russian `ru.tsv`, and Spanish as
     Latin American Spanish `es_419.tsv` (Mexico's `es_mx.tsv` overlay inherits it; Spain's `es.tsv` is
     not required and may follow later);
-  - Italian `it.tsv` and Traditional Chinese `zh_tw.tsv`.
+  - Italian `it.tsv` and Traditional Chinese `zh_tw.tsv`;
+  - Hebrew `he.tsv`: a significant community throughout the world, with an alphabet of its own and so no
+    fallback language.
   The other languages may follow later, in their own change; until then they show the English string.
   Menu entries in `zh.tsv` are checked by a test. Details: `docs/localization.md`, "Required languages".
+- **Fallback languages.** A missing string shows in the closest language written in the same alphabet
+  (`i18n::fallbacks`, enforced by a test), then English. Where the choice is political or a matter of
+  preference (`i18n::close_call`: Ukrainian, Romanian, Albanian, Uzbek, Somali), the user chooses in
+  Interface Language; automation gets English unless `ui.language` names a fallback. Map a new language
+  there when it is added. Details: `docs/localization.md`, "Fallback languages".
 
 ## Running and looking at the app
 - `cargo run --release -p draftcraft -- --sample --control PORT` (sample drawing + control channel). Pick a free port.
