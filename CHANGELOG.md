@@ -12,6 +12,7 @@ How to write it (see AGENTS.md):
 ## Unreleased
 
 ### New
+- The ribbon runs right to left in Arabic, Hebrew, Persian, Urdu, Pashto and Dhivehi: Home is the rightmost tab, panels and buttons start from the right, and a button's icon sits to the right of its label.
 - Arabic, Hebrew, Persian, Urdu, Pashto and Dhivehi lay the interface out right to left: menus open to the left, window close buttons and scroll bars move to the left, and dialogs line up on the right. The drawing, numbers and what you type at the command line stay left to right.
 
 ### Improved
