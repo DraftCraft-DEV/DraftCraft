@@ -1,0 +1,1695 @@
+# DraftCraft Armenian (Հայերեն) interface catalog — original translations.
+# License: MIT OR Apache-2.0 (the repository LICENSE-MIT and LICENSE-APACHE).
+# Written from DraftCraft's English strings by WithShalom (Shalom) with Claude Code (AI-assisted); not yet reviewed by a native speaker.
+# No proprietary translations or other products' string tables were consulted or copied.
+# UTF-8: context<TAB>English source<TAB>translation.
+# Empty context = ordinary label; @plural = |-separated plural forms with {n}.
+# Keep command IDs, keywords, technology/product names and user data unchanged.
+	  Cancel  	  Չեղարկել  
+	  OK  	  Լավ  
+	 or [	 կամ [
+	% of all commits	% բոլոր քոմիթներից
+	* Wildcard Match	* Համընկնում նշանով
+	*VARIES*	*ՏԱՐԲԵՐ*
+	+  |  Top  |  2D Wireframe	+  |  Վերևից  |  2D Լարային
+	+Bin	+Երկուական
+	+LOC	+LOC
+	1 Viewport	1 դիտապատուհան
+	2 Points	2 կետ
+	2 Viewports	2 դիտապատուհան
+	2D Solid	2D պինդ լցում
+	3 Points	3 կետ
+	3 Viewports	3 դիտապատուհան
+	3D Face	3D նիստ
+	3D Mouse	3D մկնիկ
+	3D Mouse Navigation	3D մկնիկով նավարկում
+	3D Mouse...	3D մկնիկ...
+	3D Operations	3D գործողություններ
+	3D Polyline	3D պոլիգիծ
+	3D mouse busy, possibly 3DxWare or missing device permissions	3D մկնիկը զբաղված է, հավանաբար 3DxWare-ի կամ սարքի թույլտվությունների բացակայության պատճառով
+	3D mouse connected	3D մկնիկը միացված է
+	3D mouse disconnected	3D մկնիկը անջատված է
+	3D mouse input could not be started	3D մկնիկի մուտքը չհաջողվեց գործարկել
+	3D mouse input is unavailable on this platform	3D մկնիկի մուտքը հասանելի չէ այս հարթակում
+	4 Viewports	4 դիտապատուհան
+	< Less than	< Փոքր է
+	<> Not Equal	<> Հավասար չէ
+	= Equals	= Հավասար է
+	> Greater than	> Մեծ է
+	A built-in table: editing it keeps an edited copy in the drawing.	Ներկառուցված աղյուսակ. խմբագրելիս դրա խմբագրված պատճենը պահվում է գծագրում.
+	A drawing opened from a file keeps that file's format.	Ֆայլից բացված գծագիրը պահպանում է այդ ֆայլի ձևաչափը.
+	A variable name starts with a letter and has only letters, digits and _	Փոփոխականի անունը սկսվում է տառով և պարունակում է միայն տառեր, թվանշաններ և _
+	About	Ծրագրի մասին
+	About DraftCraft	DraftCraft-ի մասին
+	Absolute	Բացարձակ
+	Accessibility	Մատչելիություն
+	Add	Ավելացնել
+	Add Current Scale	Ավելացնել ընթացիկ մասշտաբը
+	Add Leader	Ավելացնել ցուցագիծ
+	Add Vertex	Ավելացնել գագաթ
+	Add/Delete Scales...	Ավելացնել/Ջնջել մասշտաբներ...
+	Additional angles	Լրացուցիչ անկյուններ
+	Align	Հավասարեցնել
+	Align Text	Հավասարեցնել տեքստը
+	Aligned	Հավասարեցված
+	All	Բոլորը
+	All Annotation Objects	Բոլոր անոտացիոն օբյեկտները
+	All Scales	Բոլոր մասշտաբները
+	All Used Layers	Բոլոր օգտագործվող շերտերը
+	All files	Բոլոր ֆայլերը
+	An array that would create more objects than this is refused.	Զանգվածը, որը կստեղծեր սրանից ավելի օբյեկտներ, մերժվում է.
+	Angle	Անկյուն
+	Angular	Անկյունային
+	Annotation Visibility	Անոտացիաների տեսանելիություն
+	Annotation scale	Անոտացիոն մասշտաբ
+	Annotative Object Scale	Անոտացիոն օբյեկտի մասշտաբ
+	Annotative Update	Անոտացիաների թարմացում
+	Apparent Intersection	Թվացյալ հատում
+	Append to current selection set	Ավելացնել ընթացիկ ընտրությանը
+	Apply	Կիրառել
+	Apply to:	Կիրառել:
+	Apply true color	Կիրառել իրական գույն
+	Arc	Աղեղ
+	Arc Length	Աղեղի երկարություն
+	Area	Մակերես
+	Arrange Panel	Դասավորել վահանակը
+	Array	Զանգված
+	Attach	Կցել
+	Attach DWG...	Կցել DWG...
+	Attribute	Ատրիբուտ
+	Attribute Definition	Ատրիբուտի սահմանում
+	Attribute Display	Ատրիբուտների ցուցադրում
+	Audit	Ստուգում
+	Auto (system language)	Ավտոմատ (համակարգի լեզուն)
+	Auto Constrain	Ավտոմատ սահմանափակում
+	AutoConstrain	Ավտոմատ սահմանափակում
+	Automatic save every	Ավտոմատ պահպանում ամեն
+	Automatic save file location	Ավտոպահպանման ֆայլերի վայրը
+	Axis, End	Առանցք, ծայր
+	Base	Հիմք
+	Baseline	Բազային
+	Batch Publish	Փաթեթային հրապարակում
+	Batch Publish...	Փաթեթային հրապարակում...
+	Binary assets added	Ավելացված երկուական ռեսուրսներ
+	Binary assets removed	Հեռացված երկուական ռեսուրսներ
+	Bind	Ներկառուցել
+	Bind...	Ներկառուցել...
+	Blend	Միաձուլում
+	Block	Բլոկ
+	Block Attribute Manager...	Բլոկների ատրիբուտների կառավարիչ...
+	Block Description...	Բլոկի նկարագրություն...
+	Block Editor	Բլոկների խմբագրիչ
+	Block Reference	Բլոկի հղում
+	Block...	Բլոկ...
+	Blocks	Բլոկներ
+	Blue	Կապույտ
+	Bold	Թավ
+	Boolean	Բուլյան
+	Boundary	Եզրագիծ
+	Boundary...	Եզրագիծ...
+	Box	Արկղ
+	Break	Ընդհատել
+	Break At Point	Ընդհատել կետում
+	Bring Above Objects	Տեղափոխել օբյեկտներից վեր
+	Bring Annotations to Front	Անոտացիաները բերել առաջ
+	Bring to Front	Բերել առաջ
+	Bulleted list	Կետանշված ցուցակ
+	ByBlock	Ըստ բլոկի (ByBlock)
+	ByColor	Ըստ գույնի (ByColor)
+	ByLayer	Ըստ շերտի (ByLayer)
+	DraftCraft Help	DraftCraft-ի օգնություն
+	DraftCraft keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts.	DraftCraft-ը պահում է այս նախընտրությունները, օբյեկտային կառչման ռեժիմները և գծագրման փոխարկիչները ձեր օգտահաշվի համար և վերականգնում դրանք մեկնարկի ժամանակ.
+	Calibrate	Չափաբերել
+	Calibrate 3D Mouse	Չափաբերել 3D մկնիկը
+	Cancel	Չեղարկել
+	Cartesian (x, y)	Դեկարտյան (x, y)
+	Center	Կենտրոն
+	Center Line	Կենտրոնագիծ
+	Center Mark	Կենտրոնի նշան
+	Center X	Կենտրոն X
+	Center Y	Կենտրոն Y
+	Center Z	Կենտրոն Z
+	Center, Diameter	Կենտրոն, տրամագիծ
+	Center, Radius	Կենտրոն, շառավիղ
+	Center, Start, Angle	Կենտրոն, սկիզբ, անկյուն
+	Center, Start, End	Կենտրոն, սկիզբ, վերջ
+	Center, Start, Length	Կենտրոն, սկիզբ, երկարություն
+	Chamfer	Շեղատում
+	Change Space	Փոխել տարածությունը
+	Change to Current Layer	Տեղափոխել ընթացիկ շերտ
+	Changed: {n}	Փոփոխված: {n}
+	Changes apply at once and are kept for next time.	Փոփոխությունները կիրառվում են անմիջապես և պահվում են հաջորդ անգամվա համար.
+	Circle	Շրջանագիծ
+	Circumference	Շրջագիծ
+	Clear	Մաքրել
+	Clear Command History	Մաքրել հրամանների պատմությունը
+	Reset Suggestion Order	Զրոյացնել առաջարկների հերթականությունը
+	Clear History	Մաքրել պատմությունը
+	Clip	Կտրել եզրով
+	Clip Viewport	Կտրել դիտապատուհանը
+	Clipboard	Սեղմատախտակ
+	Close	Փակել
+	Close All	Փակել բոլորը
+	Close All Other Drawings	Փակել մյուս բոլոր գծագրերը
+	Close Array Editing	Փակել զանգվածի խմբագրումը
+	Close Comparison	Փակել համեմատումը
+	Export Comparison	Արտահանել համեմատումը
+	Closed	Փակ
+	Coincident	Համընկնող
+	Collapse Palettes	Ծալել պալիտրաները
+	Collapse Tool Sets	Ծալել գործիքների հավաքածուները
+	Collinear	Համագիծ
+	Color	Գույն
+	Color 8	Գույն 8
+	Color 9	Գույն 9
+	Color Index	Գույնի ինդեքս
+	Color-dependent	Գույնից կախված
+	Color...	Գույն...
+	Command Aliases	Հրամանների փոխանուններ
+	Command History	Հրամանների պատմություն
+	Command Line	Հրամանային տող
+	Command Line History Lines	Հրամանային տողի պատմության տողեր
+	Command Reference	Հրամանների տեղեկատու
+	Command line history	Հրամանային տողի պատմություն
+	Commits	Քոմիթներ
+	Company	Ընկերություն
+	Compare Drawings...	Համեմատել գծագրերը...
+	Computer-aided design and drafting: an open-source, clean-room CAD application written in pure Rust.	Համակարգչային նախագծում և գծագրում. բաց կոդով, մաքուր սենյակի մեթոդով ստեղծված CAD հավելված՝ գրված մաքուր Rust-ով.
+	Concentric	Համակենտրոն
+	Cone	Կոն
+	Constraint Bars	Սահմանափակումների վահանակներ
+	Constraint Settings	Սահմանափակումների կարգավորումներ
+	Construction Line	Օժանդակ ուղիղ
+	Contents	Բովանդակություն
+	Continue	Շարունակել
+	Contributors	Մասնակիցներ
+	Control Vertices	Կառավարման գագաթներ
+	Convert	Փոխարկել
+	Convert to Arc	Փոխարկել աղեղի
+	Convert to Line	Փոխարկել գծի
+	Copy	Պատճենել
+	Copy Full File Path	Պատճենել ֆայլի ամբողջական ուղին
+	Copy History	Պատճենել պատմությունը
+	Copy Layout	Պատճենել դասավորությունը
+	Copy Nested Objects	Պատճենել ներդրված օբյեկտները
+	Copy Selection	Պատճենել ընտրվածը
+	Copy as JSON	Պատճենել որպես JSON
+	Copy with Base Point	Պատճենել բազային կետով
+	Count	Հաշվարկ
+	Count List	Հաշվարկի ցուցակ
+	Count Table	Հաշվարկի աղյուսակ
+	Create Block	Ստեղծել բլոկ
+	Creates a user parameter	Ստեղծում է օգտագործողի պարամետր
+	Crosshair size	Խաչաձև կուրսորի չափը
+	Ctrl+Enter to finish	Ctrl+Enter՝ ավարտելու համար
+	Current Scale Only	Միայն ընթացիկ մասշտաբը
+	Current layer	Ընթացիկ շերտ
+	Current selection	Ընթացիկ ընտրություն
+	Current: {color}	Ընթացիկ: {color}
+	Cut	Կտրել
+	Cut with Base Point	Կտրել բազային կետով
+	Cyan	Երկնագույն
+	Cylinder	Գլան
+	DWG	DWG
+	DWG Reference...	DWG հղում...
+	DXF	DXF
+	Dark	Մուգ
+	Data Extraction...	Տվյալների արտահանում...
+	Data Link...	Տվյալների կապ...
+	Default	Լռելյայն
+	Default Save Format	Պահպանման լռելյայն ձևաչափ
+	Default Save Version	Պահպանման լռելյայն տարբերակ
+	Default save version	Պահպանման լռելյայն տարբերակ
+	Define Attributes	Սահմանել ատրիբուտներ
+	Define Attributes...	Սահմանել ատրիբուտներ...
+	Defined width	Սահմանված լայնություն
+	Degree	Աստիճան
+	Degrees of Freedom	Ազատության աստիճաններ
+	Degrees of freedom: {n}	Ազատության աստիճաններ: {n}
+	Delete	Ջնջել
+	Delete Column	Ջնջել սյունակը
+	Delete Constraints	Ջնջել սահմանափակումները
+	Delete Current Scale	Ջնջել ընթացիկ մասշտաբը
+	Delete Dimension Style	Ջնջել չափի ոճը
+	Delete Duplicate Objects	Ջնջել կրկնօրինակ օբյեկտները
+	Delete Layer	Ջնջել շերտը
+	Delete Layer State	Ջնջել շերտերի վիճակը
+	Delete Layout	Ջնջել դասավորությունը
+	Delete Row	Ջնջել տողը
+	Delete Text Style	Ջնջել տեքստի ոճը
+	Delta X	Դելտա X
+	Delta Y	Դելտա Y
+	Description	Նկարագրություն
+	Deselect All	Հանել ընտրությունը
+	Detach	Անջատել
+	Diameter	Տրամագիծ
+	Dim style	Չափի ոճ
+	Dimension	Չափ
+	Dimension Break	Չափի ընդհատում
+	Dimension Edit	Չափի խմբագրում
+	Dimension Objects Only	Միայն չափային օբյեկտները
+	Dimension Space	Չափերի միջակայք
+	Dimension Style Override	Չափի ոճի վերասահմանում
+	Dimension Style...	Չափի ոճ...
+	Dimension Text Edit	Չափի տեքստի խմբագրում
+	Dimension style	Չափի ոճ
+	Dimensional Constraint	Չափային սահմանափակում
+	Dimensional Constraint Parameters	Չափային սահմանափակման պարամետրեր
+	Dimensional Constraints	Չափային սահմանափակումներ
+	Disassociate Dimensions	Անջատել չափերի ասոցիատիվությունը
+	Display	Ցուցադրում
+	Display name	Ցուցադրվող անուն
+	Display plot styles	Ցուցադրել տպման ոճերը
+	Distance	Հեռավորություն
+	Divide	Բաժանել
+	Do not plot (click: plot)	Չտպել (սեղմեք՝ տպել)
+	Donut	Օղակ
+	Double-click to edit the description	Կրկնակի սեղմեք՝ նկարագրությունը խմբագրելու համար
+	Down	Ներքև
+	Drafting	Գծագրում
+	Drafting Settings	Գծագրման կարգավորումներ
+	Drafting Settings...	Գծագրման կարգավորումներ...
+	Draw	Գծել
+	Draw Order	Արտապատկերման կարգ
+	Drawing (DWG)	Գծագիր (DWG)
+	Drawing (DXF)	Գծագիր (DXF)
+	Drawing Limits	Գծագրի սահմաններ
+	Drawing Recovery Manager...	Գծագրերի վերականգնման կառավարիչ...
+	Drawing Template (DWT)	Գծագրի կաղապար (DWT)
+	Drawing Utilities	Գծագրի օժանդակ գործիքներ
+	Drawing as bytes	Գծագիրը որպես բայթեր
+	Drawings (DWG, DXF)	Գծագրեր (DWG, DXF)
+	Drawings with no file yet are saved in the default version. 0 minutes turns automatic save off.	Դեռ ֆայլ չունեցող գծագրերը պահպանվում են լռելյայն տարբերակով. 0 րոպեն անջատում է ավտոմատ պահպանումը.
+	Dynamic	Դինամիկ
+	Dynamic Dimensions	Դինամիկ չափեր
+	Dynamic Input	Դինամիկ մուտք
+	Dynamic Input (F12)	Դինամիկ մուտք (F12)
+	Edit	Խմբագրել
+	Edit Array	Խմբագրել զանգվածը
+	Edit Attributes...	Խմբագրել ատրիբուտները...
+	Edit Table Cell	Խմբագրել աղյուսակի բջիջը
+	Edit Text...	Խմբագրել տեքստը...
+	Elevation	Բարձրանիշ
+	Ellipse	Էլիպս
+	Elliptical Arc	Էլիպսաձև աղեղ
+	Enable 3D mouse navigation	Միացնել 3D մկնիկով նավարկումը
+	Enable Dynamic Input (F12)	Միացնել դինամիկ մուտքը (F12)
+	End Object Isolation	Ավարտել օբյեկտների մեկուսացումը
+	End Width	Վերջնական լայնություն
+	End X	Վերջ X
+	End Y	Վերջ Y
+	End angle	Վերջնական անկյուն
+	Endpoint	Ծայրակետ
+	Enter	Enter
+	Enter Top, Zero or Bottom.	Մուտքագրեք Top, Zero կամ Bottom.
+	Enter a fit data option	Մուտքագրեք համապատասխանեցման տվյալների ընտրանքը
+	Enter a pattern name	Մուտքագրեք նախշի անունը
+	Enter a vertex editing option	Մուտքագրեք գագաթի խմբագրման ընտրանքը
+	Enter an option	Մուտքագրեք ընտրանքը
+	Enter angle of xline	Մուտքագրեք օժանդակ ուղղի անկյունը
+	Enter angle of xline (0)	Մուտքագրեք օժանդակ ուղղի անկյունը (0)
+	Enter area of rectangle in current units	Մուտքագրեք ուղղանկյան մակերեսը ընթացիկ միավորներով
+	Enter attribute prompt	Մուտքագրեք ատրիբուտի հուշումը
+	Enter attribute tag name	Մուտքագրեք ատրիբուտի պիտակի անունը
+	Enter attribute value	Մուտքագրեք ատրիբուտի արժեքը
+	Enter block name	Մուտքագրեք բլոկի անունը
+	Enter constraint type	Մուտքագրեք սահմանափակման տեսակը
+	Enter continuity	Մուտքագրեք անընդհատությունը
+	Enter default attribute value	Մուտքագրեք ատրիբուտի լռելյայն արժեքը
+	Enter degree of spline	Մուտքագրեք սփլայնի աստիճանը
+	Enter delta angle	Մուտքագրեք անկյան աճը
+	Enter delta length	Մուտքագրեք երկարության աճը
+	Enter dimension text	Մուտքագրեք չափի տեքստը
+	Enter dimension text (<> = measurement)	Մուտքագրեք չափի տեքստը (<> = չափված արժեքը)
+	Enter dimension value or [name=expression]	Մուտքագրեք չափի արժեքը կամ [անուն=արտահայտություն]
+	Enter dimension variable name to override	Մուտքագրեք վերասահմանվող չափային փոփոխականի անունը
+	Enter justification type	Մուտքագրեք հավասարեցման տեսակը
+	Enter leader text	Մուտքագրեք ցուցագծի տեքստը
+	Enter mline scale	Մուտքագրեք բազմագծի մասշտաբը
+	Enter mode	Մուտքագրեք ռեժիմը
+	Enter name of block to insert	Մուտքագրեք տեղադրվող բլոկի անունը
+	Enter new text	Մուտքագրեք նոր տեքստը
+	Enter next point	Մուտքագրեք հաջորդ կետը
+	Enter number of columns	Մուտքագրեք սյունակների քանակը
+	Enter number of data rows	Մուտքագրեք տվյալների տողերի քանակը
+	Enter number of items	Մուտքագրեք տարրերի քանակը
+	Enter number of items along path	Մուտքագրեք ուղու երկայնքով տարրերի քանակը
+	Enter number of sides	Մուտքագրեք կողմերի քանակը
+	Enter number of turns	Մուտքագրեք պտույտների քանակը
+	Enter percentage length	Մուտքագրեք երկարության տոկոսը
+	Enter rectangle length	Մուտքագրեք ուղղանկյան երկարությունը
+	Enter rectangle width	Մուտքագրեք ուղղանկյան լայնությունը
+	Enter scale factor	Մուտքագրեք մասշտաբի գործակիցը
+	Enter text	Մուտքագրեք տեքստը
+	Enter text (use \P for new paragraphs)	Մուտքագրեք տեքստը (նոր պարբերության համար օգտագործեք \P)
+	Enter the number of segments	Մուտքագրեք հատվածների քանակը
+	Enter twist direction of helix	Մուտքագրեք պարուրագծի ոլորման ուղղությունը
+	Entire drawing	Ամբողջ գծագիրը
+	Equal	Հավասար
+	Erase	Ջնջել
+	Evaluate	Հաշվարկել
+	Exclude from new selection set	Բացառել նոր ընտրությունից
+	Explode	Մասնատել
+	Export	Արտահանել
+	Export Table	Արտահանել աղյուսակը
+	Export to PDF...	Արտահանել PDF...
+	Export...	Արտահանել...
+	Expression	Արտահայտություն
+	Extend	Երկարացնել
+	Extension	Շարունակություն
+	Extents	Եզրույթներ
+	External Reference	Արտաքին հղում
+	External References	Արտաքին հղումներ
+	Extrude	Արտամղել
+	File	Ֆայլ
+	File Tab	Ֆայլի ներդիր
+	Fillet	Կլորացնել
+	Filter	Զտիչ
+	Filters	Զտիչներ
+	Find and Replace	Գտնել և փոխարինել
+	Find...	Գտնել...
+	First	Առաջին
+	First commit	Առաջին քոմիթ
+	Fit Points	Համապատասխանեցման կետեր
+	Fix	Ամրացնել
+	Flatten Objects	Հարթեցնել օբյեկտները
+	Format	Ձևաչափ
+	Freehand	Ազատ ձեռքով
+	Freeze	Սառեցնել
+	Freeze Layer	Սառեցնել շերտը
+	Freeze in new viewports	Սառեցնել նոր դիտապատուհաններում
+	Freeze/Thaw	Սառեցնել/Հալեցնել
+	Freeze/Thaw in all viewports	Սառեցնել/Հալեցնել բոլոր դիտապատուհաններում
+	Freeze/Thaw in the current viewport	Սառեցնել/Հալեցնել ընթացիկ դիտապատուհանում
+	From	Կետից
+	From Template...	Կաղապարից...
+	General	Ընդհանուր
+	Geometric Center	Երկրաչափական կենտրոն
+	Geometric Constraint	Երկրաչափական սահմանափակում
+	Geometric Constraints	Երկրաչափական սահմանափակումներ
+	Geometry	Երկրաչափություն
+	Get Variable	Ստանալ փոփոխականը
+	Get View	Ստանալ տեսքը
+	Get from the Drawing	Վերցնել գծագրից
+	Global	Գլոբալ
+	Global width	Ընդհանուր լայնություն
+	Grab bag	Տարբեր
+	Gradient	Գրադիենտ
+	Gradient...	Գրադիենտ...
+	Grayscale	Մոխրագույն երանգներ
+	Green	Կանաչ
+	Grid (F7)	Ցանց (F7)
+	Grid Display	Ցանցի ցուցադրում
+	Grid On (F7)	Ցանցը միացված է (F7)
+	Grid snap	Կառչում ցանցին
+	Grid spacing	Ցանցի քայլ
+	Grip Edit	Խմբագրում բռնիչներով
+	Grip Mirror	Հայելապատկերում բռնիչներով
+	Grip Option	Բռնիչի ընտրանք
+	Grip Rotate	Պտտում բռնիչներով
+	Grip Scale	Մասշտաբավորում բռնիչներով
+	Grip Stretch	Ձգում բռնիչներով
+	Grip size	Բռնիչի չափը
+	Group	Խումբ
+	Group Edit	Խմբի խմբագրում
+	Group Options	Խմբի ընտրանքներ
+	Group Selection	Խմբային ընտրություն
+	Hatch	Շտրիխավորում
+	Hatch Edit	Խմբագրել շտրիխավորումը
+	Hatch Pattern	Շտրիխավորման նախշ
+	Hatch Patterns	Շտրիխավորման նախշեր
+	Hatch...	Շտրիխավորում...
+	Height	Բարձրություն
+	Height: {height}	Բարձրություն: {height}
+	Helix	Պարուրագիծ
+	Help	Օգնություն
+	Hide All	Թաքցնել բոլորը
+	Hide All Constraint Bars	Թաքցնել սահմանափակումների բոլոր վահանակները
+	Hide All Dynamic Dimensions	Թաքցնել բոլոր դինամիկ չափերը
+	Hide DraftCraft	Թաքցնել DraftCraft-ը
+	Hide Layer List	Թաքցնել շերտերի ցուցակը
+	Hide Objects	Թաքցնել օբյեկտները
+	Hide Others	Թաքցնել մյուսները
+	Hide Palette	Թաքցնել պալիտրան
+	Hide Palettes	Թաքցնել պալիտրաները
+	History	Պատմություն
+	Hold Shift to add to the selection	Սեղմած պահեք Shift-ը՝ ընտրությանն ավելացնելու համար
+	Home	Գլխավոր
+	Horizontal	Հորիզոնական
+	HorizontalDistance	Հորիզոնական հեռավորություն
+	How to apply:	Ինչպես կիրառել:
+	ID Point	Կետի կոորդինատներ
+	Import	Ներմուծել
+	Import...	Ներմուծել...
+	In	Խոշորացնել
+	In-window Menu Bar	Ցանկի տող պատուհանում
+	Include in new selection set	Ներառել նոր ընտրության մեջ
+	Increment angle	Անկյան քայլ
+	Index Color	Ինդեքսային գույն
+	Index color: {index}	Ինդեքսային գույն: {index}
+	Infer Constraints	Եզրակացնել սահմանափակումները
+	Inquiry	Հարցում
+	Insert	Ներդնել
+	Insert Block	Ներդնել բլոկ
+	Insert Column	Ներդնել սյունակ
+	Insert Row	Ներդնել տող
+	Insert Table Formula	Ներդնել աղյուսակի բանաձև
+	Insert tab	Ներդիրի դիրք
+	Insert this block	Ներդնել այս բլոկը
+	Insertion	Տեղադրման կետ
+	Insertion X	Տեղադրման X
+	Insertion Y	Տեղադրման Y
+	Insertion Z	Տեղադրման Z
+	Inspect Constraints	Զննել սահմանափակումները
+	Inspect Drawing	Զննել գծագիրը
+	Inspection	Զննում
+	Interface Language	Ինտերֆեյսի լեզու
+	Interface Theme	Ինտերֆեյսի թեմա
+	Interface language	Ինտերֆեյսի լեզու
+	Interface theme	Ինտերֆեյսի թեմա
+	Intersect	Հատում
+	Intersection	Հատում
+	Isolate	Մեկուսացնել
+	Isolate Layer	Մեկուսացնել շերտը
+	Isolate Objects	Մեկուսացնել օբյեկտները
+	Isometric Drafting	Իզոմետրիկ գծագրում
+	Isometric Plane	Իզոմետրիկ հարթություն
+	Isometric snap	Իզոմետրիկ կառչում
+	Jogged	Կոտրված
+	Jogged Linear	Կոտրված գծային
+	Join	Միացնել
+	Keep an editable copy of this table in the drawing	Պահել այս աղյուսակի խմբագրելի պատճենը գծագրում
+	Keep the system cursor visible over the drawing area	Ցույց տալ համակարգային կուրսորը գծագրման տարածքի վրա
+	Language	Լեզու
+	Largest array	Ամենամեծ զանգվածը
+	Last	Վերջին
+	Last commit	Վերջին քոմիթ
+	Layer	Շերտ
+	Layer Delete	Ջնջել շերտը
+	Layer Match	Համապատասխանեցնել շերտը
+	Layer Merge	Միաձուլել շերտերը
+	Layer Off	Անջատել շերտը
+	Layer Properties	Շերտի հատկություններ
+	Layer Properties Manager	Շերտերի հատկությունների կառավարիչ
+	Layer Properties Manager — current viewport	Շերտերի հատկությունների կառավարիչ — ընթացիկ դիտապատուհան
+	Layer State	Շերտերի վիճակ
+	Layer States Manager...	Շերտերի վիճակների կառավարիչ...
+	Layer Tools	Շերտերի գործիքներ
+	Layer contains objects (double-click to make current)	Շերտը պարունակում է օբյեկտներ (կրկնակի սեղմեք՝ ընթացիկ դարձնելու համար)
+	Layer is empty (double-click to make current)	Շերտը դատարկ է (կրկնակի սեղմեք՝ ընթացիկ դարձնելու համար)
+	Layers	Շերտեր
+	Layers Palette	Շերտերի պալիտրա
+	Layers displayed: {shown} of {total}.   Current layer: {layer}	Ցուցադրված շերտեր: {shown}, ընդհանուր {total}.   Ընթացիկ շերտ: {layer}
+	Layout	Դասավորություն
+	Layout list	Դասավորությունների ցուցակ
+	Layout paper	Դասավորության թուղթ
+	Layout {name}: {table}	Դասավորություն {name}: {table}
+	Leader	Ցուցագիծ
+	Leaders Only	Միայն ցուցագծերը
+	Left	Ձախ
+	Left device button: zoom extents. Right device button: calibrate.	Սարքի ձախ կոճակ: ցույց տալ եզրույթներով. սարքի աջ կոճակ: չափաբերել.
+	Length	Երկարություն
+	Length X	Երկարություն X
+	Length Y	Երկարություն Y
+	Lengthen	Փոխել երկարությունը
+	Light	Բաց
+	Line	Գիծ
+	Line delta	Գծի աճ
+	Linear	Գծային
+	Lines +/−	Տողեր +/−
+	Lines added	Ավելացված տողեր
+	Lines deleted	Ջնջված տողեր
+	Lines of Command History	Հրամանների պատմության տողեր
+	Linetype	Գծի տեսակ
+	Linetype Scale	Գծի տեսակի մասշտաբ
+	Linetype scale	Գծի տեսակի մասշտաբ
+	Linetype...	Գծի տեսակ...
+	Lineweight	Գծի հաստություն
+	Lineweight...	Գծի հաստություն...
+	List	Ցուցակ
+	List Blocks	Բլոկների ցուցակ
+	List Dimension Styles	Չափի ոճերի ցուցակ
+	List Groups	Խմբերի ցուցակ
+	List Layer States	Շերտերի վիճակների ցուցակ
+	List Layouts	Դասավորությունների ցուցակ
+	List System Variables	Համակարգային փոփոխականների ցուցակ
+	List Text Styles	Տեքստի ոճերի ցուցակ
+	Load all	Բեռնել բոլորը
+	Load...	Բեռնել...
+	Loaded	Բեռնված
+	Loaded linetypes	Բեռնված գծի տեսակներ
+	Lock	Կողպել
+	Lock Layer	Կողպել շերտը
+	Lock viewport	Կողպել դիտապատուհանը
+	Lock/Unlock	Կողպել/Ապակողպել
+	Loft	Լոֆտ
+	Ltscale	Գծի տեսակի մասշտաբ
+	MIT OR Apache-2.0. Not affiliated with Autodesk, Inc.	MIT OR Apache-2.0. Կապ չունի Autodesk, Inc.-ի հետ.
+	MODEL	ՄՈԴԵԼ
+	MText	MText
+	Magenta	Մանուշակագույն
+	Major line every	Հիմնական գիծ ամեն
+	Make Current	Դարձնել ընթացիկ
+	Make Object's Layer Current	Դարձնել օբյեկտի շերտը ընթացիկ
+	Make it a block of this drawing, keeping its layer names	Դարձնել այն այս գծագրի բլոկ՝ պահպանելով շերտերի անունները
+	Make it a block of this drawing; its layers become NAME$0$LAYER	Դարձնել այն այս գծագրի բլոկ; նրա շերտերը դառնում են NAME$0$LAYER
+	Make...	Ստեղծել...
+	Match Layer	Համապատասխանեցնել շերտը
+	Match Properties	Համապատասխանեցնել հատկությունները
+	Measure	Չափել
+	Measure Distance	Չափել հեռավորությունը
+	Measure Geometry	Չափել երկրաչափությունը
+	Merge Cells	Միաձուլել բջիջները
+	Merged PRs	Միաձուլված PR-ներ
+	Mid Between 2 Points	Միջնակետ 2 կետերի միջև
+	Midpoint	Միջնակետ
+	Mirror	Հայելապատկերել
+	Model	Մոդել
+	Model Space (in viewport)	Մոդելի տարածություն (դիտապատուհանում)
+	Model background	Մոդելի ֆոն
+	Modeling	Մոդելավորում
+	Models	Մոդելներ
+	Modify	Փոփոխել
+	More toolbar commands	Գործիքագոտու այլ հրամաններ
+	Move	Տեղափոխել
+	Move sideways to pan; push/pull or twist to zoom.	Տեղաշարժեք կողք՝ սահեցնելու համար; հրեք/քաշեք կամ պտտեք՝ մասշտաբավորելու համար.
+	Multileader	Բազմացուցագիծ
+	Multileader Style...	Բազմացուցագծի ոճ...
+	Multileader style	Բազմացուցագծի ոճ
+	Multiline	Բազմագիծ
+	Multiline Style...	Բազմագծի ոճ...
+	Multiline Text	Բազմատող տեքստ
+	Multiline Text...	Բազմատող տեքստ...
+	Multiline...	Բազմագիծ...
+	Multiple	Բազմակի
+	Multiple Point	Բազմակի կետ
+	My	Իմ
+	My properties: not available yet	Իմ հատկությունները: դեռ հասանելի չէ
+	Name	Անուն
+	Name (A–Z)	Անուն (A–Z)
+	Named	Անվանված
+	Named Viewports...	Անվանված դիտապատուհաններ...
+	Named Views...	Անվանված տեսքեր...
+	Nearest	Մոտակա
+	New	Նոր
+	New (metric)	Նոր (մետրիկ)
+	New CTB	Նոր CTB
+	New Drawing	Նոր գծագիր
+	New Drawing (⌘N)	Նոր գծագիր (⌘N)
+	New Drawing...	Նոր գծագիր...
+	New Layer	Նոր շերտ
+	New Layout	Նոր դասավորություն
+	New STB	Նոր STB
+	New VP Freeze	Սառեցնել նոր դիտապատուհաններում
+	New Viewports...	Նոր դիտապատուհաններ...
+	New from Template...	Նոր՝ կաղապարից...
+	New layout	Նոր դասավորություն
+	New state name	Նոր վիճակի անունը
+	New style	Նոր ոճ
+	Next Change	Հաջորդ փոփոխությունը
+	No	Ոչ
+	No blocks defined in this drawing.	Այս գծագրում բլոկներ սահմանված չեն.
+	No contributor data was built into this copy.	Այս օրինակում մասնակիցների տվյալներ ներառված չեն.
+	No external references are attached.	Արտաքին հղումներ կցված չեն.
+	No model credits were built into this copy.	Այս օրինակում մոդելների մասին տեղեկություններ ներառված չեն.
+	No plot style tables.	Տպման ոճերի աղյուսակներ չկան.
+	No saved layer states	Պահված շերտերի վիճակներ չկան
+	No selection	Ընտրություն չկա
+	No supported 3D mouse found	Աջակցվող 3D մկնիկ չի գտնվել
+	Node	Հանգույց
+	None	Ոչ մեկը
+	Normal	Սովորական
+	Not Found	Չի գտնվել
+	Not available	Հասանելի չէ
+	Not available yet	Դեռ հասանելի չէ
+	Not loaded	Բեռնված չէ
+	Numbered list	Համարակալված ցուցակ
+	OK	Լավ
+	Object	Օբյեկտ
+	Object Snap	Օբյեկտային կառչում
+	Object Snap (F3)	Օբյեկտային կառչում (F3)
+	Object Snap On (F3)	Օբյեկտային կառչումը միացված է (F3)
+	Object Snap Tracking	Օբյեկտային կառչման հետագծում
+	Object Snap Tracking (F11)	Օբյեկտային կառչման հետագծում (F11)
+	Object Snap Tracking Settings	Օբյեկտային կառչման հետագծման կարգավորումներ
+	Object snap aperture	Օբյեկտային կառչման ապերտուրա
+	Object snap marker size	Օբյեկտային կառչման նշիչի չափը
+	Object type:	Օբյեկտի տեսակ:
+	Oblique	Թեք
+	Off	Անջատված
+	Offset	Զուգահեռ շեղում
+	On	Միացված
+	On/Off	Միացնել/Անջատել
+	Only in this drawing: {n}	Միայն այս գծագրում: {n}
+	Only in {name}: {n}	Միայն {name}-ում: {n}
+	Oops	Վերականգնել ջնջվածը
+	Open	Բացել
+	Open (⌘O)	Բացել (⌘O)
+	Open Sample Drawing	Բացել օրինակային գծագիրը
+	Open Xref	Բացել արտաքին հղումը
+	Open a drawing first.	Նախ բացեք գծագիր.
+	Open and Save	Բացում և պահպանում
+	Open sample drawing	Բացել օրինակային գծագիրը
+	Open...	Բացել...
+	Operator:	Օպերատոր:
+	Options	Ընտրանքներ
+	Options...	Ընտրանքներ...
+	Orbit	Ուղեծիր
+	Ordinate	Օրդինատ
+	Ortho (F8)	Օրթո (F8)
+	Ortho Mode	Օրթո ռեժիմ
+	Ortho Mode (F8)	Օրթո ռեժիմ (F8)
+	Osnap Settings...	Կառչման կարգավորումներ...
+	Out	Փոքրացնել
+	Over-constrained	Գերսահմանափակված
+	Overlay	Վերադրում
+	Override	Վերասահմանում
+	PAPER	ԹԵՐԹ
+	PRs	PR-ներ
+	Page Setup Manager	Էջի կարգավորումների կառավարիչ
+	Page Setup Manager...	Էջի կարգավորումների կառավարիչ...
+	Pan	Սահեցնել
+	Pan Down	Սահեցնել ներքև
+	Pan Left	Սահեցնել ձախ
+	Pan Right	Սահեցնել աջ
+	Pan Up	Սահեցնել վերև
+	Pan sensitivity	Սահեցման զգայունություն
+	Paper Space	Թղթի տարածություն
+	Parallel	Զուգահեռ
+	Parameters Manager	Պարամետրերի կառավարիչ
+	Parametric	Պարամետրական
+	Paste	Տեղադրել
+	Paste as Block	Տեղադրել որպես բլոկ
+	Paste to Command Line	Տեղադրել հրամանային տողում
+	Paste to Original Coordinates	Տեղադրել սկզբնական կոորդինատներով
+	Path Array	Զանգված ըստ ուղու
+	Pattern	Նախշ
+	Percent	Տոկոս
+	Perpendicular	Ուղղահայաց
+	Pickbox size	Ընտրման քառակուսու չափը
+	Plot	Տպել
+	Plot (click: do not plot)	Տպել (սեղմեք: չտպել)
+	Plot Preview	Տպման նախադիտում
+	Plot Style Manager	Տպման ոճերի կառավարիչ
+	Plot Style Manager...	Տպման ոճերի կառավարիչ...
+	Plot Style...	Տպման ոճ...
+	Plot Styles...	Տպման ոճեր...
+	Plot Window	Տպման պատուհան
+	Plot style	Տպման ոճ
+	Plot style attached to	Տպման ոճը կցված է
+	Plot style table	Տպման ոճերի աղյուսակ
+	Plot table type	Տպման աղյուսակի տեսակ
+	Plotter Manager	Պլոտերների կառավարիչ
+	Plotter Manager...	Պլոտերների կառավարիչ...
+	Plus/minus	Պլյուս/մինուս
+	Point	Կետ
+	Point Filters	Կետային զտիչներ
+	Point Style...	Կետի ոճ...
+	Polar (distance < angle)	Բևեռային (հեռավորություն < անկյուն)
+	Polar Array	Շրջանային զանգված
+	Polar Tracking	Բևեռային հետագծում
+	Polar Tracking (F10)	Բևեռային հետագծում (F10)
+	Polar Tracking On (F10)	Բևեռային հետագծումը միացված է (F10)
+	Polar angle measurement	Բևեռային անկյան չափում
+	Polar distance	Բևեռային հեռավորություն
+	Polar: {distance} < {angle}°	Բևեռային: {distance} < {angle}°
+	PolarSnap	Բևեռային կառչում
+	Polygon	Բազմանկյուն
+	Polygonal	Բազմանկյունային
+	Polygonal Viewport	Բազմանկյունային դիտապատուհան
+	Polyline	Պոլիգիծ
+	Polyline Edit	Պոլիգծի խմբագրում
+	Position X	Դիրք X
+	Position Y	Դիրք Y
+	Position Z	Դիրք Z
+	Previous	Նախորդ
+	Previous Change	Նախորդ փոփոխությունը
+	Previous Layer	Նախորդ շերտը
+	Primitives	Պրիմիտիվներ
+	Print	Տպել
+	Print...	Տպել...
+	Profiles	Պրոֆիլներ
+	Properties	Հատկություններ
+	Properties Inspector	Հատկությունների տեսուչ
+	Properties:	Հատկություններ:
+	Proxy	Պրոքսի օբյեկտ
+	Purge	Մաքրել չօգտագործվածը
+	Pyramid	Բուրգ
+	Quadrant	Քառորդ
+	Query Entities	Հարցում օբյեկտներին
+	Quick	Արագ
+	Quick Dimension	Արագ չափ
+	Quick Properties	Արագ հատկություններ
+	Quick Select	Արագ ընտրություն
+	Quick Select Properties	Արագ ընտրության հատկություններ
+	Quick Select...	Արագ ընտրություն...
+	QuickCalc	Արագ հաշվիչ
+	QuickCalc Pick	Արագ հաշվիչ՝ ընտրում
+	Quit DraftCraft	Դուրս գալ DraftCraft-ից
+	Radius	Շառավիղ
+	Raster Image	Ռաստրային պատկեր
+	Ray	Ճառագայթ
+	Read-only	Միայն կարդալու համար
+	Real name	Իրական անուն
+	Realtime	Իրական ժամանակում
+	Reassociate Dimensions	Վերակապակցել չափերը
+	Recalculate Table Formulas	Վերահաշվել աղյուսակի բանաձևերը
+	Recent	Վերջինները
+	Recent Commands	Վերջին հրամանները
+	Recent Input	Վերջին մուտքագրումները
+	Recover...	Վերականգնել...
+	Rectangle	Ուղղանկյուն
+	Rectangular	Ուղղանկյունային
+	Rectangular Array	Ուղղանկյունային զանգված
+	Rectangular snap	Ուղղանկյունային կառչում
+	Red	Կարմիր
+	Redo	Կրկնել
+	Redo (⇧⌘Z)	Կրկնել (⇧⌘Z)
+	Redraw	Վերագծել
+	Reference Manager	Հղումների կառավարիչ
+	Reference Name	Հղման անուն
+	References: {n}	Հղումներ: {n}
+	Regen	Վերագեներացնել
+	Regen All	Վերագեներացնել բոլորը
+	Region	Տիրույթ
+	Region/Mass Properties	Տիրույթի/զանգվածի հատկություններ
+	Reinitialize	Վերանախաձեռնել
+	Relative	Հարաբերական
+	Relative to last segment	Վերջին հատվածի նկատմամբ
+	Release the 3D mouse to calibrate its resting position	Բաց թողեք 3D մկնիկը՝ դրա հանգստի դիրքը չափաբերելու համար
+	Reload	Վերաբեռնել
+	Reload All	Վերաբեռնել բոլորը
+	Remove	Հեռացնել
+	Remove Leader	Հեռացնել ցուցագիծը
+	Remove Vertex	Հեռացնել գագաթը
+	Remove the viewport override	Հեռացնել դիտապատուհանի վերասահմանումը
+	Rename Dimension Style	Վերանվանել չափի ոճը
+	Rename Layer	Վերանվանել շերտը
+	Rename Layer State	Վերանվանել շերտերի վիճակը
+	Rename Layout	Վերանվանել դասավորությունը
+	Rename Text Style	Վերանվանել տեքստի ոճը
+	Rename...	Վերանվանել...
+	Repeat {command}	Կրկնել {command}
+	Replace Block...	Փոխարինել բլոկը...
+	Requires a point (x,y, @dx,dy or @d<a).	Անհրաժեշտ է կետ (x,y, @dx,dy կամ @d<a).
+	Reset Palettes	Զրոյացնել պալիտրաները
+	Reset Panel Layout	Զրոյացնել վահանակների դասավորությունը
+	Reset keeps the interface language.	Զրոյացումը պահպանում է ինտերֆեյսի լեզուն.
+	Reset to Defaults	Վերադարձնել լռելյայն արժեքները
+	Restore	Վերականգնել
+	Restore Layer State	Վերականգնել շերտերի վիճակը
+	Reverse	Շրջել
+	Reverse the order	Շրջել հերթականությունը
+	Reverse zoom direction	Շրջել մասշտաբավորման ուղղությունը
+	Revision Cloud	Վերանայման ամպ
+	Revolve	Պտտման մարմին
+	Right	Աջ
+	Rotate	Պտտել
+	Rotation	Պտույտ
+	Run Script...	Գործարկել սկրիպտը...
+	SVG drawings (SVG, SVGZ)	SVG գծագրեր (SVG, SVGZ)
+	Save	Պահպանել
+	Save (⌘S)	Պահպանել (⌘S)
+	Save As	Պահպանել որպես
+	Save As...	Պահպանել որպես...
+	Save Layer State	Պահպանել շերտերի վիճակը
+	Save State	Պահպանել վիճակը
+	Save new drawings as	Պահպանել նոր գծագրերը որպես
+	Saved Path	Պահված ուղի
+	Scale	Մասշտաբավորել
+	Scale List...	Մասշտաբների ցուցակ...
+	Screen magnifiers, screen readers and recorders follow the system cursor.	Էկրանի խոշորացույցները, էկրանի ընթերցիչները և ձայնագրիչները հետևում են համակարգային կուրսորին.
+	Screening	Երանգավորում
+	Search for layer	Որոնել շերտ
+	Search for parameter	Որոնել պարամետր
+	Search for pattern	Որոնել նախշ
+	Second and next points:	Երկրորդ և հաջորդ կետերը:
+	Select	Ընտրել
+	Select 2D polyline	Ընտրել 2D պոլիգիծ
+	Select All	Ընտրել բոլորը
+	Select Objects	Ընտրել օբյեկտներ
+	Select Similar	Ընտրել նմանները
+	Select a 2D polyline.	Ընտրեք 2D պոլիգիծ.
+	Select a block reference.	Ընտրեք բլոկի հղում.
+	Select a circle or arc.	Ընտրեք շրջանագիծ կամ աղեղ.
+	Select a closed polyline	Ընտրեք փակ պոլիգիծ
+	Select a closed polyline, circle, ellipse or closed spline.	Ընտրեք փակ պոլիգիծ, շրջանագիծ, էլիպս կամ փակ սփլայն.
+	Select a closed polyline.	Ընտրեք փակ պոլիգիծ.
+	Select a curve as the path.	Ընտրեք կոր որպես ուղի.
+	Select a dimension constraint type	Ընտրեք չափային սահմանափակման տեսակը
+	Select a line object	Ընտրեք գծային օբյեկտ
+	Select a line object.	Ընտրեք գծային օբյեկտ.
+	Select a line or an arc.	Ընտրեք գիծ կամ աղեղ.
+	Select a line or polyline segment	Ընտրեք գիծ կամ պոլիգծի հատված
+	Select a line, arc or open polyline.	Ընտրեք գիծ, աղեղ կամ բաց պոլիգիծ.
+	Select a line, arc, circle, polyline, ellipse or spline as the path.	Ընտրեք գիծ, աղեղ, շրջանագիծ, պոլիգիծ, էլիպս կամ սփլայն որպես ուղի.
+	Select a line, circle, arc or polyline segment.	Ընտրեք գիծ, շրջանագիծ, աղեղ կամ պոլիգծի հատված.
+	Select a line.	Ընտրեք գիծ.
+	Select a polyline.	Ընտրեք պոլիգիծ.
+	Select a text, mtext, attribute definition or dimension.	Ընտրեք տեքստ, mtext, ատրիբուտի սահմանում կամ չափ.
+	Select an annotation object	Ընտրեք անոտացիոն օբյեկտ
+	Select an arc or circle	Ընտրեք աղեղ կամ շրջանագիծ
+	Select an arc.	Ընտրեք աղեղ.
+	Select an object	Ընտրեք օբյեկտ
+	Select an object to change	Ընտրեք փոփոխվող օբյեկտը
+	Select an object to measure	Ընտրեք չափվող օբյեկտը
+	Select an object.	Ընտրեք օբյեկտ.
+	Select an open curve.	Ընտրեք բաց կոր.
+	Select an open line, arc, polyline, ellipse arc or spline.	Ընտրեք բաց գիծ, աղեղ, պոլիգիծ, էլիպսի աղեղ կամ սփլայն.
+	Select arc or circle	Ընտրեք աղեղ կամ շրջանագիծ
+	Select arc or polyline arc segment	Ընտրեք աղեղ կամ պոլիգծի աղեղային հատված
+	Select arc style	Ընտրեք աղեղի ոճը
+	Select arc, circle, line	Ընտրեք աղեղ, շրջանագիծ, գիծ
+	Select at least two objects to join.	Ընտրեք առնվազն երկու օբյեկտ՝ միացնելու համար.
+	Select circle or arc to add center mark	Ընտրեք շրջանագիծ կամ աղեղ՝ կենտրոնի նշան ավելացնելու համար
+	Select closed objects (regions, closed polylines, circles).	Ընտրեք փակ օբյեկտներ (տիրույթներ, փակ պոլիգծեր, շրջանագծեր).
+	Select first line	Ընտրեք առաջին գիծը
+	Select first line or arc	Ընտրեք առաջին գիծը կամ աղեղը
+	Select first object	Ընտրեք առաջին օբյեկտը
+	Select first point	Ընտրեք առաջին կետը
+	Select nested objects to copy	Ընտրեք պատճենվող ներդրված օբյեկտները
+	Select object	Ընտրեք օբյեկտ
+	Select object to dimension	Ընտրեք չափադրվող օբյեկտը
+	Select object to divide	Ընտրեք բաժանվող օբյեկտը
+	Select object to extend or shift-select to trim	Ընտրեք երկարացվող օբյեկտը կամ Shift-ով ընտրեք՝ եզրահատելու համար
+	Select object to measure	Ընտրեք չափվող օբյեկտը
+	Select object to offset	Ընտրեք շեղվող օբյեկտը
+	Select object to trim or shift-select to extend	Ընտրեք եզրահատվող օբյեկտը կամ Shift-ով ընտրեք՝ երկարացնելու համար
+	Select objects	Ընտրեք օբյեկտներ
+	Select objects (crossing window first corner)	Ընտրեք օբյեկտներ (հատող շրջանակի առաջին անկյունը)
+	Select objects first, then choose a command	Նախ ընտրեք օբյեկտները, ապա ընտրեք հրամանը
+	Select objects to array.	Ընտրեք զանգվածի օբյեկտները.
+	Select objects to stretch by crossing-window or crossing-polygon...	Ընտրեք ձգվող օբյեկտները հատող շրջանակով կամ հատող բազմանկյունով...
+	Select objects:	Ընտրեք օբյեկտներ:
+	Select one polyline (Multiple is available through the JSON form).	Ընտրեք մեկ պոլիգիծ (Multiple-ը հասանելի է JSON ձևի միջոցով).
+	Select path curve	Ընտրեք ուղու կորը
+	Select point or object	Ընտրեք կետ կամ օբյեկտ
+	Select polyline	Ընտրեք պոլիգիծ
+	Select second line	Ընտրեք երկրորդ գիծը
+	Select second line or shift-select to apply corner	Ընտրեք երկրորդ գիծը կամ Shift-ով ընտրեք՝ անկյուն կիրառելու համար
+	Select second object	Ընտրեք երկրորդ օբյեկտը
+	Select second object or shift-select to apply corner	Ընտրեք երկրորդ օբյեկտը կամ Shift-ով ընտրեք՝ անկյուն կիրառելու համար
+	Select second point	Ընտրեք երկրորդ կետը
+	Select spline	Ընտրեք սփլայն
+	Select symmetry line	Ընտրեք համաչափության գիծը
+	Select two points	Ընտրեք երկու կետ
+	Selection	Ընտրություն
+	Selection Cycling	Ընտրության շրջապտույտ
+	Send Hatches to Back	Շտրիխավորումները տեղափոխել հետին պլան
+	Send Under Objects	Տեղափոխել օբյեկտներից ներքև
+	Send to Back	Տեղափոխել հետին պլան
+	Services	Ծառայություններ
+	Set Current	Դարձնել ընթացիկ
+	Set Current Dimension Style	Դարձնել ընթացիկ չափի ոճը
+	Set Current Text Style	Դարձնել ընթացիկ տեքստի ոճը
+	Set Current Viewport	Դարձնել ընթացիկ դիտապատուհանը
+	Set Layer Properties	Սահմանել շերտի հատկությունները
+	Set Properties	Սահմանել հատկությունները
+	Set Table Cell	Սահմանել աղյուսակի բջիջը
+	Set Table Cell Style	Սահմանել աղյուսակի բջջի ոճը
+	Set Variable	Սահմանել փոփոխականը
+	Set View	Սահմանել տեսքը
+	Settings...	Կարգավորումներ...
+	Share	Կիսվել
+	Show	Ցույց տալ
+	Show All	Ցույց տալ բոլորը
+	Show All Constraint Bars	Ցույց տալ սահմանափակումների բոլոր վահանակները
+	Show All Dynamic Dimensions	Ցույց տալ բոլոր դինամիկ չափերը
+	Show Annotative Objects	Ցույց տալ անոտացիոն օբյեկտները
+	Show Layer List	Ցույց տալ շերտերի ցուցակը
+	Show Quick Properties for selected objects	Ցույց տալ արագ հատկությունները ընտրված օբյեկտների համար
+	Show System Cursor	Ցույց տալ համակարգային կուրսորը
+	Show and hide the tools of this category	Ցույց տալ և թաքցնել այս կատեգորիայի գործիքները
+	Show command prompting near the crosshairs	Ցույց տալ հրամանների հուշումները խաչաձև կուրսորի մոտ
+	Show in Tool Sets	Ցույց տալ գործիքների հավաքածուներում
+	Show/Hide Lineweight	Ցույց տալ/Թաքցնել գծի հաստությունը
+	Show/Hide Transparency	Ցույց տալ/Թաքցնել թափանցիկությունը
+	Single Line Text	Միատող տեքստ
+	Single Point	Մեկ կետ
+	Single...	Մեկ...
+	Smooth	Հարթ
+	Snap	Կառչում
+	Snap Mode	Կառչման ռեժիմ
+	Snap Mode (F9)	Կառչման ռեժիմ (F9)
+	Snap On (F9)	Կառչումը միացված է (F9)
+	Snap Overrides	Կառչման վերասահմանումներ
+	Snap X spacing	Կառչման X քայլ
+	Snap and Grid	Կառչում և ցանց
+	Snap type	Կառչման տեսակ
+	Snap, grid, polar tracking and Dynamic Input:	Կառչում, ցանց, բևեռային հետագծում և դինամիկ մուտք:
+	Solid	Պինդ մարմին
+	Solid Editing	Պինդ մարմինների խմբագրում
+	Sort	Դասավորել
+	Specify a point	Նշեք կետը
+	Specify a scale for the hatch pattern	Նշեք շտրիխավորման նախշի մասշտաբը
+	Specify a second extension line origin	Նշեք երկրորդ արտագծի սկզբնակետը
+	Specify an angle for the hatch pattern	Նշեք շտրիխավորման նախշի անկյունը
+	Specify angle end point	Նշեք անկյան վերջնակետը
+	Specify angle of dimension line	Նշեք չափագծի անկյունը
+	Specify angle of dimension text	Նշեք չափի տեքստի անկյունը
+	Specify angle start point	Նշեք անկյան սկզբնակետը
+	Specify angle vertex	Նշեք անկյան գագաթը
+	Specify angle vertex point	Նշեք անկյան գագաթի կետը
+	Specify arc length dimension location	Նշեք աղեղի երկարության չափի դիրքը
+	Specify axis endpoint of ellipse	Նշեք էլիպսի առանցքի ծայրակետը
+	Specify base diameter	Նշեք հիմքի տրամագիծը
+	Specify base point	Նշեք բազային կետը
+	Specify base point or displacement (drag with the middle mouse button for realtime pan)	Նշեք բազային կետը կամ տեղաշարժը (քաշեք մկնիկի միջին կոճակով՝ իրական ժամանակում սահեցնելու համար)
+	Specify base radius	Նշեք հիմքի շառավիղը
+	Specify center of donut	Նշեք օղակի կենտրոնը
+	Specify center of ellipse	Նշեք էլիպսի կենտրոնը
+	Specify center of polygon	Նշեք բազմանկյան կենտրոնը
+	Specify center point for circle	Նշեք շրջանագծի կենտրոնը
+	Specify center point of arc	Նշեք աղեղի կենտրոնը
+	Specify center point of arc (hold Ctrl to switch direction)	Նշեք աղեղի կենտրոնը (սեղմած պահեք Ctrl-ը՝ ուղղությունը փոխելու համար)
+	Specify center point of array	Նշեք զանգվածի կենտրոնը
+	Specify center point of base	Նշեք հիմքի կենտրոնը
+	Specify corner of viewport	Նշեք դիտապատուհանի անկյունը
+	Specify corner of window, enter a scale factor (nX or nXP)	Նշեք շրջանակի անկյունը, մուտքագրեք մասշտաբի գործակիցը (nX կամ nXP)
+	Specify diameter of circle	Նշեք շրջանագծի տրամագիծը
+	Specify dimension arc line location	Նշեք չափի աղեղնագծի դիրքը
+	Specify dimension line location	Նշեք չափագծի դիրքը
+	Specify distance between turns	Նշեք պտույտների միջև հեռավորությունը
+	Specify distance to other axis	Նշեք հեռավորությունը մյուս առանցքից
+	Specify end angle	Նշեք վերջնական անկյունը
+	Specify end point of arc	Նշեք աղեղի վերջնակետը
+	Specify end point of arc (hold Ctrl to switch direction)	Նշեք աղեղի վերջնակետը (սեղմած պահեք Ctrl-ը՝ ուղղությունը փոխելու համար)
+	Specify ending width	Նշեք վերջնական լայնությունը
+	Specify ending width for next segment	Նշեք հաջորդ հատվածի վերջնական լայնությունը
+	Specify endpoint of arc	Նշեք աղեղի ծայրակետը
+	Specify endpoint of axis	Նշեք առանցքի ծայրակետը
+	Specify endpoint of line	Նշեք գծի ծայրակետը
+	Specify feature location	Նշեք տարրի դիրքը
+	Specify fillet radius	Նշեք կլորացման շառավիղը
+	Specify fillet radius for rectangles	Նշեք ուղղանկյունների կլորացման շառավիղը
+	Specify first angle endpoint	Նշեք անկյան առաջին ծայրակետը
+	Specify first chamfer distance	Նշեք շեղատման առաջին հեռավորությունը
+	Specify first chamfer distance for rectangles	Նշեք ուղղանկյունների շեղատման առաջին հեռավորությունը
+	Specify first constraint point	Նշեք սահմանափակման առաջին կետը
+	Specify first corner	Նշեք առաջին անկյունը
+	Specify first corner point	Նշեք առաջին անկյունային կետը
+	Specify first destination point	Նշեք նպատակակետի առաջին կետը
+	Specify first end point of circle's diameter	Նշեք շրջանագծի տրամագծի առաջին ծայրակետը
+	Specify first endpoint of edge	Նշեք կողի առաջին ծայրակետը
+	Specify first extension line origin	Նշեք առաջին արտագծի սկզբնակետը
+	Specify first point	Նշեք առաջին կետը
+	Specify first point of mirror line	Նշեք հայելային գծի առաջին կետը
+	Specify first point on circle	Նշեք շրջանագծի առաջին կետը
+	Specify first point on circle: _tan to	Նշեք շրջանագծի առաջին կետը: _tan to
+	Specify first source point	Նշեք առաջին ելակետը
+	Specify height	Նշեք բարձրությունը
+	Specify helix height	Նշեք պարուրագծի բարձրությունը
+	Specify included angle	Նշեք կենտրոնային անկյունը
+	Specify included angle (hold Ctrl to switch direction)	Նշեք կենտրոնային անկյունը (սեղմած պահեք Ctrl-ը՝ ուղղությունը փոխելու համար)
+	Specify insertion base point	Նշեք տեղադրման բազային կետը
+	Specify insertion point	Նշեք տեղադրման կետը
+	Specify inside diameter of donut	Նշեք օղակի ներքին տրամագիծը
+	Specify leader arrowhead location	Նշեք ցուցագծի սլաքի դիրքը
+	Specify leader endpoint	Նշեք ցուցագծի ծայրակետը
+	Specify leader landing location	Նշեք ցուցագծի դարակի դիրքը
+	Specify length for rectangles	Նշեք ուղղանկյունների երկարությունը
+	Specify length of chord	Նշեք լարի երկարությունը
+	Specify length of chord (hold Ctrl to switch direction)	Նշեք լարի երկարությունը (սեղմած պահեք Ctrl-ը՝ ուղղությունը փոխելու համար)
+	Specify length of segment	Նշեք հատվածի երկարությունը
+	Specify line width for rectangles	Նշեք ուղղանկյունների գծի լայնությունը
+	Specify location for new vertex	Նշեք նոր գագաթի դիրքը
+	Specify minimum length of arc	Նշեք աղեղի նվազագույն երկարությունը
+	Specify new end point	Նշեք նոր վերջնակետը
+	Specify new location for marked vertex	Նշեք նշված գագաթի նոր դիրքը
+	Specify new width for all segments	Նշեք բոլոր հատվածների նոր լայնությունը
+	Specify next point	Նշեք հաջորդ կետը
+	Specify offset distance	Նշեք շեղման հեռավորությունը
+	Specify opposite corner	Նշեք հակադիր անկյունը
+	Specify other corner point	Նշեք մյուս անկյունային կետը
+	Specify other endpoint of axis	Նշեք առանցքի մյուս ծայրակետը
+	Specify outside diameter of donut	Նշեք օղակի արտաքին տրամագիծը
+	Specify point	Նշեք կետը
+	Specify point on object for first tangent of circle	Նշեք կետ օբյեկտի վրա շրջանագծի առաջին շոշափողի համար
+	Specify point on object for second tangent of circle	Նշեք կետ օբյեկտի վրա շրջանագծի երկրորդ շոշափողի համար
+	Specify point on side to offset	Նշեք կետ շեղման կողմում
+	Specify radius of arc	Նշեք աղեղի շառավիղը
+	Specify radius of arc (hold Ctrl to switch direction)	Նշեք աղեղի շառավիղը (սեղմած պահեք Ctrl-ը՝ ուղղությունը փոխելու համար)
+	Specify radius of circle	Նշեք շրջանագծի շառավիղը
+	Specify rotation angle	Նշեք պտտման անկյունը
+	Specify rotation angle of text	Նշեք տեքստի պտտման անկյունը
+	Specify scale factor	Նշեք մասշտաբի գործակիցը
+	Specify second angle endpoint	Նշեք անկյան երկրորդ ծայրակետը
+	Specify second break point	Նշեք ընդհատման երկրորդ կետը
+	Specify second chamfer distance for rectangles	Նշեք ուղղանկյունների շեղատման երկրորդ հեռավորությունը
+	Specify second constraint point	Նշեք սահմանափակման երկրորդ կետը
+	Specify second destination point	Նշեք նպատակակետի երկրորդ կետը
+	Specify second end point of circle's diameter	Նշեք շրջանագծի տրամագծի երկրորդ ծայրակետը
+	Specify second endpoint of edge	Նշեք կողի երկրորդ ծայրակետը
+	Specify second extension line origin	Նշեք երկրորդ արտագծի սկզբնակետը
+	Specify second point	Նշեք երկրորդ կետը
+	Specify second point of arc	Նշեք աղեղի երկրորդ կետը
+	Specify second point of mirror line	Նշեք հայելային գծի երկրորդ կետը
+	Specify second point on circle	Նշեք շրջանագծի երկրորդ կետը
+	Specify second point on circle: _tan to	Նշեք շրջանագծի երկրորդ կետը: _tan to
+	Specify second point or <use first point as displacement>	Նշեք երկրորդ կետը կամ <օգտագործել առաջին կետը որպես տեղաշարժ>
+	Specify second source point	Նշեք երկրորդ ելակետը
+	Specify side to offset	Նշեք շեղման կողմը
+	Specify start angle	Նշեք սկզբնական անկյունը
+	Specify start point	Նշեք սկզբնակետը
+	Specify start point of arc	Նշեք աղեղի սկզբնակետը
+	Specify start point of polyline	Նշեք պոլիգծի սկզբնակետը
+	Specify start point of text	Նշեք տեքստի սկզբնակետը
+	Specify starting width	Նշեք սկզբնական լայնությունը
+	Specify starting width for next segment	Նշեք հաջորդ հատվածի սկզբնական լայնությունը
+	Specify tangent direction for the start point of arc	Նշեք աղեղի սկզբնակետում շոշափողի ուղղությունը
+	Specify the elevation for rectangles	Նշեք ուղղանկյունների բարձրանիշը
+	Specify thickness for rectangles	Նշեք ուղղանկյունների հաստությունը
+	Specify third point on circle	Նշեք շրջանագծի երրորդ կետը
+	Specify third point on circle: _tan to	Նշեք շրջանագծի երրորդ կետը: _tan to
+	Specify third source point or <continue>	Նշեք երրորդ ելակետը կամ <շարունակել>
+	Specify through point	Նշեք անցման կետը
+	Specify top diameter	Նշեք վերին տրամագիծը
+	Specify top radius	Նշեք վերին շառավիղը
+	Specify total angle	Նշեք ընդհանուր անկյունը
+	Specify total length	Նշեք ընդհանուր երկարությունը
+	Specify width for rectangles	Նշեք ուղղանկյունների լայնությունը
+	Sphere	Գունդ
+	Spline	Սփլայն
+	Spline Edit	Սփլայնի խմբագրում
+	Stack (type 1/2 then select)	Կոտորակ (մուտքագրեք 1/2, ապա ընտրեք)
+	Standard	Ստանդարտ
+	Start	Սկսել
+	Start Width	Սկզբնական լայնություն
+	Start X	Սկիզբ X
+	Start Y	Սկիզբ Y
+	Start angle	Սկզբնական անկյուն
+	Start, Center, Angle	Սկիզբ, կենտրոն, անկյուն
+	Start, Center, End	Սկիզբ, կենտրոն, վերջ
+	Start, Center, Length	Սկիզբ, կենտրոն, երկարություն
+	Start, End, Angle	Սկիզբ, վերջ, անկյուն
+	Start, End, Direction	Սկիզբ, վերջ, ուղղություն
+	Start, End, Radius	Սկիզբ, վերջ, շառավիղ
+	Status	Կարգավիճակ
+	Status Bar	Կարգավիճակի տող
+	Stretch	Ձգել
+	Stretch Vertex	Ձգել գագաթը
+	Style: Standard	Ոճ: Standard
+	Subtract	Հանում
+	Sweep	Սահեցում
+	Switch Drawing	Փոխարկել գծագիրը
+	Switch Layout	Փոխարկել դասավորությունը
+	Switch between model space in a viewport and paper space	Անցնել դիտապատուհանի մոդելի տարածության և թղթի տարածության միջև
+	Symmetric	Համաչափ
+	Synchronize Attributes	Համաժամեցնել ատրիբուտները
+	Synchronize Multiple-scale Positions	Համաժամեցնել բազմամասշտաբ դիրքերը
+	TOP	ՎԵՐԵՎԻՑ
+	Table	Աղյուսակ
+	Table Breaks	Աղյուսակի ընդհատումներ
+	Table Cell Style	Աղյուսակի բջջի ոճ
+	Table Style...	Աղյուսակի ոճ...
+	Table style	Աղյուսակի ոճ
+	Table...	Աղյուսակ...
+	Tan, Tan, Radius	Շոշ., շոշ., շառավիղ
+	Tan, Tan, Tan	Շոշ., շոշ., շոշ.
+	Tangent	Շոշափող
+	Temporary track point	Ժամանակավոր հետագծման կետ
+	Text	Տեքստ
+	Text Editor	Տեքստի խմբագրիչ
+	Text Height	Տեքստի բարձրություն
+	Text Objects Only	Միայն տեքստային օբյեկտները
+	Text Style...	Տեքստի ոճ...
+	Text height	Տեքստի բարձրություն
+	Text override	Տեքստի վերասահմանում
+	Text style	Տեքստի ոճ
+	Thaw All Layers	Հալեցնել բոլոր շերտերը
+	Thaw Layer	Հալեցնել շերտը
+	The aperture is how near the cursor must come to a point for an object snap to find it.	Ապերտուրան որոշում է, թե որքան մոտ պետք է լինի կուրսորը կետին, որպեսզի օբյեկտային կառչումը գտնի այն.
+	There is nothing here yet.	Այստեղ դեռ ոչինչ չկա.
+	Thickness	Հաստություն
+	Time	Ժամանակ
+	Time-sensitive right-click: a quick click is Enter, holding opens the menu	Ժամանակազգայուն աջ սեղմում. արագ սեղմումը Enter է, սեղմած պահելը բացում է ցանկը
+	To	Մինչև
+	To get started, create or open a drawing.	Սկսելու համար ստեղծեք կամ բացեք գծագիր.
+	Toggle PICKADD (off: each pick replaces the selection)	Փոխարկել PICKADD-ը (անջատված: ամեն ընտրում փոխարինում է ընտրությունը)
+	Toggle PICKADD (on: picks add to the selection)	Փոխարկել PICKADD-ը (միացված: ընտրումներն ավելանում են ընտրությանը)
+	Tolerance...	Հանդուրժողականություն...
+	Tool Bar	Գործիքագոտի
+	Tool Sets	Գործիքների հավաքածուներ
+	Tools	Գործիքներ
+	Torus	Տոր
+	Trace	Լայն գիծ
+	Track orthogonally only	Հետագծել միայն ուղղանկյուն
+	Track using all polar angle settings	Հետագծել բևեռային անկյունների բոլոր կարգավորումներով
+	Transparency	Թափանցիկություն
+	Trim	Եզրահատել
+	True Color	Իրական գույն
+	Turn All Layers On	Միացնել բոլոր շերտերը
+	Turn Off Layer	Անջատել շերտը
+	Turn On Layer	Միացնել շերտը
+	Turn Quick Properties off (QPMODE)	Անջատել արագ հատկությունները (QPMODE)
+	Turned off, a right-click while a command runs always opens the shortcut menu.	Անջատված լինելու դեպքում հրամանի ընթացքում աջ սեղմումը միշտ բացում է համատեքստային ցանկը.
+	Type	Տեսակ
+	Type a command	Մուտքագրեք հրաման
+	Type text; Enter starts a new paragraph	Մուտքագրեք տեքստ; Enter-ը սկսում է նոր պարբերություն
+	UCS Icon	UCS պատկերակ
+	Undo	Հետարկել
+	Undo (⌘Z)	Հետարկել (⌘Z)
+	Ungroup	Ապախմբավորել
+	Union	Միավորում
+	Unisolate Layer	Ապամեկուսացնել շերտը
+	Units Conversion	Միավորների փոխարկում
+	Units...	Միավորներ...
+	Unload	Բեռնաթափել
+	Unloaded	Բեռնաթափված
+	Unlock Layer	Ապակողպել շերտը
+	Unlock viewport	Ապակողպել դիտապատուհանը
+	Unmerge Cells	Բաժանել բջիջները
+	Unreferenced	Չհղված
+	Unresolved	Չլուծված
+	Unsaved Layer State	Չպահված շերտերի վիճակ
+	Up	Վերև
+	Update	Թարմացնել
+	Update Data Links	Թարմացնել տվյալների կապերը
+	Use System Setting	Օգտագործել համակարգի կարգավորումը
+	Use for this layout	Օգտագործել այս դասավորության համար
+	Use object linetype	Օգտագործել օբյեկտի գծի տեսակը
+	Use object lineweight	Օգտագործել օբյեկտի գծի հաստությունը
+	User	Օգտագործող
+	User Parameters	Օգտագործողի պարամետրեր
+	User Preferences	Օգտագործողի նախընտրություններ
+	Username	Օգտանուն
+	VP Color	Դիտապատուհանի գույն
+	VP Freeze	Սառեցնել դիտապատուհանում
+	Value	Արժեք
+	Value:	Արժեք:
+	Variables	Փոփոխականներ
+	Version	Տարբերակ
+	Version 2000	Տարբերակ 2000
+	Version 2004	Տարբերակ 2004
+	Version 2007	Տարբերակ 2007
+	Version 2010	Տարբերակ 2010
+	Version 2013	Տարբերակ 2013
+	Version 2018	Տարբերակ 2018
+	Version {version}	Տարբերակ {version}
+	Vertical	Ուղղաձիգ
+	VerticalDistance	Ուղղաձիգ հեռավորություն
+	View	Տեսք
+	ViewCube	ViewCube
+	Viewport	Դիտապատուհան
+	Viewport Layer Freeze	Շերտերի սառեցում դիտապատուհանում
+	Viewport Properties	Դիտապատուհանի հատկություններ
+	Viewport is locked	Դիտապատուհանը կողպված է
+	Viewport scale	Դիտապատուհանի մասշտաբ
+	Viewport {id}	Դիտապատուհան {id}
+	Viewports	Դիտապատուհաններ
+	Volume	Ծավալ
+	WCS	WCS
+	White	Սպիտակ
+	Width factor	Լայնության գործակից
+	Window	Պատուհան
+	Wipeout	Քողարկում
+	Workspace Switching	Աշխատատարածքների փոխարկում
+	Write Block	Գրել բլոկը ֆայլում
+	X	X
+	Xline	Օժանդակ ուղիղ
+	Y	Y
+	Yellow	Դեղին
+	Yes	Այո
+	Zoom	Խոշորացում
+	Zoom All	Ցույց տալ ամբողջը
+	Zoom Dynamic	Դինամիկ խոշորացում
+	Zoom Extents	Ցույց տալ եզրույթներով
+	Zoom In	Խոշորացնել
+	Zoom Object	Ցույց տալ օբյեկտը
+	Zoom Out	Փոքրացնել
+	Zoom Previous	Նախորդ տեսքը
+	Zoom Realtime	Իրական ժամանակում խոշորացում
+	Zoom Window	Խոշորացում շրջանակով
+	Zoom sensitivity	Խոշորացման զգայունություն
+	error	սխալ
+	min	րոպե
+	objects	օբյեկտ
+	{contributors} · {commits}	{contributors} · {commits}
+	{kind} (constraint {id})	{kind} (սահմանափակում {id})
+	{kind} constraint {name} = {expression}  (double-click to edit)	{kind} սահմանափակում {name} = {expression}  (կրկնակի սեղմեք՝ խմբագրելու համար)
+	{name}: {distance} < {angle}°	{name}: {distance} < {angle}°
+	ƒx  New User Parameter	ƒx  Օգտագործողի նոր պարամետր
+	ΔLOC	ΔLOC
+	−Bin	−Երկուական
+	−LOC	−LOC
+	⌘↩ to finish	⌘↩՝ ավարտելու համար
+@plural	{n} commit	{n} քոմիթ|{n} քոմիթ
+@plural	{n} contributor	{n} մասնակից|{n} մասնակից
+	Check for Updates…	Ստուգել թարմացումները…
+	DraftCraft is up to date.	DraftCraft-ը թարմացված է.
+	Could not check for updates.	Չհաջողվեց ստուգել թարմացումները.
+	Add to Working Set	Ավելացնել աշխատանքային հավաքածուին
+	Add: Pick points	Ավելացնել: նշել կետեր
+	Add: Select objects	Ավելացնել: ընտրել օբյեկտներ
+	Add…	Ավելացնել…
+	Alias	Փոխանուն
+	Alias file: {file}	Փոխանունների ֆայլ: {file}
+	Align Multileaders	Հավասարեցնել բազմացուցագծերը
+	Analyze Shapes	Վերլուծել ձևերը
+	Analyze Usage	Վերլուծել օգտագործումը
+	Animation Effects	Անիմացիոն էֆեկտներ
+	Animation effects	Անիմացիոն էֆեկտներ
+	Associative	Ասոցիատիվ
+	Backup copy	Պահուստային պատճեն
+	Block to create or edit	Ստեղծվող կամ խմբագրվող բլոկ
+	Bottom left	Ներքևի ձախ
+	Bottom right	Ներքևի աջ
+	Boundaries	Եզրագծեր
+	Boundaries picked: {n}	Ընտրված եզրագծեր: {n}
+	Break-line Symbol	Ընդհատման գծի նշան
+	Centered	Կենտրոնացված
+	Change Properties	Փոխել հատկությունները
+	Choose the command the alias starts.	Ընտրեք հրամանը, որը սկսում է փոխանունը.
+	Click the ruler to add a tab stop, right-click to remove one	Սեղմեք քանոնի վրա՝ տաբուլյացիայի դիրք ավելացնելու համար, աջ սեղմեք՝ այն հեռացնելու համար
+	Click to set new origin	Սեղմեք՝ նոր սկզբնակետ սահմանելու համար
+	Close Block Editor	Փակել բլոկների խմբագրիչը
+	Collect	Հավաքել
+	Collect Multileaders	Հավաքել բազմացուցագծերը
+	Color 1	Գույն 1
+	Color 2	Գույն 2
+	Command	Հրաման
+	Convert Text to Mtext	Փոխարկել տեքստը Mtext-ի
+	Create backup copy with each save	Ստեղծել պահուստային պատճեն ամեն պահպանման ժամանակ
+	Create separate hatches	Ստեղծել առանձին շտրիխավորումներ
+	Crossing selection color:	Հատող ընտրության գույն:
+	Curved	Կորագիծ
+	Customize	Հարմարեցնել
+	Default to boundary extents	Լռելյայն՝ եզրագծի եզրույթներով
+	Define each corner of the selection window with a separate click.	Ընտրության շրջանակի յուրաքանչյուր անկյունը նշեք առանձին սեղմումով.
+	Discard	Հրաժարվել
+	Drag Dynamic Grip	Քաշել դինամիկ բռնիչը
+	Dynamic Block Data	Դինամիկ բլոկի տվյալներ
+	Dynamic Block Grips	Դինամիկ բլոկի բռնիչներ
+	Dynamic Block Reference	Դինամիկ բլոկի հղում
+	Edit Block Definition	Խմբագրել բլոկի սահմանումը
+	Edit Command Aliases (PGP)...	Խմբագրել հրամանների փոխանունները (PGP)...
+	Edit Multileader	Խմբագրել բազմացուցագիծը
+	Edit Reference In-Place	Խմբագրել հղումը տեղում
+	Edit…	Խմբագրել…
+	Evaluate LISP	Հաշվարկել LISP
+	Exclude:	Բացառել:
+	Explode Attributes to Text	Մասնատել ատրիբուտները տեքստի
+	Express Tools	Express Tools
+	Font	Տառատեսակ
+	Grips	Բռնիչներ
+	Groups	Խմբեր
+	Hatch Pick	Շտրիխավորման ընտրում
+	Hatch and Gradient	Շտրիխավորում և գրադիենտ
+	Hatch origin	Շտրիխավորման սկզբնակետ
+	Hatches	Շտրիխավորումներ
+	Hemispherical	Կիսագնդային
+	Ignore	Անտեսել
+	Imperial (inches)	Անգլիական (դյույմ)
+	Implied Loops	Ենթադրյալ օղակներ
+	Indicate selection area	Նշել ընտրության տիրույթը
+	Interface scale	Ինտերֆեյսի մասշտաբ
+	Inverted	Շրջված
+	Island	Կղզի
+	Island detection	Կղզիների հայտնաբերում
+	Italic	Շեղ
+	Justify	Հարթեցնել եզրերով
+	Load Application...	Բեռնել հավելված...
+	Metric (millimetres)	Մետրիկ (միլիմետր)
+	More than {n} aliases.	Ավելի քան {n} փոխանուն.
+	Move/Copy/Rotate	Տեղափոխել/Պատճենել/Պտտել
+	Multiline text	Բազմատող տեքստ
+	New and the first drawing at startup use these units unless a default template is set (QNEWTEMPLATE).	Նոր գծագիրը և մեկնարկի ժամանակ առաջին գծագիրը օգտագործում են այս միավորները, եթե լռելյայն կաղապար սահմանված չէ (QNEWTEMPLATE).
+	New block	Նոր բլոկ
+	No alias file loaded. REINIT replaces these aliases with a file's.	Փոխանունների ֆայլ բեռնված չէ. REINIT-ը փոխարինում է այս փոխանունները ֆայլի փոխանուններով.
+	Not a number or distance: {text}	Թիվ կամ հեռավորություն չէ: {text}
+	Object grouping	Օբյեկտների խմբավորում
+	Object selection limit for display of grips	Բռնիչների ցուցադրման համար ընտրվող օբյեկտների սահմանաքանակ
+	Objects on locked layers	Կողպված շերտերի օբյեկտներ
+	Open in Block Editor	Բացել բլոկների խմբագրիչում
+	Origin: {x}, {y}	Սկզբնակետ: {x}, {y}
+	Outer	Արտաքին
+	Overline	Վերգիծ
+	Preview	Նախադիտում
+	Query Texts	Հարցում տեքստերին
+	Save Block	Պահպանել բլոկը
+	Save Block As	Պահպանել բլոկը որպես
+	Save Layout as Template	Պահպանել դասավորությունը որպես կաղապար
+	Save Reference Edits	Պահպանել հղման խմբագրումները
+	Save alias	Պահպանել փոխանունը
+	Save changes to block "{name}"?	Պահպանե՞լ "{name}" բլոկի փոփոխությունները
+	Select boundaries to remove	Ընտրեք հեռացվող եզրագծերը
+	Select using two clicks only	Ընտրել միայն երկու սեղմումով
+	Selection Area Effect	Ընտրության տիրույթի էֆեկտ
+	Selection Preview Filter	Ընտրության նախադիտման զտիչ
+	Selection area opacity:	Ընտրության տիրույթի անթափանցիկություն:
+	Selection effect color	Ընտրության էֆեկտի գույն
+	Selection modes	Ընտրության ռեժիմներ
+	Selection preview	Ընտրության նախադիտում
+	Set Dynamic Property	Սահմանել դինամիկ հատկություն
+	Shape	Ձև
+	Sheet Books to PDF...	Թերթերի գրքեր PDF...
+	Show grips	Ցույց տալ բռնիչները
+	Specified origin	Նշված սկզբնակետ
+	Spherical	Գնդային
+	Tables	Աղյուսակներ
+	Text color	Տեքստի գույն
+	Top left	Վերևի ձախ
+	Top right	Վերևի աջ
+	Type an alias name.	Մուտքագրեք փոխանուն.
+	Underline	Ընդգծված
+	Units of new drawings	Նոր գծագրերի միավորներ
+	Unsaved changes	Չպահված փոփոխություններ
+	Use current origin	Օգտագործել ընթացիկ սկզբնակետը
+	Visual Effect Settings	Տեսողական էֆեկտների կարգավորումներ
+	Visual Effect Settings...	Տեսողական էֆեկտների կարգավորումներ...
+	When a command is active	Երբ հրամանն ակտիվ է
+	When no command is active	Երբ ոչ մի հրաման ակտիվ չէ
+	Window selection color:	Շրջանակով ընտրության գույն:
+	Working Set	Աշխատանքային հավաքածու
+	Xref and Block In-place Editing	Արտաքին հղումների և բլոկների խմբագրում տեղում
+	Xrefs	Արտաքին հղումներ
+	built-in	ներկառուցված
+	overrides built-in	վերասահմանում է ներկառուցվածը
+	{alias} is already defined; select it and use Edit.	{alias}-ն արդեն սահմանված է. ընտրեք այն և օգտագործեք Խմբագրել.
+	{command} is an unknown command.	{command}-ն անհայտ հրաման է.
+	Find All	Գտնել բոլորը
+	Find what:	Գտնել:
+	Match case	Հաշվի առնել մեծատառերը
+	Replace	Փոխարինել
+	Replace All	Փոխարինել բոլորը
+	Replace with:	Փոխարինել հետևյալով:
+	Replacement text	Փոխարինող տեքստ
+	Results	Արդյունքներ
+	Searches the current space.	Որոնում է ընթացիկ տարածությունում.
+	Text to find	Որոնվող տեքստ
+	Whole words	Ամբողջական բառեր
+	Nothing found	Ոչինչ չի գտնվել
+	E	E
+	N	N
+	S	S
+	W	W
+	B	B
+	DraftCraft	DraftCraft
+	Clear Recent Files	Մաքրել վերջին ֆայլերը
+	contains authoring elements. Open in Block Editor?	պարունակում է հեղինակային տարրեր. Բացե՞լ բլոկների խմբագրիչում
+	Custom	Հատուկ
+	Open Recent	Բացել վերջինը
+	This drawing	Այս գծագիրը
+	Arrow size	Սլաքի չափը
+	Dim scale overall	Չափերի ընդհանուր մասշտաբ
+	Precision	Ճշգրտություն
+	Apply to Layout	Կիրառել դասավորությանը
+	Center the plot	Կենտրոնացնել տպումը
+	Enter block names to extract	Մուտքագրեք արտահանվող բլոկների անունները
+	Enter geometric characteristic	Մուտքագրեք երկրաչափական բնութագիրը
+	Enter name of LISP file to load	Մուտքագրեք բեռնվող LISP ֆայլի անունը
+	First corner	Առաջին անկյուն
+	Fit to paper	Տեղավորել թղթին
+	Landscape	Լանդշաֆտային
+	Limits	Սահմաններ
+	Opposite corner	Հակադիր անկյուն
+	Orientation	Կողմնորոշում
+	Paper size	Թղթի չափ
+	Plot area	Տպման տիրույթ
+	Plot object lineweights	Տպել օբյեկտների գծի հաստությունները
+	Plot offset	Տպման շեղում
+	Plot transparency	Տպել թափանցիկությունը
+	Portrait	Դիմանկարային
+	Printer/plotter	Տպիչ/պլոտեր
+	Window <	Շրջանակ <
+	X offset (mm)	X շեղում (mm)
+	Y offset (mm)	Y շեղում (mm)
+	AutoLISP (LSP)	AutoLISP (LSP)
+	Angstroms	Անգստրեմներ
+	Architectural	Ճարտարապետական
+	Astronomical Units	Աստղագիտական միավորներ
+	Centimeters	Սանտիմետրեր
+	Decameters	Դեկամետրեր
+	Decimal	Տասնորդական
+	Decimal Degrees	Տասնորդական աստիճաններ
+	Decimeters	Դեցիմետրեր
+	Deg/Min/Sec	Աստ/Րոպ/Վրկ
+	Don't Save	Չպահպանել
+	Drawing Units	Գծագրի միավորներ
+	Engineering	Ինժեներական
+	Feet	Ֆուտեր
+	Fractional	Կոտորակային
+	Gigameters	Գիգամետրեր
+	Grads	Գրադներ
+	Hectometers	Հեկտոմետրեր
+	Inches	Դյույմներ
+	Insertion scale	Տեղադրման մասշտաբ
+	Kilometers	Կիլոմետրեր
+	Light Years	Լուսատարիներ
+	Meters	Մետրեր
+	Microinches	Միկրոդյույմներ
+	Microns	Միկրոններ
+	Miles	Մղոններ
+	Millimeters	Միլիմետրեր
+	Mils	Միլեր
+	Nanometers	Նանոմետրեր
+	Parsecs	Պարսեկներ
+	Radians	Ռադիաններ
+	Sample output	Արդյունքի օրինակ
+	Save changes to {name}?	Պահպանե՞լ {name}-ի փոփոխությունները
+	Scientific	Գիտական
+	Surveyor's Units	Գեոդեզիական միավորներ
+	Unitless	Առանց միավորի
+	Units to scale inserted content	Տեղադրվող բովանդակության մասշտաբավորման միավորներ
+	US Survey Feet	ԱՄՆ գեոդեզիական ֆուտեր
+	US Survey Inch	ԱՄՆ գեոդեզիական դյույմ
+	US Survey Mile	ԱՄՆ գեոդեզիական մղոն
+	US Survey Yard	ԱՄՆ գեոդեզիական յարդ
+	Yards	Յարդեր
+	Your changes will be lost if you don't save them.	Ձեր փոփոխությունները կկորչեն, եթե չպահպանեք դրանք.
+	Layouts	Դասավորություններ
+	Associate	Կապակցել
+	Clip Xref	Կտրել արտաքին հղումը
+	Xref Clip Frame	Արտաքին հղման կտրման շրջանակ
+	Minimize	Ծալել
+	Maximize	Ծավալել
+	Restore Down	Վերականգնել չափը
+	DraftCraft and the DraftCraft logo are trademarks of DraftCraft Engineering Ventures.	DraftCraft-ը և DraftCraft-ի լոգոն DraftCraft Engineering Ventures-ի ապրանքանիշերն են.
+	Conic	Կոնական
+	Spline Fit	Սփլայն՝ համապատասխանեցման կետերով
+	Spline CV	Սփլայն՝ կառավարման գագաթներով
+	Specify start point of conic	Նշեք կոնական կորի սկզբնակետը
+	Specify apex (where the end tangents meet)	Նշեք գագաթը (որտեղ հանդիպում են ծայրային շոշափողները)
+	Specify end point of conic	Նշեք կոնական կորի վերջնակետը
+	Specify rho or a point on the conic	Նշեք rho-ն կամ կետ կոնական կորի վրա
+	Check for Updates...	Ստուգել թարմացումները...
+	Check for Updates	Ստուգել թարմացումները
+	Update Available	Հասանելի է թարմացում
+	DraftCraft {version} is available.	Հասանելի է DraftCraft {version}-ը.
+	You have version {version}.	Ձեր տարբերակը {version} է.
+	Do you want to download the update?	Ցանկանո՞ւմ եք ներբեռնել թարմացումը
+	What's new	Ինչ նոր կա
+	What's New	Ինչ նոր կա
+	Download	Ներբեռնել
+	Later	Ավելի ուշ
+	Skip This Version	Բաց թողնել այս տարբերակը
+	DraftCraft is up to date (version {version}).	DraftCraft-ը թարմացված է (տարբերակ {version}).
+	Do you want to install the update now?	Ցանկանո՞ւմ եք տեղադրել թարմացումը հիմա
+	Update Now	Թարմացնել հիմա
+	Open the release page	Բացել թողարկման էջը
+	This copy of DraftCraft can't update itself.	DraftCraft-ի այս օրինակը չի կարող ինքն իրեն թարմացնել.
+	Updating DraftCraft	DraftCraft-ի թարմացում
+	Update Failed	Թարմացումը ձախողվեց
+	Installing DraftCraft {version}	DraftCraft {version}-ի տեղադրում
+	Downloading: {done} of {total} MB	Ներբեռնում: {done}, ընդհանուր {total} MB
+	Installing…	Տեղադրում…
+	Starting the download…	Ներբեռնումը սկսվում է…
+	The connection dropped; trying again…	Կապը ընդհատվեց. նորից փորձում ենք…
+	DraftCraft {version} is installed.	DraftCraft {version}-ը տեղադրված է.
+	Restart DraftCraft to use it. If you restart later, it opens the next time you start DraftCraft.	Վերագործարկեք DraftCraft-ը՝ այն օգտագործելու համար. Եթե վերագործարկեք ավելի ուշ, այն կբացվի DraftCraft-ի հաջորդ մեկնարկին.
+	Restart Now	Վերագործարկել հիմա
+	The update could not be installed.	Թարմացումը չհաջողվեց տեղադրել.
+	You can download it from the release page instead.	Փոխարենը կարող եք ներբեռնել այն թողարկման էջից.
+	2D Wireframe	2D Լարային
+	Annotate	Անոտացիա
+	Blocks Palette	Բլոկների պալիտրա
+	CAD Standards	CAD ստանդարտներ
+	Commands	Հրամաններ
+	2D Drafting	2D գծագրում
+	Edit Aliases	Խմբագրել փոխանունները
+	Image	Պատկեր
+	Palettes	Պալիտրաներ
+	Top	Վերևից
+	Units	Միավորներ
+	Workspace	Աշխատատարածք
+	Ribbon	Ժապավեն
+	PDF Underlay...	PDF ենթադրույթ...
+	PDF Import	PDF ներմուծում
+	PDF Underlay	PDF ենթադրույթ
+	Underlay Layers	Ենթադրույթի շերտեր
+	Raster Image Reference...	Ռաստրային պատկերի հղում...
+	Close Text Editor	Փակել տեքստի խմբագրիչը
+	Image Clip	Կտրել պատկերը
+	PDF Clip	Կտրել PDF-ը
+	Image Adjust	Կարգաբերել պատկերը
+	PDF Adjust	Կարգաբերել PDF-ը
+	Adjust...	Կարգաբերել...
+	Parameter	Պարամետր
+	Action	Գործողություն
+	DesignCenter	DesignCenter
+	Tool Palettes	Գործիքների պալիտրաներ
+	Sheet Set Manager	Թերթերի հավաքածուի կառավարիչ
+	Type the drawing's path, then press Enter.	Մուտքագրեք գծագրի ուղին, ապա սեղմեք Enter.
+	Drawing file	Գծագրի ֆայլ
+	Folder	Թղթապանակ
+	Linetypes	Գծի տեսակներ
+	Text Styles	Տեքստի ոճեր
+	Dimension Styles	Չափի ոճեր
+	Table Styles	Աղյուսակի ոճեր
+	Multileader Styles	Բազմացուցագծի ոճեր
+	Multiline Styles	Բազմագծի ոճեր
+	Add to Drawing	Ավելացնել գծագրին
+	Create Tool Palette	Ստեղծել գործիքների պալիտրա
+	Nothing of this kind in the file.	Ֆայլում այս տեսակից ոչինչ չկա.
+	Open a drawing to see its blocks, layers and styles.	Բացեք գծագիր՝ դրա բլոկները, շերտերը և ոճերը տեսնելու համար.
+	Delete Palette	Ջնջել պալիտրան
+	New Palette	Նոր պալիտրա
+	No tool palettes.	Գործիքների պալիտրաներ չկան.
+	This palette is empty: add a command below, or make a palette from DesignCenter.	Այս պալիտրան դատարկ է. ավելացրեք հրաման ներքևում կամ ստեղծեք պալիտրա DesignCenter-ից.
+	Delete Tool	Ջնջել գործիքը
+	Add Command	Ավելացնել հրաման
+	New Sheet Set...	Նոր թերթերի հավաքածու...
+	Open Sheet Set...	Բացել թերթերի հավաքածու...
+	Sheet sets (DCSS)	Թերթերի հավաքածուներ (DCSS)
+	Sheet set file	Թերթերի հավաքածուի ֆայլ
+	Make or open a sheet set to list its sheets.	Ստեղծեք կամ բացեք թերթերի հավաքածու՝ դրա թերթերը ցուցակագրելու համար.
+	Add Drawing...	Ավելացնել գծագիր...
+	Publish to PDF...	Հրապարակել PDF...
+	No sheets yet: add a drawing's layouts.	Դեռ թերթեր չկան. ավելացրեք գծագրի դասավորությունները.
+	Number	Համար
+	Title	Վերնագիր
+	Move Up	Տեղափոխել վեր
+	Move Down	Տեղափոխել վար
+	Sheet Set (DCSS)	Թերթերի հավաքածու (DCSS)
+	Close Tool Palettes	Փակել գործիքների պալիտրաները
+	Close DesignCenter	Փակել DesignCenter-ը
+	Close Sheet Set Manager	Փակել թերթերի հավաքածուի կառավարիչը
+	Manage Tool Palettes	Կառավարել գործիքների պալիտրաները
+	Changes apply at once; Save Current As keeps them in a workspace.	Փոփոխությունները կիրառվում են անմիջապես. «Պահպանել ընթացիկը որպես»-ն դրանք պահում է աշխատատարածքում.
+	Click layers to show only them; Ctrl or Shift adds to the choice.	Սեղմեք շերտերի վրա՝ միայն դրանք ցույց տալու համար. Ctrl-ը կամ Shift-ը ավելացնում է ընտրությանը.
+	Current Workspace	Ընթացիկ աշխատատարածք
+	Customize Interface	Հարմարեցնել ինտերֆեյսը
+	Customize User Interface	Հարմարեցնել օգտագործողի ինտերֆեյսը
+	Customize...	Հարմարեցնել...
+	Edit Aliases...	Խմբագրել փոխանունները...
+	Force object color and linetype to ByLayer	Օբյեկտի գույնը և գծի տեսակը դարձնել ByLayer
+	Geographic Location	Աշխարհագրական դիրք
+	Geographic Location...	Աշխարհագրական դիրք...
+	Latitude	Աշխարհագրական լայնություն
+	Longitude	Աշխարհագրական երկայնություն
+	North direction	Հյուսիսի ուղղություն
+	Layer Translation Mappings	Շերտերի թարգմանման համապատասխանություններ
+	Layer Translator	Շերտերի թարգմանիչ
+	Layer Translator...	Շերտերի թարգմանիչ...
+	Layer Walk	Շերտերով անցում
+	Layer Walk...	Շերտերով անցում...
+	Location	Դիրք
+	Set Location	Սահմանել դիրքը
+	Remove Location	Հեռացնել դիրքը
+	The drawing's origin is at this place (WGS 84 degrees).	Գծագրի սկզբնակետը գտնվում է այս վայրում (WGS 84 աստիճաններ).
+	Map	Համապատասխանեցնել
+	New layer name	Նոր շերտի անունը
+	No mappings yet: pick layers on the left, a name on the right, then Map.	Դեռ համապատասխանություններ չկան. ընտրեք շերտեր ձախից, անուն՝ աջից, ապա՝ Համապատասխանեցնել.
+	Translate	Թարգմանել
+	Translate From	Թարգմանել սկսած
+	Translate To	Թարգմանել դեպի
+	Restore on exit	Վերականգնել ելքի ժամանակ
+	Point Cloud	Կետային ամպ
+	Point Cloud...	Կետային ամպ...
+	Point clouds (XYZ, LAS)	Կետային ամպեր (XYZ, LAS)
+	ZIP archive	ZIP արխիվ
+	eTransmit	eTransmit
+	eTransmit...	eTransmit...
+	Quick Access Toolbar	Արագ մուտքի գործիքագոտի
+	Rename	Վերանվանել
+	Reset to Standard	Վերադարձնել ստանդարտին
+	Ribbon Tabs	Ժապավենի ներդիրներ
+	Save Current As	Պահպանել ընթացիկը որպես
+	Save Current As...	Պահպանել ընթացիկը որպես...
+	Save Workspace	Պահպանել աշխատատարածքը
+	User Interface	Օգտագործողի ինտերֆեյս
+	Workspace Settings	Աշխատատարածքի կարգավորումներ
+	Workspace Settings...	Աշխատատարածքի կարգավորումներ...
+	Workspace name	Աշխատատարածքի անունը
+	Workspace:	Աշխատատարածք:
+	Workspaces	Աշխատատարածքներ
+	Interface...	Ինտերֆեյս...
+	Export Attribute Information...	Արտահանել ատրիբուտների տեղեկությունները...
+	Import Attribute Information...	Ներմուծել ատրիբուտների տեղեկությունները...
+	Export Attributes	Արտահանել ատրիբուտները
+	Import Attributes	Ներմուծել ատրիբուտները
+	Text, tab-delimited (TXT)	Տեքստ, տաբուլյացիայով բաժանված (TXT)
+	Import Settings	Ներմուծել կարգավորումները
+	Export Settings	Արտահանել կարգավորումները
+	Import Settings...	Ներմուծել կարգավորումները...
+	Export Settings...	Արտահանել կարգավորումները...
+	DraftCraft settings (TOML)	DraftCraft-ի կարգավորումներ (TOML)
+	Total Area and Length	Ընդհանուր մակերես և երկարություն
+	Total Area	Ընդհանուր մակերես
+	Specify point to place the totals as text	Նշեք կետ՝ գումարները որպես տեքստ տեղադրելու համար
+	Metric	Մետրիկ
+	Imperial	Անգլիական
+	A new drawing in millimeters	Նոր գծագիր միլիմետրերով
+	A new drawing in inches	Նոր գծագիր դյույմներով
+	A new drawing in centimeters	Նոր գծագիր սանտիմետրերով
+	Metric (centimetres)	Մետրիկ (սանտիմետր)
+	Join the ArtCraft Discord…	Միացեք ArtCraft-ի Discord-ին…
+	Join us on Discord	Միացեք մեզ Discord-ում
+	One of the Crafting Apps by the ArtCraft team and community.	ArtCraft թիմի և համայնքի Crafting Apps հավելվածներից մեկը.
+	Change	Փոխել
+	Multiple Insert	Բազմակի ներդնում
+	Ctrl+Enter to apply	Ctrl+Enter՝ կիրառելու համար
+	Edit Text	Խմբագրել տեքստը
+	The drawing changed. Close the window and open it again.	Գծագիրը փոխվել է. Փակեք պատուհանը և բացեք այն նորից.
+	DView	DView
+	Raster Images	Ռաստրային պատկերներ
+	Xref	Արտաքին հղում
+	Backup copies are off, so the current file will be replaced.	Պահուստային պատճենները անջատված են, ուստի ընթացիկ ֆայլը կփոխարինվի.
+	DXF 2010 and earlier keep them. Use Save As to keep them in the drawing.	DXF 2010-ը և ավելի վաղ տարբերակները պահպանում են դրանք. Օգտագործեք «Պահպանել որպես»՝ դրանք գծագրում պահելու համար.
+	DXF keeps them. Use Save As to keep them in the drawing.	DXF-ը պահպանում է դրանք. Օգտագործեք «Պահպանել որպես»՝ դրանք գծագրում պահելու համար.
+	Save Anyway	Պահպանել, այնուամենայնիվ
+	Save cancelled: {path} was not changed.	Պահպանումը չեղարկվեց. {path}-ը չի փոխվել.
+	Saving {name} will remove content	{name}-ի պահպանումը կհեռացնի բովանդակություն
+	The current file doesn't look whole, so {name} stays as it is and the current file will be replaced.	Ընթացիկ ֆայլը ամբողջական չի թվում, ուստի {name}-ը մնում է անփոփոխ, իսկ ընթացիկ ֆայլը կփոխարինվի.
+	The current file is kept as {name} until the next save.	Ընթացիկ ֆայլը պահվում է որպես {name} մինչև հաջորդ պահպանումը.
+	This format can't keep these objects yet: {objects}.	Այս ձևաչափը դեռ չի կարող պահել այս օբյեկտները: {objects}.
+	{count} more types	Եվս {count} տեսակ
+	Additional Tools	Լրացուցիչ գործիքներ
+	Keyboard Shortcuts...	Ստեղնաշարի դյուրանցումներ...
+	Keyboard Shortcuts	Ստեղնաշարի դյուրանցումներ
+	Replaces the shortcut of {commands}	Փոխարինում է {commands}-ի դյուրանցումը
+	Needs Ctrl, Alt or a function key	Անհրաժեշտ է Ctrl, Alt կամ ֆունկցիոնալ ստեղն
+	Press the keys	Սեղմեք ստեղները
+	Back to DraftCraft's shortcut	Վերադառնալ DraftCraft-ի դյուրանցմանը
+	A shortcut you give wins over DraftCraft's own. Changes apply at once and are kept for next time.	Ձեր նշանակած դյուրանցումը գերակայում է DraftCraft-ի սեփականի նկատմամբ. Փոփոխությունները կիրառվում են անմիջապես և պահվում են հաջորդ անգամվա համար.
+	Turned off, a right-click while a command runs does what Right-Click Customization sets for Command mode.	Անջատված լինելու դեպքում հրամանի ընթացքում աջ սեղմումն անում է այն, ինչ սահմանված է «Աջ սեղմման կարգավորում»-ում Հրամանի ռեժիմի համար.
+	Right-Click Customization...	Աջ սեղմման կարգավորում...
+	Right-Click Customization	Աջ սեղմման կարգավորում
+	Turn on time-sensitive right-click	Միացնել ժամանակազգայուն աջ սեղմումը
+	Longer click duration:	Երկար սեղմման տևողությունը:
+	milliseconds	միլիվայրկյան
+	While a command runs, a quick click is Enter and a longer click opens the shortcut menu.	Հրամանի ընթացքում արագ սեղմումը Enter է, իսկ ավելի երկար սեղմումը բացում է համատեքստային ցանկը.
+	Default Mode	Լռելյայն ռեժիմ
+	No objects selected and no command running:	Ոչ մի օբյեկտ ընտրված չէ, և ոչ մի հրաման չի կատարվում:
+	Edit Mode	Խմբագրման ռեժիմ
+	Objects selected and no command running:	Օբյեկտներն ընտրված են, և ոչ մի հրաման չի կատարվում:
+	Repeat last command	Կրկնել վերջին հրամանը
+	Shortcut Menu	Համատեքստային ցանկ
+	Command Mode	Հրամանի ռեժիմ
+	While a command runs:	Հրամանի ընթացքում:
+	ENTER	ENTER
+	Shortcut Menu: always enabled	Համատեքստային ցանկ: միշտ միացված
+	Shortcut Menu: enabled when command options are present	Համատեքստային ցանկ: միացված, երբ կան հրամանի ընտրանքներ
+	Import: there is no file dialog here; run ALIASEDIT with the file's contents using its text parameter.	Ներմուծում: այստեղ ֆայլի երկխոսություն չկա. գործարկեք ALIASEDIT-ը ֆայլի բովանդակությամբ՝ օգտագործելով դրա text պարամետրը.
+	Aliases are saved in your DraftCraft profile and survive restarts.	Փոխանունները պահվում են ձեր DraftCraft պրոֆիլում և պահպանվում են վերագործարկումից հետո.
+	Import…	Ներմուծել…
+	Run ALIASEDIT with the file's contents using its text parameter.	Գործարկեք ALIASEDIT-ը ֆայլի բովանդակությամբ՝ օգտագործելով դրա text պարամետրը.
+	Importing a file replaces your {n} aliases, and any changes not applied yet.	Ֆայլի ներմուծումը փոխարինում է ձեր {n} փոխանունները և դեռ չկիրառված փոփոխությունները.
+	Import and replace	Ներմուծել և փոխարինել
+	Keep my aliases	Պահել իմ փոխանունները
+	{n} more warnings; see the command line.	Եվս {n} զգուշացում. տես հրամանային տողը.
+	Unit	Միավոր
+	Drawing units: {unit}, {format}	Գծագրի միավորներ: {unit}, {format}
+	NEW DRAWING	ՆՈՐ ԳԾԱԳԻՐ
+	OPEN	ԲԱՑԵԼ
+	WORKSPACE	ԱՇԽԱՏԱՏԱՐԱԾՔ

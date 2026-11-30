@@ -1,0 +1,14 @@
+# DraftCraft Mexican Spanish (Español (México)) overlay on Latin American Spanish interface catalog — original translations.
+# License: MIT OR Apache-2.0 (the repository LICENSE-MIT and LICENSE-APACHE).
+# Written from DraftCraft's English strings by WithShalom (Shalom) with Claude Code (AI-assisted); not yet reviewed by a native speaker.
+# No proprietary translations or other products' string tables were consulted or copied.
+# UTF-8: context<TAB>English source<TAB>translation.
+# Empty context = ordinary label; @plural = |-separated plural forms with {n}.
+# Keep command IDs, keywords, technology/product names and user data unchanged.
+	Donut	Dona
+	Specify center of donut	Especifique el centro de la dona
+	Specify inside diameter of donut	Especifique el diámetro interior de la dona
+	Specify outside diameter of donut	Especifique el diámetro exterior de la dona
+	Backup copy	Copia de respaldo
+	Create backup copy with each save	Crear una copia de respaldo cada vez que se guarda
+	Backup copies are off, so the current file will be replaced.	Las copias de respaldo están desactivadas, por lo que se reemplazará el archivo actual.
