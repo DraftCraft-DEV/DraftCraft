@@ -1693,3 +1693,94 @@
 	NEW DRAWING	GAMBAR BARU
 	OPEN	BUKA
 	WORKSPACE	RUANG KERJA
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	Blok dengan nama ini sudah ada. Definisikan ulang?
+	Action Parameters	Parameter Aksi
+	Allow exploding	Izinkan pemecahan
+	Allow press and drag for Lasso	Izinkan tekan dan seret untuk Laso
+	Annotative	Anotatif
+	Base point	Titik dasar
+	Behavior	Perilaku
+	Block unit:	Satuan blok:
+	Block:	Blok:
+	Change Case	Ubah Huruf Besar/Kecil
+	Close the text editor to pick an object for a field.	Tutup editor teks untuk memilih objek bagi bidang.
+	Convert to block	Ubah menjadi blok
+	Date & Time	Tanggal & Waktu
+	Delete from drawing	Hapus dari gambar
+	Destination	Tujuan
+	Document	Dokumen
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	Seret pada gambar untuk menggambar pilihan tangan bebas: ke kanan jendela, ke kiri silang. Spasi beralih ke Pagar.
+	Drag to move the text editor	Seret untuk memindahkan editor teks
+	Editor Settings	Pengaturan Editor
+	Enter to finish	Enter untuk selesai
+	Export to PDF	Ekspor ke PDF
+	Field	Bidang
+	Field...	Bidang...
+	Field category:	Kategori bidang:
+	Field expression:	Ekspresi bidang:
+	Field names:	Nama bidang:
+	File name and path:	Nama dan jalur file:
+	Folders	Folder
+	Folders can't be browsed in the web build.	Folder tidak dapat dijelajahi di versi web.
+	Format:	Format:
+	Hyperlink:	Hyperlink:
+	Layout Viewports	Viewport Tata Letak
+	Linear Parameter	Parameter Linear
+	Move Action	Aksi Pindah
+	Name:	Nama:
+	Named Views	Tampilan Bernama
+	No drawings here.	Tidak ada gambar di sini.
+	No objects selected	Tidak ada objek terpilih
+	No other drawing is open.	Tidak ada gambar lain yang terbuka.
+	Object:	Objek:
+	Objects	Objek
+	Open Drawings	Gambar Terbuka
+	Open in block editor	Buka di editor blok
+	Other	Lainnya
+	Page Setup	Pengaturan Halaman
+	Pick point	Pilih titik
+	Point Parameter	Parameter Titik
+	Preview:	Pratinjau:
+	Property:	Properti:
+	Redefine	Definisikan ulang
+	Refresh	Segarkan
+	Retain	Pertahankan
+	Scale uniformly	Skala seragam
+	Show Background	Tampilkan Latar Belakang
+	Show Ruler	Tampilkan Penggaris
+	Show Toolbar	Tampilkan Toolbar
+	Source	Sumber
+	Stretch Action	Aksi Regangkan
+	Symbol	Simbol
+	System variable:	Variabel sistem:
+	That drawing is no longer open.	Gambar itu tidak lagi terbuka.
+	The drawings you look at appear here.	Gambar yang Anda lihat muncul di sini.
+	Up one level	Naik satu tingkat
+	Written to	Ditulis ke
+	none	tidak ada
+	objects selected	objek terpilih
+	Insert Field...	Sisipkan Bidang...
+	UPPERCASE	HURUF BESAR
+	lowercase	huruf kecil
+	Remove Formatting	Hapus Format
+	Not equal	Tidak sama dengan
+	Almost equal	Hampir sama dengan
+	(none)	(tidak ada)
+	Uppercase	Huruf besar
+	Lowercase	Huruf kecil
+	First capital	Huruf pertama besar
+	Title case	Huruf Awal Kata Besar
+	Name and extension	Nama dan ekstensi
+	Name only	Hanya nama
+	Full path	Jalur lengkap
+	Current units	Satuan saat ini
+	Decimal, 0 places	Desimal, 0 tempat
+	Decimal, 1 place	Desimal, 1 tempat
+	Decimal, 2 places	Desimal, 2 tempat
+	Decimal, 3 places	Desimal, 3 tempat
+	Decimal, 4 places	Desimal, 4 tempat
+	Dialog Pick	Pilih dari Dialog
+	Insert View	Sisipkan Tampilan
+	VP Layer	Layer VP
+	Update Fields	Perbarui Bidang

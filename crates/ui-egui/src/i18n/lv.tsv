@@ -1693,3 +1693,94 @@
 	NEW DRAWING	JAUNS RASĒJUMS
 	OPEN	ATVĒRT
 	WORKSPACE	DARBVIETA
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	Bloks ar šādu nosaukumu jau pastāv. Vai definēt to no jauna?
+	Action Parameters	Darbību parametri
+	Allow exploding	Atļaut izjaukšanu
+	Allow press and drag for Lasso	Atļaut laso ar nospiešanu un vilkšanu
+	Annotative	Anotatīvs
+	Base point	Bāzes punkts
+	Behavior	Uzvedība
+	Block unit:	Bloka mērvienība:
+	Block:	Bloks:
+	Change Case	Mainīt reģistru
+	Close the text editor to pick an object for a field.	Aizveriet teksta redaktoru, lai laukam izvēlētos objektu.
+	Convert to block	Konvertēt par bloku
+	Date & Time	Datums un laiks
+	Delete from drawing	Dzēst no rasējuma
+	Destination	Mērķis
+	Document	Dokuments
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	Velciet rasējumā, lai uzzīmētu brīvrokas atlasi: pa labi – logs, pa kreisi – šķērsojošā atlase. Atstarpes taustiņš pārslēdz uz žogu.
+	Drag to move the text editor	Velciet, lai pārvietotu teksta redaktoru
+	Editor Settings	Redaktora iestatījumi
+	Enter to finish	Enter – pabeigt
+	Export to PDF	Eksportēt uz PDF
+	Field	Lauks
+	Field...	Lauks...
+	Field category:	Lauka kategorija:
+	Field expression:	Lauka izteiksme:
+	Field names:	Lauku nosaukumi:
+	File name and path:	Faila nosaukums un ceļš:
+	Folders	Mapes
+	Folders can't be browsed in the web build.	Tīmekļa versijā mapes pārlūkot nevar.
+	Format:	Formāts:
+	Hyperlink:	Hipersaite:
+	Layout Viewports	Izkārtojuma skatvietas
+	Linear Parameter	Lineārais parametrs
+	Move Action	Pārvietošanas darbība
+	Name:	Nosaukums:
+	Named Views	Nosauktie skati
+	No drawings here.	Šeit nav rasējumu.
+	No objects selected	Nav atlasītu objektu
+	No other drawing is open.	Neviens cits rasējums nav atvērts.
+	Object:	Objekts:
+	Objects	Objekti
+	Open Drawings	Atvērtie rasējumi
+	Open in block editor	Atvērt bloku redaktorā
+	Other	Citi
+	Page Setup	Lappuses iestatījumi
+	Pick point	Izvēlēties punktu
+	Point Parameter	Punkta parametrs
+	Preview:	Priekšskatījums:
+	Property:	Rekvizīts:
+	Redefine	Definēt no jauna
+	Refresh	Atsvaidzināt
+	Retain	Paturēt
+	Scale uniformly	Mērogot vienmērīgi
+	Show Background	Rādīt fonu
+	Show Ruler	Rādīt lineālu
+	Show Toolbar	Rādīt rīkjoslu
+	Source	Avots
+	Stretch Action	Izstiepšanas darbība
+	Symbol	Simbols
+	System variable:	Sistēmas mainīgais:
+	That drawing is no longer open.	Šis rasējums vairs nav atvērts.
+	The drawings you look at appear here.	Šeit parādās rasējumi, kurus skatāt.
+	Up one level	Līmeni augstāk
+	Written to	Ierakstīts failā
+	none	nav
+	objects selected	objekti atlasīti
+	Insert Field...	Ievietot lauku...
+	UPPERCASE	LIELIE BURTI
+	lowercase	mazie burti
+	Remove Formatting	Noņemt formatējumu
+	Not equal	Nav vienāds
+	Almost equal	Aptuveni vienāds
+	(none)	(nav)
+	Uppercase	Lielie burti
+	Lowercase	Mazie burti
+	First capital	Pirmais lielais burts
+	Title case	Katrs vārds ar lielo burtu
+	Name and extension	Nosaukums un paplašinājums
+	Name only	Tikai nosaukums
+	Full path	Pilns ceļš
+	Current units	Pašreizējās mērvienības
+	Decimal, 0 places	Decimāls, 0 decimālzīmes
+	Decimal, 1 place	Decimāls, 1 decimālzīme
+	Decimal, 2 places	Decimāls, 2 decimālzīmes
+	Decimal, 3 places	Decimāls, 3 decimālzīmes
+	Decimal, 4 places	Decimāls, 4 decimālzīmes
+	Dialog Pick	Izvēle dialoglodziņā
+	Insert View	Ievietot skatu
+	VP Layer	Slānis skatvietā
+	Update Fields	Atjaunināt laukus

@@ -1693,3 +1693,94 @@
 	NEW DRAWING	SAWIR CUSUB
 	OPEN	FUR
 	WORKSPACE	GOOBTA SHAQADA
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	Baloog magacan leh ayaa horey u jira. Dib ma u qeexdaa?
+	Action Parameters	Halbeegyada Ficilka
+	Allow exploding	Oggolow kala-jebinta
+	Allow press and drag for Lasso	Oggolow riix-oo-jiid ee xulashada Laaso
+	Annotative	Faallo
+	Base point	Dhibicda saldhigga
+	Behavior	Dabeecad
+	Block unit:	Unugga baloogga:
+	Block:	Baloog:
+	Change Case	Beddel Cabbirka Xarafka
+	Close the text editor to pick an object for a field.	Xir tafatiraha qoraalka si aad goob ugu doorato walax.
+	Convert to block	U beddel baloog
+	Date & Time	Taariikhda iyo Waqtiga
+	Delete from drawing	Ka tirtir sawirka
+	Destination	Meel-u-socod
+	Document	Dukumenti
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	Ku jiid sawirka si aad u sawirto xulasho gacan-xor ah: xagga midig waa daaqad, xagga bidix waa iskutallaab. Space wuxuu u beddelaa xulashada Xayndaabka.
+	Drag to move the text editor	Jiid si aad u dhaqaajiso tafatiraha qoraalka
+	Editor Settings	Dejinta Tafatiraha
+	Enter to finish	Enter si aad u dhammayso
+	Export to PDF	U dhoofi PDF
+	Field	Goob
+	Field...	Goob...
+	Field category:	Qaybta goobta:
+	Field expression:	Tibixda goobta:
+	Field names:	Magacyada goobaha:
+	File name and path:	Magaca faylka iyo waddada:
+	Folders	Galal
+	Folders can't be browsed in the web build.	Galalka laguma baadhi karo nooca shabakadda.
+	Format:	Qaab:
+	Hyperlink:	Xiriiriye:
+	Layout Viewports	Daaqad-muuqaallada Qaab-dhigga
+	Linear Parameter	Halbeeg Toosan
+	Move Action	Ficilka Dhaqaajinta
+	Name:	Magac:
+	Named Views	Muuqaallo la Magacaabay
+	No drawings here.	Halkan sawirro ma jiraan.
+	No objects selected	Walax lama dooran
+	No other drawing is open.	Sawir kale lama furin.
+	Object:	Walax:
+	Objects	Walxo
+	Open Drawings	Sawirrada Furan
+	Open in block editor	Ku fur tafatiraha baloogga
+	Other	Kale
+	Page Setup	Dejinta Bogga
+	Pick point	Dooro dhibic
+	Point Parameter	Halbeegga Dhibicda
+	Preview:	Horu-eeg:
+	Property:	Astaan:
+	Redefine	Dib u qeex
+	Refresh	Dib-u-cusboonaysii
+	Retain	Hay
+	Scale uniformly	Si siman u cabbir
+	Show Background	Muuji Asalka
+	Show Ruler	Muuji Mastarada
+	Show Toolbar	Muuji Baarka Qalabka
+	Source	Isha
+	Stretch Action	Ficilka Kala-fidinta
+	Symbol	Calaamad
+	System variable:	Doorsoomaha nidaamka:
+	That drawing is no longer open.	Sawirkaas mar dambe ma furna.
+	The drawings you look at appear here.	Sawirrada aad eegto halkan ayay ka muuqdaan.
+	Up one level	Hal heer kor u kac
+	Written to	Waxaa lagu qoray
+	none	midna
+	objects selected	walxood la doortay
+	Insert Field...	Geli Goob...
+	UPPERCASE	XARFO WAAWEYN
+	lowercase	xarfo yaryar
+	Remove Formatting	Ka saar Qaabeynta
+	Not equal	Lama siman
+	Almost equal	Ku dhow siman
+	(none)	(midna)
+	Uppercase	Xarfo waaweyn
+	Lowercase	Xarfo yaryar
+	First capital	Xarafka koowaad weyn
+	Title case	Xarafka koowaad ee eray kasta weyn
+	Name and extension	Magaca iyo kordhinta
+	Name only	Magaca oo keliya
+	Full path	Waddada oo dhan
+	Current units	Unugyada hadda
+	Decimal, 0 places	Tobanle, 0 meelood
+	Decimal, 1 place	Tobanle, 1 meel
+	Decimal, 2 places	Tobanle, 2 meelood
+	Decimal, 3 places	Tobanle, 3 meelood
+	Decimal, 4 places	Tobanle, 4 meelood
+	Dialog Pick	Ka Dooro Wada-hadalka
+	Insert View	Geli Muuqaal
+	VP Layer	Lakabka VP
+	Update Fields	Cusboonaysii Goobaha

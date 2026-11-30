@@ -1693,3 +1693,94 @@
 	NEW DRAWING	নতুন অঙ্কন
 	OPEN	খুলুন
 	WORKSPACE	ওয়ার্কস্পেস
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	এই নামের একটি ব্লক আগে থেকেই আছে। এটি পুনরায় সংজ্ঞায়িত করবেন?
+	Action Parameters	অ্যাকশন প্যারামিটার
+	Allow exploding	খণ্ডিত করার অনুমতি দিন
+	Allow press and drag for Lasso	ল্যাসোর জন্য চেপে টানার অনুমতি দিন
+	Annotative	টীকামূলক
+	Base point	ভিত্তি বিন্দু
+	Behavior	আচরণ
+	Block unit:	ব্লক একক:
+	Block:	ব্লক:
+	Change Case	বড়/ছোট হাতের অক্ষর বদলান
+	Close the text editor to pick an object for a field.	ফিল্ডের জন্য অবজেক্ট বেছে নিতে টেক্সট এডিটর বন্ধ করুন।
+	Convert to block	ব্লকে রূপান্তর করুন
+	Date & Time	তারিখ ও সময়
+	Delete from drawing	অঙ্কন থেকে মুছুন
+	Destination	গন্তব্য
+	Document	নথি
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	মুক্তহস্ত নির্বাচন আঁকতে অঙ্কনের উপর টানুন: ডানদিকে উইন্ডো, বাঁদিকে ক্রসিং। স্পেস চাপলে ফেন্স নির্বাচনে বদলায়।
+	Drag to move the text editor	টেক্সট এডিটর সরাতে টানুন
+	Editor Settings	এডিটর সেটিংস
+	Enter to finish	শেষ করতে Enter
+	Export to PDF	PDF-এ রপ্তানি করুন
+	Field	ফিল্ড
+	Field...	ফিল্ড...
+	Field category:	ফিল্ডের বিভাগ:
+	Field expression:	ফিল্ড এক্সপ্রেশন:
+	Field names:	ফিল্ডের নাম:
+	File name and path:	ফাইলের নাম ও পাথ:
+	Folders	ফোল্ডার
+	Folders can't be browsed in the web build.	ওয়েব সংস্করণে ফোল্ডার ব্রাউজ করা যায় না।
+	Format:	ফরম্যাট:
+	Hyperlink:	হাইপারলিংক:
+	Layout Viewports	লেআউট ভিউপোর্ট
+	Linear Parameter	রৈখিক প্যারামিটার
+	Move Action	সরানোর অ্যাকশন
+	Name:	নাম:
+	Named Views	নামযুক্ত দৃশ্য
+	No drawings here.	এখানে কোনো অঙ্কন নেই।
+	No objects selected	কোনো অবজেক্ট নির্বাচিত নয়
+	No other drawing is open.	অন্য কোনো অঙ্কন খোলা নেই।
+	Object:	অবজেক্ট:
+	Objects	অবজেক্ট
+	Open Drawings	খোলা অঙ্কন
+	Open in block editor	ব্লক এডিটরে খুলুন
+	Other	অন্যান্য
+	Page Setup	পৃষ্ঠা সেটআপ
+	Pick point	বিন্দু বেছে নিন
+	Point Parameter	বিন্দু প্যারামিটার
+	Preview:	পূর্বরূপ:
+	Property:	বৈশিষ্ট্য:
+	Redefine	পুনরায় সংজ্ঞায়িত করুন
+	Refresh	রিফ্রেশ করুন
+	Retain	রেখে দিন
+	Scale uniformly	সমানভাবে স্কেল করুন
+	Show Background	পটভূমি দেখান
+	Show Ruler	রুলার দেখান
+	Show Toolbar	টুলবার দেখান
+	Source	উৎস
+	Stretch Action	টানার অ্যাকশন
+	Symbol	প্রতীক
+	System variable:	সিস্টেম চলক:
+	That drawing is no longer open.	সেই অঙ্কনটি আর খোলা নেই।
+	The drawings you look at appear here.	আপনি যে অঙ্কনগুলো দেখেন সেগুলো এখানে দেখা যায়।
+	Up one level	এক ধাপ উপরে
+	Written to	লেখা হয়েছে:
+	none	কোনোটি নয়
+	objects selected	অবজেক্ট নির্বাচিত
+	Insert Field...	ফিল্ড সন্নিবেশ করুন...
+	UPPERCASE	বড় হাতের অক্ষর
+	lowercase	ছোট হাতের অক্ষর
+	Remove Formatting	ফরম্যাটিং সরান
+	Not equal	অসমান
+	Almost equal	প্রায় সমান
+	(none)	(কোনোটি নয়)
+	Uppercase	বড় হাতের অক্ষর
+	Lowercase	ছোট হাতের অক্ষর
+	First capital	প্রথম অক্ষর বড়
+	Title case	প্রতিটি শব্দের প্রথম অক্ষর বড়
+	Name and extension	নাম ও এক্সটেনশন
+	Name only	শুধু নাম
+	Full path	সম্পূর্ণ পাথ
+	Current units	বর্তমান একক
+	Decimal, 0 places	দশমিক, 0 ঘর
+	Decimal, 1 place	দশমিক, 1 ঘর
+	Decimal, 2 places	দশমিক, 2 ঘর
+	Decimal, 3 places	দশমিক, 3 ঘর
+	Decimal, 4 places	দশমিক, 4 ঘর
+	Dialog Pick	ডায়ালগ থেকে বাছাই
+	Insert View	দৃশ্য সন্নিবেশ করুন
+	VP Layer	ভিউপোর্ট স্তর
+	Update Fields	ফিল্ড হালনাগাদ করুন

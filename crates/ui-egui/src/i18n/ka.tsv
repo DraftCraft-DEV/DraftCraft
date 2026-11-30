@@ -1557,3 +1557,93 @@ menu	View	ხედი
 	Import and replace	იმპორტი და ჩანაცვლება
 	Keep my aliases	ჩემი ფსევდონიმების შენარჩუნება
 	{n} more warnings; see the command line.	კიდევ {n} გაფრთხილება; იხილეთ ბრძანების სტრიქონი.
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	ამ სახელის ბლოკი უკვე არსებობს. გადავსაზღვრო?
+	Action Parameters	მოქმედების პარამეტრები
+	Allow exploding	დაშლის დაშვება
+	Allow press and drag for Lasso	ლასოთი მონიშვნისთვის დაჭერით გადათრევის დაშვება
+	Annotative	ანოტაციური
+	Base point	საბაზო წერტილი
+	Behavior	ქცევა
+	Block unit:	ბლოკის ერთეული:
+	Block:	ბლოკი:
+	Change Case	რეგისტრის შეცვლა
+	Close the text editor to pick an object for a field.	ველისთვის ობიექტის ასარჩევად დახურეთ ტექსტის რედაქტორი.
+	Convert to block	ბლოკად გარდაქმნა
+	Date & Time	თარიღი და დრო
+	Delete from drawing	ნახაზიდან წაშლა
+	Destination	დანიშნულება
+	Document	დოკუმენტი
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	გადაათრიეთ ნახაზზე თავისუფალი მონიშვნის დასახაზად: მარჯვნივ — ფანჯრით, მარცხნივ — გადამკვეთი. Space გადართავს ღობით მონიშვნაზე.
+	Drag to move the text editor	გადაათრიეთ ტექსტის რედაქტორის გადასაადგილებლად
+	Editor Settings	რედაქტორის პარამეტრები
+	Enter to finish	დასასრულებლად: Enter
+	Export to PDF	PDF-ად ექსპორტი
+	Field	ველი
+	Field...	ველი...
+	Field category:	ველის კატეგორია:
+	Field expression:	ველის გამოსახულება:
+	Field names:	ველების სახელები:
+	File name and path:	ფაილის სახელი და გზა:
+	Folders	საქაღალდეები
+	Folders can't be browsed in the web build.	ვებ-ვერსიაში საქაღალდეების დათვალიერება შეუძლებელია.
+	Format:	ფორმატი:
+	Hyperlink:	ჰიპერბმული:
+	Layout Viewports	განლაგების ხედვის არეები
+	Linear Parameter	წრფივი პარამეტრი
+	Move Action	გადაადგილების მოქმედება
+	Name:	სახელი:
+	Named Views	დასახელებული ხედები
+	No drawings here.	აქ ნახაზები არ არის.
+	No objects selected	ობიექტები არ არის მონიშნული
+	No other drawing is open.	სხვა ნახაზი არ არის გახსნილი.
+	Object:	ობიექტი:
+	Objects	ობიექტები
+	Open Drawings	გახსნილი ნახაზები
+	Open in block editor	ბლოკის რედაქტორში გახსნა
+	Other	სხვა
+	Page Setup	გვერდის პარამეტრები
+	Pick point	წერტილის არჩევა
+	Point Parameter	წერტილის პარამეტრი
+	Preview:	წინასწარი ნახვა:
+	Property:	თვისება:
+	Redefine	გადასაზღვრა
+	Retain	შენარჩუნება
+	Scale uniformly	თანაბარი მასშტაბირება
+	Show Background	ფონის ჩვენება
+	Show Ruler	სახაზავის ჩვენება
+	Show Toolbar	ხელსაწყოთა ზოლის ჩვენება
+	Source	წყარო
+	Stretch Action	გაჭიმვის მოქმედება
+	Symbol	სიმბოლო
+	System variable:	სისტემის ცვლადი:
+	That drawing is no longer open.	ის ნახაზი აღარ არის გახსნილი.
+	The drawings you look at appear here.	აქ გამოჩნდება ნახაზები, რომლებსაც ნახავთ.
+	Up one level	ერთი დონით ზემოთ
+	Written to	ჩაიწერა:
+	none	არცერთი
+	objects selected	ობიექტი მონიშნულია
+	Insert Field...	ველის ჩასმა...
+	UPPERCASE	ყველა დიდი ასო
+	lowercase	ყველა პატარა ასო
+	Remove Formatting	ფორმატირების მოხსნა
+	Not equal	არ უდრის
+	Almost equal	დაახლოებით უდრის
+	(none)	(არცერთი)
+	Uppercase	დიდი ასოები
+	Lowercase	პატარა ასოები
+	First capital	პირველი ასო დიდი
+	Title case	თითოეული სიტყვის პირველი ასო დიდი
+	Name and extension	სახელი და გაფართოება
+	Name only	მხოლოდ სახელი
+	Full path	სრული გზა
+	Current units	მიმდინარე ერთეულები
+	Decimal, 0 places	ათწილადი, მძიმის შემდეგ 0 ციფრი
+	Decimal, 1 place	ათწილადი, მძიმის შემდეგ 1 ციფრი
+	Decimal, 2 places	ათწილადი, მძიმის შემდეგ 2 ციფრი
+	Decimal, 3 places	ათწილადი, მძიმის შემდეგ 3 ციფრი
+	Decimal, 4 places	ათწილადი, მძიმის შემდეგ 4 ციფრი
+	Dialog Pick	დიალოგიდან არჩევა
+	Insert View	ხედის ჩასმა
+	VP Layer	ხედვის არის შრე
+	Update Fields	ველების განახლება

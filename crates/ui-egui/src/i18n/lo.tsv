@@ -1693,3 +1693,94 @@
 	NEW DRAWING	ແບບແຕ້ມໃໝ່
 	OPEN	ເປີດ
 	WORKSPACE	ພື້ນທີ່ເຮັດວຽກ
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	ມີບລັອກຊື່ນີ້ຢູ່ແລ້ວ. ກຳນົດໃໝ່ບໍ?
+	Action Parameters	ພາຣາມິເຕີການກະທຳ
+	Allow exploding	ອະນຸຍາດໃຫ້ແຍກອອກ
+	Allow press and drag for Lasso	ອະນຸຍາດໃຫ້ກົດແລ້ວລາກສຳລັບການເລືອກແບບບ່ວງ
+	Annotative	ໝາຍເຫດ
+	Base point	ຈຸດຖານ
+	Behavior	ພຶດຕິກຳ
+	Block unit:	ຫົວໜ່ວຍບລັອກ:
+	Block:	ບລັອກ:
+	Change Case	ປ່ຽນຕົວພິມໃຫຍ່-ນ້ອຍ
+	Close the text editor to pick an object for a field.	ປິດຕົວແກ້ໄຂຂໍ້ຄວາມເພື່ອເລືອກວັດຖຸສຳລັບຊ່ອງຂໍ້ມູນ.
+	Convert to block	ປ່ຽນເປັນບລັອກ
+	Date & Time	ວັນທີ ແລະເວລາ
+	Delete from drawing	ລຶບອອກຈາກແບບແຕ້ມ
+	Destination	ປາຍທາງ
+	Document	ເອກະສານ
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	ລາກເທິງແບບແຕ້ມເພື່ອແຕ້ມການເລືອກດ້ວຍມື: ໄປທາງຂວາເປັນໜ້າຕ່າງ, ໄປທາງຊ້າຍເປັນແບບຕັດຜ່ານ. ປຸ່ມຍະຫວ່າງຈະສະຫຼັບໄປເປັນຮົ້ວ.
+	Drag to move the text editor	ລາກເພື່ອຍ້າຍຕົວແກ້ໄຂຂໍ້ຄວາມ
+	Editor Settings	ການຕັ້ງຄ່າຕົວແກ້ໄຂ
+	Enter to finish	Enter ເພື່ອສຳເລັດ
+	Export to PDF	ສົ່ງອອກເປັນ PDF
+	Field	ຊ່ອງຂໍ້ມູນ
+	Field...	ຊ່ອງຂໍ້ມູນ...
+	Field category:	ໝວດຊ່ອງຂໍ້ມູນ:
+	Field expression:	ນິພົດຊ່ອງຂໍ້ມູນ:
+	Field names:	ຊື່ຊ່ອງຂໍ້ມູນ:
+	File name and path:	ຊື່ໄຟລ໌ ແລະເສັ້ນທາງ:
+	Folders	ໂຟນເດີ
+	Folders can't be browsed in the web build.	ບໍ່ສາມາດທ່ອງເບິ່ງໂຟນເດີໃນລຸ້ນເວັບໄດ້.
+	Format:	ຮູບແບບ:
+	Hyperlink:	ໄຮເປີລິ້ງ:
+	Layout Viewports	ຊ່ອງມຸມມອງໂຄງຮ່າງ
+	Linear Parameter	ພາຣາມິເຕີແບບເສັ້ນຊື່
+	Move Action	ການກະທຳຍ້າຍ
+	Name:	ຊື່:
+	Named Views	ມຸມມອງທີ່ມີຊື່
+	No drawings here.	ບໍ່ມີແບບແຕ້ມຢູ່ນີ້.
+	No objects selected	ບໍ່ມີວັດຖຸທີ່ເລືອກ
+	No other drawing is open.	ບໍ່ມີແບບແຕ້ມອື່ນເປີດຢູ່.
+	Object:	ວັດຖຸ:
+	Objects	ວັດຖຸ
+	Open Drawings	ແບບແຕ້ມທີ່ເປີດຢູ່
+	Open in block editor	ເປີດໃນຕົວແກ້ໄຂບລັອກ
+	Other	ອື່ນໆ
+	Page Setup	ການຕັ້ງຄ່າໜ້າ
+	Pick point	ເລືອກຈຸດ
+	Point Parameter	ພາຣາມິເຕີຈຸດ
+	Preview:	ເບິ່ງຕົວຢ່າງ:
+	Property:	ຄຸນສົມບັດ:
+	Redefine	ກຳນົດໃໝ່
+	Refresh	ໂຫຼດຄືນໃໝ່
+	Retain	ເກັບໄວ້
+	Scale uniformly	ປັບຂະໜາດເທົ່າກັນທຸກທິດ
+	Show Background	ສະແດງພື້ນຫຼັງ
+	Show Ruler	ສະແດງໄມ້ບັນທັດ
+	Show Toolbar	ສະແດງແຖບເຄື່ອງມື
+	Source	ຕົ້ນທາງ
+	Stretch Action	ການກະທຳຢືດ
+	Symbol	ສັນຍາລັກ
+	System variable:	ຕົວແປລະບົບ:
+	That drawing is no longer open.	ແບບແຕ້ມນັ້ນບໍ່ໄດ້ເປີດຢູ່ແລ້ວ.
+	The drawings you look at appear here.	ແບບແຕ້ມທີ່ທ່ານເບິ່ງຈະປາກົດຢູ່ນີ້.
+	Up one level	ຂຶ້ນໄປໜຶ່ງລະດັບ
+	Written to	ຂຽນໄປທີ່
+	none	ບໍ່ມີ
+	objects selected	ວັດຖຸທີ່ເລືອກ
+	Insert Field...	ແຊກຊ່ອງຂໍ້ມູນ...
+	UPPERCASE	ຕົວພິມໃຫຍ່ທັງໝົດ
+	lowercase	ຕົວພິມນ້ອຍທັງໝົດ
+	Remove Formatting	ລຶບການຈັດຮູບແບບ
+	Not equal	ບໍ່ເທົ່າກັບ
+	Almost equal	ເກືອບເທົ່າກັບ
+	(none)	(ບໍ່ມີ)
+	Uppercase	ຕົວພິມໃຫຍ່
+	Lowercase	ຕົວພິມນ້ອຍ
+	First capital	ຕົວທຳອິດເປັນຕົວພິມໃຫຍ່
+	Title case	ຕົວທຳອິດຂອງທຸກຄຳເປັນຕົວພິມໃຫຍ່
+	Name and extension	ຊື່ ແລະນາມສະກຸນໄຟລ໌
+	Name only	ຊື່ເທົ່ານັ້ນ
+	Full path	ເສັ້ນທາງເຕັມ
+	Current units	ຫົວໜ່ວຍປັດຈຸບັນ
+	Decimal, 0 places	ທົດສະນິຍົມ, 0 ຕຳແໜ່ງ
+	Decimal, 1 place	ທົດສະນິຍົມ, 1 ຕຳແໜ່ງ
+	Decimal, 2 places	ທົດສະນິຍົມ, 2 ຕຳແໜ່ງ
+	Decimal, 3 places	ທົດສະນິຍົມ, 3 ຕຳແໜ່ງ
+	Decimal, 4 places	ທົດສະນິຍົມ, 4 ຕຳແໜ່ງ
+	Dialog Pick	ການເລືອກຈາກກ່ອງໂຕ້ຕອບ
+	Insert View	ແຊກມຸມມອງ
+	VP Layer	ຊັ້ນ VP
+	Update Fields	ອັບເດດຊ່ອງຂໍ້ມູນ

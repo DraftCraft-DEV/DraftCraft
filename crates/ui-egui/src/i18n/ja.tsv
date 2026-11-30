@@ -1693,3 +1693,94 @@
 	NEW DRAWING	新しい図面
 	OPEN	開く
 	WORKSPACE	ワークスペース
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	この名前のブロックは既に存在します。再定義しますか?
+	Action Parameters	アクション パラメータ
+	Allow exploding	分解を許可
+	Allow press and drag for Lasso	押したままドラッグで投げ縄選択を許可
+	Annotative	異尺度対応
+	Base point	基点
+	Behavior	動作
+	Block unit:	ブロック単位:
+	Block:	ブロック:
+	Change Case	大文字/小文字の変更
+	Close the text editor to pick an object for a field.	フィールド用のオブジェクトを選択するには、テキスト エディタを閉じてください。
+	Convert to block	ブロックに変換
+	Date & Time	日付と時刻
+	Delete from drawing	図面から削除
+	Destination	書き出し先
+	Document	ドキュメント
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	図面上をドラッグしてフリーハンドで選択範囲を描きます。右方向は窓選択、左方向は交差選択です。Space キーでフェンスに切り替わります。
+	Drag to move the text editor	ドラッグしてテキスト エディタを移動
+	Editor Settings	エディタの設定
+	Enter to finish	Enter で終了
+	Export to PDF	PDF に書き出し
+	Field	フィールド
+	Field...	フィールド...
+	Field category:	フィールドの分類:
+	Field expression:	フィールド式:
+	Field names:	フィールド名:
+	File name and path:	ファイル名とパス:
+	Folders	フォルダ
+	Folders can't be browsed in the web build.	Web 版ではフォルダを参照できません。
+	Format:	形式:
+	Hyperlink:	ハイパーリンク:
+	Layout Viewports	レイアウト ビューポート
+	Linear Parameter	線形パラメータ
+	Move Action	移動アクション
+	Name:	名前:
+	Named Views	名前の付いたビュー
+	No drawings here.	ここには図面がありません。
+	No objects selected	オブジェクトが選択されていません
+	No other drawing is open.	ほかに開いている図面はありません。
+	Object:	オブジェクト:
+	Objects	オブジェクト
+	Open Drawings	開いている図面
+	Open in block editor	ブロック エディタで開く
+	Other	その他
+	Page Setup	ページ設定
+	Pick point	点をクリック
+	Point Parameter	点パラメータ
+	Preview:	プレビュー:
+	Property:	プロパティ:
+	Redefine	再定義
+	Refresh	最新の情報に更新
+	Retain	保持
+	Scale uniformly	均一に尺度変更
+	Show Background	背景を表示
+	Show Ruler	ルーラーを表示
+	Show Toolbar	ツールバーを表示
+	Source	書き出し元
+	Stretch Action	ストレッチ アクション
+	Symbol	記号
+	System variable:	システム変数:
+	That drawing is no longer open.	その図面はもう開いていません。
+	The drawings you look at appear here.	表示した図面がここに表示されます。
+	Up one level	1 つ上のレベルへ
+	Written to	書き出しました:
+	none	なし
+	objects selected	個のオブジェクトを選択
+	Insert Field...	フィールドを挿入...
+	UPPERCASE	すべて大文字
+	lowercase	すべて小文字
+	Remove Formatting	書式を削除
+	Not equal	等しくない
+	Almost equal	ほぼ等しい
+	(none)	(なし)
+	Uppercase	大文字
+	Lowercase	小文字
+	First capital	先頭を大文字
+	Title case	単語の先頭を大文字
+	Name and extension	名前と拡張子
+	Name only	名前のみ
+	Full path	フル パス
+	Current units	現在の単位
+	Decimal, 0 places	10 進、小数点以下 0 桁
+	Decimal, 1 place	10 進、小数点以下 1 桁
+	Decimal, 2 places	10 進、小数点以下 2 桁
+	Decimal, 3 places	10 進、小数点以下 3 桁
+	Decimal, 4 places	10 進、小数点以下 4 桁
+	Dialog Pick	ダイアログで選択
+	Insert View	ビューを挿入
+	VP Layer	VP レイヤー
+	Update Fields	フィールドを更新

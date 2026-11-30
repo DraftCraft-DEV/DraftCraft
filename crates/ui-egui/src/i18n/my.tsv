@@ -1693,3 +1693,94 @@
 	NEW DRAWING	ပုံအသစ်
 	OPEN	ဖွင့်
 	WORKSPACE	အလုပ်ခွင်
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	ဤအမည်ဖြင့် ဘလောက်တစ်ခုရှိပြီးသားဖြစ်သည်။ ပြန်လည်သတ်မှတ်မလား?
+	Action Parameters	လုပ်ဆောင်ချက်ပါရာမီတာများ
+	Allow exploding	ဖြိုခွဲခွင့်ပြု
+	Allow press and drag for Lasso	ကြိုးကွင်းရွေးချယ်မှုအတွက် နှိပ်ပြီးဆွဲခွင့်ပြု
+	Annotative	မှတ်ချက်
+	Base point	အခြေအမှတ်
+	Behavior	အပြုအမူ
+	Block unit:	ဘလောက်ယူနစ်-
+	Block:	ဘလောက်-
+	Change Case	စာလုံးအကြီးအသေးပြောင်း
+	Close the text editor to pick an object for a field.	အကွက်အတွက် အရာဝတ္ထုတစ်ခုရွေးရန် စာသားတည်းဖြတ်ကိရိယာကိုပိတ်ပါ။
+	Convert to block	ဘလောက်အဖြစ်ပြောင်း
+	Date & Time	ရက်စွဲနှင့်အချိန်
+	Delete from drawing	ပုံမှဖျက်
+	Destination	ဦးတည်ရာ
+	Document	စာရွက်စာတမ်း
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	လက်ဖြင့်ဆွဲရွေးချယ်မှုဆွဲရန် ပုံပေါ်တွင်ဆွဲပါ- ညာဘက်သို့ဆိုလျှင် ဝင်းဒိုး၊ ဘယ်ဘက်သို့ဆိုလျှင် ဖြတ်ကျော်။ Space ခလုတ်သည် ခြံစည်းရိုးသို့ပြောင်းသည်။
+	Drag to move the text editor	စာသားတည်းဖြတ်ကိရိယာကိုရွှေ့ရန်ဆွဲပါ
+	Editor Settings	တည်းဖြတ်ကိရိယာဆက်တင်များ
+	Enter to finish	ပြီးဆုံးရန် Enter
+	Export to PDF	PDF သို့ထုတ်ယူ
+	Field	အကွက်
+	Field...	အကွက်...
+	Field category:	အကွက်အမျိုးအစား-
+	Field expression:	အကွက်ဖော်မြူလာ-
+	Field names:	အကွက်အမည်များ-
+	File name and path:	ဖိုင်အမည်နှင့်လမ်းကြောင်း-
+	Folders	ဖိုင်တွဲများ
+	Folders can't be browsed in the web build.	ဝဘ်ဗားရှင်းတွင် ဖိုင်တွဲများကိုရှာဖွေကြည့်ရှု၍မရပါ။
+	Format:	ဖော်မတ်-
+	Hyperlink:	ဟိုက်ပါလင့်ခ်-
+	Layout Viewports	လေးအောက်ဗျူးပို့များ
+	Linear Parameter	မျဉ်းဖြောင့်ပါရာမီတာ
+	Move Action	ရွှေ့လုပ်ဆောင်ချက်
+	Name:	အမည်-
+	Named Views	အမည်ပေးထားသောမြင်ကွင်းများ
+	No drawings here.	ဤနေရာတွင် ပုံမရှိပါ။
+	No objects selected	အရာဝတ္ထုမရွေးထားပါ
+	No other drawing is open.	အခြားပုံဖွင့်ထားခြင်းမရှိပါ။
+	Object:	အရာဝတ္ထု-
+	Objects	အရာဝတ္ထုများ
+	Open Drawings	ဖွင့်ထားသောပုံများ
+	Open in block editor	ဘလောက်တည်းဖြတ်ကိရိယာတွင်ဖွင့်
+	Other	အခြား
+	Page Setup	စာမျက်နှာသတ်မှတ်
+	Pick point	အမှတ်ရွေး
+	Point Parameter	အမှတ်ပါရာမီတာ
+	Preview:	အစမ်းကြည့်-
+	Property:	ဂုဏ်သတ္တိ-
+	Redefine	ပြန်လည်သတ်မှတ်
+	Refresh	ပြန်လည်ဆန်းသစ်
+	Retain	ထားရှိ
+	Scale uniformly	တစ်ပြေးညီစကေးချ
+	Show Background	နောက်ခံပြ
+	Show Ruler	ပေတံပြ
+	Show Toolbar	ကိရိယာဘားပြ
+	Source	ရင်းမြစ်
+	Stretch Action	ဆွဲဆန့်လုပ်ဆောင်ချက်
+	Symbol	သင်္ကေတ
+	System variable:	စနစ်ကိန်းရှင်-
+	That drawing is no longer open.	ထိုပုံကို ဖွင့်ထားခြင်းမရှိတော့ပါ။
+	The drawings you look at appear here.	သင်ကြည့်ရှုသောပုံများ ဤနေရာတွင်ပေါ်လာမည်။
+	Up one level	တစ်ဆင့်အပေါ်သို့
+	Written to	ရေးသားသည့်နေရာ-
+	none	မရှိ
+	objects selected	အရာဝတ္ထု ရွေးထားသည်
+	Insert Field...	အကွက်ထည့်သွင်း...
+	UPPERCASE	စာလုံးအကြီးအားလုံး
+	lowercase	စာလုံးအသေးအားလုံး
+	Remove Formatting	ဖော်မတ်ဖယ်ရှား
+	Not equal	မညီမျှ
+	Almost equal	ခန့်မှန်းညီမျှ
+	(none)	(မရှိ)
+	Uppercase	စာလုံးအကြီး
+	Lowercase	စာလုံးအသေး
+	First capital	ပထမစာလုံးအကြီး
+	Title case	စကားလုံးတိုင်း၏ပထမစာလုံးအကြီး
+	Name and extension	အမည်နှင့်ဖိုင်တိုးချဲ့အမည်
+	Name only	အမည်သာ
+	Full path	လမ်းကြောင်းအပြည့်
+	Current units	လက်ရှိယူနစ်များ
+	Decimal, 0 places	ဒဿမ၊ 0 နေရာ
+	Decimal, 1 place	ဒဿမ၊ 1 နေရာ
+	Decimal, 2 places	ဒဿမ၊ 2 နေရာ
+	Decimal, 3 places	ဒဿမ၊ 3 နေရာ
+	Decimal, 4 places	ဒဿမ၊ 4 နေရာ
+	Dialog Pick	ဒိုင်ယာလော့မှရွေးချယ်
+	Insert View	မြင်ကွင်းထည့်သွင်း
+	VP Layer	VP အလွှာ
+	Update Fields	အကွက်များအပ်ဒိတ်

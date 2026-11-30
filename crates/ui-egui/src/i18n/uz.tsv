@@ -1693,3 +1693,94 @@
 	NEW DRAWING	YANGI CHIZMA
 	OPEN	OCHISH
 	WORKSPACE	ISH MAYDONI
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	Bu nomdagi blok allaqachon mavjud. Qayta aniqlansinmi?
+	Action Parameters	Amal parametrlari
+	Allow exploding	Parchalashga ruxsat berish
+	Allow press and drag for Lasso	Lasso uchun bosib sudrashga ruxsat berish
+	Annotative	Annotativ
+	Base point	Baza nuqtasi
+	Behavior	Xatti-harakat
+	Block unit:	Blok birligi:
+	Block:	Blok:
+	Change Case	Harf registrini o‘zgartirish
+	Close the text editor to pick an object for a field.	Maydonga obyekt tanlash uchun matn muharririni yoping.
+	Convert to block	Blokka aylantirish
+	Date & Time	Sana va vaqt
+	Delete from drawing	Chizmadan o‘chirish
+	Destination	Manzil
+	Document	Hujjat
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	Erkin tanlov chizish uchun chizma ustida sudrang: o‘ngga – oyna, chapga – kesuvchi tanlov. Probel To‘siq rejimiga o‘tkazadi.
+	Drag to move the text editor	Matn muharririni ko‘chirish uchun sudrang
+	Editor Settings	Muharrir sozlamalari
+	Enter to finish	Tugatish uchun Enter
+	Export to PDF	PDF ga eksport qilish
+	Field	Maydon
+	Field...	Maydon...
+	Field category:	Maydon toifasi:
+	Field expression:	Maydon ifodasi:
+	Field names:	Maydon nomlari:
+	File name and path:	Fayl nomi va yo‘li:
+	Folders	Jildlar
+	Folders can't be browsed in the web build.	Veb versiyada jildlarni ko‘rib chiqib bo‘lmaydi.
+	Format:	Format:
+	Hyperlink:	Giperhavola:
+	Layout Viewports	Maket ko‘rinish oynalari
+	Linear Parameter	Chiziqli parametr
+	Move Action	Ko‘chirish amali
+	Name:	Nom:
+	Named Views	Nomlangan ko‘rinishlar
+	No drawings here.	Bu yerda chizmalar yo‘q.
+	No objects selected	Hech qanday obyekt tanlanmagan
+	No other drawing is open.	Boshqa ochiq chizma yo‘q.
+	Object:	Obyekt:
+	Objects	Obyektlar
+	Open Drawings	Ochiq chizmalar
+	Open in block editor	Blok muharririda ochish
+	Other	Boshqa
+	Page Setup	Sahifa sozlamalari
+	Pick point	Nuqtani tanlash
+	Point Parameter	Nuqta parametri
+	Preview:	Oldindan ko‘rish:
+	Property:	Xususiyat:
+	Redefine	Qayta aniqlash
+	Refresh	Yangilash
+	Retain	Saqlab qolish
+	Scale uniformly	Bir xil masshtablash
+	Show Background	Fonni ko‘rsatish
+	Show Ruler	Chizg‘ichni ko‘rsatish
+	Show Toolbar	Asboblar panelini ko‘rsatish
+	Source	Manba
+	Stretch Action	Cho‘zish amali
+	Symbol	Belgi
+	System variable:	Tizim o‘zgaruvchisi:
+	That drawing is no longer open.	U chizma endi ochiq emas.
+	The drawings you look at appear here.	Siz ko‘rgan chizmalar shu yerda ko‘rinadi.
+	Up one level	Bir daraja yuqoriga
+	Written to	Yozildi:
+	none	yo‘q
+	objects selected	obyekt tanlandi
+	Insert Field...	Maydon qo‘yish...
+	UPPERCASE	KATTA HARFLAR
+	lowercase	kichik harflar
+	Remove Formatting	Formatlashni olib tashlash
+	Not equal	Teng emas
+	Almost equal	Taxminan teng
+	(none)	(yo‘q)
+	Uppercase	Katta harflar
+	Lowercase	Kichik harflar
+	First capital	Birinchi harf katta
+	Title case	Har bir so‘z bosh harf bilan
+	Name and extension	Nom va kengaytma
+	Name only	Faqat nom
+	Full path	To‘liq yo‘l
+	Current units	Joriy birliklar
+	Decimal, 0 places	O‘nli, 0 xona
+	Decimal, 1 place	O‘nli, 1 xona
+	Decimal, 2 places	O‘nli, 2 xona
+	Decimal, 3 places	O‘nli, 3 xona
+	Decimal, 4 places	O‘nli, 4 xona
+	Dialog Pick	Dialog oynasidan tanlash
+	Insert View	Ko‘rinish qo‘yish
+	VP Layer	KO qatlami
+	Update Fields	Maydonlarni yangilash

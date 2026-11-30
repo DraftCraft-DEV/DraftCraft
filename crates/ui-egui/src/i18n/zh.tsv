@@ -1658,3 +1658,86 @@ menu	CAD Standards	CAD 标准
 	Point Parameter	点参数
 	Move Action	移动动作
 	Stretch Action	拉伸动作
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	已存在同名的块。是否重新定义？
+	Action Parameters	动作参数
+	Allow exploding	允许分解
+	Allow press and drag for Lasso	允许按住并拖动进行套索选择
+	Annotative	注释性
+	Base point	基点
+	Behavior	行为
+	Block unit:	块单位：
+	Block:	块：
+	Change Case	更改大小写
+	Close the text editor to pick an object for a field.	关闭文字编辑器以便为字段拾取对象。
+	Convert to block	转换为块
+	Date & Time	日期和时间
+	Delete from drawing	从图形中删除
+	Destination	目标
+	Document	文档
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	在图形上拖动以绘制徒手选择区域：向右拖动为窗口选择，向左拖动为交叉选择。按空格键切换为栏选。
+	Drag to move the text editor	拖动以移动文字编辑器
+	Editor Settings	编辑器设置
+	Enter to finish	Enter 完成
+	Export to PDF	导出为 PDF
+	Field category:	字段类别：
+	Field expression:	字段表达式：
+	Field names:	字段名称：
+	File name and path:	文件名和路径：
+	Folders	文件夹
+	Folders can't be browsed in the web build.	Web 版无法浏览文件夹。
+	Format:	格式：
+	Hyperlink:	超链接：
+	Layout Viewports	布局视口
+	Name:	名称：
+	Named Views	命名视图
+	No drawings here.	此处没有图形。
+	No objects selected	未选择对象
+	No other drawing is open.	没有打开其他图形。
+	Object:	对象：
+	Objects	对象
+	Open Drawings	打开的图形
+	Open in block editor	在块编辑器中打开
+	Other	其他
+	Page Setup	页面设置
+	Pick point	拾取点
+	Preview:	预览：
+	Property:	特性：
+	Redefine	重新定义
+	Refresh	刷新
+	Retain	保留
+	Scale uniformly	按统一比例缩放
+	Show Background	显示背景
+	Show Ruler	显示标尺
+	Show Toolbar	显示工具栏
+	Source	源
+	Symbol	符号
+	System variable:	系统变量：
+	That drawing is no longer open.	该图形已不再打开。
+	The drawings you look at appear here.	您查看过的图形会显示在这里。
+	Up one level	向上一级
+	Written to	已写入
+	none	无
+	objects selected	个对象已选择
+	Insert Field...	插入字段...
+	UPPERCASE	全部大写
+	lowercase	全部小写
+	Remove Formatting	删除格式
+	Not equal	不等于
+	Almost equal	约等于
+	(none)	（无）
+	Uppercase	大写
+	Lowercase	小写
+	First capital	句首字母大写
+	Title case	每个单词首字母大写
+	Name and extension	名称和扩展名
+	Name only	仅名称
+	Full path	完整路径
+	Current units	当前单位
+	Decimal, 0 places	十进制，0 位小数
+	Decimal, 1 place	十进制，1 位小数
+	Decimal, 2 places	十进制，2 位小数
+	Decimal, 3 places	十进制，3 位小数
+	Decimal, 4 places	十进制，4 位小数
+	Insert View	插入视图
+	VP Layer	视口图层

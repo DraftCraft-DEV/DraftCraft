@@ -1693,3 +1693,94 @@
 	NEW DRAWING	አዲስ ስዕል
 	OPEN	ክፈት
 	WORKSPACE	የሥራ ቦታ
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	ይህ ስም ያለው ብሎክ አስቀድሞ አለ. እንደገና ይገለጽ?
+	Action Parameters	የድርጊት መለኪያዎች
+	Allow exploding	መበተንን ፍቀድ
+	Allow press and drag for Lasso	ለላሶ ምርጫ ተጭኖ መጎተትን ፍቀድ
+	Annotative	ማብራሪያዊ
+	Base point	የመሠረት ነጥብ
+	Behavior	ጠባይ
+	Block unit:	የብሎክ አሃድ:
+	Block:	ብሎክ:
+	Change Case	የፊደል መጠን ቀይር
+	Close the text editor to pick an object for a field.	ለመስክ ነገር ለመምረጥ የጽሑፍ አርታዒውን ይዝጉ.
+	Convert to block	ወደ ብሎክ ቀይር
+	Date & Time	ቀን እና ሰዓት
+	Delete from drawing	ከስዕሉ ሰርዝ
+	Destination	መድረሻ
+	Document	ሰነድ
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	ነፃ እጅ ምርጫ ለመሳል በስዕሉ ላይ ይጎትቱ: ወደ ቀኝ መስኮት, ወደ ግራ መሻገሪያ. Space ወደ አጥር ምርጫ ይቀይራል.
+	Drag to move the text editor	የጽሑፍ አርታዒውን ለማንቀሳቀስ ይጎትቱ
+	Editor Settings	የአርታዒ ቅንብሮች
+	Enter to finish	ለመጨረስ Enter
+	Export to PDF	ወደ PDF ላክ
+	Field	መስክ
+	Field...	መስክ...
+	Field category:	የመስክ ምድብ:
+	Field expression:	የመስክ መግለጫ:
+	Field names:	የመስክ ስሞች:
+	File name and path:	የፋይል ስም እና ዱካ:
+	Folders	አቃፊዎች
+	Folders can't be browsed in the web build.	በድር ስሪቱ ውስጥ አቃፊዎችን ማሰስ አይቻልም.
+	Format:	ቅርጸት:
+	Hyperlink:	ሃይፐርሊንክ:
+	Layout Viewports	የአቀማመጥ እይታ መስኮቶች
+	Linear Parameter	መስመራዊ መለኪያ
+	Move Action	የማንቀሳቀስ ድርጊት
+	Name:	ስም:
+	Named Views	የተሰየሙ እይታዎች
+	No drawings here.	እዚህ ምንም ስዕሎች የሉም.
+	No objects selected	ምንም ነገሮች አልተመረጡም
+	No other drawing is open.	ሌላ የተከፈተ ስዕል የለም.
+	Object:	ነገር:
+	Objects	ነገሮች
+	Open Drawings	የተከፈቱ ስዕሎች
+	Open in block editor	በብሎክ አርታዒ ክፈት
+	Other	ሌላ
+	Page Setup	የገጽ ማዋቀሪያ
+	Pick point	ነጥብ ምረጥ
+	Point Parameter	የነጥብ መለኪያ
+	Preview:	ቅድመ እይታ:
+	Property:	ባህሪ:
+	Redefine	እንደገና ግለጽ
+	Refresh	አድስ
+	Retain	አቆይ
+	Scale uniformly	በእኩል መጠን ቀይር
+	Show Background	ዳራ አሳይ
+	Show Ruler	ማስመሪያ አሳይ
+	Show Toolbar	የመሣሪያ አሞሌ አሳይ
+	Source	ምንጭ
+	Stretch Action	የመለጠጥ ድርጊት
+	Symbol	ምልክት
+	System variable:	የስርዓት ተለዋዋጭ:
+	That drawing is no longer open.	ያ ስዕል ከእንግዲህ ክፍት አይደለም.
+	The drawings you look at appear here.	የሚመለከቷቸው ስዕሎች እዚህ ይታያሉ.
+	Up one level	አንድ ደረጃ ወደ ላይ
+	Written to	ተጽፏል ወደ
+	none	ምንም
+	objects selected	ነገሮች ተመርጠዋል
+	Insert Field...	መስክ አስገባ...
+	UPPERCASE	ሁሉንም ትልቅ ፊደል
+	lowercase	ሁሉንም ትንሽ ፊደል
+	Remove Formatting	ቅርጸትን አስወግድ
+	Not equal	እኩል አይደለም
+	Almost equal	በግምት እኩል
+	(none)	(ምንም)
+	Uppercase	ትልቅ ፊደል
+	Lowercase	ትንሽ ፊደል
+	First capital	የመጀመሪያ ፊደል ትልቅ
+	Title case	የእያንዳንዱ ቃል የመጀመሪያ ፊደል ትልቅ
+	Name and extension	ስም እና ቅጥያ
+	Name only	ስም ብቻ
+	Full path	ሙሉ ዱካ
+	Current units	የአሁኑ አሃዶች
+	Decimal, 0 places	አስርዮሽ, 0 አሃዝ
+	Decimal, 1 place	አስርዮሽ, 1 አሃዝ
+	Decimal, 2 places	አስርዮሽ, 2 አሃዝ
+	Decimal, 3 places	አስርዮሽ, 3 አሃዝ
+	Decimal, 4 places	አስርዮሽ, 4 አሃዝ
+	Dialog Pick	በመገናኛ ሳጥን ምረጥ
+	Insert View	እይታ አስገባ
+	VP Layer	የእይታ መስኮት ንብርብር
+	Update Fields	መስኮችን አዘምን

@@ -1693,3 +1693,94 @@
 	NEW DRAWING	नई ड्रॉइंग
 	OPEN	खोलें
 	WORKSPACE	वर्कस्पेस
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	इस नाम का ब्लॉक पहले से मौजूद है। क्या इसे फिर से परिभाषित करें?
+	Action Parameters	क्रिया पैरामीटर
+	Allow exploding	एक्सप्लोड करने की अनुमति दें
+	Allow press and drag for Lasso	लैसो के लिए दबाकर खींचने की अनुमति दें
+	Annotative	एनोटेटिव
+	Base point	आधार बिंदु
+	Behavior	व्यवहार
+	Block unit:	ब्लॉक इकाई:
+	Block:	ब्लॉक:
+	Change Case	केस बदलें
+	Close the text editor to pick an object for a field.	फ़ील्ड के लिए ऑब्जेक्ट चुनने हेतु टेक्स्ट संपादक बंद करें।
+	Convert to block	ब्लॉक में रूपांतरित करें
+	Date & Time	दिनांक और समय
+	Delete from drawing	ड्रॉइंग से हटाएँ
+	Destination	गंतव्य
+	Document	दस्तावेज़
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	फ़्रीहैंड चयन बनाने के लिए ड्रॉइंग पर खींचें: दाईं ओर विंडो, बाईं ओर क्रॉसिंग। स्पेस दबाने पर फ़ेंस चयन पर स्विच होता है।
+	Drag to move the text editor	टेक्स्ट संपादक को ले जाने के लिए खींचें
+	Editor Settings	संपादक सेटिंग्स
+	Enter to finish	समाप्त करने के लिए Enter
+	Export to PDF	PDF में निर्यात करें
+	Field	फ़ील्ड
+	Field...	फ़ील्ड...
+	Field category:	फ़ील्ड श्रेणी:
+	Field expression:	फ़ील्ड व्यंजक:
+	Field names:	फ़ील्ड नाम:
+	File name and path:	फ़ाइल नाम और पथ:
+	Folders	फ़ोल्डर
+	Folders can't be browsed in the web build.	वेब संस्करण में फ़ोल्डर ब्राउज़ नहीं किए जा सकते।
+	Format:	फ़ॉर्मेट:
+	Hyperlink:	हाइपरलिंक:
+	Layout Viewports	लेआउट व्यूपोर्ट
+	Linear Parameter	रैखिक पैरामीटर
+	Move Action	ले जाने की क्रिया
+	Name:	नाम:
+	Named Views	नामित दृश्य
+	No drawings here.	यहाँ कोई ड्रॉइंग नहीं है।
+	No objects selected	कोई ऑब्जेक्ट चयनित नहीं
+	No other drawing is open.	कोई अन्य ड्रॉइंग खुली नहीं है।
+	Object:	ऑब्जेक्ट:
+	Objects	ऑब्जेक्ट
+	Open Drawings	खुली ड्रॉइंग
+	Open in block editor	ब्लॉक संपादक में खोलें
+	Other	अन्य
+	Page Setup	पेज सेटअप
+	Pick point	बिंदु पिक करें
+	Point Parameter	बिंदु पैरामीटर
+	Preview:	पूर्वावलोकन:
+	Property:	गुण:
+	Redefine	फिर से परिभाषित करें
+	Refresh	रीफ़्रेश करें
+	Retain	बनाए रखें
+	Scale uniformly	समान रूप से स्केल करें
+	Show Background	पृष्ठभूमि दिखाएँ
+	Show Ruler	रूलर दिखाएँ
+	Show Toolbar	टूलबार दिखाएँ
+	Source	स्रोत
+	Stretch Action	खींचने की क्रिया
+	Symbol	प्रतीक
+	System variable:	सिस्टम वेरिएबल:
+	That drawing is no longer open.	वह ड्रॉइंग अब खुली नहीं है।
+	The drawings you look at appear here.	आप जो ड्रॉइंग देखते हैं, वे यहाँ दिखाई देती हैं।
+	Up one level	एक स्तर ऊपर
+	Written to	लिखा गया:
+	none	कोई नहीं
+	objects selected	ऑब्जेक्ट चयनित
+	Insert Field...	फ़ील्ड सम्मिलित करें...
+	UPPERCASE	बड़े अक्षर
+	lowercase	छोटे अक्षर
+	Remove Formatting	फ़ॉर्मेटिंग हटाएँ
+	Not equal	असमान
+	Almost equal	लगभग बराबर
+	(none)	(कोई नहीं)
+	Uppercase	बड़े अक्षर
+	Lowercase	छोटे अक्षर
+	First capital	पहला अक्षर बड़ा
+	Title case	हर शब्द का पहला अक्षर बड़ा
+	Name and extension	नाम और एक्सटेंशन
+	Name only	केवल नाम
+	Full path	पूरा पथ
+	Current units	वर्तमान इकाइयाँ
+	Decimal, 0 places	दशमलव, 0 स्थान
+	Decimal, 1 place	दशमलव, 1 स्थान
+	Decimal, 2 places	दशमलव, 2 स्थान
+	Decimal, 3 places	दशमलव, 3 स्थान
+	Decimal, 4 places	दशमलव, 4 स्थान
+	Dialog Pick	डायलॉग से पिक
+	Insert View	दृश्य सम्मिलित करें
+	VP Layer	व्यूपोर्ट लेयर
+	Update Fields	फ़ील्ड अपडेट करें

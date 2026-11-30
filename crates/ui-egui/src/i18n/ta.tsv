@@ -1518,3 +1518,94 @@
 	Keep my aliases	என் புனைப்பெயர்களை வைத்திரு
 	Run ALIASEDIT with the file's contents using its text parameter.	கோப்பின் உள்ளடக்கத்தை ALIASEDIT-இன் text அளவுருவில் கொடுத்து இயக்கவும்.
 	Turned off, a right-click while a command runs does what Right-Click Customization sets for Command mode.	நிறுத்தப்பட்டால், கட்டளை இயங்கும்போது வலது சொடுக்கு, வலது சொடுக்குத் தனிப்பயனாக்கத்தில் கட்டளைப் பயன்முறைக்கு அமைத்ததைச் செய்யும்.
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	இந்தப் பெயரில் ஒரு தொகுதி ஏற்கெனவே உள்ளது. அதை மறுவரையறை செய்யவா?
+	Action Parameters	செயல் அளவுருக்கள்
+	Allow exploding	பிரித்தெடுக்க அனுமதி
+	Allow press and drag for Lasso	லாசோவுக்கு அழுத்தி இழுக்க அனுமதி
+	Annotative	குறிப்புரை
+	Base point	அடிப்புள்ளி
+	Behavior	நடத்தை
+	Block unit:	தொகுதி அலகு:
+	Block:	தொகுதி:
+	Change Case	பெரிய/சிறிய எழுத்தை மாற்று
+	Close the text editor to pick an object for a field.	புலத்திற்கான பொருளைத் தேர்ந்தெடுக்க உரைத் திருத்தியை மூடவும்.
+	Convert to block	தொகுதியாக மாற்று
+	Date & Time	தேதியும் நேரமும்
+	Delete from drawing	வரைபடத்திலிருந்து நீக்கு
+	Destination	இலக்கு
+	Document	ஆவணம்
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	கைவரைத் தேர்வை வரைய வரைபடத்தின் மீது இழுக்கவும்: வலப்புறமாக இழுத்தால் சாளரம், இடப்புறமாக இழுத்தால் குறுக்குத் தேர்வு. இடைவெளி விசை வேலித் தேர்வுக்கு மாற்றும்.
+	Drag to move the text editor	உரைத் திருத்தியை நகர்த்த இழுக்கவும்
+	Editor Settings	திருத்தி அமைப்புகள்
+	Enter to finish	முடிக்க Enter
+	Export to PDF	PDF ஆக ஏற்றுமதி செய்
+	Field	புலம்
+	Field...	புலம்...
+	Field category:	புல வகை:
+	Field expression:	புலக் கோவை:
+	Field names:	புலப் பெயர்கள்:
+	File name and path:	கோப்பின் பெயரும் பாதையும்:
+	Folders	கோப்புறைகள்
+	Folders can't be browsed in the web build.	இணையப் பதிப்பில் கோப்புறைகளை உலாவ முடியாது.
+	Format:	வடிவமைப்பு:
+	Hyperlink:	மீத்தொடுப்பு:
+	Layout Viewports	தளவமைப்புக் காட்சிப்புலங்கள்
+	Linear Parameter	நேரியல் அளவுரு
+	Move Action	நகர்த்தல் செயல்
+	Name:	பெயர்:
+	Named Views	பெயரிடப்பட்ட காட்சிகள்
+	No drawings here.	இங்கே வரைபடங்கள் இல்லை.
+	No objects selected	பொருள் எதுவும் தேர்ந்தெடுக்கப்படவில்லை
+	No other drawing is open.	வேறு வரைபடம் எதுவும் திறந்திருக்கவில்லை.
+	Object:	பொருள்:
+	Objects	பொருள்கள்
+	Open Drawings	திறந்த வரைபடங்கள்
+	Open in block editor	தொகுதித் திருத்தியில் திற
+	Other	மற்றவை
+	Page Setup	பக்க அமைவு
+	Pick point	புள்ளியைச் சுட்டு
+	Point Parameter	புள்ளி அளவுரு
+	Preview:	முன்னோட்டம்:
+	Property:	பண்பு:
+	Redefine	மறுவரையறை செய்
+	Refresh	புதுப்பி
+	Retain	தக்கவை
+	Scale uniformly	சீராக அளவிடு
+	Show Background	பின்னணியைக் காண்பி
+	Show Ruler	அளவுகோலைக் காண்பி
+	Show Toolbar	கருவிப்பட்டையைக் காண்பி
+	Source	மூலம்
+	Stretch Action	நீட்டல் செயல்
+	Symbol	குறியீடு
+	System variable:	கணினி மாறி:
+	That drawing is no longer open.	அந்த வரைபடம் இப்போது திறந்திருக்கவில்லை.
+	The drawings you look at appear here.	நீங்கள் பார்க்கும் வரைபடங்கள் இங்கே தோன்றும்.
+	Up one level	ஒரு நிலை மேலே
+	Written to	எழுதப்பட்டது:
+	none	எதுவுமில்லை
+	objects selected	பொருள்கள் தேர்ந்தெடுக்கப்பட்டன
+	Insert Field...	புலத்தைச் செருகு...
+	UPPERCASE	பெரிய எழுத்து
+	lowercase	சிறிய எழுத்து
+	Remove Formatting	வடிவமைப்பை அகற்று
+	Not equal	சமமில்லை
+	Almost equal	ஏறக்குறைய சமம்
+	(none)	(எதுவுமில்லை)
+	Uppercase	பெரிய எழுத்து
+	Lowercase	சிறிய எழுத்து
+	First capital	முதல் எழுத்து பெரியது
+	Title case	ஒவ்வொரு சொல்லின் முதல் எழுத்தும் பெரியது
+	Name and extension	பெயரும் நீட்டிப்பும்
+	Name only	பெயர் மட்டும்
+	Full path	முழுப் பாதை
+	Current units	தற்போதைய அலகுகள்
+	Decimal, 0 places	தசமம், 0 இடங்கள்
+	Decimal, 1 place	தசமம், 1 இடம்
+	Decimal, 2 places	தசமம், 2 இடங்கள்
+	Decimal, 3 places	தசமம், 3 இடங்கள்
+	Decimal, 4 places	தசமம், 4 இடங்கள்
+	Dialog Pick	உரையாடலிலிருந்து தேர்வு
+	Insert View	காட்சியைச் செருகு
+	VP Layer	காட்சிப்புல அடுக்கு
+	Update Fields	புலங்களைப் புதுப்பி
