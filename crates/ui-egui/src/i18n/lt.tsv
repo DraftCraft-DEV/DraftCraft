@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	Tas brėžinys nebeatidarytas.
 	The drawings you look at appear here.	Čia rodomi jūsų peržiūrėti brėžiniai.
 	Up one level	Vienu lygiu aukščiau
-	Written to	Įrašyta į
+	Written to {path}	Įrašyta į {path}
 	none	nėra
-	objects selected	pasirinkti objektai
+	Objects selected: {n}	Pasirinkta objektų: {n}
 	Insert Field...	Įterpti lauką...
 	UPPERCASE	DIDŽIOSIOS RAIDĖS
 	lowercase	mažosios raidės

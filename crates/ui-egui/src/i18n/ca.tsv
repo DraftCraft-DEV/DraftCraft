@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	Aquell dibuix ja no està obert.
 	The drawings you look at appear here.	Aquí apareixen els dibuixos que consulteu.
 	Up one level	Un nivell amunt
-	Written to	Escrit a
+	Written to {path}	Escrit a {path}
 	none	cap
-	objects selected	objectes seleccionats
+	Objects selected: {n}	Objectes seleccionats: {n}
 	Insert Field...	Insereix un camp...
 	UPPERCASE	MAJÚSCULES
 	lowercase	minúscules

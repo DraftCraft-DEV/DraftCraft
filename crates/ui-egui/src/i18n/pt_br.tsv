@@ -1528,9 +1528,9 @@ menu	View	Exibir
 	That drawing is no longer open.	Esse desenho não está mais aberto.
 	The drawings you look at appear here.	Os desenhos que você consulta aparecem aqui.
 	Up one level	Subir um nível
-	Written to	Gravado em
+	Written to {path}	Gravado em {path}
 	none	nenhum
-	objects selected	objetos selecionados
+	Objects selected: {n}	Objetos selecionados: {n}
 	Insert Field...	Inserir campo...
 	UPPERCASE	MAIÚSCULAS
 	lowercase	minúsculas

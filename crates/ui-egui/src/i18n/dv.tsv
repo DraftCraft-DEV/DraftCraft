@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	އެ ޑްރޯއިންގ މިހާރު ހުޅުވާފައެއް ނެތް.
 	The drawings you look at appear here.	ތިބާ ބަލާ ޑްރޯއިންގތައް މިތާ ފެންނާނެ.
 	Up one level	އެއް ލެވެލް މައްޗަށް
-	Written to	ލިޔުނީ:
+	Written to {path}	ލިޔުނީ: {path}
 	none	ނެތް
-	objects selected	އޮބްޖެކްޓް ހޮވިފައި
+	Objects selected: {n}	ހޮވިފައިވާ އޮބްޖެކްޓް: {n}
 	Insert Field...	ފީލްޑް ވައްދާ...
 	UPPERCASE	ހުރިހާ އަކުރެއް ބޮޑުކޮށް
 	lowercase	ހުރިހާ އަކުރެއް ކުޑަކޮށް

@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	ภาพวาดนั้นไม่ได้เปิดอยู่แล้ว
 	The drawings you look at appear here.	ภาพวาดที่คุณดูจะแสดงที่นี่
 	Up one level	ขึ้นไปหนึ่งระดับ
-	Written to	เขียนไปยัง
+	Written to {path}	เขียนไปยัง {path}
 	none	ไม่มี
-	objects selected	วัตถุที่เลือก
+	Objects selected: {n}	วัตถุที่เลือก: {n}
 	Insert Field...	แทรกฟิลด์...
 	UPPERCASE	ตัวพิมพ์ใหญ่ทั้งหมด
 	lowercase	ตัวพิมพ์เล็กทั้งหมด

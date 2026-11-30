@@ -1413,9 +1413,9 @@ menu	View	Προβολή
 	That drawing is no longer open.	Αυτό το σχέδιο δεν είναι πλέον ανοιχτό.
 	The drawings you look at appear here.	Εδώ εμφανίζονται τα σχέδια που προβάλλετε.
 	Up one level	Μετάβαση στον γονικό φάκελο
-	Written to	Γράφτηκε στο
+	Written to {path}	Γράφτηκε στο {path}
 	none	κανένα
-	objects selected	αντικείμενα επιλέχθηκαν
+	Objects selected: {n}	Επιλεγμένα αντικείμενα: {n}
 	Insert Field...	Εισαγωγή πεδίου...
 	UPPERCASE	ΚΕΦΑΛΑΙΑ
 	lowercase	πεζά

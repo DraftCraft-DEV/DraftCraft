@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	آن نقشه دیگر باز نیست.
 	The drawings you look at appear here.	نقشه‌هایی که می‌بینید اینجا نمایش داده می‌شوند.
 	Up one level	یک سطح بالاتر
-	Written to	نوشته شد در
+	Written to {path}	نوشته شد در {path}
 	none	هیچ
-	objects selected	شیء انتخاب شد
+	Objects selected: {n}	اشیای انتخاب‌شده: {n}
 	Insert Field...	درج فیلد...
 	UPPERCASE	همه حروف بزرگ
 	lowercase	همه حروف کوچک

@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	השרטוט הזה כבר אינו פתוח.
 	The drawings you look at appear here.	השרטוטים שאתה מעיין בהם מופיעים כאן.
 	Up one level	רמה אחת למעלה
-	Written to	נכתב אל
+	Written to {path}	נכתב אל {path}
 	none	ללא
-	objects selected	אובייקטים נבחרו
+	Objects selected: {n}	אובייקטים שנבחרו: {n}
 	Insert Field...	הכנסת שדה...
 	UPPERCASE	כל האותיות גדולות
 	lowercase	כל האותיות קטנות

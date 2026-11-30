@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	Այդ գծագիրն այլևս բաց չէ.
 	The drawings you look at appear here.	Ձեր դիտած գծագրերը հայտնվում են այստեղ.
 	Up one level	Մեկ մակարդակ վեր
-	Written to	Գրվել է՝
+	Written to {path}	Գրվել է՝ {path}
 	none	ոչ մեկը
-	objects selected	օբյեկտ ընտրված
+	Objects selected: {n}	Ընտրված օբյեկտներ: {n}
 	Insert Field...	Ներդնել դաշտ...
 	UPPERCASE	ՄԵԾԱՏԱՌԵՐ
 	lowercase	փոքրատառեր

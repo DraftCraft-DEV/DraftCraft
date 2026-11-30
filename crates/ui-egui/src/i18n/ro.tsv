@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	Acel desen nu mai este deschis.
 	The drawings you look at appear here.	Desenele pe care le consultați apar aici.
 	Up one level	Un nivel mai sus
-	Written to	Scris în
+	Written to {path}	Scris în {path}
 	none	niciunul
-	objects selected	obiecte selectate
+	Objects selected: {n}	Obiecte selectate: {n}
 	Insert Field...	Inserează câmp...
 	UPPERCASE	MAJUSCULE
 	lowercase	minuscule

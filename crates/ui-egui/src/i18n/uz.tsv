@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	U chizma endi ochiq emas.
 	The drawings you look at appear here.	Siz ko‘rgan chizmalar shu yerda ko‘rinadi.
 	Up one level	Bir daraja yuqoriga
-	Written to	Yozildi:
+	Written to {path}	Yozildi: {path}
 	none	yo‘q
-	objects selected	obyekt tanlandi
+	Objects selected: {n}	Tanlangan obyektlar: {n}
 	Insert Field...	Maydon qo‘yish...
 	UPPERCASE	KATTA HARFLAR
 	lowercase	kichik harflar

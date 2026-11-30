@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	Он нақша дигар кушода нест.
 	The drawings you look at appear here.	Нақшаҳое, ки шумо дидаед, дар ин ҷо пайдо мешаванд.
 	Up one level	Як сатҳ боло
-	Written to	Навишта шуд ба
+	Written to {path}	Навишта шуд ба {path}
 	none	ҳеҷ
-	objects selected	объект интихоб шуд
+	Objects selected: {n}	Объектҳои интихобшуда: {n}
 	Insert Field...	Ворид кардани майдон...
 	UPPERCASE	ҲАРФҲОИ КАЛОН
 	lowercase	ҳарфҳои хурд

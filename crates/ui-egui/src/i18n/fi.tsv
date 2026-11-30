@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	Se piirustus ei ole enää auki.
 	The drawings you look at appear here.	Katselemasi piirustukset näkyvät tässä.
 	Up one level	Tasoa ylemmäs
-	Written to	Kirjoitettu kohteeseen
+	Written to {path}	Kirjoitettu kohteeseen {path}
 	none	ei mitään
-	objects selected	objektia valittu
+	Objects selected: {n}	Valittuja objekteja: {n}
 	Insert Field...	Lisää kenttä...
 	UPPERCASE	ISOT KIRJAIMET
 	lowercase	pienet kirjaimet

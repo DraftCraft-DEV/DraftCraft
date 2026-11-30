@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	Ese dibujo ya no está abierto.
 	The drawings you look at appear here.	Aquí aparecen los dibujos que consulta.
 	Up one level	Subir un nivel
-	Written to	Escrito en
+	Written to {path}	Escrito en {path}
 	none	ninguno
-	objects selected	objetos seleccionados
+	Objects selected: {n}	Objetos seleccionados: {n}
 	Insert Field...	Insertar campo...
 	UPPERCASE	MAYÚSCULAS
 	lowercase	minúsculas

@@ -2265,9 +2265,9 @@ menu	Dimension	Wymiarowanie
 	That drawing is no longer open.	Ten rysunek nie jest już otwarty.
 	The drawings you look at appear here.	Tutaj pojawiają się przeglądane rysunki.
 	Up one level	Poziom wyżej
-	Written to	Zapisano w
+	Written to {path}	Zapisano w {path}
 	none	brak
-	objects selected	zaznaczonych obiektów
+	Objects selected: {n}	Zaznaczone obiekty: {n}
 	Insert Field...	Wstaw pole...
 	UPPERCASE	WIELKIE LITERY
 	lowercase	małe litery

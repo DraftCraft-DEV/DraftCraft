@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	وہ ڈرائنگ اب کھلی نہیں ہے۔
 	The drawings you look at appear here.	آپ جو ڈرائنگز دیکھتے ہیں وہ یہاں ظاہر ہوتی ہیں۔
 	Up one level	ایک سطح اوپر
-	Written to	یہاں لکھا گیا:
+	Written to {path}	یہاں لکھا گیا: {path}
 	none	کوئی نہیں
-	objects selected	آبجیکٹس منتخب
+	Objects selected: {n}	منتخب آبجیکٹس: {n}
 	Insert Field...	فیلڈ داخل کریں...
 	UPPERCASE	تمام بڑے حروف
 	lowercase	تمام چھوٹے حروف

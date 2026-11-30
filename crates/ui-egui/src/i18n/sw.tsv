@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	Mchoro huo haujafunguliwa tena.
 	The drawings you look at appear here.	Michoro unayoitazama huonekana hapa.
 	Up one level	Panda ngazi moja
-	Written to	Imeandikwa kwenye
+	Written to {path}	Imeandikwa kwenye {path}
 	none	hakuna
-	objects selected	vitu vimechaguliwa
+	Objects selected: {n}	Vitu vilivyochaguliwa: {n}
 	Insert Field...	Ingiza uga...
 	UPPERCASE	HERUFI KUBWA
 	lowercase	herufi ndogo

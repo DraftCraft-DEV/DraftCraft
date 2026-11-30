@@ -1091,9 +1091,9 @@
 	That drawing is no longer open.	Ce dessin n'est plus ouvert.
 	The drawings you look at appear here.	Les dessins que vous consultez apparaissent ici.
 	Up one level	Niveau supérieur
-	Written to	Écrit dans
+	Written to {path}	Écrit dans {path}
 	none	aucun
-	objects selected	objets sélectionnés
+	Objects selected: {n}	Objets sélectionnés : {n}
 	Insert Field...	Insérer un champ...
 	UPPERCASE	MAJUSCULES
 	lowercase	minuscules

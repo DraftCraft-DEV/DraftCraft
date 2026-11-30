@@ -1322,9 +1322,9 @@ menu	Modify	수정
 	That drawing is no longer open.	해당 도면은 더 이상 열려 있지 않습니다.
 	The drawings you look at appear here.	살펴본 도면이 여기에 표시됩니다.
 	Up one level	한 수준 위로
-	Written to	기록 위치:
+	Written to {path}	기록 위치: {path}
 	none	없음
-	objects selected	개 객체 선택됨
+	Objects selected: {n}	선택된 객체: {n}개
 	Insert Field...	필드 삽입...
 	UPPERCASE	모두 대문자
 	lowercase	모두 소문자

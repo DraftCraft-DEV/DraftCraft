@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	ແບບແຕ້ມນັ້ນບໍ່ໄດ້ເປີດຢູ່ແລ້ວ.
 	The drawings you look at appear here.	ແບບແຕ້ມທີ່ທ່ານເບິ່ງຈະປາກົດຢູ່ນີ້.
 	Up one level	ຂຶ້ນໄປໜຶ່ງລະດັບ
-	Written to	ຂຽນໄປທີ່
+	Written to {path}	ຂຽນໄປທີ່ {path}
 	none	ບໍ່ມີ
-	objects selected	ວັດຖຸທີ່ເລືອກ
+	Objects selected: {n}	ວັດຖຸທີ່ເລືອກ: {n}
 	Insert Field...	ແຊກຊ່ອງຂໍ້ມູນ...
 	UPPERCASE	ຕົວພິມໃຫຍ່ທັງໝົດ
 	lowercase	ຕົວພິມນ້ອຍທັງໝົດ

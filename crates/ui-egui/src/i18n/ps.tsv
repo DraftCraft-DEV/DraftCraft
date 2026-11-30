@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	هغه نقشه نور پرانیستې نه ده.
 	The drawings you look at appear here.	هغه نقشې چې تاسو یې ګورئ دلته ښکاري.
 	Up one level	یوه کچه پورته
-	Written to	ولیکل شو په:
+	Written to {path}	په {path} کې ولیکل شو
 	none	هېڅ
-	objects selected	شیان ټاکل شوي
+	Objects selected: {n}	ټاکل شوي شیان: {n}
 	Insert Field...	فیلډ ورګډول...
 	UPPERCASE	ټول لوی توري
 	lowercase	ټول کوچني توري

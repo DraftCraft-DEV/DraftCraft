@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	See joonis pole enam avatud.
 	The drawings you look at appear here.	Siin kuvatakse joonised, mida vaatad.
 	Up one level	Taseme võrra üles
-	Written to	Kirjutatud asukohta
+	Written to {path}	Kirjutatud asukohta {path}
 	none	puudub
-	objects selected	objekti valitud
+	Objects selected: {n}	Valitud objekte: {n}
 	Insert Field...	Lisa väli...
 	UPPERCASE	SUURTÄHED
 	lowercase	väiketähed

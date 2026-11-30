@@ -1582,9 +1582,9 @@
 	That drawing is no longer open.	அந்த வரைபடம் இப்போது திறந்திருக்கவில்லை.
 	The drawings you look at appear here.	நீங்கள் பார்க்கும் வரைபடங்கள் இங்கே தோன்றும்.
 	Up one level	ஒரு நிலை மேலே
-	Written to	எழுதப்பட்டது:
+	Written to {path}	எழுதப்பட்டது: {path}
 	none	எதுவுமில்லை
-	objects selected	பொருள்கள் தேர்ந்தெடுக்கப்பட்டன
+	Objects selected: {n}	தேர்ந்தெடுக்கப்பட்ட பொருள்கள்: {n}
 	Insert Field...	புலத்தைச் செருகு...
 	UPPERCASE	பெரிய எழுத்து
 	lowercase	சிறிய எழுத்து

@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	ያ ስዕል ከእንግዲህ ክፍት አይደለም.
 	The drawings you look at appear here.	የሚመለከቷቸው ስዕሎች እዚህ ይታያሉ.
 	Up one level	አንድ ደረጃ ወደ ላይ
-	Written to	ተጽፏል ወደ
+	Written to {path}	ወደ {path} ተጽፏል
 	none	ምንም
-	objects selected	ነገሮች ተመርጠዋል
+	Objects selected: {n}	የተመረጡ ነገሮች: {n}
 	Insert Field...	መስክ አስገባ...
 	UPPERCASE	ሁሉንም ትልቅ ፊደል
 	lowercase	ሁሉንም ትንሽ ፊደል

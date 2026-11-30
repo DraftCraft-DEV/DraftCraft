@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	त्यो रेखाचित्र अब खुला छैन।
 	The drawings you look at appear here.	तपाईंले हेर्नुभएका रेखाचित्रहरू यहाँ देखिन्छन्।
 	Up one level	एक स्तर माथि
-	Written to	लेखियो:
+	Written to {path}	लेखियो: {path}
 	none	कुनै पनि होइन
-	objects selected	वस्तुहरू चयन गरिए
+	Objects selected: {n}	चयन गरिएका वस्तुहरू: {n}
 	Insert Field...	फिल्ड घुसाउनुहोस्...
 	UPPERCASE	ठूला अक्षर
 	lowercase	साना अक्षर

@@ -1527,9 +1527,9 @@ menu	Modify	Hiệu chỉnh
 	That drawing is no longer open.	Bản vẽ đó không còn mở nữa.
 	The drawings you look at appear here.	Các bản vẽ bạn đã xem sẽ hiện ở đây.
 	Up one level	Lên một cấp
-	Written to	Đã ghi vào
+	Written to {path}	Đã ghi vào {path}
 	none	không có
-	objects selected	đối tượng đã chọn
+	Objects selected: {n}	Đối tượng đã chọn: {n}
 	Insert Field...	Chèn trường...
 	UPPERCASE	CHỮ HOA
 	lowercase	chữ thường

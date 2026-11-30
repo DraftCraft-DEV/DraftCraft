@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	Ал чийме мындан ары ачык эмес.
 	The drawings you look at appear here.	Сиз караган чиймелер бул жерде көрүнөт.
 	Up one level	Бир деңгээл өйдө
-	Written to	Жазылды:
+	Written to {path}	Жазылды: {path}
 	none	жок
-	objects selected	объект тандалды
+	Objects selected: {n}	Тандалган объекттер: {n}
 	Insert Field...	Талаа кыстаруу...
 	UPPERCASE	БАШ ТАМГАЛАР
 	lowercase	кичине тамгалар

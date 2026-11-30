@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	Lowo mdwebo awusavuliwe.
 	The drawings you look at appear here.	Imidwebo oyibukayo ivela lapha.
 	Up one level	Khuphuka izinga elilodwa
-	Written to	Kubhalwe ku
+	Written to {path}	Kubhalwe ku-{path}
 	none	lutho
-	objects selected	izinto ezikhethiwe
+	Objects selected: {n}	Izinto ezikhethiwe: {n}
 	Insert Field...	Faka Inkambu...
 	UPPERCASE	OSONHLAMVUKAZI
 	lowercase	osonhlamvwana

@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	Šis rasējums vairs nav atvērts.
 	The drawings you look at appear here.	Šeit parādās rasējumi, kurus skatāt.
 	Up one level	Līmeni augstāk
-	Written to	Ierakstīts failā
+	Written to {path}	Ierakstīts failā {path}
 	none	nav
-	objects selected	objekti atlasīti
+	Objects selected: {n}	Atlasītie objekti: {n}
 	Insert Field...	Ievietot lauku...
 	UPPERCASE	LIELIE BURTI
 	lowercase	mazie burti

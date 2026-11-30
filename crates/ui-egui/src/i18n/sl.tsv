@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	Ta risba ni več odprta.
 	The drawings you look at appear here.	Tu se prikažejo risbe, ki si jih ogledate.
 	Up one level	Eno raven višje
-	Written to	Zapisano v
+	Written to {path}	Zapisano v {path}
 	none	brez
-	objects selected	izbranih objektov
+	Objects selected: {n}	Izbrani objekti: {n}
 	Insert Field...	Vstavi polje...
 	UPPERCASE	VELIKE ČRKE
 	lowercase	male črke

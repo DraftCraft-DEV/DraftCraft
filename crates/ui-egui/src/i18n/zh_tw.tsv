@@ -1713,9 +1713,9 @@ menu	CAD Standards	CAD 標準
 	That drawing is no longer open.	該圖形已不再開啟。
 	The drawings you look at appear here.	您檢視過的圖形會顯示在這裡。
 	Up one level	上移一層
-	Written to	已寫入
+	Written to {path}	已寫入 {path}
 	none	無
-	objects selected	個物件已選擇
+	Objects selected: {n}	已選擇物件: {n}
 	Insert Field...	插入欄位...
 	UPPERCASE	全部大寫
 	lowercase	全部小寫

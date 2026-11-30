@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	Lukisan itu tidak lagi dibuka.
 	The drawings you look at appear here.	Lukisan yang anda lihat dipaparkan di sini.
 	Up one level	Naik satu aras
-	Written to	Ditulis ke
+	Written to {path}	Ditulis ke {path}
 	none	tiada
-	objects selected	objek dipilih
+	Objects selected: {n}	Objek dipilih: {n}
 	Insert Field...	Sisip Medan...
 	UPPERCASE	HURUF BESAR
 	lowercase	huruf kecil

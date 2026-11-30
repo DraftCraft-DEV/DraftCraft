@@ -1092,9 +1092,9 @@
 	That drawing is no longer open.	Этот чертеж больше не открыт.
 	The drawings you look at appear here.	Здесь появляются просмотренные вами чертежи.
 	Up one level	На уровень вверх
-	Written to	Записано в
+	Written to {path}	Записано в {path}
 	none	нет
-	objects selected	объект(ов) выбрано
+	Objects selected: {n}	Выбрано объектов: {n}
 	Insert Field...	Вставить поле...
 	UPPERCASE	ВЕРХНИЙ РЕГИСТР
 	lowercase	нижний регистр

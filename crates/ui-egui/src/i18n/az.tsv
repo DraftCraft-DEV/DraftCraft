@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	O çertyoj artıq açıq deyil.
 	The drawings you look at appear here.	Baxdığınız çertyojlar burada görünür.
 	Up one level	Bir səviyyə yuxarı
-	Written to	Yazıldı:
+	Written to {path}	Yazıldı: {path}
 	none	heç biri
-	objects selected	obyekt seçildi
+	Objects selected: {n}	Seçilmiş obyektlər: {n}
 	Insert Field...	Sahə daxil et...
 	UPPERCASE	BÖYÜK HƏRFLƏR
 	lowercase	kiçik hərflər

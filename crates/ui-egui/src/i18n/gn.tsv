@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	Upe ta'ãngahai ndaijurujavéima.
 	The drawings you look at appear here.	Ta'ãngahai rehecháva ojehechauka ko'ápe.
 	Up one level	Peteĩ nivel yvate gotyo
-	Written to	Ojehai ko'ápe:
+	Written to {path}	Ojehai ko'ápe: {path}
 	none	mba'eve
-	objects selected	mba'e poravopyre
+	Objects selected: {n}	Mba'e poravopyre: {n}
 	Insert Field...	Moinge campo...
 	UPPERCASE	TAI TUICHA
 	lowercase	tai michĩ

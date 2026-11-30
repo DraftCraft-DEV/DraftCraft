@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	Тај цртеж више није отворен.
 	The drawings you look at appear here.	Овде се приказују цртежи које прегледате.
 	Up one level	Један ниво горе
-	Written to	Записано у
+	Written to {path}	Записано у {path}
 	none	ништа
-	objects selected	изабраних објеката
+	Objects selected: {n}	Изабрани објекти: {n}
 	Insert Field...	Уметни поље...
 	UPPERCASE	ВЕЛИКА СЛОВА
 	lowercase	мала слова

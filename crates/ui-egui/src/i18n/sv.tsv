@@ -1546,9 +1546,9 @@ menu	Modify	Ändra
 	That drawing is no longer open.	Den ritningen är inte längre öppen.
 	The drawings you look at appear here.	Ritningarna du tittar på visas här.
 	Up one level	En nivå upp
-	Written to	Skrivet till
+	Written to {path}	Skrivet till {path}
 	none	ingen
-	objects selected	objekt markerade
+	Objects selected: {n}	Markerade objekt: {n}
 	Insert Field...	Infoga fält...
 	UPPERCASE	VERSALER
 	lowercase	gemener

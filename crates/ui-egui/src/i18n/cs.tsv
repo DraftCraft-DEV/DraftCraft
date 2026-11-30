@@ -1302,9 +1302,9 @@ menu	Modify	Modifikace
 	That drawing is no longer open.	Tento výkres již není otevřen.
 	The drawings you look at appear here.	Zde se zobrazí výkresy, které si prohlížíte.
 	Up one level	O úroveň výš
-	Written to	Zapsáno do
+	Written to {path}	Zapsáno do {path}
 	none	žádné
-	objects selected	vybraných objektů
+	Objects selected: {n}	Vybrané objekty: {n}
 	Insert Field...	Vložit pole...
 	UPPERCASE	VELKÁ PÍSMENA
 	lowercase	malá písmena

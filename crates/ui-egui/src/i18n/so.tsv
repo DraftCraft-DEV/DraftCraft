@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	Sawirkaas mar dambe ma furna.
 	The drawings you look at appear here.	Sawirrada aad eegto halkan ayay ka muuqdaan.
 	Up one level	Hal heer kor u kac
-	Written to	Waxaa lagu qoray
+	Written to {path}	Waxaa lagu qoray {path}
 	none	midna
-	objects selected	walxood la doortay
+	Objects selected: {n}	Walxaha la doortay: {n}
 	Insert Field...	Geli Goob...
 	UPPERCASE	XARFO WAAWEYN
 	lowercase	xarfo yaryar

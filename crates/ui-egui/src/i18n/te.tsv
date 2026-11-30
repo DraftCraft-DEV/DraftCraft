@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	ఆ డ్రాయింగ్ ఇప్పుడు తెరిచి లేదు.
 	The drawings you look at appear here.	మీరు చూసే డ్రాయింగ్‌లు ఇక్కడ కనిపిస్తాయి.
 	Up one level	ఒక స్థాయి పైకి
-	Written to	రాయబడింది:
+	Written to {path}	రాయబడింది: {path}
 	none	ఏదీ లేదు
-	objects selected	వస్తువులు ఎంచుకున్నారు
+	Objects selected: {n}	ఎంచుకున్న వస్తువులు: {n}
 	Insert Field...	ఫీల్డ్‌ను చొప్పించు...
 	UPPERCASE	పెద్ద అక్షరాలు
 	lowercase	చిన్న అక్షరాలు

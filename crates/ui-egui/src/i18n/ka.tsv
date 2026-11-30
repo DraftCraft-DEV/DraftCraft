@@ -1620,9 +1620,9 @@ menu	View	ხედი
 	That drawing is no longer open.	ის ნახაზი აღარ არის გახსნილი.
 	The drawings you look at appear here.	აქ გამოჩნდება ნახაზები, რომლებსაც ნახავთ.
 	Up one level	ერთი დონით ზემოთ
-	Written to	ჩაიწერა:
+	Written to {path}	ჩაიწერა: {path}
 	none	არცერთი
-	objects selected	ობიექტი მონიშნულია
+	Objects selected: {n}	მონიშნული ობიექტები: {n}
 	Insert Field...	ველის ჩასმა...
 	UPPERCASE	ყველა დიდი ასო
 	lowercase	ყველა პატარა ასო

@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	គំនូរនោះលែងបើកទៀតហើយ។
 	The drawings you look at appear here.	គំនូរដែលអ្នកមើលបង្ហាញនៅទីនេះ។
 	Up one level	ឡើងមួយកម្រិត
-	Written to	បានសរសេរទៅ
+	Written to {path}	បានសរសេរទៅ {path}
 	none	គ្មាន
-	objects selected	វត្ថុត្រូវបានជ្រើស
+	Objects selected: {n}	វត្ថុដែលបានជ្រើស៖ {n}
 	Insert Field...	បញ្ចូលវាល...
 	UPPERCASE	អក្សរធំទាំងអស់
 	lowercase	អក្សរតូចទាំងអស់

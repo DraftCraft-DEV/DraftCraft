@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	Daardie tekening is nie meer oop nie.
 	The drawings you look at appear here.	Die tekeninge wat jy bekyk, verskyn hier.
 	Up one level	Een vlak op
-	Written to	Geskryf na
+	Written to {path}	Geskryf na {path}
 	none	geen
-	objects selected	objekte gekies
+	Objects selected: {n}	Gekose objekte: {n}
 	Insert Field...	Voeg veld in...
 	UPPERCASE	HOOFLETTERS
 	lowercase	kleinletters

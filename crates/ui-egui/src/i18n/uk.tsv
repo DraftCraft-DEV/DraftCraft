@@ -1456,9 +1456,9 @@
 	That drawing is no longer open.	Це креслення більше не відкрите.
 	The drawings you look at appear here.	Тут з'являються креслення, які ви переглядали.
 	Up one level	На рівень вище
-	Written to	Записано в
+	Written to {path}	Записано в {path}
 	none	немає
-	objects selected	об'єкт(ів) вибрано
+	Objects selected: {n}	Вибрано об'єктів: {n}
 	Insert Field...	Вставити поле...
 	UPPERCASE	ВЕЛИКІ ЛІТЕРИ
 	lowercase	малі літери

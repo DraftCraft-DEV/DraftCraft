@@ -1752,9 +1752,9 @@ menu	Workspaces	Aree di lavoro
 	That drawing is no longer open.	Quel disegno non è più aperto.
 	The drawings you look at appear here.	Qui compaiono i disegni che consulti.
 	Up one level	Livello superiore
-	Written to	Scritto in
+	Written to {path}	Scritto in {path}
 	none	nessuno
-	objects selected	oggetti selezionati
+	Objects selected: {n}	Oggetti selezionati: {n}
 	Insert Field...	Inserisci campo...
 	UPPERCASE	MAIUSCOLE
 	lowercase	minuscole

@@ -1446,9 +1446,9 @@ menu	View	عرض
 	That drawing is no longer open.	لم يعد ذلك الرسم مفتوحاً.
 	The drawings you look at appear here.	تظهر هنا الرسومات التي تطّلع عليها.
 	Up one level	مستوى واحد لأعلى
-	Written to	كُتب إلى
+	Written to {path}	كُتب إلى {path}
 	none	لا شيء
-	objects selected	كائنات محددة
+	Objects selected: {n}	الكائنات المحددة: {n}
 	Insert Field...	إدراج حقل...
 	UPPERCASE	كل الأحرف كبيرة
 	lowercase	كل الأحرف صغيرة

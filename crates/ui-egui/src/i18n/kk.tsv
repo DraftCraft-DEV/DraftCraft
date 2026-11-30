@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	Бұл сызба енді ашық емес.
 	The drawings you look at appear here.	Қаралған сызбалар осында көрсетіледі.
 	Up one level	Бір деңгей жоғары
-	Written to	Жазылды:
+	Written to {path}	Жазылды: {path}
 	none	жоқ
-	objects selected	нысан таңдалды
+	Objects selected: {n}	Таңдалған нысандар: {n}
 	Insert Field...	Өріс кірістіру...
 	UPPERCASE	БАС ӘРІПТЕР
 	lowercase	кіші әріптер

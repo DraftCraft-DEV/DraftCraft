@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	Тэр зураг нээлттэй байхаа больсон.
 	The drawings you look at appear here.	Таны үзсэн зургууд энд харагдана.
 	Up one level	Нэг түвшин дээш
-	Written to	Бичсэн байршил:
+	Written to {path}	Бичсэн байршил: {path}
 	none	байхгүй
-	objects selected	объект сонгосон
+	Objects selected: {n}	Сонгосон объект: {n}
 	Insert Field...	Талбар оруулах...
 	UPPERCASE	ТОМ ҮСЭГ
 	lowercase	жижиг үсэг

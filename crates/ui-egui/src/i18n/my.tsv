@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	ထိုပုံကို ဖွင့်ထားခြင်းမရှိတော့ပါ။
 	The drawings you look at appear here.	သင်ကြည့်ရှုသောပုံများ ဤနေရာတွင်ပေါ်လာမည်။
 	Up one level	တစ်ဆင့်အပေါ်သို့
-	Written to	ရေးသားသည့်နေရာ-
+	Written to {path}	ရေးသားသည့်နေရာ- {path}
 	none	မရှိ
-	objects selected	အရာဝတ္ထု ရွေးထားသည်
+	Objects selected: {n}	ရွေးထားသော အရာဝတ္ထု- {n}
 	Insert Field...	အကွက်ထည့်သွင်း...
 	UPPERCASE	စာလုံးအကြီးအားလုံး
 	lowercase	စာလုံးအသေးအားလုံး

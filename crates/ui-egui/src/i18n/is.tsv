@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	Sú teikning er ekki lengur opin.
 	The drawings you look at appear here.	Teikningarnar sem þú skoðar birtast hér.
 	Up one level	Upp um eitt stig
-	Written to	Skrifað í
+	Written to {path}	Skrifað í {path}
 	none	ekkert
-	objects selected	hlutir valdir
+	Objects selected: {n}	Valdir hlutir: {n}
 	Insert Field...	Setja inn svæði...
 	UPPERCASE	HÁSTAFIR
 	lowercase	lágstafir

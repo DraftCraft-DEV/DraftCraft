@@ -1716,9 +1716,9 @@ menu	CAD Standards	CAD 标准
 	That drawing is no longer open.	该图形已不再打开。
 	The drawings you look at appear here.	您查看过的图形会显示在这里。
 	Up one level	向上一级
-	Written to	已写入
+	Written to {path}	已写入 {path}
 	none	无
-	objects selected	个对象已选择
+	Objects selected: {n}	已选择对象: {n}
 	Insert Field...	插入字段...
 	UPPERCASE	全部大写
 	lowercase	全部小写

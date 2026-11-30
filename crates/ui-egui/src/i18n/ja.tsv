@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	その図面はもう開いていません。
 	The drawings you look at appear here.	表示した図面がここに表示されます。
 	Up one level	1 つ上のレベルへ
-	Written to	書き出しました:
+	Written to {path}	書き出しました: {path}
 	none	なし
-	objects selected	個のオブジェクトを選択
+	Objects selected: {n}	選択したオブジェクト: {n}
 	Insert Field...	フィールドを挿入...
 	UPPERCASE	すべて大文字
 	lowercase	すべて小文字

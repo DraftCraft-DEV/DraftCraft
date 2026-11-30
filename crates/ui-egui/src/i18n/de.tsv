@@ -1118,9 +1118,9 @@
 	That drawing is no longer open.	Diese Zeichnung ist nicht mehr geöffnet.
 	The drawings you look at appear here.	Die Zeichnungen, die Sie ansehen, erscheinen hier.
 	Up one level	Eine Ebene nach oben
-	Written to	Geschrieben nach
+	Written to {path}	Geschrieben nach {path}
 	none	keine
-	objects selected	Objekte gewählt
+	Objects selected: {n}	Gewählte Objekte: {n}
 	Insert Field...	Feld einfügen...
 	UPPERCASE	GROSSBUCHSTABEN
 	lowercase	kleinbuchstaben

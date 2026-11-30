@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	Гэты чарцёж ужо не адкрыты.
 	The drawings you look at appear here.	Тут з'яўляюцца чарцяжы, якія вы праглядалі.
 	Up one level	На ўзровень вышэй
-	Written to	Запісана ў
+	Written to {path}	Запісана ў {path}
 	none	няма
-	objects selected	аб'ект(аў) выбрана
+	Objects selected: {n}	Выбрана аб'ектаў: {n}
 	Insert Field...	Уставіць поле...
 	UPPERCASE	ВЯЛІКІЯ ЛІТАРЫ
 	lowercase	малыя літары

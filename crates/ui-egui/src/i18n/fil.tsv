@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	Hindi na nakabukas ang drawing na iyon.
 	The drawings you look at appear here.	Lalabas dito ang mga drawing na tiningnan mo.
 	Up one level	Umakyat ng isang level
-	Written to	Isinulat sa
+	Written to {path}	Isinulat sa {path}
 	none	wala
-	objects selected	object ang napili
+	Objects selected: {n}	Mga napiling object: {n}
 	Insert Field...	Ipasok ang Field...
 	UPPERCASE	MALALAKING TITIK
 	lowercase	maliliit na titik

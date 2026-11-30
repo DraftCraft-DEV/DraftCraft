@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	সেই অঙ্কনটি আর খোলা নেই।
 	The drawings you look at appear here.	আপনি যে অঙ্কনগুলো দেখেন সেগুলো এখানে দেখা যায়।
 	Up one level	এক ধাপ উপরে
-	Written to	লেখা হয়েছে:
+	Written to {path}	লেখা হয়েছে: {path}
 	none	কোনোটি নয়
-	objects selected	অবজেক্ট নির্বাচিত
+	Objects selected: {n}	নির্বাচিত অবজেক্ট: {n}
 	Insert Field...	ফিল্ড সন্নিবেশ করুন...
 	UPPERCASE	বড় হাতের অক্ষর
 	lowercase	ছোট হাতের অক্ষর

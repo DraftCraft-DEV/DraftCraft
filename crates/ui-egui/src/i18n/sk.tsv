@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	Tento výkres už nie je otvorený.
 	The drawings you look at appear here.	Tu sa zobrazia výkresy, ktoré si prezeráte.
 	Up one level	O úroveň vyššie
-	Written to	Zapísané do
+	Written to {path}	Zapísané do {path}
 	none	žiadne
-	objects selected	vybraných objektov
+	Objects selected: {n}	Vybrané objekty: {n}
 	Insert Field...	Vložiť pole...
 	UPPERCASE	VEĽKÉ PÍSMENÁ
 	lowercase	malé písmená

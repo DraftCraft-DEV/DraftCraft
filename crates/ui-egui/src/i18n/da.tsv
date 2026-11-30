@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	Den tegning er ikke længere åben.
 	The drawings you look at appear here.	De tegninger, du ser på, vises her.
 	Up one level	Et niveau op
-	Written to	Skrevet til
+	Written to {path}	Skrevet til {path}
 	none	ingen
-	objects selected	objekter markeret
+	Objects selected: {n}	Markerede objekter: {n}
 	Insert Field...	Indsæt felt...
 	UPPERCASE	STORE BOGSTAVER
 	lowercase	små bogstaver

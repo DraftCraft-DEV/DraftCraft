@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	वह ड्रॉइंग अब खुली नहीं है।
 	The drawings you look at appear here.	आप जो ड्रॉइंग देखते हैं, वे यहाँ दिखाई देती हैं।
 	Up one level	एक स्तर ऊपर
-	Written to	लिखा गया:
+	Written to {path}	लिखा गया: {path}
 	none	कोई नहीं
-	objects selected	ऑब्जेक्ट चयनित
+	Objects selected: {n}	चयनित ऑब्जेक्ट: {n}
 	Insert Field...	फ़ील्ड सम्मिलित करें...
 	UPPERCASE	बड़े अक्षर
 	lowercase	छोटे अक्षर

@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	Ai vizatim nuk është më i hapur.
 	The drawings you look at appear here.	Vizatimet që shikon shfaqen këtu.
 	Up one level	Një nivel lart
-	Written to	U shkrua në
+	Written to {path}	U shkrua në {path}
 	none	asnjë
-	objects selected	objekte të përzgjedhura
+	Objects selected: {n}	Objekte të përzgjedhura: {n}
 	Insert Field...	Fut fushë...
 	UPPERCASE	SHKRONJA TË MËDHA
 	lowercase	shkronja të vogla

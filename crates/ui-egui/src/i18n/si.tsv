@@ -1757,9 +1757,9 @@
 	That drawing is no longer open.	එම ඇඳීම තවදුරටත් විවෘතව නැත.
 	The drawings you look at appear here.	ඔබ බලන ඇඳීම් මෙහි දිස් වේ.
 	Up one level	එක් මට්ටමක් ඉහළට
-	Written to	ලියන ලදී:
+	Written to {path}	ලියන ලදී: {path}
 	none	කිසිවක් නැත
-	objects selected	වස්තු තෝරා ඇත
+	Objects selected: {n}	තෝරාගත් වස්තු: {n}
 	Insert Field...	ක්ෂේත්‍රය ඇතුළු කරන්න...
 	UPPERCASE	ලොකු අකුරු
 	lowercase	කුඩා අකුරු
