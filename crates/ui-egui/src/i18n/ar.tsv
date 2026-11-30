@@ -1474,3 +1474,97 @@ menu	View	عرض
 	Insert View	إدراج طريقة عرض
 	VP Layer	طبقة إطار العرض
 	Update Fields	تحديث الحقول
+# Strings added since the original catalog: WithShalom (Shalom) with Claude Code (AI-assisted), 2026-11-30; not yet reviewed by a native speaker.
+	2D Wireframe	إطار سلكي ثنائي الأبعاد
+	A new drawing in centimeters	رسم جديد بالسنتيمترات
+	A new drawing in inches	رسم جديد بالبوصات
+	A new drawing in millimeters	رسم جديد بالمليمترات
+	Action	إجراء
+	Add Command	إضافة أمر
+	Add Drawing...	إضافة رسم...
+	Add to Drawing	إضافة إلى الرسم
+	Adjust...	ضبط...
+	CAD Standards	معايير CAD
+	Change	تغيير
+	Check for Updates...	التحقق من وجود تحديثات...
+	Clear Recent Files	مسح الملفات الأخيرة
+	Clip Xref	قص المرجع الخارجي
+	Close DesignCenter	إغلاق DesignCenter
+	Close Sheet Set Manager	إغلاق مدير مجموعات اللوحات
+	Close Text Editor	إغلاق محرر النصوص
+	Close Tool Palettes	إغلاق لوحات الأدوات
+	Conic	مخروطي
+	Create Tool Palette	إنشاء لوحة أدوات
+	Current Workspace	مساحة العمل الحالية
+	Customize Interface	تخصيص الواجهة
+	Customize User Interface	تخصيص واجهة المستخدم
+	DView	DView
+	Delete Palette	حذف اللوحة
+	Delete Tool	حذف الأداة
+	DesignCenter	DesignCenter
+	DraftCraft and the DraftCraft logo are trademarks of DraftCraft Engineering Ventures.	DraftCraft وشعار DraftCraft علامتان تجاريتان لشركة DraftCraft Engineering Ventures.
+	Drawing file	ملف رسم
+	Drawing units: {unit}, {format}	وحدات الرسم: {unit}، {format}
+	Export Attribute Information...	تصدير معلومات السمات...
+	Export Settings...	تصدير الإعدادات...
+	Geographic Location...	الموقع الجغرافي...
+	Image	صورة
+	Image Adjust	ضبط الصورة
+	Image Clip	قص الصورة
+	Import Attribute Information...	استيراد معلومات السمات...
+	Import Settings...	استيراد الإعدادات...
+	Interface...	الواجهة...
+	Layer Translator	مترجم الطبقات
+	Layer Translator...	مترجم الطبقات...
+	Layer Walk	استعراض الطبقات
+	Layer Walk...	استعراض الطبقات...
+	Make or open a sheet set to list its sheets.	أنشئ مجموعة لوحات أو افتحها لعرض لوحاتها.
+	Manage Tool Palettes	إدارة لوحات الأدوات
+	Metric (centimetres)	متري (سنتيمترات)
+	Move Down	نقل لأسفل
+	Move Up	نقل لأعلى
+	Multiple Insert	إدراج متعدد
+	NEW DRAWING	رسم جديد
+	New Palette	لوحة جديدة
+	New Sheet Set...	مجموعة لوحات جديدة...
+	No sheets yet: add a drawing's layouts.	لا توجد لوحات بعد: أضف تخطيطات رسم.
+	No tool palettes.	لا توجد لوحات أدوات.
+	Nothing of this kind in the file.	لا يوجد شيء من هذا النوع في الملف.
+	Number	رقم
+	OPEN	فتح
+	Open Recent	فتح الأخيرة
+	Open Sheet Set...	فتح مجموعة لوحات...
+	Open a drawing to see its blocks, layers and styles.	افتح رسماً لرؤية كتله وطبقاته وأنماطه.
+	PDF Adjust	ضبط PDF
+	PDF Clip	قص PDF
+	PDF Import	استيراد PDF
+	PDF Underlay	مرجع PDF سفلي
+	PDF Underlay...	مرجع PDF سفلي...
+	Palettes	اللوحات
+	Parameter	معلمة
+	Point Cloud...	سحابة نقاط...
+	Publish to PDF...	نشر إلى PDF...
+	Raster Image Reference...	مرجع صورة نقطية...
+	Raster Images	الصور النقطية
+	Remove Location	إزالة الموقع
+	Ribbon	الشريط
+	Save Current As...	حفظ الحالية باسم...
+	Save Workspace	حفظ مساحة العمل
+	Sheet Set Manager	مدير مجموعات اللوحات
+	Sheet set file	ملف مجموعة لوحات
+	This palette is empty: add a command below, or make a palette from DesignCenter.	هذه اللوحة فارغة: أضف أمراً أدناه، أو أنشئ لوحة من DesignCenter.
+	Title	العنوان
+	Tool Palettes	لوحات الأدوات
+	Top	أعلى
+	Total Area and Length	المساحة والطول الإجماليان
+	Underlay Layers	طبقات المراجع السفلية
+	Unit	الوحدة
+	Units	الوحدات
+	WORKSPACE	مساحة العمل
+	What's New	ما الجديد
+	Workspace Settings	إعدادات مساحة العمل
+	Workspace Settings...	إعدادات مساحة العمل...
+	Workspaces	مساحات العمل
+	Xref	مرجع خارجي
+	Xref Clip Frame	إطار قص المرجع الخارجي
+	eTransmit...	eTransmit...

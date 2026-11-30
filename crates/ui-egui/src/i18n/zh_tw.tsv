@@ -1738,3 +1738,9 @@ menu	CAD Standards	CAD 標準
 	Decimal, 4 places	十進制，4 位小數
 	Insert View	插入視圖
 	VP Layer	視埠圖層
+# Strings added since the original catalog: WithShalom (Shalom) with Claude Code (AI-assisted), 2026-11-30; not yet reviewed by a native speaker.
+	Drawing units: {unit}, {format}	圖形單位：{unit}，{format}
+	NEW DRAWING	新圖形
+	OPEN	開啟
+	Unit	單位
+	WORKSPACE	工作空間

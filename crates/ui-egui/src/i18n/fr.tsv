@@ -1119,3 +1119,399 @@
 	Insert View	Insérer une vue
 	VP Layer	Calque de la fenêtre
 	Update Fields	Mettre à jour les champs
+# Strings added since the original catalog: WithShalom (Shalom) with Claude Code (AI-assisted), 2026-11-30; not yet reviewed by a native speaker.
+	2D Wireframe	Filaire 2D
+	3D Mouse Navigation	Navigation à la souris 3D
+	3D Mouse...	Souris 3D...
+	A drawing opened from a file keeps that file's format.	Un dessin ouvert depuis un fichier conserve le format de ce fichier.
+	A new drawing in centimeters	Un nouveau dessin en centimètres
+	A new drawing in inches	Un nouveau dessin en pouces
+	A new drawing in millimeters	Un nouveau dessin en millimètres
+	A variable name starts with a letter and has only letters, digits and _	Un nom de variable commence par une lettre et ne contient que des lettres, des chiffres et _
+	Action	Action
+	Add Command	Ajouter une commande
+	Add Current Scale	Ajouter l'échelle courante
+	Add Drawing...	Ajouter un dessin...
+	Add to Drawing	Ajouter au dessin
+	Add/Delete Scales...	Ajouter/Supprimer des échelles...
+	Add: Pick points	Ajouter : choisir des points
+	Add: Select objects	Ajouter : sélectionner des objets
+	Additional angles	Angles supplémentaires
+	Add…	Ajouter…
+	Adjust...	Ajuster...
+	Alias	Alias
+	Alias file: {file}	Fichier d'alias : {file}
+	Align Multileaders	Aligner les repères multiples
+	All Annotation Objects	Tous les objets annotatifs
+	All Scales	Toutes les échelles
+	An array that would create more objects than this is refused.	Un réseau qui créerait plus d'objets que cette limite est refusé.
+	Analyze Usage	Analyser l'utilisation
+	Annotative Object Scale	Échelle d'objet annotatif
+	Annotative Update	Mise à jour annotative
+	Apply	Appliquer
+	Associative	Associative
+	Attach DWG...	Attacher un DWG...
+	Automatic save every	Enregistrement automatique toutes les
+	Automatic save file location	Emplacement des fichiers d'enregistrement automatique
+	Backup copy	Copie de sauvegarde
+	Bind	Lier
+	Bind...	Lier...
+	Block to create or edit	Bloc à créer ou à modifier
+	Bottom left	En bas à gauche
+	Bottom right	En bas à droite
+	Boundaries	Contours
+	Boundaries picked: {n}	Contours choisis : {n}
+	Break-line Symbol	Symbole de ligne de coupure
+	Bring Above Objects	Placer au-dessus des objets
+	Bring Annotations to Front	Placer les annotations au premier plan
+	Bulleted list	Liste à puces
+	CAD Standards	Normes CAO
+	Calibrate 3D Mouse	Étalonner la souris 3D
+	Centered	Centré
+	Change	Modifier
+	Change Properties	Modifier les propriétés
+	Changed: {n}	Modifiés : {n}
+	Changes apply at once and are kept for next time.	Les modifications s'appliquent immédiatement et sont conservées pour la prochaine fois.
+	Check for Updates...	Rechercher des mises à jour...
+	Choose the command the alias starts.	Choisissez la commande lancée par l'alias.
+	Clear Command History	Effacer l'historique des commandes
+	Clear History	Effacer l'historique
+	Clear Recent Files	Effacer les fichiers récents
+	Click the ruler to add a tab stop, right-click to remove one	Cliquez sur la règle pour ajouter une tabulation, cliquez avec le bouton droit pour en supprimer une
+	Click to set new origin	Cliquez pour définir la nouvelle origine
+	Clip	Découper
+	Clip Viewport	Découper la fenêtre
+	Clip Xref	Découper la xref
+	Close Array Editing	Fermer l'édition du réseau
+	Close Block Editor	Fermer l'éditeur de blocs
+	Close Comparison	Fermer la comparaison
+	Close DesignCenter	Fermer DesignCenter
+	Close Sheet Set Manager	Fermer le gestionnaire du jeu de feuilles
+	Close Text Editor	Fermer l'éditeur de texte
+	Close Tool Palettes	Fermer les palettes d'outils
+	Collapse Palettes	Réduire les palettes
+	Collect	Rassembler
+	Collect Multileaders	Rassembler les repères multiples
+	Color 1	Couleur 1
+	Color 2	Couleur 2
+	Command	Commande
+	Command Aliases	Alias de commandes
+	Command line history	Historique de la ligne de commande
+	Compare Drawings...	Comparer des dessins...
+	Conic	Conique
+	Convert	Convertir
+	Convert Text to Mtext	Convertir le texte en texte multiligne
+	Copy as JSON	Copier en JSON
+	Count List	Liste de comptage
+	Count Table	Table de comptage
+	Create Tool Palette	Créer une palette d'outils
+	Create backup copy with each save	Créer une copie de sauvegarde à chaque enregistrement
+	Create separate hatches	Créer des hachures distinctes
+	Crosshair size	Taille du réticule
+	Crossing selection color:	Couleur de la sélection par capture :
+	Current Scale Only	Échelle courante uniquement
+	Current Workspace	Espace de travail courant
+	Curved	Courbe
+	Customize	Personnaliser
+	Customize Interface	Personnaliser l'interface
+	Customize User Interface	Personnaliser l'interface utilisateur
+	DView	DView
+	DWG Reference...	Référence DWG...
+	Data Extraction...	Extraction de données...
+	Data Link...	Liaison de données...
+	Default Save Version	Version d'enregistrement par défaut
+	Default save version	Version d'enregistrement par défaut
+	Default to boundary extents	Par défaut, étendue du contour
+	Define each corner of the selection window with a separate click.	Définissez chaque coin de la fenêtre de sélection par un clic distinct.
+	Degrees of Freedom	Degrés de liberté
+	Degrees of freedom: {n}	Degrés de liberté : {n}
+	Delete Current Scale	Supprimer l'échelle courante
+	Delete Palette	Supprimer la palette
+	Delete Tool	Supprimer l'outil
+	DesignCenter	DesignCenter
+	Detach	Détacher
+	Dimension Break	Coupure de cote
+	Dimension Edit	Modifier la cote
+	Dimension Objects Only	Objets de cote uniquement
+	Discard	Abandonner
+	DraftCraft and the DraftCraft logo are trademarks of DraftCraft Engineering Ventures.	DraftCraft et le logo DraftCraft sont des marques de DraftCraft Engineering Ventures.
+	DraftCraft keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts.	DraftCraft conserve ces préférences, les modes d'accrochage aux objets et les options de dessin pour votre compte utilisateur et les restaure au démarrage.
+	Drag Dynamic Grip	Faire glisser une poignée dynamique
+	Drawing Recovery Manager...	Gestionnaire de récupération de dessins...
+	Drawing file	Fichier de dessin
+	Drawing units: {unit}, {format}	Unités du dessin : {unit}, {format}
+	Drawings with no file yet are saved in the default version. 0 minutes turns automatic save off.	Les dessins sans fichier sont enregistrés dans la version par défaut. 0 minute désactive l'enregistrement automatique.
+	Dynamic	Dynamique
+	Dynamic Block Data	Données de bloc dynamique
+	Dynamic Block Grips	Poignées de bloc dynamique
+	Dynamic Block Reference	Référence de bloc dynamique
+	Edit Array	Modifier le réseau
+	Edit Block Definition	Modifier la définition de bloc
+	Edit Command Aliases (PGP)...	Modifier les alias de commandes (PGP)...
+	Edit Multileader	Modifier le repère multiple
+	Edit Table Cell	Modifier la cellule de tableau
+	Edit…	Modifier…
+	End Object Isolation	Mettre fin à l'isolement des objets
+	Evaluate	Évaluer
+	Evaluate LISP	Évaluer LISP
+	Exclude:	Exclure :
+	Explode Attributes to Text	Décomposer les attributs en texte
+	Export Attribute Information...	Exporter les informations d'attributs...
+	Export Comparison	Exporter la comparaison
+	Export Settings...	Exporter les paramètres...
+	Export Table	Exporter le tableau
+	Express Tools	Express Tools
+	External Reference	Référence externe
+	External References	Références externes
+	Font	Police
+	Geographic Location...	Emplacement géographique...
+	Get from the Drawing	Obtenir du dessin
+	Grid snap	Accrochage à la grille
+	Grip Edit	Édition par poignées
+	Grip Option	Option de poignée
+	Grip size	Taille des poignées
+	Grips	Poignées
+	Group Options	Options de groupe
+	Group Selection	Sélection de groupe
+	Groups	Groupes
+	Hatch Patterns	Motifs de hachures
+	Hatch Pick	Choix de hachures
+	Hatch and Gradient	Hachures et dégradé
+	Hatch origin	Origine des hachures
+	Hatches	Hachures
+	Hemispherical	Hémisphérique
+	Hide Objects	Masquer les objets
+	History	Historique
+	Hold Shift to add to the selection	Maintenez Maj enfoncée pour ajouter à la sélection
+	Ignore	Ignorer
+	Image	Image
+	Image Adjust	Ajuster l'image
+	Image Clip	Découper l'image
+	Imperial (inches)	Impérial (pouces)
+	Implied Loops	Boucles implicites
+	Import Attribute Information...	Importer les informations d'attributs...
+	Import Settings...	Importer les paramètres...
+	Indicate selection area	Indiquez la zone de sélection
+	Infer Constraints	Déduire les contraintes
+	Insert Table Formula	Insérer une formule de tableau
+	Insert tab	Insérer une tabulation
+	Inspection	Inspection
+	Interface language	Langue de l'interface
+	Interface scale	Échelle de l'interface
+	Interface theme	Thème de l'interface
+	Interface...	Interface...
+	Inverted	Inversé
+	Island	Îlot
+	Island detection	Détection des îlots
+	Isolate Objects	Isoler les objets
+	Isometric Plane	Plan isométrique
+	Isometric snap	Accrochage isométrique
+	Italic	Italique
+	Jogged	Avec raccourci
+	Jogged Linear	Linéaire avec raccourci
+	Justify	Justifier
+	Keep the system cursor visible over the drawing area	Garder le curseur système visible dans la zone de dessin
+	Largest array	Plus grand réseau
+	Layer Translator	Convertisseur de calques
+	Layer Translator...	Convertisseur de calques...
+	Layer Walk	Parcours des calques
+	Layer Walk...	Parcours des calques...
+	Layout paper	Papier de la présentation
+	Leaders Only	Lignes de repère uniquement
+	Load Application...	Charger une application...
+	Lock viewport	Verrouiller la fenêtre
+	Make it a block of this drawing, keeping its layer names	En faire un bloc de ce dessin, en conservant ses noms de calques
+	Make it a block of this drawing; its layers become NAME$0$LAYER	En faire un bloc de ce dessin ; ses calques deviennent NAME$0$LAYER
+	Make or open a sheet set to list its sheets.	Créez ou ouvrez un jeu de feuilles pour en lister les feuilles.
+	Manage Tool Palettes	Gérer les palettes d'outils
+	Metric (centimetres)	Métrique (centimètres)
+	Metric (millimetres)	Métrique (millimètres)
+	Model background	Arrière-plan de l'espace objet
+	More than {n} aliases.	Plus de {n} alias.
+	Move Down	Descendre
+	Move Up	Monter
+	Move/Copy/Rotate	Déplacer/Copier/Faire pivoter
+	Multiline Style...	Style de multiligne...
+	Multiline text	Texte multiligne
+	Multiline...	Multiligne...
+	Multiple Insert	Insertion multiple
+	NEW DRAWING	NOUVEAU DESSIN
+	Named Views...	Vues nommées...
+	New Palette	Nouvelle palette
+	New Sheet Set...	Nouveau jeu de feuilles...
+	New and the first drawing at startup use these units unless a default template is set (QNEWTEMPLATE).	Nouveau et le premier dessin au démarrage utilisent ces unités, sauf si un gabarit par défaut est défini (QNEWTEMPLATE).
+	New block	Nouveau bloc
+	New from Template...	Nouveau à partir d'un gabarit...
+	Next Change	Modification suivante
+	No alias file loaded. REINIT replaces these aliases with a file's.	Aucun fichier d'alias chargé. REINIT remplace ces alias par ceux d'un fichier.
+	No external references are attached.	Aucune référence externe n'est attachée.
+	No sheets yet: add a drawing's layouts.	Aucune feuille pour l'instant : ajoutez les présentations d'un dessin.
+	No tool palettes.	Aucune palette d'outils.
+	Nothing of this kind in the file.	Rien de ce type dans le fichier.
+	Number	Numéro
+	Numbered list	Liste numérotée
+	OPEN	OUVRIR
+	Object Snap Tracking Settings	Paramètres du suivi de l'accrochage aux objets
+	Object grouping	Regroupement d'objets
+	Object selection limit for display of grips	Limite de sélection d'objets pour l'affichage des poignées
+	Object snap aperture	Ouverture de l'accrochage aux objets
+	Object snap marker size	Taille du marqueur d'accrochage aux objets
+	Objects on locked layers	Objets sur les calques verrouillés
+	Oblique	Oblique
+	Only in this drawing: {n}	Uniquement dans ce dessin : {n}
+	Only in {name}: {n}	Uniquement dans {name} : {n}
+	Open	Ouvrir
+	Open Recent	Ouvrir un fichier récent
+	Open Sheet Set...	Ouvrir un jeu de feuilles...
+	Open Xref	Ouvrir la xref
+	Open a drawing to see its blocks, layers and styles.	Ouvrez un dessin pour voir ses blocs, calques et styles.
+	Open in Block Editor	Ouvrir dans l'éditeur de blocs
+	Options	Options
+	Options...	Options...
+	Origin: {x}, {y}	Origine : {x}, {y}
+	Outer	Extérieur
+	Over-constrained	Surcontraint
+	Overlay	Superposition
+	Overline	Surligné
+	PDF Adjust	Ajuster le PDF
+	PDF Clip	Découper le PDF
+	PDF Import	Importer un PDF
+	PDF Underlay	Calque sous-jacent PDF
+	PDF Underlay...	Calque sous-jacent PDF...
+	Palettes	Palettes
+	Parameter	Paramètre
+	Paste to Command Line	Coller dans la ligne de commande
+	Pickbox size	Taille de la cible de sélection
+	Plot Window	Fenêtre de traçage
+	Plotter Manager	Gestionnaire des traceurs
+	Plotter Manager...	Gestionnaire des traceurs...
+	Point Cloud...	Nuage de points...
+	Polar angle measurement	Mesure des angles polaires
+	Polar distance	Distance polaire
+	PolarSnap	Accrochage polaire
+	Polygonal Viewport	Fenêtre polygonale
+	Preview	Aperçu
+	Previous Change	Modification précédente
+	Publish to PDF...	Publier en PDF...
+	QuickCalc Pick	Choix QuickCalc
+	Raster Image Reference...	Référence d'image raster...
+	Raster Images	Images raster
+	Recalculate Table Formulas	Recalculer les formules de tableau
+	Rectangular snap	Accrochage rectangulaire
+	Reference Manager	Gestionnaire de références
+	Reference Name	Nom de la référence
+	References: {n}	Références : {n}
+	Reinitialize	Réinitialiser
+	Relative to last segment	Relatif au dernier segment
+	Reload	Recharger
+	Reload All	Tout recharger
+	Remove Location	Supprimer l'emplacement
+	Reset Suggestion Order	Réinitialiser l'ordre des suggestions
+	Reset keeps the interface language.	La réinitialisation conserve la langue de l'interface.
+	Reset to Defaults	Rétablir les valeurs par défaut
+	Ribbon	Ruban
+	Run Script...	Exécuter un script...
+	Save Block	Enregistrer le bloc
+	Save Block As	Enregistrer le bloc sous
+	Save Current As...	Enregistrer l'espace courant sous...
+	Save Layout as Template	Enregistrer la présentation comme gabarit
+	Save Workspace	Enregistrer l'espace de travail
+	Save alias	Enregistrer l'alias
+	Save changes to block "{name}"?	Enregistrer les modifications du bloc "{name}" ?
+	Save new drawings as	Enregistrer les nouveaux dessins au format
+	Saved Path	Chemin enregistré
+	Scale List...	Liste des échelles...
+	Screen magnifiers, screen readers and recorders follow the system cursor.	Les loupes d'écran, les lecteurs d'écran et les enregistreurs suivent le curseur système.
+	Select Similar	Sélectionner les objets similaires
+	Select boundaries to remove	Sélectionner les contours à supprimer
+	Select objects first, then choose a command	Sélectionnez d'abord les objets, puis choisissez une commande
+	Select using two clicks only	Sélectionner avec deux clics uniquement
+	Selection Area Effect	Effet de la zone de sélection
+	Selection Preview Filter	Filtre de l'aperçu de sélection
+	Selection area opacity:	Opacité de la zone de sélection :
+	Selection effect color	Couleur de l'effet de sélection
+	Selection modes	Modes de sélection
+	Selection preview	Aperçu de la sélection
+	Send Hatches to Back	Placer les hachures à l'arrière-plan
+	Send Under Objects	Placer sous les objets
+	Set Current Viewport	Définir la fenêtre courante
+	Set Dynamic Property	Définir une propriété dynamique
+	Set Table Cell Style	Définir le style de cellule de tableau
+	Shape	Forme
+	Sheet Books to PDF...	Carnets de feuilles en PDF...
+	Sheet Set Manager	Gestionnaire du jeu de feuilles
+	Sheet set file	Fichier de jeu de feuilles
+	Show Annotative Objects	Afficher les objets annotatifs
+	Show Quick Properties for selected objects	Afficher les propriétés rapides des objets sélectionnés
+	Show and hide the tools of this category	Afficher et masquer les outils de cette catégorie
+	Show command prompting near the crosshairs	Afficher les messages de commande près du réticule
+	Show grips	Afficher les poignées
+	Show in Tool Sets	Afficher dans les ensembles d'outils
+	Snap type	Type d'accrochage
+	Snap, grid, polar tracking and Dynamic Input:	Accrochage, grille, recherche polaire et saisie dynamique :
+	Solid Editing	Édition de solides
+	Specified origin	Origine spécifiée
+	Spherical	Sphérique
+	Synchronize Multiple-scale Positions	Synchroniser les positions multi-échelles
+	Table Breaks	Coupures de tableau
+	Table Cell Style	Style de cellule de tableau
+	Tables	Tableaux
+	Text Objects Only	Objets texte uniquement
+	Text color	Couleur du texte
+	The aperture is how near the cursor must come to a point for an object snap to find it.	L'ouverture est la distance à laquelle le curseur doit s'approcher d'un point pour que l'accrochage aux objets le trouve.
+	This palette is empty: add a command below, or make a palette from DesignCenter.	Cette palette est vide : ajoutez une commande ci-dessous ou créez une palette depuis DesignCenter.
+	Time-sensitive right-click: a quick click is Enter, holding opens the menu	Clic droit temporisé : un clic rapide équivaut à Entrée, un appui prolongé ouvre le menu
+	Title	Titre
+	To	Jusqu'à
+	Tolerance...	Tolérance...
+	Tool Palettes	Palettes d'outils
+	Top	Haut
+	Top left	En haut à gauche
+	Top right	En haut à droite
+	Total Area and Length	Aire et longueur totales
+	Track orthogonally only	Suivi orthogonal uniquement
+	Track using all polar angle settings	Suivi selon tous les paramètres d'angles polaires
+	Turned off, a right-click while a command runs always opens the shortcut menu.	Désactivé, un clic droit pendant une commande ouvre toujours le menu contextuel.
+	Type an alias name.	Tapez un nom d'alias.
+	Underlay Layers	Calques des calques sous-jacents
+	Underline	Souligné
+	Unit	Unité
+	Units	Unités
+	Units Conversion	Conversion d'unités
+	Units of new drawings	Unités des nouveaux dessins
+	Unload	Décharger
+	Unlock viewport	Déverrouiller la fenêtre
+	Unsaved changes	Modifications non enregistrées
+	Update Data Links	Mettre à jour les liaisons de données
+	Use current origin	Utiliser l'origine courante
+	Variables	Variables
+	Version 2000	Version 2000
+	Version 2004	Version 2004
+	Version 2007	Version 2007
+	Version 2010	Version 2010
+	Version 2013	Version 2013
+	Version 2018	Version 2018
+	Viewport is locked	La fenêtre est verrouillée
+	Viewport scale	Échelle de la fenêtre
+	Visual Effect Settings	Paramètres des effets visuels
+	Visual Effect Settings...	Paramètres des effets visuels...
+	WORKSPACE	ESPACE DE TRAVAIL
+	What's New	Nouveautés
+	When a command is active	Lorsqu'une commande est active
+	When no command is active	Lorsqu'aucune commande n'est active
+	Window selection color:	Couleur de la sélection par fenêtre :
+	Workspace Settings	Paramètres de l'espace de travail
+	Workspace Settings...	Paramètres de l'espace de travail...
+	Workspaces	Espaces de travail
+	Xref	Xref
+	Xref Clip Frame	Cadre de découpe des xrefs
+	Xrefs	Xrefs
+	Zoom Dynamic	Zoom dynamique
+	Zoom Realtime	Zoom en temps réel
+	built-in	intégré
+	eTransmit...	eTransmit...
+	min	min
+	objects	objets
+	overrides built-in	remplace l'intégré
+	{alias} is already defined; select it and use Edit.	{alias} est déjà défini ; sélectionnez-le et utilisez Modifier.
+	{command} is an unknown command.	{command} est une commande inconnue.
