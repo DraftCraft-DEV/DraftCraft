@@ -381,9 +381,10 @@ impl Session {
     }
 
     fn finish_guarded(&mut self, run: Running, cancelled: bool) {
-        // A typed selection mode or SIngle never outlives its command.
+        // A typed selection mode, SIngle or BOX never outlives its command.
         self.select_mode = None;
         self.select_single = false;
+        self.select_box = false;
         if find_command(&run.id).is_some_and(|c| c.undoable)
             && let Err(e) = self.refuse_non_finite(None, &run.before, &run.selection_before, &run.id)
         {

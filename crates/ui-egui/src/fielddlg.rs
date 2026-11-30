@@ -105,7 +105,10 @@ fn ok(app: &mut CadApp, st: &FieldDlgState) {
     match st.target {
         Target::Editor => app.field_insert = Some(code),
         Target::Insert => {
-            app.start("field");
+            // Straight to the engine's FIELD: `app.start` would route "field" back to this dialog.
+            if let Err(e) = app.session.start("field") {
+                app.session.echo(e.to_string());
+            }
             if app.session.running.is_some()
                 && let Err(e) = app.session.input(draftcraft_engine::Input::Text(code))
             {
@@ -259,6 +262,22 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// OK puts the field in the drawing: it starts the engine's FIELD with the code, which then asks
+    /// where (it must not route "field" back to the dialog, as `CadApp::start` would).
+    #[test]
+    fn ok_starts_field_with_the_code() {
+        let mut app = CadApp::new(draftcraft_engine::Session::new(), crate::Services::default());
+        app.session.execute("new", &serde_json::Value::Null).ok();
+        open(&mut app, Target::Insert);
+        let st = app.field_dlg.clone().unwrap();
+        ok(&mut app, &st);
+        assert_eq!(app.session.running.as_ref().map(|r| r.id.as_str()), Some("field"), "FIELD waits for the point");
+        app.session.input(draftcraft_engine::Input::Point(draftcraft_geom::Vec2::new(1.0, 1.0))).unwrap();
+        assert!(app.session.running.is_none());
+        let d = app.session.doc().unwrap();
+        assert!(d.model.iter().any(|e| matches!(&e.kind, draftcraft_doc::EntityKind::MText(_))), "the field's text is placed");
+    }
 
     #[test]
     fn codes_follow_the_choices() {

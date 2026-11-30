@@ -1,5 +1,5 @@
 use super::{
-    Accept, EntityKind, Handle, Input, Interactive, Prompt, Result, Session, Step, Value, bad, curves, json, other, set_kind, str_param, targets,
+    Accept, Common, EntityKind, Handle, Input, Interactive, Prompt, Result, Session, Step, Value, bad, curves, json, other, str_param, targets,
 };
 
 // =====================================================================================
@@ -69,10 +69,12 @@ pub(crate) fn set_text(s: &mut Session, h: Handle, text: &str) -> Result<()> {
         _ => return Err(other(NOT_TEXT)),
     }
     // Fields: new codes are kept and shown as their values; text left as it was keeps its
-    // fields, and changed text without codes becomes plain text.
+    // fields, and changed text without codes becomes plain text. "As it was" compares the text
+    // read back the same way on both sides: the editor hands MTEXT back with `\P` line breaks,
+    // which `text_of` reads as `\n`, like the text before.
     if crate::fields::has_codes(text) {
         crate::fields::capture(s, &mut common, &mut k);
-    } else if before.as_deref() != Some(text) && crate::fields::template_of(&common).is_some() {
+    } else if text_of(&k) != before && crate::fields::template_of(&common).is_some() {
         crate::fields::set_template(&mut common, None);
     }
     s.doc_mut()?.modify_entity(h, |e| {
@@ -96,7 +98,7 @@ pub(super) fn run_textedit(s: &mut Session, p: &Value) -> Result<Value> {
 pub(super) struct TextEditM {
     h: Option<(Handle, String)>,
     /// Edits made in this run, newest last: each object as it was before (the Undo option).
-    edits: Vec<(Handle, EntityKind)>,
+    edits: Vec<(Handle, EntityKind, Common)>,
     /// Single mode: end after one edit (the Mode option; Multiple by default).
     single: bool,
     /// Asking for the edit mode.
@@ -153,9 +155,10 @@ impl Interactive for TextEditM {
             }
             (Some((h, _)), Input::Text(t) | Input::Keyword(t)) => {
                 let h = *h;
-                let before = curves::entity(s, h)?.kind;
+                // The whole object: its field codes live on `common` and change with the text.
+                let before = curves::entity(s, h)?;
                 set_text(s, h, &t)?;
-                self.edits.push((h, before));
+                self.edits.push((h, before.kind, before.common));
                 self.h = None;
                 self.editing = None;
                 Ok(if self.single { Step::Done } else { Step::Continue })
@@ -168,7 +171,12 @@ impl Interactive for TextEditM {
             (None, Input::Enter) => Ok(Step::Done),
             (None, Input::Keyword(k)) if k == "Undo" => {
                 match self.edits.pop() {
-                    Some((h, before)) => set_kind(s, h, before)?,
+                    Some((h, kind, common)) => {
+                        s.doc_mut()?.modify_entity(h, |e| {
+                            e.kind = kind;
+                            e.common = common;
+                        })?;
+                    }
                     None => s.echo("Everything has been undone"),
                 }
                 Ok(Step::Continue)

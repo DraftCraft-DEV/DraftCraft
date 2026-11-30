@@ -219,8 +219,23 @@ fn spans(text: &str) -> Vec<(usize, usize)> {
 
 /// `text` with every field code replaced by its value. `mtext`: the value is escaped for
 /// multiline text contents (and codes written with escaped backslashes are read).
+/// MTEXT contents escape every backslash (`\\`), the in-place editor's included, so a field code
+/// typed or inserted there reads `%<\\AcVar Date \\f "d/M/yyyy">%`. Inside each code, undo that
+/// escape (the whole code, its format switch included); the rest of the text is left as it is.
+fn unescape_codes(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut at = 0;
+    for (a, b) in spans(text) {
+        out.push_str(text.get(at..a).unwrap_or_default());
+        out.push_str(&text.get(a..b).unwrap_or_default().replace("\\\\", "\\"));
+        at = b;
+    }
+    out.push_str(text.get(at..).unwrap_or_default());
+    out
+}
+
 pub fn evaluate(s: &Session, text: &str, mtext: bool) -> String {
-    let src = if mtext { text.replace("%<\\\\", "%<\\") } else { text.to_string() };
+    let src = if mtext { unescape_codes(text) } else { text.to_string() };
     let mut out = String::with_capacity(src.len());
     let mut at = 0;
     for (a, b) in spans(&src) {
@@ -548,7 +563,7 @@ pub fn capture(s: &Session, common: &mut Common, kind: &mut EntityKind) {
     if !has_codes(text) || text.len() > MAX_TEMPLATE {
         return;
     }
-    let template = if mtext { text.replace("%<\\\\", "%<\\") } else { text.to_string() };
+    let template = if mtext { unescape_codes(text) } else { text.to_string() };
     let value = evaluate(s, &template, mtext);
     set_template(common, Some(&template));
     set_text_of(kind, value);
@@ -589,6 +604,19 @@ mod tests {
         assert!(julian(f64::NAN).is_none());
         assert!(julian(0.0).is_none());
         assert!(julian(1e300).is_none());
+    }
+
+    #[test]
+    fn escaped_codes_keep_their_format() {
+        // As the in-place editor writes MTEXT contents: every backslash doubled.
+        let escaped = "Date: %<\\\\AcVar Date \\\\f \"yyyy\">% and C:\\\\dir";
+        assert_eq!(unescape_codes(escaped), "Date: %<\\AcVar Date \\f \"yyyy\">% and C:\\\\dir", "only inside the code");
+        let nested = "%<\\\\AcObjProp Object(%<\\\\_ObjId 2A>%).Area \\\\f \"%lu2\">%";
+        assert_eq!(unescape_codes(nested), "%<\\AcObjProp Object(%<\\_ObjId 2A>%).Area \\f \"%lu2\">%");
+        let s = Session::new();
+        let year = evaluate(&s, "%<\\\\AcVar Date \\\\f \"yyyy\">%", true);
+        assert_eq!(year.len(), 4, "{year}");
+        assert!(year.chars().all(|c| c.is_ascii_digit()), "{year}");
     }
 
     #[test]

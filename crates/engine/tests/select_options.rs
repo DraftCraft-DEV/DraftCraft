@@ -89,6 +89,26 @@ fn box_makes_a_window_from_the_next_point_even_on_an_object() {
     assert!(exists(&s, b));
 }
 
+/// BOX typed and then left unused (the objects came from a pick or a lasso instead) does not carry
+/// over: the next command's first click on an object picks it.
+#[test]
+fn an_unused_box_ends_with_its_command() {
+    let mut s = Session::new();
+    let a = circle(&mut s, 0.0);
+    let b = circle(&mut s, 10.0);
+    s.cmdline("erase").unwrap();
+    s.cmdline("box").unwrap();
+    // BOX is typed, but the selection comes from a pick (a click on the object, or a lasso).
+    s.input(Input::Pick(vec![b])).unwrap();
+    s.cmdline("").unwrap();
+    assert!(s.running.is_none() && !exists(&s, b), "ERASE ended without using BOX");
+    s.cmdline("erase").unwrap();
+    // A click on circle a's edge: a pick, not a window corner.
+    s.input(Input::Point(draftcraft_engine::geom::Vec2::new(1.0, 0.0))).unwrap();
+    s.cmdline("").unwrap();
+    assert!(!exists(&s, a), "the click picked the circle");
+}
+
 #[test]
 fn all_takes_layers_turned_off_but_not_frozen_ones() {
     let mut s = Session::new();

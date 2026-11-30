@@ -217,15 +217,17 @@ pub(crate) fn current(app: &CadApp) -> Option<&'static RibbonTab> {
             None => "",
         })
         .collect();
+    // A layout's own tab while a layout is current (not in a viewport's model space, where the
+    // model is being worked on). It stays while objects without a tab of their own are selected,
+    // so selecting and deselecting in a layout does not switch the ribbon back and forth.
+    let layout = if st.space.layout().is_some() && st.mspace.is_none() { tab(LAYOUT) } else { None };
     let Some(&first) = kinds.first() else {
-        // Nothing selected: a layout's own tab while a layout is current (not in a viewport's
-        // model space, where the model is being worked on).
-        return if st.space.layout().is_some() && st.mspace.is_none() { tab(LAYOUT) } else { None };
+        return layout;
     };
     // One array at a time (its tab edits one); the other kinds may be many of the same.
     let same = kinds.iter().all(|k| *k == first) && (first != ARRAY || kinds.len() == 1);
     if first.is_empty() || !same {
-        return None;
+        return layout;
     }
     tab(first)
 }
@@ -350,6 +352,20 @@ mod tests {
         app.session.set_selection(vec![img]);
         assert_eq!(current(&app).map(|t| t.name), Some(IMAGE));
         app.session.set_selection(Vec::new());
+        // Objects with no tab of their own keep the Layout tab, so the ribbon does not jump to
+        // another tab on every select and back on every deselect.
+        let line = app.session.execute("line", &json!({ "points": [[0, 0], [10, 0]] })).unwrap();
+        let line = line.get("handle").or_else(|| line.get("handles").and_then(|a| a.get(0))).and_then(|h| h.as_str()).unwrap();
+        let line = draftcraft_doc::Handle::parse_hex(line).unwrap();
+        update(&mut app);
+        app.ui.ribbon_tab = "Home".into();
+        app.session.set_selection(vec![line]);
+        assert_eq!(current(&app).map(|t| t.name), Some(LAYOUT));
+        update(&mut app);
+        assert_eq!(app.ui.ribbon_tab, "Home", "a click on Home is kept while selecting a line");
+        app.session.set_selection(Vec::new());
+        update(&mut app);
+        assert_eq!(app.ui.ribbon_tab, "Home", "and while deselecting it");
         // The Lock button starts MVIEW's Lock option.
         app.start("ui.layout.lock");
         assert_eq!(app.session.running.as_ref().map(|r| r.id.as_str()), Some("mview"));
