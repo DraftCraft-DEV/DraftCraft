@@ -11,10 +11,15 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+### New
+- Arabic, Hebrew, Persian, Urdu, Pashto and Dhivehi lay the interface out right to left: menus open to the left, window close buttons and scroll bars move to the left, and dialogs line up on the right. The drawing, numbers and what you type at the command line stay left to right.
+
+### Improved
+- The ribbon's tab names, panel titles and buttons are now translated in Arabic, Hebrew, French, Russian, Latin American Spanish and Chinese.
+
 ## 2.2.4
 
 ### New
-- Arabic, Hebrew, Persian, Urdu, Pashto and Dhivehi lay the interface out right to left: menus open to the left, window close buttons and scroll bars move to the left, and dialogs line up on the right. The drawing, numbers and what you type at the command line stay left to right.
 - When a phrase isn't translated into your language yet, it is shown in the closest language written in the same alphabet (Latin American Spanish for Spain's Spanish and Portuguese, Russian for Belarusian, Simplified Chinese for Traditional, and so on) before English. For Ukrainian, Romanian, Albanian, Uzbek and Somali, Interface Language asks which you prefer.
 - Spanish comes in three versions: Español (España), Español (Latinoamérica) and Español (México). Latin America gets neutral Latin American Spanish, Mexico the same with Mexico's own words where they differ, and Spain a complete catalog in Spain's Spanish.
 - The interface in 8 more languages: Amharic, Armenian, Burmese, Dhivehi, Khmer, Pashto, Sinhala and Portuguese as written in Portugal (Portuguese systems outside Brazil now pick it). The script languages need an installed font for their script; none has been reviewed by native speakers yet.
@@ -31,7 +36,6 @@ How to write it (see AGENTS.md):
 - The interface is available in Polish (Polski), Georgian (ქართული) and Tamil (தமிழ்): choose it in Edit › Interface Language, or let DraftCraft pick it on a computer set to one of them. Georgian needs the font that comes with release builds, and Tamil an installed Tamil font; without one the interface stays in English and the status line says so.
 
 ### Improved
-- The ribbon's tab names, panel titles and buttons are now translated in Arabic, Hebrew, French, Russian, Latin American Spanish and Chinese.
 - French, Russian, Arabic and Chinese now translate every part of the interface.
 - The workspace button on the status bar and in the Quick Access Toolbar opens a menu of the workspaces, as in AutoCAD.
 - TEXTEDIT and double-clicking a text or multileader edit the text in place, in the drawing, with the editor's shortcut menu (select all, symbols, change case, remove formatting, editor settings); Enter finishes a single-line text.
