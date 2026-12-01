@@ -9,7 +9,9 @@ artwork, fonts, hatch patterns, linetypes, templates or presets). Openly license
 the DraftCraft contributors, WithShalom Studios' DraftCraft brand art, or third-party material under an open licence (OSI open source, public domain
 / CC0, or Creative Commons that allows redistribution). Screenshots of Autodesk software are never
 committed. Font files are not added here: shared fonts live in
-[storytold/craft-fonts](https://github.com/storytold/craft-fonts), an optional build input.
+[storytold/craft-fonts](https://github.com/storytold/craft-fonts), an optional build input. The web
+version serves the craft-fonts faces it downloads on demand from its `fonts/` folder, each with its
+licence file and craft-fonts' own `ATTRIBUTION.md` beside them (`cargo xtask web-fonts`).
 
 Generated-in-code assets are original and have no file to list. They were written by the DraftCraft
 contributors, and where a line says so by Skryx Dev:

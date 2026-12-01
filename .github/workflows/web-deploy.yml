@@ -16,6 +16,10 @@ on:
 permissions:
   contents: read
 
+env:
+  # The craft-fonts revision the site serves its interface fonts from (the same as packages.yml).
+  CRAFT_FONTS_REF: baf0f2ccd1745893aa6337a35141ec12a23d4fc1
+
 concurrency:
   group: web-deploy
   cancel-in-progress: true
@@ -30,6 +34,15 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: web
+
+      # The full app's interface fonts are served next to it, one file per script, and downloaded
+      # only when a language needs one; the .wasm embeds none (crates/fonts/build.rs).
+      - name: Check out craft-fonts
+        uses: actions/checkout@v4
+        with:
+          repository: storytold/craft-fonts
+          ref: ${{ env.CRAFT_FONTS_REF }}
+          path: craft-fonts
 
       - name: Rust toolchain with the wasm target
         run: |
@@ -53,6 +66,8 @@ jobs:
         working-directory: apps/draftcraft-web
         run: |
           trunk build index.html --release --dist ../../target/site-full
+          # The interface fonts, in fonts/ and listed in the full app's index.html.
+          (cd ../.. && cargo xtask web-fonts craft-fonts target/site-full)
           # The phone viewer is built for size (about 4.5 MB with Brotli instead of 5.6 MB), in a
           # target directory of its own so the two builds don't rebuild each other.
           CARGO_PROFILE_RELEASE_OPT_LEVEL=s CARGO_PROFILE_RELEASE_LTO=fat CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 \

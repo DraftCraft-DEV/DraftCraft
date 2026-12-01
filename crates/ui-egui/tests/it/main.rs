@@ -38,6 +38,7 @@ mod text_double_click;
 mod toolsets_gear;
 mod toolsets_parametric;
 mod viewport_double_click_selection;
+mod web_fonts;
 mod workspace_focus;
 mod workspaces_cui;
 mod zoomed_far_in;
