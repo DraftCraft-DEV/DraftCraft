@@ -42,6 +42,12 @@ pub fn body<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
 /// A grid (`egui::Grid`) in a dialog. egui cannot lay a grid out in a right-aligned layout inside
 /// an auto-sized window (it places it at infinity), so the grid keeps a left-aligned layout of its
 /// own; in a right-to-left interface the block it fills sits at the dialog's right edge.
+/// `rect`, laid out left to right in `ui`'s strip, reflected inside `ui.max_rect()` when the
+/// interface is right to left. For the bars painted by coordinates (status bar, file tabs).
+pub fn place(ui: &egui::Ui, rect: egui::Rect) -> egui::Rect {
+    crate::ribbon::flip(ui.style().right_to_left, ui.max_rect(), rect)
+}
+
 pub fn grid<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
     if ui.layout().horizontal_align() == egui::Align::Max {
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Min), |ui| ui.with_layout(egui::Layout::top_down(egui::Align::Min), add).inner).inner
@@ -53,6 +59,26 @@ pub fn grid<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// `place` reflects a rect inside the strip only when the interface is right to left.
+    #[test]
+    fn place_reflects_only_right_to_left() {
+        let r = egui::Rect::from_min_size(egui::pos2(10.0, 0.0), egui::vec2(20.0, 10.0));
+        for rtl in [false, true] {
+            let ctx = egui::Context::default();
+            ctx.all_styles_mut(|s| s.right_to_left = rtl);
+            let input =
+                egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(400.0, 300.0))), ..Default::default() };
+            let mut placed = None;
+            let mut output = ctx.run_ui(input, |ui| {
+                let strip = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(200.0, 10.0));
+                ui.scope_builder(egui::UiBuilder::new().max_rect(strip), |ui| placed = Some(place(ui, r)));
+            });
+            output.textures_delta.clear();
+            let expected = if rtl { egui::Rect::from_min_size(egui::pos2(170.0, 0.0), r.size()) } else { r };
+            assert_eq!(placed, Some(expected), "rtl = {rtl}");
+        }
+    }
 
     /// An unbounded width (an auto-sized window's first pass) does not put anything at infinity.
     #[test]
