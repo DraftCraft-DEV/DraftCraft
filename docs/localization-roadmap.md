@@ -271,7 +271,7 @@ Counts of Studio's 75: covered by us 22, wave 1: 28, wave 2: 17, wave 3: 7, vari
 1. Catalog `crates/ui-egui/src/i18n/<code>.tsv` (context, English, translation columns; plurals as `one|other...`), and an `ATTRIBUTION.md` row: author, source, licence.
 2. A `Preference` variant, its code, its native name (the English name where the script cannot be drawn, as Korean does), the `LANGUAGES` entry with its plural function, and the locale tags that select it.
 3. A plural function if the language needs a new rule, with a test.
-4. Fonts: a face in `craft-fonts` (and `CRAFT_FONTS_REF` raised), the `can_show` arm and `embedded_ui_faces` entry for the script, and for the web build the script listed in `crates/fonts/build.rs`.
+4. Fonts: a face in `craft-fonts` (and `CRAFT_FONTS_REF` raised), the `can_show` arm and `embedded_ui_faces` entry for the script, and for the web version the script in `SCRIPTS` in `xtask/src/web_fonts.rs` and in `web_fonts::scripts`.
 5. Tests: locale aliases, preference parse, plural forms, "every letter of the catalog has a glyph".
 6. Docs: `docs/localization.md`, README count, CHANGELOG line.
 
@@ -283,4 +283,4 @@ Counts of Studio's 75: covered by us 22, wave 1: 28, wave 2: 17, wave 3: 7, vari
 3. **Mirrored layout** for right-to-left interfaces (Arabic, Hebrew, Persian, Urdu, Pashto, Dhivehi), once a native speaker has reviewed one.
 4. **Regional and minority languages** (Ladino, Yiddish, Basque, Breton, Welsh, …) are added only when a native speaker can
    review the catalog, each with a fallback entry: Ladino → Latin American Spanish, Yiddish → Hebrew.
-5. **craft-fonts in the web build**, so the deployed site can show the script languages.
+5. ~~**craft-fonts in the web build**, so the deployed site can show the script languages.~~ Done: the site serves the faces and the app downloads the one a language needs (`docs/localization.md`, "Fonts in the web version").

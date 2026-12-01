@@ -386,7 +386,7 @@ pub fn install_fonts(ctx: &egui::Context, language: &str) {
             added.push(("system-script".into(), std::sync::Arc::new(egui::FontData::from_owned(bytes))));
         }
     }
-    let embedded: Vec<_> = draftcraft_fonts::CRAFT_FONTS.iter().collect();
+    let embedded = craft_fonts();
     added.extend(
         embedded_ui_faces(&embedded, language)
             .into_iter()
@@ -981,19 +981,36 @@ pub fn script_font(language: &str) -> Option<&'static std::path::Path> {
 /// letter of it the interface shows (the Arabic face lacks two Pashto letters, for one). Checked
 /// once per language.
 fn embedded_covers(language: &str, script: &UiScript) -> bool {
-    static FOUND: [std::sync::OnceLock<bool>; SCRIPT_LANGUAGES.len()] = [const { std::sync::OnceLock::new() }; SCRIPT_LANGUAGES.len()];
-    let Some(found) = SCRIPT_LANGUAGES.iter().position(|l| *l == language).and_then(|i| FOUND.get(i)) else {
+    // Checked once per language and per set of faces: a face the web build downloads later can
+    // change the answer ([`crate::web_fonts`]).
+    static FOUND: std::sync::Mutex<std::collections::BTreeMap<String, (u64, bool)>> = std::sync::Mutex::new(std::collections::BTreeMap::new());
+    if !SCRIPT_LANGUAGES.contains(&language) {
         return false;
-    };
-    *found.get_or_init(|| {
-        let letters = script_letters(language, script);
-        draftcraft_fonts::CRAFT_FONTS.iter().filter(|f| f.style == "Regular" && f.scripts.contains(&script.script)).any(|f| {
-            draftcraft_fonts::ttf::faces(&std::sync::Arc::new(f.bytes.to_vec()))
-                .into_iter()
-                .next()
-                .is_some_and(|face| letters.iter().all(|c| face.has_glyph(*c)))
-        })
-    })
+    }
+    let generation = crate::web_fonts::generation();
+    let cached = FOUND.lock().ok().and_then(|found| found.get(language).copied());
+    if let Some((at, covers)) = cached
+        && at == generation
+    {
+        return covers;
+    }
+    let letters = script_letters(language, script);
+    let covers = craft_fonts().into_iter().filter(|f| f.style == "Regular" && f.scripts.contains(&script.script)).any(|f| {
+        draftcraft_fonts::ttf::faces(&std::sync::Arc::new(f.bytes.to_vec()))
+            .into_iter()
+            .next()
+            .is_some_and(|face| letters.iter().all(|c| face.has_glyph(*c)))
+    });
+    if let Ok(mut found) = FOUND.lock() {
+        found.insert(language.to_string(), (generation, covers));
+    }
+    covers
+}
+
+/// The craft-fonts faces this build embedded, then those the web build has downloaded
+/// ([`crate::web_fonts`]; none on the desktop).
+fn craft_fonts() -> Vec<&'static draftcraft_fonts::CraftFont> {
+    draftcraft_fonts::CRAFT_FONTS.iter().chain(crate::web_fonts::faces()).collect()
 }
 
 /// Whether the interface in `current` shows the letters of `language`'s own name: only an
@@ -1148,8 +1165,15 @@ fn korean_face(bytes: std::sync::Arc<Vec<u8>>) -> Option<draftcraft_fonts::ttf::
 /// CJK, Microsoft YaHei, PingFang do). Only asked about Korean, so other interfaces never read the
 /// font twice. Checked once.
 pub fn cjk_covers_hangul() -> bool {
-    static COVERS: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *COVERS.get_or_init(|| {
+    // Checked once per set of faces (a face the web build downloads can change it).
+    static COVERS: std::sync::Mutex<Option<(u64, bool)>> = std::sync::Mutex::new(None);
+    let generation = crate::web_fonts::generation();
+    if let Some((at, covers)) = COVERS.lock().ok().and_then(|c| *c)
+        && at == generation
+    {
+        return covers;
+    }
+    let covers = (|| {
         #[cfg(not(target_arch = "wasm32"))]
         {
             // egui uses a collection's first face, and each letter from the first font with it.
@@ -1162,11 +1186,15 @@ pub fn cjk_covers_hangul() -> bool {
                 return true;
             }
         }
-        draftcraft_fonts::CRAFT_FONTS
-            .iter()
+        craft_fonts()
+            .into_iter()
             .filter(|f| f.style == "Regular" && f.scripts.iter().any(|s| matches!(*s, "Jpan" | "Hans" | "Hant")))
             .any(|f| draftcraft_fonts::ttf::faces(&std::sync::Arc::new(f.bytes.to_vec())).first().is_some_and(covers_hangul))
-    })
+    })();
+    if let Ok(mut c) = COVERS.lock() {
+        *c = Some((generation, covers));
+    }
+    covers
 }
 
 /// A Hangul font for the Korean interface when the CJK fonts don't cover it: a Korean face from
@@ -1176,7 +1204,9 @@ pub fn cjk_covers_hangul() -> bool {
 /// face-count cap and reads are capped.
 pub fn korean_font() -> Option<&'static draftcraft_fonts::ttf::Face> {
     static FOUND: std::sync::OnceLock<Option<draftcraft_fonts::ttf::Face>> = std::sync::OnceLock::new();
-    FOUND
+    // A Hangul face the web build downloaded after the first check ([`crate::web_fonts`]).
+    static DOWNLOADED: std::sync::OnceLock<draftcraft_fonts::ttf::Face> = std::sync::OnceLock::new();
+    let found = FOUND
         .get_or_init(|| {
             for font in draftcraft_fonts::CRAFT_FONTS.iter().filter(|f| f.scripts.iter().any(|s| matches!(*s, "Hang" | "Kore"))) {
                 if font.bytes.len() as u64 > MAX_UI_FONT_BYTES {
@@ -1218,7 +1248,18 @@ pub fn korean_font() -> Option<&'static draftcraft_fonts::ttf::Face> {
             }
             None
         })
-        .as_ref()
+        .as_ref();
+    if found.is_some() {
+        return found;
+    }
+    if let Some(face) = DOWNLOADED.get() {
+        return Some(face);
+    }
+    let face = crate::web_fonts::faces()
+        .into_iter()
+        .filter(|f| f.scripts.iter().any(|s| matches!(*s, "Hang" | "Kore")))
+        .find_map(|f| korean_face(std::sync::Arc::new(f.bytes.to_vec())))?;
+    Some(DOWNLOADED.get_or_init(|| face))
 }
 
 /// Whether the interface in `language` shows Hangul (the Korean name in the language picker):
@@ -1233,21 +1274,30 @@ pub fn shows_hangul(language: &str) -> bool {
 /// system interface font with its tone-marked letters ([`vietnamese_font`]), ქართული the
 /// embedded Georgian face, தமிழ் an installed Tamil font ([`tamil_font`]) or the embedded Tamil face.
 pub fn can_show(language: &str) -> bool {
+    // Where the site serves the interface fonts (the web build, [`crate::web_fonts`]), they and
+    // the embedded faces are the only ones: a page can't read the fonts installed on the computer.
+    let installed = !crate::web_fonts::active();
     match language {
-        "ko" => shows_hangul("ko"),
+        "ko" => {
+            if installed {
+                shows_hangul("ko")
+            } else {
+                embedded_script("Hang") || embedded_script("Kore")
+            }
+        }
         "vi" => vietnamese_font().is_some(),
         "az" | "gn" => latin_font(language).is_some(),
-        "ar" => arabic_font().is_some() || embedded_script("Arab"),
+        "ar" => (installed && arabic_font().is_some()) || embedded_script("Arab"),
         "ka" => embedded_script("Geor"),
-        "ta" => tamil_font().is_some() || embedded_script("Taml"),
+        "ta" => (installed && tamil_font().is_some()) || embedded_script("Taml"),
         // 日本語: kana and kanji from an installed Japanese face or a CJK face that has kana.
-        "ja" => japanese_font().is_some() || cjk_font().is_some() || embedded_script("Jpan"),
+        "ja" => (installed && (japanese_font().is_some() || cjk_font().is_some())) || embedded_script("Jpan"),
         l if l.starts_with("zh") => {
-            cjk_font().is_some() || traditional_chinese_font().is_some() || embedded_script("Hans") || embedded_script("Hant")
+            (installed && (cjk_font().is_some() || traditional_chinese_font().is_some())) || embedded_script("Hans") || embedded_script("Hant")
         }
         // עברית, हिन्दी, मराठी, नेपाली, বাংলা, తెలుగు, ไทย, ລາວ, فارسی, اردو: an installed font for
         // the script ([`script_font`]) or the craft-fonts face that carries it.
-        l => ui_script(l).is_none_or(|s| script_font(l).is_some() || embedded_covers(l, s)),
+        l => ui_script(l).is_none_or(|s| (installed && script_font(l).is_some()) || embedded_covers(l, s)),
     }
 }
 
@@ -1256,13 +1306,13 @@ pub fn can_show(language: &str) -> bool {
 /// Korean gate already asks this way ([`korean_font`]) and Arabic and Chinese match it. Only a
 /// build made with `CRAFT_FONTS_DIR` embeds any (`build.rs`), so the rest is unchanged.
 fn embedded_script(script: &str) -> bool {
-    any_script(draftcraft_fonts::CRAFT_FONTS, script)
+    any_script(craft_fonts(), script)
 }
 
 /// Whether any face of `faces` carries `script` (ISO 15924), the question [`embedded_script`]
-/// asks of the table this build embedded.
-fn any_script(faces: &[draftcraft_fonts::CraftFont], script: &str) -> bool {
-    faces.iter().any(|f| f.style == "Regular" && f.scripts.contains(&script))
+/// asks of the faces this build embedded or downloaded.
+fn any_script<'a>(faces: impl IntoIterator<Item = &'a draftcraft_fonts::CraftFont>, script: &str) -> bool {
+    faces.into_iter().any(|f| f.style == "Regular" && f.scripts.contains(&script))
 }
 
 /// egui's visuals for `theme`, from its tokens.
