@@ -13,18 +13,21 @@ use serde_json::json;
 type Done = Box<dyn FnOnce(Result<Vec<u8>, String>)>;
 type Asked = Rc<RefCell<Vec<(String, Option<Done>)>>>;
 
-const ARABIC: &str = "fonts/notosansarabic-63111b5b2e074dd4.ttf";
+/// A script craft-fonts has no face for, so no build embeds one (CI builds with craft-fonts):
+/// only the download can make Armenian show.
+const ARMENIAN: &str = "fonts/notosansarmenian-0123456789abcdef.ttf";
 
 /// The app with a host that records what it is asked to download, and the site's font list.
 fn harness() -> (Harness<'static, CadApp>, Asked) {
     // Each test runs on its own thread, which has its own font state.
-    web_fonts::set_index(&format!("Noto Sans Arabic | Regular | Arab | {ARABIC}\n"));
+    web_fonts::set_index(&format!("Noto Sans Armenian | Regular | Armn | {ARMENIAN}\n"));
     let asked: Asked = Rc::default();
     let record = asked.clone();
     let services = Services {
         fetch: Some(Box::new(move |path: &str, done: Done| record.borrow_mut().push((path.to_string(), Some(done))))),
         ..Services::default()
     };
+    assert!(!draftcraft_fonts::CRAFT_FONTS.iter().any(|f| f.scripts.contains(&"Armn")), "pick another script: this build embeds Armenian");
     let app = CadApp::new(Session::default(), services);
     let mut harness = Harness::builder().with_size(vec2(1280.0, 760.0)).build_ui_state(
         |ui, app: &mut CadApp| {
@@ -60,15 +63,15 @@ fn a_latin_language_downloads_nothing() {
 #[test]
 fn a_script_language_asks_once_and_says_so() {
     let (mut h, asked) = harness();
-    h.state_mut().run("ui.language", json!({"lang": "fa"})).unwrap();
+    h.state_mut().run("ui.language", json!({"lang": "hy"})).unwrap();
     assert!(status(&h).contains("Downloading"), "{}", status(&h));
     h.run_steps(5);
     let paths: Vec<String> = asked.borrow().iter().map(|(p, _)| p.clone()).collect();
-    assert_eq!(paths, [ARABIC], "one file, asked for once");
+    assert_eq!(paths, [ARMENIAN], "one file, asked for once");
     assert_eq!(h.state().language(), "en", "English until the font comes");
-    // A face that lacks the language's letters (egui's own Latin face stands in): still English,
-    // and the status line says why.
-    let latin = egui::FontDefinitions::default().font_data.get("Hack").map(|d| (*d.font).as_ref().to_vec()).unwrap_or_default();
+    // A face that lacks the language's letters (egui's own Ubuntu Light, which has no Armenian,
+    // stands in): still English, and the status line says why.
+    let latin = egui::FontDefinitions::default().font_data.get("Ubuntu-Light").map(|d| (*d.font).as_ref().to_vec()).unwrap_or_default();
     answer(&asked, Ok(latin));
     h.run_steps(3);
     assert_eq!(h.state().language(), "en");
@@ -78,7 +81,7 @@ fn a_script_language_asks_once_and_says_so() {
 #[test]
 fn a_failed_download_is_reported_and_not_retried() {
     let (mut h, asked) = harness();
-    h.state_mut().run("ui.language", json!({"lang": "ar"})).unwrap();
+    h.state_mut().run("ui.language", json!({"lang": "hy"})).unwrap();
     h.run_steps(3);
     answer(&asked, Err("HTTP 404".into()));
     h.run_steps(5);
@@ -90,7 +93,7 @@ fn a_failed_download_is_reported_and_not_retried() {
 #[test]
 fn a_language_the_site_has_no_font_for_says_so() {
     let (mut h, asked) = harness();
-    h.state_mut().run("ui.language", json!({"lang": "th"})).unwrap();
+    h.state_mut().run("ui.language", json!({"lang": "si"})).unwrap();
     h.run_steps(3);
     assert!(asked.borrow().is_empty());
     assert!(status(&h).contains("no font for this language yet"), "{}", status(&h));
