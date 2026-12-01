@@ -363,7 +363,9 @@ pub fn right_palettes(app: &mut CadApp, ui: &mut egui::Ui) {
         return;
     }
     let t = Tokens::get();
-    egui::Panel::right("cc_palettes").exact_size(300.0).resizable(false).frame(egui::Frame::NONE.fill(t.panel)).show(ui, |ui| {
+    // Right to left, the palettes dock at the left edge, the side the reading starts from.
+    let panel = if ui.style().right_to_left { egui::Panel::left("cc_palettes") } else { egui::Panel::right("cc_palettes") };
+    panel.exact_size(300.0).resizable(false).frame(egui::Frame::NONE.fill(t.panel)).show(ui, |ui| {
         let r = ui.max_rect();
         // Palette icon tabs.
         let p = ui.painter().clone();

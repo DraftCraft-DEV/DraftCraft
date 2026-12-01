@@ -578,3 +578,20 @@ fn group_drag_bar_moves_the_whole_group_into_the_other_dock() {
     assert_eq!(frames(layout), [[Panel::Canvas]]);
     assert_eq!(h.state().session.doc().unwrap(), &document);
 }
+
+/// A `ui.dock` zone names the side the user sees: "left" of Properties is left on screen in a
+/// right-to-left interface too, where the palettes dock at the left.
+#[test]
+fn dock_zones_follow_the_interface_direction() {
+    for lang in ["en", "he"] {
+        let mut state = UiState { show_toolsets: true, show_palettes: true, show_toolbar: false, ..UiState::default() };
+        state.interface_language = draftcraft_ui_egui::i18n::Preference::parse(lang).unwrap();
+        let mut h = harness(Some(state), 1280.0, 1.0);
+        h.run();
+        h.state_mut().run("ui.dock", json!({"operation":"move","panel":"layers","target":"properties","zone":"left"})).unwrap();
+        h.run();
+        let properties = hit(&h, Hit::Tab(Panel::Properties));
+        let layers = hit(&h, Hit::Tab(Panel::Layers));
+        assert!(layers.right() <= properties.left() + 1.0, "{lang}: {layers:?} {properties:?}");
+    }
+}

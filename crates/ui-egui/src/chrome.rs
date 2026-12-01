@@ -15,15 +15,18 @@ pub fn file_tabs(app: &mut CadApp, ui: &mut egui::Ui) {
     let t = Tokens::get();
     egui::Panel::top("cc_file_tabs").exact_size(26.0).frame(egui::Frame::NONE.fill(t.chrome_dark)).show(ui, |ui| {
         let r = ui.max_rect();
+        // Right to left, the tabs run from the right edge: each rect is laid out left to right and
+        // reflected (`ribbon::flip`).
+        let rtl = ui.style().right_to_left;
         let mut x = r.left() + 4.0;
-        let ib = Rect::from_min_size(pos2(x, r.top() + 4.0), vec2(18.0, 18.0));
+        let ib = crate::ribbon::flip(rtl, r, Rect::from_min_size(pos2(x, r.top() + 4.0), vec2(18.0, 18.0)));
         icons::paint(ui.painter(), ib.shrink(1.0), Icon::Switcher, false);
         x += 24.0;
         // `label` is the drawing's name; `dirty` adds the unsaved-changes mark, kept visible when a
         // long name is cut short.
         let mut tab =
             |ui: &mut egui::Ui, label: &str, dirty: bool, active: bool, closable: bool, w: f32, id: egui::Id| -> (bool, bool, egui::Response) {
-                let tr = Rect::from_min_size(pos2(x, r.top()), vec2(w, r.height()));
+                let tr = crate::ribbon::flip(rtl, r, Rect::from_min_size(pos2(x, r.top()), vec2(w, r.height())));
                 let resp = ui.interact(tr, id, Sense::click());
                 // The close button takes the tab's hover, so `resp.hovered()` would make the tab and
                 // its X flicker while the pointer is on the X.
@@ -45,7 +48,8 @@ pub fn file_tabs(app: &mut CadApp, ui: &mut egui::Ui) {
                 let text_w = (w - 8.0 - if closable { 24.0 } else { 8.0 }).max(0.0);
                 let mark_w = ui.painter().layout_no_wrap(mark.to_string(), crate::theme::body(), color).size().x;
                 let (galley, cut) = elided(ui.painter(), label, crate::theme::body(), color, text_w - mark_w);
-                let pos = pos2(tr.left() + 8.0, tr.center().y - galley.size().y / 2.0);
+                let left = if rtl && closable { tr.left() + 24.0 } else { tr.left() + 8.0 };
+                let pos = pos2(left, tr.center().y - galley.size().y / 2.0);
                 let name_w = galley.size().x;
                 ui.painter().galley(pos, galley, color);
                 if dirty {
@@ -54,14 +58,15 @@ pub fn file_tabs(app: &mut CadApp, ui: &mut egui::Ui) {
                 let resp = if cut { resp.on_hover_text(format!("{label}{mark}")) } else { resp };
                 let mut close = false;
                 if closable && (active || hovered) {
-                    let cr = Rect::from_center_size(pos2(tr.right() - 11.0, tr.center().y), vec2(12.0, 12.0));
+                    let cx = if rtl { tr.left() + 11.0 } else { tr.right() - 11.0 };
+                    let cr = Rect::from_center_size(pos2(cx, tr.center().y), vec2(12.0, 12.0));
                     let cresp = ui.interact(cr, id.with("x"), Sense::click());
                     icons::paint(ui.painter(), cr, Icon::Close, false);
                     icons::describe_control(ui, &cresp, &format!("Close {label}"), None, false);
                     close = cresp.clicked();
                 }
                 icons::describe_control(ui, &resp, label, Some(active), true);
-                ui.painter().vline(tr.right(), tr.y_range(), Stroke::new(1.0, t.border));
+                ui.painter().vline(if rtl { tr.left() } else { tr.right() }, tr.y_range(), Stroke::new(1.0, t.border));
                 x += w;
                 (resp.clicked(), close, resp)
             };
@@ -85,7 +90,7 @@ pub fn file_tabs(app: &mut CadApp, ui: &mut egui::Ui) {
             }
         }
         // "+" after the last drawing, as the Windows file tabs have it.
-        if new_tab_button(ui, Rect::from_min_size(pos2(x + 6.0, r.top() + 4.0), vec2(18.0, 18.0))) {
+        if new_tab_button(ui, crate::ribbon::flip(rtl, r, Rect::from_min_size(pos2(x + 6.0, r.top() + 4.0), vec2(18.0, 18.0)))) {
             app.start("new");
             app.ui.start_tab = false;
         }
@@ -158,7 +163,7 @@ fn draw_status_toggles(
     let mut toggle_cmd = None;
     let mut menu_cmd = None;
     for &(icon, on, cmd, tip) in toggles {
-        let br = Rect::from_min_size(pos2(rx, rect.center().y - size / 2.0), vec2(size, size));
+        let br = crate::rtl::place(ui, Rect::from_min_size(pos2(rx, rect.center().y - size / 2.0), vec2(size, size)));
         let resp = ui.interact(br, ui.scope_id().with(("tg", tip)), Sense::click());
         if on {
             painter.rect_filled(br, 3.0, t.toggle_on.gamma_multiply(0.35));
@@ -254,13 +259,15 @@ pub fn status_bar(app: &mut CadApp, ui: &mut egui::Ui) {
         if matches!(app.session.layout_space(), draftcraft_doc::Space::Model) {
             // Windows shows MODEL on the status bar in the Model tab too.
             let br = Rect::from_min_max(pos2(coord_right - 56.0, r.center().y - 9.0), pos2(coord_right - 4.0, r.center().y + 9.0));
-            p.text(br.center(), egui::Align2::CENTER_CENTER, crate::tl!("MODEL"), crate::theme::small(), t.text);
+            p.text(crate::rtl::place(ui, br).center(), egui::Align2::CENTER_CENTER, crate::tl!("MODEL"), crate::theme::small(), t.text);
             coord_right = br.left() - 6.0;
         }
         if matches!(app.session.layout_space(), draftcraft_doc::Space::Paper(_)) {
             let model = app.session.state().is_ok_and(|st| st.mspace.is_some());
             let label = if model { "MODEL" } else { "PAPER" };
             let br = Rect::from_min_max(pos2(coord_right - 52.0, r.center().y - 9.0), pos2(coord_right + 2.0, r.center().y + 9.0));
+            let br_ltr = br;
+            let br = crate::rtl::place(ui, br);
             let resp = ui.interact(br, ui.scope_id().with("mspace_toggle"), Sense::click());
             p.rect_filled(br, 3.0, if resp.hovered() { t.control_hover } else { t.toggle_on.gamma_multiply(0.25) });
             p.text(br.center(), egui::Align2::CENTER_CENTER, crate::i18n::t(label), crate::theme::small(), t.text);
@@ -269,7 +276,7 @@ pub fn status_bar(app: &mut CadApp, ui: &mut egui::Ui) {
                 let _ = app.run(if model { "pspace" } else { "mspace" }, json!({}));
                 app.canvas.list = None;
             }
-            coord_right = br.left() - 10.0;
+            coord_right = br_ltr.left() - 10.0;
             // Scale and lock of the active or selected viewport.
             coord_right = crate::vpscale::status(app, ui, coord_right + 4.0, r.center().y) - 10.0;
         }
@@ -300,7 +307,7 @@ pub fn status_bar(app: &mut CadApp, ui: &mut egui::Ui) {
         if hidden {
             shown = visible_tabs(layouts, active_layout, room - 22.0);
         }
-        let clip = Rect::from_min_max(r.min, pos2(limit.max(r.left()), r.bottom()));
+        let clip = crate::rtl::place(ui, Rect::from_min_max(r.min, pos2(limit.max(r.left()), r.bottom())));
         let tp = p.with_clip_rect(clip);
         let mut switch = None;
         // "+" follows the last tab shown.
@@ -310,7 +317,7 @@ pub fn status_bar(app: &mut CadApp, ui: &mut egui::Ui) {
                 continue;
             }
             let w = g.size().x + 26.0;
-            let tr = Rect::from_min_size(pos2(x, r.top() + 1.0), vec2(w, r.height() - 2.0)).intersect(clip);
+            let tr = crate::rtl::place(ui, Rect::from_min_size(pos2(x, r.top() + 1.0), vec2(w, r.height() - 2.0))).intersect(clip);
             let active = active_tab == Some(i);
             let resp = ui.interact(tr, ui.scope_id().with(("lt", i)), Sense::click());
             if active {
@@ -327,7 +334,7 @@ pub fn status_bar(app: &mut CadApp, ui: &mut egui::Ui) {
             crate::shortcut_menus::attach(app, &resp, |app| crate::shortcut_menus::layout_tab_entries(app, name));
             x += w + 2.0;
             if i == last_shown {
-                let pr = Rect::from_min_size(pos2(x, r.top() + 5.0), vec2(16.0, 16.0));
+                let pr = crate::rtl::place(ui, Rect::from_min_size(pos2(x, r.top() + 5.0), vec2(16.0, 16.0)));
                 let presp = ui.interact(pr, ui.scope_id().with("layout_plus"), Sense::click());
                 icons::paint(&p, pr.shrink(2.0), Icon::Plus, false);
                 icons::describe_control(ui, &presp, "New layout", None, false);
@@ -342,7 +349,7 @@ pub fn status_bar(app: &mut CadApp, ui: &mut egui::Ui) {
         }
         // The layouts that didn't fit, behind a button after the last tab shown.
         let more = hidden.then(|| {
-            let mr = Rect::from_min_size(pos2(x + 2.0, r.top() + 5.0), vec2(16.0, 16.0));
+            let mr = crate::rtl::place(ui, Rect::from_min_size(pos2(x + 2.0, r.top() + 5.0), vec2(16.0, 16.0)));
             let resp = ui.interact(mr, ui.scope_id().with("layout_more"), Sense::click());
             if resp.hovered() {
                 p.rect_filled(mr, 3.0, t.control_hover.gamma_multiply(0.5));
@@ -381,8 +388,10 @@ pub fn status_bar(app: &mut CadApp, ui: &mut egui::Ui) {
                 job.wrap.max_rows = 1;
                 job.wrap.break_anywhere = true;
                 let galley = p.layout_job(job);
-                let rect = Rect::from_min_max(pos2(left, r.top()), pos2(coord_right, r.bottom()));
-                let text_x = if message.is_some() { left } else { coord_right - galley.size().x };
+                let rect = crate::rtl::place(ui, Rect::from_min_max(pos2(left, r.top()), pos2(coord_right, r.bottom())));
+                // Coordinates sit beside the controls; a message starts at the tabs.
+                let rtl = ui.style().right_to_left;
+                let text_x = if message.is_some() != rtl { rect.left() } else { rect.right() - galley.size().x };
                 p.with_clip_rect(rect).galley(pos2(text_x, r.center().y - galley.size().y / 2.0), galley, color);
                 ui.interact(rect, ui.scope_id().with("status_readout"), Sense::hover()).on_hover_text(text);
             }

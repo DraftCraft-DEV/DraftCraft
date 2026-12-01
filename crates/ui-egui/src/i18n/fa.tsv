@@ -1785,3 +1785,92 @@
 	Insert View	درج نما
 	VP Layer	لایه پنجره دید
 	Update Fields	به‌روزرسانی فیلدها
+	2-Point	دونقطه‌ای
+	3-Point	سه‌نقطه‌ای
+	Action Recorder	ضبط‌کننده عملیات
+	Add-ins	افزونه‌ها
+	Add/Delete Scales	افزودن/حذف مقیاس‌ها
+	Adjust	تنظیم
+	Adjust Space	تنظیم فاصله
+	Annotation	حاشیه‌نویسی
+	Annotation Scaling	مقیاس‌بندی حاشیه‌نویسی
+	Applications	برنامه‌ها
+	AutoLISP	AutoLISP
+	Batch Plot	چاپ دسته‌ای
+	Blend Curves	منحنی‌های پیوند
+	Block Attribute Manager	مدیر صفت‌های بلوک
+	Block Definition	تعریف بلوک
+	Clipping	برش‌دهی
+	Collaborate	همکاری
+	Compare	مقایسه
+	Convert to MText	تبدیل به متن چندسطری
+	Copy Clip	کپی در کلیپ‌بورد
+	Create	ایجاد
+	Create Clipping Boundary	ایجاد مرز برش
+	Customization	سفارشی‌سازی
+	DWG Compare	مقایسه DWG
+	Data	داده
+	Data Link	پیوند داده
+	Dimension Style	سبک اندازه‌گذاری
+	Dimensional	ابعادی
+	Dimensions	اندازه‌گذاری‌ها
+	Edit Attribute	ویرایش صفت
+	Edit Attributes	ویرایش صفت‌ها
+	Edit Block	ویرایش بلوک
+	Explode Attributes	تجزیه صفت‌ها
+	Export PDF	صدور PDF
+	Export to DWF/PDF	صدور به DWF/PDF
+	Extra Tools	ابزارهای بیشتر
+	Extract Data	استخراج داده
+	File Tabs	زبانه‌های فایل
+	Find	یافتن
+	Find Text	یافتن متن
+	Formatting	قالب‌بندی
+	Four	چهار
+	Geometric	هندسی
+	Group Selection On/Off	روشن/خاموش انتخاب گروه
+	Hatch Editor	ویرایشگر هاشور
+	Inspect	بازرسی
+	Interface	رابط کاربری
+	Layer States	وضعیت‌های لایه
+	Leaders	خطوط راهنما
+	Load Application	بارگذاری برنامه
+	Manage	مدیریت
+	Manage Attributes	مدیریت صفت‌ها
+	Markup	نشانه‌گذاری
+	Menu Bar	نوار منو
+	Merge	ادغام
+	Model Viewports	پنجره‌های دید مدل
+	Navigate	پیمایش
+	Open Reference	باز کردن مرجع
+	Open/Save	باز کردن/ذخیره
+	Output	خروجی
+	Overkill	حذف تکراری‌ها
+	Paragraph	پاراگراف
+	Recover	بازیابی
+	Reference	مرجع
+	Replace Block	جایگزینی بلوک
+	Run Script	اجرای اسکریپت
+	Scale List	فهرست مقیاس‌ها
+	Settings	تنظیمات
+	Share Drawing	اشتراک‌گذاری نقشه
+	Single	تکی
+	Single Line	تک‌خطی
+	Some phrases aren't translated into {language} yet. Show them in:	برخی عبارت‌ها هنوز به {language} ترجمه نشده‌اند. آن‌ها را نشان بده به:
+	Synchronize	همگام‌سازی
+	System Variables	متغیرهای سیستم
+	Table Style	سبک جدول
+	Text Angle	زاویه متن
+	Text Style	سبک متن
+	Text Window	پنجره متن
+	Text to Front	متن به جلو
+	Text to MText	متن به متن چندسطری
+	Tolerance	رواداری
+	Two	دو
+	Unisolate	لغو جداسازی
+	Unlock	باز کردن قفل
+	Utilities	ابزارهای کمکی
+	View Cube	مکعب نما
+	Viewport Configuration	پیکربندی پنجره‌های دید
+	Viewport Tools	ابزارهای پنجره دید
+	When a phrase isn't translated, show it in:	وقتی عبارتی ترجمه نشده است، آن را نشان بده به:
