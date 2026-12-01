@@ -5,7 +5,7 @@ Choose **Edit → Interface Language** and select **Auto (system language)**, **
 Amharic, Armenian, Burmese, Dhivehi, Khmer, Pashto and Sinhala need an installed font for their script (Windows and macOS ship one for each except Dhivehi on macOS; on Linux, the Noto Sans package for the script); craft-fonts has no face for them yet. Dhivehi and Pashto are right-to-left.
 Hebrew, Hindi, Marathi, Nepali, Bengali, Telugu, Thai, Lao, Persian and Urdu need a font for their script: an installed one (Segoe UI or Arial Hebrew; Nirmala UI or Kohinoor; Leelawadee UI or Thonburi; Noto Sans for the script on Linux) or the craft-fonts face that carries it, which release builds embed. Guarani, like Azerbaijani, needs an installed interface font with its letters ẽ and ỹ. Without one, the interface stays in English and the status line says why. Hebrew, Persian and Urdu are right-to-left and are laid out as Arabic is.
 Japanese needs an installed Japanese or CJK font (Yu Gothic or Meiryo on Windows, Hiragino on macOS, IPAGothic or Noto Sans CJK on Linux) or a craft-fonts Japanese face; without one it behaves like Georgian and Tamil below. Azerbaijani needs an installed interface font with the letter ə (Segoe UI, Arial, SF, DejaVu Sans or Noto Sans; egui's bundled faces lack it), as Vietnamese needs one with its letters. Uzbek is written with ‘ (U+2018) for oʻ and gʻ, which every bundled face has.
-Georgian needs the Georgian face from the optional craft-fonts build input (release and web builds have it), and Tamil an installed Tamil font (Nirmala UI on Windows, Tamil Sangam MN on macOS, Noto Sans Tamil on Linux) or the craft-fonts Tamil face; without one the choice is kept, the interface stays in English and the status line says why.
+Georgian needs the Georgian face from the optional craft-fonts build input (release builds embed it; the web version downloads it), and Tamil an installed Tamil font (Nirmala UI on Windows, Tamil Sangam MN on macOS, Noto Sans Tamil on Linux) or the craft-fonts Tamil face; without one the choice is kept, the interface stays in English and the status line says why.
 The interface updates without restarting, including the native macOS menus.
 The choice is saved with the other interface preferences (`draftcraft.prefs`, beside the theme):
 eframe storage on the desktop, browser local storage on the web. Installations without a saved
@@ -30,6 +30,38 @@ Automation can select the language through the existing control channel:
 The `ui.set` method also accepts `{"interfaceLanguage":"cs"}`. Supported values are `auto`,
 `en`, `uk`, `pt-BR`, `de`, `es`, `cs`, `ru`, `fr`, `zh`, `zh-TW`, `it`, `ko`, `sv`, `ar`, `hu`, `tr`, `el`, `pl`, `ka`, `ta`, `bs`, `vi`, `af`, `az`, `be`, `bg`, `ca`, `da`, `et`, `fi`, `fil`, `gl`, `hr`, `id`, `ja`, `kk`, `ky`, `mn`, `ms`, `nb`, `nl`, `sk`, `so`, `sq`, `sr`, `sr-Latn`, `sw`, `tg`, `uz`, `zu`, `bn`, `fa`, `gn`, `he`, `hi`, `is`, `lo`, `lt`, `lv`, `mk`, `mr`, `ne`, `ro`, `sl`, `te`, `th`, `ur`, `am`, `hy`, `my`, `dv`, `km`, `ps`, `si`, `pt-PT`, `es-419` and `es-MX`; invalid values are rejected without changing the current
 selection. Resetting palettes keeps the language choice.
+
+## Fonts in the web version
+
+A browser page can't read the fonts installed on the computer, and egui draws the interface's text
+itself from font files it holds, so CSS web fonts don't reach it either. The web version
+(app.draftcraft.dev) therefore downloads the font a language needs, and only that one:
+
+- **The site serves the fonts.** The deploy (`.github/workflows/web-deploy.yml`) runs
+  `cargo xtask web-fonts craft-fonts dist/web`, which copies one Regular craft-fonts face per
+  script into `fonts/`, each with its licence file, plus craft-fonts' `ATTRIBUTION.md`, and lists
+  them in `index.html` (`<script type="text/plain" id="draftcraft-web-fonts">`).
+- **The `.wasm` embeds none** (`crates/fonts/build.rs`), whatever the language.
+- **The app downloads on demand.** The web host reads the list at start and gives the app a fetch
+  service (`apps/draftcraft-web/src/fonts.rs`). When the interface language (or a chosen related
+  fallback language) needs a script the app has no face for, it downloads that one file
+  (`crates/ui-egui/src/web_fonts.rs`); the interface stays in English, with a status line saying
+  the font is coming, and switches when it arrives. English and the other Latin, Greek and
+  Cyrillic languages download nothing.
+- **Once per browser.** Each file is named by its craft-fonts SHA-256 (`notosansarabic-63111b5b2e074dd4.ttf`),
+  so it keeps its name from one DraftCraft release to the next; the browser and the service worker
+  (`sw.js`, which keeps hashed files the page names) keep it, and it is downloaded again only when
+  craft-fonts changes the font.
+- **Drawing text** gets the downloaded face too, as a fallback for characters its own font lacks.
+- **Coverage is still checked.** A face that lacks a letter the catalog uses doesn't count, the
+  interface stays in English and the status line says so; so does a failed download.
+- **Not served yet:** scripts craft-fonts has no face for (Ethiopic, Armenian, Myanmar, Thaana,
+  Khmer, Sinhala), and Chinese, whose only craft-fonts face (Noto Sans CJK) the no-Adobe rule bars.
+  These stay in English on the web.
+
+A page without the list (a local `trunk serve`, or a page embedding DraftCraft without the
+`fonts/` folder) downloads nothing, and those languages stay in English. To try the fonts locally,
+run `cargo xtask web-fonts <craft-fonts checkout> dist/web` after `trunk build`.
 
 ## Spanish and Portuguese: Europe and the Americas
 

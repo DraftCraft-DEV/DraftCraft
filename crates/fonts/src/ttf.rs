@@ -192,7 +192,7 @@ const HEBREW_FALLBACK: &[&str] = &["notosanshebrew", "notoserifhebrew", "arial",
 /// marks need. First the Windows faces Thai drawings are laid out with (Cordia New, Angsana New,
 /// Browallia New: Thai SHX fonts such as `cordia2.shx` copy their design and widths, so text
 /// keeps its fit in title blocks and tables), then IBM Plex Sans Thai (installed, or embedded
-/// from craft-fonts, which makes it the web build's Thai font), then Noto and the fonts each OS
+/// from craft-fonts), then Noto and the fonts each OS
 /// ships (macOS Thonburi and Sukhumvit, Windows Leelawadee and Tahoma, the Linux TLWG fonts).
 /// Matched as parts of file names: `angsa` and `browa` find both today's Windows collections
 /// (`angsana.ttc`, `browalia.ttc`) and the older single faces (`angsa.ttf`, `browab.ttf`).

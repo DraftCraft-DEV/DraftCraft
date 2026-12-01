@@ -23,7 +23,9 @@ tests.
 DraftCraft's icons, drafting font, hatch patterns and linetypes are drawn or defined in code.
 The UI also bundles the egui font inputs described below. The per-file list is in ATTRIBUTION.md.
 Builds made with the optional craft-fonts input (CRAFT_FONTS_DIR) embed the fonts listed in its
-ATTRIBUTION.md, each under the SIL Open Font License 1.1.
+ATTRIBUTION.md, each under the SIL Open Font License 1.1. The web version serves craft-fonts
+faces from its fonts/ folder instead (cargo xtask web-fonts), each with its licence file beside it
+and craft-fonts' ATTRIBUTION.md.
 
 DraftCraft is an independent project and is not affiliated with, sponsored by or endorsed by
 Autodesk, Inc. AutoCAD and DWG are trademarks of Autodesk, Inc.

@@ -24,6 +24,8 @@ env:
   CUSTOM_DOMAIN: app.draftcraft.dev
   TRUNK_VERSION: 0.21.14
   TRUNK_SHA256: f2b4680cd239693a646a2795e4633c625328d7b2a044fbe749fa3a2fe9e7036b
+  # The craft-fonts revision the site serves its interface fonts from (the same as packages.yml).
+  CRAFT_FONTS_REF: baf0f2ccd1745893aa6337a35141ec12a23d4fc1
 
 jobs:
   build:
@@ -36,6 +38,15 @@ jobs:
       CARGO_INCREMENTAL: 0
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The interface fonts are served next to the app, one file per script, and downloaded only
+      # when a language needs one; the .wasm embeds none (crates/fonts/build.rs).
+      - name: Check out craft-fonts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: storytold/craft-fonts
+          ref: ${{ env.CRAFT_FONTS_REF }}
+          path: craft-fonts
 
       - name: Install Rust (stable) with the wasm target
         uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
@@ -59,6 +70,9 @@ jobs:
       - name: Build (release)
         working-directory: apps/draftcraft-web
         run: trunk build --release
+
+      - name: Add the interface fonts
+        run: cargo xtask web-fonts craft-fonts dist/web
 
       - name: Check the site uses relative URLs
         run: |
