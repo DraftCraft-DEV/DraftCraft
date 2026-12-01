@@ -15,6 +15,7 @@ How to write it (see AGENTS.md):
 - Arabic, Hebrew, Persian, Urdu, Pashto and Dhivehi lay the interface out right to left: menus open to the left, window close buttons and scroll bars move to the left, and dialogs line up on the right. The drawing, numbers and what you type at the command line stay left to right.
 
 ### Improved
+- The search box's hint ("Type a keyword or phrase") is now shown in every interface language instead of English.
 - The ribbon's tab names, panel titles and buttons are now translated in Arabic, Hebrew, French, Russian, Latin American Spanish and Chinese.
 
 ## 2.2.4
