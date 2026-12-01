@@ -3,11 +3,9 @@
 //! empty, `CRAFT_FONTS` is empty and the build is unchanged. It only reads the local checkout
 //! (no network). A bad checkout is a warning, or an error with `CRAFT_FONTS_REQUIRED=1`.
 //!
-//! On wasm32 it embeds only BIZ UDPGothic Regular, the `Arab`, `Geor` and `Taml` faces and the
-//! `Thai`, `Hebr`, `Deva`, `Beng`, `Telu` and `Laoo` Regular faces (about 8.2 MB), to keep the web
-//! build within hosting limits (Cloudflare Pages: 25 MiB per file). The web build has no system
-//! fonts, so these are its only fallback for Japanese, Arabic-script, Georgian, Tamil, Thai,
-//! Hebrew, Devanagari, Bengali, Telugu and Lao text.
+//! On wasm32 it embeds none: the web build downloads the face a language needs from the site
+//! that serves it (`cargo xtask web-fonts` puts them there; `draftcraft-ui-egui`'s `web_fonts`
+//! fetches them), so the `.wasm` carries no fonts whatever the language.
 
 use std::fmt::Write as _;
 use std::path::PathBuf;
@@ -59,13 +57,7 @@ fn craft_fonts(dir: &std::path::Path) -> Result<String, String> {
             println!("cargo::warning=craft-fonts: not embedding {family} {style} (AGENTS.md: no Adobe fonts)");
             continue;
         }
-        let has = |script: &str| scripts.split(',').any(|s| s.trim() == script);
-        let web_face = (*family == "BIZ UDPGothic" && *style == "Regular")
-            || has("Arab")
-            || has("Geor")
-            || has("Taml")
-            || (["Thai", "Hebr", "Deva", "Beng", "Telu", "Laoo"].iter().any(|s| has(s)) && *style == "Regular");
-        if wasm && !web_face {
+        if wasm {
             continue;
         }
         let path = resolve_font(&root, file)?;

@@ -33,7 +33,9 @@ keeps the full app on a phone; `?mobile` opens the viewer anywhere.
   `web-deploy.yml`. If the merge conflicts, the run fails and opens an issue; merge `main` into `web`
   by hand and push.
 - `.github/workflows/web-deploy.yml` (on `web`) runs the web crate's tests, builds both pages with
-  Trunk and publishes them with the Vercel CLI. It needs the repository secret `VERCEL_TOKEN` (a
+  Trunk, adds the full app's interface fonts (`cargo xtask web-fonts`, from a craft-fonts checkout:
+  one file per script in `fonts/`, downloaded only when a language needs one; see
+  `docs/localization.md`, "Fonts in the web version") and publishes them with the Vercel CLI. It needs the repository secret `VERCEL_TOKEN` (a
   Vercel access token); the team and project ids are in the workflow.
 
 To keep the merge easy, the web branch adds files of its own and touches `main`'s files as little as

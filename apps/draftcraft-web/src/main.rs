@@ -13,6 +13,8 @@
 #[cfg(target_arch = "wasm32")]
 pub mod download;
 #[cfg(target_arch = "wasm32")]
+mod fonts;
+#[cfg(target_arch = "wasm32")]
 mod host;
 
 #[cfg(any(target_arch = "wasm32", test))]
@@ -110,7 +112,13 @@ mod web {
     /// no file system either, so a dropped file is opened from its contents and APPLOAD says to
     /// drop a `.lsp` file rather than asking for a name it cannot read.
     fn services() -> Services {
-        Services { pick_save: Some(Box::new(|name: &str| Some(name.to_string()))), no_file_system: true, ..Services::default() }
+        Services {
+            pick_save: Some(Box::new(|name: &str| Some(name.to_string()))),
+            no_file_system: true,
+            // Interface fonts come from the site, one script at a time (`fonts.rs`).
+            fetch: Some(Box::new(crate::fonts::fetch)),
+            ..Services::default()
+        }
     }
 
     pub fn start() {
@@ -138,6 +146,7 @@ mod web {
             groups: draftcraft_io::entity_groups,
             entity: draftcraft_io::entity_from_groups,
         });
+        crate::fonts::read_index();
         let Some(canvas) = app_canvas() else {
             log::error!("missing <canvas id=\"{CANVAS_ID}\">");
             return;

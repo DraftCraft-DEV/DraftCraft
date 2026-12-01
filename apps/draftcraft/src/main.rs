@@ -193,6 +193,8 @@ fn services() -> Services {
                 .map(|p| p.to_string_lossy().to_string())
         })),
         no_file_system: false,
+        // The desktop reads installed and embedded fonts; nothing is downloaded.
+        fetch: None,
     }
 }
 

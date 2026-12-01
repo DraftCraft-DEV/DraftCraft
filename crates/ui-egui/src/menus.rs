@@ -337,8 +337,17 @@ fn run_language_command(app: &mut CadApp, id: &str, params: &Value) -> Option<Re
         }
     }
     let shown = app.language();
-    if shown != preference.resolve(&app.system_languages) {
-        app.set_status(match preference.resolve(&app.system_languages) {
+    let wanted = preference.resolve(&app.system_languages);
+    if shown != wanted && crate::web_fonts::active() {
+        // The web build downloads the font instead of looking for an installed one.
+        if crate::web_fonts::listed(wanted) {
+            app.web_font_wait = Some(wanted);
+            app.set_status("Downloading this language's font; the interface switches to it when it arrives.");
+        } else {
+            app.set_status("The web version has no font for this language yet, so the interface stays in English.");
+        }
+    } else if shown != wanted {
+        app.set_status(match wanted {
             "ko" => {
                 "No font covers the Korean interface, so it stays in English. Install a Hangul font (Malgun Gothic or Nanum Gothic), or build with a Hang/Kore craft-fonts face."
             }
