@@ -197,15 +197,16 @@ Arabic, Hebrew, Persian, Urdu, Pashto and Dhivehi (`rtl::is_rtl`) are laid out r
 numbers, units and dimensions, file paths, the command line's input (commands, points and options are
 typed left to right as in every language), and icons whose meaning is not a direction.
 
-**Still left to right (next steps):**
-1. The menu bar and the Quick Access Toolbar (File should be rightmost).
-2. The status bar's toggles and the file tabs.
-3. Docked palettes (Properties, Layers, Tool Palettes): docked on the right by default for left-to-right
-   languages; on the left for right-to-left ones.
-4. Directional icons: Undo/Redo and arrows that mean "back"/"forward" swap; Move, Rotate and drawing tools
-   do not.
-5. The command line's prompt and history text, which are right-aligned only within each line.
-Each needs its own screenshot check in Arabic and Hebrew; a native speaker's review decides the order.
+**Also mirrored:**
+- The menu bar: File is the rightmost title, Help the leftmost (`menus::menu_titles`).
+- The application bar: the application button and Quick Access Toolbar at the right, the search box at the
+  left (`ribbon::app_bar`). On a macOS integrated title bar the window buttons stay at the left and the
+  mirror leaves them room.
+- The file tabs, the status bar's layout tabs, readouts and toggles (`chrome.rs`, `rtl::place`).
+- The docked palettes: the craft-ui docking area draws with `DockStyle::right_to_left`, so the End dock
+  (Layers, Properties) is at the left and Tool Sets (Start) at the right.
+- Undo and Redo in the Quick Access Toolbar swap their arrows, so Undo points back (to the right). Icons
+  for drawing tools (Move, Rotate, Mirror…) do not change: they describe geometry, not reading order.
 
 ## Fallback languages
 

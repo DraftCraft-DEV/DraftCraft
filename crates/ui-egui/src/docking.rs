@@ -338,6 +338,8 @@ pub fn show(app: &mut crate::CadApp, ui: &mut egui::Ui) {
     app.ui.docking = workspace.clone();
     let mut style = DockStyle::from_ui(ui);
     style.min_pane = 96.0;
+    // Right to left, Start is the right edge: the palettes (End) dock at the left.
+    style.right_to_left = ui.style().right_to_left;
     style.background = t.panel;
     style.tab_background = t.chrome;
     style.active_background = t.tab_active;

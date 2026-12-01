@@ -1137,8 +1137,19 @@ fn app_bar(app: &mut CadApp, ui: &mut egui::Ui, bar: Rect, out: &mut Out) {
     let p = ui.painter().clone();
     let cy = bar.center().y;
     let mut x = bar.left() + if app.integrated_titlebar { MAC_CONTENT_LEFT } else { 8.0 };
+    // Right to left, the bar is laid out left to right and each rect reflected: the application
+    // button and Quick Access Toolbar at the right, the search box at the left. The window
+    // buttons of an integrated macOS title bar stay at the left, so the mirror leaves them room.
+    let rtl = ui.style().right_to_left;
+    let within = if rtl && app.integrated_titlebar { Rect::from_min_max(pos2(bar.left() + MAC_CONTENT_LEFT - 8.0, bar.top()), bar.max) } else { bar };
+    if rtl && app.integrated_titlebar {
+        x = within.left() + 8.0;
+    }
+    let f = |r: Rect| flip(rtl, within, r);
+    let fx = |px: f32| if rtl { within.left() + within.right() - px } else { px };
     // Application button and menu.
-    let ab = Rect::from_min_size(pos2(x, cy - 11.0), vec2(36.0, 22.0));
+    let ab_ltr = Rect::from_min_size(pos2(x, cy - 11.0), vec2(36.0, 22.0));
+    let ab = f(ab_ltr);
     let aresp = ui.interact(ab, ui.scope_id().with("app_button"), Sense::click());
     paint_app_button(&p, ab, aresp.hovered());
     icons::describe_control(ui, &aresp, "Application Menu", None, false);
@@ -1165,50 +1176,67 @@ fn app_bar(app: &mut CadApp, ui: &mut egui::Ui, bar: Rect, out: &mut Out) {
         });
     });
     aresp.on_hover_text(crate::tl!("Application Menu"));
-    x = ab.right() + 10.0;
+    x = ab_ltr.right() + 10.0;
     // Quick Access Toolbar.
     for (icon, cmd, label) in &qat_tools(app) {
         if !known(cmd) {
             continue;
         }
-        let br = Rect::from_min_size(pos2(x, cy - 12.0), vec2(24.0, 24.0));
+        let br = f(Rect::from_min_size(pos2(x, cy - 12.0), vec2(24.0, 24.0)));
         let resp = hit(ui, br, ui.scope_id().with(("qat", *cmd)), label, cmd, true);
-        icons::paint(&p, br.shrink(3.5), *icon, false);
+        // Undo's arrow points back, which is to the right in a right-to-left interface.
+        let icon = match (rtl, icon) {
+            (true, Icon::Undo) => Icon::Redo,
+            (true, Icon::Redo) => Icon::Undo,
+            (_, icon) => *icon,
+        };
+        icons::paint(&p, br.shrink(3.5), icon, false);
         if resp.clicked() {
             out.command = Some(cmd);
         }
         x += 26.0;
         if *cmd == "u" || *cmd == "redo" {
             // Undo and Redo carry a history arrow in the Windows toolbar.
-            arrow(&p, pos2(x + 1.0, cy), t.text_dim);
+            arrow(&p, pos2(fx(x + 1.0), cy), t.text_dim);
             x += 8.0;
         }
     }
     // Workspace switcher.
     x += 8.0;
-    let ws = Rect::from_min_size(pos2(x, cy - 11.0), vec2(170.0, 22.0));
+    let ws_ltr = Rect::from_min_size(pos2(x, cy - 11.0), vec2(170.0, 22.0));
+    let ws = f(ws_ltr);
     let wresp = ui.interact(ws, ui.scope_id().with("workspace"), Sense::click());
     p.rect_filled(ws, 2.0, if wresp.hovered() { t.control } else { t.chrome_dark });
     p.rect_stroke(ws, 2.0, Stroke::new(1.0, t.border), egui::StrokeKind::Inside);
     let current = crate::workspaces::current(app);
     let shown = if current == crate::workspaces::BUILT_IN { crate::i18n::t(crate::workspaces::BUILT_IN).to_string() } else { current.clone() };
-    p.with_clip_rect(ws.shrink(2.0)).text(pos2(ws.left() + 7.0, cy), Align2::LEFT_CENTER, shown, label_font(), t.text);
-    arrow(&p, pos2(ws.right() - 9.0, cy), t.text);
+    let (text_at, text_align, arrow_x) = if rtl {
+        (pos2(ws.right() - 7.0, cy), Align2::RIGHT_CENTER, ws.left() + 9.0)
+    } else {
+        (pos2(ws.left() + 7.0, cy), Align2::LEFT_CENTER, ws.right() - 9.0)
+    };
+    p.with_clip_rect(ws.shrink(2.0)).text(text_at, text_align, shown, label_font(), t.text);
+    arrow(&p, pos2(arrow_x, cy), t.text);
     icons::describe_control(ui, &wresp, "Workspace", None, false);
     if let Some(c) = crate::workspaces::switch_menu(app, &wresp) {
         out.command = Some(c);
     }
-    let qat_end = ws.right() + 14.0;
+    let qat_end = ws_ltr.right() + 14.0;
     // Search box on the right: typed text runs as a command, like the command line.
     let search_w = 220.0;
-    let sr = Rect::from_min_size(pos2(bar.right() - search_w - 14.0, cy - 11.0), vec2(search_w, 22.0));
-    if sr.left() > qat_end + 120.0 {
+    let sr_ltr = Rect::from_min_size(pos2(within.right() - search_w - 14.0, cy - 11.0), vec2(search_w, 22.0));
+    let sr = f(sr_ltr);
+    if sr_ltr.left() > qat_end + 120.0 {
         let id = ui.scope_id().with("ribbon_search");
         let mut scratch: Scratch = ui.data(|d| d.get_temp(id)).unwrap_or_default();
         p.rect_filled(sr, 2.0, t.field);
         p.rect_stroke(sr, 2.0, Stroke::new(1.0, t.border), egui::StrokeKind::Inside);
-        icons::paint(&p, Rect::from_center_size(pos2(sr.right() - 12.0, cy), vec2(14.0, 14.0)), Icon::Search, false);
-        let field = Rect::from_min_max(sr.min + vec2(4.0, 2.0), sr.max - vec2(24.0, 2.0));
+        let (icon_x, field) = if rtl {
+            (sr.left() + 12.0, Rect::from_min_max(sr.min + vec2(24.0, 2.0), sr.max - vec2(4.0, 2.0)))
+        } else {
+            (sr.right() - 12.0, Rect::from_min_max(sr.min + vec2(4.0, 2.0), sr.max - vec2(24.0, 2.0)))
+        };
+        icons::paint(&p, Rect::from_center_size(pos2(icon_x, cy), vec2(14.0, 14.0)), Icon::Search, false);
         let resp = ui.put(
             field,
             egui::TextEdit::singleline(&mut scratch.search)
@@ -1232,10 +1260,11 @@ fn app_bar(app: &mut CadApp, ui: &mut egui::Ui, bar: Rect, out: &mut Out) {
     // Window title, centred, between the toolbar and the search box.
     let title = crate::chrome::window_title(app);
     let galley = p.layout_no_wrap(title, FontId::proportional(13.0), t.text);
-    let right_limit = if sr.left() > qat_end + 120.0 { sr.left() - 10.0 } else { bar.right() - 8.0 };
-    let tx = (bar.center().x - galley.size().x / 2.0).max(qat_end);
+    let right_limit = if sr_ltr.left() > qat_end + 120.0 { sr_ltr.left() - 10.0 } else { within.right() - 8.0 };
+    let tx = (within.center().x - galley.size().x / 2.0).max(qat_end);
     if tx + galley.size().x < right_limit {
-        p.galley(pos2(tx, cy - galley.size().y / 2.0), galley, t.text);
+        let tr = f(Rect::from_min_size(pos2(tx, cy - galley.size().y / 2.0), galley.size()));
+        p.galley(tr.min, galley, t.text);
     }
 }
 
