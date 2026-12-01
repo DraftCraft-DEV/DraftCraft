@@ -219,21 +219,29 @@ Arabic, Hebrew, Persian, Urdu, Pashto and Dhivehi (`rtl::is_rtl`) are laid out r
 - Every dialog's contents (`rtl::body`, on each window): labels and controls line up on the right, and
   each row runs right to left, so OK/Cancel and Yes/No swap sides.
 - Text in each label reads right to left, with letters joined and marks placed by the shaper.
+- The ribbon (`ribbon::flip`): tabs run from the right (Home rightmost), the minimize switch follows them
+  on the left; panels run from the right, with their separator and their title's arrow on the left; a
+  panel's columns and buttons run from the right, and a small button puts its icon on the right, its label
+  to the left of it and its drop-down arrow on the left. The layer and property lists keep their own
+  insides left to right.
 
 **Never mirrored:** the drawing and its coordinates (X grows to the right), the ViewCube and its compass,
 numbers, units and dimensions, file paths, the command line's input (commands, points and options are
 typed left to right as in every language), and icons whose meaning is not a direction.
 
-**Still left to right (next steps):**
-1. The ribbon: tab order, panel order and the buttons inside panels (Home should be rightmost).
-2. The menu bar and the Quick Access Toolbar (File should be rightmost).
-3. The status bar's toggles and the file tabs.
-4. Docked palettes (Properties, Layers, Tool Palettes): docked on the right by default for left-to-right
-   languages; on the left for right-to-left ones.
-5. Directional icons: Undo/Redo and arrows that mean "back"/"forward" swap; Move, Rotate and drawing tools
-   do not.
-6. The command line's prompt and history text, which are right-aligned only within each line.
-Each needs its own screenshot check in Arabic and Hebrew; a native speaker's review decides the order.
+**Also mirrored:**
+- The menu bar: File is the rightmost title, Help the leftmost (`menus::menu_titles`).
+- The application bar: the application button and Quick Access Toolbar at the right, the search box at the
+  left (`ribbon::app_bar`). On a macOS integrated title bar the window buttons stay at the left and the
+  mirror leaves them room.
+- The file tabs, the status bar's layout tabs, readouts and toggles (`chrome.rs`, `rtl::place`).
+- The docked palettes: the craft-ui docking area draws with `DockStyle::right_to_left`, so the End dock
+  (Layers, Properties) is at the left and Tool Sets (Start) at the right.
+- The command line's history lines (inline and in the history window) sit against the right edge; each
+  line still reads in its own direction, and what you type stays left to right.
+- `ui.dock` zones name the side the user sees: "left" is left on screen in a right-to-left interface too.
+- Undo and Redo in the Quick Access Toolbar swap their arrows, so Undo points back (to the right). Icons
+  for drawing tools (Move, Rotate, Mirror…) do not change: they describe geometry, not reading order.
 
 ## Fallback languages
 

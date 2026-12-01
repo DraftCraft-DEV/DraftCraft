@@ -889,18 +889,30 @@ pub fn menu_titles(app: &CadApp, ui: &mut egui::Ui) -> Option<String> {
     let tree = tree(app);
     let mut clicked = None;
     egui::MenuBar::new().ui(ui, |ui| {
+        // Right to left, the titles start at the right edge: File rightmost, Help leftmost.
+        if ui.style().right_to_left {
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| add_titles(ui, &tree, &mut clicked));
+        } else {
+            add_titles(ui, &tree, &mut clicked);
+        }
+    });
+    clicked
+}
+
+/// The menu titles of `tree` in `ui`'s layout, each with its menu.
+fn add_titles(ui: &mut egui::Ui, tree: &[(String, Vec<Entry>)], clicked: &mut Option<String>) {
+    {
         // Titles first, so a hovered title can take over before any menu is drawn.
         let titles: Vec<egui::Response> = tree.iter().map(|(name, _)| ui.add(egui::Button::new(crate::i18n::menu(name)))).collect();
         switch_on_hover(ui.ctx(), &titles);
         for ((_, entries), title) in tree.iter().zip(&titles) {
             egui::Popup::menu(title).show(|ui| {
                 for e in entries {
-                    entry_ui(ui, e, &mut clicked);
+                    entry_ui(ui, e, clicked);
                 }
             });
         }
-    });
-    clicked
+    }
 }
 
 /// While one menu of the bar is open, pointing at another title opens that menu instead.
