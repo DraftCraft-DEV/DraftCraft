@@ -266,7 +266,9 @@ fn set_visible(workspace: &mut Workspace, panel: Panel, visible: bool) -> Result
 }
 
 /// `ui.dock` params: `{action}` or `{operation, …}` in craft-ui's shared grammar.
-fn apply_command(workspace: &mut Workspace, params: &Value) -> Result<(), String> {
+/// `right_to_left` is the direction the docks are drawn in, so a zone such as the left edge means
+/// the same side the user sees.
+fn apply_command(workspace: &mut Workspace, params: &Value, right_to_left: bool) -> Result<(), String> {
     validate(workspace)?;
     let operation = if let Some(action) = params.get("action") {
         UiDock::Action { action: serde_json::from_value(action.clone()).map_err(|error| error.to_string())? }
@@ -281,7 +283,7 @@ fn apply_command(workspace: &mut Workspace, params: &Value) -> Result<(), String
         operation => {
             // Every ui.dock operation carries its own rect, so the float space is never consulted.
             let space = FloatSpace::new(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1280.0, 800.0)));
-            DockCommand::UiDock(operation).apply(&mut next, false, &space, permissions).map_err(|error| error.to_string())?;
+            DockCommand::UiDock(operation).apply(&mut next, right_to_left, &space, permissions).map_err(|error| error.to_string())?;
         }
     }
     validate(&next)?;
@@ -313,7 +315,7 @@ pub fn command(app: &mut crate::CadApp, reset: bool, params: &Value) -> Result<V
         workspace = default_workspace();
     } else {
         sync(&mut workspace, app)?;
-        apply_command(&mut workspace, params)?;
+        apply_command(&mut workspace, params, crate::rtl::is_rtl(app.language()))?;
         // An opened panel's floating window comes to the front, in its own OS window too.
         if matches!(params.get("operation").and_then(Value::as_str), Some("open" | "activate")) {
             app.raise_panel = params.get("panel").and_then(|panel| serde_json::from_value(panel.clone()).ok());
@@ -338,6 +340,8 @@ pub fn show(app: &mut crate::CadApp, ui: &mut egui::Ui) {
     app.ui.docking = workspace.clone();
     let mut style = DockStyle::from_ui(ui);
     style.min_pane = 96.0;
+    // Right to left, Start is the right edge: the palettes (End) dock at the left.
+    style.right_to_left = ui.style().right_to_left;
     style.background = t.panel;
     style.tab_background = t.chrome;
     style.active_background = t.tab_active;

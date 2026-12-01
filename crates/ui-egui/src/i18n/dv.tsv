@@ -1784,3 +1784,92 @@
 	Insert View	ވިއު ވައްދާ
 	VP Layer	VP ލޭޔަރ
 	Update Fields	ފީލްޑްތައް އަޕްޑޭޓްކުރޭ
+	2-Point	2 ޕޮއިންޓް
+	3-Point	3 ޕޮއިންޓް
+	Action Recorder	އެކްޝަން ރެކޯޑަރ
+	Add-ins	އެޑް-އިންސް
+	Add/Delete Scales	ސްކޭލް އިތުރުކުރޭ/ފޮހެލާ
+	Adjust	އެޑްޖަސްޓް
+	Adjust Space	ޖާގަ އެޑްޖަސްޓްކުރޭ
+	Annotation	އެނޮޓޭޝަން
+	Annotation Scaling	އެނޮޓޭޝަން ސްކޭލިންގ
+	Applications	އެޕްލިކޭޝަންތައް
+	AutoLISP	AutoLISP
+	Batch Plot	ބެޗް ޕްލޮޓް
+	Blend Curves	ބްލެންޑް ކަރވްސް
+	Block Attribute Manager	ބްލޮކް އެޓްރިބިއުޓް މެނޭޖަރ
+	Block Definition	ބްލޮކް ޑެފިނިޝަން
+	Clipping	ކްލިޕިންގ
+	Collaborate	އެކުގައި މަސައްކަތްކުރުން
+	Compare	އަޅާކިޔާ
+	Convert to MText	ގިނަ ސަތުރުގެ ލިޔުމަށް ބަދަލުކުރޭ
+	Copy Clip	ކްލިޕްބޯޑަށް ކޮޕީކުރޭ
+	Create	އުފައްދާ
+	Create Clipping Boundary	ކްލިޕިންގ ބައުންޑަރީ އުފައްދާ
+	Customization	ކަސްޓަމައިޒޭޝަން
+	DWG Compare	DWG އަޅާކިޔުން
+	Data	ޑޭޓާ
+	Data Link	ޑޭޓާ ލިންކް
+	Dimension Style	ޑައިމެންޝަން ސްޓައިލް
+	Dimensional	ޑައިމެންޝަނަލް
+	Dimensions	ޑައިމެންޝަންތައް
+	Edit Attribute	އެޓްރިބިއުޓް އެޑިޓް
+	Edit Attributes	އެޓްރިބިއުޓްތައް އެޑިޓް
+	Edit Block	ބްލޮކް އެޑިޓް
+	Explode Attributes	އެޓްރިބިއުޓްތައް ފަޅާލާ
+	Export PDF	PDF އެކްސްޕޯޓްކުރޭ
+	Export to DWF/PDF	DWF/PDF އަށް އެކްސްޕޯޓްކުރޭ
+	Extra Tools	އިތުރު ޓޫލްސް
+	Extract Data	ޑޭޓާ ނަގާ
+	File Tabs	ފައިލް ޓެބްތައް
+	Find	ހޯދާ
+	Find Text	ލިޔުން ހޯދާ
+	Formatting	ފޯމެޓިންގ
+	Four	ހަތަރެއް
+	Geometric	ޖިއޮމެޓްރިކް
+	Group Selection On/Off	ގްރޫޕް ސެލެކްޝަން އޮން/އޮފް
+	Hatch Editor	ހެޗް އެޑިޓަރ
+	Inspect	ބަލާ
+	Interface	އިންޓަފޭސް
+	Layer States	ލޭޔަރ ސްޓޭޓްތައް
+	Leaders	ލީޑަރތައް
+	Load Application	އެޕްލިކޭޝަން ލޯޑްކުރޭ
+	Manage	މެނޭޖް
+	Manage Attributes	އެޓްރިބިއުޓްތައް މެނޭޖްކުރޭ
+	Markup	މާކްއަޕް
+	Menu Bar	މެނޫ ބާރ
+	Merge	އެއްކުރޭ
+	Model Viewports	މޮޑެލް ވިއުޕޯޓްތައް
+	Navigate	ނެވިގޭޓް
+	Open Reference	ރެފަރެންސް ހުޅުވާ
+	Open/Save	ހުޅުވާ/ރައްކާކުރޭ
+	Output	އައުޓްޕުޓް
+	Overkill	ދެފަހަރު އޮތް އެއްޗެހި ފޮހެލާ
+	Paragraph	ޕެރެގްރާފް
+	Recover	ރިކަވަރކުރޭ
+	Reference	ރެފަރެންސް
+	Replace Block	ބްލޮކް ބަދަލުކުރޭ
+	Run Script	ސްކްރިޕްޓް ހިންގާ
+	Scale List	ސްކޭލް ލިސްޓް
+	Settings	ސެޓިންގްސް
+	Share Drawing	ޑްރޯއިންގ ހިއްސާކުރޭ
+	Single	އެއް
+	Single Line	އެއް ސަތުރު
+	Some phrases aren't translated into {language} yet. Show them in:	ބައެއް ބަސްތައް އަދި {language} އަށް ތަރުޖަމާކޮށްފައެއް ނުވޭ. އެ ދައްކާނީ:
+	Synchronize	ސިންކްރޮނައިޒްކުރޭ
+	System Variables	ސިސްޓަމް ވޭރިއަބަލްސް
+	Table Style	ޓޭބަލް ސްޓައިލް
+	Text Angle	ލިޔުމުގެ ކޯޅު
+	Text Style	ލިޔުމުގެ ސްޓައިލް
+	Text Window	ލިޔުމުގެ ވިންޑޯ
+	Text to Front	ލިޔުން ކުރިއަށް
+	Text to MText	ލިޔުން ގިނަ ސަތުރުގެ ލިޔުމަށް
+	Tolerance	ޓޮލަރެންސް
+	Two	ދޭއް
+	Unisolate	އައިސޮލޭޓް ނައްތާލާ
+	Unlock	ތަޅު ހުޅުވާ
+	Utilities	ޔޫޓިލިޓީޒް
+	View Cube	ވިއު ކިއުބް
+	Viewport Configuration	ވިއުޕޯޓް ކޮންފިގަރޭޝަން
+	Viewport Tools	ވިއުޕޯޓް ޓޫލްސް
+	When a phrase isn't translated, show it in:	ބަހެއް ތަރުޖަމާކޮށްފައި ނުވާނަމަ، އެ ދައްކާނީ:

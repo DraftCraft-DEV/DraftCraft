@@ -12,9 +12,12 @@ How to write it (see AGENTS.md):
 ## Unreleased
 
 ### New
+- The menu bar, Quick Access Toolbar, file tabs, status bar and docked palettes are mirrored too in right-to-left languages: File is the rightmost menu, the palettes dock at the left, Undo's arrow points right, and the command line's history lines up on the right.
+- The ribbon runs right to left in Arabic, Hebrew, Persian, Urdu, Pashto and Dhivehi: Home is the rightmost tab, panels and buttons start from the right, and a button's icon sits to the right of its label.
 - Arabic, Hebrew, Persian, Urdu, Pashto and Dhivehi lay the interface out right to left: menus open to the left, window close buttons and scroll bars move to the left, and dialogs line up on the right. The drawing, numbers and what you type at the command line stay left to right.
 
 ### Improved
+- The ribbon is now fully translated in Persian, Urdu, Pashto and Dhivehi, along with the other labels those languages still showed in English.
 - The ribbon's tab names, panel titles and buttons are now translated in Arabic, Hebrew, French, Russian, Latin American Spanish and Chinese.
 
 ## 2.2.4

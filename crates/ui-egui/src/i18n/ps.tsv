@@ -1784,3 +1784,92 @@
 	Insert View	لید ورګډول
 	VP Layer	د VP پوړ
 	Update Fields	فیلډونه تازه کول
+	2-Point	دوه ټکیز
+	3-Point	درې ټکیز
+	Action Recorder	د کړنو ثبتوونکی
+	Add-ins	اضافې
+	Add/Delete Scales	پیمانې زیاتول/ړنګول
+	Adjust	سمون
+	Adjust Space	واټن سمول
+	Annotation	یادښت
+	Annotation Scaling	د یادښت پیمانه کول
+	Applications	پروګرامونه
+	AutoLISP	AutoLISP
+	Batch Plot	ډله‌ییز پلاټ
+	Blend Curves	د ګډون منحني
+	Block Attribute Manager	د بلاک اټریبیوټ مدیر
+	Block Definition	د بلاک تعریف
+	Clipping	کلیپ کول
+	Collaborate	همکاري
+	Compare	پرتله
+	Convert to MText	څوکرښیز متن ته اړول
+	Copy Clip	کلیپ بورډ ته کاپي
+	Create	جوړول
+	Create Clipping Boundary	د کلیپ پوله جوړول
+	Customization	ځانګړې کول
+	DWG Compare	DWG پرتله
+	Data	معلومات
+	Data Link	د معلوماتو تړنه
+	Dimension Style	د اندازې بڼه
+	Dimensional	اندازه‌ییز
+	Dimensions	اندازې
+	Edit Attribute	اټریبیوټ سمول
+	Edit Attributes	اټریبیوټونه سمول
+	Edit Block	بلاک سمول
+	Explode Attributes	اټریبیوټونه ټوټه کول
+	Export PDF	PDF صادرول
+	Export to DWF/PDF	DWF/PDF ته صادرول
+	Extra Tools	نورې وسیلې
+	Extract Data	معلومات ایستل
+	File Tabs	د فایل ټبونه
+	Find	موندل
+	Find Text	متن موندل
+	Formatting	بڼه ورکول
+	Four	څلور
+	Geometric	هندسي
+	Group Selection On/Off	د ډلې ټاکنه روښانه/بند
+	Hatch Editor	د هېچ سمونګر
+	Inspect	کتنه
+	Interface	انټرفېس
+	Layer States	د پوړ حالتونه
+	Leaders	لیډرونه
+	Load Application	پروګرام پورته کول
+	Manage	مدیریت
+	Manage Attributes	اټریبیوټونه اداره کول
+	Markup	نښه‌ګذاري
+	Menu Bar	د مینو پټه
+	Merge	یوځای کول
+	Model Viewports	د ماډل ویوپورټونه
+	Navigate	ګرځېدل
+	Open Reference	مرجع پرانیستل
+	Open/Save	پرانیستل/خوندي کول
+	Output	وتنه
+	Overkill	تکراري توکي لرې کول
+	Paragraph	پاراګراف
+	Recover	بېرته راګرځول
+	Reference	مرجع
+	Replace Block	بلاک بدلول
+	Run Script	سکرېپټ چلول
+	Scale List	د پیمانو لړ
+	Settings	امستنې
+	Share Drawing	انځور شریکول
+	Single	یو
+	Single Line	یوه کرښه
+	Some phrases aren't translated into {language} yet. Show them in:	ځینې جملې لا {language} ته نه دي ژباړل شوې. هغه پدې کې وښایه:
+	Synchronize	همغږي کول
+	System Variables	د سیستم متغیرونه
+	Table Style	د جدول بڼه
+	Text Angle	د متن زاویه
+	Text Style	د متن بڼه
+	Text Window	د متن کړکۍ
+	Text to Front	متن مخ ته
+	Text to MText	متن څوکرښیز متن ته
+	Tolerance	زغم
+	Two	دوه
+	Unisolate	بېلول لرې کول
+	Unlock	قفل خلاصول
+	Utilities	مرستندویې وسیلې
+	View Cube	د لید مکعب
+	Viewport Configuration	د ویوپورټ جوړښت
+	Viewport Tools	د ویوپورټ وسیلې
+	When a phrase isn't translated, show it in:	کله چې یوه جمله نه وي ژباړل شوې، پدې کې یې وښایه:
