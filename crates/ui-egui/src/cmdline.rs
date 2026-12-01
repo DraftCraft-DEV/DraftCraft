@@ -623,14 +623,10 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui, canvas: Rect) {
         let a = app.cmd.lines_alpha;
         let hr = Rect::from_min_size(pos2(bar.left(), bar.top() - LINE_H * lines.len() as f32 - 4.0), vec2(w, LINE_H * lines.len() as f32 + 2.0));
         p.rect_filled(hr, 3.0, t.cmd_history.gamma_multiply(a));
+        // Right to left, the history lines sit against the right edge, as the dialogs' text does.
+        let (hx, align) = history_anchor(ui.style().right_to_left, hr.x_range(), 8.0, egui::Align2::LEFT_TOP);
         for (i, l) in lines.iter().enumerate() {
-            p.text(
-                pos2(hr.left() + 8.0, hr.top() + 1.0 + LINE_H * i as f32),
-                egui::Align2::LEFT_TOP,
-                l,
-                crate::theme::small(),
-                t.text_dim.gamma_multiply(a),
-            );
+            p.text(pos2(hx, hr.top() + 1.0 + LINE_H * i as f32), align, l, crate::theme::small(), t.text_dim.gamma_multiply(a));
         }
     }
     // What sits above the bar (history lines or window): the AutoComplete list goes above it.
@@ -888,14 +884,29 @@ fn history_window(app: &CadApp, ui: &mut egui::Ui, r: Rect) {
             for l in log.get(rows).into_iter().flatten() {
                 let (row, _) = ui.allocate_exact_size(vec2(ui.available_width(), LINE_H), Sense::hover());
                 let p = ui.painter().with_clip_rect(row.intersect(ui.clip_rect()));
-                p.text(pos2(row.left(), row.center().y), egui::Align2::LEFT_CENTER, l, crate::theme::small(), t.text_dim);
+                let (x, align) = history_anchor(ui.style().right_to_left, row.x_range(), 0.0, egui::Align2::LEFT_CENTER);
+                p.text(pos2(x, row.center().y), align, l, crate::theme::small(), t.text_dim);
             }
         },
     );
 }
 
+/// Where a history line starts in a row spanning `x` with `inset` on each side: left aligned, or
+/// against the right edge in a right-to-left interface (the line's own text still reads in its
+/// own direction).
+fn history_anchor(rtl: bool, x: egui::Rangef, inset: f32, ltr: egui::Align2) -> (f32, egui::Align2) {
+    if rtl { (x.max - inset, egui::Align2([egui::Align::Max, ltr.y()])) } else { (x.min + inset, ltr) }
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn history_lines_sit_right_in_right_to_left() {
+        let x = egui::Rangef::new(10.0, 110.0);
+        assert_eq!(super::history_anchor(false, x, 8.0, egui::Align2::LEFT_TOP), (18.0, egui::Align2::LEFT_TOP));
+        assert_eq!(super::history_anchor(true, x, 8.0, egui::Align2::LEFT_TOP), (102.0, egui::Align2::RIGHT_TOP));
+    }
+
     use super::*;
     use draftcraft_engine::Session;
     use egui::{Event, PointerButton};

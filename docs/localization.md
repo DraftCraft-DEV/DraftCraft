@@ -205,6 +205,9 @@ typed left to right as in every language), and icons whose meaning is not a dire
 - The file tabs, the status bar's layout tabs, readouts and toggles (`chrome.rs`, `rtl::place`).
 - The docked palettes: the craft-ui docking area draws with `DockStyle::right_to_left`, so the End dock
   (Layers, Properties) is at the left and Tool Sets (Start) at the right.
+- The command line's history lines (inline and in the history window) sit against the right edge; each
+  line still reads in its own direction, and what you type stays left to right.
+- `ui.dock` zones name the side the user sees: "left" is left on screen in a right-to-left interface too.
 - Undo and Redo in the Quick Access Toolbar swap their arrows, so Undo points back (to the right). Icons
   for drawing tools (Move, Rotate, Mirror…) do not change: they describe geometry, not reading order.
 
