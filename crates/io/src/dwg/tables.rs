@@ -446,6 +446,8 @@ pub(super) fn read_more(file: &DwgFile, objects: &[ObjectRef], blocks: &HashMap<
                     if v.snap_rotation.is_finite() {
                         d.header.set_f64("SNAPANG", v.snap_rotation.to_degrees());
                     }
+                    // The UCS icon (bit 1 shown, bit 2 at the UCS origin), as the DXF reader reads group 74.
+                    d.header.set_i64("UCSICON", i64::from(v.ucsicon).clamp(0, 3));
                 }
                 if let Some(tile) = v.tile {
                     let name = if v.name.eq_ignore_ascii_case(VportConfig::ACTIVE) { VportConfig::ACTIVE.to_string() } else { v.name };
@@ -735,6 +737,8 @@ struct Vport {
     grid_spacing: Vec2,
     snap_base: Vec2,
     snap_rotation: f64,
+    /// UCSICON: bit 1 the icon is shown, bit 2 it sits at the UCS origin.
+    ucsicon: u8,
 }
 
 /// VPORT (specification §20.4.64): one tile of the viewport configuration it names.
@@ -772,7 +776,7 @@ fn vport(r: &mut ObjectReader) -> DwgResult<Vport> {
     let _ucsfollow = r.b()?;
     let _circle_zoom = r.bs()?;
     let _fast_zoom = r.b()?;
-    r.bb()?;
+    let ucsicon = r.bb()?;
     let _grid_on = r.b()?;
     let grid_spacing = p(r.rd2()?);
     let _snap_on = r.b()?;
@@ -800,5 +804,5 @@ fn vport(r: &mut ObjectReader) -> DwgResult<Vport> {
         aspect: if aspect.is_finite() && aspect > 0.0 { aspect } else { 0.0 },
         twist,
     });
-    Ok(Vport { name, tile, snap_spacing, grid_spacing, snap_base, snap_rotation })
+    Ok(Vport { name, tile, snap_spacing, grid_spacing, snap_base, snap_rotation, ucsicon })
 }

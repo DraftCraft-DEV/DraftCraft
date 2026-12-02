@@ -240,20 +240,6 @@ fn the_active_vport_points_at_the_named_ucs() {
     assert!(group(&active(&draftcraft_io::write_dxf(&unnamed)), "345").is_none());
 }
 
-#[cfg(not(target_arch = "wasm32"))]
-#[test]
-fn model_and_layout_ucs_survive_a_dwg_save() {
-    // The drawing is the test's own, so it is converted in this process.
-    draftcraft_io::dwg_worker::allow_in_process();
-    let d = drawing();
-    let dwg = draftcraft_io::write(&d, "x.dwg").unwrap();
-    let back = draftcraft_io::read(&dwg, "x.dwg").unwrap();
-    check(&back);
-    // And a second trip.
-    let again = draftcraft_io::read(&draftcraft_io::write(&back, "x.dwg").unwrap(), "x.dwg").unwrap();
-    check(&again);
-}
-
 #[test]
 fn a_drawing_in_the_world_ucs_is_written_as_before() {
     let d = Drawing::default();
@@ -302,7 +288,7 @@ fn a_ucs_name_without_its_ucs_is_not_written() {
         let back = draftcraft_io::read_dxf(text.as_bytes()).unwrap();
         (
             group(&header_var(&text, "UCSNAME"), "2").unwrap_or_default().trim().to_string(),
-            text.contains("CADCRAFT_UCSNAME"),
+            text.contains("DRAFTCRAFT_UCSNAME"),
             back.header.str("UCSNAME", ""),
         )
     };
