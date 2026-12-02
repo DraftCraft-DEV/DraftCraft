@@ -128,21 +128,44 @@ pub(crate) struct SplineParts {
 /// the file holds is not a valid curve, and with how its fit points were spaced recovered from the
 /// knots. The DWG reader uses it too, so a spline means the same from either format.
 pub(crate) fn spline_from(p: SplineParts) -> Spline {
-    let fit_opts =
-        draftcraft_geom::FitOptions { knots: Default::default(), start_tangent: p.start_tangent, end_tangent: p.end_tangent, tolerance: p.tolerance }
-            .sanitized();
+    let closed = p.closed;
+    let mut fit = p.fit;
+    // AutoCAD ends a closed spline's fit points with the first again; here it is implied.
+    if closed && fit.len() > 3 && fit.first().zip(fit.last()).is_some_and(|(a, b)| a.near(*b, 1e-12)) {
+        fit.pop();
+    }
+    // AutoCAD writes no fit tolerance as 1e-10; read as a tolerance, an approximation could meet it.
+    let tolerance = if p.tolerance <= 1e-10 { 0.0 } else { p.tolerance };
+    // AutoCAD takes a 12/13 tangent with its length (for a closed spline, its tangent where it
+    // closes), keeps it through fit-point edits and writes it back as it read it.
+    let fit_opts = draftcraft_geom::FitOptions { knots: Default::default(), start_tangent: p.start_tangent, end_tangent: p.end_tangent, tolerance }
+        .sanitized_keeping_length();
     let degree = p.degree.clamp(1, 10);
-    let fit = p.fit;
-    let mut sp = Spline { degree, knots: p.knots, control: p.control, weights: p.weights, fit: fit.clone(), closed: p.closed, fit_opts };
+    let mut sp = Spline { degree, knots: p.knots, control: p.control, weights: p.weights, fit: fit.clone(), closed, fit_opts };
     if !sp.is_valid() && fit.len() >= 2 {
-        sp = Spline::fit_with(&fit, sp.closed, fit_opts);
+        sp = Spline::fit_with_end_derivatives(&fit, sp.closed, fit_opts);
     } else if !sp.is_valid() && sp.control.len() >= 2 {
         sp = Spline::from_control(sp.control.clone(), degree);
     } else if fit.len() >= 3 {
         // A file keeps the knots, not how they were spaced: recover it for later refits.
         sp.fit_opts.knots = sp.infer_knot_param();
     }
+    // The writer gives every closed spline its curve's tangents where it closes, but only one
+    // built as AutoCAD's closed fit spline keeps them (as `Spline::fit_with` stores them); for the
+    // others a refit takes none, before a save or after it.
+    if sp.closed && !keeps_closing_tangent(&sp) {
+        sp.fit_opts.start_tangent = None;
+        sp.fit_opts.end_tangent = None;
+    }
     sp
+}
+
+/// A closed spline that keeps a tangent where it closes: AutoCAD's closed fit spline, with three
+/// fit points or more, no kink (a fit point twice in a row) and clamped knots (periodic knots,
+/// square-root, uniform or within a fit tolerance, wrap round).
+fn keeps_closing_tangent(sp: &Spline) -> bool {
+    let kinked = sp.fit.windows(2).any(|w| w.first().zip(w.get(1)).is_some_and(|(a, b)| a.near(*b, 1e-12)));
+    sp.fit.len() >= 3 && !kinked && !sp.wraps()
 }
 
 pub(super) fn entity_with_table_budget(kind: &str, tags: &[Tag], table_cells_left: &mut usize) -> Option<(Common, EntityKind)> {
