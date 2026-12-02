@@ -831,7 +831,9 @@ impl crate::Session {
             && s.orthomode
             && !q.corner
         {
-            p = super::iso::ortho(&self.settings, b, p);
+            // The session's own settings (isometric snap on turns the grid snap off in `s`), along the UCS axes.
+            let so = crate::Settings { ucs_angle: s.ucs_angle, ..self.settings.clone() };
+            p = super::iso::ortho(&so, b, p);
         }
         CursorSnap { point: p, snap: None, track: None, wait }
     }

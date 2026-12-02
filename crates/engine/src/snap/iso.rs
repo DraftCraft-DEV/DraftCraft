@@ -144,11 +144,12 @@ fn nearest_axis(plane: IsoPlane, d: Vec2) -> Vec2 {
 /// Ortho without snapping: `p` constrained relative to `base` to the nearest axis of the current
 /// isometric plane (or to horizontal/vertical when isometric drafting is off).
 pub fn constrain(s: &Settings, base: Vec2, p: Vec2) -> Vec2 {
+    // Along the current UCS's axes (`s.ucs_angle`), the isometric ones turned with it.
     if !s.isodraft {
         return super::ortho_at(base, p, s.ucs_angle);
     }
     let a = if s.ucs_angle.is_finite() { s.ucs_angle } else { 0.0 };
-    let dir = nearest_axis(s.isoplane, p - base).rotate(a);
+    let dir = nearest_axis(s.isoplane, (p - base).rotate(-a)).rotate(a);
     let r = base + dir * (p - base).dot(dir);
     if r.is_finite() { r } else { p }
 }
