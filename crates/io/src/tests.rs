@@ -410,6 +410,69 @@ fn hostile_dxf_does_not_panic() {
             let _ = d.extents(&Space::Model);
         }
     }
+    // R12 binary DXF (1-byte group codes): empty, cut inside a tag, a 255 escape at the end.
+    let r12 = r12_binary_dxf();
+    let mut hostile: Vec<Vec<u8>> = (R12_SENTINEL.len()..r12.len()).filter_map(|n| r12.get(..n).map(<[u8]>::to_vec)).collect();
+    hostile.push([R12_SENTINEL, &[0, b'S', 0, 255]].concat());
+    hostile.push([R12_SENTINEL, &[0, b'S', 0, 255, 0x10]].concat());
+    for b in hostile {
+        if let Ok(d) = read(&b, "x.dxf") {
+            let _ = draftcraft_render::build(&d, &Space::Model, &draftcraft_render::Options::default());
+            let _ = d.extents(&Space::Model);
+        }
+    }
+}
+
+const R12_SENTINEL: &[u8] = b"AutoCAD Binary DXF\r\n\x1a\0";
+
+/// An R12 binary DXF (1-byte group codes) with a line, a circle and a text.
+fn r12_binary_dxf() -> Vec<u8> {
+    let mut b = R12_SENTINEL.to_vec();
+    let s = |b: &mut Vec<u8>, code: u8, v: &str| {
+        b.push(code);
+        b.extend_from_slice(v.as_bytes());
+        b.push(0);
+    };
+    let f = |b: &mut Vec<u8>, code: u8, v: f64| {
+        b.push(code);
+        b.extend_from_slice(&v.to_le_bytes());
+    };
+    s(&mut b, 0, "SECTION");
+    s(&mut b, 2, "HEADER");
+    s(&mut b, 9, "$ACADVER");
+    s(&mut b, 1, "AC1009");
+    s(&mut b, 0, "ENDSEC");
+    s(&mut b, 0, "SECTION");
+    s(&mut b, 2, "ENTITIES");
+    s(&mut b, 0, "LINE");
+    s(&mut b, 8, "0");
+    for (c, v) in [(10, 1.0), (20, 2.0), (30, 0.0), (11, 4.0), (21, 6.0), (31, 0.0)] {
+        f(&mut b, c, v);
+    }
+    s(&mut b, 0, "CIRCLE");
+    s(&mut b, 8, "0");
+    for (c, v) in [(10, 5.0), (20, 5.0), (30, 0.0), (40, 2.5)] {
+        f(&mut b, c, v);
+    }
+    s(&mut b, 0, "TEXT");
+    s(&mut b, 8, "0");
+    for (c, v) in [(10, 0.0), (20, 0.0), (30, 0.0), (40, 1.5)] {
+        f(&mut b, c, v);
+    }
+    s(&mut b, 1, "R12");
+    s(&mut b, 0, "ENDSEC");
+    s(&mut b, 0, "EOF");
+    b
+}
+
+#[test]
+fn r12_binary_dxf_reads_a_line_a_circle_and_text() {
+    let d = read(&r12_binary_dxf(), "r12.dxf").unwrap();
+    let ents: Vec<&EntityKind> = d.model.iter().map(|e| &e.kind).collect();
+    assert_eq!(ents.len(), 3, "{ents:?}");
+    assert!(ents.iter().any(|k| matches!(k, EntityKind::Line(l) if l.a == Vec3::new(1.0, 2.0, 0.0) && l.b == Vec3::new(4.0, 6.0, 0.0))));
+    assert!(ents.iter().any(|k| matches!(k, EntityKind::Circle(c) if c.center == Vec3::new(5.0, 5.0, 0.0) && c.radius == 2.5)));
+    assert!(ents.iter().any(|k| matches!(k, EntityKind::Text(t) if t.value == "R12" && t.height == 1.5)));
 }
 
 #[test]
