@@ -1144,6 +1144,12 @@ struct Kernel {
     faces: Vec<FacePcurves>,
 }
 
+/// The trims for a STEP file of its own, with no ACIS faces behind it: each face use's pcurve
+/// from the file where it has one, and the kernel's own fit where it has none.
+pub(crate) fn file_trims() -> impl Trims {
+    Kernel { faces: Vec::new() }
+}
+
 fn near(a: P3, b: P3) -> bool {
     let size = 1.0_f64.max(a.iter().chain(b.iter()).fold(0.0, |m, x| m.max(x.abs())));
     (0..3).all(|k| (a[k] - b[k]).abs() <= 1e-7 * size)
