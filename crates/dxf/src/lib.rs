@@ -94,6 +94,13 @@ impl Tag {
     pub fn str(&self) -> String {
         self.value.as_str()
     }
+    /// The text of a string or binary-chunk value without copying it; `None` for a number or flag.
+    pub fn str_ref(&self) -> Option<&str> {
+        match &self.value {
+            Value::Str(s) | Value::Hex(s) => Some(s),
+            _ => None,
+        }
+    }
     pub fn f64(&self) -> f64 {
         self.value.as_f64()
     }
@@ -256,7 +263,7 @@ fn mif_escape_at(chars: &[char], i: usize) -> Option<char> {
 /// escapes), and the `\M+nXXXX` sequences for double-byte East Asian characters. Malformed
 /// escapes, unpaired surrogates and unknown `\M+` code pages are kept as literal text.
 pub fn unescape_unicode(s: &str) -> String {
-    if !s.contains("\\U+") && !s.contains("\\M+") {
+    if !has_escape(s) {
         return s.to_string();
     }
     let mut out = String::with_capacity(s.len());
@@ -289,6 +296,16 @@ pub fn unescape_unicode(s: &str) -> String {
     out
 }
 
+/// [`unescape_unicode`] for a string the caller owns: without escapes (nearly always) it is
+/// returned as it is, with no copy.
+fn unescape_owned(s: String) -> String {
+    if has_escape(&s) { unescape_unicode(&s) } else { s }
+}
+
+fn has_escape(s: &str) -> bool {
+    s.contains("\\U+") || s.contains("\\M+")
+}
+
 pub fn parse_ascii(text: &str) -> Result<Vec<Tag>> {
     parse_ascii_counted(text, max_tags(), 0)
 }
@@ -310,16 +327,17 @@ fn parse_ascii_counted(text: &str, max_tags: usize, expected: usize) -> Result<V
         }
         let code: i32 = ct.parse().map_err(|_| DxfError::BadCode { line: ln + 1, text: ct.chars().take(40).collect() })?;
         let Some((_, val)) = lines.next() else { return Err(DxfError::Eof) };
-        let v = typed(code, val);
-        let v = match v {
-            Value::Str(s) => Value::Str(unescape_unicode(&s)),
+        let v = match typed(code, val) {
+            // Only text with a backslash can hold an escape; the rest moves in as it is.
+            Value::Str(s) => Value::Str(unescape_owned(s)),
             o => o,
         };
+        let eof = code == 0 && matches!(&v, Value::Str(s) if s == "EOF");
         tags.push(Tag { code, value: v });
         if tags.len() > max_tags {
             return Err(DxfError::TooLarge { tags: tags.len(), limit: max_tags });
         }
-        if code == 0 && tags.last().is_some_and(|t| t.str() == "EOF") {
+        if eof {
             break;
         }
     }
@@ -666,21 +684,39 @@ pub struct Section {
     pub tags: Vec<Tag>,
 }
 
-/// Split a tag stream into sections.
+/// Split a tag stream into sections, each with its own copy of its tags. A reader that keeps the
+/// stream while it reads should take [`section_slices`] instead.
 pub fn sections(tags: &[Tag]) -> Vec<Section> {
+    section_slices(tags).into_iter().map(|s| Section { name: s.name.to_string(), tags: s.tags.to_vec() }).collect()
+}
+
+/// A section borrowed from the tag stream it was split from: [`Section`] without the copy.
+#[derive(Clone, Copy, Debug)]
+pub struct SectionRef<'a> {
+    pub name: &'a str,
+    pub tags: &'a [Tag],
+}
+
+/// [`sections`] without copying the tags: each section is a slice of `tags`. A large file's tags
+/// take gigabytes (40 bytes a tag, 25 million tags in a 0.5 GB DXF), so a reader that holds the
+/// stream while it reads the sections takes them this way.
+///
+/// `SECTION`, `ENDSEC` and the section name are matched without trailing spaces, and a section
+/// cut short (no `ENDSEC`) ends at the `EOF`, which is not one of its records.
+pub fn section_slices(tags: &[Tag]) -> Vec<SectionRef<'_>> {
+    let is = |t: &Tag, word: &str| t.code == 0 && t.str_ref().is_some_and(|s| s.trim_end() == word);
     let mut out = Vec::new();
     let mut i = 0;
     while i < tags.len() {
-        let is_sec = tags.get(i).is_some_and(|t| t.code == 0 && t.str() == "SECTION");
-        if is_sec {
-            let name = tags.get(i + 1).filter(|t| t.code == 2).map(Tag::str).unwrap_or_default();
-            let start = i + 2;
+        if tags.get(i).is_some_and(|t| is(t, "SECTION")) {
+            let name = tags.get(i + 1).filter(|t| t.code == 2).and_then(Tag::str_ref).unwrap_or_default().trim_end();
+            let start = i.saturating_add(2);
             let mut j = start;
-            while j < tags.len() && !(tags.get(j).is_some_and(|t| t.code == 0 && t.str() == "ENDSEC")) {
+            while j < tags.len() && !tags.get(j).is_some_and(|t| is(t, "ENDSEC") || is(t, "EOF")) {
                 j += 1;
             }
-            out.push(Section { name, tags: tags.get(start..j).unwrap_or(&[]).to_vec() });
-            i = j + 1;
+            out.push(SectionRef { name, tags: tags.get(start..j).unwrap_or(&[]) });
+            i = j.saturating_add(1);
         } else {
             i += 1;
         }
@@ -690,15 +726,20 @@ pub fn sections(tags: &[Tag]) -> Vec<Section> {
 
 /// Split a run of tags into records starting at each code-0 tag: (type, tags after the 0).
 pub fn records(tags: &[Tag]) -> Vec<(String, Vec<Tag>)> {
-    let mut out: Vec<(String, Vec<Tag>)> = Vec::new();
-    for t in tags {
-        if t.code == 0 {
-            out.push((t.str(), Vec::new()));
-        } else if let Some(last) = out.last_mut() {
-            last.1.push(t.clone());
-        }
-    }
-    out
+    record_slices(tags).into_iter().map(|(kind, tags)| (kind, tags.to_vec())).collect()
+}
+
+/// [`records`] without copying the tags: each record's tags are a slice of `tags`.
+pub fn record_slices(tags: &[Tag]) -> Vec<(String, &[Tag])> {
+    let starts: Vec<usize> = tags.iter().enumerate().filter(|(_, t)| t.code == 0).map(|(i, _)| i).collect();
+    starts
+        .iter()
+        .enumerate()
+        .map(|(n, &i)| {
+            let end = starts.get(n + 1).copied().unwrap_or(tags.len());
+            (tags.get(i).map(Tag::str).unwrap_or_default(), tags.get(i + 1..end).unwrap_or(&[]))
+        })
+        .collect()
 }
 
 #[cfg(test)]
@@ -716,6 +757,74 @@ mod tests {
                 assert_eq!(back[1..], tags[..], "binary utf8={utf8} {text}");
             }
         }
+    }
+
+    #[test]
+    fn borrowed_sections_match_the_copies() {
+        let text = "999\nstray\n  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1015\n  0\nENDSEC\n  0\nSECTION\n  2\nENTITIES\n  5\n1A\n  0\nLINE\n  8\n0\n 10\n1.5\n  0\nCIRCLE\n 40\n2.0\n  0\nENDSEC\n  0\nEOF\n";
+        let tags = parse(text.as_bytes()).unwrap();
+        let (copies, slices) = (sections(&tags), section_slices(&tags));
+        assert_eq!(slices.iter().map(|s| s.name).collect::<Vec<_>>(), ["HEADER", "ENTITIES"]);
+        assert_eq!(copies.len(), slices.len());
+        for (c, s) in copies.iter().zip(&slices) {
+            assert_eq!(c.name, s.name);
+            assert_eq!(c.tags.as_slice(), s.tags);
+            let (rc, rs) = (records(&c.tags), record_slices(s.tags));
+            assert_eq!(rc.len(), rs.len());
+            for ((kc, tc), (ks, ts)) in rc.iter().zip(&rs) {
+                assert_eq!((kc, tc.as_slice()), (ks, *ts));
+            }
+        }
+        // Tags before the first record start none, as in `records`.
+        assert_eq!(record_slices(slices[1].tags).iter().map(|(k, _)| k.as_str()).collect::<Vec<_>>(), ["LINE", "CIRCLE"]);
+        assert_eq!(slices[1].tags[0].str_ref(), Some("1A"));
+        assert_eq!(Tag::f(10, 1.5).str_ref(), None);
+    }
+
+    #[test]
+    fn ascii_strings_without_escapes_move_in_and_escapes_still_decode() {
+        assert_eq!(unescape_owned("plain \\P text".to_string()), "plain \\P text");
+        assert_eq!(unescape_owned("a\\U+00E9b".to_string()), "a\u{e9}b");
+        let tags = parse("  1\nCaf\\U+00E9\n  1\nplain\n  0\nEOF\n  1\nafter\n".as_bytes()).unwrap();
+        assert_eq!(tags, vec![Tag::s(1, "Caf\u{e9}"), Tag::s(1, "plain"), Tag::s(0, "EOF")], "reading stops at the EOF");
+    }
+
+    #[test]
+    fn a_section_without_endsec_ends_at_eof() {
+        let tags = vec![Tag::s(0, "SECTION"), Tag::s(2, "ENTITIES"), Tag::s(0, "LINE"), Tag::s(8, "0"), Tag::s(0, "EOF")];
+        let secs = section_slices(&tags);
+        assert_eq!(secs.len(), 1);
+        assert_eq!(secs[0].name, "ENTITIES");
+        assert_eq!(secs[0].tags, &tags[2..4], "the EOF is not a record of the section");
+        assert_eq!(sections(&tags)[0].tags.as_slice(), &tags[2..4]);
+        // Cut off before any EOF: the section runs to the end of the stream.
+        let cut = &tags[..4];
+        assert_eq!(section_slices(cut)[0].tags, &tags[2..4]);
+        // A SECTION as the last tag, with no name, gives an empty section and no panic.
+        let last = [Tag::s(0, "SECTION")];
+        let secs = section_slices(&last);
+        assert_eq!((secs.len(), secs[0].name, secs[0].tags.len()), (1, "", 0));
+    }
+
+    #[test]
+    fn section_words_match_with_trailing_spaces() {
+        let tags = vec![
+            Tag::s(0, "SECTION  "),
+            Tag::s(2, "HEADER "),
+            Tag::s(9, "$ACADVER"),
+            Tag::s(0, "ENDSEC  "),
+            Tag::s(0, "SECTION"),
+            Tag::s(2, "ENTITIES"),
+            Tag::s(0, "LINE"),
+            Tag::s(0, "ENDSEC"),
+            Tag::s(0, "EOF "),
+        ];
+        let secs = section_slices(&tags);
+        assert_eq!(secs.iter().map(|s| s.name).collect::<Vec<_>>(), ["HEADER", "ENTITIES"]);
+        assert_eq!(secs[0].tags, &tags[2..3]);
+        assert_eq!(secs[1].tags, &tags[6..7]);
+        // A number under group 0 is not a section word.
+        assert!(section_slices(&[Tag::i(0, 1), Tag::s(2, "X")]).is_empty());
     }
 
     #[test]
