@@ -18,6 +18,7 @@ pub mod blockedit;
 pub mod capped_read;
 pub mod cmd;
 pub mod doc_path;
+pub mod fields;
 mod finite;
 pub mod grip_dims;
 pub mod grips;
@@ -66,6 +67,7 @@ pub use doc_state::{DocState, Snapshot};
 pub use error::{EngineError, Result};
 pub use last_used::{LastUsed, LeaderOrder, LeaderType, MLeaderOptions};
 pub use running::{PendingWindow, Running};
+pub use session::{LassoMode, PendingLasso};
 pub use settings::Settings;
 pub use view::{ModelTile, ModelTiles, View};
 
@@ -140,10 +142,15 @@ pub struct Session {
     pub clipboard: Vec<Entity>,
     pub clipboard_base: Vec2,
     pub pending_window: Option<PendingWindow>,
+    /// A lasso being dragged (PICKAUTO bit 4).
+    pub pending_lasso: Option<PendingLasso>,
     /// A selection mode typed at "Select objects" (W, C, F, WP, CP) collecting its points.
     pub select_mode: Option<select::SelectMode>,
     /// SIngle typed at "Select objects": the next selection ends the prompt.
     pub select_single: bool,
+    /// BOX typed at "Select objects": the next point starts a window (crossing when the other
+    /// corner is to its left), never a pick.
+    pub select_box: bool,
     pub untitled_counter: u32,
     /// The last dimension created (DIMCONTINUE / DIMBASELINE).
     pub last_dim: Option<Handle>,
@@ -159,6 +166,8 @@ pub struct Session {
     lisp_last: Option<std::result::Result<lisp::value::Value, String>>,
     /// What the last HATCHPICK kept (the Hatch and Gradient dialog's picks).
     pub hatch_picks: Option<cmd::hatch::HatchPicks>,
+    /// What the last DLGPICK kept (a dialog's point or objects: Block Definition, Field).
+    pub dialog_pick: Option<cmd::fieldcmd::DialogPick>,
     /// The object named with a point for the input a prompt picking one object is taking
     /// ([`Session::input_object`]): a pick at exactly that point picks that object
     /// ([`Session::pick_object`]).
@@ -211,8 +220,10 @@ impl Session {
             clipboard: Vec::new(),
             clipboard_base: Vec2::ZERO,
             pending_window: None,
+            pending_lasso: None,
             select_mode: None,
             select_single: false,
+            select_box: false,
             untitled_counter: 0,
             last_dim: None,
             last_used: LastUsed::default(),
@@ -221,6 +232,7 @@ impl Session {
             lisp: lisp::LispState::default(),
             lisp_last: None,
             hatch_picks: None,
+            dialog_pick: None,
             pick_hint: None,
             config_interface: cmd::config::HostInterface::default(),
         }
@@ -319,6 +331,9 @@ impl Session {
         ) {
             common.thickness = Some(d.header.f64("THICKNESS", 0.0)).filter(|t| t.is_finite()).unwrap_or(0.0);
         }
+        // Field codes in new text are kept and their values shown (FIELD).
+        let mut kind = kind;
+        crate::fields::capture(self, &mut common, &mut kind);
         let h = self.doc_mut()?.add(&space, common, kind)?;
         Ok(h)
     }

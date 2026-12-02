@@ -15,7 +15,16 @@ pub struct Preview {
 
 /// The preview of `d`; `None` when model space is empty or can't be drawn.
 pub fn preview(d: &Drawing) -> Option<Preview> {
-    let list = draftcraft_render::build(d, &Space::Model, &draftcraft_render::Options::default());
+    // Drawn at the detail of one preview pixel: curves within half a pixel, dashes shorter than
+    // two pixels continuous. At plot detail a large drawing took most of a DWG save.
+    let ext = d.extents(&Space::Model);
+    let pixel = ext.width().max(ext.height()) / f64::from(WIDTH);
+    let opts = if pixel.is_finite() && pixel > 0.0 {
+        draftcraft_render::Options { tolerance: pixel * 0.5, min_dash: pixel * 2.0, ..draftcraft_render::Options::default() }
+    } else {
+        draftcraft_render::Options::default()
+    };
+    let list = draftcraft_render::build(d, &Space::Model, &opts);
     let b = list.bounds;
     if b.is_empty() || !(b.width().is_finite() && b.height().is_finite()) {
         return None;
@@ -24,7 +33,8 @@ pub fn preview(d: &Drawing) -> Option<Preview> {
     let height = (f64::from(WIDTH) * ratio).round().clamp(16.0, f64::from(WIDTH)) as u32;
     let view = View::fit(&b, WIDTH, height, 0.05);
     // Without smoothing the picture has the drawing's own colours only, which a palette holds.
-    let pixmap = render(&list, &view, &RasterOptions { antialias: false, ..RasterOptions::default() })?;
+    // Lines are hairlines, stroked together rather than one by one.
+    let pixmap = render(&list, &view, &RasterOptions { antialias: false, hairline: 0.0, ..RasterOptions::default() })?;
     let png = pixmap.encode_png().ok()?;
     let rgb: Vec<[u8; 3]> = pixmap.data().as_chunks::<4>().0.iter().map(|p| [p[0], p[1], p[2]]).collect();
     let bmp = bitmap(&rgb, pixmap.width(), pixmap.height())?;
@@ -85,6 +95,29 @@ fn bitmap(rgb: &[[u8; 3]], width: u32, height: u32) -> Option<Vec<u8>> {
 #[cfg(test)]
 mod tests {
     use super::bitmap;
+
+    #[test]
+    fn a_huge_text_previews_quickly() {
+        use draftcraft_doc::{Common, Drawing, EntityKind, HAlign, Space, Text, VAlign};
+        let mut d = Drawing::new_imperial();
+        let text = Text {
+            insert: draftcraft_geom::Vec3::new(0.0, 0.0, 0.0),
+            align_pt: None,
+            height: 1.0,
+            value: "A".repeat(2_000_000),
+            rotation: 0.0,
+            width_factor: 1.0,
+            oblique: 0.0,
+            style: "Standard".into(),
+            halign: HAlign::Left,
+            valign: VAlign::Baseline,
+        };
+        let _ = d.add(&Space::Model, Common::default(), EntityKind::Text(text));
+        let t = std::time::Instant::now();
+        assert!(super::preview(&d).is_some());
+        // Shaped only up to the cap: before it, two million glyphs took seconds and gigabytes.
+        assert!(t.elapsed().as_secs() < 20, "preview took {:?}", t.elapsed());
+    }
 
     #[test]
     fn a_bitmap_holds_its_colours_bottom_row_first() {

@@ -5,7 +5,7 @@ use super::text::{attdef, attrib_modes, attrib_props, mtext_from, multiline_attr
 use super::{
     Arc, Attrib, Circle, Common, DimKind, Dimension, Ellipse, EntityKind, Face3d, Handle, HashMap, Helix, HelixConstrain, Insert, Leader, Line,
     LwPolyline, MAX_FRAME_CHARS, Point, PolyVertex, Polyline3d, RawTag, RayLine, Rx, Solid, Spline, Table, TableCell, Tag, Tolerance, Unknown, Vec2,
-    Vec3, Viewport, Wipeout, records,
+    Vec3, Viewport, Wipeout, record_slices,
 };
 use draftcraft_doc::PolyfaceMesh;
 
@@ -128,21 +128,44 @@ pub(crate) struct SplineParts {
 /// the file holds is not a valid curve, and with how its fit points were spaced recovered from the
 /// knots. The DWG reader uses it too, so a spline means the same from either format.
 pub(crate) fn spline_from(p: SplineParts) -> Spline {
-    let fit_opts =
-        draftcraft_geom::FitOptions { knots: Default::default(), start_tangent: p.start_tangent, end_tangent: p.end_tangent, tolerance: p.tolerance }
-            .sanitized();
+    let closed = p.closed;
+    let mut fit = p.fit;
+    // AutoCAD ends a closed spline's fit points with the first again; here it is implied.
+    if closed && fit.len() > 3 && fit.first().zip(fit.last()).is_some_and(|(a, b)| a.near(*b, 1e-12)) {
+        fit.pop();
+    }
+    // AutoCAD writes no fit tolerance as 1e-10; read as a tolerance, an approximation could meet it.
+    let tolerance = if p.tolerance <= 1e-10 { 0.0 } else { p.tolerance };
+    // AutoCAD takes a 12/13 tangent with its length (for a closed spline, its tangent where it
+    // closes), keeps it through fit-point edits and writes it back as it read it.
+    let fit_opts = draftcraft_geom::FitOptions { knots: Default::default(), start_tangent: p.start_tangent, end_tangent: p.end_tangent, tolerance }
+        .sanitized_keeping_length();
     let degree = p.degree.clamp(1, 10);
-    let fit = p.fit;
-    let mut sp = Spline { degree, knots: p.knots, control: p.control, weights: p.weights, fit: fit.clone(), closed: p.closed, fit_opts };
+    let mut sp = Spline { degree, knots: p.knots, control: p.control, weights: p.weights, fit: fit.clone(), closed, fit_opts };
     if !sp.is_valid() && fit.len() >= 2 {
-        sp = Spline::fit_with(&fit, sp.closed, fit_opts);
+        sp = Spline::fit_with_end_derivatives(&fit, sp.closed, fit_opts);
     } else if !sp.is_valid() && sp.control.len() >= 2 {
         sp = Spline::from_control(sp.control.clone(), degree);
     } else if fit.len() >= 3 {
         // A file keeps the knots, not how they were spaced: recover it for later refits.
         sp.fit_opts.knots = sp.infer_knot_param();
     }
+    // The writer gives every closed spline its curve's tangents where it closes, but only one
+    // built as AutoCAD's closed fit spline keeps them (as `Spline::fit_with` stores them); for the
+    // others a refit takes none, before a save or after it.
+    if sp.closed && !keeps_closing_tangent(&sp) {
+        sp.fit_opts.start_tangent = None;
+        sp.fit_opts.end_tangent = None;
+    }
     sp
+}
+
+/// A closed spline that keeps a tangent where it closes: AutoCAD's closed fit spline, with three
+/// fit points or more, no kink (a fit point twice in a row) and clamped knots (periodic knots,
+/// square-root, uniform or within a fit tolerance, wrap round).
+fn keeps_closing_tangent(sp: &Spline) -> bool {
+    let kinked = sp.fit.windows(2).any(|w| w.first().zip(w.get(1)).is_some_and(|(a, b)| a.near(*b, 1e-12)));
+    sp.fit.len() >= 3 && !kinked && !sp.wraps()
 }
 
 pub(super) fn entity_with_table_budget(kind: &str, tags: &[Tag], table_cells_left: &mut usize) -> Option<(Common, EntityKind)> {
@@ -202,7 +225,9 @@ pub(super) fn entity_with_table_budget(kind: &str, tags: &[Tag], table_cells_lef
             let ty = t.i(70).unwrap_or(0) & 0x0f;
             // The groups of the type's own subclass: the arc-length and jogged radius
             // dimensions reuse 70, 71 and 40 there with meanings of their own.
-            let own = |marker: &str| T(tags.iter().position(|g| g.code == 100 && g.str() == marker).and_then(|i| tags.get(i + 1..)).unwrap_or(&[]));
+            let own = |marker: &str| {
+                T(tags.iter().position(|g| g.code == 100 && g.str_ref() == Some(marker)).and_then(|i| tags.get(i + 1..)).unwrap_or(&[]))
+            };
             let mut marks = draftcraft_doc::DimMarks::default();
             let (mut p13, mut p14, mut p15) = (t.p(13), t.p(14), t.p(15));
             let kind = match kind {
@@ -358,7 +383,7 @@ pub(super) fn entity_with_table_budget(kind: &str, tags: &[Tag], table_cells_lef
 /// title/header flags, text height and style name from xdata when present.
 pub(super) fn acad_table(tags: &[Tag], table_cells_left: &mut usize) -> Table {
     const MAX_CELLS: usize = 1_000_000;
-    let start = tags.iter().position(|x| x.code == 100 && x.str() == "AcDbTable").unwrap_or(0);
+    let start = tags.iter().position(|x| x.code == 100 && x.str_ref() == Some("AcDbTable")).unwrap_or(0);
     let tail = tags.get(start..).unwrap_or(&[]);
     let first_cell = tail.iter().position(|x| x.code == 171).unwrap_or(tail.len());
     let head = T(tail.get(..first_cell).unwrap_or(&[]));
@@ -453,7 +478,7 @@ pub(super) fn acad_table(tags: &[Tag], table_cells_left: &mut usize) -> Table {
 pub(crate) fn table_from(insert: Vec3, col_widths: Vec<f64>, row_heights: Vec<f64>, cells: Vec<Vec<TableCell>>, tags: &[Tag]) -> Table {
     let cols = col_widths.len();
     let x = crate::dxf_ext::xdata(tags, crate::dxf_ext::APP);
-    let ours = x.iter().position(|t| t.code == 1000 && t.str() == "TABLE").map(|p| x.get(p + 1..).unwrap_or(&[]));
+    let ours = x.iter().position(|t| t.code == 1000 && t.str_ref() == Some("TABLE")).map(|p| x.get(p + 1..).unwrap_or(&[]));
     let (title, header, text_height, style) = match ours {
         Some(o) => {
             let flags: Vec<i64> = o.iter().filter(|t| t.code == 1070).map(Tag::i64).collect();
@@ -472,10 +497,10 @@ pub(crate) fn table_from(insert: Vec3, col_widths: Vec<f64>, row_heights: Vec<f6
 
 /// The plot style names of a file: the entries of the `ACAD_PLOTSTYLENAME` dictionary of the
 /// named object dictionary (the first object), by placeholder handle.
-pub(super) fn plot_style_names(secs: &[draftcraft_dxf::Section]) -> HashMap<String, String> {
+pub(super) fn plot_style_names(secs: &[draftcraft_dxf::SectionRef<'_>]) -> HashMap<String, String> {
     let mut out = HashMap::new();
     let Some(objects) = secs.iter().find(|s| s.name == "OBJECTS") else { return out };
-    let recs = records(&objects.tags);
+    let recs = record_slices(objects.tags);
     let entries = |tags: &[Tag]| {
         let mut v: Vec<(String, String)> = Vec::new();
         let mut name: Option<String> = None;
@@ -518,7 +543,7 @@ pub(super) fn entity_plot_style(tags: &[Tag], rx: &Rx) -> Option<String> {
             if in_entity {
                 break;
             }
-            in_entity = t.str() == "AcDbEntity";
+            in_entity = t.str_ref() == Some("AcDbEntity");
         } else if in_entity {
             match t.code {
                 390 => return rx.pstyles.get(&t.str().trim().to_ascii_uppercase()).cloned(),
@@ -557,7 +582,7 @@ pub(super) fn entity_extras(kind: &str, tags: &[Tag], h: Handle, k: &mut EntityK
             if let Some(b) = t.s(2) {
                 rx.table_blocks.insert(b.to_ascii_uppercase());
             }
-            let ours = crate::dxf_ext::xdata(tags, crate::dxf_ext::APP).iter().any(|t| t.code == 1000 && t.str() == "TABLE");
+            let ours = crate::dxf_ext::xdata(tags, crate::dxf_ext::APP).iter().any(|t| t.code == 1000 && t.str_ref() == Some("TABLE"));
             if !ours {
                 rx.table_style_fix.push((h, t.s(342).map(|sh| sh.trim().to_ascii_uppercase()).unwrap_or_default()));
             }
@@ -595,7 +620,7 @@ pub(super) fn entity_extras(kind: &str, tags: &[Tag], h: Handle, k: &mut EntityK
 /// can't be placed are counted in `skipped`.
 /// The entity of a POLYLINE, with its mesh faces (advancing `i` past its VERTEX records). `None`
 /// for a mesh without faces.
-pub(super) fn polyline_entity(recs: &[(String, Vec<Tag>)], i: &mut usize, t: &T) -> Option<(Common, EntityKind, Vec<EntityKind>)> {
+pub(super) fn polyline_entity(recs: &[(String, &[Tag])], i: &mut usize, t: &T) -> Option<(Common, EntityKind, Vec<EntityKind>)> {
     let flags = t.i(70).unwrap_or(0);
     let mut pts: Vec<(Vec3, f64, f64, f64)> = Vec::new();
     // Polyface face records (VERTEX 70 bit 128 without 64): vertex indices 71–74.
@@ -653,7 +678,7 @@ pub(super) fn polyline_entity(recs: &[(String, Vec<Tag>)], i: &mut usize, t: &T)
 }
 
 /// The ATTRIB records after an INSERT, advancing `i` past them and their SEQEND.
-pub(super) fn insert_attribs(recs: &[(String, Vec<Tag>)], i: &mut usize, ins_layer: &str) -> Vec<Attrib> {
+pub(super) fn insert_attribs(recs: &[(String, &[Tag])], i: &mut usize, ins_layer: &str) -> Vec<Attrib> {
     let mut attribs = Vec::new();
     while let Some((k2, t2)) = recs.get(*i) {
         if k2 == "ATTRIB" {
@@ -722,8 +747,8 @@ pub(crate) fn mesh_faces_of(verts: &[Vec3], size: Option<(i64, i64)>, smooth: Op
 /// handedness and constraint after the AcDbHelix marker; the top radius is how far the end of its
 /// spline (AcDbSpline: the last control point, else fit point) lies from the axis.
 pub(crate) fn helix(tags: &[Tag]) -> Helix {
-    let hs = tags.iter().position(|t| t.code == 100 && t.str() == "AcDbHelix").unwrap_or(tags.len());
-    let ss = tags.iter().position(|t| t.code == 100 && t.str() == "AcDbSpline").unwrap_or(0).min(hs);
+    let hs = tags.iter().position(|t| t.code == 100 && t.str_ref() == Some("AcDbHelix")).unwrap_or(tags.len());
+    let ss = tags.iter().position(|t| t.code == 100 && t.str_ref() == Some("AcDbSpline")).unwrap_or(0).min(hs);
     let spline = tags.get(ss..hs).unwrap_or(&[]);
     let t = T(tags.get(hs..).unwrap_or(&[]));
     // The last point of the spline (3D) with group `code`.

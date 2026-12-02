@@ -1,7 +1,8 @@
 name: Packages
 
 # Builds every DraftCraft package: macOS (Apple silicon and Intel DMG and CLI zip), Windows (x64
-# and arm64 installer and zip) and Linux (x86_64 and aarch64 AppImage and .deb). Windows arm64 is
+# and arm64 installer and zip) and Linux (x86_64 and aarch64 AppImage, .deb, .rpm and
+# Arch Linux package). Windows arm64 is
 # cross-compiled on an x86_64 runner and macOS Intel on an Apple-silicon one; Linux aarch64 builds
 # on an ARM runner. The files carry no version in their
 # names, so releases/latest/download/<name> always gives the newest.
@@ -33,7 +34,7 @@ concurrency:
 env:
   CARGO_TERM_COLOR: always
   # Open-licensed (SIL OFL 1.1) interface fonts embedded in the build; their licences ship in the packages.
-  CRAFT_FONTS_REF: b076417b5880bd4154bd22f00695b1d28c6bea83
+  CRAFT_FONTS_REF: baf0f2ccd1745893aa6337a35141ec12a23d4fc1
 
 jobs:
   linux:
@@ -98,8 +99,10 @@ jobs:
           mkdir -p dist/upload
           # ARCH (from the matrix) picks appimagetool and the AppImage runtime for this processor.
           packaging/linux/appimage.sh "target/$TARGET/release" "dist/upload/draftcraft-linux-$ARCH.AppImage"
-          DIST="$PWD/dist/deb" packaging/linux/package.sh --skip-build --target "$TARGET" --formats deb
+          DIST="$PWD/dist/deb" packaging/linux/package.sh --skip-build --target "$TARGET" --formats "deb rpm archlinux"
           cp dist/deb/draftcraft-*-linux-"$ARCH".deb "dist/upload/draftcraft-linux-$ARCH.deb"
+          cp dist/deb/draftcraft-*-linux-"$ARCH".rpm "dist/upload/draftcraft-linux-$ARCH.rpm"
+          cp dist/deb/draftcraft-*-linux-"$ARCH".pkg.tar.zst "dist/upload/draftcraft-linux-$ARCH.pkg.tar.zst"
           ls -l dist/upload
       - name: Check the .deb
         run: |
@@ -125,6 +128,39 @@ jobs:
           fi
           # The AppImage starts its CLI (extracted: CI runners have no FUSE).
           APPIMAGE_EXTRACT_AND_RUN=1 "dist/upload/draftcraft-linux-$ARCH.AppImage" cli --version
+      - name: Check the .rpm on Fedora
+        run: |
+          set -euo pipefail
+          # A real install with dnf, which pulls the package's dependencies from Fedora's repositories.
+          docker run --rm -v "$PWD/dist/upload:/pkg:ro" -e ARCH fedora:41 bash -euxc '
+            dnf install -y --setopt=install_weak_deps=False "/pkg/draftcraft-linux-$ARCH.rpm"
+            test "$(rpm -q --qf "%{ARCH}" draftcraft)" = "$ARCH"
+            test -x /usr/bin/draftcraft
+            test -f /usr/share/applications/dev.skryx.draftcraft.desktop
+            test -f /usr/share/mime/packages/dev.skryx.draftcraft.xml
+            test -f /usr/share/icons/hicolor/256x256/apps/dev.skryx.draftcraft.png
+            draftcraft-cli --version
+            dnf remove -y draftcraft
+            test ! -e /usr/bin/draftcraft
+          '
+      - name: Check the Arch Linux package
+        # Arch's official image is x86_64 only.
+        if: matrix.arch == 'x86_64'
+        run: |
+          set -euo pipefail
+          # pacman -U installs the file and pulls its dependencies from Arch's repositories.
+          docker run --rm -v "$PWD/dist/upload:/pkg:ro" archlinux:latest bash -euxc '
+            pacman -Syu --noconfirm
+            pacman -U --noconfirm /pkg/draftcraft-linux-x86_64.pkg.tar.zst
+            pacman -Qi draftcraft
+            test -x /usr/bin/draftcraft
+            test -f /usr/share/applications/dev.skryx.draftcraft.desktop
+            test -f /usr/share/mime/packages/dev.skryx.draftcraft.xml
+            test -f /usr/share/icons/hicolor/256x256/apps/dev.skryx.draftcraft.png
+            draftcraft-cli --version
+            pacman -R --noconfirm draftcraft
+            test ! -e /usr/bin/draftcraft
+          '
       - uses: actions/upload-artifact@v4
         with:
           name: linux-${{ matrix.arch }}
@@ -181,7 +217,9 @@ jobs:
           version="$(awk '/^\[/{p=($0=="[workspace.package]");next} p&&$1=="version"{gsub(/[" ]/,"",$3);print $3;exit}' Cargo.toml)"
           stage="target/windows-package/${{ matrix.arch }}"
           mkdir -p dist/upload
-          cp "dist/release/draftcraft-$version-windows-${{ matrix.arch }}.msi" "dist/upload/draftcraft-windows-${{ matrix.arch }}.msi"
+          # The setup .exe (the MSI inside) is the installer people download, and what Update Now runs
+          # for installed copies (crates/ui-egui/src/self_update.rs). The bare MSI isn't uploaded.
+          cp "dist/release/draftcraft-$version-windows-${{ matrix.arch }}-setup.exe" "dist/upload/draftcraft-windows-${{ matrix.arch }}-setup.exe"
           # The zip in-app updates of unzipped copies read: a DraftCraft/ folder with DraftCraft.exe
           # (crates/ui-egui/src/self_update.rs). The same signed binaries as the installer.
           dir="dist/zip/DraftCraft"
@@ -192,17 +230,48 @@ jobs:
           cp "$stage/draftcraft-cli.exe" "$dir/draftcraft-cli.exe"
           (cd dist/zip && 7z a -tzip "../upload/draftcraft-windows-${{ matrix.arch }}.zip" DraftCraft > /dev/null)
           ls -l dist/upload
-      - name: Install, check and uninstall the installer
-        # A real install on this throwaway runner, for this account (no administrator), as a
-        # double-click with the default choice does. The arm64 package can't run here.
+      - name: Update over DraftCraft 2.2.2
+        # 2.2.2 and earlier used the upgrade code DraftCraft shared with CADCraft (#35). The new
+        # setup must replace such a copy (as Update Now runs it), leaving one DraftCraft, not two.
         if: matrix.arch == 'x64'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $msi = (Resolve-Path 'dist/upload/draftcraft-windows-x64.msi').Path
+          $old = Join-Path $env:RUNNER_TEMP 'draftcraft-2.2.2-setup.exe'
+          Invoke-WebRequest 'https://github.com/DraftCraft-DEV/DraftCraft/releases/download/v2.2.2/draftcraft-windows-x64-setup.exe' -OutFile $old
+          $p = Start-Process $old -ArgumentList @('/quiet') -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "installing 2.2.2 failed: $($p.ExitCode)" }
+          $installer = New-Object -ComObject WindowsInstaller.Installer
+          $legacy = '{119D7D76-0167-4A9E-8F37-09DA0235F68E}'
+          $current = '{' + (Get-Content packaging/windows/install-policy.json -Raw | ConvertFrom-Json).upgradeCode + '}'
+          if (@($installer.RelatedProducts($legacy)).Count -ne 1) { throw '2.2.2 did not install' }
+          $setup = (Resolve-Path 'dist/upload/draftcraft-windows-x64-setup.exe').Path
+          $log = Join-Path $env:RUNNER_TEMP 'upgrade.log'
+          $p = Start-Process $setup -ArgumentList @('/quiet', '--scope', 'user', '/log', "`"$log`"") -Wait -PassThru
+          if ($p.ExitCode -ne 0) { if (Test-Path $log) { Get-Content $log -Tail 80 }; throw "update failed: $($p.ExitCode)" }
+          $left = @($installer.RelatedProducts($legacy)).Count
+          $now = @($installer.RelatedProducts($current)).Count
+          if ($left -ne 0) { Get-Content $log -Tail 80; throw "the update left DraftCraft 2.2.2 installed beside the new one" }
+          if ($now -ne 1) { throw "expected one new DraftCraft, found $now" }
+          $exe = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\App Paths\draftcraft.exe').'(default)'
+          if (-not (Test-Path $exe)) { throw "App Paths names a missing exe after the update: $exe" }
+          $msi = (Resolve-Path 'dist/release/draftcraft-*-windows-x64.msi').Path
+          $p = Start-Process msiexec.exe -ArgumentList @('/x', "`"$msi`"", '/qn') -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "uninstall failed: $($p.ExitCode)" }
+          Write-Output 'the new setup replaced DraftCraft 2.2.2 and left one copy'
+      - name: Install, check and uninstall the installer
+        # A real install on this throwaway runner, for this account (no administrator), as a
+        # double-click with the default choice does, through the setup .exe people download.
+        # The arm64 package can't run here.
+        if: matrix.arch == 'x64'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = (Resolve-Path 'dist/upload/draftcraft-windows-x64-setup.exe').Path
+          $msi = (Resolve-Path 'dist/release/draftcraft-*-windows-x64.msi').Path
           $log = Join-Path $env:RUNNER_TEMP 'install.log'
-          $p = Start-Process msiexec.exe -ArgumentList @('/i', "`"$msi`"", '/qn', '/l*v', "`"$log`"") -Wait -PassThru
-          if ($p.ExitCode -ne 0) { Get-Content $log -Tail 80; throw "install failed: $($p.ExitCode)" }
+          $p = Start-Process $setup -ArgumentList @('/quiet', '/log', "`"$log`"") -Wait -PassThru
+          if ($p.ExitCode -ne 0) { if (Test-Path $log) { Get-Content $log -Tail 80 }; throw "install failed: $($p.ExitCode)" }
           $exe = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\App Paths\draftcraft.exe').'(default)'
           if (-not (Test-Path $exe)) { throw "App Paths names a missing exe: $exe" }
           Write-Output "installed: $exe"
@@ -217,6 +286,19 @@ jobs:
           if ((Get-ItemProperty 'HKCU:\Software\RegisteredApplications').DraftCraft -ne 'Software\DraftCraft\Capabilities') { throw 'not in RegisteredApplications' }
           & (Join-Path (Split-Path $exe) 'draftcraft-cli.exe') --version
           if ($LASTEXITCODE -ne 0) { throw 'draftcraft-cli --version failed' }
+          # Update Now's run: the setup waits for the app (here a stand-in process) to quit, installs
+          # over the copy for this account, then starts the program it was given again.
+          $app = Start-Process ping.exe -ArgumentList @('-n', '4', '127.0.0.1') -WindowStyle Hidden -PassThru
+          $marker = Join-Path $env:RUNNER_TEMP 'relaunched.txt'
+          $relaunch = Join-Path $env:RUNNER_TEMP 'relaunch.cmd'
+          Set-Content $relaunch "@echo relaunched> `"$marker`""
+          $log = Join-Path $env:RUNNER_TEMP 'update.log'
+          $p = Start-Process $setup -ArgumentList @('/quiet', '--scope', 'user', '--after', $app.Id, '--relaunch', "`"$relaunch`"", '/log', "`"$log`"") -Wait -PassThru
+          if (-not $app.HasExited) { throw 'the setup installed before the app had quit' }
+          if ($p.ExitCode -ne 0) { if (Test-Path $log) { Get-Content $log -Tail 80 }; throw "update failed: $($p.ExitCode)" }
+          Start-Sleep -Seconds 2
+          if (-not (Test-Path $marker)) { throw 'the setup did not start the app again' }
+          if (-not (Test-Path $exe)) { throw "the update left no $exe" }
           $p = Start-Process msiexec.exe -ArgumentList @('/x', "`"$msi`"", '/qn') -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "uninstall failed: $($p.ExitCode)" }
           if (Test-Path $exe) { throw "uninstall left $exe" }

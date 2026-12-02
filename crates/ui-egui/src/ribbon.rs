@@ -601,8 +601,13 @@ const TABS: &[RibbonTab] = &[
             RibbonPanel {
                 title: "Data",
                 cols: &[
+                    Large(b(Icon::Field, "field", "Field")),
                     Large(b(Icon::Table, "datalink", "Data Link")),
-                    Small(&[b(Icon::Table, "dataextraction", "Extract Data"), b(Icon::Redo, "datalinkupdate", "Update Fields")]),
+                    Small(&[
+                        b(Icon::Redo, "updatefield", "Update Fields"),
+                        b(Icon::Table, "dataextraction", "Extract Data"),
+                        b(Icon::Redo, "datalinkupdate", "Update Data Links"),
+                    ]),
                 ],
             },
         ],
@@ -1032,7 +1037,7 @@ pub(crate) fn icon_for(cmd: &str) -> Option<Icon> {
     tabs().flat_map(|t| t.panels.iter()).flat_map(all_tools).find(|(_, c, _)| c.eq_ignore_ascii_case(cmd)).map(|(icon, _, _)| icon)
 }
 
-fn all_tools(panel: &RibbonPanel) -> Vec<Tool> {
+pub(crate) fn all_tools(panel: &RibbonPanel) -> Vec<Tool> {
     let mut out: Vec<Tool> = Vec::new();
     let mut push = |b: &Btn| {
         out.push((b.icon, b.cmd, b.label));
@@ -1334,8 +1339,19 @@ fn app_bar(app: &mut CadApp, ui: &mut egui::Ui, bar: Rect, out: &mut Out) {
     let p = ui.painter().clone();
     let cy = bar.center().y;
     let mut x = bar.left() + if app.integrated_titlebar { MAC_CONTENT_LEFT } else { 8.0 };
+    // Right to left, the bar is laid out left to right and each rect reflected: the application
+    // button and Quick Access Toolbar at the right, the search box at the left. The window
+    // buttons of an integrated macOS title bar stay at the left, so the mirror leaves them room.
+    let rtl = ui.style().right_to_left;
+    let within = if rtl && app.integrated_titlebar { Rect::from_min_max(pos2(bar.left() + MAC_CONTENT_LEFT - 8.0, bar.top()), bar.max) } else { bar };
+    if rtl && app.integrated_titlebar {
+        x = within.left() + 8.0;
+    }
+    let f = |r: Rect| flip(rtl, within, r);
+    let fx = |px: f32| if rtl { within.left() + within.right() - px } else { px };
     // Application button and menu.
-    let ab = Rect::from_min_size(pos2(x, cy - 11.0), vec2(36.0, 22.0));
+    let ab_ltr = Rect::from_min_size(pos2(x, cy - 11.0), vec2(36.0, 22.0));
+    let ab = f(ab_ltr);
     let aresp = ui.interact(ab, ui.scope_id().with("app_button"), Sense::click());
     paint_app_button(&p, ab, aresp.hovered());
     icons::describe_control(ui, &aresp, "Application Menu", None, false);
@@ -1362,28 +1378,35 @@ fn app_bar(app: &mut CadApp, ui: &mut egui::Ui, bar: Rect, out: &mut Out) {
         });
     });
     aresp.on_hover_text(crate::tl!("Application Menu"));
-    x = ab.right() + 10.0;
+    x = ab_ltr.right() + 10.0;
     // Quick Access Toolbar.
     for (icon, cmd, label) in &qat_tools(app) {
         if !known(cmd) {
             continue;
         }
-        let br = Rect::from_min_size(pos2(x, cy - 12.0), vec2(24.0, 24.0));
+        let br = f(Rect::from_min_size(pos2(x, cy - 12.0), vec2(24.0, 24.0)));
         let resp = hit(ui, br, ui.scope_id().with(("qat", *cmd)), label, cmd, true);
-        icons::paint(&p, br.shrink(3.5), *icon, false);
+        // Undo's arrow points back, which is to the right in a right-to-left interface.
+        let icon = match (rtl, icon) {
+            (true, Icon::Undo) => Icon::Redo,
+            (true, Icon::Redo) => Icon::Undo,
+            (_, icon) => *icon,
+        };
+        icons::paint(&p, br.shrink(3.5), icon, false);
         if resp.clicked() {
             out.command = Some(cmd);
         }
         x += 26.0;
         if *cmd == "u" || *cmd == "redo" {
             // Undo and Redo carry a history arrow in the Windows toolbar.
-            arrow(&p, pos2(x + 1.0, cy), t.text_dim);
+            arrow(&p, pos2(fx(x + 1.0), cy), t.text_dim);
             x += 8.0;
         }
     }
     // Workspace switcher.
     x += 8.0;
-    let ws = Rect::from_min_size(pos2(x, cy - 11.0), vec2(170.0, 22.0));
+    let ws_ltr = Rect::from_min_size(pos2(x, cy - 11.0), vec2(170.0, 22.0));
+    let ws = f(ws_ltr);
     let wresp = ui.interact(ws, ui.scope_id().with("workspace"), Sense::click());
     p.rect_filled(ws, 2.0, if wresp.hovered() { t.control } else { t.chrome_dark });
     p.rect_stroke(ws, 2.0, Stroke::new(1.0, t.border), egui::StrokeKind::Inside);
@@ -1392,53 +1415,33 @@ fn app_bar(app: &mut CadApp, ui: &mut egui::Ui, bar: Rect, out: &mut Out) {
         Some(b) => crate::i18n::t(b).to_string(),
         None => current.clone(),
     };
-    p.with_clip_rect(ws.shrink(2.0)).text(pos2(ws.left() + 7.0, cy), Align2::LEFT_CENTER, shown, label_font(), t.text);
-    arrow(&p, pos2(ws.right() - 9.0, cy), t.text);
+    let (text_at, text_align, arrow_x) = if rtl {
+        (pos2(ws.right() - 7.0, cy), Align2::RIGHT_CENTER, ws.left() + 9.0)
+    } else {
+        (pos2(ws.left() + 7.0, cy), Align2::LEFT_CENTER, ws.right() - 9.0)
+    };
+    p.with_clip_rect(ws.shrink(2.0)).text(text_at, text_align, shown, label_font(), t.text);
+    arrow(&p, pos2(arrow_x, cy), t.text);
     icons::describe_control(ui, &wresp, "Workspace", None, false);
-    let names = crate::workspaces::names(app);
-    let mut switch_to: Option<String> = None;
-    egui::Popup::menu(&wresp).show(|ui| {
-        for n in &names {
-            let label = match crate::workspaces::built_in(n) {
-                Some(b) => crate::i18n::t(b).to_string(),
-                None => n.clone(),
-            };
-            if ui.selectable_label(*n == current, label).clicked() && *n != current {
-                switch_to = Some(n.clone());
-                ui.close();
-            }
-        }
-        crate::workspaces::show_unavailable(app, ui);
-        ui.separator();
-        if ui.button(crate::tl!("Save Current As...")).clicked() {
-            out.command = Some("cui");
-            ui.close();
-        }
-        if ui.button(crate::tl!("Customize...")).clicked() {
-            out.command = Some("cui");
-            ui.close();
-        }
-        if ui.button(crate::tl!("Reset Palettes")).clicked() {
-            out.command = Some("ui.dock.reset");
-            ui.close();
-        }
-    });
-    if let Some(n) = switch_to
-        && let Err(e) = crate::workspaces::set_current(app, &n)
-    {
-        app.set_status(e);
+    if let Some(c) = crate::workspaces::switch_menu(app, &wresp) {
+        out.command = Some(c);
     }
-    let qat_end = ws.right() + 14.0;
+    let qat_end = ws_ltr.right() + 14.0;
     // Search box on the right: typed text runs as a command, like the command line.
     let search_w = 220.0;
-    let sr = Rect::from_min_size(pos2(bar.right() - search_w - 14.0, cy - 11.0), vec2(search_w, 22.0));
-    if sr.left() > qat_end + 120.0 {
+    let sr_ltr = Rect::from_min_size(pos2(within.right() - search_w - 14.0, cy - 11.0), vec2(search_w, 22.0));
+    let sr = f(sr_ltr);
+    if sr_ltr.left() > qat_end + 120.0 {
         let id = ui.scope_id().with("ribbon_search");
         let mut scratch: Scratch = ui.data(|d| d.get_temp(id)).unwrap_or_default();
         p.rect_filled(sr, 2.0, t.field);
         p.rect_stroke(sr, 2.0, Stroke::new(1.0, t.border), egui::StrokeKind::Inside);
-        icons::paint(&p, Rect::from_center_size(pos2(sr.right() - 12.0, cy), vec2(14.0, 14.0)), Icon::Search, false);
-        let field = Rect::from_min_max(sr.min + vec2(4.0, 2.0), sr.max - vec2(24.0, 2.0));
+        let (icon_x, field) = if rtl {
+            (sr.left() + 12.0, Rect::from_min_max(sr.min + vec2(24.0, 2.0), sr.max - vec2(4.0, 2.0)))
+        } else {
+            (sr.right() - 12.0, Rect::from_min_max(sr.min + vec2(4.0, 2.0), sr.max - vec2(24.0, 2.0)))
+        };
+        icons::paint(&p, Rect::from_center_size(pos2(icon_x, cy), vec2(14.0, 14.0)), Icon::Search, false);
         let resp = ui.put(
             field,
             egui::TextEdit::singleline(&mut scratch.search)
@@ -1460,15 +1463,13 @@ fn app_bar(app: &mut CadApp, ui: &mut egui::Ui, bar: Rect, out: &mut Out) {
         ui.data_mut(|d| d.insert_temp(id, scratch));
     }
     // Window title, centred, between the toolbar and the search box.
-    let title = match app.session.state() {
-        Ok(st) if !app.ui.start_tab => format!("DraftCraft   {}{}", st.title, if st.title.contains('.') { "" } else { ".dwg" }),
-        _ => format!("DraftCraft   {}", crate::tl!("Start")),
-    };
+    let title = crate::chrome::window_title(app);
     let galley = p.layout_no_wrap(title, FontId::proportional(13.0), t.text);
-    let right_limit = if sr.left() > qat_end + 120.0 { sr.left() - 10.0 } else { bar.right() - 8.0 };
-    let tx = (bar.center().x - galley.size().x / 2.0).max(qat_end);
+    let right_limit = if sr_ltr.left() > qat_end + 120.0 { sr_ltr.left() - 10.0 } else { within.right() - 8.0 };
+    let tx = (within.center().x - galley.size().x / 2.0).max(qat_end);
     if tx + galley.size().x < right_limit {
-        p.galley(pos2(tx, cy - galley.size().y / 2.0), galley, t.text);
+        let tr = f(Rect::from_min_size(pos2(tx, cy - galley.size().y / 2.0), galley.size()));
+        p.galley(tr.min, galley, t.text);
     }
 }
 
@@ -1550,16 +1551,27 @@ fn qat_tool(id: &str) -> Option<Tool> {
 }
 
 /// The ribbon tab names and the minimize switch after them.
+/// `r` mirrored across `within` in a right-to-left interface (the ribbon is placed by explicit
+/// coordinates, laid out left to right; this reflects each placed rect), unchanged otherwise.
+pub(crate) fn flip(rtl: bool, within: Rect, r: Rect) -> Rect {
+    if !rtl {
+        return r;
+    }
+    let left = within.left() + within.right() - r.right();
+    Rect::from_min_size(pos2(left, r.top()), r.size())
+}
+
 fn ribbon_tabs(app: &mut CadApp, ui: &mut egui::Ui, area: Rect, tabs: &[&'static RibbonTab], active: usize) {
     let t = Tokens::get();
     let p = ui.painter().clone();
     let tabs_top = area.top();
-    // Tabs.
+    // Tabs, from the right in a right-to-left interface.
+    let rtl = ui.style().right_to_left;
     let mut tx = area.left() + 6.0;
     for (i, tab) in tabs.iter().enumerate() {
         let name = crate::i18n::t(tab.name);
         let w = text_w(&p, name) + 22.0;
-        let tr = Rect::from_min_size(pos2(tx, tabs_top + 2.0), vec2(w, TAB_ROW - 2.0));
+        let tr = flip(rtl, area, Rect::from_min_size(pos2(tx, tabs_top + 2.0), vec2(w, TAB_ROW - 2.0)));
         let resp = ui.interact(tr, ui.scope_id().with(("ribbon_tab", i)), Sense::click());
         let selected = i == active;
         let contextual = context::is_contextual(tab.name);
@@ -1603,7 +1615,7 @@ fn ribbon_tabs(app: &mut CadApp, ui: &mut egui::Ui, area: Rect, tabs: &[&'static
         tx += w + 1.0;
     }
     // The ribbon's minimize switch after the tabs.
-    let mr = Rect::from_min_size(pos2(tx + 8.0, tabs_top + 5.0), vec2(30.0, 17.0));
+    let mr = flip(rtl, area, Rect::from_min_size(pos2(tx + 8.0, tabs_top + 5.0), vec2(30.0, 17.0)));
     let mresp = ui.interact(mr, ui.scope_id().with("ribbon_min"), Sense::click());
     if mresp.hovered() {
         p.rect_filled(mr, 2.0, t.control_hover.gamma_multiply(0.5));
@@ -1644,6 +1656,8 @@ fn ribbon(app: &mut CadApp, ui: &mut egui::Ui, area: Rect, out: &mut Out) {
     let (compacts, widths, small, collapsed) = fit_panels(&p, tab, area.width() - 8.0);
     let body = Rect::from_min_max(pos2(area.left(), body_top + 2.0), pos2(area.right(), area.bottom() - 2.0));
     let clip = p.with_clip_rect(body);
+    // Panels, and the columns and buttons in them, from the right in a right-to-left interface.
+    let rtl = ui.style().right_to_left;
     let mut px = area.left() + 4.0;
     for (pi, panel) in tab.panels.iter().enumerate() {
         let is_collapsed = collapsed.get(pi).copied().unwrap_or(false);
@@ -1651,10 +1665,12 @@ fn ribbon(app: &mut CadApp, ui: &mut egui::Ui, area: Rect, out: &mut Out) {
         if px > area.right() {
             break;
         }
-        let prect = Rect::from_min_size(pos2(px, body.top()), vec2(pw, body.height()));
-        // Panel separator on the right edge.
-        clip.vline(prect.right() - 0.5, prect.y_range().shrink(2.0), Stroke::new(1.0, t.border));
-        clip.vline(prect.right() + 0.5, prect.y_range().shrink(2.0), Stroke::new(1.0, t.tab_active.gamma_multiply(0.6)));
+        let laid = Rect::from_min_size(pos2(px, body.top()), vec2(pw, body.height()));
+        let prect = flip(rtl, body, laid);
+        // Panel separator on the trailing edge: right, or left in a right-to-left interface.
+        let (edge, outward) = if rtl { (prect.left(), -1.0) } else { (prect.right(), 1.0) };
+        clip.vline(edge - 0.5 * outward, prect.y_range().shrink(2.0), Stroke::new(1.0, t.border));
+        clip.vline(edge + 0.5 * outward, prect.y_range().shrink(2.0), Stroke::new(1.0, t.tab_active.gamma_multiply(0.6)));
         let title_r = Rect::from_min_max(pos2(prect.left(), prect.bottom() - PANEL_TITLE), pos2(prect.right() - 1.0, prect.bottom()));
         let title_id = ui.scope_id().with(("ribbon_title", tab.name, pi));
         if is_collapsed {
@@ -1688,8 +1704,10 @@ fn ribbon(app: &mut CadApp, ui: &mut egui::Ui, area: Rect, out: &mut Out) {
         }
         let title = crate::i18n::t(panel.title);
         let tw = text_w(&p, title);
-        clip.text(pos2(title_r.center().x - 6.0, title_r.center().y), Align2::CENTER_CENTER, title, label_font(), t.text_dim);
-        arrow(&clip, pos2(title_r.center().x - 6.0 + tw / 2.0 + 9.0, title_r.center().y), t.text_dim);
+        // The expand arrow after the title: on its right, or on its left right to left.
+        let side = if rtl { -1.0 } else { 1.0 };
+        clip.text(pos2(title_r.center().x - 6.0 * side, title_r.center().y), Align2::CENTER_CENTER, title, label_font(), t.text_dim);
+        arrow(&clip, pos2(title_r.center().x + side * (-6.0 + tw / 2.0 + 9.0), title_r.center().y), t.text_dim);
         icons::describe_control(ui, &tresp, &panel_name(panel.title), None, false);
         // The title opens the panel's slide-out, or for a panel without one, its commands.
         let more = slide_out(tab.name, panel.title);
@@ -1708,22 +1726,24 @@ fn ribbon(app: &mut CadApp, ui: &mut egui::Ui, area: Rect, out: &mut Out) {
             let cw = col_width(&p, col, compact);
             let id = ui.scope_id().with(("ribbon", tab.name, pi, ci));
             match col {
-                Large(btn) => large_button(app, ui, &clip, Rect::from_min_size(pos2(cx, top), vec2(cw - 3.0, body_h)), btn, id, out),
+                Large(btn) => {
+                    large_button(app, ui, &clip, flip(rtl, prect, Rect::from_min_size(pos2(cx, top), vec2(cw - 3.0, body_h))), btn, id, out)
+                }
                 Small(btns) => {
                     for (ri, btn) in btns.iter().enumerate().take(3) {
-                        let r = Rect::from_min_size(pos2(cx, top + ri as f32 * (ROW + 1.0)), vec2(cw - 3.0, ROW));
+                        let r = flip(rtl, prect, Rect::from_min_size(pos2(cx, top + ri as f32 * (ROW + 1.0)), vec2(cw - 3.0, ROW)));
                         small_button(ui, &clip, r, btn, !compact, id.with(ri), out);
                     }
                 }
                 Icons(btns) => {
                     for (ri, btn) in btns.iter().enumerate().take(3) {
                         let w = MINI + if btn.more.is_empty() { 0.0 } else { ARROW };
-                        let r = Rect::from_min_size(pos2(cx, top + ri as f32 * (ROW + 1.0)), vec2(w, ROW));
+                        let r = flip(rtl, prect, Rect::from_min_size(pos2(cx, top + ri as f32 * (ROW + 1.0)), vec2(w, ROW)));
                         small_button(ui, &clip, r, btn, false, id.with(ri), out);
                     }
                 }
                 Layers(rows, labelled) => {
-                    let lr = Rect::from_min_size(pos2(cx, top + 1.0), vec2(cw - 8.0, ROW - 1.0));
+                    let lr = flip(rtl, prect, Rect::from_min_size(pos2(cx, top + 1.0), vec2(cw - 8.0, ROW - 1.0)));
                     match layer_list(app, ui, lr, id.with("list")) {
                         Some(LayerPick::Layer(name)) => {
                             out.prop = Some(Prop { key: "layer", value: json!(name), current: ("layer.current", json!({ "name": name })) });
@@ -1735,7 +1755,7 @@ fn ribbon(app: &mut CadApp, ui: &mut egui::Ui, area: Rect, out: &mut Out) {
                         let y = top + (ri as f32 + 1.0) * (ROW + 1.0);
                         let mut bx = cx;
                         for (k, btn) in row.iter().enumerate() {
-                            let r = Rect::from_min_size(pos2(bx, y), vec2(MINI, ROW));
+                            let r = flip(rtl, prect, Rect::from_min_size(pos2(bx, y), vec2(MINI, ROW)));
                             small_button(ui, &clip, r, btn, false, id.with((ri, k)), out);
                             bx += MINI;
                         }
@@ -1744,11 +1764,11 @@ fn ribbon(app: &mut CadApp, ui: &mut egui::Ui, area: Rect, out: &mut Out) {
                         } else {
                             Rect::from_min_max(pos2(bx + 2.0, y), pos2(cx + cw - 8.0, y + ROW))
                         };
-                        small_button(ui, &clip, r, last, !compact, id.with((ri, "last")), out);
+                        small_button(ui, &clip, flip(rtl, prect, r), last, !compact, id.with((ri, "last")), out);
                     }
                 }
                 Props => {
-                    props_lists(app, ui, Rect::from_min_size(pos2(cx, top), vec2(cw - 6.0, body_h)), id, out);
+                    props_lists(app, ui, flip(rtl, prect, Rect::from_min_size(pos2(cx, top), vec2(cw - 6.0, body_h))), id, out);
                 }
             }
             cx += cw;
@@ -1803,23 +1823,30 @@ fn small_button(ui: &mut egui::Ui, p: &egui::Painter, r: Rect, btn: &Btn, labell
     let t = Tokens::get();
     let enabled = known(btn.cmd);
     let split = !btn.more.is_empty();
-    let main_r = if split { Rect::from_min_max(r.min, pos2(r.right() - ARROW, r.bottom())) } else { r };
+    // Icon, label and drop-down arrow from the right in a right-to-left interface.
+    let rtl = ui.style().right_to_left;
+    let main_r = if split { flip(rtl, r, Rect::from_min_max(r.min, pos2(r.right() - ARROW, r.bottom()))) } else { r };
     let resp = hit(ui, main_r, id, btn.label, btn.cmd, enabled);
     if resp.clicked() {
         out.command = Some(btn.cmd);
     }
     let icon_r = if labelled {
-        Rect::from_min_size(pos2(r.left() + 4.0, r.center().y - SMALL_ICON / 2.0), vec2(SMALL_ICON, SMALL_ICON))
+        flip(rtl, r, Rect::from_min_size(pos2(r.left() + 4.0, r.center().y - SMALL_ICON / 2.0), vec2(SMALL_ICON, SMALL_ICON)))
     } else {
         Rect::from_center_size(main_r.center(), vec2(SMALL_ICON + 2.0, SMALL_ICON + 2.0))
     };
     icons::paint(p, icon_r, btn.icon, !enabled);
     let color = if enabled { t.text } else { t.text_faint };
     if labelled {
-        p.text(pos2(icon_r.right() + 6.0, r.center().y), Align2::LEFT_CENTER, crate::i18n::t(btn.label), label_font(), color);
+        let label = crate::i18n::t(btn.label);
+        if rtl {
+            p.text(pos2(icon_r.left() - 6.0, r.center().y), Align2::RIGHT_CENTER, label, label_font(), color);
+        } else {
+            p.text(pos2(icon_r.right() + 6.0, r.center().y), Align2::LEFT_CENTER, label, label_font(), color);
+        }
     }
     if split {
-        let ar = Rect::from_min_max(pos2(main_r.right(), r.top()), r.max);
+        let ar = flip(rtl, r, Rect::from_min_max(pos2(r.right() - ARROW, r.top()), r.max));
         let aresp = hit(ui, ar, id.with("more"), btn.label, btn.cmd, enabled);
         arrow(p, ar.center(), color);
         egui::Popup::menu(&aresp).show(|ui| {
@@ -2100,6 +2127,60 @@ fn layer_list(app: &CadApp, ui: &mut egui::Ui, rect: Rect, id: egui::Id) -> Opti
 
 #[cfg(test)]
 mod tests {
+
+    /// Where each piece of text was painted: its galley's left edge, by text.
+    fn text_x(shapes: &[egui::epaint::ClippedShape]) -> Vec<(String, f32)> {
+        let mut out = Vec::new();
+        for s in shapes {
+            if let egui::Shape::Text(t) = &s.shape {
+                out.push((t.galley.text().to_string(), t.pos.x));
+            }
+        }
+        out
+    }
+
+    fn draw_ribbon(rtl: bool) -> Vec<(String, f32)> {
+        let mut app = crate::CadApp::new(draftcraft_engine::Session::new(), crate::Services::default());
+        app.ui.ribbon_tab = "Home".into();
+        let ctx = egui::Context::default();
+        ctx.all_styles_mut(|s| s.right_to_left = rtl);
+        let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(egui::Pos2::ZERO, vec2(1600.0, 200.0))), ..Default::default() };
+        let mut output = ctx.run_ui(input, |ui| {
+            let mut out = Out::default();
+            ribbon(&mut app, ui, Rect::from_min_size(pos2(0.0, 0.0), vec2(1600.0, 160.0)), &mut out);
+        });
+        output.textures_delta.clear();
+        text_x(&output.shapes)
+    }
+
+    /// Right to left, the ribbon runs from the right: the first tab is the rightmost, and so is the
+    /// first panel's first button. Left to right it is unchanged.
+    #[test]
+    fn the_ribbon_mirrors_right_to_left() {
+        for rtl in [false, true] {
+            let texts = draw_ribbon(rtl);
+            let x = |s: &str| texts.iter().find(|(t, _)| t == s).map(|(_, x)| *x).unwrap_or(f32::NAN);
+            let (home, insert) = (x("Home"), x("Insert"));
+            let (line, polyline) = (x("Line"), x("Polyline"));
+            assert!(home.is_finite() && insert.is_finite() && line.is_finite() && polyline.is_finite(), "{texts:?}");
+            if rtl {
+                assert!(home > insert, "Home right of Insert: {home} {insert}");
+                assert!(line > polyline, "Line right of Polyline: {line} {polyline}");
+                assert!(home > 800.0, "the tabs start at the right: {home}");
+            } else {
+                assert!(home < insert && line < polyline);
+                assert!(home < 800.0);
+            }
+        }
+    }
+
+    #[test]
+    fn flip_reflects_within_its_container() {
+        let within = Rect::from_min_max(pos2(100.0, 0.0), pos2(300.0, 10.0));
+        let r = Rect::from_min_max(pos2(110.0, 2.0), pos2(150.0, 8.0));
+        assert_eq!(flip(false, within, r), r);
+        assert_eq!(flip(true, within, r), Rect::from_min_max(pos2(250.0, 2.0), pos2(290.0, 8.0)));
+    }
     use super::*;
 
     fn layer_of(app: &CadApp, h: draftcraft_engine::doc::Handle) -> String {

@@ -26,6 +26,39 @@ struct LpmState {
     sort_desc: bool,
     state_name: String,
     state_sel: Option<String>,
+    /// LAYERDLGMODE 0: the undo depth when the classic dialog opened or Apply was last pressed,
+    /// while it is open (its changes since then are one undo group that Cancel takes back).
+    classic_depth: Option<usize>,
+}
+
+/// How the classic (LAYERDLGMODE 0) dialog was closed this frame.
+#[derive(Clone, Copy, PartialEq)]
+enum Classic {
+    Open,
+    Ok,
+    Cancel,
+    Apply,
+}
+
+fn undo_depth(app: &CadApp) -> usize {
+    app.session.state().map_or(0, |s| s.undo.len())
+}
+
+/// LAYERDLGMODE 0 opened the classic dialog: its changes from here on are one undo group.
+fn classic_begin(app: &mut CadApp, st: &mut LpmState) {
+    if st.classic_depth.is_none() {
+        let _ = app.run("undo", json!({ "mode": "begin" }));
+        st.classic_depth = Some(undo_depth(app));
+    }
+}
+
+/// End the classic dialog's undo group; Cancel also takes its changes back.
+fn classic_end(app: &mut CadApp, st: &mut LpmState, cancel: bool) {
+    let Some(depth) = st.classic_depth.take() else { return };
+    let _ = app.run("undo", json!({ "mode": "end" }));
+    if cancel && undo_depth(app) > depth {
+        let _ = app.run("undo", json!({ "count": 1 }));
+    }
 }
 
 fn rgb32(r: Rgb) -> Color32 {
@@ -221,6 +254,18 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
     let sid = egui::Id::unique("lpm_state");
     let mut st: LpmState = ctx.data_mut(|d| d.get_temp(sid)).unwrap_or_default();
     let mut actions: Vec<(&str, Value)> = Vec::new();
+    if app.session.state().is_err() {
+        *open = false;
+        return;
+    }
+    // LAYERDLGMODE 0: the classic dialog, which you close before going on working.
+    let classic = !app.session.settings.layerdlgmode;
+    if classic {
+        classic_begin(app, &mut st);
+    } else if st.classic_depth.is_some() {
+        // LAYERDLGMODE changed while the classic dialog was open: keep what was done.
+        classic_end(app, &mut st, false);
+    }
     let Ok(dst) = app.session.state() else {
         *open = false;
         return;
@@ -233,7 +278,7 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
     let library: Vec<String> =
         draftcraft_doc::library::standard_linetypes().into_iter().map(|l| l.name).filter(|n| d.linetype(n).is_none()).collect();
     let states: Vec<String> = d.layer_states.iter().map(|s| s.name.clone()).collect();
-    let mut layers: Vec<Layer> = d.layers.clone();
+    let mut layers: Vec<Layer> = d.layers.to_vec();
     layers.sort_by_key(|l| natural_lower(&l.name));
     if st.sort_desc {
         layers.reverse();
@@ -249,114 +294,110 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
         Some(_) => "Layer Properties Manager — current viewport",
         None => "Layer Properties Manager",
     };
-    egui::Window::new(crate::i18n::t(title))
-        .id(egui::Id::unique("lpm_window"))
-        .open(open)
-        .default_size(vec2(1180.0, 440.0))
-        .min_width(640.0)
-        .resizable(true)
-        .show(ctx, |ui| {
-            // ----- tool row -----
-            ui.horizontal(|ui| {
-                if icons::button(ui, Icon::Plus, 24.0, "New Layer", false).clicked() {
-                    let mut n = 1;
-                    while d.layer(&format!("Layer{n}")).is_some() {
-                        n += 1;
+    let mut closed = Classic::Open;
+    let mut body = |ui: &mut egui::Ui| {
+        // ----- tool row -----
+        ui.horizontal(|ui| {
+            if icons::button(ui, Icon::Plus, 24.0, "New Layer", false).clicked() {
+                let mut n = 1;
+                while d.layer(&format!("Layer{n}")).is_some() {
+                    n += 1;
+                }
+                let name = format!("Layer{n}");
+                actions.push(("layer.new", json!({ "name": name })));
+                st.renaming = Some((name.clone(), name.clone()));
+                st.selected = Some(name);
+            }
+            if icons::button(ui, Icon::Close, 24.0, "Delete Layer", false).clicked()
+                && let Some(s) = &st.selected
+            {
+                actions.push(("layer.delete", json!({ "name": s })));
+            }
+            if icons::button(ui, Icon::MakeCurrent, 24.0, "Set Current", false).clicked()
+                && let Some(s) = &st.selected
+            {
+                actions.push(("layer.current", json!({ "name": s })));
+            }
+            ui.separator();
+            // Layer states.
+            ui.label(crate::tl!("Layer State"));
+            let label = st.state_sel.clone().unwrap_or_else(|| crate::tl!("Unsaved Layer State").into());
+            craft_ui::ComboBox::from_id_salt("lpm_states").selected_text(label).width(170.0).show_ui(ui, |ui| {
+                for s in &states {
+                    if ui.selectable_label(st.state_sel.as_deref() == Some(s), s).clicked() {
+                        st.state_sel = Some(s.clone());
                     }
-                    let name = format!("Layer{n}");
-                    actions.push(("layer.new", json!({ "name": name })));
-                    st.renaming = Some((name.clone(), name.clone()));
-                    st.selected = Some(name);
                 }
-                if icons::button(ui, Icon::Close, 24.0, "Delete Layer", false).clicked()
-                    && let Some(s) = &st.selected
-                {
-                    actions.push(("layer.delete", json!({ "name": s })));
+                if states.is_empty() {
+                    ui.label(RichText::new(crate::tl!("No saved layer states")).color(t.text_dim));
                 }
-                if icons::button(ui, Icon::MakeCurrent, 24.0, "Set Current", false).clicked()
-                    && let Some(s) = &st.selected
-                {
-                    actions.push(("layer.current", json!({ "name": s })));
-                }
-                ui.separator();
-                // Layer states.
-                ui.label(crate::tl!("Layer State"));
-                let label = st.state_sel.clone().unwrap_or_else(|| crate::tl!("Unsaved Layer State").into());
-                craft_ui::ComboBox::from_id_salt("lpm_states").selected_text(label).width(170.0).show_ui(ui, |ui| {
-                    for s in &states {
-                        if ui.selectable_label(st.state_sel.as_deref() == Some(s), s).clicked() {
-                            st.state_sel = Some(s.clone());
+            });
+            let has = st.state_sel.is_some();
+            if ui.add_enabled(has, egui::Button::new(crate::tl!("Restore"))).clicked()
+                && let Some(s) = &st.state_sel
+            {
+                actions.push(("layerstate.restore", json!({ "name": s })));
+            }
+            if ui.add_enabled(has, egui::Button::new(crate::tl!("Delete"))).clicked()
+                && let Some(s) = st.state_sel.take()
+            {
+                actions.push(("layerstate.delete", json!({ "name": s })));
+            }
+            ui.add(egui::TextEdit::singleline(&mut st.state_name).hint_text(crate::tl!("New state name")).desired_width(120.0))
+                .on_hover_text(crate::tl!("New state name"));
+            if ui.add_enabled(!st.state_name.trim().is_empty(), egui::Button::new(crate::tl!("Save State"))).clicked() {
+                let n = st.state_name.trim().to_string();
+                actions.push(("layerstate.save", json!({ "name": n })));
+                st.state_sel = Some(n);
+                st.state_name.clear();
+            }
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                ui.add(egui::TextEdit::singleline(&mut st.search).hint_text(crate::tl!("Search for layer")).desired_width(160.0))
+                    .on_hover_text(crate::tl!("Search for layer"));
+                icons::paint(
+                    ui.painter(),
+                    Rect::from_center_size(ui.cursor().right_center() - vec2(8.0, 0.0), vec2(14.0, 14.0)),
+                    Icon::Search,
+                    false,
+                );
+                ui.add_space(18.0);
+            });
+        });
+        ui.separator();
+        // A fixed-height table: the window keeps its size instead of growing to the screen.
+        let avail = 330.0;
+        ui.horizontal_top(|ui| {
+            // Cap the row: the vertical separator below takes all the height it is offered, and a
+            // resizable window offers its whole previous height, so the window grew every frame (#29).
+            ui.set_max_height(avail);
+            // ----- filter tree -----
+            ui.allocate_ui_with_layout(vec2(150.0, avail), egui::Layout::top_down(egui::Align::Min), |ui| {
+                ui.set_min_width(150.0);
+                ui.label(RichText::new(crate::tl!("Filters")).small().color(t.text_dim));
+                for (i, l) in ["All", "All Used Layers"].iter().enumerate() {
+                    ui.horizontal(|ui| {
+                        ui.add_space(if i == 0 { 0.0 } else { 14.0 });
+                        if ui.selectable_label(st.filter == i as u8, crate::i18n::t(l)).clicked() {
+                            st.filter = i as u8;
                         }
-                    }
-                    if states.is_empty() {
-                        ui.label(RichText::new(crate::tl!("No saved layer states")).color(t.text_dim));
-                    }
-                });
-                let has = st.state_sel.is_some();
-                if ui.add_enabled(has, egui::Button::new(crate::tl!("Restore"))).clicked()
-                    && let Some(s) = &st.state_sel
-                {
-                    actions.push(("layerstate.restore", json!({ "name": s })));
+                    });
                 }
-                if ui.add_enabled(has, egui::Button::new(crate::tl!("Delete"))).clicked()
-                    && let Some(s) = st.state_sel.take()
-                {
-                    actions.push(("layerstate.delete", json!({ "name": s })));
+                ui.add_space(8.0);
+                if let Some((h, _)) = &vp {
+                    ui.label(RichText::new(crate::tf!("Viewport {id}", id = h.hex())).small().color(t.text_dim));
                 }
-                ui.add(egui::TextEdit::singleline(&mut st.state_name).hint_text(crate::tl!("New state name")).desired_width(120.0))
-                    .on_hover_text(crate::tl!("New state name"));
-                if ui.add_enabled(!st.state_name.trim().is_empty(), egui::Button::new(crate::tl!("Save State"))).clicked() {
-                    let n = st.state_name.trim().to_string();
-                    actions.push(("layerstate.save", json!({ "name": n })));
-                    st.state_sel = Some(n);
-                    st.state_name.clear();
-                }
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    ui.add(egui::TextEdit::singleline(&mut st.search).hint_text(crate::tl!("Search for layer")).desired_width(160.0))
-                        .on_hover_text(crate::tl!("Search for layer"));
-                    icons::paint(
-                        ui.painter(),
-                        Rect::from_center_size(ui.cursor().right_center() - vec2(8.0, 0.0), vec2(14.0, 14.0)),
-                        Icon::Search,
-                        false,
-                    );
-                    ui.add_space(18.0);
-                });
             });
             ui.separator();
-            // A fixed-height table: the window keeps its size instead of growing to the screen.
-            let avail = 330.0;
-            ui.horizontal_top(|ui| {
-                // Cap the row: the vertical separator below takes all the height it is offered, and a
-                // resizable window offers its whole previous height, so the window grew every frame (#29).
-                ui.set_max_height(avail);
-                // ----- filter tree -----
-                ui.allocate_ui_with_layout(vec2(150.0, avail), egui::Layout::top_down(egui::Align::Min), |ui| {
-                    ui.set_min_width(150.0);
-                    ui.label(RichText::new(crate::tl!("Filters")).small().color(t.text_dim));
-                    for (i, l) in ["All", "All Used Layers"].iter().enumerate() {
-                        ui.horizontal(|ui| {
-                            ui.add_space(if i == 0 { 0.0 } else { 14.0 });
-                            if ui.selectable_label(st.filter == i as u8, crate::i18n::t(l)).clicked() {
-                                st.filter = i as u8;
-                            }
-                        });
+            // ----- the table -----
+            ui.vertical(|ui| {
+                egui::ScrollArea::both().id_salt("lpm_table").auto_shrink([false, false]).max_height(avail).show(ui, |ui| {
+                    let mut cols: Vec<&str> =
+                        vec!["Status", "Name", "On", "Freeze", "Lock", "Plot", "Color", "Linetype", "Lineweight", "Transparency"];
+                    if vp.is_some() {
+                        cols.extend(["VP Freeze", "VP Color"]);
                     }
-                    ui.add_space(8.0);
-                    if let Some((h, _)) = &vp {
-                        ui.label(RichText::new(crate::tf!("Viewport {id}", id = h.hex())).small().color(t.text_dim));
-                    }
-                });
-                ui.separator();
-                // ----- the table -----
-                ui.vertical(|ui| {
-                    egui::ScrollArea::both().id_salt("lpm_table").auto_shrink([false, false]).max_height(avail).show(ui, |ui| {
-                        let mut cols: Vec<&str> =
-                            vec!["Status", "Name", "On", "Freeze", "Lock", "Plot", "Color", "Linetype", "Lineweight", "Transparency"];
-                        if vp.is_some() {
-                            cols.extend(["VP Freeze", "VP Color"]);
-                        }
-                        cols.extend(["New VP Freeze", "Description"]);
+                    cols.extend(["New VP Freeze", "Description"]);
+                    crate::rtl::grid(ui, |ui| {
                         egui::Grid::new("lpm_grid").striped(true).num_columns(cols.len()).spacing(vec2(10.0, 3.0)).min_row_height(22.0).show(
                             ui,
                             |ui| {
@@ -394,28 +435,87 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
                                     ui.end_row();
                                 }
                             },
-                        );
+                        )
                     });
                 });
             });
-            ui.separator();
-            ui.horizontal(|ui| {
-                ui.label(
-                    RichText::new(crate::tf!(
-                        "Layers displayed: {shown} of {total}.   Current layer: {layer}",
-                        shown = shown.len(),
-                        total = total,
-                        layer = cur
-                    ))
-                    .small()
-                    .color(t.text_dim),
-                );
-            });
         });
-    ctx.data_mut(|dd| dd.insert_temp(sid, st));
+        ui.separator();
+        ui.horizontal(|ui| {
+            ui.label(
+                RichText::new(crate::tf!(
+                    "Layers displayed: {shown} of {total}.   Current layer: {layer}",
+                    shown = shown.len(),
+                    total = total,
+                    layer = cur
+                ))
+                .small()
+                .color(t.text_dim),
+            );
+            if classic {
+                // The classic dialog's buttons: OK keeps the changes, Cancel takes back those
+                // made since it opened (or since Apply), Apply keeps them and stays open.
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if ui.button(crate::tl!("Apply")).clicked() {
+                        closed = Classic::Apply;
+                    }
+                    if ui.button(crate::tl!("Cancel")).clicked() {
+                        closed = Classic::Cancel;
+                    }
+                    if ui.button(crate::tl!("OK")).clicked() {
+                        closed = Classic::Ok;
+                    }
+                });
+            }
+        });
+    };
+    let mut dismissed = false;
+    if classic {
+        // Esc cancels; a click beside the dialog does nothing, as with a Windows dialog.
+        egui::Modal::new(egui::Id::unique("lpm_classic")).show(ctx, |ui| {
+            ui.set_width(1100.0_f32.min(ctx.content_rect().width() - 40.0).max(600.0));
+            ui.horizontal(|ui| {
+                ui.heading(crate::i18n::t(title));
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if icons::button(ui, Icon::Close, 20.0, "Cancel", false).clicked() {
+                        dismissed = true;
+                    }
+                });
+            });
+            ui.separator();
+            body(ui);
+        });
+        dismissed |= ctx.input(|i| i.key_pressed(egui::Key::Escape));
+    } else {
+        egui::Window::new(crate::i18n::t(title))
+            .id(egui::Id::unique("lpm_window"))
+            .open(open)
+            .default_size(vec2(1180.0, 440.0))
+            .min_width(640.0)
+            .resizable(true)
+            .show(ctx, |ui| body(ui));
+    }
+    if dismissed && closed == Classic::Open {
+        closed = Classic::Cancel;
+    }
     for (c, p) in actions {
         let _ = app.run(c, p);
     }
+    match closed {
+        Classic::Open => {}
+        Classic::Apply => {
+            classic_end(app, &mut st, false);
+            classic_begin(app, &mut st);
+        }
+        Classic::Ok | Classic::Cancel => {
+            classic_end(app, &mut st, closed == Classic::Cancel);
+            *open = false;
+        }
+    }
+    if !*open && st.classic_depth.is_some() {
+        classic_end(app, &mut st, false);
+    }
+    ctx.data_mut(|dd| dd.insert_temp(sid, st));
 }
 
 /// One Layer Properties Manager row.
@@ -495,13 +595,15 @@ fn row(ui: &mut egui::Ui, args: LayerRow<'_>) {
                 ui.separator();
                 ui.menu_button("Load...", |ui| {
                     egui::ScrollArea::vertical().max_height(300.0).show(ui, |ui| {
-                        for n in library {
-                            if ui.button(n).clicked() {
-                                actions.push(("linetype", json!({ "load": n })));
-                                actions.push(("layer.set", json!({ "name": name, "linetype": n })));
-                                ui.close();
+                        crate::rtl::body(ui, |ui| {
+                            for n in library {
+                                if ui.button(n).clicked() {
+                                    actions.push(("linetype", json!({ "load": n })));
+                                    actions.push(("layer.set", json!({ "name": name, "linetype": n })));
+                                    ui.close();
+                                }
                             }
-                        }
+                        })
                     });
                     ui.separator();
                     if ui.button(crate::tl!("Load all")).clicked() {
@@ -765,6 +867,30 @@ mod tests {
         assert!(crate_wild("w*s", "walls"));
         assert!(crate_wild("?alls", "walls"));
         assert!(!crate_wild("x*", "walls"));
+    }
+
+    /// LAYERDLGMODE 0: the classic dialog's changes are one undo group; Cancel takes them back,
+    /// OK and Apply keep them.
+    #[test]
+    fn the_classic_dialog_cancels_and_keeps_its_changes() {
+        let mut app = CadApp::new(draftcraft_engine::Session::new(), crate::Services::default());
+        app.session.execute("setvar", &json!({"name": "LAYERDLGMODE", "value": 0})).unwrap();
+        assert_eq!(app.session.execute("getvar", &json!({"name": "LAYERDLGMODE"})).unwrap()["value"], 0);
+        assert!(!app.session.settings.layerdlgmode);
+        let has = |app: &CadApp, n: &str| app.session.doc().unwrap().layer(n).is_some();
+        let mut st = LpmState::default();
+        classic_begin(&mut app, &mut st);
+        app.run("layer.new", json!({"name": "Gone"})).unwrap();
+        app.run("layer.new", json!({"name": "AlsoGone"})).unwrap();
+        classic_end(&mut app, &mut st, true);
+        assert!(!has(&app, "Gone") && !has(&app, "AlsoGone"), "Cancel takes both layers back");
+        classic_begin(&mut app, &mut st);
+        app.run("layer.new", json!({"name": "Kept"})).unwrap();
+        classic_end(&mut app, &mut st, false);
+        assert!(has(&app, "Kept"), "OK keeps the layer");
+        // And one UNDO takes back the whole dialog's work.
+        app.run("undo", json!({"count": 1})).unwrap();
+        assert!(!has(&app, "Kept"));
     }
 
     /// Issue #29: just opening the dialog must not grow its window frame after frame.

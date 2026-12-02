@@ -1,0 +1,1787 @@
+# DraftCraft Nepali (नेपाली) interface catalog — original translations.
+# License: MIT OR Apache-2.0 (the repository LICENSE-MIT and LICENSE-APACHE).
+# Written from DraftCraft's English strings by WithShalom (Shalom) with Claude Code (AI-assisted); not yet reviewed by a native speaker.
+# No proprietary translations or other products' string tables were consulted or copied.
+# UTF-8: context<TAB>English source<TAB>translation.
+# Empty context = ordinary label; @plural = |-separated plural forms with {n}.
+# Keep command IDs, keywords, technology/product names and user data unchanged.
+	  Cancel  	  रद्द गर्नुहोस्  
+	  OK  	  ठीक छ  
+	 or [	 वा [
+	% of all commits	सबै कमिटको %
+	* Wildcard Match	* वाइल्डकार्ड मिलान
+	*VARIES*	*फरक-फरक*
+	+  |  Top  |  2D Wireframe	+  |  माथि  |  2D वायरफ्रेम
+	+Bin	+Bin
+	+LOC	+LOC
+	1 Viewport	1 भ्युपोर्ट
+	2 Points	2 बिन्दु
+	2 Viewports	2 भ्युपोर्ट
+	2D Solid	2D ठोस
+	3 Points	3 बिन्दु
+	3 Viewports	3 भ्युपोर्ट
+	3D Face	3D फलक
+	3D Mouse	3D माउस
+	3D Mouse Navigation	3D माउस नेभिगेसन
+	3D Mouse...	3D माउस...
+	3D Operations	3D कार्यहरू
+	3D Polyline	3D पोलिलाइन
+	3D mouse busy, possibly 3DxWare or missing device permissions	3D माउस व्यस्त छ, सम्भवतः 3DxWare वा यन्त्रको अनुमति नभएकाले
+	3D mouse connected	3D माउस जडान भयो
+	3D mouse disconnected	3D माउस विच्छेद भयो
+	3D mouse input could not be started	3D माउस इनपुट सुरु गर्न सकिएन
+	3D mouse input is unavailable on this platform	यो प्लेटफर्ममा 3D माउस इनपुट उपलब्ध छैन
+	4 Viewports	4 भ्युपोर्ट
+	< Less than	< भन्दा सानो
+	<> Not Equal	<> बराबर छैन
+	= Equals	= बराबर
+	> Greater than	> भन्दा ठूलो
+	A built-in table: editing it keeps an edited copy in the drawing.	निर्मित तालिका: यसलाई सम्पादन गर्दा रेखाचित्रमा सम्पादित प्रतिलिपि राखिन्छ।
+	A drawing opened from a file keeps that file's format.	फाइलबाट खोलिएको रेखाचित्रले त्यही फाइलको ढाँचा कायम राख्छ।
+	A variable name starts with a letter and has only letters, digits and _	चलको नाम अक्षरबाट सुरु हुन्छ र यसमा अक्षर, अङ्क र _ मात्र हुन्छन्
+	About	बारेमा
+	About DraftCraft	DraftCraft को बारेमा
+	Absolute	निरपेक्ष
+	Accessibility	पहुँचयोग्यता
+	Add	थप्नुहोस्
+	Add Current Scale	हालको स्केल थप्नुहोस्
+	Add Leader	लिडर थप्नुहोस्
+	Add Vertex	शीर्षबिन्दु थप्नुहोस्
+	Add/Delete Scales...	स्केलहरू थप्नुहोस्/मेटाउनुहोस्...
+	Additional angles	थप कोणहरू
+	Align	पङ्क्तिबद्ध गर्नुहोस्
+	Align Text	पाठ पङ्क्तिबद्ध गर्नुहोस्
+	Aligned	पङ्क्तिबद्ध
+	All	सबै
+	All Annotation Objects	सबै टिप्पणी वस्तुहरू
+	All Scales	सबै स्केल
+	All Used Layers	प्रयोग भएका सबै तहहरू
+	All files	सबै फाइलहरू
+	An array that would create more objects than this is refused.	यसभन्दा बढी वस्तुहरू बनाउने एरे अस्वीकार गरिन्छ।
+	Angle	कोण
+	Angular	कोणीय
+	Annotation Visibility	टिप्पणी दृश्यता
+	Annotation scale	टिप्पणी स्केल
+	Annotative Object Scale	टिप्पणीमूलक वस्तु स्केल
+	Annotative Update	टिप्पणीमूलक अद्यावधिक
+	Apparent Intersection	देखिने प्रतिच्छेदन
+	Append to current selection set	हालको चयन सेटमा थप्नुहोस्
+	Apply	लागू गर्नुहोस्
+	Apply to:	यसमा लागू गर्नुहोस्:
+	Apply true color	ट्रु कलर लागू गर्नुहोस्
+	Arc	चाप
+	Arc Length	चापको लम्बाइ
+	Area	क्षेत्रफल
+	Arrange Panel	प्यानल व्यवस्थित गर्नुहोस्
+	Array	एरे
+	Attach	संलग्न गर्नुहोस्
+	Attach DWG...	DWG संलग्न गर्नुहोस्...
+	Attribute	विशेषता
+	Attribute Definition	विशेषता परिभाषा
+	Attribute Display	विशेषता प्रदर्शन
+	Audit	जाँच गर्नुहोस्
+	Auto (system language)	स्वचालित (प्रणालीको भाषा)
+	Auto Constrain	स्वतः बन्धन लगाउनुहोस्
+	AutoConstrain	स्वचालित बन्धन
+	Automatic save every	स्वचालित सुरक्षण, प्रत्येक
+	Automatic save file location	स्वचालित सुरक्षण फाइलको स्थान
+	Axis, End	अक्ष, अन्त्य
+	Base	आधार
+	Baseline	आधाररेखा
+	Batch Publish	ब्याच प्रकाशन
+	Batch Publish...	ब्याच प्रकाशन...
+	Binary assets added	बाइनरी एसेटहरू थपिए
+	Binary assets removed	बाइनरी एसेटहरू हटाइए
+	Bind	बाइन्ड गर्नुहोस्
+	Bind...	बाइन्ड गर्नुहोस्...
+	Blend	ब्लेन्ड गर्नुहोस्
+	Block	ब्लक
+	Block Attribute Manager...	ब्लक विशेषता प्रबन्धक...
+	Block Description...	ब्लक विवरण...
+	Block Editor	ब्लक सम्पादक
+	Block Reference	ब्लक सन्दर्भ
+	Block...	ब्लक...
+	Blocks	ब्लकहरू
+	Blue	नीलो
+	Bold	बाक्लो
+	Boolean	बुलियन
+	Boundary	सीमा
+	Boundary...	सीमा...
+	Box	बाकस
+	Break	तोड्नुहोस्
+	Break At Point	बिन्दुमा तोड्नुहोस्
+	Bring Above Objects	वस्तुहरूभन्दा माथि ल्याउनुहोस्
+	Bring Annotations to Front	टिप्पणीहरू अगाडि ल्याउनुहोस्
+	Bring to Front	अगाडि ल्याउनुहोस्
+	Bulleted list	बुलेट सूची
+	ByBlock	ब्लकअनुसार
+	ByColor	रङअनुसार
+	ByLayer	तहअनुसार
+	DraftCraft Help	DraftCraft मद्दत
+	DraftCraft keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts.	DraftCraft ले यी प्राथमिकताहरू, वस्तु स्न्याप मोडहरू र ड्राफ्टिङ टगलहरू तपाईंको प्रयोगकर्ता खाताका लागि राख्छ र सुरु हुँदा तिनलाई पुनर्स्थापित गर्छ।
+	Calibrate	क्यालिब्रेट गर्नुहोस्
+	Calibrate 3D Mouse	3D माउस क्यालिब्रेट गर्नुहोस्
+	Cancel	रद्द गर्नुहोस्
+	Cartesian (x, y)	कार्टेसियन (x, y)
+	Center	केन्द्र
+	Center Line	केन्द्र रेखा
+	Center Mark	केन्द्र चिन्ह
+	Center X	केन्द्र X
+	Center Y	केन्द्र Y
+	Center Z	केन्द्र Z
+	Center, Diameter	केन्द्र, व्यास
+	Center, Radius	केन्द्र, अर्धव्यास
+	Center, Start, Angle	केन्द्र, सुरु, कोण
+	Center, Start, End	केन्द्र, सुरु, अन्त्य
+	Center, Start, Length	केन्द्र, सुरु, लम्बाइ
+	Chamfer	च्याम्फर
+	Change Space	स्पेस परिवर्तन गर्नुहोस्
+	Change to Current Layer	हालको तहमा परिवर्तन गर्नुहोस्
+	Changed: {n}	परिवर्तित: {n}
+	Changes apply at once and are kept for next time.	परिवर्तनहरू तुरुन्तै लागू हुन्छन् र अर्को पटकका लागि राखिन्छन्।
+	Circle	वृत्त
+	Circumference	परिधि
+	Clear	खाली गर्नुहोस्
+	Clear Command History	आदेश इतिहास खाली गर्नुहोस्
+	Reset Suggestion Order	सुझावको क्रम रिसेट गर्नुहोस्
+	Clear History	इतिहास खाली गर्नुहोस्
+	Clip	क्लिप गर्नुहोस्
+	Clip Viewport	भ्युपोर्ट क्लिप गर्नुहोस्
+	Clipboard	क्लिपबोर्ड
+	Close	बन्द गर्नुहोस्
+	Close All	सबै बन्द गर्नुहोस्
+	Close All Other Drawings	अन्य सबै रेखाचित्रहरू बन्द गर्नुहोस्
+	Close Array Editing	एरे सम्पादन बन्द गर्नुहोस्
+	Close Comparison	तुलना बन्द गर्नुहोस्
+	Export Comparison	तुलना निर्यात गर्नुहोस्
+	Closed	बन्द
+	Coincident	सम्पाती
+	Collapse Palettes	प्यालेटहरू खुम्च्याउनुहोस्
+	Collapse Tool Sets	उपकरण सेटहरू खुम्च्याउनुहोस्
+	Collinear	समरेखीय
+	Color	रङ
+	Color 8	रङ 8
+	Color 9	रङ 9
+	Color Index	रङ सूचकाङ्क
+	Color-dependent	रङ-निर्भर
+	Color...	रङ...
+	Command Aliases	आदेश उपनामहरू
+	Command History	आदेश इतिहास
+	Command Line	आदेश लाइन
+	Command Line History Lines	आदेश लाइन इतिहासका पङ्क्तिहरू
+	Command Reference	आदेश सन्दर्भ
+	Command line history	आदेश लाइन इतिहास
+	Commits	कमिटहरू
+	Company	कम्पनी
+	Compare Drawings...	रेखाचित्रहरू तुलना गर्नुहोस्...
+	Computer-aided design and drafting: an open-source, clean-room CAD application written in pure Rust.	कम्प्युटर-सहायता प्राप्त डिजाइन र ड्राफ्टिङ: शुद्ध Rust मा लेखिएको खुला-स्रोत, क्लिन-रुम CAD अनुप्रयोग।
+	Concentric	समकेन्द्रीय
+	Cone	शङ्कु
+	Constraint Bars	बन्धन पट्टीहरू
+	Constraint Settings	बन्धन सेटिङहरू
+	Construction Line	निर्माण रेखा
+	Contents	विषयसूची
+	Continue	जारी राख्नुहोस्
+	Contributors	योगदानकर्ताहरू
+	Control Vertices	नियन्त्रण शीर्षबिन्दुहरू
+	Convert	रूपान्तरण गर्नुहोस्
+	Convert to Arc	चापमा रूपान्तरण गर्नुहोस्
+	Convert to Line	रेखामा रूपान्तरण गर्नुहोस्
+	Copy	प्रतिलिपि गर्नुहोस्
+	Copy Full File Path	पूरा फाइल मार्ग प्रतिलिपि गर्नुहोस्
+	Copy History	इतिहास प्रतिलिपि गर्नुहोस्
+	Copy Layout	लेआउट प्रतिलिपि गर्नुहोस्
+	Copy Nested Objects	नेस्टेड वस्तुहरू प्रतिलिपि गर्नुहोस्
+	Copy Selection	चयन प्रतिलिपि गर्नुहोस्
+	Copy as JSON	JSON को रूपमा प्रतिलिपि गर्नुहोस्
+	Copy with Base Point	आधार बिन्दुसहित प्रतिलिपि गर्नुहोस्
+	Count	गणना गर्नुहोस्
+	Count List	गणना सूची
+	Count Table	गणना तालिका
+	Create Block	ब्लक बनाउनुहोस्
+	Creates a user parameter	प्रयोगकर्ता प्यारामिटर बनाउँछ
+	Crosshair size	क्रसहेयरको आकार
+	Ctrl+Enter to finish	समाप्त गर्न Ctrl+Enter
+	Current Scale Only	हालको स्केल मात्र
+	Current layer	हालको तह
+	Current selection	हालको चयन
+	Current: {color}	हालको: {color}
+	Cut	काट्नुहोस्
+	Cut with Base Point	आधार बिन्दुसहित काट्नुहोस्
+	Cyan	सायन
+	Cylinder	बेलन
+	DWG	DWG
+	DWG Reference...	DWG सन्दर्भ...
+	DXF	DXF
+	Dark	अँध्यारो
+	Data Extraction...	डेटा निकासी...
+	Data Link...	डेटा लिङ्क...
+	Default	पूर्वनिर्धारित
+	Default Save Format	पूर्वनिर्धारित सुरक्षण ढाँचा
+	Default Save Version	पूर्वनिर्धारित सुरक्षण संस्करण
+	Default save version	पूर्वनिर्धारित सुरक्षण संस्करण
+	Define Attributes	विशेषताहरू परिभाषित गर्नुहोस्
+	Define Attributes...	विशेषताहरू परिभाषित गर्नुहोस्...
+	Defined width	परिभाषित चौडाइ
+	Degree	डिग्री
+	Degrees of Freedom	स्वतन्त्रताका डिग्रीहरू
+	Degrees of freedom: {n}	स्वतन्त्रताका डिग्रीहरू: {n}
+	Delete	मेटाउनुहोस्
+	Delete Column	स्तम्भ मेटाउनुहोस्
+	Delete Constraints	बन्धनहरू मेटाउनुहोस्
+	Delete Current Scale	हालको स्केल मेटाउनुहोस्
+	Delete Dimension Style	आयाम शैली मेटाउनुहोस्
+	Delete Duplicate Objects	दोहोरिएका वस्तुहरू मेटाउनुहोस्
+	Delete Layer	तह मेटाउनुहोस्
+	Delete Layer State	तह अवस्था मेटाउनुहोस्
+	Delete Layout	लेआउट मेटाउनुहोस्
+	Delete Row	पङ्क्ति मेटाउनुहोस्
+	Delete Text Style	पाठ शैली मेटाउनुहोस्
+	Delta X	डेल्टा X
+	Delta Y	डेल्टा Y
+	Description	विवरण
+	Deselect All	सबै चयन हटाउनुहोस्
+	Detach	अलग गर्नुहोस्
+	Diameter	व्यास
+	Dim style	आयाम शैली
+	Dimension	आयाम
+	Dimension Break	आयाम विच्छेद
+	Dimension Edit	आयाम सम्पादन
+	Dimension Objects Only	आयाम वस्तुहरू मात्र
+	Dimension Space	आयाम दूरी
+	Dimension Style Override	आयाम शैली अधिलेखन
+	Dimension Style...	आयाम शैली...
+	Dimension Text Edit	आयाम पाठ सम्पादन
+	Dimension style	आयाम शैली
+	Dimensional Constraint	आयामीय बन्धन
+	Dimensional Constraint Parameters	आयामीय बन्धन प्यारामिटरहरू
+	Dimensional Constraints	आयामीय बन्धनहरू
+	Disassociate Dimensions	आयामहरू असम्बद्ध गर्नुहोस्
+	Display	प्रदर्शन
+	Display name	प्रदर्शन नाम
+	Display plot styles	प्लट शैलीहरू देखाउनुहोस्
+	Distance	दूरी
+	Divide	विभाजन गर्नुहोस्
+	Do not plot (click: plot)	प्लट नगर्नुहोस् (क्लिक: प्लट गर्नुहोस्)
+	Donut	डोनट
+	Double-click to edit the description	विवरण सम्पादन गर्न डबल-क्लिक गर्नुहोस्
+	Down	तल
+	Drafting	ड्राफ्टिङ
+	Drafting Settings	ड्राफ्टिङ सेटिङहरू
+	Drafting Settings...	ड्राफ्टिङ सेटिङहरू...
+	Draw	कोर्नुहोस्
+	Draw Order	कोर्ने क्रम
+	Drawing (DWG)	रेखाचित्र (DWG)
+	Drawing (DXF)	रेखाचित्र (DXF)
+	Drawing Limits	रेखाचित्रका सीमाहरू
+	Drawing Recovery Manager...	रेखाचित्र पुनःप्राप्ति प्रबन्धक...
+	Drawing Template (DWT)	रेखाचित्र टेम्प्लेट (DWT)
+	Drawing Utilities	रेखाचित्र उपयोगिताहरू
+	Drawing as bytes	बाइटमा रेखाचित्र
+	Drawings (DWG, DXF)	रेखाचित्रहरू (DWG, DXF)
+	Drawings with no file yet are saved in the default version. 0 minutes turns automatic save off.	अझै फाइल नभएका रेखाचित्रहरू पूर्वनिर्धारित संस्करणमा सुरक्षित गरिन्छन्। 0 मिनेटले स्वचालित सुरक्षण बन्द गर्छ।
+	Dynamic	गतिशील
+	Dynamic Dimensions	गतिशील आयामहरू
+	Dynamic Input	गतिशील इनपुट
+	Dynamic Input (F12)	गतिशील इनपुट (F12)
+	Edit	सम्पादन
+	Edit Array	एरे सम्पादन गर्नुहोस्
+	Edit Attributes...	विशेषताहरू सम्पादन गर्नुहोस्...
+	Edit Table Cell	तालिका कक्ष सम्पादन गर्नुहोस्
+	Edit Text...	पाठ सम्पादन गर्नुहोस्...
+	Elevation	उन्नतांश
+	Ellipse	दीर्घवृत्त
+	Elliptical Arc	दीर्घवृत्ताकार चाप
+	Enable 3D mouse navigation	3D माउस नेभिगेसन सक्षम गर्नुहोस्
+	Enable Dynamic Input (F12)	गतिशील इनपुट सक्षम गर्नुहोस् (F12)
+	End Object Isolation	वस्तु पृथकीकरण अन्त्य गर्नुहोस्
+	End Width	अन्तिम चौडाइ
+	End X	अन्त्य X
+	End Y	अन्त्य Y
+	End angle	अन्तिम कोण
+	Endpoint	अन्त्यबिन्दु
+	Enter	Enter
+	Enter Top, Zero or Bottom.	Top, Zero वा Bottom प्रविष्ट गर्नुहोस्।
+	Enter a fit data option	फिट डेटा विकल्प प्रविष्ट गर्नुहोस्
+	Enter a pattern name	प्याटर्नको नाम प्रविष्ट गर्नुहोस्
+	Enter a vertex editing option	शीर्षबिन्दु सम्पादन विकल्प प्रविष्ट गर्नुहोस्
+	Enter an option	विकल्प प्रविष्ट गर्नुहोस्
+	Enter angle of xline	निर्माण रेखाको कोण प्रविष्ट गर्नुहोस्
+	Enter angle of xline (0)	निर्माण रेखाको कोण प्रविष्ट गर्नुहोस् (0)
+	Enter area of rectangle in current units	हालको एकाइमा आयतको क्षेत्रफल प्रविष्ट गर्नुहोस्
+	Enter attribute prompt	विशेषता प्रोम्प्ट प्रविष्ट गर्नुहोस्
+	Enter attribute tag name	विशेषता ट्यागको नाम प्रविष्ट गर्नुहोस्
+	Enter attribute value	विशेषताको मान प्रविष्ट गर्नुहोस्
+	Enter block name	ब्लकको नाम प्रविष्ट गर्नुहोस्
+	Enter constraint type	बन्धनको प्रकार प्रविष्ट गर्नुहोस्
+	Enter continuity	निरन्तरता प्रविष्ट गर्नुहोस्
+	Enter default attribute value	पूर्वनिर्धारित विशेषता मान प्रविष्ट गर्नुहोस्
+	Enter degree of spline	स्प्लाइनको डिग्री प्रविष्ट गर्नुहोस्
+	Enter delta angle	डेल्टा कोण प्रविष्ट गर्नुहोस्
+	Enter delta length	डेल्टा लम्बाइ प्रविष्ट गर्नुहोस्
+	Enter dimension text	आयाम पाठ प्रविष्ट गर्नुहोस्
+	Enter dimension text (<> = measurement)	आयाम पाठ प्रविष्ट गर्नुहोस् (<> = नाप)
+	Enter dimension value or [name=expression]	आयामको मान वा [नाम=अभिव्यक्ति] प्रविष्ट गर्नुहोस्
+	Enter dimension variable name to override	अधिलेखन गर्ने आयाम चलको नाम प्रविष्ट गर्नुहोस्
+	Enter justification type	पङ्क्तिबद्धताको प्रकार प्रविष्ट गर्नुहोस्
+	Enter leader text	लिडर पाठ प्रविष्ट गर्नुहोस्
+	Enter mline scale	मल्टिलाइन स्केल प्रविष्ट गर्नुहोस्
+	Enter mode	मोड प्रविष्ट गर्नुहोस्
+	Enter name of block to insert	घुसाउने ब्लकको नाम प्रविष्ट गर्नुहोस्
+	Enter new text	नयाँ पाठ प्रविष्ट गर्नुहोस्
+	Enter next point	अर्को बिन्दु प्रविष्ट गर्नुहोस्
+	Enter number of columns	स्तम्भहरूको सङ्ख्या प्रविष्ट गर्नुहोस्
+	Enter number of data rows	डेटा पङ्क्तिहरूको सङ्ख्या प्रविष्ट गर्नुहोस्
+	Enter number of items	आइटमहरूको सङ्ख्या प्रविष्ट गर्नुहोस्
+	Enter number of items along path	मार्गमा आइटमहरूको सङ्ख्या प्रविष्ट गर्नुहोस्
+	Enter number of sides	भुजाहरूको सङ्ख्या प्रविष्ट गर्नुहोस्
+	Enter number of turns	घुमाइहरूको सङ्ख्या प्रविष्ट गर्नुहोस्
+	Enter percentage length	प्रतिशत लम्बाइ प्रविष्ट गर्नुहोस्
+	Enter rectangle length	आयतको लम्बाइ प्रविष्ट गर्नुहोस्
+	Enter rectangle width	आयतको चौडाइ प्रविष्ट गर्नुहोस्
+	Enter scale factor	स्केल गुणक प्रविष्ट गर्नुहोस्
+	Enter text	पाठ प्रविष्ट गर्नुहोस्
+	Enter text (use \P for new paragraphs)	पाठ प्रविष्ट गर्नुहोस् (नयाँ अनुच्छेदका लागि \P प्रयोग गर्नुहोस्)
+	Enter the number of segments	खण्डहरूको सङ्ख्या प्रविष्ट गर्नुहोस्
+	Enter twist direction of helix	हेलिक्सको घुमाइको दिशा प्रविष्ट गर्नुहोस्
+	Entire drawing	सम्पूर्ण रेखाचित्र
+	Equal	बराबर
+	Erase	मेट्नुहोस्
+	Evaluate	मूल्याङ्कन गर्नुहोस्
+	Exclude from new selection set	नयाँ चयन सेटबाट बाहिर राख्नुहोस्
+	Explode	विघटन गर्नुहोस्
+	Export	निर्यात गर्नुहोस्
+	Export Table	तालिका निर्यात गर्नुहोस्
+	Export to PDF...	PDF मा निर्यात गर्नुहोस्...
+	Export...	निर्यात गर्नुहोस्...
+	Expression	अभिव्यक्ति
+	Extend	विस्तार गर्नुहोस्
+	Extension	विस्तार
+	Extents	पूर्ण विस्तार
+	External Reference	बाह्य सन्दर्भ
+	External References	बाह्य सन्दर्भहरू
+	Extrude	एक्सट्रुड गर्नुहोस्
+	File	फाइल
+	File Tab	फाइल ट्याब
+	Fillet	फिलेट
+	Filter	फिल्टर
+	Filters	फिल्टरहरू
+	Find and Replace	खोज्नुहोस् र बदल्नुहोस्
+	Find...	खोज्नुहोस्...
+	First	पहिलो
+	First commit	पहिलो कमिट
+	Fit Points	फिट बिन्दुहरू
+	Fix	स्थिर
+	Flatten Objects	वस्तुहरू समतल गर्नुहोस्
+	Format	ढाँचा
+	Freehand	स्वतन्त्र रेखाङ्कन
+	Freeze	जमाउनुहोस्
+	Freeze Layer	तह जमाउनुहोस्
+	Freeze in new viewports	नयाँ भ्युपोर्टहरूमा जमाउनुहोस्
+	Freeze/Thaw	जमाउनुहोस्/पगाल्नुहोस्
+	Freeze/Thaw in all viewports	सबै भ्युपोर्टहरूमा जमाउनुहोस्/पगाल्नुहोस्
+	Freeze/Thaw in the current viewport	हालको भ्युपोर्टमा जमाउनुहोस्/पगाल्नुहोस्
+	From	बाट
+	From Template...	टेम्प्लेटबाट...
+	General	सामान्य
+	Geometric Center	ज्यामितीय केन्द्र
+	Geometric Constraint	ज्यामितीय बन्धन
+	Geometric Constraints	ज्यामितीय बन्धनहरू
+	Geometry	ज्यामिति
+	Get Variable	चल प्राप्त गर्नुहोस्
+	Get View	दृश्य प्राप्त गर्नुहोस्
+	Get from the Drawing	रेखाचित्रबाट लिनुहोस्
+	Global	समग्र
+	Global width	समग्र चौडाइ
+	Grab bag	विविध
+	Gradient	ग्रेडियन्ट
+	Gradient...	ग्रेडियन्ट...
+	Grayscale	ग्रेस्केल
+	Green	हरियो
+	Grid (F7)	ग्रिड (F7)
+	Grid Display	ग्रिड प्रदर्शन
+	Grid On (F7)	ग्रिड चालू (F7)
+	Grid snap	ग्रिड स्न्याप
+	Grid spacing	ग्रिड अन्तराल
+	Grip Edit	ग्रिप सम्पादन
+	Grip Mirror	ग्रिप मिरर
+	Grip Option	ग्रिप विकल्प
+	Grip Rotate	ग्रिप घुमाइ
+	Grip Scale	ग्रिप स्केल
+	Grip Stretch	ग्रिप तन्काइ
+	Grip size	ग्रिपको आकार
+	Group	समूह
+	Group Edit	समूह सम्पादन
+	Group Options	समूह विकल्पहरू
+	Group Selection	समूह चयन
+	Hatch	ह्याच
+	Hatch Edit	ह्याच सम्पादन
+	Hatch Pattern	ह्याच प्याटर्न
+	Hatch Patterns	ह्याच प्याटर्नहरू
+	Hatch...	ह्याच...
+	Height	उचाइ
+	Height: {height}	उचाइ: {height}
+	Helix	हेलिक्स
+	Help	मद्दत
+	Hide All	सबै लुकाउनुहोस्
+	Hide All Constraint Bars	सबै बन्धन पट्टीहरू लुकाउनुहोस्
+	Hide All Dynamic Dimensions	सबै गतिशील आयामहरू लुकाउनुहोस्
+	Hide DraftCraft	DraftCraft लुकाउनुहोस्
+	Hide Layer List	तह सूची लुकाउनुहोस्
+	Hide Objects	वस्तुहरू लुकाउनुहोस्
+	Hide Others	अरूलाई लुकाउनुहोस्
+	Hide Palette	प्यालेट लुकाउनुहोस्
+	Hide Palettes	प्यालेटहरू लुकाउनुहोस्
+	History	इतिहास
+	Hold Shift to add to the selection	चयनमा थप्न Shift थिचिराख्नुहोस्
+	Home	गृह
+	Horizontal	तेर्सो
+	HorizontalDistance	तेर्सो दूरी
+	How to apply:	कसरी लागू गर्ने:
+	ID Point	ID बिन्दु
+	Import	आयात गर्नुहोस्
+	Import...	आयात गर्नुहोस्...
+	In	जुम इन
+	In-window Menu Bar	विन्डोभित्रको मेनु पट्टी
+	Include in new selection set	नयाँ चयन सेटमा समावेश गर्नुहोस्
+	Increment angle	वृद्धि कोण
+	Index Color	सूचकाङ्क रङ
+	Index color: {index}	सूचकाङ्क रङ: {index}
+	Infer Constraints	बन्धनहरू अनुमान गर्नुहोस्
+	Inquiry	सोधपुछ
+	Insert	घुसाउनुहोस्
+	Insert Block	ब्लक घुसाउनुहोस्
+	Insert Column	स्तम्भ घुसाउनुहोस्
+	Insert Row	पङ्क्ति घुसाउनुहोस्
+	Insert Table Formula	तालिका सूत्र घुसाउनुहोस्
+	Insert tab	घुसाउनुहोस् ट्याब
+	Insert this block	यो ब्लक घुसाउनुहोस्
+	Insertion	घुसाइ
+	Insertion X	घुसाइ X
+	Insertion Y	घुसाइ Y
+	Insertion Z	घुसाइ Z
+	Inspect Constraints	बन्धनहरू निरीक्षण गर्नुहोस्
+	Inspect Drawing	रेखाचित्र निरीक्षण गर्नुहोस्
+	Inspection	निरीक्षण
+	Interface Language	इन्टरफेस भाषा
+	Interface Theme	इन्टरफेस थिम
+	Interface language	इन्टरफेस भाषा
+	Interface theme	इन्टरफेस थिम
+	Intersect	प्रतिच्छेदन गर्नुहोस्
+	Intersection	प्रतिच्छेदन
+	Isolate	पृथक गर्नुहोस्
+	Isolate Layer	तह पृथक गर्नुहोस्
+	Isolate Objects	वस्तुहरू पृथक गर्नुहोस्
+	Isometric Drafting	आइसोमेट्रिक ड्राफ्टिङ
+	Isometric Plane	आइसोमेट्रिक समतल
+	Isometric snap	आइसोमेट्रिक स्न्याप
+	Jogged	मोडिएको
+	Jogged Linear	मोडिएको रेखीय
+	Join	जोड्नुहोस्
+	Keep an editable copy of this table in the drawing	यो तालिकाको सम्पादनयोग्य प्रतिलिपि रेखाचित्रमा राख्नुहोस्
+	Keep the system cursor visible over the drawing area	रेखाचित्र क्षेत्रमाथि प्रणालीको कर्सर देखिने राख्नुहोस्
+	Language	भाषा
+	Largest array	सबैभन्दा ठूलो एरे
+	Last	अन्तिम
+	Last commit	अन्तिम कमिट
+	Layer	तह
+	Layer Delete	तह मेटाउनुहोस्
+	Layer Match	तह मिलाउनुहोस्
+	Layer Merge	तह गाभ्नुहोस्
+	Layer Off	तह बन्द गर्नुहोस्
+	Layer Properties	तहका गुणहरू
+	Layer Properties Manager	तह गुण प्रबन्धक
+	Layer Properties Manager — current viewport	तह गुण प्रबन्धक — हालको भ्युपोर्ट
+	Layer State	तह अवस्था
+	Layer States Manager...	तह अवस्था प्रबन्धक...
+	Layer Tools	तह उपकरणहरू
+	Layer contains objects (double-click to make current)	तहमा वस्तुहरू छन् (हालको बनाउन डबल-क्लिक गर्नुहोस्)
+	Layer is empty (double-click to make current)	तह खाली छ (हालको बनाउन डबल-क्लिक गर्नुहोस्)
+	Layers	तहहरू
+	Layers Palette	तह प्यालेट
+	Layers displayed: {shown} of {total}.   Current layer: {layer}	देखाइएका तहहरू: {total} मध्ये {shown}।   हालको तह: {layer}
+	Layout	लेआउट
+	Layout list	लेआउट सूची
+	Layout paper	लेआउट कागज
+	Layout {name}: {table}	लेआउट {name}: {table}
+	Leader	लिडर
+	Leaders Only	लिडरहरू मात्र
+	Left	बायाँ
+	Left device button: zoom extents. Right device button: calibrate.	यन्त्रको बायाँ बटन: पूर्ण विस्तार जुम। यन्त्रको दायाँ बटन: क्यालिब्रेट।
+	Length	लम्बाइ
+	Length X	लम्बाइ X
+	Length Y	लम्बाइ Y
+	Lengthen	लम्ब्याउनुहोस्
+	Light	उज्यालो
+	Line	रेखा
+	Line delta	पङ्क्ति परिवर्तन
+	Linear	रेखीय
+	Lines +/−	पङ्क्तिहरू +/−
+	Lines added	थपिएका पङ्क्तिहरू
+	Lines deleted	मेटिएका पङ्क्तिहरू
+	Lines of Command History	आदेश इतिहासका पङ्क्तिहरू
+	Linetype	रेखा प्रकार
+	Linetype Scale	रेखा प्रकार स्केल
+	Linetype scale	रेखा प्रकार स्केल
+	Linetype...	रेखा प्रकार...
+	Lineweight	रेखा मोटाइ
+	Lineweight...	रेखा मोटाइ...
+	List	सूची
+	List Blocks	ब्लकहरू सूचीबद्ध गर्नुहोस्
+	List Dimension Styles	आयाम शैलीहरू सूचीबद्ध गर्नुहोस्
+	List Groups	समूहहरू सूचीबद्ध गर्नुहोस्
+	List Layer States	तह अवस्थाहरू सूचीबद्ध गर्नुहोस्
+	List Layouts	लेआउटहरू सूचीबद्ध गर्नुहोस्
+	List System Variables	प्रणाली चलहरू सूचीबद्ध गर्नुहोस्
+	List Text Styles	पाठ शैलीहरू सूचीबद्ध गर्नुहोस्
+	Load all	सबै लोड गर्नुहोस्
+	Load...	लोड गर्नुहोस्...
+	Loaded	लोड गरिएको
+	Loaded linetypes	लोड गरिएका रेखा प्रकारहरू
+	Lock	ताल्चा लगाउनुहोस्
+	Lock Layer	तहमा ताल्चा लगाउनुहोस्
+	Lock viewport	भ्युपोर्टमा ताल्चा लगाउनुहोस्
+	Lock/Unlock	ताल्चा लगाउनुहोस्/खोल्नुहोस्
+	Loft	लफ्ट
+	Ltscale	रेखा प्रकार स्केल
+	MIT OR Apache-2.0. Not affiliated with Autodesk, Inc.	MIT OR Apache-2.0. Autodesk, Inc. सँग सम्बद्ध छैन।
+	MODEL	मोडल
+	MText	बहुपङ्क्ति पाठ
+	Magenta	म्याजेन्टा
+	Major line every	मुख्य रेखा, प्रत्येक
+	Make Current	हालको बनाउनुहोस्
+	Make Object's Layer Current	वस्तुको तहलाई हालको बनाउनुहोस्
+	Make it a block of this drawing, keeping its layer names	यसलाई यो रेखाचित्रको ब्लक बनाउनुहोस्, तहका नामहरू कायम राखेर
+	Make it a block of this drawing; its layers become NAME$0$LAYER	यसलाई यो रेखाचित्रको ब्लक बनाउनुहोस्; यसका तहहरू NAME$0$LAYER बन्छन्
+	Make...	बनाउनुहोस्...
+	Match Layer	तह मिलाउनुहोस्
+	Match Properties	गुणहरू मिलाउनुहोस्
+	Measure	नाप्नुहोस्
+	Measure Distance	दूरी नाप्नुहोस्
+	Measure Geometry	ज्यामिति नाप्नुहोस्
+	Merge Cells	कक्षहरू गाभ्नुहोस्
+	Merged PRs	मर्ज गरिएका PR
+	Mid Between 2 Points	2 बिन्दुबीचको मध्य
+	Midpoint	मध्यबिन्दु
+	Mirror	मिरर गर्नुहोस्
+	Model	मोडल
+	Model Space (in viewport)	मोडल स्पेस (भ्युपोर्टभित्र)
+	Model background	मोडल पृष्ठभूमि
+	Modeling	मोडेलिङ
+	Models	मोडलहरू
+	Modify	परिमार्जन
+	More toolbar commands	उपकरणपट्टीका थप आदेशहरू
+	Move	सार्नुहोस्
+	Move sideways to pan; push/pull or twist to zoom.	प्यान गर्न छेउतिर सार्नुहोस्; जुम गर्न धकेल्नुहोस्/तान्नुहोस् वा घुमाउनुहोस्।
+	Multileader	मल्टिलिडर
+	Multileader Style...	मल्टिलिडर शैली...
+	Multileader style	मल्टिलिडर शैली
+	Multiline	मल्टिलाइन
+	Multiline Style...	मल्टिलाइन शैली...
+	Multiline Text	बहुपङ्क्ति पाठ
+	Multiline Text...	बहुपङ्क्ति पाठ...
+	Multiline...	मल्टिलाइन...
+	Multiple	अनेक
+	Multiple Point	अनेक बिन्दु
+	My	मेरो
+	My properties: not available yet	मेरा गुणहरू: अझै उपलब्ध छैन
+	Name	नाम
+	Name (A–Z)	नाम (A–Z)
+	Named	नामयुक्त
+	Named Viewports...	नामयुक्त भ्युपोर्टहरू...
+	Named Views...	नामयुक्त दृश्यहरू...
+	Nearest	नजिकको
+	New	नयाँ
+	New (metric)	नयाँ (मेट्रिक)
+	New CTB	नयाँ CTB
+	New Drawing	नयाँ रेखाचित्र
+	New Drawing (⌘N)	नयाँ रेखाचित्र (⌘N)
+	New Drawing...	नयाँ रेखाचित्र...
+	New Layer	नयाँ तह
+	New Layout	नयाँ लेआउट
+	New STB	नयाँ STB
+	New VP Freeze	नयाँ VP मा जमाउने
+	New Viewports...	नयाँ भ्युपोर्टहरू...
+	New from Template...	टेम्प्लेटबाट नयाँ...
+	New layout	नयाँ लेआउट
+	New state name	नयाँ अवस्थाको नाम
+	New style	नयाँ शैली
+	Next Change	अर्को परिवर्तन
+	No	होइन
+	No blocks defined in this drawing.	यो रेखाचित्रमा कुनै ब्लक परिभाषित छैन।
+	No contributor data was built into this copy.	यो प्रतिलिपिमा योगदानकर्ताहरूको डेटा समावेश गरिएको छैन।
+	No external references are attached.	कुनै बाह्य सन्दर्भ संलग्न छैन।
+	No model credits were built into this copy.	यो प्रतिलिपिमा मोडलहरूको श्रेय समावेश गरिएको छैन।
+	No plot style tables.	कुनै प्लट शैली तालिका छैन।
+	No saved layer states	सुरक्षित गरिएको कुनै तह अवस्था छैन
+	No selection	कुनै चयन छैन
+	No supported 3D mouse found	समर्थित 3D माउस भेटिएन
+	Node	नोड
+	None	कुनै पनि होइन
+	Normal	साधारण
+	Not Found	भेटिएन
+	Not available	उपलब्ध छैन
+	Not available yet	अझै उपलब्ध छैन
+	Not loaded	लोड गरिएको छैन
+	Numbered list	अङ्कित सूची
+	OK	ठीक छ
+	Object	वस्तु
+	Object Snap	वस्तु स्न्याप
+	Object Snap (F3)	वस्तु स्न्याप (F3)
+	Object Snap On (F3)	वस्तु स्न्याप चालू (F3)
+	Object Snap Tracking	वस्तु स्न्याप ट्र्याकिङ
+	Object Snap Tracking (F11)	वस्तु स्न्याप ट्र्याकिङ (F11)
+	Object Snap Tracking Settings	वस्तु स्न्याप ट्र्याकिङ सेटिङहरू
+	Object snap aperture	वस्तु स्न्याप एपर्चर
+	Object snap marker size	वस्तु स्न्याप चिन्हको आकार
+	Object type:	वस्तुको प्रकार:
+	Oblique	तिर्यक
+	Off	बन्द
+	Offset	अफसेट
+	On	चालू
+	On/Off	चालू/बन्द
+	Only in this drawing: {n}	यो रेखाचित्रमा मात्र: {n}
+	Only in {name}: {n}	{name} मा मात्र: {n}
+	Oops	मेटिएका वस्तुहरू फर्काउनुहोस्
+	Open	खोल्नुहोस्
+	Open (⌘O)	खोल्नुहोस् (⌘O)
+	Open Sample Drawing	नमुना रेखाचित्र खोल्नुहोस्
+	Open Xref	बाह्य सन्दर्भ खोल्नुहोस्
+	Open a drawing first.	पहिले रेखाचित्र खोल्नुहोस्।
+	Open and Save	खोल्ने र सुरक्षित गर्ने
+	Open sample drawing	नमुना रेखाचित्र खोल्नुहोस्
+	Open...	खोल्नुहोस्...
+	Operator:	अपरेटर:
+	Options	विकल्पहरू
+	Options...	विकल्पहरू...
+	Orbit	परिक्रमा
+	Ordinate	कोटि
+	Ortho (F8)	अर्थो (F8)
+	Ortho Mode	अर्थो मोड
+	Ortho Mode (F8)	अर्थो मोड (F8)
+	Osnap Settings...	वस्तु स्न्याप सेटिङहरू...
+	Out	जुम आउट
+	Over-constrained	अति-बन्धित
+	Overlay	ओभरले
+	Override	अधिलेखन
+	PAPER	कागज
+	PRs	PR हरू
+	Page Setup Manager	पृष्ठ सेटअप प्रबन्धक
+	Page Setup Manager...	पृष्ठ सेटअप प्रबन्धक...
+	Pan	प्यान
+	Pan Down	तल प्यान
+	Pan Left	बायाँ प्यान
+	Pan Right	दायाँ प्यान
+	Pan Up	माथि प्यान
+	Pan sensitivity	प्यान संवेदनशीलता
+	Paper Space	पेपर स्पेस
+	Parallel	समानान्तर
+	Parameters Manager	प्यारामिटर प्रबन्धक
+	Parametric	प्यारामेट्रिक
+	Paste	टाँस्नुहोस्
+	Paste as Block	ब्लकको रूपमा टाँस्नुहोस्
+	Paste to Command Line	आदेश लाइनमा टाँस्नुहोस्
+	Paste to Original Coordinates	मूल निर्देशाङ्कमा टाँस्नुहोस्
+	Path Array	मार्ग एरे
+	Pattern	प्याटर्न
+	Percent	प्रतिशत
+	Perpendicular	लम्ब
+	Pickbox size	पिकबक्सको आकार
+	Plot	प्लट गर्नुहोस्
+	Plot (click: do not plot)	प्लट गर्नुहोस् (क्लिक: प्लट नगर्नुहोस्)
+	Plot Preview	प्लट पूर्वावलोकन
+	Plot Style Manager	प्लट शैली प्रबन्धक
+	Plot Style Manager...	प्लट शैली प्रबन्धक...
+	Plot Style...	प्लट शैली...
+	Plot Styles...	प्लट शैलीहरू...
+	Plot Window	प्लट विन्डो
+	Plot style	प्लट शैली
+	Plot style attached to	प्लट शैली यसमा संलग्न
+	Plot style table	प्लट शैली तालिका
+	Plot table type	प्लट तालिकाको प्रकार
+	Plotter Manager	प्लटर प्रबन्धक
+	Plotter Manager...	प्लटर प्रबन्धक...
+	Plus/minus	जोड/घटाउ
+	Point	बिन्दु
+	Point Filters	बिन्दु फिल्टरहरू
+	Point Style...	बिन्दु शैली...
+	Polar (distance < angle)	ध्रुवीय (दूरी < कोण)
+	Polar Array	ध्रुवीय एरे
+	Polar Tracking	ध्रुवीय ट्र्याकिङ
+	Polar Tracking (F10)	ध्रुवीय ट्र्याकिङ (F10)
+	Polar Tracking On (F10)	ध्रुवीय ट्र्याकिङ चालू (F10)
+	Polar angle measurement	ध्रुवीय कोण मापन
+	Polar distance	ध्रुवीय दूरी
+	Polar: {distance} < {angle}°	ध्रुवीय: {distance} < {angle}°
+	PolarSnap	ध्रुवीय स्न्याप
+	Polygon	बहुभुज
+	Polygonal	बहुभुजीय
+	Polygonal Viewport	बहुभुजीय भ्युपोर्ट
+	Polyline	पोलिलाइन
+	Polyline Edit	पोलिलाइन सम्पादन
+	Position X	स्थिति X
+	Position Y	स्थिति Y
+	Position Z	स्थिति Z
+	Previous	अघिल्लो
+	Previous Change	अघिल्लो परिवर्तन
+	Previous Layer	अघिल्लो तह
+	Primitives	आधारभूत आकृतिहरू
+	Print	छाप्नुहोस्
+	Print...	छाप्नुहोस्...
+	Profiles	प्रोफाइलहरू
+	Properties	गुणहरू
+	Properties Inspector	गुण निरीक्षक
+	Properties:	गुणहरू:
+	Proxy	प्रोक्सी
+	Purge	सफा गर्नुहोस्
+	Pyramid	पिरामिड
+	Quadrant	चतुर्थांश
+	Query Entities	वस्तुहरूको सोधपुछ
+	Quick	द्रुत
+	Quick Dimension	द्रुत आयाम
+	Quick Properties	द्रुत गुणहरू
+	Quick Select	द्रुत चयन
+	Quick Select Properties	द्रुत चयन गुणहरू
+	Quick Select...	द्रुत चयन...
+	QuickCalc	द्रुत क्याल्कुलेटर
+	QuickCalc Pick	द्रुत क्याल्कुलेटर बिन्दु
+	Quit DraftCraft	DraftCraft बाट बाहिरिनुहोस्
+	Radius	अर्धव्यास
+	Raster Image	रास्टर छवि
+	Ray	किरण
+	Read-only	पढ्न मात्र
+	Real name	वास्तविक नाम
+	Realtime	वास्तविक समय
+	Reassociate Dimensions	आयामहरू पुनः सम्बद्ध गर्नुहोस्
+	Recalculate Table Formulas	तालिका सूत्रहरू पुनः गणना गर्नुहोस्
+	Recent	हालैका
+	Recent Commands	हालैका आदेशहरू
+	Recent Input	हालैको इनपुट
+	Recover...	पुनःप्राप्त गर्नुहोस्...
+	Rectangle	आयत
+	Rectangular	आयताकार
+	Rectangular Array	आयताकार एरे
+	Rectangular snap	आयताकार स्न्याप
+	Red	रातो
+	Redo	पुनः गर्नुहोस्
+	Redo (⇧⌘Z)	पुनः गर्नुहोस् (⇧⌘Z)
+	Redraw	पुनः कोर्नुहोस्
+	Reference Manager	सन्दर्भ प्रबन्धक
+	Reference Name	सन्दर्भको नाम
+	References: {n}	सन्दर्भहरू: {n}
+	Regen	पुनर्जनन
+	Regen All	सबै पुनर्जनन
+	Region	क्षेत्र
+	Region/Mass Properties	क्षेत्र/द्रव्यमान गुणहरू
+	Reinitialize	पुनः आरम्भ गर्नुहोस्
+	Relative	सापेक्ष
+	Relative to last segment	अन्तिम खण्डको सापेक्ष
+	Release the 3D mouse to calibrate its resting position	3D माउसको विश्राम स्थिति क्यालिब्रेट गर्न यसलाई छोड्नुहोस्
+	Reload	पुनः लोड गर्नुहोस्
+	Reload All	सबै पुनः लोड गर्नुहोस्
+	Remove	हटाउनुहोस्
+	Remove Leader	लिडर हटाउनुहोस्
+	Remove Vertex	शीर्षबिन्दु हटाउनुहोस्
+	Remove the viewport override	भ्युपोर्ट अधिलेखन हटाउनुहोस्
+	Rename Dimension Style	आयाम शैलीको नाम बदल्नुहोस्
+	Rename Layer	तहको नाम बदल्नुहोस्
+	Rename Layer State	तह अवस्थाको नाम बदल्नुहोस्
+	Rename Layout	लेआउटको नाम बदल्नुहोस्
+	Rename Text Style	पाठ शैलीको नाम बदल्नुहोस्
+	Rename...	नाम बदल्नुहोस्...
+	Repeat {command}	{command} दोहोर्याउनुहोस्
+	Replace Block...	ब्लक प्रतिस्थापन गर्नुहोस्...
+	Requires a point (x,y, @dx,dy or @d<a).	बिन्दु आवश्यक छ (x,y, @dx,dy वा @d<a)।
+	Reset Palettes	प्यालेटहरू रिसेट गर्नुहोस्
+	Reset Panel Layout	प्यानल लेआउट रिसेट गर्नुहोस्
+	Reset keeps the interface language.	रिसेटले इन्टरफेस भाषा कायम राख्छ।
+	Reset to Defaults	पूर्वनिर्धारितमा रिसेट गर्नुहोस्
+	Restore	पुनर्स्थापित गर्नुहोस्
+	Restore Layer State	तह अवस्था पुनर्स्थापित गर्नुहोस्
+	Reverse	उल्टाउनुहोस्
+	Reverse the order	क्रम उल्टाउनुहोस्
+	Reverse zoom direction	जुम दिशा उल्टाउनुहोस्
+	Revision Cloud	संशोधन बादल
+	Revolve	रिभल्भ गर्नुहोस्
+	Right	दायाँ
+	Rotate	घुमाउनुहोस्
+	Rotation	घुमाइ
+	Run Script...	स्क्रिप्ट चलाउनुहोस्...
+	SVG drawings (SVG, SVGZ)	SVG रेखाचित्रहरू (SVG, SVGZ)
+	Save	सुरक्षित गर्नुहोस्
+	Save (⌘S)	सुरक्षित गर्नुहोस् (⌘S)
+	Save As	यस रूपमा सुरक्षित गर्नुहोस्
+	Save As...	यस रूपमा सुरक्षित गर्नुहोस्...
+	Save Layer State	तह अवस्था सुरक्षित गर्नुहोस्
+	Save State	अवस्था सुरक्षित गर्नुहोस्
+	Save new drawings as	नयाँ रेखाचित्रहरू यस रूपमा सुरक्षित गर्नुहोस्
+	Saved Path	सुरक्षित मार्ग
+	Scale	स्केल
+	Scale List...	स्केल सूची...
+	Screen magnifiers, screen readers and recorders follow the system cursor.	स्क्रिन म्याग्निफायर, स्क्रिन रिडर र रेकर्डरहरूले प्रणालीको कर्सर पछ्याउँछन्।
+	Screening	स्क्रिनिङ
+	Search for layer	तह खोज्नुहोस्
+	Search for parameter	प्यारामिटर खोज्नुहोस्
+	Search for pattern	प्याटर्न खोज्नुहोस्
+	Second and next points:	दोस्रो र त्यसपछिका बिन्दुहरू:
+	Select	चयन गर्नुहोस्
+	Select 2D polyline	2D पोलिलाइन चयन गर्नुहोस्
+	Select All	सबै चयन गर्नुहोस्
+	Select Objects	वस्तुहरू चयन गर्नुहोस्
+	Select Similar	उस्तै चयन गर्नुहोस्
+	Select a 2D polyline.	2D पोलिलाइन चयन गर्नुहोस्।
+	Select a block reference.	ब्लक सन्दर्भ चयन गर्नुहोस्।
+	Select a circle or arc.	वृत्त वा चाप चयन गर्नुहोस्।
+	Select a closed polyline	बन्द पोलिलाइन चयन गर्नुहोस्
+	Select a closed polyline, circle, ellipse or closed spline.	बन्द पोलिलाइन, वृत्त, दीर्घवृत्त वा बन्द स्प्लाइन चयन गर्नुहोस्।
+	Select a closed polyline.	बन्द पोलिलाइन चयन गर्नुहोस्।
+	Select a curve as the path.	मार्गका रूपमा वक्र चयन गर्नुहोस्।
+	Select a dimension constraint type	आयामीय बन्धनको प्रकार चयन गर्नुहोस्
+	Select a line object	रेखा वस्तु चयन गर्नुहोस्
+	Select a line object.	रेखा वस्तु चयन गर्नुहोस्।
+	Select a line or an arc.	रेखा वा चाप चयन गर्नुहोस्।
+	Select a line or polyline segment	रेखा वा पोलिलाइन खण्ड चयन गर्नुहोस्
+	Select a line, arc or open polyline.	रेखा, चाप वा खुला पोलिलाइन चयन गर्नुहोस्।
+	Select a line, arc, circle, polyline, ellipse or spline as the path.	मार्गका रूपमा रेखा, चाप, वृत्त, पोलिलाइन, दीर्घवृत्त वा स्प्लाइन चयन गर्नुहोस्।
+	Select a line, circle, arc or polyline segment.	रेखा, वृत्त, चाप वा पोलिलाइन खण्ड चयन गर्नुहोस्।
+	Select a line.	रेखा चयन गर्नुहोस्।
+	Select a polyline.	पोलिलाइन चयन गर्नुहोस्।
+	Select a text, mtext, attribute definition or dimension.	पाठ, बहुपङ्क्ति पाठ, विशेषता परिभाषा वा आयाम चयन गर्नुहोस्।
+	Select an annotation object	टिप्पणी वस्तु चयन गर्नुहोस्
+	Select an arc or circle	चाप वा वृत्त चयन गर्नुहोस्
+	Select an arc.	चाप चयन गर्नुहोस्।
+	Select an object	वस्तु चयन गर्नुहोस्
+	Select an object to change	परिवर्तन गर्ने वस्तु चयन गर्नुहोस्
+	Select an object to measure	नाप्ने वस्तु चयन गर्नुहोस्
+	Select an object.	वस्तु चयन गर्नुहोस्।
+	Select an open curve.	खुला वक्र चयन गर्नुहोस्।
+	Select an open line, arc, polyline, ellipse arc or spline.	खुला रेखा, चाप, पोलिलाइन, दीर्घवृत्त चाप वा स्प्लाइन चयन गर्नुहोस्।
+	Select arc or circle	चाप वा वृत्त चयन गर्नुहोस्
+	Select arc or polyline arc segment	चाप वा पोलिलाइनको चाप खण्ड चयन गर्नुहोस्
+	Select arc style	चाप शैली चयन गर्नुहोस्
+	Select arc, circle, line	चाप, वृत्त, रेखा चयन गर्नुहोस्
+	Select at least two objects to join.	जोड्न कम्तीमा दुई वस्तुहरू चयन गर्नुहोस्।
+	Select circle or arc to add center mark	केन्द्र चिन्ह थप्न वृत्त वा चाप चयन गर्नुहोस्
+	Select closed objects (regions, closed polylines, circles).	बन्द वस्तुहरू चयन गर्नुहोस् (क्षेत्र, बन्द पोलिलाइन, वृत्त)।
+	Select first line	पहिलो रेखा चयन गर्नुहोस्
+	Select first line or arc	पहिलो रेखा वा चाप चयन गर्नुहोस्
+	Select first object	पहिलो वस्तु चयन गर्नुहोस्
+	Select first point	पहिलो बिन्दु चयन गर्नुहोस्
+	Select nested objects to copy	प्रतिलिपि गर्ने नेस्टेड वस्तुहरू चयन गर्नुहोस्
+	Select object	वस्तु चयन गर्नुहोस्
+	Select object to dimension	आयाम दिने वस्तु चयन गर्नुहोस्
+	Select object to divide	विभाजन गर्ने वस्तु चयन गर्नुहोस्
+	Select object to extend or shift-select to trim	विस्तार गर्ने वस्तु चयन गर्नुहोस् वा ट्रिम गर्न Shift सहित चयन गर्नुहोस्
+	Select object to measure	नाप्ने वस्तु चयन गर्नुहोस्
+	Select object to offset	अफसेट गर्ने वस्तु चयन गर्नुहोस्
+	Select object to trim or shift-select to extend	ट्रिम गर्ने वस्तु चयन गर्नुहोस् वा विस्तार गर्न Shift सहित चयन गर्नुहोस्
+	Select objects	वस्तुहरू चयन गर्नुहोस्
+	Select objects (crossing window first corner)	वस्तुहरू चयन गर्नुहोस् (क्रसिङ विन्डोको पहिलो कुना)
+	Select objects first, then choose a command	पहिले वस्तुहरू चयन गर्नुहोस्, त्यसपछि आदेश छान्नुहोस्
+	Select objects to array.	एरे बनाउने वस्तुहरू चयन गर्नुहोस्।
+	Select objects to stretch by crossing-window or crossing-polygon...	क्रसिङ विन्डो वा क्रसिङ बहुभुजद्वारा तन्काउने वस्तुहरू चयन गर्नुहोस्...
+	Select objects:	वस्तुहरू चयन गर्नुहोस्:
+	Select one polyline (Multiple is available through the JSON form).	एउटा पोलिलाइन चयन गर्नुहोस् (Multiple JSON फारममार्फत उपलब्ध छ)।
+	Select path curve	मार्ग वक्र चयन गर्नुहोस्
+	Select point or object	बिन्दु वा वस्तु चयन गर्नुहोस्
+	Select polyline	पोलिलाइन चयन गर्नुहोस्
+	Select second line	दोस्रो रेखा चयन गर्नुहोस्
+	Select second line or shift-select to apply corner	दोस्रो रेखा चयन गर्नुहोस् वा कुना लागू गर्न Shift सहित चयन गर्नुहोस्
+	Select second object	दोस्रो वस्तु चयन गर्नुहोस्
+	Select second object or shift-select to apply corner	दोस्रो वस्तु चयन गर्नुहोस् वा कुना लागू गर्न Shift सहित चयन गर्नुहोस्
+	Select second point	दोस्रो बिन्दु चयन गर्नुहोस्
+	Select spline	स्प्लाइन चयन गर्नुहोस्
+	Select symmetry line	सममिति रेखा चयन गर्नुहोस्
+	Select two points	दुई बिन्दु चयन गर्नुहोस्
+	Selection	चयन
+	Selection Cycling	चयन चक्र
+	Send Hatches to Back	ह्याचहरू पछाडि पठाउनुहोस्
+	Send Under Objects	वस्तुहरूभन्दा तल पठाउनुहोस्
+	Send to Back	पछाडि पठाउनुहोस्
+	Services	सेवाहरू
+	Set Current	हालको बनाउनुहोस्
+	Set Current Dimension Style	हालको आयाम शैली सेट गर्नुहोस्
+	Set Current Text Style	हालको पाठ शैली सेट गर्नुहोस्
+	Set Current Viewport	हालको भ्युपोर्ट सेट गर्नुहोस्
+	Set Layer Properties	तहका गुणहरू सेट गर्नुहोस्
+	Set Properties	गुणहरू सेट गर्नुहोस्
+	Set Table Cell	तालिका कक्ष सेट गर्नुहोस्
+	Set Table Cell Style	तालिका कक्ष शैली सेट गर्नुहोस्
+	Set Variable	चल सेट गर्नुहोस्
+	Set View	दृश्य सेट गर्नुहोस्
+	Settings...	सेटिङहरू...
+	Share	साझा गर्नुहोस्
+	Show	देखाउनुहोस्
+	Show All	सबै देखाउनुहोस्
+	Show All Constraint Bars	सबै बन्धन पट्टीहरू देखाउनुहोस्
+	Show All Dynamic Dimensions	सबै गतिशील आयामहरू देखाउनुहोस्
+	Show Annotative Objects	टिप्पणीमूलक वस्तुहरू देखाउनुहोस्
+	Show Layer List	तह सूची देखाउनुहोस्
+	Show Quick Properties for selected objects	चयन गरिएका वस्तुहरूका द्रुत गुणहरू देखाउनुहोस्
+	Show System Cursor	प्रणालीको कर्सर देखाउनुहोस्
+	Show and hide the tools of this category	यो वर्गका उपकरणहरू देखाउनुहोस् र लुकाउनुहोस्
+	Show command prompting near the crosshairs	क्रसहेयर नजिकै आदेश प्रोम्प्ट देखाउनुहोस्
+	Show in Tool Sets	उपकरण सेटहरूमा देखाउनुहोस्
+	Show/Hide Lineweight	रेखा मोटाइ देखाउनुहोस्/लुकाउनुहोस्
+	Show/Hide Transparency	पारदर्शिता देखाउनुहोस्/लुकाउनुहोस्
+	Single Line Text	एकल पङ्क्ति पाठ
+	Single Point	एकल बिन्दु
+	Single...	एकल...
+	Smooth	सहज
+	Snap	स्न्याप
+	Snap Mode	स्न्याप मोड
+	Snap Mode (F9)	स्न्याप मोड (F9)
+	Snap On (F9)	स्न्याप चालू (F9)
+	Snap Overrides	स्न्याप अधिलेखनहरू
+	Snap X spacing	स्न्याप X अन्तराल
+	Snap and Grid	स्न्याप र ग्रिड
+	Snap type	स्न्यापको प्रकार
+	Snap, grid, polar tracking and Dynamic Input:	स्न्याप, ग्रिड, ध्रुवीय ट्र्याकिङ र गतिशील इनपुट:
+	Solid	ठोस
+	Solid Editing	ठोस सम्पादन
+	Sort	क्रमबद्ध गर्नुहोस्
+	Specify a point	बिन्दु निर्दिष्ट गर्नुहोस्
+	Specify a scale for the hatch pattern	ह्याच प्याटर्नको स्केल निर्दिष्ट गर्नुहोस्
+	Specify a second extension line origin	दोस्रो विस्तार रेखाको उद्गम निर्दिष्ट गर्नुहोस्
+	Specify an angle for the hatch pattern	ह्याच प्याटर्नको कोण निर्दिष्ट गर्नुहोस्
+	Specify angle end point	कोणको अन्तिम बिन्दु निर्दिष्ट गर्नुहोस्
+	Specify angle of dimension line	आयाम रेखाको कोण निर्दिष्ट गर्नुहोस्
+	Specify angle of dimension text	आयाम पाठको कोण निर्दिष्ट गर्नुहोस्
+	Specify angle start point	कोणको सुरु बिन्दु निर्दिष्ट गर्नुहोस्
+	Specify angle vertex	कोणको शीर्ष निर्दिष्ट गर्नुहोस्
+	Specify angle vertex point	कोणको शीर्षबिन्दु निर्दिष्ट गर्नुहोस्
+	Specify arc length dimension location	चाप लम्बाइ आयामको स्थान निर्दिष्ट गर्नुहोस्
+	Specify axis endpoint of ellipse	दीर्घवृत्तको अक्षको अन्त्यबिन्दु निर्दिष्ट गर्नुहोस्
+	Specify base diameter	आधारको व्यास निर्दिष्ट गर्नुहोस्
+	Specify base point	आधार बिन्दु निर्दिष्ट गर्नुहोस्
+	Specify base point or displacement (drag with the middle mouse button for realtime pan)	आधार बिन्दु वा विस्थापन निर्दिष्ट गर्नुहोस् (वास्तविक समय प्यानका लागि माउसको बीचको बटनले तान्नुहोस्)
+	Specify base radius	आधारको अर्धव्यास निर्दिष्ट गर्नुहोस्
+	Specify center of donut	डोनटको केन्द्र निर्दिष्ट गर्नुहोस्
+	Specify center of ellipse	दीर्घवृत्तको केन्द्र निर्दिष्ट गर्नुहोस्
+	Specify center of polygon	बहुभुजको केन्द्र निर्दिष्ट गर्नुहोस्
+	Specify center point for circle	वृत्तको केन्द्र बिन्दु निर्दिष्ट गर्नुहोस्
+	Specify center point of arc	चापको केन्द्र बिन्दु निर्दिष्ट गर्नुहोस्
+	Specify center point of arc (hold Ctrl to switch direction)	चापको केन्द्र बिन्दु निर्दिष्ट गर्नुहोस् (दिशा बदल्न Ctrl थिचिराख्नुहोस्)
+	Specify center point of array	एरेको केन्द्र बिन्दु निर्दिष्ट गर्नुहोस्
+	Specify center point of base	आधारको केन्द्र बिन्दु निर्दिष्ट गर्नुहोस्
+	Specify corner of viewport	भ्युपोर्टको कुना निर्दिष्ट गर्नुहोस्
+	Specify corner of window, enter a scale factor (nX or nXP)	विन्डोको कुना निर्दिष्ट गर्नुहोस्, स्केल गुणक प्रविष्ट गर्नुहोस् (nX वा nXP)
+	Specify diameter of circle	वृत्तको व्यास निर्दिष्ट गर्नुहोस्
+	Specify dimension arc line location	आयाम चाप रेखाको स्थान निर्दिष्ट गर्नुहोस्
+	Specify dimension line location	आयाम रेखाको स्थान निर्दिष्ट गर्नुहोस्
+	Specify distance between turns	घुमाइहरूबीचको दूरी निर्दिष्ट गर्नुहोस्
+	Specify distance to other axis	अर्को अक्षसम्मको दूरी निर्दिष्ट गर्नुहोस्
+	Specify end angle	अन्तिम कोण निर्दिष्ट गर्नुहोस्
+	Specify end point of arc	चापको अन्तिम बिन्दु निर्दिष्ट गर्नुहोस्
+	Specify end point of arc (hold Ctrl to switch direction)	चापको अन्तिम बिन्दु निर्दिष्ट गर्नुहोस् (दिशा बदल्न Ctrl थिचिराख्नुहोस्)
+	Specify ending width	अन्तिम चौडाइ निर्दिष्ट गर्नुहोस्
+	Specify ending width for next segment	अर्को खण्डको अन्तिम चौडाइ निर्दिष्ट गर्नुहोस्
+	Specify endpoint of arc	चापको अन्त्यबिन्दु निर्दिष्ट गर्नुहोस्
+	Specify endpoint of axis	अक्षको अन्त्यबिन्दु निर्दिष्ट गर्नुहोस्
+	Specify endpoint of line	रेखाको अन्त्यबिन्दु निर्दिष्ट गर्नुहोस्
+	Specify feature location	विशेषताको स्थान निर्दिष्ट गर्नुहोस्
+	Specify fillet radius	फिलेट अर्धव्यास निर्दिष्ट गर्नुहोस्
+	Specify fillet radius for rectangles	आयतहरूका लागि फिलेट अर्धव्यास निर्दिष्ट गर्नुहोस्
+	Specify first angle endpoint	कोणको पहिलो अन्त्यबिन्दु निर्दिष्ट गर्नुहोस्
+	Specify first chamfer distance	पहिलो च्याम्फर दूरी निर्दिष्ट गर्नुहोस्
+	Specify first chamfer distance for rectangles	आयतहरूका लागि पहिलो च्याम्फर दूरी निर्दिष्ट गर्नुहोस्
+	Specify first constraint point	पहिलो बन्धन बिन्दु निर्दिष्ट गर्नुहोस्
+	Specify first corner	पहिलो कुना निर्दिष्ट गर्नुहोस्
+	Specify first corner point	पहिलो कुना बिन्दु निर्दिष्ट गर्नुहोस्
+	Specify first destination point	पहिलो गन्तव्य बिन्दु निर्दिष्ट गर्नुहोस्
+	Specify first end point of circle's diameter	वृत्तको व्यासको पहिलो अन्त्यबिन्दु निर्दिष्ट गर्नुहोस्
+	Specify first endpoint of edge	किनाराको पहिलो अन्त्यबिन्दु निर्दिष्ट गर्नुहोस्
+	Specify first extension line origin	पहिलो विस्तार रेखाको उद्गम निर्दिष्ट गर्नुहोस्
+	Specify first point	पहिलो बिन्दु निर्दिष्ट गर्नुहोस्
+	Specify first point of mirror line	मिरर रेखाको पहिलो बिन्दु निर्दिष्ट गर्नुहोस्
+	Specify first point on circle	वृत्तमा पहिलो बिन्दु निर्दिष्ट गर्नुहोस्
+	Specify first point on circle: _tan to	वृत्तमा पहिलो बिन्दु निर्दिष्ट गर्नुहोस्: _tan to
+	Specify first source point	पहिलो स्रोत बिन्दु निर्दिष्ट गर्नुहोस्
+	Specify height	उचाइ निर्दिष्ट गर्नुहोस्
+	Specify helix height	हेलिक्सको उचाइ निर्दिष्ट गर्नुहोस्
+	Specify included angle	समावेशी कोण निर्दिष्ट गर्नुहोस्
+	Specify included angle (hold Ctrl to switch direction)	समावेशी कोण निर्दिष्ट गर्नुहोस् (दिशा बदल्न Ctrl थिचिराख्नुहोस्)
+	Specify insertion base point	घुसाइको आधार बिन्दु निर्दिष्ट गर्नुहोस्
+	Specify insertion point	घुसाइ बिन्दु निर्दिष्ट गर्नुहोस्
+	Specify inside diameter of donut	डोनटको भित्री व्यास निर्दिष्ट गर्नुहोस्
+	Specify leader arrowhead location	लिडरको तीरको टुप्पोको स्थान निर्दिष्ट गर्नुहोस्
+	Specify leader endpoint	लिडरको अन्त्यबिन्दु निर्दिष्ट गर्नुहोस्
+	Specify leader landing location	लिडरको ल्यान्डिङ स्थान निर्दिष्ट गर्नुहोस्
+	Specify length for rectangles	आयतहरूका लागि लम्बाइ निर्दिष्ट गर्नुहोस्
+	Specify length of chord	जीवाको लम्बाइ निर्दिष्ट गर्नुहोस्
+	Specify length of chord (hold Ctrl to switch direction)	जीवाको लम्बाइ निर्दिष्ट गर्नुहोस् (दिशा बदल्न Ctrl थिचिराख्नुहोस्)
+	Specify length of segment	खण्डको लम्बाइ निर्दिष्ट गर्नुहोस्
+	Specify line width for rectangles	आयतहरूका लागि रेखाको चौडाइ निर्दिष्ट गर्नुहोस्
+	Specify location for new vertex	नयाँ शीर्षबिन्दुको स्थान निर्दिष्ट गर्नुहोस्
+	Specify minimum length of arc	चापको न्यूनतम लम्बाइ निर्दिष्ट गर्नुहोस्
+	Specify new end point	नयाँ अन्तिम बिन्दु निर्दिष्ट गर्नुहोस्
+	Specify new location for marked vertex	चिन्ह लगाइएको शीर्षबिन्दुको नयाँ स्थान निर्दिष्ट गर्नुहोस्
+	Specify new width for all segments	सबै खण्डहरूका लागि नयाँ चौडाइ निर्दिष्ट गर्नुहोस्
+	Specify next point	अर्को बिन्दु निर्दिष्ट गर्नुहोस्
+	Specify offset distance	अफसेट दूरी निर्दिष्ट गर्नुहोस्
+	Specify opposite corner	विपरीत कुना निर्दिष्ट गर्नुहोस्
+	Specify other corner point	अर्को कुना बिन्दु निर्दिष्ट गर्नुहोस्
+	Specify other endpoint of axis	अक्षको अर्को अन्त्यबिन्दु निर्दिष्ट गर्नुहोस्
+	Specify outside diameter of donut	डोनटको बाहिरी व्यास निर्दिष्ट गर्नुहोस्
+	Specify point	बिन्दु निर्दिष्ट गर्नुहोस्
+	Specify point on object for first tangent of circle	वृत्तको पहिलो स्पर्शरेखाका लागि वस्तुमा बिन्दु निर्दिष्ट गर्नुहोस्
+	Specify point on object for second tangent of circle	वृत्तको दोस्रो स्पर्शरेखाका लागि वस्तुमा बिन्दु निर्दिष्ट गर्नुहोस्
+	Specify point on side to offset	अफसेट गर्ने पट्टिको बिन्दु निर्दिष्ट गर्नुहोस्
+	Specify radius of arc	चापको अर्धव्यास निर्दिष्ट गर्नुहोस्
+	Specify radius of arc (hold Ctrl to switch direction)	चापको अर्धव्यास निर्दिष्ट गर्नुहोस् (दिशा बदल्न Ctrl थिचिराख्नुहोस्)
+	Specify radius of circle	वृत्तको अर्धव्यास निर्दिष्ट गर्नुहोस्
+	Specify rotation angle	घुमाइ कोण निर्दिष्ट गर्नुहोस्
+	Specify rotation angle of text	पाठको घुमाइ कोण निर्दिष्ट गर्नुहोस्
+	Specify scale factor	स्केल गुणक निर्दिष्ट गर्नुहोस्
+	Specify second angle endpoint	कोणको दोस्रो अन्त्यबिन्दु निर्दिष्ट गर्नुहोस्
+	Specify second break point	दोस्रो विच्छेद बिन्दु निर्दिष्ट गर्नुहोस्
+	Specify second chamfer distance for rectangles	आयतहरूका लागि दोस्रो च्याम्फर दूरी निर्दिष्ट गर्नुहोस्
+	Specify second constraint point	दोस्रो बन्धन बिन्दु निर्दिष्ट गर्नुहोस्
+	Specify second destination point	दोस्रो गन्तव्य बिन्दु निर्दिष्ट गर्नुहोस्
+	Specify second end point of circle's diameter	वृत्तको व्यासको दोस्रो अन्त्यबिन्दु निर्दिष्ट गर्नुहोस्
+	Specify second endpoint of edge	किनाराको दोस्रो अन्त्यबिन्दु निर्दिष्ट गर्नुहोस्
+	Specify second extension line origin	दोस्रो विस्तार रेखाको उद्गम निर्दिष्ट गर्नुहोस्
+	Specify second point	दोस्रो बिन्दु निर्दिष्ट गर्नुहोस्
+	Specify second point of arc	चापको दोस्रो बिन्दु निर्दिष्ट गर्नुहोस्
+	Specify second point of mirror line	मिरर रेखाको दोस्रो बिन्दु निर्दिष्ट गर्नुहोस्
+	Specify second point on circle	वृत्तमा दोस्रो बिन्दु निर्दिष्ट गर्नुहोस्
+	Specify second point on circle: _tan to	वृत्तमा दोस्रो बिन्दु निर्दिष्ट गर्नुहोस्: _tan to
+	Specify second point or <use first point as displacement>	दोस्रो बिन्दु निर्दिष्ट गर्नुहोस् वा <पहिलो बिन्दुलाई विस्थापनका रूपमा प्रयोग गर्नुहोस्>
+	Specify second source point	दोस्रो स्रोत बिन्दु निर्दिष्ट गर्नुहोस्
+	Specify side to offset	अफसेट गर्ने पट्टि निर्दिष्ट गर्नुहोस्
+	Specify start angle	सुरु कोण निर्दिष्ट गर्नुहोस्
+	Specify start point	सुरु बिन्दु निर्दिष्ट गर्नुहोस्
+	Specify start point of arc	चापको सुरु बिन्दु निर्दिष्ट गर्नुहोस्
+	Specify start point of polyline	पोलिलाइनको सुरु बिन्दु निर्दिष्ट गर्नुहोस्
+	Specify start point of text	पाठको सुरु बिन्दु निर्दिष्ट गर्नुहोस्
+	Specify starting width	सुरुको चौडाइ निर्दिष्ट गर्नुहोस्
+	Specify starting width for next segment	अर्को खण्डको सुरुको चौडाइ निर्दिष्ट गर्नुहोस्
+	Specify tangent direction for the start point of arc	चापको सुरु बिन्दुमा स्पर्शरेखाको दिशा निर्दिष्ट गर्नुहोस्
+	Specify the elevation for rectangles	आयतहरूका लागि उन्नतांश निर्दिष्ट गर्नुहोस्
+	Specify thickness for rectangles	आयतहरूका लागि मोटाइ निर्दिष्ट गर्नुहोस्
+	Specify third point on circle	वृत्तमा तेस्रो बिन्दु निर्दिष्ट गर्नुहोस्
+	Specify third point on circle: _tan to	वृत्तमा तेस्रो बिन्दु निर्दिष्ट गर्नुहोस्: _tan to
+	Specify third source point or <continue>	तेस्रो स्रोत बिन्दु निर्दिष्ट गर्नुहोस् वा <जारी राख्नुहोस्>
+	Specify through point	भएर जाने बिन्दु निर्दिष्ट गर्नुहोस्
+	Specify top diameter	माथिल्लो व्यास निर्दिष्ट गर्नुहोस्
+	Specify top radius	माथिल्लो अर्धव्यास निर्दिष्ट गर्नुहोस्
+	Specify total angle	कुल कोण निर्दिष्ट गर्नुहोस्
+	Specify total length	कुल लम्बाइ निर्दिष्ट गर्नुहोस्
+	Specify width for rectangles	आयतहरूका लागि चौडाइ निर्दिष्ट गर्नुहोस्
+	Sphere	गोला
+	Spline	स्प्लाइन
+	Spline Edit	स्प्लाइन सम्पादन
+	Stack (type 1/2 then select)	स्ट्याक (1/2 टाइप गरी चयन गर्नुहोस्)
+	Standard	मानक
+	Start	सुरु गर्नुहोस्
+	Start Width	सुरुको चौडाइ
+	Start X	सुरु X
+	Start Y	सुरु Y
+	Start angle	सुरु कोण
+	Start, Center, Angle	सुरु, केन्द्र, कोण
+	Start, Center, End	सुरु, केन्द्र, अन्त्य
+	Start, Center, Length	सुरु, केन्द्र, लम्बाइ
+	Start, End, Angle	सुरु, अन्त्य, कोण
+	Start, End, Direction	सुरु, अन्त्य, दिशा
+	Start, End, Radius	सुरु, अन्त्य, अर्धव्यास
+	Status	स्थिति
+	Status Bar	स्थिति पट्टी
+	Stretch	तन्काउनुहोस्
+	Stretch Vertex	शीर्षबिन्दु तन्काउनुहोस्
+	Style: Standard	शैली: Standard
+	Subtract	घटाउनुहोस्
+	Sweep	स्विप
+	Switch Drawing	रेखाचित्र बदल्नुहोस्
+	Switch Layout	लेआउट बदल्नुहोस्
+	Switch between model space in a viewport and paper space	भ्युपोर्टभित्रको मोडल स्पेस र पेपर स्पेसबीच बदल्नुहोस्
+	Symmetric	सममित
+	Synchronize Attributes	विशेषताहरू समक्रमण गर्नुहोस्
+	Synchronize Multiple-scale Positions	बहु-स्केल स्थितिहरू समक्रमण गर्नुहोस्
+	TOP	माथि
+	Table	तालिका
+	Table Breaks	तालिका विच्छेदहरू
+	Table Cell Style	तालिका कक्ष शैली
+	Table Style...	तालिका शैली...
+	Table style	तालिका शैली
+	Table...	तालिका...
+	Tan, Tan, Radius	स्पर्श, स्पर्श, अर्धव्यास
+	Tan, Tan, Tan	स्पर्श, स्पर्श, स्पर्श
+	Tangent	स्पर्शरेखा
+	Temporary track point	अस्थायी ट्र्याक बिन्दु
+	Text	पाठ
+	Text Editor	पाठ सम्पादक
+	Text Height	पाठको उचाइ
+	Text Objects Only	पाठ वस्तुहरू मात्र
+	Text Style...	पाठ शैली...
+	Text height	पाठको उचाइ
+	Text override	पाठ अधिलेखन
+	Text style	पाठ शैली
+	Thaw All Layers	सबै तहहरू पगाल्नुहोस्
+	Thaw Layer	तह पगाल्नुहोस्
+	The aperture is how near the cursor must come to a point for an object snap to find it.	एपर्चर भनेको वस्तु स्न्यापले बिन्दु भेट्टाउन कर्सर त्यस बिन्दुको कति नजिक आउनुपर्छ भन्ने हो।
+	There is nothing here yet.	यहाँ अझै केही छैन।
+	Thickness	मोटाइ
+	Time	समय
+	Time-sensitive right-click: a quick click is Enter, holding opens the menu	समय-संवेदी दायाँ-क्लिक: छिटो क्लिक Enter हो, थिचिराख्दा मेनु खुल्छ
+	To	सम्म
+	To get started, create or open a drawing.	सुरु गर्न, रेखाचित्र बनाउनुहोस् वा खोल्नुहोस्।
+	Toggle PICKADD (off: each pick replaces the selection)	PICKADD टगल गर्नुहोस् (बन्द: प्रत्येक चयनले अघिल्लो चयन प्रतिस्थापन गर्छ)
+	Toggle PICKADD (on: picks add to the selection)	PICKADD टगल गर्नुहोस् (चालू: चयनहरू चयनमा थपिन्छन्)
+	Tolerance...	सहनशीलता...
+	Tool Bar	उपकरणपट्टी
+	Tool Sets	उपकरण सेटहरू
+	Tools	उपकरणहरू
+	Torus	टोरस
+	Trace	ट्रेस
+	Track orthogonally only	अर्थोगोनल रूपमा मात्र ट्र्याक गर्नुहोस्
+	Track using all polar angle settings	सबै ध्रुवीय कोण सेटिङहरू प्रयोग गरेर ट्र्याक गर्नुहोस्
+	Transparency	पारदर्शिता
+	Trim	ट्रिम गर्नुहोस्
+	True Color	ट्रु कलर
+	Turn All Layers On	सबै तहहरू चालू गर्नुहोस्
+	Turn Off Layer	तह बन्द गर्नुहोस्
+	Turn On Layer	तह चालू गर्नुहोस्
+	Turn Quick Properties off (QPMODE)	द्रुत गुणहरू बन्द गर्नुहोस् (QPMODE)
+	Turned off, a right-click while a command runs always opens the shortcut menu.	बन्द गरिएमा, आदेश चलिरहेको बेला दायाँ-क्लिकले सधैँ सर्टकट मेनु खोल्छ।
+	Type	प्रकार
+	Type a command	आदेश टाइप गर्नुहोस्
+	Type text; Enter starts a new paragraph	पाठ टाइप गर्नुहोस्; Enter ले नयाँ अनुच्छेद सुरु गर्छ
+	UCS Icon	UCS आइकन
+	Undo	पूर्ववत् गर्नुहोस्
+	Undo (⌘Z)	पूर्ववत् गर्नुहोस् (⌘Z)
+	Ungroup	समूह हटाउनुहोस्
+	Union	संयोजन
+	Unisolate Layer	तहको पृथकता हटाउनुहोस्
+	Units Conversion	एकाइ रूपान्तरण
+	Units...	एकाइहरू...
+	Unload	अनलोड गर्नुहोस्
+	Unloaded	अनलोड गरिएको
+	Unlock Layer	तहको ताल्चा खोल्नुहोस्
+	Unlock viewport	भ्युपोर्टको ताल्चा खोल्नुहोस्
+	Unmerge Cells	कक्षहरू छुट्याउनुहोस्
+	Unreferenced	सन्दर्भ नगरिएको
+	Unresolved	समाधान नभएको
+	Unsaved Layer State	सुरक्षित नगरिएको तह अवस्था
+	Up	माथि
+	Update	अद्यावधिक गर्नुहोस्
+	Update Data Links	डेटा लिङ्कहरू अद्यावधिक गर्नुहोस्
+	Use System Setting	प्रणाली सेटिङ प्रयोग गर्नुहोस्
+	Use for this layout	यो लेआउटका लागि प्रयोग गर्नुहोस्
+	Use object linetype	वस्तुको रेखा प्रकार प्रयोग गर्नुहोस्
+	Use object lineweight	वस्तुको रेखा मोटाइ प्रयोग गर्नुहोस्
+	User	प्रयोगकर्ता
+	User Parameters	प्रयोगकर्ता प्यारामिटरहरू
+	User Preferences	प्रयोगकर्ता प्राथमिकताहरू
+	Username	प्रयोगकर्ता नाम
+	VP Color	VP रङ
+	VP Freeze	VP मा जमाउने
+	Value	मान
+	Value:	मान:
+	Variables	चलहरू
+	Version	संस्करण
+	Version 2000	संस्करण 2000
+	Version 2004	संस्करण 2004
+	Version 2007	संस्करण 2007
+	Version 2010	संस्करण 2010
+	Version 2013	संस्करण 2013
+	Version 2018	संस्करण 2018
+	Version {version}	संस्करण {version}
+	Vertical	ठाडो
+	VerticalDistance	ठाडो दूरी
+	View	दृश्य
+	ViewCube	ViewCube
+	Viewport	भ्युपोर्ट
+	Viewport Layer Freeze	भ्युपोर्टमा तह जमाउनुहोस्
+	Viewport Properties	भ्युपोर्टका गुणहरू
+	Viewport is locked	भ्युपोर्टमा ताल्चा लगाइएको छ
+	Viewport scale	भ्युपोर्ट स्केल
+	Viewport {id}	भ्युपोर्ट {id}
+	Viewports	भ्युपोर्टहरू
+	Volume	आयतन
+	WCS	WCS
+	White	सेतो
+	Width factor	चौडाइ गुणक
+	Window	विन्डो
+	Wipeout	वाइपआउट
+	Workspace Switching	कार्यक्षेत्र परिवर्तन
+	Write Block	ब्लक लेख्नुहोस्
+	X	X
+	Xline	निर्माण रेखा
+	Y	Y
+	Yellow	पहेँलो
+	Yes	हो
+	Zoom	जुम
+	Zoom All	सबै जुम गर्नुहोस्
+	Zoom Dynamic	गतिशील जुम
+	Zoom Extents	पूर्ण विस्तार जुम
+	Zoom In	जुम इन
+	Zoom Object	वस्तु जुम
+	Zoom Out	जुम आउट
+	Zoom Previous	अघिल्लो जुम
+	Zoom Realtime	वास्तविक समय जुम
+	Zoom Window	विन्डो जुम
+	Zoom sensitivity	जुम संवेदनशीलता
+	error	त्रुटि
+	min	मिनेट
+	objects	वस्तुहरू
+	{contributors} · {commits}	{contributors} · {commits}
+	{kind} (constraint {id})	{kind} (बन्धन {id})
+	{kind} constraint {name} = {expression}  (double-click to edit)	{kind} बन्धन {name} = {expression}  (सम्पादन गर्न डबल-क्लिक गर्नुहोस्)
+	{name}: {distance} < {angle}°	{name}: {distance} < {angle}°
+	ƒx  New User Parameter	ƒx  नयाँ प्रयोगकर्ता प्यारामिटर
+	ΔLOC	ΔLOC
+	−Bin	−Bin
+	−LOC	−LOC
+	⌘↩ to finish	समाप्त गर्न ⌘↩
+@plural	{n} commit	{n} कमिट|{n} कमिट
+@plural	{n} contributor	{n} योगदानकर्ता|{n} योगदानकर्ताहरू
+	Check for Updates…	अद्यावधिकहरू जाँच गर्नुहोस्…
+	DraftCraft is up to date.	DraftCraft अद्यावधिक छ।
+	Could not check for updates.	अद्यावधिकहरू जाँच गर्न सकिएन।
+	Add to Working Set	कार्य सेटमा थप्नुहोस्
+	Add: Pick points	थप्नुहोस्: बिन्दुहरू छान्नुहोस्
+	Add: Select objects	थप्नुहोस्: वस्तुहरू चयन गर्नुहोस्
+	Add…	थप्नुहोस्…
+	Alias	उपनाम
+	Alias file: {file}	उपनाम फाइल: {file}
+	Align Multileaders	मल्टिलिडरहरू पङ्क्तिबद्ध गर्नुहोस्
+	Analyze Shapes	आकारहरू विश्लेषण गर्नुहोस्
+	Analyze Usage	प्रयोग विश्लेषण गर्नुहोस्
+	Animation Effects	एनिमेसन प्रभावहरू
+	Animation effects	एनिमेसन प्रभावहरू
+	Associative	सहयोगी
+	Backup copy	ब्याकअप प्रतिलिपि
+	Block to create or edit	बनाउने वा सम्पादन गर्ने ब्लक
+	Bottom left	तल बायाँ
+	Bottom right	तल दायाँ
+	Boundaries	सीमाहरू
+	Boundaries picked: {n}	छानिएका सीमाहरू: {n}
+	Break-line Symbol	ब्रेक-लाइन प्रतीक
+	Centered	केन्द्रित
+	Change Properties	गुणहरू परिवर्तन गर्नुहोस्
+	Choose the command the alias starts.	उपनामले सुरु गर्ने आदेश छान्नुहोस्।
+	Click the ruler to add a tab stop, right-click to remove one	ट्याब स्टप थप्न रुलरमा क्लिक गर्नुहोस्, हटाउन दायाँ-क्लिक गर्नुहोस्
+	Click to set new origin	नयाँ उद्गम सेट गर्न क्लिक गर्नुहोस्
+	Close Block Editor	ब्लक सम्पादक बन्द गर्नुहोस्
+	Collect	सङ्कलन गर्नुहोस्
+	Collect Multileaders	मल्टिलिडरहरू सङ्कलन गर्नुहोस्
+	Color 1	रङ 1
+	Color 2	रङ 2
+	Command	आदेश
+	Convert Text to Mtext	पाठलाई बहुपङ्क्ति पाठमा रूपान्तरण गर्नुहोस्
+	Create backup copy with each save	प्रत्येक पटक सुरक्षित गर्दा ब्याकअप प्रतिलिपि बनाउनुहोस्
+	Create separate hatches	छुट्टाछुट्टै ह्याचहरू बनाउनुहोस्
+	Crossing selection color:	क्रसिङ चयनको रङ:
+	Curved	वक्र
+	Customize	अनुकूलन गर्नुहोस्
+	Default to boundary extents	पूर्वनिर्धारित रूपमा सीमाको विस्तार
+	Define each corner of the selection window with a separate click.	चयन विन्डोको प्रत्येक कुना छुट्टै क्लिकले परिभाषित गर्नुहोस्।
+	Discard	त्याग्नुहोस्
+	Drag Dynamic Grip	गतिशील ग्रिप तान्नुहोस्
+	Dynamic Block Data	गतिशील ब्लक डेटा
+	Dynamic Block Grips	गतिशील ब्लक ग्रिपहरू
+	Dynamic Block Reference	गतिशील ब्लक सन्दर्भ
+	Edit Block Definition	ब्लक परिभाषा सम्पादन गर्नुहोस्
+	Edit Command Aliases (PGP)...	आदेश उपनामहरू सम्पादन गर्नुहोस् (PGP)...
+	Edit Multileader	मल्टिलिडर सम्पादन गर्नुहोस्
+	Edit Reference In-Place	सन्दर्भ यथास्थानमा सम्पादन गर्नुहोस्
+	Edit…	सम्पादन गर्नुहोस्…
+	Evaluate LISP	LISP मूल्याङ्कन गर्नुहोस्
+	Exclude:	बाहेक:
+	Explode Attributes to Text	विशेषताहरूलाई पाठमा विघटन गर्नुहोस्
+	Express Tools	Express उपकरणहरू
+	Font	फन्ट
+	Grips	ग्रिपहरू
+	Groups	समूहहरू
+	Hatch Pick	ह्याच छनोट
+	Hatch and Gradient	ह्याच र ग्रेडियन्ट
+	Hatch origin	ह्याचको उद्गम
+	Hatches	ह्याचहरू
+	Hemispherical	अर्धगोलाकार
+	Ignore	बेवास्ता गर्नुहोस्
+	Imperial (inches)	इम्पेरियल (इन्च)
+	Implied Loops	अन्तर्निहित लूपहरू
+	Indicate selection area	चयन क्षेत्र सङ्केत गर्नुहोस्
+	Interface scale	इन्टरफेस स्केल
+	Inverted	उल्टो
+	Island	टापु
+	Island detection	टापु पहिचान
+	Italic	इटालिक
+	Justify	पङ्क्तिबद्ध गर्नुहोस्
+	Load Application...	अनुप्रयोग लोड गर्नुहोस्...
+	Metric (millimetres)	मेट्रिक (मिलिमिटर)
+	More than {n} aliases.	{n} भन्दा बढी उपनामहरू।
+	Move/Copy/Rotate	सार्नुहोस्/प्रतिलिपि गर्नुहोस्/घुमाउनुहोस्
+	Multiline text	बहुपङ्क्ति पाठ
+	New and the first drawing at startup use these units unless a default template is set (QNEWTEMPLATE).	पूर्वनिर्धारित टेम्प्लेट सेट नभएसम्म (QNEWTEMPLATE) नयाँ र सुरुवातको पहिलो रेखाचित्रले यी एकाइहरू प्रयोग गर्छन्।
+	New block	नयाँ ब्लक
+	No alias file loaded. REINIT replaces these aliases with a file's.	कुनै उपनाम फाइल लोड गरिएको छैन। REINIT ले यी उपनामहरूलाई फाइलका उपनामहरूले प्रतिस्थापन गर्छ।
+	Not a number or distance: {text}	सङ्ख्या वा दूरी होइन: {text}
+	Object grouping	वस्तु समूहीकरण
+	Object selection limit for display of grips	ग्रिपहरू देखाउन चयन गरिने वस्तुहरूको सीमा
+	Objects on locked layers	ताल्चा लगाइएका तहहरूमा भएका वस्तुहरू
+	Open in Block Editor	ब्लक सम्पादकमा खोल्नुहोस्
+	Origin: {x}, {y}	उद्गम: {x}, {y}
+	Outer	बाहिरी
+	Overline	माथिल्लो रेखा
+	Preview	पूर्वावलोकन
+	Query Texts	पाठहरूको सोधपुछ
+	Save Block	ब्लक सुरक्षित गर्नुहोस्
+	Save Block As	ब्लक यस रूपमा सुरक्षित गर्नुहोस्
+	Save Layout as Template	लेआउटलाई टेम्प्लेटका रूपमा सुरक्षित गर्नुहोस्
+	Save Reference Edits	सन्दर्भका सम्पादनहरू सुरक्षित गर्नुहोस्
+	Save alias	उपनाम सुरक्षित गर्नुहोस्
+	Save changes to block "{name}"?	ब्लक "{name}" मा भएका परिवर्तनहरू सुरक्षित गर्ने?
+	Select boundaries to remove	हटाउने सीमाहरू चयन गर्नुहोस्
+	Select using two clicks only	दुई क्लिकमा मात्र चयन गर्नुहोस्
+	Selection Area Effect	चयन क्षेत्र प्रभाव
+	Selection Preview Filter	चयन पूर्वावलोकन फिल्टर
+	Selection area opacity:	चयन क्षेत्रको अपारदर्शिता:
+	Selection effect color	चयन प्रभावको रङ
+	Selection modes	चयन मोडहरू
+	Selection preview	चयन पूर्वावलोकन
+	Set Dynamic Property	गतिशील गुण सेट गर्नुहोस्
+	Shape	आकार
+	Sheet Books to PDF...	पाना पुस्तिकाहरू PDF मा...
+	Show grips	ग्रिपहरू देखाउनुहोस्
+	Specified origin	निर्दिष्ट उद्गम
+	Spherical	गोलाकार
+	Tables	तालिकाहरू
+	Text color	पाठको रङ
+	Top left	माथि बायाँ
+	Top right	माथि दायाँ
+	Type an alias name.	उपनामको नाम टाइप गर्नुहोस्।
+	Underline	अधोरेखा
+	Units of new drawings	नयाँ रेखाचित्रहरूको एकाइ
+	Unsaved changes	सुरक्षित नगरिएका परिवर्तनहरू
+	Use current origin	हालको उद्गम प्रयोग गर्नुहोस्
+	Visual Effect Settings	दृश्य प्रभाव सेटिङहरू
+	Visual Effect Settings...	दृश्य प्रभाव सेटिङहरू...
+	When a command is active	आदेश सक्रिय हुँदा
+	When no command is active	कुनै आदेश सक्रिय नहुँदा
+	Window selection color:	विन्डो चयनको रङ:
+	Working Set	कार्य सेट
+	Xref and Block In-place Editing	Xref र ब्लकको यथास्थान सम्पादन
+	Xrefs	Xref हरू
+	built-in	निर्मित
+	overrides built-in	निर्मितलाई अधिलेखन गर्छ
+	{alias} is already defined; select it and use Edit.	{alias} पहिले नै परिभाषित छ; यसलाई चयन गरी सम्पादन प्रयोग गर्नुहोस्।
+	{command} is an unknown command.	{command} अज्ञात आदेश हो।
+	Find All	सबै खोज्नुहोस्
+	Find what:	के खोज्ने:
+	Match case	अक्षरको केस मिलाउनुहोस्
+	Replace	प्रतिस्थापन गर्नुहोस्
+	Replace All	सबै प्रतिस्थापन गर्नुहोस्
+	Replace with:	यसले प्रतिस्थापन गर्नुहोस्:
+	Replacement text	प्रतिस्थापन पाठ
+	Results	नतिजाहरू
+	Searches the current space.	हालको स्पेसमा खोज्छ।
+	Text to find	खोज्ने पाठ
+	Whole words	पूरा शब्दहरू
+	Nothing found	केही भेटिएन
+	E	पू
+	N	उ
+	S	द
+	W	प
+	B	B
+	DraftCraft	DraftCraft
+	Clear Recent Files	हालैका फाइलहरू खाली गर्नुहोस्
+	contains authoring elements. Open in Block Editor?	मा लेखन तत्वहरू छन्। ब्लक सम्पादकमा खोल्ने?
+	Custom	अनुकूलित
+	Open Recent	हालैका खोल्नुहोस्
+	This drawing	यो रेखाचित्र
+	Arrow size	तीरको आकार
+	Dim scale overall	समग्र आयाम स्केल
+	Precision	परिशुद्धता
+	Apply to Layout	लेआउटमा लागू गर्नुहोस्
+	Center the plot	प्लटलाई केन्द्रमा राख्नुहोस्
+	Enter block names to extract	निकाल्ने ब्लकहरूको नाम प्रविष्ट गर्नुहोस्
+	Enter geometric characteristic	ज्यामितीय विशेषता प्रविष्ट गर्नुहोस्
+	Enter name of LISP file to load	लोड गर्ने LISP फाइलको नाम प्रविष्ट गर्नुहोस्
+	First corner	पहिलो कुना
+	Fit to paper	कागजमा मिलाउनुहोस्
+	Landscape	तेर्सो (ल्यान्डस्केप)
+	Limits	सीमाहरू
+	Opposite corner	विपरीत कुना
+	Orientation	अभिमुखीकरण
+	Paper size	कागजको आकार
+	Plot area	प्लट क्षेत्र
+	Plot object lineweights	वस्तुका रेखा मोटाइहरू प्लट गर्नुहोस्
+	Plot offset	प्लट अफसेट
+	Plot transparency	पारदर्शिता प्लट गर्नुहोस्
+	Portrait	ठाडो (पोर्ट्रेट)
+	Printer/plotter	प्रिन्टर/प्लटर
+	Window <	विन्डो <
+	X offset (mm)	X अफसेट (mm)
+	Y offset (mm)	Y अफसेट (mm)
+	AutoLISP (LSP)	AutoLISP (LSP)
+	Angstroms	एङ्गस्ट्रम
+	Architectural	वास्तुकलात्मक
+	Astronomical Units	खगोलीय एकाइ
+	Centimeters	सेन्टिमिटर
+	Decameters	डेकामिटर
+	Decimal	दशमलव
+	Decimal Degrees	दशमलव डिग्री
+	Decimeters	डेसिमिटर
+	Deg/Min/Sec	डिग्री/मिनेट/सेकेन्ड
+	Don't Save	सुरक्षित नगर्नुहोस्
+	Drawing Units	रेखाचित्रका एकाइहरू
+	Engineering	इन्जिनियरिङ
+	Feet	फिट
+	Fractional	भिन्नात्मक
+	Gigameters	गिगामिटर
+	Grads	ग्रेड
+	Hectometers	हेक्टोमिटर
+	Inches	इन्च
+	Insertion scale	घुसाइ स्केल
+	Kilometers	किलोमिटर
+	Light Years	प्रकाश वर्ष
+	Meters	मिटर
+	Microinches	माइक्रोइन्च
+	Microns	माइक्रोन
+	Miles	माइल
+	Millimeters	मिलिमिटर
+	Mils	मिल
+	Nanometers	न्यानोमिटर
+	Parsecs	पारसेक
+	Radians	रेडियन
+	Sample output	नमुना आउटपुट
+	Save changes to {name}?	{name} मा भएका परिवर्तनहरू सुरक्षित गर्ने?
+	Scientific	वैज्ञानिक
+	Surveyor's Units	सर्भेयर एकाइहरू
+	Unitless	एकाइविहीन
+	Units to scale inserted content	घुसाइएको सामग्री स्केल गर्ने एकाइहरू
+	US Survey Feet	US सर्भे फिट
+	US Survey Inch	US सर्भे इन्च
+	US Survey Mile	US सर्भे माइल
+	US Survey Yard	US सर्भे यार्ड
+	Yards	यार्ड
+	Your changes will be lost if you don't save them.	सुरक्षित नगरे तपाईंका परिवर्तनहरू हराउनेछन्।
+	Layouts	लेआउटहरू
+	Associate	सम्बद्ध गर्नुहोस्
+	Clip Xref	Xref क्लिप गर्नुहोस्
+	Xref Clip Frame	Xref क्लिप फ्रेम
+	Minimize	सानो बनाउनुहोस्
+	Maximize	ठूलो बनाउनुहोस्
+	Restore Down	पूर्व आकारमा फर्काउनुहोस्
+	DraftCraft and the DraftCraft logo are trademarks of DraftCraft Engineering Ventures.	DraftCraft र DraftCraft लोगो DraftCraft Engineering Ventures का ट्रेडमार्क हुन्।
+	Conic	शाङ्कव
+	Spline Fit	स्प्लाइन फिट
+	Spline CV	स्प्लाइन CV
+	Specify start point of conic	शाङ्कवको सुरु बिन्दु निर्दिष्ट गर्नुहोस्
+	Specify apex (where the end tangents meet)	शीर्ष निर्दिष्ट गर्नुहोस् (जहाँ अन्त्यका स्पर्शरेखाहरू मिल्छन्)
+	Specify end point of conic	शाङ्कवको अन्तिम बिन्दु निर्दिष्ट गर्नुहोस्
+	Specify rho or a point on the conic	rho वा शाङ्कवमा एउटा बिन्दु निर्दिष्ट गर्नुहोस्
+	Check for Updates...	अद्यावधिकहरू जाँच गर्नुहोस्...
+	Check for Updates	अद्यावधिकहरू जाँच गर्नुहोस्
+	Update Available	अद्यावधिक उपलब्ध छ
+	DraftCraft {version} is available.	DraftCraft {version} उपलब्ध छ।
+	You have version {version}.	तपाईंसँग संस्करण {version} छ।
+	Do you want to download the update?	के तपाईं अद्यावधिक डाउनलोड गर्न चाहनुहुन्छ?
+	What's new	नयाँ के छ
+	What's New	नयाँ के छ
+	Download	डाउनलोड गर्नुहोस्
+	Later	पछि
+	Skip This Version	यो संस्करण छोड्नुहोस्
+	DraftCraft is up to date (version {version}).	DraftCraft अद्यावधिक छ (संस्करण {version})।
+	Do you want to install the update now?	के तपाईं अहिले अद्यावधिक स्थापना गर्न चाहनुहुन्छ?
+	Update Now	अहिले अद्यावधिक गर्नुहोस्
+	Open the release page	रिलिज पृष्ठ खोल्नुहोस्
+	This copy of DraftCraft can't update itself.	DraftCraft को यो प्रतिलिपि आफैँ अद्यावधिक हुन सक्दैन।
+	Updating DraftCraft	DraftCraft अद्यावधिक हुँदैछ
+	Update Failed	अद्यावधिक असफल भयो
+	Installing DraftCraft {version}	DraftCraft {version} स्थापना हुँदैछ
+	Downloading: {done} of {total} MB	डाउनलोड हुँदैछ: {total} MB मध्ये {done}
+	Installing…	स्थापना हुँदैछ…
+	Starting the download…	डाउनलोड सुरु हुँदैछ…
+	The connection dropped; trying again…	जडान टुट्यो; फेरि प्रयास गर्दै…
+	DraftCraft {version} is installed.	DraftCraft {version} स्थापना भयो।
+	Restart DraftCraft to use it. If you restart later, it opens the next time you start DraftCraft.	यसलाई प्रयोग गर्न DraftCraft पुनः सुरु गर्नुहोस्। पछि पुनः सुरु गरेमा, अर्को पटक DraftCraft सुरु गर्दा यो खुल्छ।
+	Restart Now	अहिले पुनः सुरु गर्नुहोस्
+	The update could not be installed.	अद्यावधिक स्थापना गर्न सकिएन।
+	You can download it from the release page instead.	बरु तपाईं यसलाई रिलिज पृष्ठबाट डाउनलोड गर्न सक्नुहुन्छ।
+	2D Wireframe	2D वायरफ्रेम
+	Annotate	टिप्पणी
+	Blocks Palette	ब्लक प्यालेट
+	CAD Standards	CAD मापदण्डहरू
+	Commands	आदेशहरू
+	2D Drafting	2D ड्राफ्टिङ
+	Edit Aliases	उपनामहरू सम्पादन गर्नुहोस्
+	Image	छवि
+	Palettes	प्यालेटहरू
+	Top	माथि
+	Type a keyword or phrase	कुनै कुञ्जीशब्द वा वाक्यांश टाइप गर्नुहोस्
+	Units	एकाइहरू
+	Workspace	कार्यक्षेत्र
+	Ribbon	रिबन
+	PDF Underlay...	PDF अन्डरले...
+	PDF Import	PDF आयात
+	PDF Underlay	PDF अन्डरले
+	Underlay Layers	अन्डरले तहहरू
+	Raster Image Reference...	रास्टर छवि सन्दर्भ...
+	Close Text Editor	पाठ सम्पादक बन्द गर्नुहोस्
+	Image Clip	छवि क्लिप
+	PDF Clip	PDF क्लिप
+	Image Adjust	छवि समायोजन
+	PDF Adjust	PDF समायोजन
+	Adjust...	समायोजन गर्नुहोस्...
+	Parameter	प्यारामिटर
+	Action	कार्य
+	DesignCenter	DesignCenter
+	Tool Palettes	उपकरण प्यालेटहरू
+	Sheet Set Manager	पाना सेट प्रबन्धक
+	Type the drawing's path, then press Enter.	रेखाचित्रको मार्ग टाइप गर्नुहोस्, त्यसपछि Enter थिच्नुहोस्।
+	Drawing file	रेखाचित्र फाइल
+	Folder	फोल्डर
+	Linetypes	रेखा प्रकारहरू
+	Text Styles	पाठ शैलीहरू
+	Dimension Styles	आयाम शैलीहरू
+	Table Styles	तालिका शैलीहरू
+	Multileader Styles	मल्टिलिडर शैलीहरू
+	Multiline Styles	मल्टिलाइन शैलीहरू
+	Add to Drawing	रेखाचित्रमा थप्नुहोस्
+	Create Tool Palette	उपकरण प्यालेट बनाउनुहोस्
+	Nothing of this kind in the file.	फाइलमा यस प्रकारको केही छैन।
+	Open a drawing to see its blocks, layers and styles.	रेखाचित्रका ब्लक, तह र शैलीहरू हेर्न यसलाई खोल्नुहोस्।
+	Delete Palette	प्यालेट मेटाउनुहोस्
+	New Palette	नयाँ प्यालेट
+	No tool palettes.	कुनै उपकरण प्यालेट छैन।
+	This palette is empty: add a command below, or make a palette from DesignCenter.	यो प्यालेट खाली छ: तल आदेश थप्नुहोस्, वा DesignCenter बाट प्यालेट बनाउनुहोस्।
+	Delete Tool	उपकरण मेटाउनुहोस्
+	Add Command	आदेश थप्नुहोस्
+	New Sheet Set...	नयाँ पाना सेट...
+	Open Sheet Set...	पाना सेट खोल्नुहोस्...
+	Sheet sets (DCSS)	पाना सेटहरू (DCSS)
+	Sheet set file	पाना सेट फाइल
+	Make or open a sheet set to list its sheets.	पानाहरूको सूची हेर्न पाना सेट बनाउनुहोस् वा खोल्नुहोस्।
+	Add Drawing...	रेखाचित्र थप्नुहोस्...
+	Publish to PDF...	PDF मा प्रकाशित गर्नुहोस्...
+	No sheets yet: add a drawing's layouts.	अझै कुनै पाना छैन: रेखाचित्रका लेआउटहरू थप्नुहोस्।
+	Number	सङ्ख्या
+	Title	शीर्षक
+	Move Up	माथि सार्नुहोस्
+	Move Down	तल सार्नुहोस्
+	Sheet Set (DCSS)	पाना सेट (DCSS)
+	Close Tool Palettes	उपकरण प्यालेटहरू बन्द गर्नुहोस्
+	Close DesignCenter	DesignCenter बन्द गर्नुहोस्
+	Close Sheet Set Manager	पाना सेट प्रबन्धक बन्द गर्नुहोस्
+	Manage Tool Palettes	उपकरण प्यालेटहरू व्यवस्थापन गर्नुहोस्
+	Changes apply at once; Save Current As keeps them in a workspace.	परिवर्तनहरू तुरुन्तै लागू हुन्छन्; "हालको यस रूपमा सुरक्षित गर्नुहोस्" ले तिनलाई कार्यक्षेत्रमा राख्छ।
+	Click layers to show only them; Ctrl or Shift adds to the choice.	तहहरूलाई मात्र देखाउन तिनमा क्लिक गर्नुहोस्; Ctrl वा Shift ले छनोटमा थप्छ।
+	Current Workspace	हालको कार्यक्षेत्र
+	Customize Interface	इन्टरफेस अनुकूलन गर्नुहोस्
+	Customize User Interface	प्रयोगकर्ता इन्टरफेस अनुकूलन गर्नुहोस्
+	Customize...	अनुकूलन गर्नुहोस्...
+	Edit Aliases...	उपनामहरू सम्पादन गर्नुहोस्...
+	Force object color and linetype to ByLayer	वस्तुको रङ र रेखा प्रकारलाई तहअनुसारमा बाध्य गर्नुहोस्
+	Geographic Location	भौगोलिक स्थान
+	Geographic Location...	भौगोलिक स्थान...
+	Latitude	अक्षांश
+	Longitude	देशान्तर
+	North direction	उत्तर दिशा
+	Layer Translation Mappings	तह अनुवाद म्यापिङहरू
+	Layer Translator	तह अनुवादक
+	Layer Translator...	तह अनुवादक...
+	Layer Walk	तह भ्रमण
+	Layer Walk...	तह भ्रमण...
+	Location	स्थान
+	Set Location	स्थान सेट गर्नुहोस्
+	Remove Location	स्थान हटाउनुहोस्
+	The drawing's origin is at this place (WGS 84 degrees).	रेखाचित्रको उद्गम यस ठाउँमा छ (WGS 84 डिग्री)।
+	Map	म्याप गर्नुहोस्
+	New layer name	नयाँ तहको नाम
+	No mappings yet: pick layers on the left, a name on the right, then Map.	अझै कुनै म्यापिङ छैन: बायाँ तहहरू, दायाँ नाम छान्नुहोस्, त्यसपछि म्याप गर्नुहोस्।
+	Translate	अनुवाद गर्नुहोस्
+	Translate From	यसबाट अनुवाद
+	Translate To	यसमा अनुवाद
+	Restore on exit	बाहिरिँदा पुनर्स्थापित गर्नुहोस्
+	Point Cloud	पोइन्ट क्लाउड
+	Point Cloud...	पोइन्ट क्लाउड...
+	Point clouds (XYZ, LAS)	पोइन्ट क्लाउडहरू (XYZ, LAS)
+	ZIP archive	ZIP संग्रह
+	eTransmit	eTransmit
+	eTransmit...	eTransmit...
+	Quick Access Toolbar	द्रुत पहुँच उपकरणपट्टी
+	Rename	नाम बदल्नुहोस्
+	Reset to Standard	मानकमा रिसेट गर्नुहोस्
+	Ribbon Tabs	रिबन ट्याबहरू
+	Save Current As	हालको यस रूपमा सुरक्षित गर्नुहोस्
+	Save Current As...	हालको यस रूपमा सुरक्षित गर्नुहोस्...
+	Save Workspace	कार्यक्षेत्र सुरक्षित गर्नुहोस्
+	User Interface	प्रयोगकर्ता इन्टरफेस
+	Workspace Settings	कार्यक्षेत्र सेटिङहरू
+	Workspace Settings...	कार्यक्षेत्र सेटिङहरू...
+	Workspace name	कार्यक्षेत्रको नाम
+	Workspace:	कार्यक्षेत्र:
+	Workspaces	कार्यक्षेत्रहरू
+	Interface...	इन्टरफेस...
+	Export Attribute Information...	विशेषता जानकारी निर्यात गर्नुहोस्...
+	Import Attribute Information...	विशेषता जानकारी आयात गर्नुहोस्...
+	Export Attributes	विशेषताहरू निर्यात गर्नुहोस्
+	Import Attributes	विशेषताहरू आयात गर्नुहोस्
+	Text, tab-delimited (TXT)	पाठ, ट्याबले छुट्याइएको (TXT)
+	Import Settings	सेटिङहरू आयात गर्नुहोस्
+	Export Settings	सेटिङहरू निर्यात गर्नुहोस्
+	Import Settings...	सेटिङहरू आयात गर्नुहोस्...
+	Export Settings...	सेटिङहरू निर्यात गर्नुहोस्...
+	DraftCraft settings (TOML)	DraftCraft सेटिङहरू (TOML)
+	Total Area and Length	कुल क्षेत्रफल र लम्बाइ
+	Total Area	कुल क्षेत्रफल
+	Specify point to place the totals as text	योगफललाई पाठका रूपमा राख्ने बिन्दु निर्दिष्ट गर्नुहोस्
+	Metric	मेट्रिक
+	Imperial	इम्पेरियल
+	A new drawing in millimeters	मिलिमिटरमा नयाँ रेखाचित्र
+	A new drawing in inches	इन्चमा नयाँ रेखाचित्र
+	A new drawing in centimeters	सेन्टिमिटरमा नयाँ रेखाचित्र
+	Metric (centimetres)	मेट्रिक (सेन्टिमिटर)
+	Join the ArtCraft Discord…	ArtCraft Discord मा सामेल हुनुहोस्…
+	Join us on Discord	Discord मा हामीसँग जोडिनुहोस्
+	One of the Crafting Apps by the ArtCraft team and community.	ArtCraft टोली र समुदायद्वारा बनाइएका Crafting Apps मध्ये एक।
+	Change	परिवर्तन गर्नुहोस्
+	Multiple Insert	अनेक घुसाइ
+	Ctrl+Enter to apply	लागू गर्न Ctrl+Enter
+	Edit Text	पाठ सम्पादन गर्नुहोस्
+	The drawing changed. Close the window and open it again.	रेखाचित्र परिवर्तन भयो। विन्डो बन्द गरी फेरि खोल्नुहोस्।
+	DView	DView
+	Raster Images	रास्टर छविहरू
+	Xref	Xref
+	Backup copies are off, so the current file will be replaced.	ब्याकअप प्रतिलिपिहरू बन्द छन्, त्यसैले हालको फाइल प्रतिस्थापन हुनेछ।
+	DXF 2010 and earlier keep them. Use Save As to keep them in the drawing.	DXF 2010 र त्यसभन्दा पुरानाले तिनलाई राख्छन्। तिनलाई रेखाचित्रमा राख्न "यस रूपमा सुरक्षित गर्नुहोस्" प्रयोग गर्नुहोस्।
+	DXF keeps them. Use Save As to keep them in the drawing.	DXF ले तिनलाई राख्छ। तिनलाई रेखाचित्रमा राख्न "यस रूपमा सुरक्षित गर्नुहोस्" प्रयोग गर्नुहोस्।
+	Save Anyway	जे भए पनि सुरक्षित गर्नुहोस्
+	Save cancelled: {path} was not changed.	सुरक्षण रद्द गरियो: {path} परिवर्तन गरिएन।
+	Saving {name} will remove content	{name} सुरक्षित गर्दा सामग्री हट्नेछ
+	The current file doesn't look whole, so {name} stays as it is and the current file will be replaced.	हालको फाइल पूर्ण देखिँदैन, त्यसैले {name} जस्ताको तस्तै रहन्छ र हालको फाइल प्रतिस्थापन हुनेछ।
+	The current file is kept as {name} until the next save.	अर्को सुरक्षणसम्म हालको फाइल {name} को रूपमा राखिन्छ।
+	This format can't keep these objects yet: {objects}.	यो ढाँचाले अझै यी वस्तुहरू राख्न सक्दैन: {objects}।
+	{count} more types	थप {count} प्रकारहरू
+	Additional Tools	थप उपकरणहरू
+	Keyboard Shortcuts...	किबोर्ड सर्टकटहरू...
+	Keyboard Shortcuts	किबोर्ड सर्टकटहरू
+	Replaces the shortcut of {commands}	{commands} को सर्टकट प्रतिस्थापन गर्छ
+	Needs Ctrl, Alt or a function key	Ctrl, Alt वा फङ्सन कुञ्जी चाहिन्छ
+	Press the keys	कुञ्जीहरू थिच्नुहोस्
+	Back to DraftCraft's shortcut	DraftCraft को सर्टकटमा फर्कनुहोस्
+	A shortcut you give wins over DraftCraft's own. Changes apply at once and are kept for next time.	तपाईंले दिएको सर्टकट DraftCraft को आफ्नैभन्दा प्राथमिक हुन्छ। परिवर्तनहरू तुरुन्तै लागू हुन्छन् र अर्को पटकका लागि राखिन्छन्।
+	Turned off, a right-click while a command runs does what Right-Click Customization sets for Command mode.	बन्द गरिएमा, आदेश चलिरहेको बेला दायाँ-क्लिकले दायाँ-क्लिक अनुकूलनमा आदेश मोडका लागि सेट गरिएको काम गर्छ।
+	Right-Click Customization...	दायाँ-क्लिक अनुकूलन...
+	Right-Click Customization	दायाँ-क्लिक अनुकूलन
+	Turn on time-sensitive right-click	समय-संवेदी दायाँ-क्लिक चालू गर्नुहोस्
+	Longer click duration:	लामो क्लिकको अवधि:
+	milliseconds	मिलिसेकेन्ड
+	While a command runs, a quick click is Enter and a longer click opens the shortcut menu.	आदेश चलिरहेको बेला, छिटो क्लिक Enter हो र लामो क्लिकले सर्टकट मेनु खोल्छ।
+	Default Mode	पूर्वनिर्धारित मोड
+	No objects selected and no command running:	कुनै वस्तु चयन गरिएको छैन र कुनै आदेश चलिरहेको छैन:
+	Edit Mode	सम्पादन मोड
+	Objects selected and no command running:	वस्तुहरू चयन गरिएका छन् र कुनै आदेश चलिरहेको छैन:
+	Repeat last command	अन्तिम आदेश दोहोर्याउनुहोस्
+	Shortcut Menu	सर्टकट मेनु
+	Command Mode	आदेश मोड
+	While a command runs:	आदेश चलिरहेको बेला:
+	ENTER	ENTER
+	Shortcut Menu: always enabled	सर्टकट मेनु: सधैँ सक्षम
+	Shortcut Menu: enabled when command options are present	सर्टकट मेनु: आदेशका विकल्पहरू हुँदा सक्षम
+	Import: there is no file dialog here; run ALIASEDIT with the file's contents using its text parameter.	आयात: यहाँ फाइल संवाद छैन; फाइलको सामग्री यसको text प्यारामिटरमा राखेर ALIASEDIT चलाउनुहोस्।
+	Aliases are saved in your DraftCraft profile and survive restarts.	उपनामहरू तपाईंको DraftCraft प्रोफाइलमा सुरक्षित हुन्छन् र पुनः सुरु गर्दा पनि रहन्छन्।
+	Import…	आयात गर्नुहोस्…
+	Run ALIASEDIT with the file's contents using its text parameter.	फाइलको सामग्री यसको text प्यारामिटरमा राखेर ALIASEDIT चलाउनुहोस्।
+	Importing a file replaces your {n} aliases, and any changes not applied yet.	फाइल आयात गर्दा तपाईंका {n} उपनामहरू र अझै लागू नगरिएका परिवर्तनहरू प्रतिस्थापन हुन्छन्।
+	Import and replace	आयात गरी प्रतिस्थापन गर्नुहोस्
+	Keep my aliases	मेरा उपनामहरू राख्नुहोस्
+	{n} more warnings; see the command line.	थप {n} चेतावनीहरू; आदेश लाइन हेर्नुहोस्।
+	Unit	एकाइ
+	Drawing units: {unit}, {format}	रेखाचित्रका एकाइहरू: {unit}, {format}
+	NEW DRAWING	नयाँ रेखाचित्र
+	OPEN	खोल्नुहोस्
+	WORKSPACE	कार्यक्षेत्र
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	यो नामको ब्लक पहिले नै छ। यसलाई पुनः परिभाषित गर्ने?
+	Action Parameters	कार्य प्यारामिटरहरू
+	Allow exploding	विघटन गर्न अनुमति दिनुहोस्
+	Allow press and drag for Lasso	लासोका लागि थिचेर तान्न अनुमति दिनुहोस्
+	Annotative	टिप्पणीमूलक
+	Base point	आधार बिन्दु
+	Behavior	व्यवहार
+	Block unit:	ब्लक एकाइ:
+	Block:	ब्लक:
+	Change Case	अक्षरको केस बदल्नुहोस्
+	Close the text editor to pick an object for a field.	फिल्डका लागि वस्तु छान्न पाठ सम्पादक बन्द गर्नुहोस्।
+	Convert to block	ब्लकमा रूपान्तरण गर्नुहोस्
+	Date & Time	मिति र समय
+	Delete from drawing	रेखाचित्रबाट मेटाउनुहोस्
+	Destination	गन्तव्य
+	Document	कागजात
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	स्वतन्त्र रेखाङ्कनको चयन कोर्न रेखाचित्रमा तान्नुहोस्: दायाँतिर विन्डो, बायाँतिर क्रसिङ। स्पेस थिच्दा फेन्स चयनमा बदलिन्छ।
+	Drag to move the text editor	पाठ सम्पादक सार्न तान्नुहोस्
+	Editor Settings	सम्पादक सेटिङहरू
+	Enter to finish	समाप्त गर्न Enter
+	Export to PDF	PDF मा निर्यात गर्नुहोस्
+	Field	फिल्ड
+	Field...	फिल्ड...
+	Field category:	फिल्डको श्रेणी:
+	Field expression:	फिल्ड अभिव्यक्ति:
+	Field names:	फिल्डका नामहरू:
+	File name and path:	फाइलको नाम र मार्ग:
+	Folders	फोल्डरहरू
+	Folders can't be browsed in the web build.	वेब संस्करणमा फोल्डरहरू ब्राउज गर्न सकिँदैन।
+	Format:	ढाँचा:
+	Hyperlink:	हाइपरलिङ्क:
+	Layout Viewports	लेआउट भ्युपोर्टहरू
+	Linear Parameter	रेखीय प्यारामिटर
+	Move Action	सार्ने कार्य
+	Name:	नाम:
+	Named Views	नामयुक्त दृश्यहरू
+	No drawings here.	यहाँ कुनै रेखाचित्र छैन।
+	No objects selected	कुनै वस्तु चयन गरिएको छैन
+	No other drawing is open.	अरू कुनै रेखाचित्र खुला छैन।
+	Object:	वस्तु:
+	Objects	वस्तुहरू
+	Open Drawings	खुला रेखाचित्रहरू
+	Open in block editor	ब्लक सम्पादकमा खोल्नुहोस्
+	Other	अन्य
+	Page Setup	पृष्ठ सेटअप
+	Pick point	बिन्दु छान्नुहोस्
+	Point Parameter	बिन्दु प्यारामिटर
+	Preview:	पूर्वावलोकन:
+	Property:	गुण:
+	Redefine	पुनः परिभाषित गर्नुहोस्
+	Refresh	ताजा गर्नुहोस्
+	Retain	राख्नुहोस्
+	Scale uniformly	समान रूपमा स्केल गर्नुहोस्
+	Show Background	पृष्ठभूमि देखाउनुहोस्
+	Show Ruler	रुलर देखाउनुहोस्
+	Show Toolbar	उपकरणपट्टी देखाउनुहोस्
+	Source	स्रोत
+	Stretch Action	तन्काउने कार्य
+	Symbol	प्रतीक
+	System variable:	प्रणाली चल:
+	That drawing is no longer open.	त्यो रेखाचित्र अब खुला छैन।
+	The drawings you look at appear here.	तपाईंले हेर्नुभएका रेखाचित्रहरू यहाँ देखिन्छन्।
+	Up one level	एक स्तर माथि
+	Written to {path}	लेखियो: {path}
+	none	कुनै पनि होइन
+	Objects selected: {n}	चयन गरिएका वस्तुहरू: {n}
+	Insert Field...	फिल्ड घुसाउनुहोस्...
+	UPPERCASE	ठूला अक्षर
+	lowercase	साना अक्षर
+	Remove Formatting	ढाँचा हटाउनुहोस्
+	Not equal	बराबर छैन
+	Almost equal	लगभग बराबर
+	(none)	(कुनै पनि होइन)
+	Uppercase	ठूला अक्षर
+	Lowercase	साना अक्षर
+	First capital	पहिलो अक्षर ठूलो
+	Title case	प्रत्येक शब्दको पहिलो अक्षर ठूलो
+	Name and extension	नाम र विस्तार
+	Name only	नाम मात्र
+	Full path	पूरा मार्ग
+	Current units	हालका एकाइहरू
+	Decimal, 0 places	दशमलव, 0 स्थान
+	Decimal, 1 place	दशमलव, 1 स्थान
+	Decimal, 2 places	दशमलव, 2 स्थान
+	Decimal, 3 places	दशमलव, 3 स्थान
+	Decimal, 4 places	दशमलव, 4 स्थान
+	Dialog Pick	संवादबाट छनोट
+	Insert View	दृश्य घुसाउनुहोस्
+	VP Layer	भ्युपोर्ट तह
+	Update Fields	फिल्डहरू अद्यावधिक गर्नुहोस्

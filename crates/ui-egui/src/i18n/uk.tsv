@@ -1392,3 +1392,98 @@
 	Text to find	Text to find
 	Whole words	Whole words
 	Nothing found	Nothing found
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	Блок із такою назвою вже існує. Перевизначити його?
+	Action Parameters	Параметри дій
+	Allow exploding	Дозволити розчленування
+	Allow press and drag for Lasso	Дозволити ласо натисканням і перетягуванням
+	Annotative	Анотативний
+	Base point	Базова точка
+	Behavior	Поведінка
+	Block unit:	Одиниці блока:
+	Block:	Блок:
+	Change Case	Регістр
+	Close the text editor to pick an object for a field.	Закрийте текстовий редактор, щоб вибрати об'єкт для поля.
+	Convert to block	Перетворити на блок
+	Date & Time	Дата й час
+	Delete from drawing	Видалити з креслення
+	Destination	Призначення
+	Document	Документ
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	Перетягніть по кресленню, щоб обвести вибір від руки: праворуч — рамка, ліворуч — січна рамка. Пробіл перемикає в режим «Лінія».
+	Drag to move the text editor	Перетягніть, щоб перемістити текстовий редактор
+	Editor Settings	Параметри редактора
+	Enter to finish	Enter для завершення
+	Export to PDF	Експортувати в PDF
+	Field	Поле
+	Field...	Поле...
+	Field category:	Категорія полів:
+	Field expression:	Вираз поля:
+	Field names:	Імена полів:
+	File name and path:	Ім'я файлу та шлях:
+	Folders	Папки
+	Folders can't be browsed in the web build.	У веб-версії не можна переглядати папки.
+	Format:	Формат:
+	Hyperlink:	Гіперпосилання:
+	Layout Viewports	Видові екрани аркуша
+	Linear Parameter	Лінійний параметр
+	Move Action	Дія переміщення
+	Name:	Назва:
+	Named Views	Іменовані види
+	No drawings here.	Тут немає креслень.
+	No objects selected	Немає вибраних об'єктів
+	No other drawing is open.	Інших відкритих креслень немає.
+	Object:	Об'єкт:
+	Objects	Об'єкти
+	Open Drawings	Відкриті креслення
+	Open in block editor	Відкрити в редакторі блоків
+	Other	Інше
+	Page Setup	Параметри аркуша
+	Pick point	Указати точку
+	Point Parameter	Параметр точки
+	Preview:	Попередній перегляд:
+	Property:	Властивість:
+	Redefine	Перевизначити
+	Refresh	Оновити
+	Retain	Залишити
+	Scale uniformly	Масштабувати рівномірно
+	Show Background	Показати тло
+	Show Ruler	Показати лінійку
+	Show Toolbar	Показати панель інструментів
+	Source	Джерело
+	Stretch Action	Дія розтягування
+	Symbol	Символ
+	System variable:	Системна змінна:
+	That drawing is no longer open.	Це креслення більше не відкрите.
+	The drawings you look at appear here.	Тут з'являються креслення, які ви переглядали.
+	Up one level	На рівень вище
+	Written to {path}	Записано в {path}
+	none	немає
+	Objects selected: {n}	Вибрано об'єктів: {n}
+	Insert Field...	Вставити поле...
+	UPPERCASE	ВЕЛИКІ ЛІТЕРИ
+	lowercase	малі літери
+	Remove Formatting	Вилучити форматування
+	Not equal	Не дорівнює
+	Almost equal	Майже дорівнює
+	(none)	(немає)
+	Uppercase	Великі літери
+	Lowercase	Малі літери
+	First capital	Перша велика
+	Title case	Кожне слово з великої
+	Name and extension	Ім'я та розширення
+	Name only	Лише ім'я
+	Full path	Повний шлях
+	Current units	Поточні одиниці
+	Decimal, 0 places	Десяткові, 0 знаків
+	Decimal, 1 place	Десяткові, 1 знак
+	Decimal, 2 places	Десяткові, 2 знаки
+	Decimal, 3 places	Десяткові, 3 знаки
+	Decimal, 4 places	Десяткові, 4 знаки
+	Layouts	Аркуші
+	Dialog Pick	Вибір для діалогу
+	Insert View	Вставити вид
+	VP Layer	Шар видового екрана
+	Update Fields	Оновити поля
+	Some phrases aren't translated into {language} yet. Show them in:	Деякі фрази ще не перекладено ({language}). Показувати їх:
+	When a phrase isn't translated, show it in:	Якщо фразу не перекладено, показувати її:
+	Type a keyword or phrase	Введіть ключове слово або фразу

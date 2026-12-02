@@ -714,3 +714,52 @@ fn space_names_its_tab() {
     assert_eq!(p.layout(), Some("Sheet A"));
     assert_eq!(p.tab_name(), "Sheet A");
 }
+
+/// #34: a centimetre drawing prints like the millimetre one, every default size a tenth as large.
+#[test]
+fn new_centimetre_drawing_is_the_metric_one_a_tenth_as_large() {
+    let (mm, cm) = (Drawing::new_metric(), Drawing::new_centimetres());
+    assert_eq!((cm.header.i64("INSUNITS", 0), cm.header.i64("MEASUREMENT", 0)), (5, 1));
+    assert_eq!(cm.header.str("DIMSTYLE", ""), "ISO-25");
+    for (name, k) in [("TEXTSIZE", 0.1), ("LTSCALE", 0.1), ("HPSCALE", 0.1), ("DIMSCALE", 0.1)] {
+        assert!((cm.header.f64(name, 1.0) - mm.header.f64(name, 1.0) * k).abs() < 1e-12, "{name}");
+    }
+    let iso = |d: &Drawing| d.dim_style("ISO-25").map(|s| s.text_height * s.effective_scale(1.0)).unwrap();
+    assert!((iso(&cm) - iso(&mm) / 10.0).abs() < 1e-12);
+    let (ml, ml_mm) = (&cm.mleader_styles[0], &mm.mleader_styles[0]);
+    assert!((ml.text_height - ml_mm.text_height / 10.0).abs() < 1e-12 && (ml.dogleg - ml_mm.dogleg / 10.0).abs() < 1e-12);
+    assert!((cm.table_styles[0].text_height - mm.table_styles[0].text_height / 10.0).abs() < 1e-12);
+    // The Standard dimension style and the tables are as in any new drawing.
+    assert_eq!(cm.dim_style("Standard"), mm.dim_style("Standard"));
+    assert_eq!(cm.layers, mm.layers);
+}
+
+/// Several spellings of one DIM field apply once, the last in the map's order, and none is rejected.
+#[test]
+fn dim_style_spellings_of_one_field_apply_once() {
+    let mut st = DimStyle::default();
+    let m = serde_json::json!({ "textHeight": 2.5, "TEXTHEIGHT": 3.5, "DIMTXT": 4.5 });
+    let m = m.as_object().unwrap();
+    let want = m.values().next_back().and_then(serde_json::Value::as_f64).unwrap();
+    assert!(st.apply_fields(m).is_empty());
+    assert_eq!(st.text_height, want);
+}
+
+/// Looking a layer or a block up by name does not scan the table: a file of N layers, or of N
+/// blocks and N references to blocks it does not have, opened in N² name comparisons (#1924).
+#[test]
+fn layer_and_block_lookups_by_name_cost_about_the_same_for_any_table_size() {
+    const N: usize = 60_000;
+    let mut d = Drawing::new_imperial();
+    d.layers = (0..N).map(|i| Layer::new(&format!("L{i}"))).collect();
+    for i in 0..N {
+        let name = format!("B{i}");
+        d.blocks.insert(name.clone(), std::sync::Arc::new(Block::new(&name)));
+    }
+    let started = std::time::Instant::now();
+    for i in 0..N {
+        assert!(d.layer(&format!("l{i}")).is_some() && d.layer(&format!("M{i}")).is_none());
+        assert!(d.block(&format!("b{i}")).is_some() && d.block(&format!("Z{i}")).is_none());
+    }
+    assert!(started.elapsed() < std::time::Duration::from_secs(10), "took {:?}", started.elapsed());
+}

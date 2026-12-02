@@ -189,6 +189,8 @@ pub struct CanvasState {
     pub param: crate::parametric::Cache,
     /// A selection window opened by a press-and-drag, to close where the button is let go.
     drag_window: bool,
+    /// A lasso started by this drag (PICKAUTO bit 4) is being drawn.
+    drag_lasso: bool,
     /// The right-click that opened the shortcut menu held Shift or Ctrl: it is the object snap
     /// menu ([`crate::context_menu`]).
     pub snap_menu: bool,
@@ -978,7 +980,10 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui) {
     if !app.session.settings.pickdrag {
         app.canvas.drag_window = false;
     }
+    lasso_drag(app, ui, &resp, rect, &xf, middle_down, mods.shift);
     if app.session.settings.pickdrag
+        && !app.canvas.drag_lasso
+        && app.session.pending_lasso.is_none()
         && resp.drag_started_by(egui::PointerButton::Primary)
         && !middle_down
         && app.canvas.cycle.is_none()
@@ -1043,6 +1048,37 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui) {
         hover_pos,
         raw_world,
     });
+}
+
+/// Lasso (PICKAUTO bit 4): a press-and-drag on the drawing draws a freehand shape instead of
+/// opening a window; letting go selects with it.
+fn lasso_drag(app: &mut CadApp, ui: &egui::Ui, resp: &egui::Response, rect: Rect, xf: &Xf, middle_down: bool, shift: bool) {
+    if app.session.lasso_on()
+        && resp.drag_started_by(egui::PointerButton::Primary)
+        && !middle_down
+        && app.canvas.cycle.is_none()
+        && app.session.pending_window.is_none()
+        && let Some(origin) = ui.input(|i| i.pointer.press_origin())
+        && rect.contains(origin)
+        && grip_at(app, xf, Some(origin)).is_none()
+        && crate::dyngrips::at(app, xf, Some(origin)).is_none()
+    {
+        app.canvas.drag_lasso = app.session.begin_lasso(xf.to_world(origin));
+    }
+    if app.canvas.drag_lasso {
+        if app.session.pending_lasso.is_none() {
+            // Esc dropped it.
+            app.canvas.drag_lasso = false;
+        } else if let Some(p) = ui.input(|i| i.pointer.interact_pos()) {
+            app.session.lasso_to(xf.to_world(p));
+        }
+    }
+    if app.canvas.drag_lasso && resp.drag_stopped_by(egui::PointerButton::Primary) {
+        app.canvas.drag_lasso = false;
+        if let Err(e) = app.session.finish_lasso(shift) {
+            app.session.echo(e.to_string());
+        }
+    }
 }
 
 fn paint_canvas(frame: CanvasPaint<'_>) {
@@ -1205,6 +1241,40 @@ fn paint_canvas(frame: CanvasPaint<'_>) {
         {
             let list = rebuilt_preview(&st.doc, ents.iter(), scale);
             draw_list(painter, &xf, &list, bg, false);
+        }
+    }
+    // A lasso being dragged: filled like a window or a crossing window, outlined (dashed when
+    // crossing); a fence is the drawn line alone.
+    if let Some(l) = app.session.pending_lasso.as_ref().filter(|l| l.pts.len() > 1) {
+        let (crossing, fence) = app.session.lasso_kind();
+        let pts: Vec<egui::Pos2> = l.pts.iter().map(|q| xf.to_screen(*q)).collect();
+        let st = Stroke::new(1.0, if crossing { t.crossing_stroke } else { t.window_stroke });
+        if fence {
+            painter.add(Shape::line(pts, st));
+        } else {
+            if let Some(fill) = selection_area_fill(&app.session.settings, crossing)
+                && pts.len() > 2
+            {
+                // A freehand shape is seldom convex: triangulated (even-odd, as it selects).
+                let ring: Vec<Vec2> = pts.iter().map(|q| Vec2::new(f64::from(q.x), f64::from(q.y))).collect();
+                let tris = draftcraft_render::triangulate_evenodd(&[ring]);
+                let mut mesh = egui::Mesh::default();
+                for (i, q) in tris.iter().enumerate() {
+                    mesh.colored_vertex(egui::pos2(q.x as f32, q.y as f32), fill);
+                    if i % 3 == 2 {
+                        let i = i as u32;
+                        mesh.add_triangle(i - 2, i - 1, i);
+                    }
+                }
+                painter.add(Shape::mesh(mesh));
+            }
+            if crossing {
+                painter.extend(dashed_polygon(painter.clip_rect(), &pts, st, 5.0, 3.0));
+            } else {
+                let mut closed = pts.clone();
+                closed.extend(pts.first().copied());
+                painter.add(Shape::line(closed, st));
+            }
         }
     }
     // Pending selection window.

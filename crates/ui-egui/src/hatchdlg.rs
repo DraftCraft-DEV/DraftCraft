@@ -431,32 +431,34 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
     let title = if st.edit.is_empty() { crate::tl!("Hatch and Gradient") } else { crate::tl!("Hatch Edit") };
     let mut action = Action::None;
     egui::Window::new(title).id(egui::Id::unique("hatch_dialog")).open(open).collapsible(false).resizable(false).show(ctx, |ui| {
-        ui.horizontal_top(|ui| {
-            ui.vertical(|ui| {
-                ui.set_width(340.0);
-                fill_ui(ui, &mut st.fill, &mut action);
+        crate::rtl::body(ui, |ui| {
+            ui.horizontal_top(|ui| {
+                ui.vertical(|ui| {
+                    ui.set_width(340.0);
+                    fill_ui(ui, &mut st.fill, &mut action);
+                });
+                // Space, not a vertical separator: a separator takes the height available, and the
+                // window grew by it every frame until the buttons left the screen.
+                ui.add_space(16.0);
+                ui.vertical(|ui| {
+                    ui.set_width(230.0);
+                    options_ui(ui, &mut st, &mut action);
+                });
             });
-            // Space, not a vertical separator: a separator takes the height available, and the
-            // window grew by it every frame until the buttons left the screen.
-            ui.add_space(16.0);
-            ui.vertical(|ui| {
-                ui.set_width(230.0);
-                options_ui(ui, &mut st, &mut action);
+            if let Some(e) = &st.error {
+                ui.colored_label(Tokens::get().warn, e);
+            }
+            ui.separator();
+            ui.horizontal(|ui| {
+                let ready = !st.edit.is_empty() || !(st.points.is_empty() && st.handles.is_empty());
+                if ui.add_enabled(ready, egui::Button::new(crate::tl!("OK"))).clicked() {
+                    action = Action::Ok;
+                }
+                if ui.button(crate::tl!("Cancel")).clicked() {
+                    action = Action::Cancel;
+                }
             });
-        });
-        if let Some(e) = &st.error {
-            ui.colored_label(Tokens::get().warn, e);
-        }
-        ui.separator();
-        ui.horizontal(|ui| {
-            let ready = !st.edit.is_empty() || !(st.points.is_empty() && st.handles.is_empty());
-            if ui.add_enabled(ready, egui::Button::new(crate::tl!("OK"))).clicked() {
-                action = Action::Ok;
-            }
-            if ui.button(crate::tl!("Cancel")).clicked() {
-                action = Action::Cancel;
-            }
-        });
+        })
     });
     app.hatch_dlg = Some(st);
     match action {
@@ -486,33 +488,35 @@ fn fill_ui(ui: &mut egui::Ui, f: &mut Fill, action: &mut Action) {
     });
     ui.separator();
     if f.gradient {
-        egui::Grid::new("hatch_gradient").num_columns(2).spacing(vec2(12.0, 6.0)).show(ui, |ui| {
-            ui.label(crate::tl!("Color 1"));
-            if let Some(c) = crate::layers::color_button(ui, egui::Id::unique("hatch_color1"), f.color1, false, 160.0) {
-                f.color1 = c;
-            }
-            ui.end_row();
-            ui.label(crate::tl!("Color 2"));
-            if let Some(c) = crate::layers::color_button(ui, egui::Id::unique("hatch_color2"), f.color2, false, 160.0) {
-                f.color2 = c;
-            }
-            ui.end_row();
-            ui.label(crate::tl!("Shape"));
-            craft_ui::ComboBox::from_id_salt("hatch_shape").selected_text(shape_label(&f.shape)).show_ui(ui, |ui| {
-                for name in SHAPES {
-                    ui.selectable_value(&mut f.shape, name.to_string(), shape_label(name));
+        crate::rtl::grid(ui, |ui| {
+            egui::Grid::new("hatch_gradient").num_columns(2).spacing(vec2(12.0, 6.0)).show(ui, |ui| {
+                ui.label(crate::tl!("Color 1"));
+                if let Some(c) = crate::layers::color_button(ui, egui::Id::unique("hatch_color1"), f.color1, false, 160.0) {
+                    f.color1 = c;
                 }
-            });
-            ui.end_row();
-            ui.label("");
-            ui.checkbox(&mut f.inverted, crate::tl!("Inverted"));
-            ui.end_row();
-            ui.label("");
-            ui.checkbox(&mut f.centered, crate::tl!("Centered"));
-            ui.end_row();
-            ui.label(crate::tl!("Angle"));
-            ui.add(egui::DragValue::new(&mut f.angle).speed(1.0).range(-360.0..=360.0).clamp_existing_to_range(false).suffix("°"));
-            ui.end_row();
+                ui.end_row();
+                ui.label(crate::tl!("Color 2"));
+                if let Some(c) = crate::layers::color_button(ui, egui::Id::unique("hatch_color2"), f.color2, false, 160.0) {
+                    f.color2 = c;
+                }
+                ui.end_row();
+                ui.label(crate::tl!("Shape"));
+                craft_ui::ComboBox::from_id_salt("hatch_shape").selected_text(shape_label(&f.shape)).show_ui(ui, |ui| {
+                    for name in SHAPES {
+                        ui.selectable_value(&mut f.shape, name.to_string(), shape_label(name));
+                    }
+                });
+                ui.end_row();
+                ui.label("");
+                ui.checkbox(&mut f.inverted, crate::tl!("Inverted"));
+                ui.end_row();
+                ui.label("");
+                ui.checkbox(&mut f.centered, crate::tl!("Centered"));
+                ui.end_row();
+                ui.label(crate::tl!("Angle"));
+                ui.add(egui::DragValue::new(&mut f.angle).speed(1.0).range(-360.0..=360.0).clamp_existing_to_range(false).suffix("°"));
+                ui.end_row();
+            })
         });
     } else {
         egui::ScrollArea::vertical().id_salt("hatch_swatches").max_height(220.0).show(ui, |ui| {
@@ -520,13 +524,15 @@ fn fill_ui(ui: &mut egui::Ui, f: &mut Fill, action: &mut Action) {
                 f.pattern = name;
             }
         });
-        egui::Grid::new("hatch_pattern").num_columns(2).spacing(vec2(12.0, 6.0)).show(ui, |ui| {
-            ui.label(crate::tl!("Angle"));
-            ui.add(egui::DragValue::new(&mut f.angle).speed(1.0).range(-360.0..=360.0).clamp_existing_to_range(false).suffix("°"));
-            ui.end_row();
-            ui.label(crate::tl!("Scale"));
-            ui.add(egui::DragValue::new(&mut f.scale).speed(0.05).range(0.0001..=1.0e6).clamp_existing_to_range(false));
-            ui.end_row();
+        crate::rtl::grid(ui, |ui| {
+            egui::Grid::new("hatch_pattern").num_columns(2).spacing(vec2(12.0, 6.0)).show(ui, |ui| {
+                ui.label(crate::tl!("Angle"));
+                ui.add(egui::DragValue::new(&mut f.angle).speed(1.0).range(-360.0..=360.0).clamp_existing_to_range(false).suffix("°"));
+                ui.end_row();
+                ui.label(crate::tl!("Scale"));
+                ui.add(egui::DragValue::new(&mut f.scale).speed(0.05).range(0.0001..=1.0e6).clamp_existing_to_range(false));
+                ui.end_row();
+            })
         });
     }
     ui.separator();

@@ -339,7 +339,7 @@ pub(crate) fn pattern_lines_from(
 /// `1000` background colour name (empty for none). Defaults when absent.
 pub(crate) fn hatch_xdata(tags: &[Tag]) -> (Vec2, Option<Color>) {
     let x = crate::dxf_ext::xdata(tags, crate::dxf_ext::APP);
-    let Some(at) = x.windows(2).position(|w| matches!(w, [m, o] if m.code == 1000 && m.str() == "HATCH" && o.code == 1011)) else {
+    let Some(at) = x.windows(2).position(|w| matches!(w, [m, o] if m.code == 1000 && m.str_ref() == Some("HATCH") && o.code == 1011)) else {
         return (Vec2::ZERO, None);
     };
     let val = |k: usize, code: i32| x.get(at + k).filter(|t| t.code == code);
@@ -362,7 +362,7 @@ fn gradient(tags: &[Tag]) -> Option<Gradient> {
 /// `DRAFTCRAFT` xdata: `1000 GRADIENT`, then name, 1040 angle, 1070 centered, colour 1 and 2 names.
 pub(crate) fn xdata_gradient(tags: &[Tag]) -> Option<Gradient> {
     let x = crate::dxf_ext::xdata(tags, crate::dxf_ext::APP);
-    let at = x.iter().position(|t| t.code == 1000 && t.str() == "GRADIENT")?;
+    let at = x.iter().position(|t| t.code == 1000 && t.str_ref() == Some("GRADIENT"))?;
     let o = x.get(at + 1..).unwrap_or(&[]);
     let d = default_gradient();
     let strs: Vec<String> = o.iter().filter(|t| t.code == 1000).take(3).map(Tag::str).collect();

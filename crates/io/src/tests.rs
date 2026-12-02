@@ -258,7 +258,7 @@ fn layer_transparency_and_description_roundtrip() {
 fn block_definition_properties_and_constant_attdefs_roundtrip() {
     let mut d = Drawing::new_metric();
     let mut b = Block::new("Title");
-    (b.description, b.units, b.explodable) = ("Drawing title block".into(), 4, false);
+    (b.description, b.units, b.explodable, b.scale_uniformly) = ("Drawing title block".into(), 4, false, true);
     let text = Text {
         insert: Vec3::ZERO,
         align_pt: None,
@@ -289,7 +289,7 @@ fn block_definition_properties_and_constant_attdefs_roundtrip() {
     d.bump_handseed(Handle(0x510));
     let back = roundtrip(&d);
     let t = back.block("Title").unwrap();
-    assert_eq!((t.description.as_str(), t.units, t.explodable), ("Drawing title block", 4, false));
+    assert_eq!((t.description.as_str(), t.units, t.explodable, t.scale_uniformly), ("Drawing title block", 4, false, true));
     let flags: Vec<(String, bool, bool)> = t
         .entities
         .iter()
@@ -297,7 +297,7 @@ fn block_definition_properties_and_constant_attdefs_roundtrip() {
         .collect();
     assert_eq!(flags, [("COMPANY".into(), false, true), ("SECRET".into(), true, true), ("SHEET".into(), false, false)]);
     let p = back.block("Plain").unwrap();
-    assert_eq!((p.description.as_str(), p.units, p.explodable), ("", 0, true));
+    assert_eq!((p.description.as_str(), p.units, p.explodable, p.scale_uniformly), ("", 0, true, false));
 }
 
 #[test]
@@ -410,6 +410,69 @@ fn hostile_dxf_does_not_panic() {
             let _ = d.extents(&Space::Model);
         }
     }
+    // R12 binary DXF (1-byte group codes): empty, cut inside a tag, a 255 escape at the end.
+    let r12 = r12_binary_dxf();
+    let mut hostile: Vec<Vec<u8>> = (R12_SENTINEL.len()..r12.len()).filter_map(|n| r12.get(..n).map(<[u8]>::to_vec)).collect();
+    hostile.push([R12_SENTINEL, &[0, b'S', 0, 255]].concat());
+    hostile.push([R12_SENTINEL, &[0, b'S', 0, 255, 0x10]].concat());
+    for b in hostile {
+        if let Ok(d) = read(&b, "x.dxf") {
+            let _ = draftcraft_render::build(&d, &Space::Model, &draftcraft_render::Options::default());
+            let _ = d.extents(&Space::Model);
+        }
+    }
+}
+
+const R12_SENTINEL: &[u8] = b"AutoCAD Binary DXF\r\n\x1a\0";
+
+/// An R12 binary DXF (1-byte group codes) with a line, a circle and a text.
+fn r12_binary_dxf() -> Vec<u8> {
+    let mut b = R12_SENTINEL.to_vec();
+    let s = |b: &mut Vec<u8>, code: u8, v: &str| {
+        b.push(code);
+        b.extend_from_slice(v.as_bytes());
+        b.push(0);
+    };
+    let f = |b: &mut Vec<u8>, code: u8, v: f64| {
+        b.push(code);
+        b.extend_from_slice(&v.to_le_bytes());
+    };
+    s(&mut b, 0, "SECTION");
+    s(&mut b, 2, "HEADER");
+    s(&mut b, 9, "$ACADVER");
+    s(&mut b, 1, "AC1009");
+    s(&mut b, 0, "ENDSEC");
+    s(&mut b, 0, "SECTION");
+    s(&mut b, 2, "ENTITIES");
+    s(&mut b, 0, "LINE");
+    s(&mut b, 8, "0");
+    for (c, v) in [(10, 1.0), (20, 2.0), (30, 0.0), (11, 4.0), (21, 6.0), (31, 0.0)] {
+        f(&mut b, c, v);
+    }
+    s(&mut b, 0, "CIRCLE");
+    s(&mut b, 8, "0");
+    for (c, v) in [(10, 5.0), (20, 5.0), (30, 0.0), (40, 2.5)] {
+        f(&mut b, c, v);
+    }
+    s(&mut b, 0, "TEXT");
+    s(&mut b, 8, "0");
+    for (c, v) in [(10, 0.0), (20, 0.0), (30, 0.0), (40, 1.5)] {
+        f(&mut b, c, v);
+    }
+    s(&mut b, 1, "R12");
+    s(&mut b, 0, "ENDSEC");
+    s(&mut b, 0, "EOF");
+    b
+}
+
+#[test]
+fn r12_binary_dxf_reads_a_line_a_circle_and_text() {
+    let d = read(&r12_binary_dxf(), "r12.dxf").unwrap();
+    let ents: Vec<&EntityKind> = d.model.iter().map(|e| &e.kind).collect();
+    assert_eq!(ents.len(), 3, "{ents:?}");
+    assert!(ents.iter().any(|k| matches!(k, EntityKind::Line(l) if l.a == Vec3::new(1.0, 2.0, 0.0) && l.b == Vec3::new(4.0, 6.0, 0.0))));
+    assert!(ents.iter().any(|k| matches!(k, EntityKind::Circle(c) if c.center == Vec3::new(5.0, 5.0, 0.0) && c.radius == 2.5)));
+    assert!(ents.iter().any(|k| matches!(k, EntityKind::Text(t) if t.value == "R12" && t.height == 1.5)));
 }
 
 #[test]
@@ -1389,8 +1452,8 @@ fn layer_states_roundtrip_next_to_constraints() {
         description: "walls \\ hidden".into(),
         ..Layer::default()
     });
-    d.layer_states.push(LayerState { name: "Plot".into(), layers: d.layers.clone() });
-    let mut off = d.layers.clone();
+    d.layer_states.push(LayerState { name: "Plot".into(), layers: d.layers.to_vec() });
+    let mut off = d.layers.to_vec();
     for l in &mut off {
         (l.on, l.frozen, l.locked, l.plot) = (false, true, true, false);
     }
@@ -3107,4 +3170,37 @@ fn solid_hatch_keeps_angle_scale_and_double_flag() {
     assert!(f("52").is_some_and(|a| (a - 30.0).abs() < 1e-9), "{h:?}");
     assert!(f("41").is_some_and(|s| (s - 2.0).abs() < 1e-12), "{h:?}");
     assert_eq!(group(h, "77"), Some("0"), "{h:?}");
+}
+
+#[test]
+fn a_dxf_section_without_endsec_ends_at_the_eof() {
+    let text = "0\nSECTION\n2\nENTITIES\n0\nLINE\n8\n0\n10\n0\n20\n0\n11\n5\n21\n5\n0\nEOF\n";
+    let d = read(text.as_bytes(), "x.dxf").unwrap();
+    assert_eq!(d.entity_count(), 1);
+    // The EOF is not read as a record of the section it ends.
+    assert!(d.skipped_records.is_empty(), "{:?}", d.skipped_records);
+}
+
+#[test]
+fn dxf_section_words_with_trailing_spaces_still_split_sections() {
+    let text = "0\nSECTION  \n2\nENTITIES \n0\nLINE\n8\n0\n10\n0\n20\n0\n11\n5\n21\n5\n0\nENDSEC  \n\
+                0\nSECTION\n2\nENTITIES\n0\nCIRCLE\n8\n0\n10\n0\n20\n0\n40\n2\n0\nENDSEC\n0\nEOF\n";
+    let d = read(text.as_bytes(), "x.dxf").unwrap();
+    assert_eq!(d.entity_count(), 2);
+    assert!(d.skipped_records.is_empty(), "{:?}", d.skipped_records);
+}
+
+#[test]
+fn borrowed_sections_of_a_written_drawing_match_the_copies() {
+    let bytes = write(&sample(), "a.dxf").unwrap();
+    let tags = draftcraft_dxf::parse(&bytes).unwrap();
+    let (copies, slices) = (draftcraft_dxf::sections(&tags), draftcraft_dxf::section_slices(&tags));
+    assert!(slices.len() >= 5);
+    assert_eq!(copies.len(), slices.len());
+    for (c, s) in copies.iter().zip(&slices) {
+        assert_eq!((c.name.as_str(), c.tags.as_slice()), (s.name, s.tags));
+    }
+    let back = read(&bytes, "a.dxf").unwrap();
+    assert_eq!(back.entity_count(), sample().entity_count());
+    assert!(back.skipped_records.is_empty(), "{:?}", back.skipped_records);
 }

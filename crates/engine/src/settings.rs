@@ -25,6 +25,9 @@ pub struct Settings {
     /// MEASUREINIT: the units of a new drawing made without a template (NEW, QNEW and the first
     /// drawing at startup): `false` (0, the default) imperial, `true` (1) metric.
     pub measureinit: bool,
+    /// MEASUREINITUNITS (DraftCraft's): the INSUNITS of such a drawing when it is metric, 4
+    /// millimetres (the default) or 5 centimetres (#34).
+    pub measureinit_units: u8,
     /// -VIEW sEttings > Layer snapshot: named views save the layer settings with them.
     pub view_layer_snapshot: bool,
     pub dynmode: bool,
@@ -74,6 +77,13 @@ pub struct Settings {
     /// PICKDRAG: false = two-click windows (0), true = clicks or dragging (2).
     /// Drag-only mode (1) is not supported yet.
     pub pickdrag: bool,
+    /// PICKAUTO bits: 1 a click in empty space starts a selection window, 2 also over an object
+    /// at "Select objects", 4 a press and drag selects with a freehand lasso (default 5). Only
+    /// bit 4 changes what DraftCraft does: a drag lassoes instead of opening a window.
+    pub pickauto: u8,
+    /// LAYERDLGMODE: LAYER opens the Layer Properties Manager that stays open as you work (1,
+    /// the default), or the classic one you close with OK, Cancel or Apply before going on (0).
+    pub layerdlgmode: bool,
     /// PICKSTYLE: bit 1 picks whole selectable groups ([`cmd::groups`]), bit 2 associative hatches
     /// with their boundaries (stored, not used yet).
     pub pickstyle: u8,
@@ -147,6 +157,7 @@ impl Default for Settings {
             gridmajor: 5,
             zoomfactor: 60,
             measureinit: false,
+            measureinit_units: 4,
             view_layer_snapshot: true,
             dynmode: true,
             dyndigrip: 31,
@@ -170,6 +181,8 @@ impl Default for Settings {
             pickadd: true,
             pickdrag: true,
             pickstyle: 1,
+            pickauto: 5,
+            layerdlgmode: true,
             gripsize: 5.0,
             cursorsize: 5.0,
             maxarray: 100_000,

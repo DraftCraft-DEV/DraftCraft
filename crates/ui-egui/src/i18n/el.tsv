@@ -1349,3 +1349,96 @@ menu	View	Προβολή
 	Text to find	Text to find
 	Whole words	Whole words
 	Nothing found	Nothing found
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	Υπάρχει ήδη μπλοκ με αυτό το όνομα. Να επαναοριστεί;
+	Action Parameters	Παράμετροι ενεργειών
+	Allow exploding	Να επιτρέπεται η διάσπαση
+	Allow press and drag for Lasso	Να επιτρέπεται λάσο με πάτημα και σύρσιμο
+	Annotative	Σχολιασμού (Annotative)
+	Base point	Σημείο βάσης
+	Behavior	Συμπεριφορά
+	Block unit:	Μονάδα μπλοκ:
+	Block:	Μπλοκ:
+	Change Case	Αλλαγή πεζών/κεφαλαίων
+	Close the text editor to pick an object for a field.	Κλείστε τον επεξεργαστή κειμένου για να επιλέξετε αντικείμενο για πεδίο.
+	Convert to block	Μετατροπή σε μπλοκ
+	Date & Time	Ημερομηνία και ώρα
+	Delete from drawing	Διαγραφή από το σχέδιο
+	Destination	Προορισμός
+	Document	Έγγραφο
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	Σύρετε στο σχέδιο για να σχεδιάσετε ελεύθερη επιλογή: προς τα δεξιά παράθυρο, προς τα αριστερά διασταυρούμενη επιλογή. Το πλήκτρο διαστήματος αλλάζει σε Φράχτη.
+	Drag to move the text editor	Σύρετε για να μετακινήσετε τον επεξεργαστή κειμένου
+	Editor Settings	Ρυθμίσεις επεξεργαστή
+	Enter to finish	Enter για ολοκλήρωση
+	Export to PDF	Εξαγωγή σε PDF
+	Field	Πεδίο (Field)
+	Field...	Πεδίο...
+	Field category:	Κατηγορία πεδίου:
+	Field expression:	Έκφραση πεδίου:
+	Field names:	Ονόματα πεδίων:
+	File name and path:	Όνομα αρχείου και διαδρομή:
+	Folders	Φάκελοι
+	Folders can't be browsed in the web build.	Στην έκδοση web δεν είναι δυνατή η περιήγηση σε φακέλους.
+	Format:	Μορφή:
+	Hyperlink:	Υπερσύνδεσμος:
+	Layout Viewports	Παράθυρα προβολής διάταξης
+	Linear Parameter	Γραμμική παράμετρος
+	Move Action	Ενέργεια μετακίνησης
+	Name:	Όνομα:
+	Named Views	Αποθηκευμένες όψεις
+	No drawings here.	Δεν υπάρχουν σχέδια εδώ.
+	No objects selected	Δεν επιλέχθηκαν αντικείμενα
+	No other drawing is open.	Δεν είναι ανοιχτό άλλο σχέδιο.
+	Object:	Αντικείμενο:
+	Objects	Αντικείμενα
+	Open Drawings	Ανοιχτά σχέδια
+	Open in block editor	Άνοιγμα στον επεξεργαστή μπλοκ
+	Other	Άλλα
+	Page Setup	Διαμόρφωση σελίδας
+	Pick point	Επιλογή σημείου
+	Point Parameter	Παράμετρος σημείου
+	Preview:	Προεπισκόπηση:
+	Property:	Ιδιότητα:
+	Redefine	Επαναορισμός
+	Refresh	Ανανέωση
+	Retain	Διατήρηση
+	Scale uniformly	Ομοιόμορφη κλιμάκωση
+	Show Background	Εμφάνιση φόντου
+	Show Ruler	Εμφάνιση χάρακα
+	Show Toolbar	Εμφάνιση γραμμής εργαλείων
+	Source	Προέλευση
+	Stretch Action	Ενέργεια τάνυσης
+	Symbol	Σύμβολο
+	System variable:	Μεταβλητή συστήματος:
+	That drawing is no longer open.	Αυτό το σχέδιο δεν είναι πλέον ανοιχτό.
+	The drawings you look at appear here.	Εδώ εμφανίζονται τα σχέδια που προβάλλετε.
+	Up one level	Μετάβαση στον γονικό φάκελο
+	Written to {path}	Γράφτηκε στο {path}
+	none	κανένα
+	Objects selected: {n}	Επιλεγμένα αντικείμενα: {n}
+	Insert Field...	Εισαγωγή πεδίου...
+	UPPERCASE	ΚΕΦΑΛΑΙΑ
+	lowercase	πεζά
+	Remove Formatting	Αφαίρεση μορφοποίησης
+	Not equal	Διάφορο
+	Almost equal	Περίπου ίσο
+	(none)	(κανένα)
+	Uppercase	Κεφαλαία
+	Lowercase	Πεζά
+	First capital	Πρώτο γράμμα κεφαλαίο
+	Title case	Κεφαλαία αρχικά λέξεων
+	Name and extension	Όνομα και επέκταση
+	Name only	Μόνο όνομα
+	Full path	Πλήρης διαδρομή
+	Current units	Τρέχουσες μονάδες
+	Decimal, 0 places	Δεκαδικό, 0 δεκαδικά
+	Decimal, 1 place	Δεκαδικό, 1 δεκαδικό
+	Decimal, 2 places	Δεκαδικό, 2 δεκαδικά
+	Decimal, 3 places	Δεκαδικό, 3 δεκαδικά
+	Decimal, 4 places	Δεκαδικό, 4 δεκαδικά
+	Layouts	Διατάξεις σελίδας (Layouts)
+	Dialog Pick	Επιλογή από παράθυρο διαλόγου
+	Insert View	Εισαγωγή όψης
+	VP Layer	Επίπεδο παραθύρου προβολής (VP Layer)
+	Update Fields	Ενημέρωση πεδίων
+	Type a keyword or phrase	Πληκτρολογήστε μια λέξη-κλειδί ή φράση
