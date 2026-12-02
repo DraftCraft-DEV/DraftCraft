@@ -21,6 +21,7 @@ How to write it (see AGENTS.md):
 - Opening large DXF files uses much less memory and is faster.
 - The web version downloads the font for your language when you choose it, so Arabic, Hebrew, Persian, Urdu, Pashto, Hindi, Marathi, Nepali, Bengali, Telugu, Tamil, Thai, Lao, Georgian, Japanese and Korean now work in the browser; other languages download nothing, and each font downloads once.
 - The search box's hint ("Type a keyword or phrase") is now shown in every interface language instead of English.
+- Saving a large drawing as DWG is much faster, because the preview picture stored in the file is no longer drawn at full detail; a text of millions of characters no longer runs out of memory when it is saved as DWG, exported or shown.
 - The ribbon is now fully translated in Persian, Urdu, Pashto and Dhivehi, along with the other labels those languages still showed in English.
 - The ribbon's tab names, panel titles and buttons are now translated in Arabic, Hebrew, French, Russian, Latin American Spanish and Chinese.
 
