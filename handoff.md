@@ -1,14 +1,14 @@
 # Handoff: finishing 3D in DraftCraft, everything still missing compared with AutoCAD
 
 Rewritten 2026-11-15 for the agent that takes the work over; updated 2026-11-17 after the
-`feat/solids-3d-finish` round (section 1 lists what it added, section 3 what is still open, and **A1 now
+`feat/solids-3d-finish` round (merged into `3D` on 2 Dec 2026; section 1 lists what it added, section 3 what is still open, and **A1 now
 has AutoCAD's verdict on the NURBS writer with the diagnosis and the fix**). This file is the to-do list: everything that
 DraftCraft's 3D still lacks compared with AutoCAD's 3D Modeling workspace, checked against the code at the
 tip of `feat/solids-3d` (commit `afccf044` and this file). The goal set by the owner is that DraftCraft's 3D works
 **like AutoCAD's and is perfectly compatible with AutoCAD**: what AutoCAD saves opens here as the same
 objects, and what DraftCraft saves opens in AutoCAD as AutoCAD's own objects.
 
-- **Branch:** `feat/solids-3d-finish` (from `main` after PR 22). **Remote:** `origin` is now
+- **Branch:** `3D`. It holds the `feat/solids-3d` and `feat/solids-3d-finish` work and has `main` merged in (2 Dec 2026). Earlier notes naming `feat/solids-3d-finish` mean `3D` now. **Remote:** `origin` is now
   `DraftCraft-DEV/DraftCraft`. Commit and push to this branch and its pull request; never to `main`, and
   never merge the PR (the owner merges).
 - **Feature:** everything 3D is behind the cargo feature `solids`. Without it, the build, the tests and the
@@ -480,4 +480,4 @@ All need the checklist of section 2.
    (visual style manager, materials, lights, render, GPU), **A10/A11/H** (surfaces, meshes), **I**.
 
 After each step: gates green, `docs/solids.md` updated, this file updated (move done items to section 1),
-commit and push to `feat/solids-3d-finish`.
+commit and push to `3D`.

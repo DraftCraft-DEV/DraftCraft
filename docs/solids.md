@@ -1,7 +1,7 @@
 # 3D solids with solidcore
 
 This page has two parts:
-- **Status**: what branch `feat/solids-3d` built, how to try it, measurements, decisions and open questions. It is kept current.
+- **Status**: what the 3D branch built (`feat/solids-3d`, now merged into `3D`), how to try it, measurements, decisions and open questions. It is kept current.
 - **The advisory** that planned the work (written 2026-11-09), unchanged except for its status line. It planned the work on SolidCraft's kernel; the kernel is now solidcore (see Decisions), and the plan's stages, file form and ACIS work stand as written.
 
 ## Status
