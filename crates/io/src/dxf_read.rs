@@ -9,7 +9,7 @@ use draftcraft_doc::{
     Linetype, Lineweight, LwPolyline, MAX_FRAME_CHARS, MLeaderStyle, MText, MultilineAttrib, NamedView, PageSetup, Point, Polyline3d, RawTag,
     RayLine, Solid, Table, TableCell, Text, TextStyle, Tolerance, Transparency, Ucs, Unknown, VAlign, Viewport, VportConfig, VportTile, Wipeout,
 };
-use draftcraft_dxf::{Tag, records, sections};
+use draftcraft_dxf::{Tag, record_slices, section_slices};
 use draftcraft_geom::{PolyVertex, Spline, Vec2, Vec3};
 
 use crate::{IoError, Result};
@@ -106,7 +106,7 @@ type LayoutDef = (String, u32, String, PageSetup, Option<(Vec2, Vec2)>);
 fn read_budgeted(bytes: &[u8], mut table_cells_left: usize) -> Result<Drawing> {
     let mut tags = draftcraft_dxf::parse(bytes).map_err(|e| IoError::Format(e.to_string()))?;
     crate::legacy_names::upgrade(&mut tags);
-    let secs = sections(&tags);
+    let secs = section_slices(&tags);
     if secs.is_empty() {
         return Err(IoError::Format("no sections found".into()));
     }
@@ -127,8 +127,8 @@ fn read_budgeted(bytes: &[u8], mut table_cells_left: usize) -> Result<Drawing> {
     let reserved_entity_handles: HashSet<Handle> = secs
         .iter()
         .filter(|s| s.name == "ENTITIES")
-        .flat_map(|s| records(&s.tags))
-        .filter_map(|(_, tags)| common::T(&tags).s(5).and_then(|h| Handle::parse_hex(&h)))
+        .flat_map(|s| record_slices(s.tags))
+        .filter_map(|(_, tags)| common::T(tags).s(5).and_then(|h| Handle::parse_hex(&h)))
         .collect();
     let mut objs = Objects::default();
     // Every handle another program's file already uses is taken before anything gets a new one:
@@ -138,11 +138,15 @@ fn read_budgeted(bytes: &[u8], mut table_cells_left: usize) -> Result<Drawing> {
     // (#495), so its seed is left to that. Handles in the reserved band above `HANDLE_LIMIT` are
     // reserved for allocation rather than followed (#913): a handle-less entity read before the
     // section that names one is placed would otherwise be given it and replace the record (#1276).
-    let ours = secs.iter().any(|s| s.name == "OBJECTS" && s.tags.iter().any(|t| t.code == 3 && t.str() == crate::dxf_ext::HANDSEED_KEY));
+    let ours = secs.iter().any(|s| s.name == "OBJECTS" && s.tags.iter().any(|t| t.code == 3 && t.str_ref() == Some(crate::dxf_ext::HANDSEED_KEY)));
     for s in &secs {
         let entity_section = s.name == "BLOCKS" || s.name == "ENTITIES";
         for t in s.tags.iter().filter(|t| t.code == 5 || t.code == 105) {
-            if let Some(h) = Handle::parse_hex(t.str().trim()) {
+            let h = match t.str_ref() {
+                Some(s) => Handle::parse_hex(s.trim()),
+                None => Handle::parse_hex(t.str().trim()),
+            };
+            if let Some(h) = h {
                 if !ours {
                     d.bump_handseed(h);
                     if entity_section {
@@ -160,17 +164,17 @@ fn read_budgeted(bytes: &[u8], mut table_cells_left: usize) -> Result<Drawing> {
     let mut skipped = std::collections::BTreeMap::new();
     count_skipped(&mut skipped, "(no section)", outside_sections(&tags));
     for s in &secs {
-        match s.name.as_str() {
-            "HEADER" => header(&s.tags, &mut d),
-            "TABLES" => tables(&s.tags, &mut d, &mut rx),
+        match s.name {
+            "HEADER" => header(s.tags, &mut d),
+            "TABLES" => tables(s.tags, &mut d, &mut rx),
             "BLOCKS" => {
-                blocks.extend(read_blocks(&s.tags, &mut d, &mut rx, &mut table_cells_left, &mut skipped, &mut seen_handles, &reserved_entity_handles))
+                blocks.extend(read_blocks(s.tags, &mut d, &mut rx, &mut table_cells_left, &mut skipped, &mut seen_handles, &reserved_entity_handles))
             }
             // A damaged file may split its entities over several ENTITIES sections (#865).
             "ENTITIES" => {
                 let mut n = 0;
                 entities.extend(parse_entities(
-                    &records(&s.tags),
+                    &record_slices(s.tags),
                     &mut d,
                     &mut rx,
                     &mut n,
@@ -179,7 +183,7 @@ fn read_budgeted(bytes: &[u8], mut table_cells_left: usize) -> Result<Drawing> {
                 ));
                 count_skipped(&mut skipped, "ENTITIES", n);
             }
-            "OBJECTS" => read_objects(&s.tags, &mut objs, &mut layout_objs),
+            "OBJECTS" => read_objects(s.tags, &mut objs, &mut layout_objs),
             _ => {}
         }
     }

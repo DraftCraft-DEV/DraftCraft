@@ -112,7 +112,7 @@ impl Objects {
                 }
             }
             "LAYOUT" if self.layout_views.len() < MAX_OBJECTS => {
-                let start = tags.iter().position(|x| x.code == 100 && x.str() == "AcDbLayout").unwrap_or(0);
+                let start = tags.iter().position(|x| x.code == 100 && x.str_ref() == Some("AcDbLayout")).unwrap_or(0);
                 if let (Some(name), Some(view)) = (T(tags.get(start..).unwrap_or(&[])).s(1), layout_view(tags)) {
                     self.layout_views.push((name, view));
                 }
