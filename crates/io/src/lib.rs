@@ -120,6 +120,11 @@ pub fn read(bytes: &[u8], name: impl AsRef<Path>) -> Result<Drawing> {
         return read_dwg_with(bytes, DwgReader::from_env());
     }
     let name = name.as_ref();
+    // STEP solid models (3D solids): by the name, or an exchange file under another name.
+    #[cfg(feature = "solids")]
+    if step::is_step_name(&name.to_string_lossy()) || (Format::from_path(name).is_none() && step::looks_like_step(bytes)) {
+        return step::read(bytes);
+    }
     match (Format::from_path(name), ext(name).as_str()) {
         (Some(Format::Svg | Format::Svgz), _) => svg_read::read(bytes),
         (Some(Format::Dxf), _) => dxf_read::read(bytes),
@@ -139,6 +144,10 @@ pub fn write(d: &Drawing, name: impl AsRef<Path>) -> Result<Vec<u8>> {
 /// DXF only; asking for it with another format is an error.
 pub fn write_with(d: &Drawing, name: impl AsRef<Path>, opts: &SaveOptions) -> Result<Vec<u8>> {
     let name = name.as_ref();
+    #[cfg(feature = "solids")]
+    if step::is_step_name(&name.to_string_lossy()) {
+        return step::write(d, &name.to_string_lossy());
+    }
     let version = opts.version.unwrap_or_else(|| save_version(d));
     match Format::from_path(name) {
         Some(Format::Dxf) => {
@@ -251,6 +260,10 @@ fn check_dwg(bytes: &[u8], d: &Drawing, left_out: usize) -> Result<()> {
 /// [`check_window`].
 pub fn write_framed(d: &Drawing, name: impl AsRef<Path>, window: Option<Bounds2>) -> Result<Vec<u8>> {
     let name = name.as_ref();
+    #[cfg(feature = "solids")]
+    if step::is_step_name(&name.to_string_lossy()) {
+        return step::write(d, &name.to_string_lossy());
+    }
     // A drawing template (.dwt) is DWG content.
     let format = Format::from_path(name);
     if format == Some(Format::Dwt) {
@@ -336,6 +349,9 @@ mod dxf_region;
 #[cfg(feature = "solids")]
 mod solid_acis;
 mod solid_file;
+/// STEP files: their solids opened, and a drawing's solids written (`draftcraft_solid::step`).
+#[cfg(feature = "solids")]
+pub mod step;
 
 #[cfg(test)]
 mod tests;

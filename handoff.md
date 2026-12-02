@@ -295,9 +295,11 @@ lines and points with Z, elevation, thickness (extruded 2D objects), OCS of arcs
 other planes, blocks inserted with Z are all wrong in 3D. Draw them at their real 3D positions (and fill
 3DFACE/meshes as faces with hidden-line removal), exactly as AutoCAD's 3D views show them.
 
-**A13. STEP, IGES, STL.** IMPORT and EXPORT of STEP (AP203/AP214) through `solidcore-step` (wrap it in
-the facade); IGES if possible; STLOUT and 3DPRINT from the display mesh (binary and ASCII STL). `export` in
-`crates/engine/src/cmd/exchange.rs` handles dxf/dwg/svg/png/pdf only today.
+**A13. STEP, IGES, STL.** *STEP done* (`STEP-SUPPORT.md`, `docs/solids.md` "STEP files"): OPEN, IMPORT and
+EXPORT of STEP (AP203/AP214/AP242) through `solidcore-step` behind `draftcraft_solid::step`, with assemblies,
+units and colours. Still open: the products' names on the solids (needs a registered APPID for DraftCraft's
+STEP data, or blocks that can tilt: then assemblies can become block references), per-face colours (A9),
+AP242 tessellated models (needs a mesh entity, A11), IGES, and STLOUT/3DPRINT from the display mesh.
 
 **A14. Round-trip report.** The `roundtrip` comparator (`crates/io/src/roundtrip*`) should report solids,
 regions and bodies that stay foreign (kept as saved) as such, so the gaps above show in corpus runs.

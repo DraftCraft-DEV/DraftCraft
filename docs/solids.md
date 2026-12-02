@@ -76,6 +76,35 @@ AutoCAD keeps a 3D solid as a 3DSOLID entity whose shape is ACIS data: SAT text 
 - **Several lumps and mirrors:** the lumps of one ACIS body open as one solid of several pieces (`to_bodies` joins them), and a body whose transform mirrors opens mirrored (the kernel body is transformed).
 - **Not yet:** Regions off the XY plane or with elliptical or spline edges are kept as saved, and so are regions with a mirrored transform.
 
+### STEP files
+
+OPEN, IMPORT and EXPORT read and write STEP (`.step`, `.stp`; ISO 10303-21, the solid models of AP203, AP214
+and AP242). The plan and its reasons are in `STEP-SUPPORT.md` at the repository root.
+
+- **Reading** (`draftcraft_solid::step::read_step`): solidcore's Part 21 parser and STEP topology reader make
+  each solid, with the file's pcurves where it has them and the kernel's fit where not (the ACIS translator's
+  trims, `acis::file_trims`). The module then walks the product structure: product definitions, their shape
+  representations and the representations linked to them, component occurrences with their placements
+  (`rep_1` is normally the component; crossed items are recognised by which representation lists them), mapped
+  items, units (bodies come in millimetres) and colours (`STYLED_ITEM`, `COLOUR_RGB` and AP214's predefined
+  colours). The walk is adapted from SolidCraft's `crates/kernel/src/step_in` (MIT OR Apache-2.0). Caps: 512
+  MB of text, 32 levels of assembly, 200,000 placed solids, 1,000,000 component visits; what can't be read
+  becomes a read note and the rest of the file still opens.
+- **Placing** (`draftcraft_io::step`): every placed copy of a body is a `Solid3d` whose `placement` is the copy's
+  full 3D placement; copies of one body share the stored body (`Arc`), so a 200-bolt assembly keeps one bolt.
+  Block references can't tilt out of the XY plane yet, so assemblies are not made into blocks. OPEN makes a new
+  millimetre drawing; IMPORT brings the solids in at the drawing's units (a uniform 3D scale in each placement,
+  as the import's own scale is a plan scale). An IFC file (same Part 21 format) is refused with a reason.
+- **Writing** (`draftcraft_solid::step::write_step`, `solidcore_step::write::product`): an AP242 file in
+  millimetres whose root product places one part per distinct stored body, so copies are written once; a solid
+  whose placement is scaled or mirrored is written as a part of its own, moved into place. Solids in block
+  references in model space are written where the references put them; true colours are written as colours.
+- **Not yet:** the products' names on the solids (DraftCraft would need its own registered application for
+  that data), per-face colours, AP242 tessellated models (meshes), IGES and STL.
+- **Tests:** `crates/solid/src/step/tests.rs` (round trips with exact volumes, shared bodies, rotations, units,
+  colours, mirrored and scaled placements, hostile and recursive files), `crates/io/src/step.rs` (drawings,
+  units both ways, blocks, IFC refused) and `crates/engine/tests/step_exchange.rs` (EXPORT and IMPORT).
+
 ### Saving (S3, the interim form)
 
 Solids the ACIS writer can't describe yet, and every solid in a build without the `solids` feature in `draftcraft-io`, are saved in this form. In DXF and DWG, such a solid is written as two things:
@@ -223,7 +252,7 @@ The full list of what is still missing compared with AutoCAD, with the order to 
 
 1. ACIS: check NURBS faces in AutoCAD (both ways are written); several lumps per 3DSOLID, REGION and BODY.
 2. S4 remainder: a view per viewport, snaps in 3D, face and edge picking, a GPU path, and measuring the 10,000-face acceptance.
-3. PRESSPULL, SWEEP, LOFT, THICKEN; STEP export.
+3. PRESSPULL, SWEEP, LOFT, THICKEN; STL export (STEP is done: "STEP files" above).
 
 ---
 

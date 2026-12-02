@@ -14,6 +14,8 @@ pub mod acis;
 #[cfg(feature = "kernel")]
 mod body;
 #[cfg(feature = "kernel")]
+pub mod step;
+#[cfg(feature = "kernel")]
 mod views;
 
 #[cfg(feature = "kernel")]

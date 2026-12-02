@@ -1,12 +1,32 @@
 # STEP-SUPPORT.md: STEP import and export for DraftCraft 3D
 
-**Status:** plan, not started. **Branch:** `3D`, under the cargo feature `solids`.
+**Status:** phases 1 to 4 done (see "Status" below). **Branch:** `3D`, under the cargo feature `solids`.
 **Handoff items:** A13 ("Exchange") in `handoff.md`; Task 8 in `3D-dev-state.MD`.
 **Written:** 2 December 2026.
 
 Read `AGENTS.md` first: its rules outrank this plan. Then read `docs/solids.md`, which explains how the 3D code works.
 
 ---
+
+## Status (2 December 2026)
+
+**Done, phases 1 to 4:** OPEN, IMPORT and EXPORT of STEP files, with assemblies, units and colours (`docs/solids.md`, "STEP files").
+
+| Part | Where | Tests |
+|---|---|---|
+| Reader and writer | `crates/solid/src/step.rs` | 11 in `crates/solid/src/step/tests.rs` |
+| Drawing ↔ STEP | `crates/io/src/step.rs`; `io::read` and `io::write` dispatch `.step` and `.stp` | 4 |
+| IMPORT and EXPORT | `crates/engine/src/cmd/exchange.rs` | 5 in `crates/engine/tests/step_exchange.rs` |
+| Open, Import and Export dialogs | `apps/draftcraft/src/main.rs`, with the labels in the 8 required languages | `save_dialog_offers_dwg_with_the_drawing_format_first` |
+
+**Changed from the plan:**
+- **Assemblies come in as placed solids, not block references.** Block references can't tilt out of the XY plane yet, so a STEP assembly would be placed wrongly as blocks. Each placed copy is a `Solid3d` with its full 3D placement, and copies of one body share the stored body, so nothing is lost and memory stays small. Assemblies become blocks once block references can tilt.
+- **The writer uses `solidcore_step::write::product` as it is** (§2.1b). A body is written once per colour, since a STEP part has one colour, and placed for every copy.
+- **Product names aren't kept on the solids yet.** That needs DraftCraft's own registered application for the data, or blocks (above). Without one, extended data would be saved under an application name the APPID table doesn't list.
+
+**Still open:** product names on solids; per-face colours (A9); AP242 tessellated models (A11); STL; IGES; STEP in the browser (I1). Phase 5's AutoCAD checks need the owner: STEP → DWG of spline-faced parts depends on A1.
+
+**CHANGELOG:** no line yet. STEP is behind `solids`, so the line comes when `solids` ships in release builds (I2): "Open, import and export STEP files (3D solids, assemblies and colours)."
 
 ## 1. Goal
 

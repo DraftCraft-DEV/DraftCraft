@@ -138,7 +138,7 @@ fn stored_sab(store: &[RawTag]) -> BTreeMap<Handle, Vec<u8>> {
 }
 
 /// A body as a DraftCraft solid where it is (no placement), with its look.
-fn solid_of(body: &Body) -> Result<Solid3d, String> {
+pub(crate) fn solid_of(body: &Body) -> Result<Solid3d, String> {
     let d = body.display(0.0).map_err(|e| e.0)?;
     if d.triangles.len() > MAX_LOOK_TRIANGLES {
         return Err("too detailed to draw".into());
