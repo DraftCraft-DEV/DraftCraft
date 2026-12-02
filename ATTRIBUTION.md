@@ -131,6 +131,15 @@ contributors, and where a line says so by Skryx Dev:
 | `crates/io/tests/data/acad-solids/legacy3d-2018.dwg` | DraftCraft contributors | drawn for this project in AutoCAD 2027 for Mac (educational licence), 3DFACE, 3DPOLY, 3D LINE, CIRCLEs with thickness and in a rotated UCS, 3DMESH and PFACE, saved as DWG 2018 | MIT OR Apache-2.0 | Test drawing for the reader: legacy 3D entities against AutoCAD's LIST |
 | `crates/io/tests/data/acad-solids/legacy3d-2018.dxf` | DraftCraft contributors | drawn for this project in AutoCAD 2027 for Mac (educational licence), 3DFACE, 3DPOLY, 3D LINE, CIRCLEs with thickness and in a rotated UCS, 3DMESH and PFACE, saved as DXF 2018 | MIT OR Apache-2.0 | Test drawing for the reader: legacy 3D entities against AutoCAD's LIST |
 
+## Ported code
+
+Code copied, vendored or ported from another project keeps its upstream copyright and licence notice (the notice lines are in
+`NOTICE`), and each changed file says so in its header. Assets are listed above; this lists code.
+
+| Ported file | Author | Source | Licence | Notes |
+|---|---|---|---|---|
+| `crates/dxf/src/lib.rs`: `section_slices`, `record_slices`, `SectionRef`, `Tag::str_ref` and the ASCII reader's string handling | ArtCraft Team and the craft-libs contributors | Mirrors [storytold/craft-libs](https://github.com/storytold/craft-libs) commit `ebb40fa0c`, which ports storytold/cadcraft#1708 and #1833, as cited in DraftCraft commit `8c616fc7` (the source itself was not re-checked when this row was written) | MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`); notice in `NOTICE` | Changed for DraftCraft: adapted to our `Tag` type and to the callers in `crates/io/src/dxf_read*.rs` (sections and records borrowed, not copied) |
+
 ## Interface translations
 
 | Asset | Author | Source | Licence | Notes |
