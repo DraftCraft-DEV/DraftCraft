@@ -3,7 +3,7 @@ use std::collections::HashSet;
 use super::common::T;
 use super::entities::{entity_extras, entity_plot_style, entity_with_table_budget, insert_attribs, polyline_entity};
 use super::objects::{MAX_OBJECTS, Objects, page_setup};
-use super::{Block, BlockDef, Drawing, Entity, EntityKind, Handle, HashMap, Layout, LayoutDef, Rx, Tag, Vec2, records};
+use super::{Block, BlockDef, Drawing, Entity, EntityKind, Handle, HashMap, Layout, LayoutDef, Rx, Tag, Vec2, record_slices};
 
 /// Allocate an entity handle that is unique within the DXF, including against handles assigned
 /// to earlier malformed or generated entities.
@@ -47,7 +47,7 @@ pub(super) struct HandlePolicy<'a> {
 }
 
 pub(super) fn parse_entities(
-    recs: &[(String, Vec<Tag>)],
+    recs: &[(String, &[Tag])],
     d: &mut Drawing,
     rx: &mut Rx,
     skipped: &mut usize,
@@ -135,7 +135,7 @@ pub(super) fn read_blocks(
     seen_handles: &mut HashSet<Handle>,
     reserved_handles: &HashSet<Handle>,
 ) -> Vec<BlockDef> {
-    let recs = records(tags);
+    let recs = record_slices(tags);
     for (k, tg) in &recs {
         let t = T(tg);
         if k == "BLOCK" && t.i(70).unwrap_or(0) & 4 != 0 {
@@ -182,11 +182,11 @@ pub(super) fn read_blocks(
 
 /// Read the OBJECTS section into `objs`, and each LAYOUT into `layout_objs`.
 pub(super) fn read_objects(tags: &[Tag], objs: &mut Objects, layout_objs: &mut Vec<LayoutDef>) {
-    for (k, tg) in records(tags) {
-        objs.add(&k, &tg);
+    for (k, tg) in record_slices(tags) {
+        objs.add(&k, tg);
         if k == "LAYOUT" {
             // Fields after the AcDbLayout marker (AcDbPlotSettings also has a code 1).
-            let start = tg.iter().position(|x| x.code == 100 && x.str() == "AcDbLayout").unwrap_or(0);
+            let start = tg.iter().position(|x| x.code == 100 && x.str_ref() == Some("AcDbLayout")).unwrap_or(0);
             let tail = tg.get(start..).unwrap_or(&[]);
             let t = T(tail);
             // LAYOUT has two 330s: owner dict and the block record; take the last.
@@ -336,13 +336,14 @@ pub(super) fn count_skipped(skipped: &mut std::collections::BTreeMap<String, usi
     }
 }
 
-/// Records between sections, which [`sections`] passes over: everything after an ENDSEC up to the
-/// next SECTION. Stray ENDSECs and the EOF hold nothing and don't count.
+/// Records between sections, which [`draftcraft_dxf::section_slices`] passes over: everything
+/// after an ENDSEC up to the next SECTION. Stray ENDSECs and the EOF hold nothing and don't count.
+/// The words are matched as the splitter matches them, without trailing spaces.
 pub(super) fn outside_sections(tags: &[Tag]) -> usize {
     let mut inside = false;
     let mut n = 0usize;
     for t in tags.iter().filter(|t| t.code == 0) {
-        match t.str().as_str() {
+        match t.str_ref().map(str::trim_end).unwrap_or_default() {
             "SECTION" => inside = true,
             "ENDSEC" => inside = false,
             "EOF" => {}
@@ -357,7 +358,7 @@ pub(super) fn outside_sections(tags: &[Tag]) -> usize {
 /// owning block record (330), then pairs of an entity handle (331) and the sort handle (5) it is
 /// drawn by.
 pub(super) fn sortents_table(tags: &[Tag]) -> Option<(String, HashMap<Handle, u64>)> {
-    let start = tags.iter().position(|t| t.code == 100 && t.str() == "AcDbSortentsTable")?;
+    let start = tags.iter().position(|t| t.code == 100 && t.str_ref() == Some("AcDbSortentsTable"))?;
     let tail = tags.get(start + 1..)?;
     let owner = tail.iter().find(|t| t.code == 330)?.str().trim().to_ascii_uppercase();
     let mut map = HashMap::new();
