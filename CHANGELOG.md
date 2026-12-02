@@ -21,6 +21,10 @@ How to write it (see AGENTS.md):
 - The search box's hint ("Type a keyword or phrase") is now shown in every interface language instead of English.
 - The ribbon is now fully translated in Persian, Urdu, Pashto and Dhivehi, along with the other labels those languages still showed in English.
 - The ribbon's tab names, panel titles and buttons are now translated in Arabic, Hebrew, French, Russian, Latin American Spanish and Chinese.
+- Saving a large drawing as DWG is much faster: the preview picture stored in the file no longer takes most of the save.
+
+### Fixed
+- A drawing with an extremely long text (millions of characters) no longer runs out of memory when it is saved as DWG, exported or shown.
 
 ## 2.2.4
 
