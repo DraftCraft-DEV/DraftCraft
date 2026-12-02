@@ -1,0 +1,1876 @@
+# DraftCraft Pashto (پښتو) interface catalog — original translations.
+# License: MIT OR Apache-2.0 (the repository LICENSE-MIT and LICENSE-APACHE).
+# Written from DraftCraft's English strings by WithShalom (Shalom) with Claude Code (AI-assisted); not yet reviewed by a native speaker.
+# No proprietary translations or other products' string tables were consulted or copied.
+# UTF-8: context<TAB>English source<TAB>translation.
+# Empty context = ordinary label; @plural = |-separated plural forms with {n}.
+# Keep command IDs, keywords, technology/product names and user data unchanged.
+	  Cancel  	  لغوه  
+	  OK  	  سمه ده  
+	 or [	 یا [
+	% of all commits	د ټولو کمېټونو %
+	* Wildcard Match	* د وایلډکارډ سمون
+	*VARIES*	*توپیر لري*
+	+  |  Top  |  2D Wireframe	+  |  پورته  |  2D سیمي چوکاټ
+	+Bin	+Bin
+	+LOC	+کرښې
+	1 Viewport	1 ویوپورټ
+	2 Points	2 ټکي
+	2 Viewports	2 ویوپورټونه
+	2D Solid	2D جامد
+	3 Points	3 ټکي
+	3 Viewports	3 ویوپورټونه
+	3D Face	3D مخ
+	3D Mouse	3D موږک
+	3D Mouse Navigation	د 3D موږک ګرځښت
+	3D Mouse...	3D موږک...
+	3D Operations	3D عملیات
+	3D Polyline	3D پولي لاین
+	3D mouse busy, possibly 3DxWare or missing device permissions	3D موږک بوخت دی، کېدای شي د 3DxWare له امله وي یا د وسیلې اجازې نشته
+	3D mouse connected	3D موږک ونښلېد
+	3D mouse disconnected	3D موږک بېل شو
+	3D mouse input could not be started	د 3D موږک ننوتنه پیل نه شوه
+	3D mouse input is unavailable on this platform	په دې پلاټفورم کې د 3D موږک ننوتنه نشته
+	4 Viewports	4 ویوپورټونه
+	< Less than	< کم
+	<> Not Equal	<> نامساوي
+	= Equals	= مساوي
+	> Greater than	> زیات
+	A built-in table: editing it keeps an edited copy in the drawing.	جوړ شوی جدول: سمول یې په نقشه کې یوه سمه شوې کاپي ساتي.
+	A drawing opened from a file keeps that file's format.	هغه نقشه چې له فایل څخه پرانیستل شوې وي د هماغه فایل بڼه ساتي.
+	A variable name starts with a letter and has only letters, digits and _	د متغیر نوم په توري پیلېږي او یوازې توري، عددونه او _ لري
+	About	په اړه
+	About DraftCraft	د DraftCraft په اړه
+	Absolute	مطلق
+	Accessibility	لاسرسی
+	Add	زیاتول
+	Add Current Scale	اوسنۍ پیمانه زیاتول
+	Add Leader	لیډر زیاتول
+	Add Vertex	راس زیاتول
+	Add/Delete Scales...	پیمانې زیاتول/ړنګول...
+	Additional angles	نورې زاویې
+	Align	برابرول
+	Align Text	متن برابرول
+	Aligned	برابر شوی
+	All	ټول
+	All Annotation Objects	د یادښت ټول شیان
+	All Scales	ټولې پیمانې
+	All Used Layers	ټول کارېدونکي پوړونه
+	All files	ټول فایلونه
+	An array that would create more objects than this is refused.	هغه لړۍ چې تر دې ډېر شیان جوړوي نه منل کېږي.
+	Angle	زاویه
+	Angular	زاویوي
+	Annotation Visibility	د یادښت ښکاریدنه
+	Annotation scale	د یادښت پیمانه
+	Annotative Object Scale	د یادښتي شي پیمانه
+	Annotative Update	یادښتي تازه کول
+	Apparent Intersection	ښکاره تقاطع
+	Append to current selection set	اوسنۍ ټاکنې ته زیاتول
+	Apply	پلي کول
+	Apply to:	پلي کول په:
+	Apply true color	ریښتینی رنګ پلي کول
+	Arc	قوس
+	Arc Length	د قوس اوږدوالی
+	Area	مساحت
+	Arrange Panel	پینل ترتیبول
+	Array	لړۍ
+	Attach	نښلول
+	Attach DWG...	DWG نښلول...
+	Attribute	اټریبیوټ
+	Attribute Definition	د اټریبیوټ تعریف
+	Attribute Display	د اټریبیوټ ښودنه
+	Audit	پلټنه
+	Auto (system language)	خپلکاره (د سیستم ژبه)
+	Auto Constrain	خپلکاره قید
+	AutoConstrain	خپلکاره قید
+	Automatic save every	خپلکاره خوندي کول هر
+	Automatic save file location	د خپلکاره خوندي فایل ځای
+	Axis, End	محور، پای
+	Base	بنسټ
+	Baseline	بنسټیزه کرښه
+	Batch Publish	ډله‌ییزه خپرونه
+	Batch Publish...	ډله‌ییزه خپرونه...
+	Binary assets added	زیات شوې باینري شتمنۍ
+	Binary assets removed	لرې شوې باینري شتمنۍ
+	Bind	تړل
+	Bind...	تړل...
+	Blend	ګډول
+	Block	بلاک
+	Block Attribute Manager...	د بلاک اټریبیوټ مدیر...
+	Block Description...	د بلاک تشریح...
+	Block Editor	د بلاک سمونګر
+	Block Reference	د بلاک حواله
+	Block...	بلاک...
+	Blocks	بلاکونه
+	Blue	آبي
+	Bold	پنډ
+	Boolean	بولي
+	Boundary	پوله
+	Boundary...	پوله...
+	Box	بکس
+	Break	ماتول
+	Break At Point	په ټکي کې ماتول
+	Bring Above Objects	د شیانو پورته راوستل
+	Bring Annotations to Front	یادښتونه مخې ته راوستل
+	Bring to Front	مخې ته راوستل
+	Bulleted list	ټکي لرونکی لېست
+	ByBlock	ByBlock
+	ByColor	ByColor
+	ByLayer	ByLayer
+	DraftCraft Help	د DraftCraft مرسته
+	DraftCraft keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts.	DraftCraft دا غوره توبونه، د شي سنیپ حالتونه او د رسم بدلونې ستاسو د کارن حساب لپاره ساتي او د پیل پر مهال یې بېرته راګرځوي.
+	Calibrate	کیلیبرېټ کول
+	Calibrate 3D Mouse	3D موږک کیلیبرېټ کول
+	Cancel	لغوه
+	Cartesian (x, y)	کارتیزین (x, y)
+	Center	مرکز
+	Center Line	د مرکز کرښه
+	Center Mark	د مرکز نښه
+	Center X	مرکز X
+	Center Y	مرکز Y
+	Center Z	مرکز Z
+	Center, Diameter	مرکز، قطر
+	Center, Radius	مرکز، شعاع
+	Center, Start, Angle	مرکز، پیل، زاویه
+	Center, Start, End	مرکز، پیل، پای
+	Center, Start, Length	مرکز، پیل، اوږدوالی
+	Chamfer	چمفر
+	Change Space	فضا بدلول
+	Change to Current Layer	اوسني پوړ ته بدلول
+	Changed: {n}	بدل شوي: {n}
+	Changes apply at once and are kept for next time.	بدلونونه سمدستي پلي کېږي او د راتلونکي ځل لپاره ساتل کېږي.
+	Circle	دایره
+	Circumference	محیط
+	Clear	پاکول
+	Clear Command History	د کمانډ تاریخچه پاکول
+	Reset Suggestion Order	د وړاندیزونو ترتیب بیا پیلول
+	Clear History	تاریخچه پاکول
+	Clip	کلیپ
+	Clip Viewport	ویوپورټ کلیپ کول
+	Clipboard	کلیپ بورډ
+	Close	بندول
+	Close All	ټول بندول
+	Close All Other Drawings	نورې ټولې نقشې بندول
+	Close Array Editing	د لړۍ سمون بندول
+	Close Comparison	پرتله بندول
+	Export Comparison	پرتله صادرول
+	Closed	تړلی
+	Coincident	سره منطبق
+	Collapse Palettes	پالېټونه ټولول
+	Collapse Tool Sets	د وسایلو سېټونه ټولول
+	Collinear	هممحوره
+	Color	رنګ
+	Color 8	رنګ 8
+	Color 9	رنګ 9
+	Color Index	د رنګ شمېره
+	Color-dependent	په رنګ پورې تړلی
+	Color...	رنګ...
+	Command Aliases	د کمانډ نومونه
+	Command History	د کمانډ تاریخچه
+	Command Line	د کمانډ کرښه
+	Command Line History Lines	د کمانډ کرښې د تاریخچې کرښې
+	Command Reference	د کمانډونو لارښود
+	Command line history	د کمانډ کرښې تاریخچه
+	Commits	کمېټونه
+	Company	شرکت
+	Compare Drawings...	نقشې پرتله کول...
+	Computer-aided design and drafting: an open-source, clean-room CAD application written in pure Rust.	د کمپیوټر په مرسته ډیزاین او رسم: یو خلاصې سرچینې، پاک‌خونې CAD پروګرام چې په بشپړ Rust لیکل شوی.
+	Concentric	همڅلي
+	Cone	مخروط
+	Constraint Bars	د قید پټۍ
+	Constraint Settings	د قید امستنې
+	Construction Line	مرستندویه کرښه
+	Contents	منځپانګه
+	Continue	دوام
+	Contributors	مرسته کوونکي
+	Control Vertices	کنټرولي راسونه
+	Convert	اړول
+	Convert to Arc	قوس ته اړول
+	Convert to Line	کرښې ته اړول
+	Copy	کاپي کول
+	Copy Full File Path	د فایل بشپړ پته کاپي کول
+	Copy History	تاریخچه کاپي کول
+	Copy Layout	لېاوټ کاپي کول
+	Copy Nested Objects	دننه شیان کاپي کول
+	Copy Selection	ټاکنه کاپي کول
+	Copy as JSON	د JSON په توګه کاپي کول
+	Copy with Base Point	د بنسټ ټکي سره کاپي کول
+	Count	شمېرل
+	Count List	د شمېرنې لېست
+	Count Table	د شمېرنې جدول
+	Create Block	بلاک جوړول
+	Creates a user parameter	د کارن پارامیټر جوړوي
+	Crosshair size	د کراس‌هېر اندازه
+	Ctrl+Enter to finish	د پای ته رسولو لپاره Ctrl+Enter
+	Current Scale Only	یوازې اوسنۍ پیمانه
+	Current layer	اوسنی پوړ
+	Current selection	اوسنۍ ټاکنه
+	Current: {color}	اوسنی: {color}
+	Cut	پرې کول
+	Cut with Base Point	د بنسټ ټکي سره پرې کول
+	Cyan	سیان
+	Cylinder	استوانه
+	DWG	DWG
+	DWG Reference...	DWG حواله...
+	DXF	DXF
+	Dark	تیاره
+	Data Extraction...	د معلوماتو ایستل...
+	Data Link...	د معلوماتو اړیکه...
+	Default	تلواله
+	Default Save Format	د خوندي کولو تلواله بڼه
+	Default Save Version	د خوندي کولو تلواله نسخه
+	Default save version	د خوندي کولو تلواله نسخه
+	Define Attributes	اټریبیوټونه تعریفول
+	Define Attributes...	اټریبیوټونه تعریفول...
+	Defined width	ټاکلی پلنوالی
+	Degree	درجه
+	Degrees of Freedom	د آزادۍ درجې
+	Degrees of freedom: {n}	د آزادۍ درجې: {n}
+	Delete	ړنګول
+	Delete Column	ستون ړنګول
+	Delete Constraints	قیدونه ړنګول
+	Delete Current Scale	اوسنۍ پیمانه ړنګول
+	Delete Dimension Style	د اندازې سټایل ړنګول
+	Delete Duplicate Objects	دوه ځلي شیان ړنګول
+	Delete Layer	پوړ ړنګول
+	Delete Layer State	د پوړ حالت ړنګول
+	Delete Layout	لېاوټ ړنګول
+	Delete Row	قطار ړنګول
+	Delete Text Style	د متن سټایل ړنګول
+	Delta X	ډلټا X
+	Delta Y	ډلټا Y
+	Description	تشریح
+	Deselect All	ټاکنه لرې کول
+	Detach	بېلول
+	Diameter	قطر
+	Dim style	د اندازې سټایل
+	Dimension	اندازه
+	Dimension Break	د اندازې ماتېدنه
+	Dimension Edit	د اندازې سمون
+	Dimension Objects Only	یوازې د اندازې شیان
+	Dimension Space	د اندازې واټن
+	Dimension Style Override	د اندازې سټایل بدلون
+	Dimension Style...	د اندازې سټایل...
+	Dimension Text Edit	د اندازې متن سمون
+	Dimension style	د اندازې سټایل
+	Dimensional Constraint	اندازه‌ییز قید
+	Dimensional Constraint Parameters	د اندازه‌ییز قید پارامیټرونه
+	Dimensional Constraints	اندازه‌ییز قیدونه
+	Disassociate Dimensions	اندازې بېلول
+	Display	ښودنه
+	Display name	ښکاره نوم
+	Display plot styles	د پلاټ سټایلونه ښودل
+	Distance	واټن
+	Divide	وېشل
+	Do not plot (click: plot)	پلاټ نه کول (کلیک: پلاټ کول)
+	Donut	ډونټ
+	Double-click to edit the description	د تشریح سمولو لپاره دوه ځله کلیک وکړئ
+	Down	ښکته
+	Drafting	رسم
+	Drafting Settings	د رسم امستنې
+	Drafting Settings...	د رسم امستنې...
+	Draw	رسمول
+	Draw Order	د رسم ترتیب
+	Drawing (DWG)	نقشه (DWG)
+	Drawing (DXF)	نقشه (DXF)
+	Drawing Limits	د نقشې حدونه
+	Drawing Recovery Manager...	د نقشې بیا رغونې مدیر...
+	Drawing Template (DWT)	د نقشې کینډۍ (DWT)
+	Drawing Utilities	د نقشې وسایل
+	Drawing as bytes	نقشه د بایټونو په توګه
+	Drawings (DWG, DXF)	نقشې (DWG, DXF)
+	Drawings with no file yet are saved in the default version. 0 minutes turns automatic save off.	هغه نقشې چې لا فایل نه لري په تلواله نسخه کې خوندي کېږي. 0 دقیقې خپلکاره خوندي کول بندوي.
+	Dynamic	متحرک
+	Dynamic Dimensions	متحرکې اندازې
+	Dynamic Input	متحرکه ننوتنه
+	Dynamic Input (F12)	متحرکه ننوتنه (F12)
+	Edit	سمول
+	Edit Array	لړۍ سمول
+	Edit Attributes...	اټریبیوټونه سمول...
+	Edit Table Cell	د جدول خونه سمول
+	Edit Text...	متن سمول...
+	Elevation	لوړوالی
+	Ellipse	بیضوي
+	Elliptical Arc	بیضوي قوس
+	Enable 3D mouse navigation	د 3D موږک ګرځښت فعالول
+	Enable Dynamic Input (F12)	متحرکه ننوتنه فعالول (F12)
+	End Object Isolation	د شي بېلتون پای ته رسول
+	End Width	د پای پلنوالی
+	End X	پای X
+	End Y	پای Y
+	End angle	د پای زاویه
+	Endpoint	پای ټکی
+	Enter	انټر
+	Enter Top, Zero or Bottom.	Top، Zero یا Bottom ولیکئ.
+	Enter a fit data option	د برابرولو معلوماتو غوراوی ولیکئ
+	Enter a pattern name	د نمونې نوم ولیکئ
+	Enter a vertex editing option	د راس سمولو غوراوی ولیکئ
+	Enter an option	یو غوراوی ولیکئ
+	Enter angle of xline	د مرستندویې کرښې زاویه ولیکئ
+	Enter angle of xline (0)	د مرستندویې کرښې زاویه ولیکئ (0)
+	Enter area of rectangle in current units	د مستطیل مساحت په اوسنیو واحدونو ولیکئ
+	Enter attribute prompt	د اټریبیوټ پوښتنه ولیکئ
+	Enter attribute tag name	د اټریبیوټ د ټګ نوم ولیکئ
+	Enter attribute value	د اټریبیوټ ارزښت ولیکئ
+	Enter block name	د بلاک نوم ولیکئ
+	Enter constraint type	د قید ډول ولیکئ
+	Enter continuity	پرلپسې والی ولیکئ
+	Enter default attribute value	د اټریبیوټ تلواله ارزښت ولیکئ
+	Enter degree of spline	د سپلاین درجه ولیکئ
+	Enter delta angle	ډلټا زاویه ولیکئ
+	Enter delta length	ډلټا اوږدوالی ولیکئ
+	Enter dimension text	د اندازې متن ولیکئ
+	Enter dimension text (<> = measurement)	د اندازې متن ولیکئ (<> = اندازه)
+	Enter dimension value or [name=expression]	د اندازې ارزښت ولیکئ یا [name=expression]
+	Enter dimension variable name to override	د بدلولو لپاره د اندازې د متغیر نوم ولیکئ
+	Enter justification type	د برابرولو ډول ولیکئ
+	Enter leader text	د لیډر متن ولیکئ
+	Enter mline scale	د څوکرښې پیمانه ولیکئ
+	Enter mode	حالت ولیکئ
+	Enter name of block to insert	د ورګډولو لپاره د بلاک نوم ولیکئ
+	Enter new text	نوی متن ولیکئ
+	Enter next point	بل ټکی ولیکئ
+	Enter number of columns	د ستونونو شمېر ولیکئ
+	Enter number of data rows	د معلوماتو د قطارونو شمېر ولیکئ
+	Enter number of items	د توکو شمېر ولیکئ
+	Enter number of items along path	د لارې په اوږدو د توکو شمېر ولیکئ
+	Enter number of sides	د اړخونو شمېر ولیکئ
+	Enter number of turns	د تاوونو شمېر ولیکئ
+	Enter percentage length	د اوږدوالي سلنه ولیکئ
+	Enter rectangle length	د مستطیل اوږدوالی ولیکئ
+	Enter rectangle width	د مستطیل پلنوالی ولیکئ
+	Enter scale factor	د پیمانې ضریب ولیکئ
+	Enter text	متن ولیکئ
+	Enter text (use \P for new paragraphs)	متن ولیکئ (د نوي پاراګراف لپاره \P وکاروئ)
+	Enter the number of segments	د برخو شمېر ولیکئ
+	Enter twist direction of helix	د حلزون د تاو لوری ولیکئ
+	Entire drawing	ټوله نقشه
+	Equal	مساوي
+	Erase	پاکول
+	Evaluate	ارزونه
+	Exclude from new selection set	له نوې ټاکنې څخه ایستل
+	Explode	ټوټه کول
+	Export	صادرول
+	Export Table	جدول صادرول
+	Export to PDF...	PDF ته صادرول...
+	Export...	صادرول...
+	Expression	افاده
+	Extend	اوږدول
+	Extension	غځونه
+	Extents	بشپړ حدونه
+	External Reference	بهرنۍ حواله
+	External References	بهرنۍ حوالې
+	Extrude	راایستل
+	File	فایل
+	File Tab	د فایل ټب
+	Fillet	ګردول
+	Filter	چاڼګر
+	Filters	چاڼګرونه
+	Find and Replace	موندل او بدلول
+	Find...	موندل...
+	First	لومړی
+	First commit	لومړی کمېټ
+	Fit Points	د برابرولو ټکي
+	Fix	ثابتول
+	Flatten Objects	شیان هوارول
+	Format	بڼه
+	Freehand	لاسي
+	Freeze	کنګل کول
+	Freeze Layer	پوړ کنګل کول
+	Freeze in new viewports	په نویو ویوپورټونو کې کنګل کول
+	Freeze/Thaw	کنګل/ویلي
+	Freeze/Thaw in all viewports	په ټولو ویوپورټونو کې کنګل/ویلي
+	Freeze/Thaw in the current viewport	په اوسني ویوپورټ کې کنګل/ویلي
+	From	له
+	From Template...	له کینډۍ څخه...
+	General	عمومي
+	Geometric Center	هندسي مرکز
+	Geometric Constraint	هندسي قید
+	Geometric Constraints	هندسي قیدونه
+	Geometry	هندسه
+	Get Variable	متغیر ترلاسه کول
+	Get View	لید ترلاسه کول
+	Get from the Drawing	له نقشې څخه ترلاسه کول
+	Global	نړیوال
+	Global width	نړیوال پلنوالی
+	Grab bag	ګډوډ توکي
+	Gradient	تدریجي رنګ
+	Gradient...	تدریجي رنګ...
+	Grayscale	خړ رنګونه
+	Green	زرغون
+	Grid (F7)	ګرډ (F7)
+	Grid Display	د ګرډ ښودنه
+	Grid On (F7)	ګرډ فعال (F7)
+	Grid snap	د ګرډ سنیپ
+	Grid spacing	د ګرډ واټن
+	Grip Edit	د ګرپ سمون
+	Grip Mirror	د ګرپ انعکاس
+	Grip Option	د ګرپ غوراوی
+	Grip Rotate	د ګرپ څرخول
+	Grip Scale	د ګرپ پیمانه
+	Grip Stretch	د ګرپ غځول
+	Grip size	د ګرپ اندازه
+	Group	ډله
+	Group Edit	د ډلې سمون
+	Group Options	د ډلې غوراوي
+	Group Selection	د ډلې ټاکنه
+	Hatch	هېچ
+	Hatch Edit	د هېچ سمون
+	Hatch Pattern	د هېچ نمونه
+	Hatch Patterns	د هېچ نمونې
+	Hatch...	هېچ...
+	Height	لوړوالی
+	Height: {height}	لوړوالی: {height}
+	Helix	حلزون
+	Help	مرسته
+	Hide All	ټول پټول
+	Hide All Constraint Bars	د قید ټولې پټۍ پټول
+	Hide All Dynamic Dimensions	ټولې متحرکې اندازې پټول
+	Hide DraftCraft	DraftCraft پټول
+	Hide Layer List	د پوړونو لېست پټول
+	Hide Objects	شیان پټول
+	Hide Others	نور پټول
+	Hide Palette	پالېټ پټول
+	Hide Palettes	پالېټونه پټول
+	History	تاریخچه
+	Hold Shift to add to the selection	ټاکنې ته د زیاتولو لپاره Shift ونیسئ
+	Home	کور
+	Horizontal	افقي
+	HorizontalDistance	افقي واټن
+	How to apply:	د پلي کولو طریقه:
+	ID Point	د ټکي ID
+	Import	واردول
+	Import...	واردول...
+	In	لویول
+	In-window Menu Bar	د کړکۍ دننه مېنو پټۍ
+	Include in new selection set	په نوې ټاکنه کې شاملول
+	Increment angle	د زاویې زیاتوالی
+	Index Color	شمېره‌ییز رنګ
+	Index color: {index}	شمېره‌ییز رنګ: {index}
+	Infer Constraints	قیدونه اټکلول
+	Inquiry	پوښتنه
+	Insert	ورګډول
+	Insert Block	بلاک ورګډول
+	Insert Column	ستون ورګډول
+	Insert Row	قطار ورګډول
+	Insert Table Formula	د جدول فورمول ورګډول
+	Insert tab	د ورګډولو ټب
+	Insert this block	دا بلاک ورګډول
+	Insertion	ورګډونه
+	Insertion X	د ورګډولو X
+	Insertion Y	د ورګډولو Y
+	Insertion Z	د ورګډولو Z
+	Inspect Constraints	قیدونه کتل
+	Inspect Drawing	نقشه کتل
+	Inspection	کتنه
+	Interface Language	د انټرفېس ژبه
+	Interface Theme	د انټرفېس بڼه
+	Interface language	د انټرفېس ژبه
+	Interface theme	د انټرفېس بڼه
+	Intersect	تقاطع کول
+	Intersection	تقاطع
+	Isolate	بېلول
+	Isolate Layer	پوړ بېلول
+	Isolate Objects	شیان بېلول
+	Isometric Drafting	ایزومتریک رسم
+	Isometric Plane	ایزومتریکه سطحه
+	Isometric snap	ایزومتریک سنیپ
+	Jogged	ماتېدلی
+	Jogged Linear	ماتېدلی خطي
+	Join	یوځای کول
+	Keep an editable copy of this table in the drawing	د دې جدول د سمون وړ کاپي په نقشه کې وساتئ
+	Keep the system cursor visible over the drawing area	د نقشې پر سیمه د سیستم کرسر ښکاره وساتئ
+	Language	ژبه
+	Largest array	تر ټولو لویه لړۍ
+	Last	وروستی
+	Last commit	وروستی کمېټ
+	Layer	پوړ
+	Layer Delete	د پوړ ړنګول
+	Layer Match	د پوړ سمون
+	Layer Merge	د پوړونو یوځای کول
+	Layer Off	پوړ غیرفعال
+	Layer Properties	د پوړ ځانګړتیاوې
+	Layer Properties Manager	د پوړ د ځانګړتیاوو مدیر
+	Layer Properties Manager — current viewport	د پوړ د ځانګړتیاوو مدیر — اوسنی ویوپورټ
+	Layer State	د پوړ حالت
+	Layer States Manager...	د پوړ د حالتونو مدیر...
+	Layer Tools	د پوړ وسایل
+	Layer contains objects (double-click to make current)	پوړ شیان لري (د اوسني کولو لپاره دوه ځله کلیک وکړئ)
+	Layer is empty (double-click to make current)	پوړ تش دی (د اوسني کولو لپاره دوه ځله کلیک وکړئ)
+	Layers	پوړونه
+	Layers Palette	د پوړونو پالېټ
+	Layers displayed: {shown} of {total}.   Current layer: {layer}	ښودل شوي پوړونه: {shown} له {total}.   اوسنی پوړ: {layer}
+	Layout	لېاوټ
+	Layout list	د لېاوټونو لېست
+	Layout paper	د لېاوټ کاغذ
+	Layout {name}: {table}	لېاوټ {name}: {table}
+	Leader	لیډر
+	Leaders Only	یوازې لیډرونه
+	Left	کیڼ
+	Left device button: zoom extents. Right device button: calibrate.	د وسیلې کیڼه تڼۍ: د بشپړو حدونو زوم. ښۍ تڼۍ: کیلیبرېټ کول.
+	Length	اوږدوالی
+	Length X	اوږدوالی X
+	Length Y	اوږدوالی Y
+	Lengthen	اوږدوالی بدلول
+	Light	روښانه
+	Line	کرښه
+	Line delta	د کرښې ډلټا
+	Linear	خطي
+	Lines +/−	کرښې +/−
+	Lines added	زیاتې شوې کرښې
+	Lines deleted	ړنګې شوې کرښې
+	Lines of Command History	د کمانډ د تاریخچې کرښې
+	Linetype	د کرښې ډول
+	Linetype Scale	د کرښې ډول پیمانه
+	Linetype scale	د کرښې ډول پیمانه
+	Linetype...	د کرښې ډول...
+	Lineweight	د کرښې وزن
+	Lineweight...	د کرښې وزن...
+	List	لېست
+	List Blocks	د بلاکونو لېست
+	List Dimension Styles	د اندازې د سټایلونو لېست
+	List Groups	د ډلو لېست
+	List Layer States	د پوړ د حالتونو لېست
+	List Layouts	د لېاوټونو لېست
+	List System Variables	د سیستم د متغیرونو لېست
+	List Text Styles	د متن د سټایلونو لېست
+	Load all	ټول بارول
+	Load...	بارول...
+	Loaded	بار شوی
+	Loaded linetypes	بار شوي د کرښې ډولونه
+	Lock	قفلول
+	Lock Layer	پوړ قفلول
+	Lock viewport	ویوپورټ قفلول
+	Lock/Unlock	قفلول/خلاصول
+	Loft	لوفټ
+	Ltscale	Ltscale
+	MIT OR Apache-2.0. Not affiliated with Autodesk, Inc.	MIT OR Apache-2.0. له Autodesk, Inc. سره تړاو نه لري.
+	MODEL	ماډل
+	MText	MText
+	Magenta	مجنټا
+	Major line every	اصلي کرښه هر
+	Make Current	اوسنی کول
+	Make Object's Layer Current	د شي پوړ اوسنی کول
+	Make it a block of this drawing, keeping its layer names	دا د دې نقشې بلاک کړئ، د پوړونو نومونه یې وساتئ
+	Make it a block of this drawing; its layers become NAME$0$LAYER	دا د دې نقشې بلاک کړئ؛ پوړونه یې NAME$0$LAYER کېږي
+	Make...	جوړول...
+	Match Layer	پوړ سمون ورکول
+	Match Properties	ځانګړتیاوې سمون ورکول
+	Measure	اندازه کول
+	Measure Distance	واټن اندازه کول
+	Measure Geometry	هندسه اندازه کول
+	Merge Cells	خونې یوځای کول
+	Merged PRs	یوځای شوي PRs
+	Mid Between 2 Points	د 2 ټکو منځ
+	Midpoint	منځنی ټکی
+	Mirror	انعکاس
+	Model	ماډل
+	Model Space (in viewport)	د ماډل فضا (په ویوپورټ کې)
+	Model background	د ماډل شالید
+	Modeling	ماډلینګ
+	Models	ماډلونه
+	Modify	بدلول
+	More toolbar commands	د وسایلو پټۍ نور کمانډونه
+	Move	خوځول
+	Move sideways to pan; push/pull or twist to zoom.	د پان لپاره یې اړخ ته وښوروئ؛ د زوم لپاره یې کش/ټېل یا تاو کړئ.
+	Multileader	ملټي لیډر
+	Multileader Style...	د ملټي لیډر سټایل...
+	Multileader style	د ملټي لیډر سټایل
+	Multiline	څوکرښه
+	Multiline Style...	د څوکرښې سټایل...
+	Multiline Text	څوکرښیز متن
+	Multiline Text...	څوکرښیز متن...
+	Multiline...	څوکرښه...
+	Multiple	څو
+	Multiple Point	څو ټکي
+	My	زما
+	My properties: not available yet	زما ځانګړتیاوې: لا شتون نه لري
+	Name	نوم
+	Name (A–Z)	نوم (A–Z)
+	Named	نوم لرونکی
+	Named Viewports...	نوم لرونکي ویوپورټونه...
+	Named Views...	نوم لرونکي لیدونه...
+	Nearest	تر ټولو نږدې
+	New	نوی
+	New (metric)	نوی (متریک)
+	New CTB	نوی CTB
+	New Drawing	نوې نقشه
+	New Drawing (⌘N)	نوې نقشه (⌘N)
+	New Drawing...	نوې نقشه...
+	New Layer	نوی پوړ
+	New Layout	نوی لېاوټ
+	New STB	نوی STB
+	New VP Freeze	د نوي VP کنګل
+	New Viewports...	نوي ویوپورټونه...
+	New from Template...	له کینډۍ څخه نوی...
+	New layout	نوی لېاوټ
+	New state name	د نوي حالت نوم
+	New style	نوی سټایل
+	Next Change	بل بدلون
+	No	نه
+	No blocks defined in this drawing.	په دې نقشه کې هېڅ بلاک نه دی تعریف شوی.
+	No contributor data was built into this copy.	په دې کاپي کې د مرسته کوونکو معلومات نه دي جوړ شوي.
+	No external references are attached.	هېڅ بهرنۍ حواله نه ده نښلول شوې.
+	No model credits were built into this copy.	په دې کاپي کې د ماډلونو کریډیټونه نه دي جوړ شوي.
+	No plot style tables.	د پلاټ سټایل جدولونه نشته.
+	No saved layer states	خوندي شوي د پوړ حالتونه نشته
+	No selection	ټاکنه نشته
+	No supported 3D mouse found	د ملاتړ وړ 3D موږک ونه موندل شو
+	Node	غوټه
+	None	هېڅ
+	Normal	عادي
+	Not Found	ونه موندل شو
+	Not available	شتون نه لري
+	Not available yet	لا شتون نه لري
+	Not loaded	نه دی بار شوی
+	Numbered list	شمېر لرونکی لېست
+	OK	سمه ده
+	Object	شی
+	Object Snap	د شي سنیپ
+	Object Snap (F3)	د شي سنیپ (F3)
+	Object Snap On (F3)	د شي سنیپ فعال (F3)
+	Object Snap Tracking	د شي سنیپ تعقیب
+	Object Snap Tracking (F11)	د شي سنیپ تعقیب (F11)
+	Object Snap Tracking Settings	د شي سنیپ تعقیب امستنې
+	Object snap aperture	د شي سنیپ سوری
+	Object snap marker size	د شي سنیپ د نښې اندازه
+	Object type:	د شي ډول:
+	Oblique	اوریب
+	Off	غیرفعال
+	Offset	افسیټ
+	On	فعال
+	On/Off	فعال/غیرفعال
+	Only in this drawing: {n}	یوازې په دې نقشه کې: {n}
+	Only in {name}: {n}	یوازې په {name} کې: {n}
+	Oops	ړنګ شوي شیان بېرته راوستل
+	Open	پرانیستل
+	Open (⌘O)	پرانیستل (⌘O)
+	Open Sample Drawing	نمونه نقشه پرانیستل
+	Open Xref	Xref پرانیستل
+	Open a drawing first.	لومړی یوه نقشه پرانیزئ.
+	Open and Save	پرانیستل او خوندي کول
+	Open sample drawing	نمونه نقشه پرانیستل
+	Open...	پرانیستل...
+	Operator:	چلوونکی:
+	Options	غوراوي
+	Options...	غوراوي...
+	Orbit	مدار
+	Ordinate	اورډینېټ
+	Ortho (F8)	اورتو (F8)
+	Ortho Mode	اورتو حالت
+	Ortho Mode (F8)	اورتو حالت (F8)
+	Osnap Settings...	د Osnap امستنې...
+	Out	کوچنی کول
+	Over-constrained	ډېر قید شوی
+	Overlay	پوښ
+	Override	بدلون
+	PAPER	کاغذ
+	PRs	PRs
+	Page Setup Manager	د پاڼې د تنظیم مدیر
+	Page Setup Manager...	د پاڼې د تنظیم مدیر...
+	Pan	پان
+	Pan Down	ښکته پان
+	Pan Left	کیڼ لور ته پان
+	Pan Right	ښي لور ته پان
+	Pan Up	پورته پان
+	Pan sensitivity	د پان حساسیت
+	Paper Space	د کاغذ فضا
+	Parallel	موازي
+	Parameters Manager	د پارامیټرونو مدیر
+	Parametric	پارامیټریک
+	Paste	پېسټ کول
+	Paste as Block	د بلاک په توګه پېسټ کول
+	Paste to Command Line	د کمانډ کرښې ته پېسټ کول
+	Paste to Original Coordinates	اصلي همغږیو ته پېسټ کول
+	Path Array	د لارې لړۍ
+	Pattern	نمونه
+	Percent	سلنه
+	Perpendicular	عمود
+	Pickbox size	د ټاکنې بکس اندازه
+	Plot	پلاټ
+	Plot (click: do not plot)	پلاټ کول (کلیک: پلاټ نه کول)
+	Plot Preview	د پلاټ مخکتنه
+	Plot Style Manager	د پلاټ سټایل مدیر
+	Plot Style Manager...	د پلاټ سټایل مدیر...
+	Plot Style...	د پلاټ سټایل...
+	Plot Styles...	د پلاټ سټایلونه...
+	Plot Window	د پلاټ کړکۍ
+	Plot style	د پلاټ سټایل
+	Plot style attached to	د پلاټ سټایل نښلول شوی دی
+	Plot style table	د پلاټ سټایل جدول
+	Plot table type	د پلاټ جدول ډول
+	Plotter Manager	د پلاټر مدیر
+	Plotter Manager...	د پلاټر مدیر...
+	Plus/minus	جمع/منفي
+	Point	ټکی
+	Point Filters	د ټکي چاڼګرونه
+	Point Style...	د ټکي سټایل...
+	Polar (distance < angle)	قطبي (واټن < زاویه)
+	Polar Array	قطبي لړۍ
+	Polar Tracking	قطبي تعقیب
+	Polar Tracking (F10)	قطبي تعقیب (F10)
+	Polar Tracking On (F10)	قطبي تعقیب فعال (F10)
+	Polar angle measurement	د قطبي زاویې اندازه کول
+	Polar distance	قطبي واټن
+	Polar: {distance} < {angle}°	قطبي: {distance} < {angle}°
+	PolarSnap	قطبي سنیپ
+	Polygon	څوضلعي
+	Polygonal	څوضلعیز
+	Polygonal Viewport	څوضلعیز ویوپورټ
+	Polyline	پولي لاین
+	Polyline Edit	د پولي لاین سمون
+	Position X	موقعیت X
+	Position Y	موقعیت Y
+	Position Z	موقعیت Z
+	Previous	مخکینی
+	Previous Change	مخکینی بدلون
+	Previous Layer	مخکینی پوړ
+	Primitives	ابتدایي شکلونه
+	Print	چاپول
+	Print...	چاپول...
+	Profiles	پروفایلونه
+	Properties	ځانګړتیاوې
+	Properties Inspector	د ځانګړتیاوو کتونکی
+	Properties:	ځانګړتیاوې:
+	Proxy	پراکسي
+	Purge	پاکول
+	Pyramid	هرم
+	Quadrant	ربع
+	Query Entities	د شیانو پوښتنه
+	Quick	چټک
+	Quick Dimension	چټکه اندازه
+	Quick Properties	چټکې ځانګړتیاوې
+	Quick Select	چټکه ټاکنه
+	Quick Select Properties	د چټکې ټاکنې ځانګړتیاوې
+	Quick Select...	چټکه ټاکنه...
+	QuickCalc	چټک حساب
+	QuickCalc Pick	د چټک حساب ټاکنه
+	Quit DraftCraft	له DraftCraft وتل
+	Radius	شعاع
+	Raster Image	راسټر انځور
+	Ray	وړانګه
+	Read-only	یوازې د لوستلو
+	Real name	اصلي نوم
+	Realtime	ژوندی
+	Reassociate Dimensions	اندازې بیا تړل
+	Recalculate Table Formulas	د جدول فورمولونه بیا محاسبه کول
+	Recent	وروستي
+	Recent Commands	وروستي کمانډونه
+	Recent Input	وروستۍ ننوتنه
+	Recover...	بیا رغول...
+	Rectangle	مستطیل
+	Rectangular	مستطیلي
+	Rectangular Array	مستطیلي لړۍ
+	Rectangular snap	مستطیلي سنیپ
+	Red	سور
+	Redo	بیا کول
+	Redo (⇧⌘Z)	بیا کول (⇧⌘Z)
+	Redraw	بیا رسمول
+	Reference Manager	د حوالو مدیر
+	Reference Name	د حوالې نوم
+	References: {n}	حوالې: {n}
+	Regen	بیا جوړول
+	Regen All	ټول بیا جوړول
+	Region	سیمه
+	Region/Mass Properties	د سیمې/کتلې ځانګړتیاوې
+	Reinitialize	بیا پیلول
+	Relative	نسبي
+	Relative to last segment	وروستۍ برخې ته نسبت
+	Release the 3D mouse to calibrate its resting position	د 3D موږک د آرام حالت د کیلیبرېټ کولو لپاره یې پرېږدئ
+	Reload	بیا بارول
+	Reload All	ټول بیا بارول
+	Remove	لرې کول
+	Remove Leader	لیډر لرې کول
+	Remove Vertex	راس لرې کول
+	Remove the viewport override	د ویوپورټ بدلون لرې کول
+	Rename Dimension Style	د اندازې د سټایل نوم بدلول
+	Rename Layer	د پوړ نوم بدلول
+	Rename Layer State	د پوړ د حالت نوم بدلول
+	Rename Layout	د لېاوټ نوم بدلول
+	Rename Text Style	د متن د سټایل نوم بدلول
+	Rename...	نوم بدلول...
+	Repeat {command}	{command} بیا تکرارول
+	Replace Block...	بلاک بدلول...
+	Requires a point (x,y, @dx,dy or @d<a).	یو ټکی پکار دی (x,y، @dx,dy یا @d<a).
+	Reset Palettes	پالېټونه بیا پیلول
+	Reset Panel Layout	د پینل ترتیب بیا پیلول
+	Reset keeps the interface language.	بیا پیلول د انټرفېس ژبه ساتي.
+	Reset to Defaults	تلوالو ته بېرته راګرځول
+	Restore	بېرته راوستل
+	Restore Layer State	د پوړ حالت بېرته راوستل
+	Reverse	سرچپه کول
+	Reverse the order	ترتیب سرچپه کول
+	Reverse zoom direction	د زوم لوری سرچپه کول
+	Revision Cloud	د بیاکتنې ورېځ
+	Revolve	څرخېدنه
+	Right	ښی
+	Rotate	څرخول
+	Rotation	څرخېدنه
+	Run Script...	سکرېپټ چلول...
+	SVG drawings (SVG, SVGZ)	SVG نقشې (SVG, SVGZ)
+	Save	خوندي کول
+	Save (⌘S)	خوندي کول (⌘S)
+	Save As	په بل نوم خوندي کول
+	Save As...	په بل نوم خوندي کول...
+	Save Layer State	د پوړ حالت خوندي کول
+	Save State	حالت خوندي کول
+	Save new drawings as	نوې نقشې په دې ډول خوندي کول
+	Saved Path	خوندي شوې لار
+	Scale	پیمانه
+	Scale List...	د پیمانو لېست...
+	Screen magnifiers, screen readers and recorders follow the system cursor.	د پردې لویونکي، د پردې لوستونکي او ثبتوونکي د سیستم کرسر تعقیبوي.
+	Screening	سیوري کول
+	Search for layer	پوړ لټول
+	Search for parameter	پارامیټر لټول
+	Search for pattern	نمونه لټول
+	Second and next points:	دوهم او نور ټکي:
+	Select	ټاکل
+	Select 2D polyline	2D پولي لاین وټاکئ
+	Select All	ټول ټاکل
+	Select Objects	شیان ټاکل
+	Select Similar	ورته شیان ټاکل
+	Select a 2D polyline.	یو 2D پولي لاین وټاکئ.
+	Select a block reference.	د بلاک یوه حواله وټاکئ.
+	Select a circle or arc.	یوه دایره یا قوس وټاکئ.
+	Select a closed polyline	یو تړلی پولي لاین وټاکئ
+	Select a closed polyline, circle, ellipse or closed spline.	یو تړلی پولي لاین، دایره، بیضوي یا تړلی سپلاین وټاکئ.
+	Select a closed polyline.	یو تړلی پولي لاین وټاکئ.
+	Select a curve as the path.	د لارې په توګه یو منحني وټاکئ.
+	Select a dimension constraint type	د اندازې د قید ډول وټاکئ
+	Select a line object	د کرښې یو شی وټاکئ
+	Select a line object.	د کرښې یو شی وټاکئ.
+	Select a line or an arc.	یوه کرښه یا قوس وټاکئ.
+	Select a line or polyline segment	یوه کرښه یا د پولي لاین برخه وټاکئ
+	Select a line, arc or open polyline.	یوه کرښه، قوس یا خلاص پولي لاین وټاکئ.
+	Select a line, arc, circle, polyline, ellipse or spline as the path.	د لارې په توګه یوه کرښه، قوس، دایره، پولي لاین، بیضوي یا سپلاین وټاکئ.
+	Select a line, circle, arc or polyline segment.	یوه کرښه، دایره، قوس یا د پولي لاین برخه وټاکئ.
+	Select a line.	یوه کرښه وټاکئ.
+	Select a polyline.	یو پولي لاین وټاکئ.
+	Select a text, mtext, attribute definition or dimension.	یو متن، mtext، د اټریبیوټ تعریف یا اندازه وټاکئ.
+	Select an annotation object	د یادښت یو شی وټاکئ
+	Select an arc or circle	یو قوس یا دایره وټاکئ
+	Select an arc.	یو قوس وټاکئ.
+	Select an object	یو شی وټاکئ
+	Select an object to change	د بدلولو لپاره یو شی وټاکئ
+	Select an object to measure	د اندازه کولو لپاره یو شی وټاکئ
+	Select an object.	یو شی وټاکئ.
+	Select an open curve.	یو خلاص منحني وټاکئ.
+	Select an open line, arc, polyline, ellipse arc or spline.	یوه خلاصه کرښه، قوس، پولي لاین، بیضوي قوس یا سپلاین وټاکئ.
+	Select arc or circle	قوس یا دایره وټاکئ
+	Select arc or polyline arc segment	قوس یا د پولي لاین د قوس برخه وټاکئ
+	Select arc style	د قوس سټایل وټاکئ
+	Select arc, circle, line	قوس، دایره، کرښه وټاکئ
+	Select at least two objects to join.	د یوځای کولو لپاره لږ تر لږه دوه شیان وټاکئ.
+	Select circle or arc to add center mark	د مرکز د نښې زیاتولو لپاره دایره یا قوس وټاکئ
+	Select closed objects (regions, closed polylines, circles).	تړلي شیان وټاکئ (سیمې، تړلي پولي لاینونه، دایرې).
+	Select first line	لومړۍ کرښه وټاکئ
+	Select first line or arc	لومړۍ کرښه یا قوس وټاکئ
+	Select first object	لومړی شی وټاکئ
+	Select first point	لومړی ټکی وټاکئ
+	Select nested objects to copy	د کاپي کولو لپاره دننه شیان وټاکئ
+	Select object	شی وټاکئ
+	Select object to dimension	د اندازه کولو لپاره شی وټاکئ
+	Select object to divide	د وېشلو لپاره شی وټاکئ
+	Select object to extend or shift-select to trim	د اوږدولو لپاره شی وټاکئ یا د لنډولو لپاره shift-ټاکنه وکړئ
+	Select object to measure	د اندازه کولو لپاره شی وټاکئ
+	Select object to offset	د افسیټ لپاره شی وټاکئ
+	Select object to trim or shift-select to extend	د لنډولو لپاره شی وټاکئ یا د اوږدولو لپاره shift-ټاکنه وکړئ
+	Select objects	شیان وټاکئ
+	Select objects (crossing window first corner)	شیان وټاکئ (د کراسینګ کړکۍ لومړی کونج)
+	Select objects first, then choose a command	لومړی شیان وټاکئ، بیا یو کمانډ غوره کړئ
+	Select objects to array.	د لړۍ لپاره شیان وټاکئ.
+	Select objects to stretch by crossing-window or crossing-polygon...	د غځولو لپاره شیان د کراسینګ کړکۍ یا کراسینګ څوضلعي په واسطه وټاکئ...
+	Select objects:	شیان وټاکئ:
+	Select one polyline (Multiple is available through the JSON form).	یو پولي لاین وټاکئ (څو یې د JSON بڼې له لارې شونی دی).
+	Select path curve	د لارې منحني وټاکئ
+	Select point or object	ټکی یا شی وټاکئ
+	Select polyline	پولي لاین وټاکئ
+	Select second line	دوهمه کرښه وټاکئ
+	Select second line or shift-select to apply corner	دوهمه کرښه وټاکئ یا د کونج پلي کولو لپاره shift-ټاکنه وکړئ
+	Select second object	دوهم شی وټاکئ
+	Select second object or shift-select to apply corner	دوهم شی وټاکئ یا د کونج پلي کولو لپاره shift-ټاکنه وکړئ
+	Select second point	دوهم ټکی وټاکئ
+	Select spline	سپلاین وټاکئ
+	Select symmetry line	د تناظر کرښه وټاکئ
+	Select two points	دوه ټکي وټاکئ
+	Selection	ټاکنه
+	Selection Cycling	د ټاکنې څرخ
+	Send Hatches to Back	هېچونه شا ته لېږل
+	Send Under Objects	د شیانو لاندې لېږل
+	Send to Back	شا ته لېږل
+	Services	خدمتونه
+	Set Current	اوسنی کول
+	Set Current Dimension Style	اوسنی د اندازې سټایل ټاکل
+	Set Current Text Style	اوسنی د متن سټایل ټاکل
+	Set Current Viewport	اوسنی ویوپورټ ټاکل
+	Set Layer Properties	د پوړ ځانګړتیاوې ټاکل
+	Set Properties	ځانګړتیاوې ټاکل
+	Set Table Cell	د جدول خونه ټاکل
+	Set Table Cell Style	د جدول د خونې سټایل ټاکل
+	Set Variable	متغیر ټاکل
+	Set View	لید ټاکل
+	Settings...	امستنې...
+	Share	شریکول
+	Show	ښودل
+	Show All	ټول ښودل
+	Show All Constraint Bars	د قید ټولې پټۍ ښودل
+	Show All Dynamic Dimensions	ټولې متحرکې اندازې ښودل
+	Show Annotative Objects	یادښتي شیان ښودل
+	Show Layer List	د پوړونو لېست ښودل
+	Show Quick Properties for selected objects	د ټاکل شویو شیانو چټکې ځانګړتیاوې ښودل
+	Show System Cursor	د سیستم کرسر ښودل
+	Show and hide the tools of this category	د دې ډلې وسایل ښودل او پټول
+	Show command prompting near the crosshairs	د کراس‌هېر تر څنګ د کمانډ پوښتنه ښودل
+	Show in Tool Sets	په وسایلو سېټونو کې ښودل
+	Show/Hide Lineweight	د کرښې وزن ښودل/پټول
+	Show/Hide Transparency	روڼوالی ښودل/پټول
+	Single Line Text	یوکرښیز متن
+	Single Point	یو ټکی
+	Single...	یو...
+	Smooth	هوار
+	Snap	سنیپ
+	Snap Mode	د سنیپ حالت
+	Snap Mode (F9)	د سنیپ حالت (F9)
+	Snap On (F9)	سنیپ فعال (F9)
+	Snap Overrides	د سنیپ بدلونونه
+	Snap X spacing	د سنیپ X واټن
+	Snap and Grid	سنیپ او ګرډ
+	Snap type	د سنیپ ډول
+	Snap, grid, polar tracking and Dynamic Input:	سنیپ، ګرډ، قطبي تعقیب او متحرکه ننوتنه:
+	Solid	جامد
+	Solid Editing	د جامد سمون
+	Sort	ترتیبول
+	Specify a point	یو ټکی مشخص کړئ
+	Specify a scale for the hatch pattern	د هېچ نمونې لپاره پیمانه مشخص کړئ
+	Specify a second extension line origin	د دوهمې غځونې کرښې پیل مشخص کړئ
+	Specify an angle for the hatch pattern	د هېچ نمونې لپاره زاویه مشخص کړئ
+	Specify angle end point	د زاویې پای ټکی مشخص کړئ
+	Specify angle of dimension line	د اندازې کرښې زاویه مشخص کړئ
+	Specify angle of dimension text	د اندازې متن زاویه مشخص کړئ
+	Specify angle start point	د زاویې د پیل ټکی مشخص کړئ
+	Specify angle vertex	د زاویې راس مشخص کړئ
+	Specify angle vertex point	د زاویې د راس ټکی مشخص کړئ
+	Specify arc length dimension location	د قوس د اوږدوالي د اندازې ځای مشخص کړئ
+	Specify axis endpoint of ellipse	د بیضوي د محور پای ټکی مشخص کړئ
+	Specify base diameter	د بنسټ قطر مشخص کړئ
+	Specify base point	د بنسټ ټکی مشخص کړئ
+	Specify base point or displacement (drag with the middle mouse button for realtime pan)	د بنسټ ټکی یا بېځایه کېدنه مشخص کړئ (د ژوندي پان لپاره د موږک په منځنۍ تڼۍ کش کړئ)
+	Specify base radius	د بنسټ شعاع مشخص کړئ
+	Specify center of donut	د ډونټ مرکز مشخص کړئ
+	Specify center of ellipse	د بیضوي مرکز مشخص کړئ
+	Specify center of polygon	د څوضلعي مرکز مشخص کړئ
+	Specify center point for circle	د دایرې د مرکز ټکی مشخص کړئ
+	Specify center point of arc	د قوس د مرکز ټکی مشخص کړئ
+	Specify center point of arc (hold Ctrl to switch direction)	د قوس د مرکز ټکی مشخص کړئ (د لوري بدلولو لپاره Ctrl ونیسئ)
+	Specify center point of array	د لړۍ د مرکز ټکی مشخص کړئ
+	Specify center point of base	د بنسټ د مرکز ټکی مشخص کړئ
+	Specify corner of viewport	د ویوپورټ کونج مشخص کړئ
+	Specify corner of window, enter a scale factor (nX or nXP)	د کړکۍ کونج مشخص کړئ، د پیمانې ضریب ولیکئ (nX یا nXP)
+	Specify diameter of circle	د دایرې قطر مشخص کړئ
+	Specify dimension arc line location	د اندازې د قوس کرښې ځای مشخص کړئ
+	Specify dimension line location	د اندازې کرښې ځای مشخص کړئ
+	Specify distance between turns	د تاوونو ترمنځ واټن مشخص کړئ
+	Specify distance to other axis	بل محور ته واټن مشخص کړئ
+	Specify end angle	د پای زاویه مشخص کړئ
+	Specify end point of arc	د قوس پای ټکی مشخص کړئ
+	Specify end point of arc (hold Ctrl to switch direction)	د قوس پای ټکی مشخص کړئ (د لوري بدلولو لپاره Ctrl ونیسئ)
+	Specify ending width	د پای پلنوالی مشخص کړئ
+	Specify ending width for next segment	د بلې برخې د پای پلنوالی مشخص کړئ
+	Specify endpoint of arc	د قوس پای ټکی مشخص کړئ
+	Specify endpoint of axis	د محور پای ټکی مشخص کړئ
+	Specify endpoint of line	د کرښې پای ټکی مشخص کړئ
+	Specify feature location	د ځانګړنې ځای مشخص کړئ
+	Specify fillet radius	د ګردولو شعاع مشخص کړئ
+	Specify fillet radius for rectangles	د مستطیلونو لپاره د ګردولو شعاع مشخص کړئ
+	Specify first angle endpoint	د لومړۍ زاویې پای ټکی مشخص کړئ
+	Specify first chamfer distance	د چمفر لومړی واټن مشخص کړئ
+	Specify first chamfer distance for rectangles	د مستطیلونو لپاره د چمفر لومړی واټن مشخص کړئ
+	Specify first constraint point	د قید لومړی ټکی مشخص کړئ
+	Specify first corner	لومړی کونج مشخص کړئ
+	Specify first corner point	د لومړي کونج ټکی مشخص کړئ
+	Specify first destination point	د منزل لومړی ټکی مشخص کړئ
+	Specify first end point of circle's diameter	د دایرې د قطر لومړی پای ټکی مشخص کړئ
+	Specify first endpoint of edge	د څنډې لومړی پای ټکی مشخص کړئ
+	Specify first extension line origin	د لومړۍ غځونې کرښې پیل مشخص کړئ
+	Specify first point	لومړی ټکی مشخص کړئ
+	Specify first point of mirror line	د انعکاس کرښې لومړی ټکی مشخص کړئ
+	Specify first point on circle	پر دایره لومړی ټکی مشخص کړئ
+	Specify first point on circle: _tan to	پر دایره لومړی ټکی مشخص کړئ: _tan to
+	Specify first source point	د سرچینې لومړی ټکی مشخص کړئ
+	Specify height	لوړوالی مشخص کړئ
+	Specify helix height	د حلزون لوړوالی مشخص کړئ
+	Specify included angle	شامله زاویه مشخص کړئ
+	Specify included angle (hold Ctrl to switch direction)	شامله زاویه مشخص کړئ (د لوري بدلولو لپاره Ctrl ونیسئ)
+	Specify insertion base point	د ورګډولو د بنسټ ټکی مشخص کړئ
+	Specify insertion point	د ورګډولو ټکی مشخص کړئ
+	Specify inside diameter of donut	د ډونټ داخلي قطر مشخص کړئ
+	Specify leader arrowhead location	د لیډر د غشي د سر ځای مشخص کړئ
+	Specify leader endpoint	د لیډر پای ټکی مشخص کړئ
+	Specify leader landing location	د لیډر د کښېناستو ځای مشخص کړئ
+	Specify length for rectangles	د مستطیلونو لپاره اوږدوالی مشخص کړئ
+	Specify length of chord	د وتر اوږدوالی مشخص کړئ
+	Specify length of chord (hold Ctrl to switch direction)	د وتر اوږدوالی مشخص کړئ (د لوري بدلولو لپاره Ctrl ونیسئ)
+	Specify length of segment	د برخې اوږدوالی مشخص کړئ
+	Specify line width for rectangles	د مستطیلونو لپاره د کرښې پلنوالی مشخص کړئ
+	Specify location for new vertex	د نوي راس ځای مشخص کړئ
+	Specify minimum length of arc	د قوس لږ تر لږه اوږدوالی مشخص کړئ
+	Specify new end point	نوی پای ټکی مشخص کړئ
+	Specify new location for marked vertex	د نښه شوي راس نوی ځای مشخص کړئ
+	Specify new width for all segments	د ټولو برخو لپاره نوی پلنوالی مشخص کړئ
+	Specify next point	بل ټکی مشخص کړئ
+	Specify offset distance	د افسیټ واټن مشخص کړئ
+	Specify opposite corner	مقابل کونج مشخص کړئ
+	Specify other corner point	د بل کونج ټکی مشخص کړئ
+	Specify other endpoint of axis	د محور بل پای ټکی مشخص کړئ
+	Specify outside diameter of donut	د ډونټ بهرنی قطر مشخص کړئ
+	Specify point	ټکی مشخص کړئ
+	Specify point on object for first tangent of circle	د دایرې د لومړي مماس لپاره پر شي ټکی مشخص کړئ
+	Specify point on object for second tangent of circle	د دایرې د دوهم مماس لپاره پر شي ټکی مشخص کړئ
+	Specify point on side to offset	د افسیټ په اړخ کې ټکی مشخص کړئ
+	Specify radius of arc	د قوس شعاع مشخص کړئ
+	Specify radius of arc (hold Ctrl to switch direction)	د قوس شعاع مشخص کړئ (د لوري بدلولو لپاره Ctrl ونیسئ)
+	Specify radius of circle	د دایرې شعاع مشخص کړئ
+	Specify rotation angle	د څرخولو زاویه مشخص کړئ
+	Specify rotation angle of text	د متن د څرخولو زاویه مشخص کړئ
+	Specify scale factor	د پیمانې ضریب مشخص کړئ
+	Specify second angle endpoint	د دوهمې زاویې پای ټکی مشخص کړئ
+	Specify second break point	د ماتېدو دوهم ټکی مشخص کړئ
+	Specify second chamfer distance for rectangles	د مستطیلونو لپاره د چمفر دوهم واټن مشخص کړئ
+	Specify second constraint point	د قید دوهم ټکی مشخص کړئ
+	Specify second destination point	د منزل دوهم ټکی مشخص کړئ
+	Specify second end point of circle's diameter	د دایرې د قطر دوهم پای ټکی مشخص کړئ
+	Specify second endpoint of edge	د څنډې دوهم پای ټکی مشخص کړئ
+	Specify second extension line origin	د دوهمې غځونې کرښې پیل مشخص کړئ
+	Specify second point	دوهم ټکی مشخص کړئ
+	Specify second point of arc	د قوس دوهم ټکی مشخص کړئ
+	Specify second point of mirror line	د انعکاس کرښې دوهم ټکی مشخص کړئ
+	Specify second point on circle	پر دایره دوهم ټکی مشخص کړئ
+	Specify second point on circle: _tan to	پر دایره دوهم ټکی مشخص کړئ: _tan to
+	Specify second point or <use first point as displacement>	دوهم ټکی مشخص کړئ یا <لومړی ټکی د بېځایه کېدنې په توګه وکاروئ>
+	Specify second source point	د سرچینې دوهم ټکی مشخص کړئ
+	Specify side to offset	د افسیټ اړخ مشخص کړئ
+	Specify start angle	د پیل زاویه مشخص کړئ
+	Specify start point	د پیل ټکی مشخص کړئ
+	Specify start point of arc	د قوس د پیل ټکی مشخص کړئ
+	Specify start point of polyline	د پولي لاین د پیل ټکی مشخص کړئ
+	Specify start point of text	د متن د پیل ټکی مشخص کړئ
+	Specify starting width	د پیل پلنوالی مشخص کړئ
+	Specify starting width for next segment	د بلې برخې د پیل پلنوالی مشخص کړئ
+	Specify tangent direction for the start point of arc	د قوس د پیل ټکي لپاره د مماس لوری مشخص کړئ
+	Specify the elevation for rectangles	د مستطیلونو لپاره لوړوالی مشخص کړئ
+	Specify thickness for rectangles	د مستطیلونو لپاره ضخامت مشخص کړئ
+	Specify third point on circle	پر دایره درېیم ټکی مشخص کړئ
+	Specify third point on circle: _tan to	پر دایره درېیم ټکی مشخص کړئ: _tan to
+	Specify third source point or <continue>	د سرچینې درېیم ټکی مشخص کړئ یا <دوام>
+	Specify through point	د تېرېدو ټکی مشخص کړئ
+	Specify top diameter	پورتنی قطر مشخص کړئ
+	Specify top radius	پورتنۍ شعاع مشخص کړئ
+	Specify total angle	ټوله زاویه مشخص کړئ
+	Specify total length	ټول اوږدوالی مشخص کړئ
+	Specify width for rectangles	د مستطیلونو لپاره پلنوالی مشخص کړئ
+	Sphere	کره
+	Spline	سپلاین
+	Spline Edit	د سپلاین سمون
+	Stack (type 1/2 then select)	سټک (1/2 ولیکئ بیا یې وټاکئ)
+	Standard	معیاري
+	Start	پیل
+	Start Width	د پیل پلنوالی
+	Start X	پیل X
+	Start Y	پیل Y
+	Start angle	د پیل زاویه
+	Start, Center, Angle	پیل، مرکز، زاویه
+	Start, Center, End	پیل، مرکز، پای
+	Start, Center, Length	پیل، مرکز، اوږدوالی
+	Start, End, Angle	پیل، پای، زاویه
+	Start, End, Direction	پیل، پای، لوری
+	Start, End, Radius	پیل، پای، شعاع
+	Status	حالت
+	Status Bar	د حالت پټۍ
+	Stretch	غځول
+	Stretch Vertex	راس غځول
+	Style: Standard	سټایل: Standard
+	Subtract	کمول
+	Sweep	جارو
+	Switch Drawing	نقشه بدلول
+	Switch Layout	لېاوټ بدلول
+	Switch between model space in a viewport and paper space	په ویوپورټ کې د ماډل فضا او د کاغذ فضا ترمنځ بدلون
+	Symmetric	متناظر
+	Synchronize Attributes	اټریبیوټونه همغږي کول
+	Synchronize Multiple-scale Positions	د څو پیمانو ځایونه همغږي کول
+	TOP	پورته
+	Table	جدول
+	Table Breaks	د جدول ماتېدنې
+	Table Cell Style	د جدول د خونې سټایل
+	Table Style...	د جدول سټایل...
+	Table style	د جدول سټایل
+	Table...	جدول...
+	Tan, Tan, Radius	مماس، مماس، شعاع
+	Tan, Tan, Tan	مماس، مماس، مماس
+	Tangent	مماس
+	Temporary track point	لنډمهالی د تعقیب ټکی
+	Text	متن
+	Text Editor	د متن سمونګر
+	Text Height	د متن لوړوالی
+	Text Objects Only	یوازې د متن شیان
+	Text Style...	د متن سټایل...
+	Text height	د متن لوړوالی
+	Text override	د متن بدلون
+	Text style	د متن سټایل
+	Thaw All Layers	ټول پوړونه ویلي کول
+	Thaw Layer	پوړ ویلي کول
+	The aperture is how near the cursor must come to a point for an object snap to find it.	سوری دا ښیي چې کرسر باید یو ټکي ته څومره نږدې شي ترڅو د شي سنیپ یې ومومي.
+	There is nothing here yet.	دلته لا هېڅ نشته.
+	Thickness	ضخامت
+	Time	وخت
+	Time-sensitive right-click: a quick click is Enter, holding opens the menu	وخت ته حساس ښی کلیک: چټک کلیک Enter دی، نیول یې مېنو پرانیزي
+	To	تر
+	To get started, create or open a drawing.	د پیل لپاره، یوه نقشه جوړه یا پرانیزئ.
+	Toggle PICKADD (off: each pick replaces the selection)	PICKADD بدلول (غیرفعال: هره ټاکنه پخوانۍ ټاکنه بدلوي)
+	Toggle PICKADD (on: picks add to the selection)	PICKADD بدلول (فعال: ټاکنې پر ټاکنه زیاتېږي)
+	Tolerance...	زغم...
+	Tool Bar	د وسایلو پټۍ
+	Tool Sets	د وسایلو سېټونه
+	Tools	وسایل
+	Torus	تورس
+	Trace	تعقیب
+	Track orthogonally only	یوازې عمود تعقیب
+	Track using all polar angle settings	د قطبي زاویې ټولو امستنو سره تعقیب
+	Transparency	روڼوالی
+	Trim	لنډول
+	True Color	ریښتینی رنګ
+	Turn All Layers On	ټول پوړونه فعالول
+	Turn Off Layer	پوړ غیرفعالول
+	Turn On Layer	پوړ فعالول
+	Turn Quick Properties off (QPMODE)	چټکې ځانګړتیاوې غیرفعالول (QPMODE)
+	Turned off, a right-click while a command runs always opens the shortcut menu.	که غیرفعال وي، د کمانډ د چلېدو پر مهال ښی کلیک تل لنډه مېنو پرانیزي.
+	Type	ډول
+	Type a command	یو کمانډ ولیکئ
+	Type text; Enter starts a new paragraph	متن ولیکئ؛ Enter نوی پاراګراف پیلوي
+	UCS Icon	د UCS نښه
+	Undo	بېرته
+	Undo (⌘Z)	بېرته (⌘Z)
+	Ungroup	ډله ماتول
+	Union	یوځای والی
+	Unisolate Layer	د پوړ بېلتون پای ته رسول
+	Units Conversion	د واحدونو اړول
+	Units...	واحدونه...
+	Unload	نابارول
+	Unloaded	نابار شوی
+	Unlock Layer	د پوړ قفل خلاصول
+	Unlock viewport	د ویوپورټ قفل خلاصول
+	Unmerge Cells	خونې بېلول
+	Unreferenced	بې حوالې
+	Unresolved	نه حل شوی
+	Unsaved Layer State	نه خوندي شوی د پوړ حالت
+	Up	پورته
+	Update	تازه کول
+	Update Data Links	د معلوماتو اړیکې تازه کول
+	Use System Setting	د سیستم امستنه کارول
+	Use for this layout	د دې لېاوټ لپاره کارول
+	Use object linetype	د شي د کرښې ډول کارول
+	Use object lineweight	د شي د کرښې وزن کارول
+	User	کارن
+	User Parameters	د کارن پارامیټرونه
+	User Preferences	د کارن غوره توبونه
+	Username	کارن نوم
+	VP Color	د VP رنګ
+	VP Freeze	VP کنګل
+	Value	ارزښت
+	Value:	ارزښت:
+	Variables	متغیرونه
+	Version	نسخه
+	Version 2000	نسخه 2000
+	Version 2004	نسخه 2004
+	Version 2007	نسخه 2007
+	Version 2010	نسخه 2010
+	Version 2013	نسخه 2013
+	Version 2018	نسخه 2018
+	Version {version}	نسخه {version}
+	Vertical	عمودي
+	VerticalDistance	عمودي واټن
+	View	لید
+	ViewCube	ViewCube
+	Viewport	ویوپورټ
+	Viewport Layer Freeze	د ویوپورټ د پوړ کنګل
+	Viewport Properties	د ویوپورټ ځانګړتیاوې
+	Viewport is locked	ویوپورټ قفل دی
+	Viewport scale	د ویوپورټ پیمانه
+	Viewport {id}	ویوپورټ {id}
+	Viewports	ویوپورټونه
+	Volume	حجم
+	WCS	WCS
+	White	سپین
+	Width factor	د پلنوالي ضریب
+	Window	کړکۍ
+	Wipeout	پاکوونکی پوښ
+	Workspace Switching	د کاري ځای بدلول
+	Write Block	بلاک لیکل
+	X	X
+	Xline	مرستندویه کرښه
+	Y	Y
+	Yellow	ژېړ
+	Yes	هو
+	Zoom	زوم
+	Zoom All	د ټولو زوم
+	Zoom Dynamic	متحرک زوم
+	Zoom Extents	د بشپړو حدونو زوم
+	Zoom In	لوی زوم
+	Zoom Object	د شي زوم
+	Zoom Out	کوچنی زوم
+	Zoom Previous	مخکینی زوم
+	Zoom Realtime	ژوندی زوم
+	Zoom Window	د کړکۍ زوم
+	Zoom sensitivity	د زوم حساسیت
+	error	تېروتنه
+	min	دقیقې
+	objects	شیان
+	{contributors} · {commits}	{contributors} · {commits}
+	{kind} (constraint {id})	{kind} (قید {id})
+	{kind} constraint {name} = {expression}  (double-click to edit)	{kind} قید {name} = {expression}  (د سمولو لپاره دوه ځله کلیک وکړئ)
+	{name}: {distance} < {angle}°	{name}: {distance} < {angle}°
+	ƒx  New User Parameter	ƒx  نوی کارن پارامیټر
+	ΔLOC	Δکرښې
+	−Bin	−Bin
+	−LOC	−کرښې
+	⌘↩ to finish	د پای ته رسولو لپاره ⌘↩
+@plural	{n} commit	{n} کمېټ|{n} کمېټونه
+@plural	{n} contributor	{n} مرسته کوونکی|{n} مرسته کوونکي
+	Check for Updates…	د تازه معلوماتو کتل…
+	DraftCraft is up to date.	DraftCraft تازه دی.
+	Could not check for updates.	د تازه معلوماتو کتل ونه شول.
+	Add to Working Set	کاري سېټ ته زیاتول
+	Add: Pick points	زیاتول: ټکي وټاکئ
+	Add: Select objects	زیاتول: شیان وټاکئ
+	Add…	زیاتول…
+	Alias	بدیل نوم
+	Alias file: {file}	د بدیل نومونو فایل: {file}
+	Align Multileaders	ملټي لیډرونه برابرول
+	Analyze Shapes	شکلونه شنل
+	Analyze Usage	کارونه شنل
+	Animation Effects	د حرکت اغېزې
+	Animation effects	د حرکت اغېزې
+	Associative	تړلی
+	Backup copy	ساتونکې کاپي
+	Block to create or edit	د جوړولو یا سمولو لپاره بلاک
+	Bottom left	ښکته کیڼ
+	Bottom right	ښکته ښی
+	Boundaries	پولې
+	Boundaries picked: {n}	ټاکل شوې پولې: {n}
+	Break-line Symbol	د ماتې کرښې نښه
+	Centered	منځ ته
+	Change Properties	ځانګړتیاوې بدلول
+	Choose the command the alias starts.	هغه کمانډ وټاکئ چې بدیل نوم یې پیلوي.
+	Click the ruler to add a tab stop, right-click to remove one	د ټب ځای زیاتولو لپاره پر خط‌کش کلیک وکړئ، د لرې کولو لپاره ښی کلیک وکړئ
+	Click to set new origin	د نوي مبدا ټاکلو لپاره کلیک وکړئ
+	Close Block Editor	د بلاک سمونګر بندول
+	Collect	راټولول
+	Collect Multileaders	ملټي لیډرونه راټولول
+	Color 1	رنګ 1
+	Color 2	رنګ 2
+	Command	کمانډ
+	Convert Text to Mtext	متن په Mtext اړول
+	Create backup copy with each save	له هر خوندي کولو سره ساتونکې کاپي جوړول
+	Create separate hatches	بېل هېچونه جوړول
+	Crossing selection color:	د کراسینګ ټاکنې رنګ:
+	Curved	کوږ
+	Customize	دودیزول
+	Default to boundary extents	په تلواله توګه د پولې بشپړ حدونه
+	Define each corner of the selection window with a separate click.	د ټاکنې د کړکۍ هر کونج په جلا کلیک وټاکئ.
+	Discard	غورځول
+	Drag Dynamic Grip	متحرک ګرپ کش کول
+	Dynamic Block Data	د متحرک بلاک معلومات
+	Dynamic Block Grips	د متحرک بلاک ګرپونه
+	Dynamic Block Reference	د متحرک بلاک حواله
+	Edit Block Definition	د بلاک تعریف سمول
+	Edit Command Aliases (PGP)...	د کمانډ بدیل نومونه سمول (PGP)...
+	Edit Multileader	ملټي لیډر سمول
+	Edit Reference In-Place	حواله په خپل ځای کې سمول
+	Edit…	سمول…
+	Evaluate LISP	LISP ارزونه
+	Exclude:	ایستل:
+	Explode Attributes to Text	اټریبیوټونه په متن ټوټه کول
+	Express Tools	Express وسایل
+	Font	فونټ
+	Grips	ګرپونه
+	Groups	ډلې
+	Hatch Pick	د هېچ ټاکنه
+	Hatch and Gradient	هېچ او تدریجي رنګ
+	Hatch origin	د هېچ مبدا
+	Hatches	هېچونه
+	Hemispherical	نیم کروي
+	Ignore	له پامه غورځول
+	Imperial (inches)	امپریال (انچ)
+	Implied Loops	ضمني حلقې
+	Indicate selection area	د ټاکنې سیمه ښودل
+	Interface scale	د انټرفېس پیمانه
+	Inverted	سرچپه
+	Island	ټاپو
+	Island detection	د ټاپو موندنه
+	Italic	کوږ لیک
+	Justify	برابرول
+	Load Application...	پروګرام بارول...
+	Metric (millimetres)	متریک (ملي متر)
+	More than {n} aliases.	له {n} څخه ډېر بدیل نومونه.
+	Move/Copy/Rotate	خوځول/کاپي/څرخول
+	Multiline text	څوکرښیز متن
+	New and the first drawing at startup use these units unless a default template is set (QNEWTEMPLATE).	نوی کمانډ او د پیل پر مهال لومړۍ نقشه دا واحدونه کاروي، مګر دا چې تلواله کینډۍ ټاکل شوې وي (QNEWTEMPLATE).
+	New block	نوی بلاک
+	No alias file loaded. REINIT replaces these aliases with a file's.	د بدیل نومونو فایل نه دی بار شوی. REINIT دا بدیل نومونه د یو فایل په بدیل نومونو بدلوي.
+	Not a number or distance: {text}	عدد یا واټن نه دی: {text}
+	Object grouping	د شیانو ډله کول
+	Object selection limit for display of grips	د ګرپونو د ښودلو لپاره د شیانو د ټاکنې حد
+	Objects on locked layers	په قفل شویو پوړونو کې شیان
+	Open in Block Editor	د بلاک په سمونګر کې پرانیستل
+	Origin: {x}, {y}	مبدا: {x}، {y}
+	Outer	بهرنی
+	Overline	پورتنۍ کرښه
+	Preview	مخکتنه
+	Query Texts	د متنونو پوښتنه
+	Save Block	بلاک خوندي کول
+	Save Block As	بلاک په بل نوم خوندي کول
+	Save Layout as Template	لېاوټ د کینډۍ په توګه خوندي کول
+	Save Reference Edits	د حوالې سمونونه خوندي کول
+	Save alias	بدیل نوم خوندي کول
+	Save changes to block "{name}"?	د بلاک "{name}" بدلونونه خوندي شي؟
+	Select boundaries to remove	د لرې کولو لپاره پولې وټاکئ
+	Select using two clicks only	یوازې په دوو کلیکونو ټاکل
+	Selection Area Effect	د ټاکنې سیمې اغېز
+	Selection Preview Filter	د ټاکنې د مخکتنې چاڼګر
+	Selection area opacity:	د ټاکنې سیمې ناروڼوالی:
+	Selection effect color	د ټاکنې د اغېز رنګ
+	Selection modes	د ټاکنې حالتونه
+	Selection preview	د ټاکنې مخکتنه
+	Set Dynamic Property	متحرکه ځانګړتیا ټاکل
+	Shape	شکل
+	Sheet Books to PDF...	د پاڼو کتابونه PDF ته...
+	Show grips	ګرپونه ښودل
+	Specified origin	ټاکل شوی مبدا
+	Spherical	کروي
+	Tables	جدولونه
+	Text color	د متن رنګ
+	Top left	پورته کیڼ
+	Top right	پورته ښی
+	Type an alias name.	یو بدیل نوم ولیکئ.
+	Underline	لاندینۍ کرښه
+	Units of new drawings	د نویو نقشو واحدونه
+	Unsaved changes	نه خوندي شوي بدلونونه
+	Use current origin	اوسنی مبدا کارول
+	Visual Effect Settings	د لید اغېز امستنې
+	Visual Effect Settings...	د لید اغېز امستنې...
+	When a command is active	کله چې کمانډ فعال وي
+	When no command is active	کله چې هېڅ کمانډ فعال نه وي
+	Window selection color:	د کړکۍ ټاکنې رنګ:
+	Working Set	کاري سېټ
+	Xref and Block In-place Editing	د Xref او بلاک په خپل ځای سمون
+	Xrefs	Xrefs
+	built-in	جوړ شوی
+	overrides built-in	جوړ شوی بدلوي
+	{alias} is already defined; select it and use Edit.	{alias} له مخکې تعریف شوی؛ هغه وټاکئ او سمول وکاروئ.
+	{command} is an unknown command.	{command} نامعلوم کمانډ دی.
+	Find All	ټول موندل
+	Find what:	څه ومومئ:
+	Match case	د تورو کوچنی او لوی والی سمون
+	Replace	بدلول
+	Replace All	ټول بدلول
+	Replace with:	په دې بدل کړئ:
+	Replacement text	بدیل متن
+	Results	پایلې
+	Searches the current space.	په اوسني فضا کې لټون کوي.
+	Text to find	د موندلو متن
+	Whole words	بشپړې کلمې
+	Nothing found	هېڅ ونه موندل شو
+	E	E
+	N	N
+	S	S
+	W	W
+	B	B
+	DraftCraft	DraftCraft
+	Clear Recent Files	وروستي فایلونه پاکول
+	contains authoring elements. Open in Block Editor?	د جوړونې عناصر لري. د بلاک په سمونګر کې دې پرانیستل شي؟
+	Custom	دودیز
+	Open Recent	وروستي پرانیستل
+	This drawing	دا نقشه
+	Arrow size	د غشي اندازه
+	Dim scale overall	د اندازې ټوله پیمانه
+	Precision	دقت
+	Apply to Layout	په لېاوټ پلي کول
+	Center the plot	پلاټ منځ ته کول
+	Enter block names to extract	د ایستلو لپاره د بلاکونو نومونه ولیکئ
+	Enter geometric characteristic	هندسي ځانګړنه ولیکئ
+	Enter name of LISP file to load	د بارولو لپاره د LISP فایل نوم ولیکئ
+	First corner	لومړی کونج
+	Fit to paper	له کاغذ سره برابرول
+	Landscape	افقي پاڼه
+	Limits	حدونه
+	Opposite corner	مقابل کونج
+	Orientation	لوری
+	Paper size	د کاغذ اندازه
+	Plot area	د پلاټ سیمه
+	Plot object lineweights	د شیانو د کرښې وزنونه پلاټ کول
+	Plot offset	د پلاټ افسیټ
+	Plot transparency	روڼوالی پلاټ کول
+	Portrait	عمودي پاڼه
+	Printer/plotter	چاپګر/پلاټر
+	Window <	کړکۍ <
+	X offset (mm)	X افسیټ (mm)
+	Y offset (mm)	Y افسیټ (mm)
+	AutoLISP (LSP)	AutoLISP (LSP)
+	Angstroms	انګسټروم
+	Architectural	معماري
+	Astronomical Units	ستورپوهنیز واحدونه
+	Centimeters	سانتي متر
+	Decameters	ډېکا متر
+	Decimal	لسیز
+	Decimal Degrees	لسیزې درجې
+	Decimeters	ډېسي متر
+	Deg/Min/Sec	درجه/دقیقه/ثانیه
+	Don't Save	مه خوندي کوئ
+	Drawing Units	د نقشې واحدونه
+	Engineering	انجنیري
+	Feet	فټ
+	Fractional	کسري
+	Gigameters	ګیګا متر
+	Grads	ګراد
+	Hectometers	هکټو متر
+	Inches	انچ
+	Insertion scale	د ورګډولو پیمانه
+	Kilometers	کیلو متر
+	Light Years	نوري کلونه
+	Meters	متر
+	Microinches	مایکرو انچ
+	Microns	مایکرون
+	Miles	میل
+	Millimeters	ملي متر
+	Mils	ملز
+	Nanometers	نانو متر
+	Parsecs	پارسیک
+	Radians	رادیان
+	Sample output	د بېلګې پایله
+	Save changes to {name}?	د {name} بدلونونه خوندي شي؟
+	Scientific	علمي
+	Surveyor's Units	د سروې واحدونه
+	Unitless	بې واحده
+	Units to scale inserted content	د ورګډ شوي منځپانګې د پیمانې واحدونه
+	US Survey Feet	د US سروې فټ
+	US Survey Inch	د US سروې انچ
+	US Survey Mile	د US سروې میل
+	US Survey Yard	د US سروې ګز
+	Yards	ګز
+	Your changes will be lost if you don't save them.	که یې خوندي نه کړئ، ستاسو بدلونونه به له منځه ولاړ شي.
+	Layouts	لېاوټونه
+	Associate	تړل
+	Clip Xref	Xref کلیپ کول
+	Xref Clip Frame	د Xref د کلیپ چوکاټ
+	Minimize	کوچنی کول
+	Maximize	لوی کول
+	Restore Down	بېرته کوچنی کول
+	DraftCraft and the DraftCraft logo are trademarks of DraftCraft Engineering Ventures.	DraftCraft او د DraftCraft لوګو د DraftCraft Engineering Ventures سوداګریزې نښې دي.
+	Conic	مخروطي
+	Spline Fit	د سپلاین برابرول
+	Spline CV	سپلاین CV
+	Specify start point of conic	د مخروطي د پیل ټکی مشخص کړئ
+	Specify apex (where the end tangents meet)	څوکه مشخص کړئ (چېرې چې د پای مماسونه سره ګوري)
+	Specify end point of conic	د مخروطي پای ټکی مشخص کړئ
+	Specify rho or a point on the conic	rho یا پر مخروطي یو ټکی مشخص کړئ
+	Check for Updates...	د تازه معلوماتو کتل...
+	Check for Updates	د تازه معلوماتو کتل
+	Update Available	تازه نسخه شته
+	DraftCraft {version} is available.	DraftCraft {version} شته.
+	You have version {version}.	ستاسو نسخه {version} ده.
+	Do you want to download the update?	غواړئ چې تازه نسخه ښکته کړئ؟
+	What's new	څه نوي دي
+	What's New	څه نوي دي
+	Download	ښکته کول
+	Later	وروسته
+	Skip This Version	دا نسخه پرېښودل
+	DraftCraft is up to date (version {version}).	DraftCraft تازه دی (نسخه {version}).
+	Do you want to install the update now?	غواړئ چې تازه نسخه اوس نصب کړئ؟
+	Update Now	اوس تازه کول
+	Open the release page	د خپرونې پاڼه پرانیستل
+	This copy of DraftCraft can't update itself.	د DraftCraft دا کاپي نشي کولای ځان تازه کړي.
+	Updating DraftCraft	DraftCraft تازه کېږي
+	Update Failed	تازه کول ناکام شول
+	Installing DraftCraft {version}	DraftCraft {version} نصبېږي
+	Downloading: {done} of {total} MB	ښکته کېږي: {done} له {total} MB
+	Installing…	نصبېږي…
+	Starting the download…	ښکته کول پیلېږي…
+	The connection dropped; trying again…	اړیکه پرې شوه؛ بیا هڅه کېږي…
+	DraftCraft {version} is installed.	DraftCraft {version} نصب شو.
+	Restart DraftCraft to use it. If you restart later, it opens the next time you start DraftCraft.	د کارولو لپاره یې DraftCraft بیا پیل کړئ. که وروسته یې بیا پیل کړئ، بل ځل چې DraftCraft پیلوئ پرانیستل کېږي.
+	Restart Now	اوس بیا پیلول
+	The update could not be installed.	تازه نسخه نصب نه شوه.
+	You can download it from the release page instead.	پر ځای یې تاسو کولای شئ له خپرونې پاڼې یې ښکته کړئ.
+	2D Wireframe	2D سیمي چوکاټ
+	Annotate	یادښت
+	Blocks Palette	د بلاکونو پالېټ
+	CAD Standards	د CAD معیارونه
+	Commands	کمانډونه
+	2D Drafting	2D رسم
+	Edit Aliases	بدیل نومونه سمول
+	Image	انځور
+	Palettes	پالېټونه
+	Top	پورته
+	Type a keyword or phrase	یوه کلیدي کلمه یا عبارت ولیکئ
+	Units	واحدونه
+	Workspace	کاري ځای
+	Ribbon	ربن
+	PDF Underlay...	PDF لاندینی پوښ...
+	PDF Import	PDF واردول
+	PDF Underlay	PDF لاندینی پوښ
+	Underlay Layers	د لاندیني پوښ پوړونه
+	Raster Image Reference...	د راسټر انځور حواله...
+	Close Text Editor	د متن سمونګر بندول
+	Image Clip	د انځور کلیپ
+	PDF Clip	PDF کلیپ
+	Image Adjust	د انځور برابرول
+	PDF Adjust	PDF برابرول
+	Adjust...	برابرول...
+	Parameter	پارامیټر
+	Action	کړنه
+	DesignCenter	DesignCenter
+	Tool Palettes	د وسایلو پالېټونه
+	Sheet Set Manager	د پاڼو د سېټ مدیر
+	Type the drawing's path, then press Enter.	د نقشې لار ولیکئ، بیا Enter ووهئ.
+	Drawing file	د نقشې فایل
+	Folder	پوښۍ
+	Linetypes	د کرښې ډولونه
+	Text Styles	د متن سټایلونه
+	Dimension Styles	د اندازې سټایلونه
+	Table Styles	د جدول سټایلونه
+	Multileader Styles	د ملټي لیډر سټایلونه
+	Multiline Styles	د څوکرښې سټایلونه
+	Add to Drawing	نقشې ته زیاتول
+	Create Tool Palette	د وسایلو پالېټ جوړول
+	Nothing of this kind in the file.	په فایل کې له دې ډوله هېڅ نشته.
+	Open a drawing to see its blocks, layers and styles.	د بلاکونو، پوړونو او سټایلونو لیدلو لپاره یوه نقشه پرانیزئ.
+	Delete Palette	پالېټ ړنګول
+	New Palette	نوی پالېټ
+	No tool palettes.	د وسایلو پالېټونه نشته.
+	This palette is empty: add a command below, or make a palette from DesignCenter.	دا پالېټ تش دی: لاندې یو کمانډ زیات کړئ، یا له DesignCenter څخه پالېټ جوړ کړئ.
+	Delete Tool	وسیله ړنګول
+	Add Command	کمانډ زیاتول
+	New Sheet Set...	د پاڼو نوی سېټ...
+	Open Sheet Set...	د پاڼو سېټ پرانیستل...
+	Sheet sets (DCSS)	د پاڼو سېټونه (DCSS)
+	Sheet set file	د پاڼو د سېټ فایل
+	Make or open a sheet set to list its sheets.	د پاڼو د لېست لپاره د پاڼو سېټ جوړ یا پرانیزئ.
+	Add Drawing...	نقشه زیاتول...
+	Publish to PDF...	PDF ته خپرول...
+	No sheets yet: add a drawing's layouts.	لا پاڼې نشته: د یوې نقشې لېاوټونه زیات کړئ.
+	Number	شمېره
+	Title	سرلیک
+	Move Up	پورته وړل
+	Move Down	ښکته وړل
+	Sheet Set (DCSS)	د پاڼو سېټ (DCSS)
+	Close Tool Palettes	د وسایلو پالېټونه بندول
+	Close DesignCenter	DesignCenter بندول
+	Close Sheet Set Manager	د پاڼو د سېټ مدیر بندول
+	Manage Tool Palettes	د وسایلو پالېټونه اداره کول
+	Changes apply at once; Save Current As keeps them in a workspace.	بدلونونه سمدستي پلي کېږي؛ «اوسنی په نوم خوندي کول» یې په یو کاري ځای کې ساتي.
+	Click layers to show only them; Ctrl or Shift adds to the choice.	پر پوړونو کلیک وکړئ چې یوازې هغه وښیي؛ Ctrl یا Shift ټاکنې ته زیاتوي.
+	Current Workspace	اوسنی کاري ځای
+	Customize Interface	انټرفېس دودیزول
+	Customize User Interface	د کارن انټرفېس دودیزول
+	Customize...	دودیزول...
+	Edit Aliases...	بدیل نومونه سمول...
+	Force object color and linetype to ByLayer	د شي رنګ او د کرښې ډول په زور ByLayer ته اړول
+	Geographic Location	جغرافیایي موقعیت
+	Geographic Location...	جغرافیایي موقعیت...
+	Latitude	عرض البلد
+	Longitude	طول البلد
+	North direction	د شمال لوری
+	Layer Translation Mappings	د پوړ د ژباړې نقشې
+	Layer Translator	د پوړ ژباړونکی
+	Layer Translator...	د پوړ ژباړونکی...
+	Layer Walk	د پوړونو ګرځښت
+	Layer Walk...	د پوړونو ګرځښت...
+	Location	موقعیت
+	Set Location	موقعیت ټاکل
+	Remove Location	موقعیت لرې کول
+	The drawing's origin is at this place (WGS 84 degrees).	د نقشې مبدا په دې ځای کې ده (WGS 84 درجې).
+	Map	سمون ورکول
+	New layer name	د نوي پوړ نوم
+	No mappings yet: pick layers on the left, a name on the right, then Map.	لا سمونونه نشته: کیڼ لور ته پوړونه، ښي لور ته یو نوم وټاکئ، بیا سمون ورکول.
+	Translate	ژباړل
+	Translate From	له دې ژباړل
+	Translate To	دې ته ژباړل
+	Restore on exit	د وتلو پر مهال بېرته راوستل
+	Point Cloud	د ټکو ورېځ
+	Point Cloud...	د ټکو ورېځ...
+	Point clouds (XYZ, LAS)	د ټکو ورېځې (XYZ, LAS)
+	ZIP archive	ZIP آرشیف
+	eTransmit	eTransmit
+	eTransmit...	eTransmit...
+	Quick Access Toolbar	د چټک لاسرسي د وسایلو پټۍ
+	Rename	نوم بدلول
+	Reset to Standard	معیاري ته بېرته راګرځول
+	Ribbon Tabs	د ربن ټبونه
+	Save Current As	اوسنی په نوم خوندي کول
+	Save Current As...	اوسنی په نوم خوندي کول...
+	Save Workspace	کاري ځای خوندي کول
+	User Interface	د کارن انټرفېس
+	Workspace Settings	د کاري ځای امستنې
+	Workspace Settings...	د کاري ځای امستنې...
+	Workspace name	د کاري ځای نوم
+	Workspace:	کاري ځای:
+	Workspaces	کاري ځایونه
+	Interface...	انټرفېس...
+	Export Attribute Information...	د اټریبیوټ معلومات صادرول...
+	Import Attribute Information...	د اټریبیوټ معلومات واردول...
+	Export Attributes	اټریبیوټونه صادرول
+	Import Attributes	اټریبیوټونه واردول
+	Text, tab-delimited (TXT)	متن، په ټب بېل شوی (TXT)
+	Import Settings	امستنې واردول
+	Export Settings	امستنې صادرول
+	Import Settings...	امستنې واردول...
+	Export Settings...	امستنې صادرول...
+	DraftCraft settings (TOML)	د DraftCraft امستنې (TOML)
+	Total Area and Length	ټوله مساحت او اوږدوالی
+	Total Area	ټوله مساحت
+	Specify point to place the totals as text	د مجموعو د متن په توګه د ایښودلو ټکی مشخص کړئ
+	Metric	متریک
+	Imperial	امپریال
+	A new drawing in millimeters	په ملي مترونو کې نوې نقشه
+	A new drawing in inches	په انچونو کې نوې نقشه
+	A new drawing in centimeters	په سانتي مترونو کې نوې نقشه
+	Metric (centimetres)	متریک (سانتي متر)
+	Join the ArtCraft Discord…	د ArtCraft Discord سره یوځای شئ…
+	Join us on Discord	په Discord کې له موږ سره یوځای شئ
+	One of the Crafting Apps by the ArtCraft team and community.	د ArtCraft ټیم او ټولنې له Crafting Apps څخه یو.
+	Change	بدلول
+	Multiple Insert	څوګونی ورګډول
+	Ctrl+Enter to apply	د پلي کولو لپاره Ctrl+Enter
+	Edit Text	متن سمول
+	The drawing changed. Close the window and open it again.	نقشه بدله شوه. کړکۍ بنده کړئ او بیا یې پرانیزئ.
+	DView	DView
+	Raster Images	راسټر انځورونه
+	Xref	Xref
+	Backup copies are off, so the current file will be replaced.	ساتونکې کاپي غیرفعالې دي، نو اوسنی فایل به بدل شي.
+	DXF 2010 and earlier keep them. Use Save As to keep them in the drawing.	DXF 2010 او تر هغه پخوانۍ یې ساتي. په نقشه کې د ساتلو لپاره «په بل نوم خوندي کول» وکاروئ.
+	DXF keeps them. Use Save As to keep them in the drawing.	DXF یې ساتي. په نقشه کې د ساتلو لپاره «په بل نوم خوندي کول» وکاروئ.
+	Save Anyway	بیا هم خوندي کول
+	Save cancelled: {path} was not changed.	خوندي کول لغوه شول: {path} بدل نه شو.
+	Saving {name} will remove content	د {name} خوندي کول به ځینې منځپانګه لرې کړي
+	The current file doesn't look whole, so {name} stays as it is and the current file will be replaced.	اوسنی فایل بشپړ نه ښکاري، نو {name} همداسې پاتې کېږي او اوسنی فایل به بدل شي.
+	The current file is kept as {name} until the next save.	اوسنی فایل تر راتلونکي خوندي کولو پورې د {name} په نوم ساتل کېږي.
+	This format can't keep these objects yet: {objects}.	دا بڼه لا دا شیان نشي ساتلای: {objects}.
+	{count} more types	{count} نور ډولونه
+	Additional Tools	نور وسایل
+	Keyboard Shortcuts...	د کیبورډ لنډلارې...
+	Keyboard Shortcuts	د کیبورډ لنډلارې
+	Replaces the shortcut of {commands}	د {commands} لنډلار بدلوي
+	Needs Ctrl, Alt or a function key	Ctrl، Alt یا د فنکشن کیلي ته اړتیا لري
+	Press the keys	کیلي ووهئ
+	Back to DraftCraft's shortcut	د DraftCraft لنډلار ته بېرته
+	A shortcut you give wins over DraftCraft's own. Changes apply at once and are kept for next time.	هغه لنډلار چې تاسو یې ورکوئ د DraftCraft پر خپل لنډلار غالبېږي. بدلونونه سمدستي پلي کېږي او د راتلونکي ځل لپاره ساتل کېږي.
+	Turned off, a right-click while a command runs does what Right-Click Customization sets for Command mode.	که غیرفعال وي، د کمانډ د چلېدو پر مهال ښی کلیک هغه کار کوي چې د ښي کلیک دودیزونه یې د کمانډ حالت لپاره ټاکي.
+	Right-Click Customization...	د ښي کلیک دودیزونه...
+	Right-Click Customization	د ښي کلیک دودیزونه
+	Turn on time-sensitive right-click	وخت ته حساس ښی کلیک فعالول
+	Longer click duration:	د اوږد کلیک موده:
+	milliseconds	ملي ثانیې
+	While a command runs, a quick click is Enter and a longer click opens the shortcut menu.	د کمانډ د چلېدو پر مهال، چټک کلیک Enter دی او اوږد کلیک لنډه مېنو پرانیزي.
+	Default Mode	تلواله حالت
+	No objects selected and no command running:	هېڅ شی نه دی ټاکل شوی او هېڅ کمانډ نه چلېږي:
+	Edit Mode	د سمون حالت
+	Objects selected and no command running:	شیان ټاکل شوي او هېڅ کمانډ نه چلېږي:
+	Repeat last command	وروستی کمانډ تکرارول
+	Shortcut Menu	لنډه مېنو
+	Command Mode	د کمانډ حالت
+	While a command runs:	د کمانډ د چلېدو پر مهال:
+	ENTER	ENTER
+	Shortcut Menu: always enabled	لنډه مېنو: تل فعاله
+	Shortcut Menu: enabled when command options are present	لنډه مېنو: کله چې د کمانډ غوراوي وي فعاله
+	Import: there is no file dialog here; run ALIASEDIT with the file's contents using its text parameter.	واردول: دلته د فایل ډیالوګ نشته؛ ALIASEDIT د فایل له منځپانګې سره د هغه د text پارامیټر په کارولو وچلوئ.
+	Aliases are saved in your DraftCraft profile and survive restarts.	بدیل نومونه ستاسو د DraftCraft په پروفایل کې خوندي کېږي او له بیا پیلېدو وروسته پاتې کېږي.
+	Import…	واردول…
+	Run ALIASEDIT with the file's contents using its text parameter.	ALIASEDIT د فایل له منځپانګې سره د هغه د text پارامیټر په کارولو وچلوئ.
+	Importing a file replaces your {n} aliases, and any changes not applied yet.	د فایل واردول ستاسو {n} بدیل نومونه او هغه بدلونونه چې لا نه دي پلي شوي بدلوي.
+	Import and replace	واردول او بدلول
+	Keep my aliases	زما بدیل نومونه ساتل
+	{n} more warnings; see the command line.	{n} نور خبرداري؛ د کمانډ کرښه وګورئ.
+	Unit	واحد
+	Drawing units: {unit}, {format}	د نقشې واحدونه: {unit}، {format}
+	NEW DRAWING	نوې نقشه
+	OPEN	پرانیستل
+	WORKSPACE	کاري ځای
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	په دې نوم یو بلاک له مخکې شته. بیا دې تعریف شي؟
+	Action Parameters	د کړنې پارامیټرونه
+	Allow exploding	د ټوټه کولو اجازه
+	Allow press and drag for Lasso	د کمند لپاره د کېکاږلو او کش کولو اجازه
+	Annotative	یادښتي
+	Base point	د بنسټ ټکی
+	Behavior	چلند
+	Block unit:	د بلاک واحد:
+	Block:	بلاک:
+	Change Case	د تورو کوچنی او لوی والی بدلول
+	Close the text editor to pick an object for a field.	د فیلډ لپاره د یو شي د ټاکلو لپاره د متن سمونګر بند کړئ.
+	Convert to block	په بلاک اړول
+	Date & Time	نېټه او وخت
+	Delete from drawing	له نقشې ړنګول
+	Destination	منزل
+	Document	لاسوند
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	د لاسي ټاکنې د رسمولو لپاره پر نقشه کش کړئ: ښي لوري ته کړکۍ، کیڼ لوري ته کراسینګ. Space تڼۍ فېنس ته اړوي.
+	Drag to move the text editor	د متن د سمونګر د خوځولو لپاره کش کړئ
+	Editor Settings	د سمونګر تنظیمات
+	Enter to finish	د پای ته رسولو لپاره Enter
+	Export to PDF	PDF ته صادرول
+	Field	فیلډ
+	Field...	فیلډ...
+	Field category:	د فیلډ ډله:
+	Field expression:	د فیلډ افاده:
+	Field names:	د فیلډ نومونه:
+	File name and path:	د فایل نوم او پته:
+	Folders	پوښۍ
+	Folders can't be browsed in the web build.	په وېب نسخه کې پوښۍ نشي کتل کېدای.
+	Format:	بڼه:
+	Hyperlink:	هایپرلینک:
+	Layout Viewports	د لېاوټ ویوپورټونه
+	Linear Parameter	خطي پارامیټر
+	Move Action	د خوځولو کړنه
+	Name:	نوم:
+	Named Views	نوم لرونکي لیدونه
+	No drawings here.	دلته هېڅ نقشه نشته.
+	No objects selected	هېڅ شی نه دی ټاکل شوی
+	No other drawing is open.	بله هېڅ نقشه پرانیستې نه ده.
+	Object:	شی:
+	Objects	شیان
+	Open Drawings	پرانیستې نقشې
+	Open in block editor	د بلاک په سمونګر کې پرانیستل
+	Other	نور
+	Page Setup	د پاڼې تنظیم
+	Pick point	ټکی ټاکل
+	Point Parameter	د ټکي پارامیټر
+	Preview:	مخکتنه:
+	Property:	ځانګړتیا:
+	Redefine	بیا تعریفول
+	Refresh	تازه کول
+	Retain	ساتل
+	Scale uniformly	یوشان پیمانه
+	Show Background	شالید ښودل
+	Show Ruler	خط‌کش ښودل
+	Show Toolbar	د وسایلو پټۍ ښودل
+	Source	سرچینه
+	Stretch Action	د غځولو کړنه
+	Symbol	نښه
+	System variable:	د سیستم متغیر:
+	That drawing is no longer open.	هغه نقشه نور پرانیستې نه ده.
+	The drawings you look at appear here.	هغه نقشې چې تاسو یې ګورئ دلته ښکاري.
+	Up one level	یوه کچه پورته
+	Written to {path}	په {path} کې ولیکل شو
+	none	هېڅ
+	Objects selected: {n}	ټاکل شوي شیان: {n}
+	Insert Field...	فیلډ ورګډول...
+	UPPERCASE	ټول لوی توري
+	lowercase	ټول کوچني توري
+	Remove Formatting	بڼه لرې کول
+	Not equal	نامساوي
+	Almost equal	نږدې مساوي
+	(none)	(هېڅ)
+	Uppercase	لوی توري
+	Lowercase	کوچني توري
+	First capital	لومړی توری لوی
+	Title case	د هر ټکي لومړی توری لوی
+	Name and extension	نوم او پسوند
+	Name only	یوازې نوم
+	Full path	بشپړه پته
+	Current units	اوسني واحدونه
+	Decimal, 0 places	لسیز، 0 ځایونه
+	Decimal, 1 place	لسیز، 1 ځای
+	Decimal, 2 places	لسیز، 2 ځایونه
+	Decimal, 3 places	لسیز، 3 ځایونه
+	Decimal, 4 places	لسیز، 4 ځایونه
+	Dialog Pick	له ډیالوګ څخه ټاکنه
+	Insert View	لید ورګډول
+	VP Layer	د VP پوړ
+	Update Fields	فیلډونه تازه کول
+	2-Point	دوه ټکیز
+	3-Point	درې ټکیز
+	Action Recorder	د کړنو ثبتوونکی
+	Add-ins	اضافې
+	Add/Delete Scales	پیمانې زیاتول/ړنګول
+	Adjust	سمون
+	Adjust Space	واټن سمول
+	Annotation	یادښت
+	Annotation Scaling	د یادښت پیمانه کول
+	Applications	پروګرامونه
+	AutoLISP	AutoLISP
+	Batch Plot	ډله‌ییز پلاټ
+	Blend Curves	د ګډون منحني
+	Block Attribute Manager	د بلاک اټریبیوټ مدیر
+	Block Definition	د بلاک تعریف
+	Clipping	کلیپ کول
+	Collaborate	همکاري
+	Compare	پرتله
+	Convert to MText	څوکرښیز متن ته اړول
+	Copy Clip	کلیپ بورډ ته کاپي
+	Create	جوړول
+	Create Clipping Boundary	د کلیپ پوله جوړول
+	Customization	ځانګړې کول
+	DWG Compare	DWG پرتله
+	Data	معلومات
+	Data Link	د معلوماتو تړنه
+	Dimension Style	د اندازې بڼه
+	Dimensional	اندازه‌ییز
+	Dimensions	اندازې
+	Edit Attribute	اټریبیوټ سمول
+	Edit Attributes	اټریبیوټونه سمول
+	Edit Block	بلاک سمول
+	Explode Attributes	اټریبیوټونه ټوټه کول
+	Export PDF	PDF صادرول
+	Export to DWF/PDF	DWF/PDF ته صادرول
+	Extra Tools	نورې وسیلې
+	Extract Data	معلومات ایستل
+	File Tabs	د فایل ټبونه
+	Find	موندل
+	Find Text	متن موندل
+	Formatting	بڼه ورکول
+	Four	څلور
+	Geometric	هندسي
+	Group Selection On/Off	د ډلې ټاکنه روښانه/بند
+	Hatch Editor	د هېچ سمونګر
+	Inspect	کتنه
+	Interface	انټرفېس
+	Layer States	د پوړ حالتونه
+	Leaders	لیډرونه
+	Load Application	پروګرام پورته کول
+	Manage	مدیریت
+	Manage Attributes	اټریبیوټونه اداره کول
+	Markup	نښه‌ګذاري
+	Menu Bar	د مینو پټه
+	Merge	یوځای کول
+	Model Viewports	د ماډل ویوپورټونه
+	Navigate	ګرځېدل
+	Open Reference	مرجع پرانیستل
+	Open/Save	پرانیستل/خوندي کول
+	Output	وتنه
+	Overkill	تکراري توکي لرې کول
+	Paragraph	پاراګراف
+	Recover	بېرته راګرځول
+	Reference	مرجع
+	Replace Block	بلاک بدلول
+	Run Script	سکرېپټ چلول
+	Scale List	د پیمانو لړ
+	Settings	امستنې
+	Share Drawing	انځور شریکول
+	Single	یو
+	Single Line	یوه کرښه
+	Some phrases aren't translated into {language} yet. Show them in:	ځینې جملې لا {language} ته نه دي ژباړل شوې. هغه پدې کې وښایه:
+	Synchronize	همغږي کول
+	System Variables	د سیستم متغیرونه
+	Table Style	د جدول بڼه
+	Text Angle	د متن زاویه
+	Text Style	د متن بڼه
+	Text Window	د متن کړکۍ
+	Text to Front	متن مخ ته
+	Text to MText	متن څوکرښیز متن ته
+	Tolerance	زغم
+	Two	دوه
+	Unisolate	بېلول لرې کول
+	Unlock	قفل خلاصول
+	Utilities	مرستندویې وسیلې
+	View Cube	د لید مکعب
+	Viewport Configuration	د ویوپورټ جوړښت
+	Viewport Tools	د ویوپورټ وسیلې
+	When a phrase isn't translated, show it in:	کله چې یوه جمله نه وي ژباړل شوې، پدې کې یې وښایه:

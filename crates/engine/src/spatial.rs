@@ -165,7 +165,7 @@ impl SpatialIndex {
         let infinite = chunks.iter().flat_map(|(off, c)| c.infinite.iter().map(move |i| off + i)).collect();
         SpatialIndex {
             store: store.clone(),
-            blocks: d.blocks.clone(),
+            blocks: (*d.blocks).clone(),
             dim_styles: d.dim_styles.clone(),
             dimscale: d.header.f64("DIMSCALE", 1.0),
             anno: anno_key(d),
@@ -315,6 +315,7 @@ mod tests {
             xref_path: None,
             explodable: true,
             units: 0,
+            scale_uniformly: false,
             array: None,
         };
         blk.entities

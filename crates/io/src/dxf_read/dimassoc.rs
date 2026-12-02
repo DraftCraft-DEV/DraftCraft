@@ -8,7 +8,7 @@ use super::{Arc, AssocSnap, Circle, DimAssoc, DimKind, Dimension, Drawing, Entit
 /// dimensions, and for radial or diametric dimensions the single circle reference
 /// ([`radial_links`]). DraftCraft's own xdata links, when present, win.
 pub(super) fn dimassoc(d: &mut Drawing, tags: &[Tag]) {
-    let start = tags.iter().position(|x| x.code == 100 && x.str() == "AcDbDimAssoc").unwrap_or(0);
+    let start = tags.iter().position(|x| x.code == 100 && x.str_ref() == Some("AcDbDimAssoc")).unwrap_or(0);
     let tail = tags.get(start..).unwrap_or(&[]);
     let Some(dim_h) = tail.iter().find(|x| x.code == 330).and_then(|x| Handle::parse_hex(&x.str())) else { return };
     let Some(EntityKind::Dimension(dm)) = d.entity(dim_h).map(|e| &e.kind) else { return };
@@ -66,7 +66,8 @@ pub(super) fn dimassoc(d: &mut Drawing, tags: &[Tag]) {
 /// or arc it measures, by its centre (osnap 3). The definition points are then on that circle,
 /// so the dimension follows its radius or diameter.
 fn radial_links(d: &Drawing, dm: &Dimension, tail: &[Tag]) -> Vec<DimAssoc> {
-    let starts: Vec<usize> = tail.iter().enumerate().filter(|(_, x)| x.code == 1 && x.str() == "AcDbOsnapPointRef").map(|(i, _)| i).take(8).collect();
+    let starts: Vec<usize> =
+        tail.iter().enumerate().filter(|(_, x)| x.code == 1 && x.str_ref() == Some("AcDbOsnapPointRef")).map(|(i, _)| i).take(8).collect();
     for (k, s) in starts.iter().enumerate() {
         let end = starts.get(k + 1).copied().unwrap_or(tail.len());
         let r = T(tail.get(s + 1..end).unwrap_or(&[]));

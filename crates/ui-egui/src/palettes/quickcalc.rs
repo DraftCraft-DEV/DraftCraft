@@ -354,46 +354,49 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui) {
         // Units conversion.
         egui::CollapsingHeader::new(crate::tl!("Units Conversion")).id_salt("qc-units").default_open(true).show(ui, |ui| {
             let tables = st.units(app);
-            egui::Grid::new("qc-units-grid").num_columns(2).spacing(vec2(6.0, 4.0)).show(ui, |ui| {
-                ui.label(crate::tl!("Type"));
-                let kind_label = KINDS.get(st.kind).map_or("", |k| k.1);
-                craft_ui::ComboBox::from_id_salt("qc-kind").selected_text(crate::i18n::t(kind_label)).show_ui(ui, |ui| {
-                    for (i, (_, label)) in KINDS.iter().enumerate() {
-                        if ui.selectable_label(st.kind == i, crate::i18n::t(label)).clicked() {
-                            st.kind = i;
-                            st.default_pair();
-                            st.conv_result.clear();
-                        }
-                    }
-                });
-                ui.end_row();
-                let list = tables.get(st.kind).map(|(_, l)| l.clone()).unwrap_or_default();
-                for (label, salt, which) in [(crate::tl!("From"), "qc-from", 0), (crate::tl!("To"), "qc-to", 1)] {
-                    ui.label(label);
-                    let sel = if which == 0 { &mut st.from } else { &mut st.to };
-                    let shown = list.get(*sel).map(|u| u.1.clone()).unwrap_or_default();
-                    craft_ui::ComboBox::from_id_salt(salt).selected_text(shown).show_ui(ui, |ui| {
-                        for (i, (_, sym)) in list.iter().enumerate() {
-                            if ui.selectable_label(*sel == i, sym).clicked() {
-                                *sel = i;
+            crate::rtl::grid(ui, |ui| {
+                egui::Grid::new("qc-units-grid").num_columns(2).spacing(vec2(6.0, 4.0)).show(ui, |ui| {
+                    ui.label(crate::tl!("Type"));
+                    let kind_label = KINDS.get(st.kind).map_or("", |k| k.1);
+                    craft_ui::ComboBox::from_id_salt("qc-kind").selected_text(crate::i18n::t(kind_label)).show_ui(ui, |ui| {
+                        for (i, (_, label)) in KINDS.iter().enumerate() {
+                            if ui.selectable_label(st.kind == i, crate::i18n::t(label)).clicked() {
+                                st.kind = i;
+                                st.default_pair();
+                                st.conv_result.clear();
                             }
                         }
                     });
                     ui.end_row();
-                }
-                value_row(ui, &mut st.conv_value);
-                ui.end_row();
-                if ui.button(crate::tl!("Convert")).clicked() {
-                    st.convert(app);
-                }
-                if !st.conv_result.is_empty() {
-                    let r = ui
-                        .add(egui::Label::new(RichText::new(&st.conv_result).font(crate::theme::mono()).color(t.accent)).sense(egui::Sense::click()));
-                    if r.clicked() {
-                        st.input.push_str(&st.conv_result);
+                    let list = tables.get(st.kind).map(|(_, l)| l.clone()).unwrap_or_default();
+                    for (label, salt, which) in [(crate::tl!("From"), "qc-from", 0), (crate::tl!("To"), "qc-to", 1)] {
+                        ui.label(label);
+                        let sel = if which == 0 { &mut st.from } else { &mut st.to };
+                        let shown = list.get(*sel).map(|u| u.1.clone()).unwrap_or_default();
+                        craft_ui::ComboBox::from_id_salt(salt).selected_text(shown).show_ui(ui, |ui| {
+                            for (i, (_, sym)) in list.iter().enumerate() {
+                                if ui.selectable_label(*sel == i, sym).clicked() {
+                                    *sel = i;
+                                }
+                            }
+                        });
+                        ui.end_row();
                     }
-                }
-                ui.end_row();
+                    value_row(ui, &mut st.conv_value);
+                    ui.end_row();
+                    if ui.button(crate::tl!("Convert")).clicked() {
+                        st.convert(app);
+                    }
+                    if !st.conv_result.is_empty() {
+                        let r = ui.add(
+                            egui::Label::new(RichText::new(&st.conv_result).font(crate::theme::mono()).color(t.accent)).sense(egui::Sense::click()),
+                        );
+                        if r.clicked() {
+                            st.input.push_str(&st.conv_result);
+                        }
+                    }
+                    ui.end_row();
+                })
             });
         });
         // Variables: click one to put its name into the expression.

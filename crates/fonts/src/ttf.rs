@@ -103,7 +103,11 @@ impl Face {
         let Some(f) = self.font() else { return Vec::new() };
         [skrifa::string::StringId::FAMILY_NAME, skrifa::string::StringId::TYPOGRAPHIC_FAMILY_NAME, skrifa::string::StringId::FULL_NAME]
             .into_iter()
-            .flat_map(|id| f.localized_strings(id).map(|s| norm(&s.to_string())).collect::<Vec<_>>())
+            // A name table can hold many records that point at one big string: at most
+            // MAX_NAME_RECORDS per name id, each decoded only up to MAX_NAME_CHARS characters.
+            .flat_map(|id| {
+                f.localized_strings(id).take(MAX_NAME_RECORDS).map(|s| norm(&s.chars().take(MAX_NAME_CHARS).collect::<String>())).collect::<Vec<_>>()
+            })
             .collect()
     }
 }
@@ -118,6 +122,10 @@ pub fn faces(bytes: &Arc<Vec<u8>>) -> Vec<Face> {
 }
 
 const MAX_FACES_PER_FILE: u32 = 32;
+/// Name records read per name id of a face, and characters read of each: real fonts have a few
+/// dozen short ones.
+const MAX_NAME_RECORDS: usize = 64;
+const MAX_NAME_CHARS: usize = 256;
 /// Bounds of the missing-glyph search: files loaded, bytes loaded, faces checked per character.
 const MAX_FALLBACK_FILES: usize = 24;
 const MAX_FALLBACK_BYTES: usize = 160 << 20;
@@ -184,7 +192,7 @@ const HEBREW_FALLBACK: &[&str] = &["notosanshebrew", "notoserifhebrew", "arial",
 /// marks need. First the Windows faces Thai drawings are laid out with (Cordia New, Angsana New,
 /// Browallia New: Thai SHX fonts such as `cordia2.shx` copy their design and widths, so text
 /// keeps its fit in title blocks and tables), then IBM Plex Sans Thai (installed, or embedded
-/// from craft-fonts, which makes it the web build's Thai font), then Noto and the fonts each OS
+/// from craft-fonts), then Noto and the fonts each OS
 /// ships (macOS Thonburi and Sukhumvit, Windows Leelawadee and Tahoma, the Linux TLWG fonts).
 /// Matched as parts of file names: `angsa` and `browa` find both today's Windows collections
 /// (`angsana.ttc`, `browalia.ttc`) and the older single faces (`angsa.ttf`, `browab.ttf`).
@@ -1125,11 +1133,25 @@ pub(crate) fn fallback_glyph(c: char) -> Option<Arc<GlyphOutline>> {
     Some(glyph(&f, c)).filter(|g| g.mapped)
 }
 
-/// The glyph of `c` in `face`, or from a fallback font when `face` lacks it.
+/// Characters that draw the same sign as `c` in fonts that lack `c`, best first. The diameter
+/// sign (⌀, U+2300, what `%%c` decodes to) is in almost no TrueType font, while nearly all have
+/// Ø (U+00D8), which drafting uses for it; ∅ (U+2205) is the next best.
+fn look_alikes(c: char) -> &'static [char] {
+    match c {
+        '\u{2300}' => &['\u{00D8}', '\u{2205}'],
+        _ => &[],
+    }
+}
+
+/// The glyph of `c` in `face`; when `face` lacks it, a look-alike in the same face (so the sign
+/// matches the text around it), then `c` from a fallback font. Only then the missing-glyph box.
 fn glyph_or_fallback(face: &Face, c: char) -> Arc<GlyphOutline> {
     let g = glyph(face, c);
     if g.mapped || c.is_whitespace() {
         return g;
+    }
+    if let Some(alike) = look_alikes(c).iter().map(|&a| glyph(face, a)).find(|a| a.mapped) {
+        return alike;
     }
     fallback_glyph(c).unwrap_or(g)
 }

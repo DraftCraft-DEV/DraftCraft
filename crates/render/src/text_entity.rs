@@ -12,7 +12,16 @@ pub fn style_font(ts: &draftcraft_doc::TextStyle) -> draftcraft_fonts::TextFont 
 }
 
 /// Shape a TEXT / ATTRIB / ATTDEF with its style's font and generation flags.
+/// The most characters of one text that are shaped and drawn: a DWG field holds 65,535, and a
+/// longer text (a hostile file can hold a 100 MB line) would otherwise allocate hundreds of bytes
+/// per character before any display budget applies. The rest of the text is not drawn.
+pub const MAX_SHAPED_CHARS: usize = 65_536;
+
 pub fn place_text_entity(d: &Drawing, t: &draftcraft_doc::Text, value: &str) -> (draftcraft_fonts::Shaped, Bounds2) {
+    let value = match value.char_indices().nth(MAX_SHAPED_CHARS) {
+        Some((end, _)) => value.get(..end).unwrap_or(value),
+        None => value,
+    };
     let ts = text_style(d, &t.style);
     let font = style_font(&ts);
     let (h, v) = align(t.halign, t.valign);

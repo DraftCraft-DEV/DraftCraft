@@ -150,6 +150,45 @@ pub fn set_current(app: &mut CadApp, name: &str) -> Result<Value, String> {
     Ok(listing(app))
 }
 
+/// The workspace switching menu under `resp`, the same from the Quick Access Toolbar's list and
+/// from the status bar's Workspace Switching button: the workspaces (choosing one makes it
+/// current), then Save Current As, Workspace Settings, Customize and Reset Palettes. Returns the
+/// command a menu entry asks for, to run once the frame's drawing is done.
+pub fn switch_menu(app: &mut CadApp, resp: &egui::Response) -> Option<&'static str> {
+    let current = current(app);
+    let names = names(app);
+    let mut switch_to: Option<String> = None;
+    let mut command = None;
+    egui::Popup::menu(resp).show(|ui| {
+        for n in &names {
+            let label = match built_in(n) {
+                Some(b) => crate::i18n::t(b).to_string(),
+                None => n.clone(),
+            };
+            if ui.selectable_label(*n == current, label).clicked() && *n != current {
+                switch_to = Some(n.clone());
+                ui.close();
+            }
+        }
+        show_unavailable(app, ui);
+        ui.separator();
+        for (label, cmd) in
+            [("Save Current As...", "wssave"), ("Workspace Settings...", "wssettings"), ("Customize...", "cui"), ("Reset Palettes", "ui.dock.reset")]
+        {
+            if ui.button(crate::i18n::t(label)).clicked() {
+                command = Some(cmd);
+                ui.close();
+            }
+        }
+    });
+    if let Some(n) = switch_to
+        && let Err(e) = set_current(app, &n)
+    {
+        app.set_status(e);
+    }
+    command
+}
+
 /// Save the interface as it is now as workspace `name` (replacing one of that name) and make it
 /// current.
 pub fn save_as(app: &mut CadApp, name: &str) -> Result<Value, String> {
@@ -299,104 +338,106 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
     let t = Tokens::get();
     let mut todo: Vec<(&str, Value)> = Vec::new();
     egui::Window::new(crate::tl!("Customize User Interface")).open(open).collapsible(false).resizable(true).default_width(560.0).show(ctx, |ui| {
-        ui.columns(3, |cols| {
-            // Workspaces.
-            cols[0].strong(crate::tl!("Workspaces"));
-            let cur = current(app);
-            for n in names(app) {
-                let label = if n == cur { format!("{n}  ✓") } else { n.clone() };
-                if cols[0].selectable_label(st.selected.as_deref() == Some(&n), label).clicked() {
-                    st.selected = Some(n.clone());
-                }
-            }
-            cols[0].add_space(4.0);
-            let sel = st.selected.clone();
-            cols[0].horizontal_wrapped(|ui| {
-                if ui.add_enabled(sel.is_some(), egui::Button::new(crate::tl!("Set Current"))).clicked()
-                    && let Some(n) = &sel
-                {
-                    todo.push(("workspace", json!({ "operation": "setCurrent", "name": n })));
-                }
-                let deletable = sel.as_deref().is_some_and(|n| (built_in(n).is_none() || find(app, n).is_some()) && n != cur);
-                if ui.add_enabled(deletable, egui::Button::new(crate::tl!("Delete"))).clicked()
-                    && let Some(n) = &sel
-                {
-                    todo.push(("workspace", json!({ "operation": "delete", "name": n })));
-                    st.selected = None;
-                }
-            });
-            cols[0].add(egui::TextEdit::singleline(&mut st.new_name).hint_text(crate::tl!("Workspace name")));
-            cols[0].horizontal_wrapped(|ui| {
-                let named = !st.new_name.trim().is_empty();
-                if ui.add_enabled(named, egui::Button::new(crate::tl!("Save Current As"))).clicked() {
-                    todo.push(("workspace", json!({ "operation": "saveAs", "name": st.new_name.trim() })));
-                }
-                let renamable = named && sel.as_deref().is_some_and(|n| built_in(n).is_none());
-                if ui.add_enabled(renamable, egui::Button::new(crate::tl!("Rename"))).clicked()
-                    && let Some(n) = &sel
-                {
-                    todo.push(("workspace", json!({ "operation": "rename", "name": n, "to": st.new_name.trim() })));
-                    st.selected = Some(st.new_name.trim().to_string());
-                }
-            });
-
-            // Quick Access Toolbar.
-            cols[1].strong(crate::tl!("Quick Access Toolbar"));
-            let qat = crate::ribbon::qat_ids(app);
-            let mut changed: Option<Vec<String>> = None;
-            for (i, id) in qat.iter().enumerate() {
-                cols[1].horizontal(|ui| {
-                    let label = draftcraft_engine::find_command(id).map(|c| crate::i18n::t(c.label).to_string()).unwrap_or_else(|| id.clone());
-                    ui.label(label);
-                    if ui.small_button("▲").on_hover_text(crate::tl!("Move Up")).clicked() && i > 0 {
-                        let mut q = qat.clone();
-                        q.swap(i, i - 1);
-                        changed = Some(q);
+        crate::rtl::body(ui, |ui| {
+            ui.columns(3, |cols| {
+                // Workspaces.
+                cols[0].strong(crate::tl!("Workspaces"));
+                let cur = current(app);
+                for n in names(app) {
+                    let label = if n == cur { format!("{n}  ✓") } else { n.clone() };
+                    if cols[0].selectable_label(st.selected.as_deref() == Some(&n), label).clicked() {
+                        st.selected = Some(n.clone());
                     }
-                    if ui.small_button("×").on_hover_text(crate::tl!("Remove")).clicked() {
+                }
+                cols[0].add_space(4.0);
+                let sel = st.selected.clone();
+                cols[0].horizontal_wrapped(|ui| {
+                    if ui.add_enabled(sel.is_some(), egui::Button::new(crate::tl!("Set Current"))).clicked()
+                        && let Some(n) = &sel
+                    {
+                        todo.push(("workspace", json!({ "operation": "setCurrent", "name": n })));
+                    }
+                    let deletable = sel.as_deref().is_some_and(|n| (built_in(n).is_none() || find(app, n).is_some()) && n != cur);
+                    if ui.add_enabled(deletable, egui::Button::new(crate::tl!("Delete"))).clicked()
+                        && let Some(n) = &sel
+                    {
+                        todo.push(("workspace", json!({ "operation": "delete", "name": n })));
+                        st.selected = None;
+                    }
+                });
+                cols[0].add(egui::TextEdit::singleline(&mut st.new_name).hint_text(crate::tl!("Workspace name")));
+                cols[0].horizontal_wrapped(|ui| {
+                    let named = !st.new_name.trim().is_empty();
+                    if ui.add_enabled(named, egui::Button::new(crate::tl!("Save Current As"))).clicked() {
+                        todo.push(("workspace", json!({ "operation": "saveAs", "name": st.new_name.trim() })));
+                    }
+                    let renamable = named && sel.as_deref().is_some_and(|n| built_in(n).is_none());
+                    if ui.add_enabled(renamable, egui::Button::new(crate::tl!("Rename"))).clicked()
+                        && let Some(n) = &sel
+                    {
+                        todo.push(("workspace", json!({ "operation": "rename", "name": n, "to": st.new_name.trim() })));
+                        st.selected = Some(st.new_name.trim().to_string());
+                    }
+                });
+
+                // Quick Access Toolbar.
+                cols[1].strong(crate::tl!("Quick Access Toolbar"));
+                let qat = crate::ribbon::qat_ids(app);
+                let mut changed: Option<Vec<String>> = None;
+                for (i, id) in qat.iter().enumerate() {
+                    cols[1].horizontal(|ui| {
+                        let label = draftcraft_engine::find_command(id).map(|c| crate::i18n::t(c.label).to_string()).unwrap_or_else(|| id.clone());
+                        ui.label(label);
+                        if ui.small_button("▲").on_hover_text(crate::tl!("Move Up")).clicked() && i > 0 {
+                            let mut q = qat.clone();
+                            q.swap(i, i - 1);
+                            changed = Some(q);
+                        }
+                        if ui.small_button("×").on_hover_text(crate::tl!("Remove")).clicked() {
+                            let mut q = qat.clone();
+                            q.remove(i);
+                            changed = Some(q);
+                        }
+                    });
+                }
+                cols[1].horizontal(|ui| {
+                    ui.add(egui::TextEdit::singleline(&mut st.add_command).hint_text(crate::tl!("Command")).desired_width(90.0));
+                    if ui.button(crate::tl!("Add")).clicked() && !st.add_command.trim().is_empty() {
                         let mut q = qat.clone();
-                        q.remove(i);
+                        q.push(st.add_command.trim().to_ascii_lowercase());
                         changed = Some(q);
                     }
                 });
-            }
-            cols[1].horizontal(|ui| {
-                ui.add(egui::TextEdit::singleline(&mut st.add_command).hint_text(crate::tl!("Command")).desired_width(90.0));
-                if ui.button(crate::tl!("Add")).clicked() && !st.add_command.trim().is_empty() {
-                    let mut q = qat.clone();
-                    q.push(st.add_command.trim().to_ascii_lowercase());
-                    changed = Some(q);
+                if cols[1].button(crate::tl!("Reset to Standard")).clicked() {
+                    todo.push(("ui.cui", json!({ "qat": null })));
+                }
+                if let Some(q) = changed {
+                    todo.push(("ui.cui", json!({ "qat": q })));
+                }
+
+                // Ribbon tabs.
+                cols[2].strong(crate::tl!("Ribbon Tabs"));
+                let hidden = app.ui.hidden_tabs.clone();
+                for tab in crate::ribbon::tab_names() {
+                    let mut shown = !hidden.iter().any(|h| h == tab);
+                    if cols[2].checkbox(&mut shown, crate::i18n::t(tab)).changed() {
+                        let mut h: Vec<String> = hidden.iter().filter(|x| *x != tab).cloned().collect();
+                        if !shown {
+                            h.push(tab.to_string());
+                        }
+                        todo.push(("ui.cui", json!({ "hiddenTabs": h })));
+                    }
+                }
+                cols[2].add_space(6.0);
+                if cols[2].button(crate::tl!("Edit Aliases...")).clicked() {
+                    todo.push(("aliasedit", Value::Null));
                 }
             });
-            if cols[1].button(crate::tl!("Reset to Standard")).clicked() {
-                todo.push(("ui.cui", json!({ "qat": null })));
+            if let Some(e) = &st.error {
+                ui.colored_label(t.warn, e);
             }
-            if let Some(q) = changed {
-                todo.push(("ui.cui", json!({ "qat": q })));
-            }
-
-            // Ribbon tabs.
-            cols[2].strong(crate::tl!("Ribbon Tabs"));
-            let hidden = app.ui.hidden_tabs.clone();
-            for tab in crate::ribbon::tab_names() {
-                let mut shown = !hidden.iter().any(|h| h == tab);
-                if cols[2].checkbox(&mut shown, crate::i18n::t(tab)).changed() {
-                    let mut h: Vec<String> = hidden.iter().filter(|x| *x != tab).cloned().collect();
-                    if !shown {
-                        h.push(tab.to_string());
-                    }
-                    todo.push(("ui.cui", json!({ "hiddenTabs": h })));
-                }
-            }
-            cols[2].add_space(6.0);
-            if cols[2].button(crate::tl!("Edit Aliases...")).clicked() {
-                todo.push(("aliasedit", Value::Null));
-            }
-        });
-        if let Some(e) = &st.error {
-            ui.colored_label(t.warn, e);
-        }
-        ui.label(egui::RichText::new(crate::tl!("Changes apply at once; Save Current As keeps them in a workspace.")).color(t.text_dim));
+            ui.label(egui::RichText::new(crate::tl!("Changes apply at once; Save Current As keeps them in a workspace.")).color(t.text_dim));
+        })
     });
     for (cmd, p) in todo {
         let r = if p.is_null() {

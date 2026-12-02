@@ -130,7 +130,9 @@ fn object_option_converts_polylines() {
     assert_eq!(doc.model.iter().count(), 1, "converted in place");
     let EntityKind::Spline(sp) = last(&s) else { panic!("not converted") };
     assert_eq!(sp.fit.len(), n);
-    assert!(sp.eval(0.0).near(Vec2::ZERO, 1e-9) && sp.eval(1.0).near(Vec2::new(30.0, 10.0), 1e-9));
+    // Chord-length knots run over the length of the fit points, not 0..1.
+    let (lo, hi) = sp.domain();
+    assert!(sp.eval(lo).near(Vec2::ZERO, 1e-9) && sp.eval(hi).near(Vec2::new(30.0, 10.0), 1e-9));
 
     // JSON form: a closed polyline becomes a closed spline; arcs are refused.
     let sq = s.execute("pline", &json!({"vertices": [[0, 20], [10, 20], [10, 30], [0, 30]], "closed": true})).unwrap()["handle"].clone();

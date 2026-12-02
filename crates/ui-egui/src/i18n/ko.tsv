@@ -1258,3 +1258,96 @@ menu	Modify	수정
 	Text to find	Text to find
 	Whole words	Whole words
 	Nothing found	Nothing found
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	이 이름의 블록이 이미 있습니다. 재정의할까요?
+	Action Parameters	동작 매개변수
+	Allow exploding	분해 허용
+	Allow press and drag for Lasso	누르고 끌어서 올가미 선택 허용
+	Annotative	주석
+	Base point	기준점
+	Behavior	동작 방식
+	Block unit:	블록 단위:
+	Block:	블록:
+	Change Case	대소문자 변경
+	Close the text editor to pick an object for a field.	필드에 사용할 객체를 선택하려면 문자 편집기를 닫으세요.
+	Convert to block	블록으로 변환
+	Date & Time	날짜 및 시간
+	Delete from drawing	도면에서 삭제
+	Destination	대상
+	Document	문서
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	도면 위를 끌어 자유곡선으로 선택 영역을 그리세요. 오른쪽으로 끌면 창 선택, 왼쪽으로 끌면 교차 선택입니다. Space 키를 누르면 울타리로 전환됩니다.
+	Drag to move the text editor	끌어서 문자 편집기 이동
+	Editor Settings	편집기 설정
+	Enter to finish	Enter로 완료
+	Export to PDF	PDF로 내보내기
+	Field	필드
+	Field...	필드...
+	Field category:	필드 범주:
+	Field expression:	필드 표현식:
+	Field names:	필드 이름:
+	File name and path:	파일 이름 및 경로:
+	Folders	폴더
+	Folders can't be browsed in the web build.	웹 버전에서는 폴더를 찾아볼 수 없습니다.
+	Format:	형식:
+	Hyperlink:	하이퍼링크:
+	Layout Viewports	배치 뷰포트
+	Linear Parameter	선형 매개변수
+	Move Action	이동 동작
+	Name:	이름:
+	Named Views	명명된 뷰
+	No drawings here.	여기에 도면이 없습니다.
+	No objects selected	선택된 객체 없음
+	No other drawing is open.	열려 있는 다른 도면이 없습니다.
+	Object:	객체:
+	Objects	객체
+	Open Drawings	열린 도면
+	Open in block editor	블록 편집기에서 열기
+	Other	기타
+	Page Setup	페이지 설정
+	Pick point	점 선택
+	Point Parameter	점 매개변수
+	Preview:	미리보기:
+	Property:	특성:
+	Redefine	재정의
+	Refresh	새로 고침
+	Retain	유지
+	Scale uniformly	균일하게 축척
+	Show Background	배경 표시
+	Show Ruler	눈금자 표시
+	Show Toolbar	도구막대 표시
+	Source	원본
+	Stretch Action	신축 동작
+	Symbol	기호
+	System variable:	시스템 변수:
+	That drawing is no longer open.	해당 도면은 더 이상 열려 있지 않습니다.
+	The drawings you look at appear here.	살펴본 도면이 여기에 표시됩니다.
+	Up one level	한 수준 위로
+	Written to {path}	기록 위치: {path}
+	none	없음
+	Objects selected: {n}	선택된 객체: {n}개
+	Insert Field...	필드 삽입...
+	UPPERCASE	모두 대문자
+	lowercase	모두 소문자
+	Remove Formatting	서식 제거
+	Not equal	같지 않음
+	Almost equal	거의 같음
+	(none)	(없음)
+	Uppercase	대문자
+	Lowercase	소문자
+	First capital	첫 글자만 대문자
+	Title case	단어 첫 글자 대문자
+	Name and extension	이름 및 확장자
+	Name only	이름만
+	Full path	전체 경로
+	Current units	현재 단위
+	Decimal, 0 places	십진, 소수점 0자리
+	Decimal, 1 place	십진, 소수점 1자리
+	Decimal, 2 places	십진, 소수점 2자리
+	Decimal, 3 places	십진, 소수점 3자리
+	Decimal, 4 places	십진, 소수점 4자리
+	Layouts	배치
+	Dialog Pick	대화상자 선택
+	Insert View	뷰 삽입
+	VP Layer	뷰포트 도면층
+	Update Fields	필드 업데이트
+	Type a keyword or phrase	키워드 또는 문구 입력

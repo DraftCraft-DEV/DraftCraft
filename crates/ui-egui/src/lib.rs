@@ -8,20 +8,21 @@
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 #![forbid(unsafe_code)]
 
-/// DraftCraft's identity for the update check: its GitHub repository (`SkryxDev/DraftCraft`), whose
+/// DraftCraft's identity for the update check: its GitHub repository (`DraftCraft-DEV/DraftCraft`), whose
 /// newest release [`updates_ui`] offers, with its 128 px icon and accent colour.
 #[cfg(not(target_arch = "wasm32"))]
 pub const UPDATE_APP: craft_update::app::App = craft_update::app::App {
     icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/dev.skryx.draftcraft.png")),
     accent: Some([0x3e, 0xa6, 0xe8]),
     developer: "SkryxDev",
-    ..craft_update::app::App::new("draftcraft", "DraftCraft", "Computer-aided design and drafting", "SkryxDev/DraftCraft")
+    ..craft_update::app::App::new("draftcraft", "DraftCraft", "Computer-aided design and drafting", "DraftCraft-DEV/DraftCraft")
 };
 
 pub mod aliasdlg;
 pub mod animation;
 pub mod autosave;
 pub mod bedit;
+pub mod blockdlg;
 pub mod brand;
 pub mod canvas;
 pub mod capture;
@@ -36,6 +37,7 @@ pub mod dialogs;
 pub mod docking;
 pub mod fault;
 // The Find and Replace window behind the FIND command.
+pub mod fielddlg;
 pub mod finddlg;
 pub mod hatchdlg;
 mod mtext_editor;
@@ -62,6 +64,7 @@ pub mod parametric;
 pub mod plotstyles;
 pub mod quick;
 pub mod ribbon;
+pub mod rtl;
 pub mod save_loss;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod self_update;
@@ -77,6 +80,7 @@ pub mod window_frame;
 pub mod workspaces;
 
 pub mod exchange;
+pub mod web_fonts;
 
 use std::path::Path;
 use std::sync::mpsc::Receiver;
@@ -100,6 +104,9 @@ pub struct UiState {
     pub docking: docking::Workspace,
 
     pub interface_language: i18n::Preference,
+    /// For a close-call language ([`i18n::close_call`]), the user's answer: the related language's
+    /// code or "en". A language not in the map was not asked yet and falls back to English.
+    pub interface_fallback: std::collections::BTreeMap<String, String>,
     pub show_toolsets: bool,
     pub show_palettes: bool,
     pub show_toolbar: bool,
@@ -206,6 +213,7 @@ impl Default for UiState {
             docking: docking::default_workspace(),
 
             interface_language: i18n::Preference::default(),
+            interface_fallback: std::collections::BTreeMap::new(),
             // The Windows layout: the ribbon on top, no Tool Sets or docked palettes (they open
             // from the ribbon's View tab).
             show_toolsets: false,
@@ -257,6 +265,11 @@ pub struct Services {
     /// The host has no file system to read a path from (the browser): a dropped file's contents
     /// are what it loads, and APPLOAD says so instead of asking for a name it cannot read.
     pub no_file_system: bool,
+    /// Download a file the page names (a path relative to it), then call back with its bytes or
+    /// why it failed. The web build gets the interface fonts this way ([`web_fonts`]); `None`
+    /// on the desktop, which reads installed fonts instead.
+    #[allow(clippy::type_complexity)]
+    pub fetch: Option<Box<dyn Fn(&str, Box<dyn FnOnce(Result<Vec<u8>, String>)>)>>,
 }
 
 pub struct CadApp {
@@ -318,6 +331,11 @@ pub struct CadApp {
     pub frame_cap: Option<gpu::FrameCap>,
     /// Language whose interface fonts are installed (`None` until the first frame).
     fonts_language: Option<&'static str>,
+    /// The set of downloaded web fonts those interface fonts were installed with ([`web_fonts`]).
+    fonts_generation: u64,
+    /// A language whose web font was asked for, to say once it has come whether it shows the
+    /// language ([`web_fonts`]).
+    pub(crate) web_font_wait: Option<&'static str>,
     /// Language last given to egui (and so to the AccessKit root; `None` until the first frame).
     shown_language: Option<&'static str>,
     /// The theme last installed into egui (`None` until the first frame).
@@ -355,6 +373,14 @@ pub struct CadApp {
     pub alias_dlg: Option<aliasdlg::AliasDlgState>,
     /// The Hatch and Gradient dialog while open or picking ([`hatchdlg`]).
     pub hatch_dlg: Option<hatchdlg::HatchDlgState>,
+    /// The Field dialog while open or picking ([`fielddlg`]).
+    pub field_dlg: Option<fielddlg::FieldDlgState>,
+    /// A field code the Field dialog hands the in-place text editor, which puts it at its caret.
+    pub field_insert: Option<String>,
+    /// The Block Definition dialog's choices while it is open (or picking in the drawing).
+    pub block_dlg: Option<blockdlg::BlockDlgState>,
+    /// The Write Block dialog's choices while it is open (or picking in the drawing).
+    pub wblock_dlg: Option<blockdlg::WblockDlgState>,
     /// The Edit Block Definition dialog ([`bedit`]).
     pub bedit: bedit::State,
     /// The contextual ribbon tab shown and the tab before it ([`ribbon::context`]).
@@ -402,6 +428,8 @@ impl CadApp {
             #[cfg(not(target_arch = "wasm32"))]
             frame_cap: None,
             fonts_language: None,
+            fonts_generation: 0,
+            web_font_wait: None,
             shown_language: None,
             shown_theme: None,
             shown_follows_system: false,
@@ -421,6 +449,10 @@ impl CadApp {
             autosave_notice: None,
             alias_dlg: None,
             hatch_dlg: None,
+            field_dlg: None,
+            block_dlg: None,
+            wblock_dlg: None,
+            field_insert: None,
             bedit: bedit::State::default(),
             ribbon_context: ribbon::context::State::default(),
             #[cfg(not(target_arch = "wasm32"))]
@@ -431,6 +463,14 @@ impl CadApp {
 
     /// The interface language shown: the chosen one, or English when this computer has no font
     /// for it (Chinese or Korean without a suitable font would be boxes).
+    /// Whether the user chose the related language over English for the shown language's missing
+    /// strings ([`i18n::close_call`]).
+    pub fn fallback_related(&self) -> bool {
+        let l = self.language();
+        // Only where its letters can be drawn (Somali's related language is written in Arabic script).
+        i18n::close_call(l).is_some_and(|r| self.ui.interface_fallback.get(l).is_some_and(|c| c == r) && theme::can_show(r))
+    }
+
     pub fn language(&self) -> &'static str {
         let l = self.ui.interface_language.resolve(&self.system_languages);
         if theme::can_show(l) { l } else { "en" }
@@ -534,6 +574,7 @@ impl CadApp {
             "theme": self.ui.theme.as_str(),
             "animations": self.ui.animations.as_str(),
             "interfaceLanguage": self.ui.interface_language.code(),
+            "interfaceFallback": self.ui.interface_fallback,
             "saveFormat": self.ui.save_format.as_str(),
             "saveVersion": self.ui.save_version,
             "quickcalc": self.quickcalc.prefs(),
@@ -574,6 +615,16 @@ impl CadApp {
         }
         if let Some(l) = v.get("interfaceLanguage").and_then(Value::as_str).and_then(i18n::Preference::parse) {
             self.ui.interface_language = l;
+        }
+        if let Some(m) = v.get("interfaceFallback").and_then(Value::as_object) {
+            // Only answers that are still valid: a close-call language and its related one or English.
+            for (lang, choice) in m.iter().take(64) {
+                if let Some(c) = choice.as_str()
+                    && i18n::close_call(lang).is_some_and(|r| c == r || c == "en")
+                {
+                    self.ui.interface_fallback.insert(lang.clone(), c.to_string());
+                }
+            }
         }
         if let Some(f) = v.get("saveFormat").and_then(Value::as_str).and_then(SaveFormat::parse) {
             self.ui.save_format = f;
@@ -754,11 +805,15 @@ impl CadApp {
         self.gpu_fault_tick(ctx);
         managers::plot_window_resume(self, ctx);
         hatchdlg::resume(self);
+        fielddlg::resume(self);
+        blockdlg::resume(self);
         options::config_imported(self);
         // What follows is frame work, once per layout frame or hidden tick.
         if ctx.current_pass_index() != 0 {
             return;
         }
+        #[cfg(not(target_arch = "wasm32"))]
+        window_frame::sync_os_title(self, ctx);
         if self.restore_modifiers.is_some() {
             ctx.request_repaint();
         }
@@ -870,7 +925,7 @@ impl CadApp {
         // The settled geometry and ppp of this pass, before drawing and after the frame's saved
         // interface zoom was applied (egui applies a new zoom at the start of a pass).
         capture::note_pass_geometry(self, &ctx);
-        i18n::with_language(self.language(), || self.draw(ui));
+        i18n::with_language_and_fallback(self.language(), self.fallback_related(), || self.draw(ui));
         if first_pass {
             // The batch reached an actual Ui callback; a discarded pass still consumed it.
             self.synthetic_injected = false;
@@ -883,20 +938,69 @@ impl CadApp {
         }
     }
 
+    /// On the web: download the face the chosen language (and a chosen related fallback language)
+    /// needs, if the site serves one and it isn't here yet ([`web_fonts`]). The interface switches
+    /// on the frame after it arrives. Failed downloads and a face that lacks some of the
+    /// language's letters are said on the status line, once.
+    fn request_web_fonts(&mut self, ctx: &egui::Context) {
+        let Some(fetch) = self.services.fetch.as_ref() else { return };
+        let chosen = self.ui.interface_language.resolve(&self.system_languages);
+        let mut languages = vec![chosen];
+        if let Some(related) = i18n::close_call(chosen)
+            && self.ui.interface_fallback.get(chosen).is_some_and(|c| c == related)
+        {
+            languages.push(related);
+        }
+        for language in languages {
+            for path in web_fonts::wanted(language) {
+                let ctx = ctx.clone();
+                let delivered = path.clone();
+                fetch(
+                    &path,
+                    Box::new(move |result| {
+                        web_fonts::deliver(&delivered, result);
+                        ctx.request_repaint();
+                    }),
+                );
+            }
+        }
+        for (path, error) in web_fonts::take_failures() {
+            self.web_font_wait = None;
+            self.set_status(format!("The font {path} could not be downloaded ({error}), so the interface stays in English."));
+        }
+        if let Some(language) = self.web_font_wait
+            && !web_fonts::loading(language)
+        {
+            self.web_font_wait = None;
+            if !theme::can_show(language) {
+                self.set_status("The web version's font for this script lacks some of this language's letters, so the interface stays in English.");
+            }
+        }
+    }
+
     /// Frame-only work, run from the first real UI pass (never from a hidden logic tick).
     fn ui_frame_begin(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
         let ctx = &ctx;
+        self.request_web_fonts(ctx);
         let language = self.language();
-        if self.fonts_language != Some(language) {
+        let generation = web_fonts::generation();
+        if self.fonts_language != Some(language) || self.fonts_generation != generation {
             theme::install_fonts(ctx, language);
             self.fonts_language = Some(language);
+            self.fonts_generation = generation;
         }
         // The AccessKit root carries the language the interface is actually shown in; egui copies
         // it onto the root node at the end of the pass.
         if self.shown_language != Some(language) {
             ctx.set_language(Some(language.to_string()));
             self.shown_language = Some(language);
+        }
+        // Right-to-left languages mirror egui's own chrome and line dialog contents up on the
+        // right ([`rtl`]); set every frame, as the theme's styles may have been installed after.
+        let rtl = rtl::is_rtl(language);
+        if ctx.global_style().right_to_left != rtl {
+            ctx.all_styles_mut(|s| s.right_to_left = rtl);
         }
         // Resolved every frame, so a System choice follows the OS appearance live (winit and the
         // browser report changes as input); the saved choice itself never changes here.

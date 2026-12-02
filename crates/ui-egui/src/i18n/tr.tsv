@@ -1363,3 +1363,96 @@ menu	View	Görünüm
 	Text to find	Text to find
 	Whole words	Whole words
 	Nothing found	Nothing found
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	Bu adda bir blok zaten var. Yeniden tanımlansın mı?
+	Action Parameters	Eylem Parametreleri
+	Allow exploding	Patlatmaya izin ver
+	Allow press and drag for Lasso	Kement için basılı tutup sürüklemeye izin ver
+	Annotative	Açıklamalı
+	Base point	Taban noktası
+	Behavior	Davranış
+	Block unit:	Blok birimi:
+	Block:	Blok:
+	Change Case	Büyük/Küçük Harf Değiştir
+	Close the text editor to pick an object for a field.	Bir alan için nesne seçmek üzere metin düzenleyiciyi kapatın.
+	Convert to block	Bloğa dönüştür
+	Date & Time	Tarih ve Saat
+	Delete from drawing	Çizimden sil
+	Destination	Hedef
+	Document	Belge
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	Serbest el seçimi çizmek için çizim üzerinde sürükleyin: sağa doğru pencere, sola doğru kesişen seçim. Boşluk tuşu Çit moduna geçer.
+	Drag to move the text editor	Metin düzenleyiciyi taşımak için sürükleyin
+	Editor Settings	Düzenleyici Ayarları
+	Enter to finish	Bitirmek için Enter
+	Export to PDF	PDF Olarak Dışa Aktar
+	Field	Alan
+	Field...	Alan...
+	Field category:	Alan kategorisi:
+	Field expression:	Alan ifadesi:
+	Field names:	Alan adları:
+	File name and path:	Dosya adı ve yolu:
+	Folders	Klasörler
+	Folders can't be browsed in the web build.	Web sürümünde klasörlere göz atılamaz.
+	Format:	Biçim:
+	Hyperlink:	Köprü:
+	Layout Viewports	Yerleşim Görünüm Pencereleri
+	Linear Parameter	Doğrusal Parametre
+	Move Action	Taşıma Eylemi
+	Name:	Ad:
+	Named Views	Adlandırılmış Görünümler
+	No drawings here.	Burada çizim yok.
+	No objects selected	Seçili nesne yok
+	No other drawing is open.	Açık başka çizim yok.
+	Object:	Nesne:
+	Objects	Nesneler
+	Open Drawings	Açık Çizimler
+	Open in block editor	Blok düzenleyicide aç
+	Other	Diğer
+	Page Setup	Sayfa Yapısı
+	Pick point	Nokta seç
+	Point Parameter	Nokta Parametresi
+	Preview:	Önizleme:
+	Property:	Özellik:
+	Redefine	Yeniden tanımla
+	Refresh	Yenile
+	Retain	Koru
+	Scale uniformly	Düzgün ölçekle
+	Show Background	Arka Planı Göster
+	Show Ruler	Cetveli Göster
+	Show Toolbar	Araç Çubuğunu Göster
+	Source	Kaynak
+	Stretch Action	Esnetme Eylemi
+	Symbol	Sembol
+	System variable:	Sistem değişkeni:
+	That drawing is no longer open.	O çizim artık açık değil.
+	The drawings you look at appear here.	Baktığınız çizimler burada görünür.
+	Up one level	Bir düzey yukarı
+	Written to {path}	Şuraya yazıldı: {path}
+	none	yok
+	Objects selected: {n}	Seçili nesneler: {n}
+	Insert Field...	Alan Ekle...
+	UPPERCASE	BÜYÜK HARF
+	lowercase	küçük harf
+	Remove Formatting	Biçimlendirmeyi Kaldır
+	Not equal	Eşit değil
+	Almost equal	Yaklaşık eşit
+	(none)	(yok)
+	Uppercase	Büyük harf
+	Lowercase	Küçük harf
+	First capital	İlk harf büyük
+	Title case	Baş harfler büyük
+	Name and extension	Ad ve uzantı
+	Name only	Yalnızca ad
+	Full path	Tam yol
+	Current units	Geçerli birimler
+	Decimal, 0 places	Ondalık, 0 basamak
+	Decimal, 1 place	Ondalık, 1 basamak
+	Decimal, 2 places	Ondalık, 2 basamak
+	Decimal, 3 places	Ondalık, 3 basamak
+	Decimal, 4 places	Ondalık, 4 basamak
+	Layouts	Yerleşimler
+	Dialog Pick	İletişim Kutusundan Seç
+	Insert View	Görünüm Ekle
+	VP Layer	GP Katmanı
+	Update Fields	Alanları Güncelle
+	Type a keyword or phrase	Bir anahtar sözcük veya ifade yazın

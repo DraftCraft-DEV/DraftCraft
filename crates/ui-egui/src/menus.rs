@@ -88,6 +88,12 @@ pub const UI_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
     // The contextual ribbon tabs' buttons (crate::ribbon::context).
     ("ui.context.close", "Close", &[], None),
     ("ui.mtext.bold", "Bold", &[], None),
+    ("ui.mtext.field", "Field", &[], None),
+    ("ui.layout.lock", "Lock", &[], None),
+    ("ui.bedit.linear", "Linear Parameter", &[], None),
+    ("ui.bedit.point", "Point Parameter", &[], None),
+    ("ui.bedit.move", "Move Action", &[], None),
+    ("ui.bedit.stretch", "Stretch Action", &[], None),
     ("ui.mtext.italic", "Italic", &[], None),
     ("ui.mtext.underline", "Underline", &[], None),
     ("ui.mtext.overline", "Overline", &[], None),
@@ -119,12 +125,15 @@ pub fn is_ui_command(id: &str) -> bool {
 
 /// Run a UI-only command. `None` if `id` isn't one.
 pub fn run_ui_command(app: &mut CadApp, id: &str, params: &Value) -> Option<Result<Value, String>> {
-    crate::i18n::with_language(app.language(), || run_ui_command_inner(app, id, params))
+    crate::i18n::with_language_and_fallback(app.language(), app.fallback_related(), || run_ui_command_inner(app, id, params))
 }
 
 fn route_ui_subsystems(app: &mut CadApp, id: &str, params: &Value) -> Option<Result<Value, String>> {
     if let Some(result) = crate::spacemouse::route(app, id, params) {
         return Some(result);
+    }
+    if params.is_null() && open_drawing_dialog(app, id) {
+        return Some(Ok(Value::Null));
     }
     if let Some(r) = crate::xrefs::route(app, id, params) {
         return Some(r);
@@ -315,9 +324,30 @@ fn run_language_command(app: &mut CadApp, id: &str, params: &Value) -> Option<Re
         return Some(Err(format!("language must be {}", crate::i18n::Preference::codes())));
     };
     app.ui.interface_language = preference;
+    // A close-call language's fallback, when given ("ru" or "en" for Ukrainian). Never asked here:
+    // automation does not open dialogs, and an unanswered language falls back to English.
+    let code = preference.resolve(&app.system_languages);
+    if let Some(f) = params.get("fallback").and_then(Value::as_str) {
+        match crate::i18n::close_call(code) {
+            Some(related) if f == related || f == "en" => {
+                app.ui.interface_fallback.insert(code.to_string(), f.to_string());
+            }
+            Some(related) => return Some(Err(format!("fallback for {code} must be {related} or en"))),
+            None => return Some(Err(format!("{code} has no fallback to choose"))),
+        }
+    }
     let shown = app.language();
-    if shown != preference.resolve(&app.system_languages) {
-        app.set_status(match preference.resolve(&app.system_languages) {
+    let wanted = preference.resolve(&app.system_languages);
+    if shown != wanted && crate::web_fonts::active() {
+        // The web build downloads the font instead of looking for an installed one.
+        if crate::web_fonts::listed(wanted) {
+            app.web_font_wait = Some(wanted);
+            app.set_status("Downloading this language's font; the interface switches to it when it arrives.");
+        } else {
+            app.set_status("The web version has no font for this language yet, so the interface stays in English.");
+        }
+    } else if shown != wanted {
+        app.set_status(match wanted {
             "ko" => {
                 "No font covers the Korean interface, so it stays in English. Install a Hangul font (Malgun Gothic or Nanum Gothic), or build with a Hang/Kore craft-fonts face."
             }
@@ -325,10 +355,29 @@ fn run_language_command(app: &mut CadApp, id: &str, params: &Value) -> Option<Re
                 "No installed interface font has the Vietnamese letters, so the interface stays in English. Install one that does (Segoe UI, Arial, DejaVu Sans or Noto Sans) to use Vietnamese."
             }
             "ar" => "No Arabic font is installed, so the interface stays in English. Install one (Noto Sans Arabic, for example) to use Arabic.",
+            "ka" => "This build has no Georgian font, so the interface stays in English. Build with craft-fonts (its Geor face) to use Georgian.",
+            "ta" => "No Tamil font is installed, so the interface stays in English. Install one (Noto Sans Tamil or Lohit Tamil, for example) to use Tamil.",
+            "az" => "No installed interface font has the letter ə, so the interface stays in English. Install one that does (Segoe UI, Arial, DejaVu Sans or Noto Sans) to use Azerbaijani.",
+            "gn" => "No installed interface font has the letters ẽ and ỹ, so the interface stays in English. Install one that does (Segoe UI, Arial, DejaVu Sans or Noto Sans) to use Guarani.",
+            "he" => "No Hebrew font is installed, so the interface stays in English. Install one (Noto Sans Hebrew, for example) to use Hebrew.",
+            "hi" | "mr" | "ne" => "No Devanagari font is installed, so the interface stays in English. Install one (Nirmala UI, Noto Sans Devanagari or Lohit Devanagari, for example) to use it.",
+            "bn" => "No Bengali font is installed, so the interface stays in English. Install one (Nirmala UI, Noto Sans Bengali or Lohit Bengali, for example) to use Bengali.",
+            "te" => "No Telugu font is installed, so the interface stays in English. Install one (Nirmala UI, Noto Sans Telugu or Lohit Telugu, for example) to use Telugu.",
+            "th" => "No Thai font is installed, so the interface stays in English. Install one (Leelawadee UI, Noto Sans Thai or Loma, for example) to use Thai.",
+            "lo" => "No Lao font is installed, so the interface stays in English. Install one (Leelawadee UI, Noto Sans Lao or Phetsarath OT, for example) to use Lao.",
+            "am" => "No Ethiopic font is installed, so the interface stays in English. Install one (Ebrima, Nyala, Kefa or Noto Sans Ethiopic, for example) to use Amharic.",
+            "hy" => "No Armenian font is installed, so the interface stays in English. Install one (Segoe UI, Sylfaen, Mshtakan or Noto Sans Armenian, for example) to use Armenian.",
+            "my" => "No Myanmar font is installed, so the interface stays in English. Install one (Myanmar Text, Myanmar Sangam MN, Noto Sans Myanmar or Padauk, for example) to use Burmese.",
+            "dv" => "No Thaana font is installed, so the interface stays in English. Install one (MV Boli or Noto Sans Thaana, for example) to use Dhivehi.",
+            "km" => "No Khmer font is installed, so the interface stays in English. Install one (Khmer UI, Khmer Sangam MN or Noto Sans Khmer, for example) to use Khmer.",
+            "si" => "No Sinhala font is installed, so the interface stays in English. Install one (Nirmala UI, Iskoola Pota, Sinhala Sangam MN or Noto Sans Sinhala, for example) to use Sinhala.",
+            "fa" | "ur" | "ps" => "No installed Arabic-script font has every letter this language uses, so the interface stays in English. Install one (Noto Sans Arabic, for example) to use it.",
+            "ja" => "No Japanese font is installed, so the interface stays in English. Install one (Noto Sans CJK or IPAGothic, for example) to use Japanese.",
             _ => "No Chinese font is installed, so the interface stays in English. Install one (Noto Sans CJK, for example) to use Chinese.",
         });
     }
-    Some(Ok(json!({"interfaceLanguage": preference.code(), "shown": shown})))
+    let fallback = app.ui.interface_fallback.get(code).cloned();
+    Some(Ok(json!({"interfaceLanguage": preference.code(), "shown": shown, "fallback": fallback})))
 }
 
 fn run_close_command(app: &mut CadApp, id: &str, params: &Value) -> Option<Result<Value, String>> {
@@ -391,6 +440,23 @@ fn attribute_file(app: &mut CadApp, id: &str, params: &Value) -> Option<Result<V
         return Some(Err(e.to_string()));
     }
     Some(Ok(Value::Null))
+}
+
+/// Typed, from the ribbon or a menu (no parameters): the dialogs that act on the drawing open
+/// instead of the command line: the Field dialog (which then asks where the text goes) and the
+/// Block Definition and Write Block dialogs. -BLOCK, -WBLOCK and JSON calls keep the command
+/// line and the JSON form. Returns whether one opened.
+fn open_drawing_dialog(app: &mut CadApp, id: &str) -> bool {
+    if app.session.state().is_err() {
+        return false;
+    }
+    match id {
+        "field" => crate::fielddlg::open(app, crate::fielddlg::Target::Insert),
+        "block" | "b" | "bmake" => crate::blockdlg::open_block(app),
+        "wblock" | "w" if !cfg!(target_arch = "wasm32") => crate::blockdlg::open_wblock(app),
+        _ => return false,
+    }
+    true
 }
 
 fn run_ui_command_inner(app: &mut CadApp, id: &str, params: &Value) -> Option<Result<Value, String>> {
@@ -794,8 +860,8 @@ pub fn menu_bar(app: &mut CadApp, ui: &mut egui::Ui) {
     }
 }
 
-/// The web build's top row, matching DraftCraft's own title bar on Windows: the logo, the name, then
-/// the menus (File … Help), above the application bar and the ribbon. A browser tab has no title
+/// The web build's top row, matching DraftCraft's own title bar on Windows: the menus (File …
+/// Help), above the application bar and the ribbon (whose application button is the logo). A browser tab has no title
 /// bar of DraftCraft's own, so without this the menu bar sat under the ribbon.
 #[cfg(target_arch = "wasm32")]
 pub fn web_top_row(app: &mut CadApp, ui: &mut egui::Ui) {
@@ -803,10 +869,7 @@ pub fn web_top_row(app: &mut CadApp, ui: &mut egui::Ui) {
     let mut clicked = None;
     egui::Panel::top("cc_menubar").exact_size(WEB_TOP_ROW_H).frame(egui::Frame::NONE.fill(t.chrome_dark)).show(ui, |ui| {
         let r = ui.max_rect();
-        let p = ui.painter().clone();
-        let logo_left = r.left() + 8.0;
-        let logo_w = crate::brand::paint_full(&p, logo_left, r.center().y, WEB_LOGO_H, t.chrome_dark);
-        let menus = egui::Rect::from_min_max(egui::pos2(logo_left + logo_w + 12.0, r.top()), r.max);
+        let menus = egui::Rect::from_min_max(egui::pos2(r.left() + 6.0, r.top()), r.max);
         ui.scope_builder(egui::UiBuilder::new().max_rect(menus).layout(egui::Layout::left_to_right(egui::Align::Center)), |ui| {
             ui.set_clip_rect(menus);
             clicked = menu_titles(app, ui);
@@ -821,27 +884,35 @@ pub fn web_top_row(app: &mut CadApp, ui: &mut egui::Ui) {
 #[cfg(target_arch = "wasm32")]
 const WEB_TOP_ROW_H: f32 = 30.0;
 
-/// Height of the full logo (icon and wordmark) in the web build's top row: as in the Windows title bar.
-#[cfg(target_arch = "wasm32")]
-const WEB_LOGO_H: f32 = 24.0;
-
 /// The menu titles (File, Edit … Help) and their menus, in `ui`. Returns the command chosen.
 pub fn menu_titles(app: &CadApp, ui: &mut egui::Ui) -> Option<String> {
     let tree = tree(app);
     let mut clicked = None;
     egui::MenuBar::new().ui(ui, |ui| {
+        // Right to left, the titles start at the right edge: File rightmost, Help leftmost.
+        if ui.style().right_to_left {
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| add_titles(ui, &tree, &mut clicked));
+        } else {
+            add_titles(ui, &tree, &mut clicked);
+        }
+    });
+    clicked
+}
+
+/// The menu titles of `tree` in `ui`'s layout, each with its menu.
+fn add_titles(ui: &mut egui::Ui, tree: &[(String, Vec<Entry>)], clicked: &mut Option<String>) {
+    {
         // Titles first, so a hovered title can take over before any menu is drawn.
         let titles: Vec<egui::Response> = tree.iter().map(|(name, _)| ui.add(egui::Button::new(crate::i18n::menu(name)))).collect();
         switch_on_hover(ui.ctx(), &titles);
         for ((_, entries), title) in tree.iter().zip(&titles) {
             egui::Popup::menu(title).show(|ui| {
                 for e in entries {
-                    entry_ui(ui, e, &mut clicked);
+                    entry_ui(ui, e, clicked);
                 }
             });
         }
-    });
-    clicked
+    }
 }
 
 /// While one menu of the bar is open, pointing at another title opens that menu instead.

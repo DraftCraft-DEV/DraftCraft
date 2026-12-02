@@ -1,0 +1,1787 @@
+# DraftCraft Sinhala (සිංහල) interface catalog — original translations.
+# License: MIT OR Apache-2.0 (the repository LICENSE-MIT and LICENSE-APACHE).
+# Written from DraftCraft's English strings by WithShalom (Shalom) with Claude Code (AI-assisted); not yet reviewed by a native speaker.
+# No proprietary translations or other products' string tables were consulted or copied.
+# UTF-8: context<TAB>English source<TAB>translation.
+# Empty context = ordinary label; @plural = |-separated plural forms with {n}.
+# Keep command IDs, keywords, technology/product names and user data unchanged.
+	  Cancel  	  අවලංගු කරන්න  
+	  OK  	  හරි  
+	 or [	 හෝ [
+	% of all commits	සියලු කමිට් වලින් %
+	* Wildcard Match	* වයිල්ඩ්කාඩ් ගැළපීම
+	*VARIES*	*වෙනස් වේ*
+	+  |  Top  |  2D Wireframe	+  |  ඉහළ  |  2D වයර්ෆ්‍රේම්
+	+Bin	+ද්විමය
+	+LOC	+පේළි
+	1 Viewport	දර්ශන කවුළු 1
+	2 Points	ලක්ෂ්‍ය 2
+	2 Viewports	දර්ශන කවුළු 2
+	2D Solid	2D ඝන
+	3 Points	ලක්ෂ්‍ය 3
+	3 Viewports	දර්ශන කවුළු 3
+	3D Face	3D මුහුණත
+	3D Mouse	3D මූසිකය
+	3D Mouse Navigation	3D මූසික සංචලනය
+	3D Mouse...	3D මූසිකය...
+	3D Operations	3D මෙහෙයුම්
+	3D Polyline	3D පොලිලයින්
+	3D mouse busy, possibly 3DxWare or missing device permissions	3D මූසිකය කාර්යබහුලයි, සමහරවිට 3DxWare හෝ උපාංග අවසර නොමැතිකම නිසා
+	3D mouse connected	3D මූසිකය සම්බන්ධ විය
+	3D mouse disconnected	3D මූසිකය විසන්ධි විය
+	3D mouse input could not be started	3D මූසික ආදානය ආරම්භ කළ නොහැකි විය
+	3D mouse input is unavailable on this platform	මෙම වේදිකාවේ 3D මූසික ආදානය නොමැත
+	4 Viewports	දර්ශන කවුළු 4
+	< Less than	< ට වඩා අඩු
+	<> Not Equal	<> සමාන නොවේ
+	= Equals	= සමාන වේ
+	> Greater than	> ට වඩා වැඩි
+	A built-in table: editing it keeps an edited copy in the drawing.	ගොඩනැගූ වගුවකි: එය සංස්කරණය කිරීමෙන් සංස්කරණය කළ පිටපතක් ඇඳීමේ තබා ගනී.
+	A drawing opened from a file keeps that file's format.	ගොනුවකින් විවෘත කළ ඇඳීමක් එම ගොනුවේ ආකෘතිය රඳවා ගනී.
+	A variable name starts with a letter and has only letters, digits and _	විචල්‍ය නාමයක් අකුරකින් ආරම්භ වන අතර අකුරු, ඉලක්කම් සහ _ පමණක් අඩංගු වේ
+	About	පිළිබඳව
+	About DraftCraft	DraftCraft පිළිබඳව
+	Absolute	නිරපේක්ෂ
+	Accessibility	ප්‍රවේශ්‍යතාව
+	Add	එක් කරන්න
+	Add Current Scale	වත්මන් පරිමාණය එක් කරන්න
+	Add Leader	නායක රේඛාව එක් කරන්න
+	Add Vertex	ශීර්ෂය එක් කරන්න
+	Add/Delete Scales...	පරිමාණ එක් කරන්න/මකන්න...
+	Additional angles	අමතර කෝණ
+	Align	පෙළගස්වන්න
+	Align Text	පෙළ පෙළගස්වන්න
+	Aligned	පෙළගැසූ
+	All	සියල්ල
+	All Annotation Objects	සියලු විවරණ වස්තු
+	All Scales	සියලු පරිමාණ
+	All Used Layers	භාවිත වූ සියලු ස්තර
+	All files	සියලු ගොනු
+	An array that would create more objects than this is refused.	මීට වඩා වැඩි වස්තු සාදන අරාවක් ප්‍රතික්ෂේප කෙරේ.
+	Angle	කෝණය
+	Angular	කෝණික
+	Annotation Visibility	විවරණ දෘශ්‍යතාව
+	Annotation scale	විවරණ පරිමාණය
+	Annotative Object Scale	විවරණ වස්තු පරිමාණය
+	Annotative Update	විවරණ යාවත්කාලීනය
+	Apparent Intersection	දෘශ්‍ය ඡේදනය
+	Append to current selection set	වත්මන් තේරීම් කට්ටලයට එක් කරන්න
+	Apply	යොදන්න
+	Apply to:	යොදන්නේ:
+	Apply true color	සත්‍ය වර්ණය යොදන්න
+	Arc	චාපය
+	Arc Length	චාප දිග
+	Area	වර්ගඵලය
+	Arrange Panel	පිළියෙළ කිරීමේ පුවරුව
+	Array	අරාව
+	Attach	අමුණන්න
+	Attach DWG...	DWG අමුණන්න...
+	Attribute	ලක්ෂණය
+	Attribute Definition	ලක්ෂණ නිර්වචනය
+	Attribute Display	ලක්ෂණ සංදර්ශනය
+	Audit	විගණනය
+	Auto (system language)	ස්වයංක්‍රීය (පද්ධති භාෂාව)
+	Auto Constrain	ස්වයංක්‍රීය සීමා කිරීම
+	AutoConstrain	ස්වයංක්‍රීය සීමා කිරීම
+	Automatic save every	ස්වයංක්‍රීයව සුරකින්න, සෑම
+	Automatic save file location	ස්වයංක්‍රීය සුරැකුම් ගොනුවේ ස්ථානය
+	Axis, End	අක්ෂය, අන්තය
+	Base	පාදම
+	Baseline	පාදක රේඛාව
+	Batch Publish	කාණ්ඩ ප්‍රකාශනය
+	Batch Publish...	කාණ්ඩ ප්‍රකාශනය...
+	Binary assets added	එක් කළ ද්විමය වත්කම්
+	Binary assets removed	ඉවත් කළ ද්විමය වත්කම්
+	Bind	බන්ධනය කරන්න
+	Bind...	බන්ධනය කරන්න...
+	Blend	මිශ්‍ර කරන්න
+	Block	බ්ලොක්
+	Block Attribute Manager...	බ්ලොක් ලක්ෂණ කළමනාකරු...
+	Block Description...	බ්ලොක් විස්තරය...
+	Block Editor	බ්ලොක් සංස්කාරකය
+	Block Reference	බ්ලොක් යොමුව
+	Block...	බ්ලොක්...
+	Blocks	බ්ලොක්
+	Blue	නිල්
+	Bold	තද
+	Boolean	බූලියන්
+	Boundary	මායිම
+	Boundary...	මායිම...
+	Box	පෙට්ටිය
+	Break	බිඳින්න
+	Break At Point	ලක්ෂ්‍යයේදී බිඳින්න
+	Bring Above Objects	වස්තු වලට ඉහළට ගෙනෙන්න
+	Bring Annotations to Front	විවරණ ඉදිරියට ගෙනෙන්න
+	Bring to Front	ඉදිරියට ගෙනෙන්න
+	Bulleted list	බුලට් ලැයිස්තුව
+	ByBlock	ByBlock
+	ByColor	ByColor
+	ByLayer	ByLayer
+	DraftCraft Help	DraftCraft උදව්
+	DraftCraft keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts.	DraftCraft මෙම මනාපයන්, වස්තු ස්නැප් ප්‍රකාර සහ කෙටුම්පත් ස්විච ඔබගේ පරිශීලක ගිණුම සඳහා තබා ගෙන එය ආරම්භ වන විට ප්‍රතිසාධනය කරයි.
+	Calibrate	ක්‍රමාංකනය කරන්න
+	Calibrate 3D Mouse	3D මූසිකය ක්‍රමාංකනය කරන්න
+	Cancel	අවලංගු කරන්න
+	Cartesian (x, y)	කාටීසියානු (x, y)
+	Center	කේන්ද්‍රය
+	Center Line	කේන්ද්‍ර රේඛාව
+	Center Mark	කේන්ද්‍ර සලකුණ
+	Center X	කේන්ද්‍රය X
+	Center Y	කේන්ද්‍රය Y
+	Center Z	කේන්ද්‍රය Z
+	Center, Diameter	කේන්ද්‍රය, විෂ්කම්භය
+	Center, Radius	කේන්ද්‍රය, අරය
+	Center, Start, Angle	කේන්ද්‍රය, ආරම්භය, කෝණය
+	Center, Start, End	කේන්ද්‍රය, ආරම්භය, අන්තය
+	Center, Start, Length	කේන්ද්‍රය, ආරම්භය, දිග
+	Chamfer	කෝණ කපන්න
+	Change Space	අවකාශය වෙනස් කරන්න
+	Change to Current Layer	වත්මන් ස්තරයට වෙනස් කරන්න
+	Changed: {n}	වෙනස් විය: {n}
+	Changes apply at once and are kept for next time.	වෙනස්කම් වහාම යෙදෙන අතර ඊළඟ වතාව සඳහා තබා ගැනේ.
+	Circle	වෘත්තය
+	Circumference	පරිධිය
+	Clear	හිස් කරන්න
+	Clear Command History	විධාන ඉතිහාසය හිස් කරන්න
+	Reset Suggestion Order	යෝජනා අනුපිළිවෙළ යළි සකසන්න
+	Clear History	ඉතිහාසය හිස් කරන්න
+	Clip	කලිප් කරන්න
+	Clip Viewport	දර්ශන කවුළුව කලිප් කරන්න
+	Clipboard	පසුරුපුවරුව
+	Close	වසන්න
+	Close All	සියල්ල වසන්න
+	Close All Other Drawings	අනෙකුත් සියලු ඇඳීම් වසන්න
+	Close Array Editing	අරාව සංස්කරණය වසන්න
+	Close Comparison	සැසඳීම වසන්න
+	Export Comparison	සැසඳීම අපනයනය කරන්න
+	Closed	සංවෘත
+	Coincident	සමපාත
+	Collapse Palettes	පැලට් හකුළන්න
+	Collapse Tool Sets	මෙවලම් කට්ටල හකුළන්න
+	Collinear	ඒකරේඛීය
+	Color	වර්ණය
+	Color 8	වර්ණය 8
+	Color 9	වර්ණය 9
+	Color Index	වර්ණ දර්ශකය
+	Color-dependent	වර්ණය මත රඳා පවතින
+	Color...	වර්ණය...
+	Command Aliases	විධාන අන්වර්ථ
+	Command History	විධාන ඉතිහාසය
+	Command Line	විධාන පේළිය
+	Command Line History Lines	විධාන පේළි ඉතිහාස පේළි
+	Command Reference	විධාන යොමුව
+	Command line history	විධාන පේළි ඉතිහාසය
+	Commits	කමිට්
+	Company	සමාගම
+	Compare Drawings...	ඇඳීම් සසඳන්න...
+	Computer-aided design and drafting: an open-source, clean-room CAD application written in pure Rust.	පරිගණක ආධාරක සැලසුම් සහ කෙටුම්පත් ඇඳීම: පිරිසිදු Rust වලින් ලියූ විවෘත-මූලාශ්‍ර, clean-room CAD යෙදුමකි.
+	Concentric	ඒකකේන්ද්‍රීය
+	Cone	කේතුව
+	Constraint Bars	සීමා තීරු
+	Constraint Settings	සීමා සැකසුම්
+	Construction Line	ඉදිකිරීම් රේඛාව
+	Contents	අන්තර්ගතය
+	Continue	දිගටම කරන්න
+	Contributors	දායකයින්
+	Control Vertices	පාලන ශීර්ෂ
+	Convert	පරිවර්තනය කරන්න
+	Convert to Arc	චාපයට පරිවර්තනය කරන්න
+	Convert to Line	රේඛාවට පරිවර්තනය කරන්න
+	Copy	පිටපත් කරන්න
+	Copy Full File Path	සම්පූර්ණ ගොනු මාර්ගය පිටපත් කරන්න
+	Copy History	ඉතිහාසය පිටපත් කරන්න
+	Copy Layout	පිරිසැලසුම පිටපත් කරන්න
+	Copy Nested Objects	කැදැලි වස්තු පිටපත් කරන්න
+	Copy Selection	තේරීම පිටපත් කරන්න
+	Copy as JSON	JSON ලෙස පිටපත් කරන්න
+	Copy with Base Point	පාදක ලක්ෂ්‍යය සමඟ පිටපත් කරන්න
+	Count	ගණන් කරන්න
+	Count List	ගණන් ලැයිස්තුව
+	Count Table	ගණන් වගුව
+	Create Block	බ්ලොක් සාදන්න
+	Creates a user parameter	පරිශීලක පරාමිතියක් සාදයි
+	Crosshair size	හරස් රේඛා ප්‍රමාණය
+	Ctrl+Enter to finish	අවසන් කිරීමට Ctrl+Enter
+	Current Scale Only	වත්මන් පරිමාණය පමණි
+	Current layer	වත්මන් ස්තරය
+	Current selection	වත්මන් තේරීම
+	Current: {color}	වත්මන්: {color}
+	Cut	කපන්න
+	Cut with Base Point	පාදක ලක්ෂ්‍යය සමඟ කපන්න
+	Cyan	සයන්
+	Cylinder	සිලින්ඩරය
+	DWG	DWG
+	DWG Reference...	DWG යොමුව...
+	DXF	DXF
+	Dark	අඳුරු
+	Data Extraction...	දත්ත නිස්සාරණය...
+	Data Link...	දත්ත සබැඳිය...
+	Default	පෙරනිමි
+	Default Save Format	පෙරනිමි සුරැකුම් ආකෘතිය
+	Default Save Version	පෙරනිමි සුරැකුම් අනුවාදය
+	Default save version	පෙරනිමි සුරැකුම් අනුවාදය
+	Define Attributes	ලක්ෂණ නිර්වචනය කරන්න
+	Define Attributes...	ලක්ෂණ නිර්වචනය කරන්න...
+	Defined width	නිර්වචිත පළල
+	Degree	මාත්‍රය
+	Degrees of Freedom	නිදහස් මාත්‍රා
+	Degrees of freedom: {n}	නිදහස් මාත්‍රා: {n}
+	Delete	මකන්න
+	Delete Column	තීරුව මකන්න
+	Delete Constraints	සීමා මකන්න
+	Delete Current Scale	වත්මන් පරිමාණය මකන්න
+	Delete Dimension Style	මාන විලාසය මකන්න
+	Delete Duplicate Objects	අනුපිටපත් වස්තු මකන්න
+	Delete Layer	ස්තරය මකන්න
+	Delete Layer State	ස්තර තත්වය මකන්න
+	Delete Layout	පිරිසැලසුම මකන්න
+	Delete Row	පේළිය මකන්න
+	Delete Text Style	පෙළ විලාසය මකන්න
+	Delta X	ඩෙල්ටා X
+	Delta Y	ඩෙල්ටා Y
+	Description	විස්තරය
+	Deselect All	සියල්ල නොතෝරන්න
+	Detach	ගලවන්න
+	Diameter	විෂ්කම්භය
+	Dim style	මාන විලාසය
+	Dimension	මානය
+	Dimension Break	මාන බිඳීම
+	Dimension Edit	මාන සංස්කරණය
+	Dimension Objects Only	මාන වස්තු පමණි
+	Dimension Space	මාන පරතරය
+	Dimension Style Override	මාන විලාස අභිබවනය
+	Dimension Style...	මාන විලාසය...
+	Dimension Text Edit	මාන පෙළ සංස්කරණය
+	Dimension style	මාන විලාසය
+	Dimensional Constraint	මාන සීමාව
+	Dimensional Constraint Parameters	මාන සීමා පරාමිති
+	Dimensional Constraints	මාන සීමා
+	Disassociate Dimensions	මාන විසන්ධි කරන්න
+	Display	සංදර්ශනය
+	Display name	සංදර්ශන නාමය
+	Display plot styles	ප්ලොට් විලාස පෙන්වන්න
+	Distance	දුර
+	Divide	බෙදන්න
+	Do not plot (click: plot)	ප්ලොට් නොකරන්න (ක්ලික්: ප්ලොට් කරන්න)
+	Donut	ඩෝනට්
+	Double-click to edit the description	විස්තරය සංස්කරණය කිරීමට දෙවරක් ක්ලික් කරන්න
+	Down	පහළ
+	Drafting	කෙටුම්පත් ඇඳීම
+	Drafting Settings	කෙටුම්පත් සැකසුම්
+	Drafting Settings...	කෙටුම්පත් සැකසුම්...
+	Draw	අඳින්න
+	Draw Order	ඇඳීමේ අනුපිළිවෙළ
+	Drawing (DWG)	ඇඳීම (DWG)
+	Drawing (DXF)	ඇඳීම (DXF)
+	Drawing Limits	ඇඳීමේ සීමා
+	Drawing Recovery Manager...	ඇඳීම් ප්‍රතිසාධන කළමනාකරු...
+	Drawing Template (DWT)	ඇඳීම් අච්චුව (DWT)
+	Drawing Utilities	ඇඳීම් උපයෝගිතා
+	Drawing as bytes	බයිට ලෙස ඇඳීම
+	Drawings (DWG, DXF)	ඇඳීම් (DWG, DXF)
+	Drawings with no file yet are saved in the default version. 0 minutes turns automatic save off.	තවම ගොනුවක් නැති ඇඳීම් පෙරනිමි අනුවාදයෙන් සුරැකේ. මිනිත්තු 0 ස්වයංක්‍රීය සුරැකීම අක්‍රිය කරයි.
+	Dynamic	ගතික
+	Dynamic Dimensions	ගතික මාන
+	Dynamic Input	ගතික ආදානය
+	Dynamic Input (F12)	ගතික ආදානය (F12)
+	Edit	සංස්කරණය
+	Edit Array	අරාව සංස්කරණය කරන්න
+	Edit Attributes...	ලක්ෂණ සංස්කරණය කරන්න...
+	Edit Table Cell	වගු කෝෂය සංස්කරණය කරන්න
+	Edit Text...	පෙළ සංස්කරණය කරන්න...
+	Elevation	උන්නතාංශය
+	Ellipse	ඉලිප්සය
+	Elliptical Arc	ඉලිප්සීය චාපය
+	Enable 3D mouse navigation	3D මූසික සංචලනය සබල කරන්න
+	Enable Dynamic Input (F12)	ගතික ආදානය සබල කරන්න (F12)
+	End Object Isolation	වස්තු හුදකලා කිරීම අවසන් කරන්න
+	End Width	අන්ත පළල
+	End X	අන්තය X
+	End Y	අන්තය Y
+	End angle	අන්ත කෝණය
+	Endpoint	අන්ත ලක්ෂ්‍යය
+	Enter	ඇතුළත් කරන්න
+	Enter Top, Zero or Bottom.	ඉහළ, ශුන්‍ය හෝ පහළ ඇතුළත් කරන්න.
+	Enter a fit data option	ගැළපුම් දත්ත විකල්පයක් ඇතුළත් කරන්න
+	Enter a pattern name	රටා නාමයක් ඇතුළත් කරන්න
+	Enter a vertex editing option	ශීර්ෂ සංස්කරණ විකල්පයක් ඇතුළත් කරන්න
+	Enter an option	විකල්පයක් ඇතුළත් කරන්න
+	Enter angle of xline	xline හි කෝණය ඇතුළත් කරන්න
+	Enter angle of xline (0)	xline හි කෝණය ඇතුළත් කරන්න (0)
+	Enter area of rectangle in current units	වත්මන් ඒකක වලින් සෘජුකෝණාස්‍රයේ වර්ගඵලය ඇතුළත් කරන්න
+	Enter attribute prompt	ලක්ෂණ විමසුම ඇතුළත් කරන්න
+	Enter attribute tag name	ලක්ෂණ ටැග් නාමය ඇතුළත් කරන්න
+	Enter attribute value	ලක්ෂණ අගය ඇතුළත් කරන්න
+	Enter block name	බ්ලොක් නාමය ඇතුළත් කරන්න
+	Enter constraint type	සීමා වර්ගය ඇතුළත් කරන්න
+	Enter continuity	සන්තතිය ඇතුළත් කරන්න
+	Enter default attribute value	පෙරනිමි ලක්ෂණ අගය ඇතුළත් කරන්න
+	Enter degree of spline	ස්ප්ලයින් මාත්‍රය ඇතුළත් කරන්න
+	Enter delta angle	ඩෙල්ටා කෝණය ඇතුළත් කරන්න
+	Enter delta length	ඩෙල්ටා දිග ඇතුළත් කරන්න
+	Enter dimension text	මාන පෙළ ඇතුළත් කරන්න
+	Enter dimension text (<> = measurement)	මාන පෙළ ඇතුළත් කරන්න (<> = මිනුම)
+	Enter dimension value or [name=expression]	මාන අගය ඇතුළත් කරන්න හෝ [නාමය=ප්‍රකාශනය]
+	Enter dimension variable name to override	අභිබවා යාමට මාන විචල්‍ය නාමය ඇතුළත් කරන්න
+	Enter justification type	පෙළගැස්වීම් වර්ගය ඇතුළත් කරන්න
+	Enter leader text	නායක රේඛා පෙළ ඇතුළත් කරන්න
+	Enter mline scale	mline පරිමාණය ඇතුළත් කරන්න
+	Enter mode	ප්‍රකාරය ඇතුළත් කරන්න
+	Enter name of block to insert	ඇතුළු කිරීමට බ්ලොක් නාමය ඇතුළත් කරන්න
+	Enter new text	නව පෙළ ඇතුළත් කරන්න
+	Enter next point	ඊළඟ ලක්ෂ්‍යය ඇතුළත් කරන්න
+	Enter number of columns	තීරු ගණන ඇතුළත් කරන්න
+	Enter number of data rows	දත්ත පේළි ගණන ඇතුළත් කරන්න
+	Enter number of items	අයිතම ගණන ඇතුළත් කරන්න
+	Enter number of items along path	මාර්ගය දිගේ අයිතම ගණන ඇතුළත් කරන්න
+	Enter number of sides	පැති ගණන ඇතුළත් කරන්න
+	Enter number of turns	වට ගණන ඇතුළත් කරන්න
+	Enter percentage length	ප්‍රතිශත දිග ඇතුළත් කරන්න
+	Enter rectangle length	සෘජුකෝණාස්‍රයේ දිග ඇතුළත් කරන්න
+	Enter rectangle width	සෘජුකෝණාස්‍රයේ පළල ඇතුළත් කරන්න
+	Enter scale factor	පරිමාණ සාධකය ඇතුළත් කරන්න
+	Enter text	පෙළ ඇතුළත් කරන්න
+	Enter text (use \P for new paragraphs)	පෙළ ඇතුළත් කරන්න (නව ඡේද සඳහා \P භාවිත කරන්න)
+	Enter the number of segments	ඛණ්ඩ ගණන ඇතුළත් කරන්න
+	Enter twist direction of helix	හෙලික්සයේ ඇඹරුම් දිශාව ඇතුළත් කරන්න
+	Entire drawing	සම්පූර්ණ ඇඳීම
+	Equal	සමාන
+	Erase	මකන්න
+	Evaluate	ඇගයීම
+	Exclude from new selection set	නව තේරීම් කට්ටලයෙන් බැහැර කරන්න
+	Explode	ඛණ්ඩනය කරන්න
+	Export	අපනයනය කරන්න
+	Export Table	වගුව අපනයනය කරන්න
+	Export to PDF...	PDF වෙත අපනයනය කරන්න...
+	Export...	අපනයනය කරන්න...
+	Expression	ප්‍රකාශනය
+	Extend	දිගු කරන්න
+	Extension	දිගුව
+	Extents	ව්‍යාප්තිය
+	External Reference	බාහිර යොමුව
+	External References	බාහිර යොමු
+	Extrude	නෙරවන්න
+	File	ගොනුව
+	File Tab	ගොනු ටැබය
+	Fillet	වටකුරු කරන්න
+	Filter	පෙරහන
+	Filters	පෙරහන්
+	Find and Replace	සොයා ප්‍රතිස්ථාපනය කරන්න
+	Find...	සොයන්න...
+	First	පළමු
+	First commit	පළමු කමිට් එක
+	Fit Points	ගැළපුම් ලක්ෂ්‍ය
+	Fix	ස්ථාවර
+	Flatten Objects	වස්තු සමතලා කරන්න
+	Format	ආකෘතිය
+	Freehand	නිදහස් අතින්
+	Freeze	ශීත කරන්න
+	Freeze Layer	ස්තරය ශීත කරන්න
+	Freeze in new viewports	නව දර්ශන කවුළු වල ශීත කරන්න
+	Freeze/Thaw	ශීත කරන්න/දිය කරන්න
+	Freeze/Thaw in all viewports	සියලු දර්ශන කවුළු වල ශීත කරන්න/දිය කරන්න
+	Freeze/Thaw in the current viewport	වත්මන් දර්ශන කවුළුවේ ශීත කරන්න/දිය කරන්න
+	From	සිට
+	From Template...	අච්චුවෙන්...
+	General	සාමාන්‍ය
+	Geometric Center	ජ්‍යාමිතික කේන්ද්‍රය
+	Geometric Constraint	ජ්‍යාමිතික සීමාව
+	Geometric Constraints	ජ්‍යාමිතික සීමා
+	Geometry	ජ්‍යාමිතිය
+	Get Variable	විචල්‍යය ලබා ගන්න
+	Get View	දසුන ලබා ගන්න
+	Get from the Drawing	ඇඳීමෙන් ලබා ගන්න
+	Global	ගෝලීය
+	Global width	ගෝලීය පළල
+	Grab bag	විවිධ
+	Gradient	අනුක්‍රමණය
+	Gradient...	අනුක්‍රමණය...
+	Grayscale	අළු පරිමාණය
+	Green	කොළ
+	Grid (F7)	ජාලකය (F7)
+	Grid Display	ජාලක සංදර්ශනය
+	Grid On (F7)	ජාලකය සක්‍රියයි (F7)
+	Grid snap	ජාලක ස්නැප්
+	Grid spacing	ජාලක පරතරය
+	Grip Edit	ග්‍රිප් සංස්කරණය
+	Grip Mirror	ග්‍රිප් දර්පණය
+	Grip Option	ග්‍රිප් විකල්පය
+	Grip Rotate	ග්‍රිප් භ්‍රමණය
+	Grip Scale	ග්‍රිප් පරිමාණය
+	Grip Stretch	ග්‍රිප් ඇදීම
+	Grip size	ග්‍රිප් ප්‍රමාණය
+	Group	සමූහය
+	Group Edit	සමූහ සංස්කරණය
+	Group Options	සමූහ විකල්ප
+	Group Selection	සමූහ තේරීම
+	Hatch	හැච්
+	Hatch Edit	හැච් සංස්කරණය
+	Hatch Pattern	හැච් රටාව
+	Hatch Patterns	හැච් රටා
+	Hatch...	හැච්...
+	Height	උස
+	Height: {height}	උස: {height}
+	Helix	හෙලික්සය
+	Help	උදව්
+	Hide All	සියල්ල සඟවන්න
+	Hide All Constraint Bars	සියලු සීමා තීරු සඟවන්න
+	Hide All Dynamic Dimensions	සියලු ගතික මාන සඟවන්න
+	Hide DraftCraft	DraftCraft සඟවන්න
+	Hide Layer List	ස්තර ලැයිස්තුව සඟවන්න
+	Hide Objects	වස්තු සඟවන්න
+	Hide Others	අනෙක්වා සඟවන්න
+	Hide Palette	පැලට් එක සඟවන්න
+	Hide Palettes	පැලට් සඟවන්න
+	History	ඉතිහාසය
+	Hold Shift to add to the selection	තේරීමට එක් කිරීමට Shift ඔබාගෙන සිටින්න
+	Home	මුල් පිටුව
+	Horizontal	තිරස්
+	HorizontalDistance	තිරස් දුර
+	How to apply:	යොදන ආකාරය:
+	ID Point	ID ලක්ෂ්‍යය
+	Import	ආයාත කරන්න
+	Import...	ආයාත කරන්න...
+	In	විශාලනය
+	In-window Menu Bar	කවුළුව තුළ මෙනු තීරුව
+	Include in new selection set	නව තේරීම් කට්ටලයට ඇතුළත් කරන්න
+	Increment angle	වර්ධක කෝණය
+	Index Color	දර්ශක වර්ණය
+	Index color: {index}	දර්ශක වර්ණය: {index}
+	Infer Constraints	සීමා අනුමාන කරන්න
+	Inquiry	විමසීම
+	Insert	ඇතුළු කරන්න
+	Insert Block	බ්ලොක් ඇතුළු කරන්න
+	Insert Column	තීරුව ඇතුළු කරන්න
+	Insert Row	පේළිය ඇතුළු කරන්න
+	Insert Table Formula	වගු සූත්‍රය ඇතුළු කරන්න
+	Insert tab	ඇතුළු කිරීමේ ටැබය
+	Insert this block	මෙම බ්ලොක් එක ඇතුළු කරන්න
+	Insertion	ඇතුළු කිරීමේ ලක්ෂ්‍යය
+	Insertion X	ඇතුළු කිරීම X
+	Insertion Y	ඇතුළු කිරීම Y
+	Insertion Z	ඇතුළු කිරීම Z
+	Inspect Constraints	සීමා පරීක්ෂා කරන්න
+	Inspect Drawing	ඇඳීම පරීක්ෂා කරන්න
+	Inspection	පරීක්ෂාව
+	Interface Language	අතුරුමුහුණත් භාෂාව
+	Interface Theme	අතුරුමුහුණත් තේමාව
+	Interface language	අතුරුමුහුණත් භාෂාව
+	Interface theme	අතුරුමුහුණත් තේමාව
+	Intersect	ඡේදනය කරන්න
+	Intersection	ඡේදනය
+	Isolate	හුදකලා කරන්න
+	Isolate Layer	ස්තරය හුදකලා කරන්න
+	Isolate Objects	වස්තු හුදකලා කරන්න
+	Isometric Drafting	සමමාන කෙටුම්පත් ඇඳීම
+	Isometric Plane	සමමාන තලය
+	Isometric snap	සමමාන ස්නැප්
+	Jogged	ඇද කළ
+	Jogged Linear	ඇද කළ රේඛීය
+	Join	සම්බන්ධ කරන්න
+	Keep an editable copy of this table in the drawing	මෙම වගුවේ සංස්කරණය කළ හැකි පිටපතක් ඇඳීමේ තබා ගන්න
+	Keep the system cursor visible over the drawing area	ඇඳීම් ප්‍රදේශය මත පද්ධති කර්සරය දෘශ්‍යමානව තබන්න
+	Language	භාෂාව
+	Largest array	විශාලතම අරාව
+	Last	අවසාන
+	Last commit	අවසාන කමිට් එක
+	Layer	ස්තරය
+	Layer Delete	ස්තර මැකීම
+	Layer Match	ස්තර ගැළපීම
+	Layer Merge	ස්තර ඒකාබද්ධ කිරීම
+	Layer Off	ස්තරය අක්‍රිය
+	Layer Properties	ස්තර ගුණාංග
+	Layer Properties Manager	ස්තර ගුණාංග කළමනාකරු
+	Layer Properties Manager — current viewport	ස්තර ගුණාංග කළමනාකරු — වත්මන් දර්ශන කවුළුව
+	Layer State	ස්තර තත්වය
+	Layer States Manager...	ස්තර තත්ව කළමනාකරු...
+	Layer Tools	ස්තර මෙවලම්
+	Layer contains objects (double-click to make current)	ස්තරයේ වස්තු ඇත (වත්මන් කිරීමට දෙවරක් ක්ලික් කරන්න)
+	Layer is empty (double-click to make current)	ස්තරය හිස්ය (වත්මන් කිරීමට දෙවරක් ක්ලික් කරන්න)
+	Layers	ස්තර
+	Layers Palette	ස්තර පැලට් එක
+	Layers displayed: {shown} of {total}.   Current layer: {layer}	පෙන්වන ස්තර: {total} න් {shown}.   වත්මන් ස්තරය: {layer}
+	Layout	පිරිසැලසුම
+	Layout list	පිරිසැලසුම් ලැයිස්තුව
+	Layout paper	පිරිසැලසුම් කඩදාසිය
+	Layout {name}: {table}	පිරිසැලසුම {name}: {table}
+	Leader	නායක රේඛාව
+	Leaders Only	නායක රේඛා පමණි
+	Left	වම
+	Left device button: zoom extents. Right device button: calibrate.	උපාංගයේ වම් බොත්තම: ව්‍යාප්තියට සූම්. දකුණු බොත්තම: ක්‍රමාංකනය.
+	Length	දිග
+	Length X	දිග X
+	Length Y	දිග Y
+	Lengthen	දිග වැඩි කරන්න
+	Light	ආලෝකමත්
+	Line	රේඛාව
+	Line delta	රේඛා ඩෙල්ටාව
+	Linear	රේඛීය
+	Lines +/−	පේළි +/−
+	Lines added	එක් කළ පේළි
+	Lines deleted	මැකූ පේළි
+	Lines of Command History	විධාන ඉතිහාසයේ පේළි
+	Linetype	රේඛා වර්ගය
+	Linetype Scale	රේඛා වර්ග පරිමාණය
+	Linetype scale	රේඛා වර්ග පරිමාණය
+	Linetype...	රේඛා වර්ගය...
+	Lineweight	රේඛා ඝනකම
+	Lineweight...	රේඛා ඝනකම...
+	List	ලැයිස්තුව
+	List Blocks	බ්ලොක් ලැයිස්තුගත කරන්න
+	List Dimension Styles	මාන විලාස ලැයිස්තුගත කරන්න
+	List Groups	සමූහ ලැයිස්තුගත කරන්න
+	List Layer States	ස්තර තත්ව ලැයිස්තුගත කරන්න
+	List Layouts	පිරිසැලසුම් ලැයිස්තුගත කරන්න
+	List System Variables	පද්ධති විචල්‍ය ලැයිස්තුගත කරන්න
+	List Text Styles	පෙළ විලාස ලැයිස්තුගත කරන්න
+	Load all	සියල්ල පූරණය කරන්න
+	Load...	පූරණය කරන්න...
+	Loaded	පූරණය කළ
+	Loaded linetypes	පූරණය කළ රේඛා වර්ග
+	Lock	අගුළු දමන්න
+	Lock Layer	ස්තරය අගුළු දමන්න
+	Lock viewport	දර්ශන කවුළුව අගුළු දමන්න
+	Lock/Unlock	අගුළු දමන්න/අගුළු හරින්න
+	Loft	ලොෆ්ට්
+	Ltscale	රේඛා වර්ග පරිමාණය (LTSCALE)
+	MIT OR Apache-2.0. Not affiliated with Autodesk, Inc.	MIT OR Apache-2.0. Autodesk, Inc. සමඟ සම්බන්ධයක් නැත.
+	MODEL	ආකෘතිය
+	MText	MText
+	Magenta	මැජෙන්ටා
+	Major line every	ප්‍රධාන රේඛාව, සෑම
+	Make Current	වත්මන් කරන්න
+	Make Object's Layer Current	වස්තුවේ ස්තරය වත්මන් කරන්න
+	Make it a block of this drawing, keeping its layer names	එහි ස්තර නාම රඳවා ගනිමින් එය මෙම ඇඳීමේ බ්ලොක් එකක් කරන්න
+	Make it a block of this drawing; its layers become NAME$0$LAYER	එය මෙම ඇඳීමේ බ්ලොක් එකක් කරන්න; එහි ස්තර NAME$0$LAYER බවට පත් වේ
+	Make...	සාදන්න...
+	Match Layer	ස්තරය ගළපන්න
+	Match Properties	ගුණාංග ගළපන්න
+	Measure	මනින්න
+	Measure Distance	දුර මනින්න
+	Measure Geometry	ජ්‍යාමිතිය මනින්න
+	Merge Cells	කෝෂ ඒකාබද්ධ කරන්න
+	Merged PRs	ඒකාබද්ධ කළ PR
+	Mid Between 2 Points	ලක්ෂ්‍ය 2 ක් අතර මැද
+	Midpoint	මධ්‍ය ලක්ෂ්‍යය
+	Mirror	දර්පණය කරන්න
+	Model	ආකෘතිය
+	Model Space (in viewport)	ආකෘති අවකාශය (දර්ශන කවුළුවේ)
+	Model background	ආකෘති පසුබිම
+	Modeling	ආකෘතිකරණය
+	Models	ආකෘති
+	Modify	වෙනස් කරන්න
+	More toolbar commands	තවත් මෙවලම් තීරු විධාන
+	Move	ගෙන යන්න
+	Move sideways to pan; push/pull or twist to zoom.	දසුන චලනය කිරීමට පැත්තට ගෙන යන්න; සූම් කිරීමට තල්ලු/අදින්න හෝ කරකවන්න.
+	Multileader	බහු නායක රේඛාව
+	Multileader Style...	බහු නායක රේඛා විලාසය...
+	Multileader style	බහු නායක රේඛා විලාසය
+	Multiline	බහු රේඛාව
+	Multiline Style...	බහු රේඛා විලාසය...
+	Multiline Text	බහු පේළි පෙළ
+	Multiline Text...	බහු පේළි පෙළ...
+	Multiline...	බහු රේඛාව...
+	Multiple	බහුවිධ
+	Multiple Point	බහු ලක්ෂ්‍ය
+	My	මගේ
+	My properties: not available yet	මගේ ගුණාංග: තවම ලබා ගත නොහැක
+	Name	නාමය
+	Name (A–Z)	නාමය (A–Z)
+	Named	නම් කළ
+	Named Viewports...	නම් කළ දර්ශන කවුළු...
+	Named Views...	නම් කළ දසුන්...
+	Nearest	ළඟම
+	New	නව
+	New (metric)	නව (මෙට්‍රික්)
+	New CTB	නව CTB
+	New Drawing	නව ඇඳීම
+	New Drawing (⌘N)	නව ඇඳීම (⌘N)
+	New Drawing...	නව ඇඳීම...
+	New Layer	නව ස්තරය
+	New Layout	නව පිරිසැලසුම
+	New STB	නව STB
+	New VP Freeze	නව VP හි ශීත කරන්න
+	New Viewports...	නව දර්ශන කවුළු...
+	New from Template...	අච්චුවෙන් නව...
+	New layout	නව පිරිසැලසුම
+	New state name	නව තත්ව නාමය
+	New style	නව විලාසය
+	Next Change	ඊළඟ වෙනස
+	No	නැත
+	No blocks defined in this drawing.	මෙම ඇඳීමේ කිසිදු බ්ලොක් එකක් නිර්වචනය කර නැත.
+	No contributor data was built into this copy.	මෙම පිටපතට දායකයින්ගේ දත්ත ඇතුළත් කර නැත.
+	No external references are attached.	බාහිර යොමු කිසිවක් අමුණා නැත.
+	No model credits were built into this copy.	මෙම පිටපතට ආකෘති ගෞරව සටහන් ඇතුළත් කර නැත.
+	No plot style tables.	ප්ලොට් විලාස වගු නැත.
+	No saved layer states	සුරැකි ස්තර තත්ව නැත
+	No selection	තේරීමක් නැත
+	No supported 3D mouse found	සහාය දක්වන 3D මූසිකයක් හමු නොවීය
+	Node	නෝඩය
+	None	කිසිවක් නැත
+	Normal	සාමාන්‍ය
+	Not Found	හමු නොවීය
+	Not available	ලබා ගත නොහැක
+	Not available yet	තවම ලබා ගත නොහැක
+	Not loaded	පූරණය කර නැත
+	Numbered list	අංකිත ලැයිස්තුව
+	OK	හරි
+	Object	වස්තුව
+	Object Snap	වස්තු ස්නැප්
+	Object Snap (F3)	වස්තු ස්නැප් (F3)
+	Object Snap On (F3)	වස්තු ස්නැප් සක්‍රියයි (F3)
+	Object Snap Tracking	වස්තු ස්නැප් ලුහුබැඳීම
+	Object Snap Tracking (F11)	වස්තු ස්නැප් ලුහුබැඳීම (F11)
+	Object Snap Tracking Settings	වස්තු ස්නැප් ලුහුබැඳීම් සැකසුම්
+	Object snap aperture	වස්තු ස්නැප් විවරය
+	Object snap marker size	වස්තු ස්නැප් සලකුණු ප්‍රමාණය
+	Object type:	වස්තු වර්ගය:
+	Oblique	ආනත
+	Off	අක්‍රිය
+	Offset	ඕෆ්සෙට්
+	On	සක්‍රිය
+	On/Off	සක්‍රිය/අක්‍රිය
+	Only in this drawing: {n}	මෙම ඇඳීමේ පමණි: {n}
+	Only in {name}: {n}	{name} හි පමණි: {n}
+	Oops	මැකූ වස්තු ප්‍රතිසාධනය කරන්න
+	Open	විවෘත කරන්න
+	Open (⌘O)	විවෘත කරන්න (⌘O)
+	Open Sample Drawing	නියැදි ඇඳීම විවෘත කරන්න
+	Open Xref	Xref විවෘත කරන්න
+	Open a drawing first.	පළමුව ඇඳීමක් විවෘත කරන්න.
+	Open and Save	විවෘත කිරීම සහ සුරැකීම
+	Open sample drawing	නියැදි ඇඳීම විවෘත කරන්න
+	Open...	විවෘත කරන්න...
+	Operator:	ක්‍රියාකරු:
+	Options	විකල්ප
+	Options...	විකල්ප...
+	Orbit	කක්ෂගත කරන්න
+	Ordinate	නිර්දේශාංකය
+	Ortho (F8)	ඕර්තෝ (F8)
+	Ortho Mode	ඕර්තෝ ප්‍රකාරය
+	Ortho Mode (F8)	ඕර්තෝ ප්‍රකාරය (F8)
+	Osnap Settings...	Osnap සැකසුම්...
+	Out	කුඩා කරන්න
+	Over-constrained	අධි-සීමිත
+	Overlay	උඩින් තැබීම
+	Override	අභිබවනය
+	PAPER	කඩදාසිය
+	PRs	PR
+	Page Setup Manager	පිටු සැකසුම් කළමනාකරු
+	Page Setup Manager...	පිටු සැකසුම් කළමනාකරු...
+	Pan	දසුන චලනය
+	Pan Down	දසුන පහළට චලනය
+	Pan Left	දසුන වමට චලනය
+	Pan Right	දසුන දකුණට චලනය
+	Pan Up	දසුන ඉහළට චලනය
+	Pan sensitivity	දසුන් චලන සංවේදීතාව
+	Paper Space	කඩදාසි අවකාශය
+	Parallel	සමාන්තර
+	Parameters Manager	පරාමිති කළමනාකරු
+	Parametric	පරාමිතික
+	Paste	අලවන්න
+	Paste as Block	බ්ලොක් ලෙස අලවන්න
+	Paste to Command Line	විධාන පේළියට අලවන්න
+	Paste to Original Coordinates	මුල් ඛණ්ඩාංක වලට අලවන්න
+	Path Array	මාර්ග අරාව
+	Pattern	රටාව
+	Percent	ප්‍රතිශතය
+	Perpendicular	ලම්බ
+	Pickbox size	තේරීම් පෙට්ටියේ ප්‍රමාණය
+	Plot	ප්ලොට් කරන්න
+	Plot (click: do not plot)	ප්ලොට් කරන්න (ක්ලික්: ප්ලොට් නොකරන්න)
+	Plot Preview	ප්ලොට් පෙරදසුන
+	Plot Style Manager	ප්ලොට් විලාස කළමනාකරු
+	Plot Style Manager...	ප්ලොට් විලාස කළමනාකරු...
+	Plot Style...	ප්ලොට් විලාසය...
+	Plot Styles...	ප්ලොට් විලාස...
+	Plot Window	ප්ලොට් කවුළුව
+	Plot style	ප්ලොට් විලාසය
+	Plot style attached to	ප්ලොට් විලාසය අමුණා ඇත්තේ
+	Plot style table	ප්ලොට් විලාස වගුව
+	Plot table type	ප්ලොට් වගු වර්ගය
+	Plotter Manager	ප්ලොටර් කළමනාකරු
+	Plotter Manager...	ප්ලොටර් කළමනාකරු...
+	Plus/minus	ධන/ඍණ
+	Point	ලක්ෂ්‍යය
+	Point Filters	ලක්ෂ්‍ය පෙරහන්
+	Point Style...	ලක්ෂ්‍ය විලාසය...
+	Polar (distance < angle)	ධ්‍රැවීය (දුර < කෝණය)
+	Polar Array	ධ්‍රැවීය අරාව
+	Polar Tracking	ධ්‍රැවීය ලුහුබැඳීම
+	Polar Tracking (F10)	ධ්‍රැවීය ලුහුබැඳීම (F10)
+	Polar Tracking On (F10)	ධ්‍රැවීය ලුහුබැඳීම සක්‍රියයි (F10)
+	Polar angle measurement	ධ්‍රැවීය කෝණ මිනුම
+	Polar distance	ධ්‍රැවීය දුර
+	Polar: {distance} < {angle}°	ධ්‍රැවීය: {distance} < {angle}°
+	PolarSnap	ධ්‍රැවීය ස්නැප්
+	Polygon	බහුඅස්‍රය
+	Polygonal	බහුඅස්‍රාකාර
+	Polygonal Viewport	බහුඅස්‍රාකාර දර්ශන කවුළුව
+	Polyline	පොලිලයින්
+	Polyline Edit	පොලිලයින් සංස්කරණය
+	Position X	පිහිටීම X
+	Position Y	පිහිටීම Y
+	Position Z	පිහිටීම Z
+	Previous	පෙර
+	Previous Change	පෙර වෙනස
+	Previous Layer	පෙර ස්තරය
+	Primitives	මූලික හැඩ
+	Print	මුද්‍රණය කරන්න
+	Print...	මුද්‍රණය කරන්න...
+	Profiles	පැතිකඩ
+	Properties	ගුණාංග
+	Properties Inspector	ගුණාංග පරීක්ෂකය
+	Properties:	ගුණාංග:
+	Proxy	ප්‍රොක්සි
+	Purge	පවිත්‍ර කරන්න
+	Pyramid	පිරමීඩය
+	Quadrant	චතුර්ථකය
+	Query Entities	ඒකක විමසන්න
+	Quick	ඉක්මන්
+	Quick Dimension	ඉක්මන් මානය
+	Quick Properties	ඉක්මන් ගුණාංග
+	Quick Select	ඉක්මන් තේරීම
+	Quick Select Properties	ඉක්මන් තේරීම් ගුණාංග
+	Quick Select...	ඉක්මන් තේරීම...
+	QuickCalc	ඉක්මන් ගණකය
+	QuickCalc Pick	ඉක්මන් ගණකයෙන් තෝරන්න
+	Quit DraftCraft	DraftCraft වෙතින් ඉවත් වන්න
+	Radius	අරය
+	Raster Image	රාස්ටර් රූපය
+	Ray	කිරණය
+	Read-only	කියවීමට පමණි
+	Real name	සැබෑ නම
+	Realtime	තත්කාලීන
+	Reassociate Dimensions	මාන නැවත සම්බන්ධ කරන්න
+	Recalculate Table Formulas	වගු සූත්‍ර නැවත ගණනය කරන්න
+	Recent	මෑත
+	Recent Commands	මෑත විධාන
+	Recent Input	මෑත ආදානය
+	Recover...	ප්‍රතිසාධනය කරන්න...
+	Rectangle	සෘජුකෝණාස්‍රය
+	Rectangular	සෘජුකෝණාස්‍රාකාර
+	Rectangular Array	සෘජුකෝණාස්‍රාකාර අරාව
+	Rectangular snap	සෘජුකෝණාස්‍රාකාර ස්නැප්
+	Red	රතු
+	Redo	යළි කරන්න
+	Redo (⇧⌘Z)	යළි කරන්න (⇧⌘Z)
+	Redraw	යළි අඳින්න
+	Reference Manager	යොමු කළමනාකරු
+	Reference Name	යොමු නාමය
+	References: {n}	යොමු: {n}
+	Regen	යළි උත්පාදනය
+	Regen All	සියල්ල යළි උත්පාදනය
+	Region	කලාපය
+	Region/Mass Properties	කලාප/ස්කන්ධ ගුණාංග
+	Reinitialize	නැවත ආරම්භ කරන්න
+	Relative	සාපේක්ෂ
+	Relative to last segment	අවසාන ඛණ්ඩයට සාපේක්ෂව
+	Release the 3D mouse to calibrate its resting position	විවේක පිහිටීම ක්‍රමාංකනය කිරීමට 3D මූසිකය අත හරින්න
+	Reload	නැවත පූරණය කරන්න
+	Reload All	සියල්ල නැවත පූරණය කරන්න
+	Remove	ඉවත් කරන්න
+	Remove Leader	නායක රේඛාව ඉවත් කරන්න
+	Remove Vertex	ශීර්ෂය ඉවත් කරන්න
+	Remove the viewport override	දර්ශන කවුළු අභිබවනය ඉවත් කරන්න
+	Rename Dimension Style	මාන විලාසය නැවත නම් කරන්න
+	Rename Layer	ස්තරය නැවත නම් කරන්න
+	Rename Layer State	ස්තර තත්වය නැවත නම් කරන්න
+	Rename Layout	පිරිසැලසුම නැවත නම් කරන්න
+	Rename Text Style	පෙළ විලාසය නැවත නම් කරන්න
+	Rename...	නැවත නම් කරන්න...
+	Repeat {command}	{command} නැවත කරන්න
+	Replace Block...	බ්ලොක් ප්‍රතිස්ථාපනය කරන්න...
+	Requires a point (x,y, @dx,dy or @d<a).	ලක්ෂ්‍යයක් අවශ්‍යයි (x,y, @dx,dy හෝ @d<a).
+	Reset Palettes	පැලට් යළි සකසන්න
+	Reset Panel Layout	පුවරු පිරිසැලසුම යළි සකසන්න
+	Reset keeps the interface language.	යළි සැකසීම අතුරුමුහුණත් භාෂාව රඳවා ගනී.
+	Reset to Defaults	පෙරනිමි වලට යළි සකසන්න
+	Restore	ප්‍රතිසාධනය කරන්න
+	Restore Layer State	ස්තර තත්වය ප්‍රතිසාධනය කරන්න
+	Reverse	ප්‍රතිලෝම කරන්න
+	Reverse the order	අනුපිළිවෙළ ප්‍රතිලෝම කරන්න
+	Reverse zoom direction	සූම් දිශාව ප්‍රතිලෝම කරන්න
+	Revision Cloud	සංශෝධන වලාකුළ
+	Revolve	භ්‍රමණයෙන් සාදන්න
+	Right	දකුණ
+	Rotate	භ්‍රමණය කරන්න
+	Rotation	භ්‍රමණය
+	Run Script...	ස්ක්‍රිප්ට් ධාවනය කරන්න...
+	SVG drawings (SVG, SVGZ)	SVG ඇඳීම් (SVG, SVGZ)
+	Save	සුරකින්න
+	Save (⌘S)	සුරකින්න (⌘S)
+	Save As	ලෙස සුරකින්න
+	Save As...	ලෙස සුරකින්න...
+	Save Layer State	ස්තර තත්වය සුරකින්න
+	Save State	තත්වය සුරකින්න
+	Save new drawings as	නව ඇඳීම් සුරකින ආකාරය
+	Saved Path	සුරැකි මාර්ගය
+	Scale	පරිමාණය
+	Scale List...	පරිමාණ ලැයිස්තුව...
+	Screen magnifiers, screen readers and recorders follow the system cursor.	තිර විශාලක, තිර කියවන සහ පටිගත කරන යෙදුම් පද්ධති කර්සරය අනුගමනය කරයි.
+	Screening	ආවරණය
+	Search for layer	ස්තරය සොයන්න
+	Search for parameter	පරාමිතිය සොයන්න
+	Search for pattern	රටාව සොයන්න
+	Second and next points:	දෙවන සහ ඊළඟ ලක්ෂ්‍ය:
+	Select	තෝරන්න
+	Select 2D polyline	2D පොලිලයින් තෝරන්න
+	Select All	සියල්ල තෝරන්න
+	Select Objects	වස්තු තෝරන්න
+	Select Similar	සමාන දෑ තෝරන්න
+	Select a 2D polyline.	2D පොලිලයින් එකක් තෝරන්න.
+	Select a block reference.	බ්ලොක් යොමුවක් තෝරන්න.
+	Select a circle or arc.	වෘත්තයක් හෝ චාපයක් තෝරන්න.
+	Select a closed polyline	සංවෘත පොලිලයින් එකක් තෝරන්න
+	Select a closed polyline, circle, ellipse or closed spline.	සංවෘත පොලිලයින්, වෘත්තය, ඉලිප්සය හෝ සංවෘත ස්ප්ලයින් එකක් තෝරන්න.
+	Select a closed polyline.	සංවෘත පොලිලයින් එකක් තෝරන්න.
+	Select a curve as the path.	මාර්ගය ලෙස වක්‍රයක් තෝරන්න.
+	Select a dimension constraint type	මාන සීමා වර්ගයක් තෝරන්න
+	Select a line object	රේඛා වස්තුවක් තෝරන්න
+	Select a line object.	රේඛා වස්තුවක් තෝරන්න.
+	Select a line or an arc.	රේඛාවක් හෝ චාපයක් තෝරන්න.
+	Select a line or polyline segment	රේඛාවක් හෝ පොලිලයින් ඛණ්ඩයක් තෝරන්න
+	Select a line, arc or open polyline.	රේඛාවක්, චාපයක් හෝ විවෘත පොලිලයින් එකක් තෝරන්න.
+	Select a line, arc, circle, polyline, ellipse or spline as the path.	මාර්ගය ලෙස රේඛාවක්, චාපයක්, වෘත්තයක්, පොලිලයින්, ඉලිප්සයක් හෝ ස්ප්ලයින් එකක් තෝරන්න.
+	Select a line, circle, arc or polyline segment.	රේඛාවක්, වෘත්තයක්, චාපයක් හෝ පොලිලයින් ඛණ්ඩයක් තෝරන්න.
+	Select a line.	රේඛාවක් තෝරන්න.
+	Select a polyline.	පොලිලයින් එකක් තෝරන්න.
+	Select a text, mtext, attribute definition or dimension.	පෙළක්, mtext, ලක්ෂණ නිර්වචනයක් හෝ මානයක් තෝරන්න.
+	Select an annotation object	විවරණ වස්තුවක් තෝරන්න
+	Select an arc or circle	චාපයක් හෝ වෘත්තයක් තෝරන්න
+	Select an arc.	චාපයක් තෝරන්න.
+	Select an object	වස්තුවක් තෝරන්න
+	Select an object to change	වෙනස් කිරීමට වස්තුවක් තෝරන්න
+	Select an object to measure	මැනීමට වස්තුවක් තෝරන්න
+	Select an object.	වස්තුවක් තෝරන්න.
+	Select an open curve.	විවෘත වක්‍රයක් තෝරන්න.
+	Select an open line, arc, polyline, ellipse arc or spline.	විවෘත රේඛාවක්, චාපයක්, පොලිලයින්, ඉලිප්සීය චාපයක් හෝ ස්ප්ලයින් එකක් තෝරන්න.
+	Select arc or circle	චාපය හෝ වෘත්තය තෝරන්න
+	Select arc or polyline arc segment	චාපය හෝ පොලිලයින් චාප ඛණ්ඩය තෝරන්න
+	Select arc style	චාප විලාසය තෝරන්න
+	Select arc, circle, line	චාපය, වෘත්තය, රේඛාව තෝරන්න
+	Select at least two objects to join.	සම්බන්ධ කිරීමට අවම වශයෙන් වස්තු දෙකක් තෝරන්න.
+	Select circle or arc to add center mark	කේන්ද්‍ර සලකුණ එක් කිරීමට වෘත්තය හෝ චාපය තෝරන්න
+	Select closed objects (regions, closed polylines, circles).	සංවෘත වස්තු තෝරන්න (කලාප, සංවෘත පොලිලයින්, වෘත්ත).
+	Select first line	පළමු රේඛාව තෝරන්න
+	Select first line or arc	පළමු රේඛාව හෝ චාපය තෝරන්න
+	Select first object	පළමු වස්තුව තෝරන්න
+	Select first point	පළමු ලක්ෂ්‍යය තෝරන්න
+	Select nested objects to copy	පිටපත් කිරීමට කැදැලි වස්තු තෝරන්න
+	Select object	වස්තුව තෝරන්න
+	Select object to dimension	මාන යෙදීමට වස්තුව තෝරන්න
+	Select object to divide	බෙදීමට වස්තුව තෝරන්න
+	Select object to extend or shift-select to trim	දිගු කිරීමට වස්තුව තෝරන්න හෝ කප්පාදු කිරීමට shift-තෝරන්න
+	Select object to measure	මැනීමට වස්තුව තෝරන්න
+	Select object to offset	ඕෆ්සෙට් කිරීමට වස්තුව තෝරන්න
+	Select object to trim or shift-select to extend	කප්පාදු කිරීමට වස්තුව තෝරන්න හෝ දිගු කිරීමට shift-තෝරන්න
+	Select objects	වස්තු තෝරන්න
+	Select objects (crossing window first corner)	වස්තු තෝරන්න (හරස් කවුළුවේ පළමු කොන)
+	Select objects first, then choose a command	පළමුව වස්තු තෝරා, පසුව විධානයක් තෝරන්න
+	Select objects to array.	අරාව සඳහා වස්තු තෝරන්න.
+	Select objects to stretch by crossing-window or crossing-polygon...	හරස් කවුළුවෙන් හෝ හරස් බහුඅස්‍රයෙන් ඇදීමට වස්තු තෝරන්න...
+	Select objects:	වස්තු තෝරන්න:
+	Select one polyline (Multiple is available through the JSON form).	එක් පොලිලයින් එකක් තෝරන්න (Multiple JSON ආකෘතියෙන් ලබා ගත හැක).
+	Select path curve	මාර්ග වක්‍රය තෝරන්න
+	Select point or object	ලක්ෂ්‍යය හෝ වස්තුව තෝරන්න
+	Select polyline	පොලිලයින් තෝරන්න
+	Select second line	දෙවන රේඛාව තෝරන්න
+	Select second line or shift-select to apply corner	දෙවන රේඛාව තෝරන්න හෝ කොන යෙදීමට shift-තෝරන්න
+	Select second object	දෙවන වස්තුව තෝරන්න
+	Select second object or shift-select to apply corner	දෙවන වස්තුව තෝරන්න හෝ කොන යෙදීමට shift-තෝරන්න
+	Select second point	දෙවන ලක්ෂ්‍යය තෝරන්න
+	Select spline	ස්ප්ලයින් තෝරන්න
+	Select symmetry line	සමමිතික රේඛාව තෝරන්න
+	Select two points	ලක්ෂ්‍ය දෙකක් තෝරන්න
+	Selection	තේරීම
+	Selection Cycling	තේරීම් චක්‍රය
+	Send Hatches to Back	හැච් පසුපසට යවන්න
+	Send Under Objects	වස්තු වලට යටින් යවන්න
+	Send to Back	පසුපසට යවන්න
+	Services	සේවා
+	Set Current	වත්මන් ලෙස සකසන්න
+	Set Current Dimension Style	වත්මන් මාන විලාසය සකසන්න
+	Set Current Text Style	වත්මන් පෙළ විලාසය සකසන්න
+	Set Current Viewport	වත්මන් දර්ශන කවුළුව සකසන්න
+	Set Layer Properties	ස්තර ගුණාංග සකසන්න
+	Set Properties	ගුණාංග සකසන්න
+	Set Table Cell	වගු කෝෂය සකසන්න
+	Set Table Cell Style	වගු කෝෂ විලාසය සකසන්න
+	Set Variable	විචල්‍යය සකසන්න
+	Set View	දසුන සකසන්න
+	Settings...	සැකසුම්...
+	Share	බෙදා ගන්න
+	Show	පෙන්වන්න
+	Show All	සියල්ල පෙන්වන්න
+	Show All Constraint Bars	සියලු සීමා තීරු පෙන්වන්න
+	Show All Dynamic Dimensions	සියලු ගතික මාන පෙන්වන්න
+	Show Annotative Objects	විවරණ වස්තු පෙන්වන්න
+	Show Layer List	ස්තර ලැයිස්තුව පෙන්වන්න
+	Show Quick Properties for selected objects	තෝරාගත් වස්තු සඳහා ඉක්මන් ගුණාංග පෙන්වන්න
+	Show System Cursor	පද්ධති කර්සරය පෙන්වන්න
+	Show and hide the tools of this category	මෙම කාණ්ඩයේ මෙවලම් පෙන්වන්න සහ සඟවන්න
+	Show command prompting near the crosshairs	හරස් රේඛා අසල විධාන විමසුම් පෙන්වන්න
+	Show in Tool Sets	මෙවලම් කට්ටල තුළ පෙන්වන්න
+	Show/Hide Lineweight	රේඛා ඝනකම පෙන්වන්න/සඟවන්න
+	Show/Hide Transparency	පාරදෘශ්‍යතාව පෙන්වන්න/සඟවන්න
+	Single Line Text	තනි පේළි පෙළ
+	Single Point	තනි ලක්ෂ්‍යය
+	Single...	තනි...
+	Smooth	සුමට
+	Snap	ස්නැප්
+	Snap Mode	ස්නැප් ප්‍රකාරය
+	Snap Mode (F9)	ස්නැප් ප්‍රකාරය (F9)
+	Snap On (F9)	ස්නැප් සක්‍රියයි (F9)
+	Snap Overrides	ස්නැප් අභිබවන
+	Snap X spacing	ස්නැප් X පරතරය
+	Snap and Grid	ස්නැප් සහ ජාලකය
+	Snap type	ස්නැප් වර්ගය
+	Snap, grid, polar tracking and Dynamic Input:	ස්නැප්, ජාලකය, ධ්‍රැවීය ලුහුබැඳීම සහ ගතික ආදානය:
+	Solid	ඝන
+	Solid Editing	ඝන සංස්කරණය
+	Sort	වර්ග කරන්න
+	Specify a point	ලක්ෂ්‍යයක් සඳහන් කරන්න
+	Specify a scale for the hatch pattern	හැච් රටාව සඳහා පරිමාණයක් සඳහන් කරන්න
+	Specify a second extension line origin	දෙවන දිගු රේඛා මූලය සඳහන් කරන්න
+	Specify an angle for the hatch pattern	හැච් රටාව සඳහා කෝණයක් සඳහන් කරන්න
+	Specify angle end point	කෝණයේ අන්ත ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify angle of dimension line	මාන රේඛාවේ කෝණය සඳහන් කරන්න
+	Specify angle of dimension text	මාන පෙළෙහි කෝණය සඳහන් කරන්න
+	Specify angle start point	කෝණයේ ආරම්භක ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify angle vertex	කෝණයේ ශීර්ෂය සඳහන් කරන්න
+	Specify angle vertex point	කෝණයේ ශීර්ෂ ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify arc length dimension location	චාප දිග මානයේ පිහිටීම සඳහන් කරන්න
+	Specify axis endpoint of ellipse	ඉලිප්සයේ අක්ෂ අන්ත ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify base diameter	පාදමේ විෂ්කම්භය සඳහන් කරන්න
+	Specify base point	පාදක ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify base point or displacement (drag with the middle mouse button for realtime pan)	පාදක ලක්ෂ්‍යය හෝ විස්ථාපනය සඳහන් කරන්න (තත්කාලීන දසුන් චලනය සඳහා මැද මූසික බොත්තමෙන් අදින්න)
+	Specify base radius	පාදමේ අරය සඳහන් කරන්න
+	Specify center of donut	ඩෝනට් එකේ කේන්ද්‍රය සඳහන් කරන්න
+	Specify center of ellipse	ඉලිප්සයේ කේන්ද්‍රය සඳහන් කරන්න
+	Specify center of polygon	බහුඅස්‍රයේ කේන්ද්‍රය සඳහන් කරන්න
+	Specify center point for circle	වෘත්තය සඳහා කේන්ද්‍ර ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify center point of arc	චාපයේ කේන්ද්‍ර ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify center point of arc (hold Ctrl to switch direction)	චාපයේ කේන්ද්‍ර ලක්ෂ්‍යය සඳහන් කරන්න (දිශාව මාරු කිරීමට Ctrl ඔබාගෙන සිටින්න)
+	Specify center point of array	අරාවේ කේන්ද්‍ර ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify center point of base	පාදමේ කේන්ද්‍ර ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify corner of viewport	දර්ශන කවුළුවේ කොන සඳහන් කරන්න
+	Specify corner of window, enter a scale factor (nX or nXP)	කවුළුවේ කොන සඳහන් කරන්න, පරිමාණ සාධකයක් ඇතුළත් කරන්න (nX හෝ nXP)
+	Specify diameter of circle	වෘත්තයේ විෂ්කම්භය සඳහන් කරන්න
+	Specify dimension arc line location	මාන චාප රේඛාවේ පිහිටීම සඳහන් කරන්න
+	Specify dimension line location	මාන රේඛාවේ පිහිටීම සඳහන් කරන්න
+	Specify distance between turns	වට අතර දුර සඳහන් කරන්න
+	Specify distance to other axis	අනෙක් අක්ෂයට දුර සඳහන් කරන්න
+	Specify end angle	අන්ත කෝණය සඳහන් කරන්න
+	Specify end point of arc	චාපයේ අන්ත ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify end point of arc (hold Ctrl to switch direction)	චාපයේ අන්ත ලක්ෂ්‍යය සඳහන් කරන්න (දිශාව මාරු කිරීමට Ctrl ඔබාගෙන සිටින්න)
+	Specify ending width	අවසාන පළල සඳහන් කරන්න
+	Specify ending width for next segment	ඊළඟ ඛණ්ඩය සඳහා අවසාන පළල සඳහන් කරන්න
+	Specify endpoint of arc	චාපයේ අන්ත ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify endpoint of axis	අක්ෂයේ අන්ත ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify endpoint of line	රේඛාවේ අන්ත ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify feature location	ලක්ෂණයේ පිහිටීම සඳහන් කරන්න
+	Specify fillet radius	වටකුරු අරය සඳහන් කරන්න
+	Specify fillet radius for rectangles	සෘජුකෝණාස්‍ර සඳහා වටකුරු අරය සඳහන් කරන්න
+	Specify first angle endpoint	කෝණයේ පළමු අන්ත ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify first chamfer distance	පළමු කෝණ කැපුම් දුර සඳහන් කරන්න
+	Specify first chamfer distance for rectangles	සෘජුකෝණාස්‍ර සඳහා පළමු කෝණ කැපුම් දුර සඳහන් කරන්න
+	Specify first constraint point	පළමු සීමා ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify first corner	පළමු කොන සඳහන් කරන්න
+	Specify first corner point	පළමු කොන් ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify first destination point	පළමු ගමනාන්ත ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify first end point of circle's diameter	වෘත්තයේ විෂ්කම්භයේ පළමු අන්ත ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify first endpoint of edge	දාරයේ පළමු අන්ත ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify first extension line origin	පළමු දිගු රේඛා මූලය සඳහන් කරන්න
+	Specify first point	පළමු ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify first point of mirror line	දර්පණ රේඛාවේ පළමු ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify first point on circle	වෘත්තය මත පළමු ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify first point on circle: _tan to	වෘත්තය මත පළමු ලක්ෂ්‍යය සඳහන් කරන්න: _tan to
+	Specify first source point	පළමු මූලාශ්‍ර ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify height	උස සඳහන් කරන්න
+	Specify helix height	හෙලික්සයේ උස සඳහන් කරන්න
+	Specify included angle	අන්තර්ගත කෝණය සඳහන් කරන්න
+	Specify included angle (hold Ctrl to switch direction)	අන්තර්ගත කෝණය සඳහන් කරන්න (දිශාව මාරු කිරීමට Ctrl ඔබාගෙන සිටින්න)
+	Specify insertion base point	ඇතුළු කිරීමේ පාදක ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify insertion point	ඇතුළු කිරීමේ ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify inside diameter of donut	ඩෝනට් එකේ ඇතුළත විෂ්කම්භය සඳහන් කරන්න
+	Specify leader arrowhead location	නායක රේඛා ඊතල හිසේ පිහිටීම සඳහන් කරන්න
+	Specify leader endpoint	නායක රේඛාවේ අන්ත ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify leader landing location	නායක රේඛා ගොඩබෑමේ පිහිටීම සඳහන් කරන්න
+	Specify length for rectangles	සෘජුකෝණාස්‍ර සඳහා දිග සඳහන් කරන්න
+	Specify length of chord	ජ්‍යායේ දිග සඳහන් කරන්න
+	Specify length of chord (hold Ctrl to switch direction)	ජ්‍යායේ දිග සඳහන් කරන්න (දිශාව මාරු කිරීමට Ctrl ඔබාගෙන සිටින්න)
+	Specify length of segment	ඛණ්ඩයේ දිග සඳහන් කරන්න
+	Specify line width for rectangles	සෘජුකෝණාස්‍ර සඳහා රේඛා පළල සඳහන් කරන්න
+	Specify location for new vertex	නව ශීර්ෂය සඳහා පිහිටීම සඳහන් කරන්න
+	Specify minimum length of arc	චාපයේ අවම දිග සඳහන් කරන්න
+	Specify new end point	නව අන්ත ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify new location for marked vertex	සලකුණු කළ ශීර්ෂය සඳහා නව පිහිටීම සඳහන් කරන්න
+	Specify new width for all segments	සියලු ඛණ්ඩ සඳහා නව පළල සඳහන් කරන්න
+	Specify next point	ඊළඟ ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify offset distance	ඕෆ්සෙට් දුර සඳහන් කරන්න
+	Specify opposite corner	ප්‍රතිවිරුද්ධ කොන සඳහන් කරන්න
+	Specify other corner point	අනෙක් කොන් ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify other endpoint of axis	අක්ෂයේ අනෙක් අන්ත ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify outside diameter of donut	ඩෝනට් එකේ පිටත විෂ්කම්භය සඳහන් කරන්න
+	Specify point	ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify point on object for first tangent of circle	වෘත්තයේ පළමු ස්පර්ශකය සඳහා වස්තුව මත ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify point on object for second tangent of circle	වෘත්තයේ දෙවන ස්පර්ශකය සඳහා වස්තුව මත ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify point on side to offset	ඕෆ්සෙට් කළ යුතු පැත්තේ ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify radius of arc	චාපයේ අරය සඳහන් කරන්න
+	Specify radius of arc (hold Ctrl to switch direction)	චාපයේ අරය සඳහන් කරන්න (දිශාව මාරු කිරීමට Ctrl ඔබාගෙන සිටින්න)
+	Specify radius of circle	වෘත්තයේ අරය සඳහන් කරන්න
+	Specify rotation angle	භ්‍රමණ කෝණය සඳහන් කරන්න
+	Specify rotation angle of text	පෙළෙහි භ්‍රමණ කෝණය සඳහන් කරන්න
+	Specify scale factor	පරිමාණ සාධකය සඳහන් කරන්න
+	Specify second angle endpoint	කෝණයේ දෙවන අන්ත ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify second break point	දෙවන බිඳුම් ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify second chamfer distance for rectangles	සෘජුකෝණාස්‍ර සඳහා දෙවන කෝණ කැපුම් දුර සඳහන් කරන්න
+	Specify second constraint point	දෙවන සීමා ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify second destination point	දෙවන ගමනාන්ත ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify second end point of circle's diameter	වෘත්තයේ විෂ්කම්භයේ දෙවන අන්ත ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify second endpoint of edge	දාරයේ දෙවන අන්ත ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify second extension line origin	දෙවන දිගු රේඛා මූලය සඳහන් කරන්න
+	Specify second point	දෙවන ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify second point of arc	චාපයේ දෙවන ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify second point of mirror line	දර්පණ රේඛාවේ දෙවන ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify second point on circle	වෘත්තය මත දෙවන ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify second point on circle: _tan to	වෘත්තය මත දෙවන ලක්ෂ්‍යය සඳහන් කරන්න: _tan to
+	Specify second point or <use first point as displacement>	දෙවන ලක්ෂ්‍යය සඳහන් කරන්න හෝ <පළමු ලක්ෂ්‍යය විස්ථාපනය ලෙස භාවිත කරන්න>
+	Specify second source point	දෙවන මූලාශ්‍ර ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify side to offset	ඕෆ්සෙට් කළ යුතු පැත්ත සඳහන් කරන්න
+	Specify start angle	ආරම්භක කෝණය සඳහන් කරන්න
+	Specify start point	ආරම්භක ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify start point of arc	චාපයේ ආරම්භක ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify start point of polyline	පොලිලයින් එකේ ආරම්භක ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify start point of text	පෙළෙහි ආරම්භක ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify starting width	ආරම්භක පළල සඳහන් කරන්න
+	Specify starting width for next segment	ඊළඟ ඛණ්ඩය සඳහා ආරම්භක පළල සඳහන් කරන්න
+	Specify tangent direction for the start point of arc	චාපයේ ආරම්භක ලක්ෂ්‍යය සඳහා ස්පර්ශක දිශාව සඳහන් කරන්න
+	Specify the elevation for rectangles	සෘජුකෝණාස්‍ර සඳහා උන්නතාංශය සඳහන් කරන්න
+	Specify thickness for rectangles	සෘජුකෝණාස්‍ර සඳහා ඝනකම සඳහන් කරන්න
+	Specify third point on circle	වෘත්තය මත තෙවන ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify third point on circle: _tan to	වෘත්තය මත තෙවන ලක්ෂ්‍යය සඳහන් කරන්න: _tan to
+	Specify third source point or <continue>	තෙවන මූලාශ්‍ර ලක්ෂ්‍යය සඳහන් කරන්න හෝ <දිගටම කරන්න>
+	Specify through point	හරහා යන ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify top diameter	ඉහළ විෂ්කම්භය සඳහන් කරන්න
+	Specify top radius	ඉහළ අරය සඳහන් කරන්න
+	Specify total angle	මුළු කෝණය සඳහන් කරන්න
+	Specify total length	මුළු දිග සඳහන් කරන්න
+	Specify width for rectangles	සෘජුකෝණාස්‍ර සඳහා පළල සඳහන් කරන්න
+	Sphere	ගෝලය
+	Spline	ස්ප්ලයින්
+	Spline Edit	ස්ප්ලයින් සංස්කරණය
+	Stack (type 1/2 then select)	අට්ටි කරන්න (1/2 ටයිප් කර පසුව තෝරන්න)
+	Standard	සම්මත
+	Start	ආරම්භය
+	Start Width	ආරම්භක පළල
+	Start X	ආරම්භය X
+	Start Y	ආරම්භය Y
+	Start angle	ආරම්භක කෝණය
+	Start, Center, Angle	ආරම්භය, කේන්ද්‍රය, කෝණය
+	Start, Center, End	ආරම්භය, කේන්ද්‍රය, අන්තය
+	Start, Center, Length	ආරම්භය, කේන්ද්‍රය, දිග
+	Start, End, Angle	ආරම්භය, අන්තය, කෝණය
+	Start, End, Direction	ආරම්භය, අන්තය, දිශාව
+	Start, End, Radius	ආරම්භය, අන්තය, අරය
+	Status	තත්වය
+	Status Bar	තත්ව තීරුව
+	Stretch	අදින්න
+	Stretch Vertex	ශීර්ෂය අදින්න
+	Style: Standard	විලාසය: සම්මත
+	Subtract	අඩු කරන්න
+	Sweep	ස්වීප්
+	Switch Drawing	ඇඳීම මාරු කරන්න
+	Switch Layout	පිරිසැලසුම මාරු කරන්න
+	Switch between model space in a viewport and paper space	දර්ශන කවුළුවක ආකෘති අවකාශය සහ කඩදාසි අවකාශය අතර මාරු වන්න
+	Symmetric	සමමිතික
+	Synchronize Attributes	ලක්ෂණ සමමුහුර්ත කරන්න
+	Synchronize Multiple-scale Positions	බහු-පරිමාණ පිහිටීම් සමමුහුර්ත කරන්න
+	TOP	ඉහළ
+	Table	වගුව
+	Table Breaks	වගු බිඳීම්
+	Table Cell Style	වගු කෝෂ විලාසය
+	Table Style...	වගු විලාසය...
+	Table style	වගු විලාසය
+	Table...	වගුව...
+	Tan, Tan, Radius	ස්පර්ශක, ස්පර්ශක, අරය
+	Tan, Tan, Tan	ස්පර්ශක, ස්පර්ශක, ස්පර්ශක
+	Tangent	ස්පර්ශකය
+	Temporary track point	තාවකාලික ලුහුබැඳීම් ලක්ෂ්‍යය
+	Text	පෙළ
+	Text Editor	පෙළ සංස්කාරකය
+	Text Height	පෙළ උස
+	Text Objects Only	පෙළ වස්තු පමණි
+	Text Style...	පෙළ විලාසය...
+	Text height	පෙළ උස
+	Text override	පෙළ අභිබවනය
+	Text style	පෙළ විලාසය
+	Thaw All Layers	සියලු ස්තර දිය කරන්න
+	Thaw Layer	ස්තරය දිය කරන්න
+	The aperture is how near the cursor must come to a point for an object snap to find it.	විවරය යනු වස්තු ස්නැප් එකකට ලක්ෂ්‍යයක් සොයා ගැනීමට කර්සරය එයට කොතරම් ළං විය යුතුද යන්නයි.
+	There is nothing here yet.	මෙහි තවම කිසිවක් නැත.
+	Thickness	ඝනකම
+	Time	වේලාව
+	Time-sensitive right-click: a quick click is Enter, holding opens the menu	කාල-සංවේදී දකුණු ක්ලික්: ඉක්මන් ක්ලික් එකක් Enter වේ, ඔබාගෙන සිටීම මෙනුව විවෘත කරයි
+	To	දක්වා
+	To get started, create or open a drawing.	ආරම්භ කිරීමට, ඇඳීමක් සාදන්න හෝ විවෘත කරන්න.
+	Toggle PICKADD (off: each pick replaces the selection)	PICKADD මාරු කරන්න (අක්‍රිය: සෑම තේරීමක්ම තේරීම ප්‍රතිස්ථාපනය කරයි)
+	Toggle PICKADD (on: picks add to the selection)	PICKADD මාරු කරන්න (සක්‍රිය: තේරීම් තේරීමට එක් වේ)
+	Tolerance...	ඉවසීම...
+	Tool Bar	මෙවලම් තීරුව
+	Tool Sets	මෙවලම් කට්ටල
+	Tools	මෙවලම්
+	Torus	ටෝරසය
+	Trace	අනුරේඛනය
+	Track orthogonally only	ලම්බකෝණිකව පමණක් ලුහුබඳින්න
+	Track using all polar angle settings	සියලු ධ්‍රැවීය කෝණ සැකසුම් භාවිතයෙන් ලුහුබඳින්න
+	Transparency	පාරදෘශ්‍යතාව
+	Trim	කප්පාදු කරන්න
+	True Color	සත්‍ය වර්ණය
+	Turn All Layers On	සියලු ස්තර සක්‍රිය කරන්න
+	Turn Off Layer	ස්තරය අක්‍රිය කරන්න
+	Turn On Layer	ස්තරය සක්‍රිය කරන්න
+	Turn Quick Properties off (QPMODE)	ඉක්මන් ගුණාංග අක්‍රිය කරන්න (QPMODE)
+	Turned off, a right-click while a command runs always opens the shortcut menu.	අක්‍රිය කළ විට, විධානයක් ක්‍රියාත්මක වන අතරතුර දකුණු ක්ලික් කිරීම සැමවිටම කෙටිමං මෙනුව විවෘත කරයි.
+	Type	වර්ගය
+	Type a command	විධානයක් ටයිප් කරන්න
+	Type text; Enter starts a new paragraph	පෙළ ටයිප් කරන්න; Enter නව ඡේදයක් ආරම්භ කරයි
+	UCS Icon	UCS නිරූපකය
+	Undo	අහෝසි කරන්න
+	Undo (⌘Z)	අහෝසි කරන්න (⌘Z)
+	Ungroup	සමූහය විසුරුවන්න
+	Union	ඒකාබද්ධය
+	Unisolate Layer	ස්තර හුදකලා කිරීම ඉවත් කරන්න
+	Units Conversion	ඒකක පරිවර්තනය
+	Units...	ඒකක...
+	Unload	ඉවත් කරන්න
+	Unloaded	ඉවත් කළ
+	Unlock Layer	ස්තරයේ අගුළු හරින්න
+	Unlock viewport	දර්ශන කවුළුවේ අගුළු හරින්න
+	Unmerge Cells	කෝෂ වෙන් කරන්න
+	Unreferenced	යොමු නොකළ
+	Unresolved	නොවිසඳුණු
+	Unsaved Layer State	නොසුරැකි ස්තර තත්වය
+	Up	ඉහළ
+	Update	යාවත්කාලීන කරන්න
+	Update Data Links	දත්ත සබැඳි යාවත්කාලීන කරන්න
+	Use System Setting	පද්ධති සැකසුම භාවිත කරන්න
+	Use for this layout	මෙම පිරිසැලසුම සඳහා භාවිත කරන්න
+	Use object linetype	වස්තුවේ රේඛා වර්ගය භාවිත කරන්න
+	Use object lineweight	වස්තුවේ රේඛා ඝනකම භාවිත කරන්න
+	User	පරිශීලක
+	User Parameters	පරිශීලක පරාමිති
+	User Preferences	පරිශීලක මනාප
+	Username	පරිශීලක නාමය
+	VP Color	VP වර්ණය
+	VP Freeze	VP ශීත කිරීම
+	Value	අගය
+	Value:	අගය:
+	Variables	විචල්‍ය
+	Version	අනුවාදය
+	Version 2000	අනුවාදය 2000
+	Version 2004	අනුවාදය 2004
+	Version 2007	අනුවාදය 2007
+	Version 2010	අනුවාදය 2010
+	Version 2013	අනුවාදය 2013
+	Version 2018	අනුවාදය 2018
+	Version {version}	අනුවාදය {version}
+	Vertical	සිරස්
+	VerticalDistance	සිරස් දුර
+	View	දසුන
+	ViewCube	ViewCube
+	Viewport	දර්ශන කවුළුව
+	Viewport Layer Freeze	දර්ශන කවුළු ස්තර ශීත කිරීම
+	Viewport Properties	දර්ශන කවුළු ගුණාංග
+	Viewport is locked	දර්ශන කවුළුව අගුළු දමා ඇත
+	Viewport scale	දර්ශන කවුළු පරිමාණය
+	Viewport {id}	දර්ශන කවුළුව {id}
+	Viewports	දර්ශන කවුළු
+	Volume	පරිමාව
+	WCS	WCS
+	White	සුදු
+	Width factor	පළල සාධකය
+	Window	කවුළුව
+	Wipeout	මකා ආවරණය
+	Workspace Switching	වැඩබිම් මාරුව
+	Write Block	බ්ලොක් ලියන්න
+	X	X
+	Xline	Xline
+	Y	Y
+	Yellow	කහ
+	Yes	ඔව්
+	Zoom	සූම්
+	Zoom All	සියල්ල සූම්
+	Zoom Dynamic	ගතික සූම්
+	Zoom Extents	ව්‍යාප්තියට සූම්
+	Zoom In	විශාලනය කරන්න
+	Zoom Object	වස්තුවට සූම්
+	Zoom Out	කුඩා කරන්න
+	Zoom Previous	පෙර සූම්
+	Zoom Realtime	තත්කාලීන සූම්
+	Zoom Window	කවුළු සූම්
+	Zoom sensitivity	සූම් සංවේදීතාව
+	error	දෝෂය
+	min	මිනි.
+	objects	වස්තු
+	{contributors} · {commits}	{contributors} · {commits}
+	{kind} (constraint {id})	{kind} (සීමාව {id})
+	{kind} constraint {name} = {expression}  (double-click to edit)	{kind} සීමාව {name} = {expression}  (සංස්කරණය කිරීමට දෙවරක් ක්ලික් කරන්න)
+	{name}: {distance} < {angle}°	{name}: {distance} < {angle}°
+	ƒx  New User Parameter	ƒx  නව පරිශීලක පරාමිතිය
+	ΔLOC	Δපේළි
+	−Bin	−ද්විමය
+	−LOC	−පේළි
+	⌘↩ to finish	අවසන් කිරීමට ⌘↩
+@plural	{n} commit	කමිට් {n}|කමිට් {n}
+@plural	{n} contributor	දායකයින් {n}|දායකයින් {n}
+	Check for Updates…	යාවත්කාලීන සඳහා පරීක්ෂා කරන්න…
+	DraftCraft is up to date.	DraftCraft යාවත්කාලීනයි.
+	Could not check for updates.	යාවත්කාලීන සඳහා පරීක්ෂා කළ නොහැකි විය.
+	Add to Working Set	වැඩ කට්ටලයට එක් කරන්න
+	Add: Pick points	එක් කරන්න: ලක්ෂ්‍ය තෝරන්න
+	Add: Select objects	එක් කරන්න: වස්තු තෝරන්න
+	Add…	එක් කරන්න…
+	Alias	අන්වර්ථය
+	Alias file: {file}	අන්වර්ථ ගොනුව: {file}
+	Align Multileaders	බහු නායක රේඛා පෙළගස්වන්න
+	Analyze Shapes	හැඩ විශ්ලේෂණය කරන්න
+	Analyze Usage	භාවිතය විශ්ලේෂණය කරන්න
+	Animation Effects	සජීවිකරණ ප්‍රයෝග
+	Animation effects	සජීවිකරණ ප්‍රයෝග
+	Associative	සහායක
+	Backup copy	උපස්ථ පිටපත
+	Block to create or edit	සෑදීමට හෝ සංස්කරණය කිරීමට බ්ලොක් එක
+	Bottom left	පහළ වම
+	Bottom right	පහළ දකුණ
+	Boundaries	මායිම්
+	Boundaries picked: {n}	තෝරාගත් මායිම්: {n}
+	Break-line Symbol	බිඳුම් රේඛා සංකේතය
+	Centered	කේන්ද්‍රගත
+	Change Properties	ගුණාංග වෙනස් කරන්න
+	Choose the command the alias starts.	අන්වර්ථය ආරම්භ කරන විධානය තෝරන්න.
+	Click the ruler to add a tab stop, right-click to remove one	ටැබ් නැවතුමක් එක් කිරීමට රූලය ක්ලික් කරන්න, එකක් ඉවත් කිරීමට දකුණු ක්ලික් කරන්න
+	Click to set new origin	නව මූලය සැකසීමට ක්ලික් කරන්න
+	Close Block Editor	බ්ලොක් සංස්කාරකය වසන්න
+	Collect	එකතු කරන්න
+	Collect Multileaders	බහු නායක රේඛා එකතු කරන්න
+	Color 1	වර්ණය 1
+	Color 2	වර්ණය 2
+	Command	විධානය
+	Convert Text to Mtext	පෙළ Mtext බවට පරිවර්තනය කරන්න
+	Create backup copy with each save	සෑම සුරැකීමකදීම උපස්ථ පිටපතක් සාදන්න
+	Create separate hatches	වෙන් වෙන් හැච් සාදන්න
+	Crossing selection color:	හරස් තේරීම් වර්ණය:
+	Curved	වක්‍ර
+	Customize	අභිරුචිකරණය කරන්න
+	Default to boundary extents	පෙරනිමියෙන් මායිම් ව්‍යාප්තිය
+	Define each corner of the selection window with a separate click.	තේරීම් කවුළුවේ සෑම කොනක්ම වෙනම ක්ලික් කිරීමකින් නිර්වචනය කරන්න.
+	Discard	ඉවතලන්න
+	Drag Dynamic Grip	ගතික ග්‍රිප් එක අදින්න
+	Dynamic Block Data	ගතික බ්ලොක් දත්ත
+	Dynamic Block Grips	ගතික බ්ලොක් ග්‍රිප්
+	Dynamic Block Reference	ගතික බ්ලොක් යොමුව
+	Edit Block Definition	බ්ලොක් නිර්වචනය සංස්කරණය කරන්න
+	Edit Command Aliases (PGP)...	විධාන අන්වර්ථ සංස්කරණය කරන්න (PGP)...
+	Edit Multileader	බහු නායක රේඛාව සංස්කරණය කරන්න
+	Edit Reference In-Place	යොමුව තැනදීම සංස්කරණය කරන්න
+	Edit…	සංස්කරණය කරන්න…
+	Evaluate LISP	LISP ඇගයීම
+	Exclude:	බැහැර කරන්න:
+	Explode Attributes to Text	ලක්ෂණ පෙළ බවට ඛණ්ඩනය කරන්න
+	Express Tools	Express Tools
+	Font	අකුරු මුහුණත
+	Grips	ග්‍රිප්
+	Groups	සමූහ
+	Hatch Pick	හැච් තේරීම
+	Hatch and Gradient	හැච් සහ අනුක්‍රමණය
+	Hatch origin	හැච් මූලය
+	Hatches	හැච්
+	Hemispherical	අර්ධගෝලාකාර
+	Ignore	නොසලකා හරින්න
+	Imperial (inches)	අධිරාජ්‍ය (අඟල්)
+	Implied Loops	ව්‍යංග පුඩු
+	Indicate selection area	තේරීම් ප්‍රදේශය දක්වන්න
+	Interface scale	අතුරුමුහුණත් පරිමාණය
+	Inverted	ප්‍රතිලෝම
+	Island	දූපත
+	Island detection	දූපත් හඳුනාගැනීම
+	Italic	ඇල
+	Justify	පෙළගස්වන්න
+	Load Application...	යෙදුම පූරණය කරන්න...
+	Metric (millimetres)	මෙට්‍රික් (මිලිමීටර)
+	More than {n} aliases.	අන්වර්ථ {n} කට වඩා වැඩිය.
+	Move/Copy/Rotate	ගෙන යාම/පිටපත් කිරීම/භ්‍රමණය
+	Multiline text	බහු පේළි පෙළ
+	New and the first drawing at startup use these units unless a default template is set (QNEWTEMPLATE).	පෙරනිමි අච්චුවක් සකසා නොමැති නම් (QNEWTEMPLATE), නව ඇඳීම් සහ ආරම්භයේදී පළමු ඇඳීම මෙම ඒකක භාවිත කරයි.
+	New block	නව බ්ලොක්
+	No alias file loaded. REINIT replaces these aliases with a file's.	අන්වර්ථ ගොනුවක් පූරණය කර නැත. REINIT මෙම අන්වර්ථ ගොනුවක ඇති ඒවායින් ප්‍රතිස්ථාපනය කරයි.
+	Not a number or distance: {text}	අංකයක් හෝ දුරක් නොවේ: {text}
+	Object grouping	වස්තු සමූහනය
+	Object selection limit for display of grips	ග්‍රිප් පෙන්වීම සඳහා වස්තු තේරීමේ සීමාව
+	Objects on locked layers	අගුළු දැමූ ස්තර වල වස්තු
+	Open in Block Editor	බ්ලොක් සංස්කාරකයේ විවෘත කරන්න
+	Origin: {x}, {y}	මූලය: {x}, {y}
+	Outer	පිටත
+	Overline	උඩිරි
+	Preview	පෙරදසුන
+	Query Texts	පෙළ විමසන්න
+	Save Block	බ්ලොක් සුරකින්න
+	Save Block As	බ්ලොක් ලෙස සුරකින්න
+	Save Layout as Template	පිරිසැලසුම අච්චුවක් ලෙස සුරකින්න
+	Save Reference Edits	යොමු සංස්කරණ සුරකින්න
+	Save alias	අන්වර්ථය සුරකින්න
+	Save changes to block "{name}"?	"{name}" බ්ලොක් එකට කළ වෙනස්කම් සුරකින්නද?
+	Select boundaries to remove	ඉවත් කිරීමට මායිම් තෝරන්න
+	Select using two clicks only	ක්ලික් දෙකකින් පමණක් තෝරන්න
+	Selection Area Effect	තේරීම් ප්‍රදේශ ප්‍රයෝගය
+	Selection Preview Filter	තේරීම් පෙරදසුන් පෙරහන
+	Selection area opacity:	තේරීම් ප්‍රදේශයේ පාරාන්ධතාව:
+	Selection effect color	තේරීම් ප්‍රයෝග වර්ණය
+	Selection modes	තේරීම් ප්‍රකාර
+	Selection preview	තේරීම් පෙරදසුන
+	Set Dynamic Property	ගතික ගුණාංගය සකසන්න
+	Shape	හැඩය
+	Sheet Books to PDF...	පත්‍ර පොත් PDF වෙත...
+	Show grips	ග්‍රිප් පෙන්වන්න
+	Specified origin	සඳහන් කළ මූලය
+	Spherical	ගෝලාකාර
+	Tables	වගු
+	Text color	පෙළ වර්ණය
+	Top left	ඉහළ වම
+	Top right	ඉහළ දකුණ
+	Type an alias name.	අන්වර්ථ නාමයක් ටයිප් කරන්න.
+	Underline	යටි ඉර
+	Units of new drawings	නව ඇඳීම් වල ඒකක
+	Unsaved changes	නොසුරැකි වෙනස්කම්
+	Use current origin	වත්මන් මූලය භාවිත කරන්න
+	Visual Effect Settings	දෘශ්‍ය ප්‍රයෝග සැකසුම්
+	Visual Effect Settings...	දෘශ්‍ය ප්‍රයෝග සැකසුම්...
+	When a command is active	විධානයක් සක්‍රිය විට
+	When no command is active	කිසිදු විධානයක් සක්‍රිය නොවන විට
+	Window selection color:	කවුළු තේරීම් වර්ණය:
+	Working Set	වැඩ කට්ටලය
+	Xref and Block In-place Editing	Xref සහ බ්ලොක් තැනදීම සංස්කරණය
+	Xrefs	Xref
+	built-in	ගොඩනැගූ
+	overrides built-in	ගොඩනැගූ එක අභිබවයි
+	{alias} is already defined; select it and use Edit.	{alias} දැනටමත් නිර්වචනය කර ඇත; එය තෝරා සංස්කරණය භාවිත කරන්න.
+	{command} is an unknown command.	{command} නොදන්නා විධානයකි.
+	Find All	සියල්ල සොයන්න
+	Find what:	සොයන්නේ කුමක්ද:
+	Match case	අකුරු ප්‍රමාණය ගළපන්න
+	Replace	ප්‍රතිස්ථාපනය කරන්න
+	Replace All	සියල්ල ප්‍රතිස්ථාපනය කරන්න
+	Replace with:	ප්‍රතිස්ථාපනය කරන්නේ:
+	Replacement text	ප්‍රතිස්ථාපන පෙළ
+	Results	ප්‍රතිඵල
+	Searches the current space.	වත්මන් අවකාශය සොයයි.
+	Text to find	සොයන පෙළ
+	Whole words	සම්පූර්ණ වචන
+	Nothing found	කිසිවක් හමු නොවීය
+	E	නැ
+	N	උ
+	S	ද
+	W	බ
+	B	ත
+	DraftCraft	DraftCraft
+	Clear Recent Files	මෑත ගොනු හිස් කරන්න
+	contains authoring elements. Open in Block Editor?	කර්තෘ මූලාංග අඩංගුය. බ්ලොක් සංස්කාරකයේ විවෘත කරන්නද?
+	Custom	අභිරුචි
+	Open Recent	මෑත ඒවා විවෘත කරන්න
+	This drawing	මෙම ඇඳීම
+	Arrow size	ඊතල ප්‍රමාණය
+	Dim scale overall	සමස්ත මාන පරිමාණය
+	Precision	නිරවද්‍යතාව
+	Apply to Layout	පිරිසැලසුමට යොදන්න
+	Center the plot	ප්ලොට් එක මැදට ගන්න
+	Enter block names to extract	නිස්සාරණය කිරීමට බ්ලොක් නාම ඇතුළත් කරන්න
+	Enter geometric characteristic	ජ්‍යාමිතික ලක්ෂණය ඇතුළත් කරන්න
+	Enter name of LISP file to load	පූරණය කිරීමට LISP ගොනුවේ නාමය ඇතුළත් කරන්න
+	First corner	පළමු කොන
+	Fit to paper	කඩදාසියට ගළපන්න
+	Landscape	තිරස් දිශානතිය
+	Limits	සීමා
+	Opposite corner	ප්‍රතිවිරුද්ධ කොන
+	Orientation	දිශානතිය
+	Paper size	කඩදාසි ප්‍රමාණය
+	Plot area	ප්ලොට් ප්‍රදේශය
+	Plot object lineweights	වස්තු රේඛා ඝනකම් ප්ලොට් කරන්න
+	Plot offset	ප්ලොට් ඕෆ්සෙට්
+	Plot transparency	පාරදෘශ්‍යතාව ප්ලොට් කරන්න
+	Portrait	සිරස් දිශානතිය
+	Printer/plotter	මුද්‍රකය/ප්ලොටරය
+	Window <	කවුළුව <
+	X offset (mm)	X ඕෆ්සෙට් (mm)
+	Y offset (mm)	Y ඕෆ්සෙට් (mm)
+	AutoLISP (LSP)	AutoLISP (LSP)
+	Angstroms	ඇන්ග්ස්ට්‍රොම්
+	Architectural	වාස්තු විද්‍යාත්මක
+	Astronomical Units	තාරකා විද්‍යා ඒකක
+	Centimeters	සෙන්ටිමීටර
+	Decameters	ඩෙකාමීටර
+	Decimal	දශම
+	Decimal Degrees	දශම අංශක
+	Decimeters	ඩෙසිමීටර
+	Deg/Min/Sec	අංශක/මිනිත්තු/තත්පර
+	Don't Save	නොසුරකින්න
+	Drawing Units	ඇඳීම් ඒකක
+	Engineering	ඉංජිනේරු
+	Feet	අඩි
+	Fractional	භාගික
+	Gigameters	ගිගාමීටර
+	Grads	ග්‍රේඩ්
+	Hectometers	හෙක්ටෝමීටර
+	Inches	අඟල්
+	Insertion scale	ඇතුළු කිරීමේ පරිමාණය
+	Kilometers	කිලෝමීටර
+	Light Years	ආලෝක වර්ෂ
+	Meters	මීටර
+	Microinches	මයික්‍රෝ අඟල්
+	Microns	මයික්‍රෝන
+	Miles	සැතපුම්
+	Millimeters	මිලිමීටර
+	Mils	මිල්
+	Nanometers	නැනෝමීටර
+	Parsecs	පාර්සෙක්
+	Radians	රේඩියන
+	Sample output	නියැදි ප්‍රතිදානය
+	Save changes to {name}?	{name} වෙත කළ වෙනස්කම් සුරකින්නද?
+	Scientific	විද්‍යාත්මක
+	Surveyor's Units	මිනින්දෝරු ඒකක
+	Unitless	ඒකක රහිත
+	Units to scale inserted content	ඇතුළු කළ අන්තර්ගතය පරිමාණය කිරීමට ඒකක
+	US Survey Feet	US මිනුම් අඩි
+	US Survey Inch	US මිනුම් අඟල්
+	US Survey Mile	US මිනුම් සැතපුම්
+	US Survey Yard	US මිනුම් යාර
+	Yards	යාර
+	Your changes will be lost if you don't save them.	ඔබ ඒවා නොසුරකින්නේ නම් ඔබගේ වෙනස්කම් නැති වේ.
+	Layouts	පිරිසැලසුම්
+	Associate	සම්බන්ධ කරන්න
+	Clip Xref	Xref කලිප් කරන්න
+	Xref Clip Frame	Xref කලිප් රාමුව
+	Minimize	අවම කරන්න
+	Maximize	උපරිම කරන්න
+	Restore Down	පහළට ප්‍රතිසාධනය කරන්න
+	DraftCraft and the DraftCraft logo are trademarks of DraftCraft Engineering Ventures.	DraftCraft සහ DraftCraft ලාංඡනය DraftCraft Engineering Ventures හි වෙළඳ ලකුණු වේ.
+	Conic	කේතුකය
+	Spline Fit	ස්ප්ලයින් ගැළපුම
+	Spline CV	ස්ප්ලයින් CV
+	Specify start point of conic	කේතුකයේ ආරම්භක ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify apex (where the end tangents meet)	ශිඛරය සඳහන් කරන්න (අන්ත ස්පර්ශක හමු වන තැන)
+	Specify end point of conic	කේතුකයේ අන්ත ලක්ෂ්‍යය සඳහන් කරන්න
+	Specify rho or a point on the conic	rho හෝ කේතුකය මත ලක්ෂ්‍යයක් සඳහන් කරන්න
+	Check for Updates...	යාවත්කාලීන සඳහා පරීක්ෂා කරන්න...
+	Check for Updates	යාවත්කාලීන සඳහා පරීක්ෂා කරන්න
+	Update Available	යාවත්කාලීනයක් තිබේ
+	DraftCraft {version} is available.	DraftCraft {version} ලබා ගත හැක.
+	You have version {version}.	ඔබ සතුව ඇත්තේ {version} අනුවාදයයි.
+	Do you want to download the update?	ඔබට යාවත්කාලීනය බාගත කිරීමට අවශ්‍යද?
+	What's new	අලුත් දේ
+	What's New	අලුත් දේ
+	Download	බාගන්න
+	Later	පසුව
+	Skip This Version	මෙම අනුවාදය මඟ හරින්න
+	DraftCraft is up to date (version {version}).	DraftCraft යාවත්කාලීනයි (අනුවාදය {version}).
+	Do you want to install the update now?	ඔබට දැන් යාවත්කාලීනය ස්ථාපනය කිරීමට අවශ්‍යද?
+	Update Now	දැන් යාවත්කාලීන කරන්න
+	Open the release page	නිකුතු පිටුව විවෘත කරන්න
+	This copy of DraftCraft can't update itself.	DraftCraft හි මෙම පිටපතට තමාවම යාවත්කාලීන කළ නොහැක.
+	Updating DraftCraft	DraftCraft යාවත්කාලීන කරමින්
+	Update Failed	යාවත්කාලීනය අසාර්ථක විය
+	Installing DraftCraft {version}	DraftCraft {version} ස්ථාපනය කරමින්
+	Downloading: {done} of {total} MB	බාගනිමින්: MB {total} න් {done}
+	Installing…	ස්ථාපනය කරමින්…
+	Starting the download…	බාගැනීම ආරම්භ කරමින්…
+	The connection dropped; trying again…	සම්බන්ධතාවය බිඳ වැටුණි; නැවත උත්සාහ කරමින්…
+	DraftCraft {version} is installed.	DraftCraft {version} ස්ථාපනය කර ඇත.
+	Restart DraftCraft to use it. If you restart later, it opens the next time you start DraftCraft.	එය භාවිත කිරීමට DraftCraft නැවත ආරම්භ කරන්න. ඔබ පසුව නැවත ආරම්භ කරන්නේ නම්, ඊළඟ වතාවේ DraftCraft ආරම්භ කරන විට එය විවෘත වේ.
+	Restart Now	දැන් නැවත ආරම්භ කරන්න
+	The update could not be installed.	යාවත්කාලීනය ස්ථාපනය කළ නොහැකි විය.
+	You can download it from the release page instead.	ඒ වෙනුවට ඔබට එය නිකුතු පිටුවෙන් බාගත හැක.
+	2D Wireframe	2D වයර්ෆ්‍රේම්
+	Annotate	විවරණය
+	Blocks Palette	බ්ලොක් පැලට් එක
+	CAD Standards	CAD ප්‍රමිති
+	Commands	විධාන
+	2D Drafting	2D කෙටුම්පත් ඇඳීම
+	Edit Aliases	අන්වර්ථ සංස්කරණය කරන්න
+	Image	රූපය
+	Palettes	පැලට්
+	Top	ඉහළ
+	Type a keyword or phrase	මූල පදයක් හෝ වාක්‍යාංශයක් ටයිප් කරන්න
+	Units	ඒකක
+	Workspace	වැඩබිම
+	Ribbon	රිබනය
+	PDF Underlay...	PDF යටි ස්තරය...
+	PDF Import	PDF ආයාතය
+	PDF Underlay	PDF යටි ස්තරය
+	Underlay Layers	යටි ස්තරයේ ස්තර
+	Raster Image Reference...	රාස්ටර් රූප යොමුව...
+	Close Text Editor	පෙළ සංස්කාරකය වසන්න
+	Image Clip	රූප කලිප් කිරීම
+	PDF Clip	PDF කලිප් කිරීම
+	Image Adjust	රූප සීරුමාරුව
+	PDF Adjust	PDF සීරුමාරුව
+	Adjust...	සීරුමාරු කරන්න...
+	Parameter	පරාමිතිය
+	Action	ක්‍රියාව
+	DesignCenter	DesignCenter
+	Tool Palettes	මෙවලම් පැලට්
+	Sheet Set Manager	පත්‍ර කට්ටල කළමනාකරු
+	Type the drawing's path, then press Enter.	ඇඳීමේ මාර්ගය ටයිප් කර, පසුව Enter ඔබන්න.
+	Drawing file	ඇඳීම් ගොනුව
+	Folder	ෆෝල්ඩරය
+	Linetypes	රේඛා වර්ග
+	Text Styles	පෙළ විලාස
+	Dimension Styles	මාන විලාස
+	Table Styles	වගු විලාස
+	Multileader Styles	බහු නායක රේඛා විලාස
+	Multiline Styles	බහු රේඛා විලාස
+	Add to Drawing	ඇඳීමට එක් කරන්න
+	Create Tool Palette	මෙවලම් පැලට් එකක් සාදන්න
+	Nothing of this kind in the file.	ගොනුවේ මෙවැනි කිසිවක් නැත.
+	Open a drawing to see its blocks, layers and styles.	ඇඳීමක බ්ලොක්, ස්තර සහ විලාස බැලීමට එය විවෘත කරන්න.
+	Delete Palette	පැලට් එක මකන්න
+	New Palette	නව පැලට් එක
+	No tool palettes.	මෙවලම් පැලට් නැත.
+	This palette is empty: add a command below, or make a palette from DesignCenter.	මෙම පැලට් එක හිස්ය: පහතින් විධානයක් එක් කරන්න, නැතහොත් DesignCenter වෙතින් පැලට් එකක් සාදන්න.
+	Delete Tool	මෙවලම මකන්න
+	Add Command	විධානය එක් කරන්න
+	New Sheet Set...	නව පත්‍ර කට්ටලය...
+	Open Sheet Set...	පත්‍ර කට්ටලය විවෘත කරන්න...
+	Sheet sets (DCSS)	පත්‍ර කට්ටල (DCSS)
+	Sheet set file	පත්‍ර කට්ටල ගොනුව
+	Make or open a sheet set to list its sheets.	එහි පත්‍ර ලැයිස්තුගත කිරීමට පත්‍ර කට්ටලයක් සාදන්න හෝ විවෘත කරන්න.
+	Add Drawing...	ඇඳීම එක් කරන්න...
+	Publish to PDF...	PDF වෙත ප්‍රකාශනය කරන්න...
+	No sheets yet: add a drawing's layouts.	තවම පත්‍ර නැත: ඇඳීමක පිරිසැලසුම් එක් කරන්න.
+	Number	අංකය
+	Title	මාතෘකාව
+	Move Up	ඉහළට ගෙන යන්න
+	Move Down	පහළට ගෙන යන්න
+	Sheet Set (DCSS)	පත්‍ර කට්ටලය (DCSS)
+	Close Tool Palettes	මෙවලම් පැලට් වසන්න
+	Close DesignCenter	DesignCenter වසන්න
+	Close Sheet Set Manager	පත්‍ර කට්ටල කළමනාකරු වසන්න
+	Manage Tool Palettes	මෙවලම් පැලට් කළමනාකරණය කරන්න
+	Changes apply at once; Save Current As keeps them in a workspace.	වෙනස්කම් වහාම යෙදේ; "වත්මන් එක ලෙස සුරකින්න" ඒවා වැඩබිමක තබා ගනී.
+	Click layers to show only them; Ctrl or Shift adds to the choice.	ස්තර පමණක් පෙන්වීමට ඒවා ක්ලික් කරන්න; Ctrl හෝ Shift තේරීමට එක් කරයි.
+	Current Workspace	වත්මන් වැඩබිම
+	Customize Interface	අතුරුමුහුණත අභිරුචිකරණය කරන්න
+	Customize User Interface	පරිශීලක අතුරුමුහුණත අභිරුචිකරණය කරන්න
+	Customize...	අභිරුචිකරණය කරන්න...
+	Edit Aliases...	අන්වර්ථ සංස්කරණය කරන්න...
+	Force object color and linetype to ByLayer	වස්තු වර්ණය සහ රේඛා වර්ගය ByLayer වෙත බල කරන්න
+	Geographic Location	භූගෝලීය ස්ථානය
+	Geographic Location...	භූගෝලීය ස්ථානය...
+	Latitude	අක්ෂාංශය
+	Longitude	දේශාංශය
+	North direction	උතුරු දිශාව
+	Layer Translation Mappings	ස්තර පරිවර්තන සිතියම්කරණ
+	Layer Translator	ස්තර පරිවර්තකය
+	Layer Translator...	ස්තර පරිවර්තකය...
+	Layer Walk	ස්තර ගවේෂණය
+	Layer Walk...	ස්තර ගවේෂණය...
+	Location	ස්ථානය
+	Set Location	ස්ථානය සකසන්න
+	Remove Location	ස්ථානය ඉවත් කරන්න
+	The drawing's origin is at this place (WGS 84 degrees).	ඇඳීමේ මූලය මෙම ස්ථානයේ ඇත (WGS 84 අංශක).
+	Map	සිතියම්ගත කරන්න
+	New layer name	නව ස්තර නාමය
+	No mappings yet: pick layers on the left, a name on the right, then Map.	තවම සිතියම්කරණ නැත: වමින් ස්තර, දකුණින් නාමයක් තෝරා, පසුව සිතියම්ගත කරන්න.
+	Translate	පරිවර්තනය කරන්න
+	Translate From	පරිවර්තනය කරන්නේ
+	Translate To	පරිවර්තනය කරන්නේ වෙත
+	Restore on exit	පිටවීමේදී ප්‍රතිසාධනය කරන්න
+	Point Cloud	ලක්ෂ්‍ය වලාකුළ
+	Point Cloud...	ලක්ෂ්‍ය වලාකුළ...
+	Point clouds (XYZ, LAS)	ලක්ෂ්‍ය වලාකුළු (XYZ, LAS)
+	ZIP archive	ZIP සංරක්ෂිතය
+	eTransmit	eTransmit
+	eTransmit...	eTransmit...
+	Quick Access Toolbar	ඉක්මන් ප්‍රවේශ මෙවලම් තීරුව
+	Rename	නැවත නම් කරන්න
+	Reset to Standard	සම්මතයට යළි සකසන්න
+	Ribbon Tabs	රිබන් ටැබ
+	Save Current As	වත්මන් එක ලෙස සුරකින්න
+	Save Current As...	වත්මන් එක ලෙස සුරකින්න...
+	Save Workspace	වැඩබිම සුරකින්න
+	User Interface	පරිශීලක අතුරුමුහුණත
+	Workspace Settings	වැඩබිම් සැකසුම්
+	Workspace Settings...	වැඩබිම් සැකසුම්...
+	Workspace name	වැඩබිම් නාමය
+	Workspace:	වැඩබිම:
+	Workspaces	වැඩබිම්
+	Interface...	අතුරුමුහුණත...
+	Export Attribute Information...	ලක්ෂණ තොරතුරු අපනයනය කරන්න...
+	Import Attribute Information...	ලක්ෂණ තොරතුරු ආයාත කරන්න...
+	Export Attributes	ලක්ෂණ අපනයනය කරන්න
+	Import Attributes	ලක්ෂණ ආයාත කරන්න
+	Text, tab-delimited (TXT)	පෙළ, ටැබ් මගින් වෙන් කළ (TXT)
+	Import Settings	සැකසුම් ආයාත කරන්න
+	Export Settings	සැකසුම් අපනයනය කරන්න
+	Import Settings...	සැකසුම් ආයාත කරන්න...
+	Export Settings...	සැකසුම් අපනයනය කරන්න...
+	DraftCraft settings (TOML)	DraftCraft සැකසුම් (TOML)
+	Total Area and Length	මුළු වර්ගඵලය සහ දිග
+	Total Area	මුළු වර්ගඵලය
+	Specify point to place the totals as text	එකතුව පෙළ ලෙස තැබීමට ලක්ෂ්‍යය සඳහන් කරන්න
+	Metric	මෙට්‍රික්
+	Imperial	අධිරාජ්‍ය
+	A new drawing in millimeters	මිලිමීටර වලින් නව ඇඳීමක්
+	A new drawing in inches	අඟල් වලින් නව ඇඳීමක්
+	A new drawing in centimeters	සෙන්ටිමීටර වලින් නව ඇඳීමක්
+	Metric (centimetres)	මෙට්‍රික් (සෙන්ටිමීටර)
+	Join the ArtCraft Discord…	ArtCraft Discord එකට එක්වන්න…
+	Join us on Discord	Discord හි අප හා එක්වන්න
+	One of the Crafting Apps by the ArtCraft team and community.	ArtCraft කණ්ඩායම සහ ප්‍රජාව විසින් නිපදවූ Crafting යෙදුම් වලින් එකකි.
+	Change	වෙනස් කරන්න
+	Multiple Insert	බහු ඇතුළු කිරීම
+	Ctrl+Enter to apply	යෙදීමට Ctrl+Enter
+	Edit Text	පෙළ සංස්කරණය කරන්න
+	The drawing changed. Close the window and open it again.	ඇඳීම වෙනස් විය. කවුළුව වසා එය නැවත විවෘත කරන්න.
+	DView	DView
+	Raster Images	රාස්ටර් රූප
+	Xref	Xref
+	Backup copies are off, so the current file will be replaced.	උපස්ථ පිටපත් අක්‍රියයි, එබැවින් වත්මන් ගොනුව ප්‍රතිස්ථාපනය වේ.
+	DXF 2010 and earlier keep them. Use Save As to keep them in the drawing.	DXF 2010 සහ ඊට පෙර අනුවාද ඒවා රඳවා ගනී. ඒවා ඇඳීමේ තබා ගැනීමට "ලෙස සුරකින්න" භාවිත කරන්න.
+	DXF keeps them. Use Save As to keep them in the drawing.	DXF ඒවා රඳවා ගනී. ඒවා ඇඳීමේ තබා ගැනීමට "ලෙස සුරකින්න" භාවිත කරන්න.
+	Save Anyway	කෙසේ වෙතත් සුරකින්න
+	Save cancelled: {path} was not changed.	සුරැකීම අවලංගු විය: {path} වෙනස් කළේ නැත.
+	Saving {name} will remove content	{name} සුරැකීමෙන් අන්තර්ගතය ඉවත් වේ
+	The current file doesn't look whole, so {name} stays as it is and the current file will be replaced.	වත්මන් ගොනුව සම්පූර්ණ ලෙස නොපෙනේ, එබැවින් {name} එලෙසම පවතින අතර වත්මන් ගොනුව ප්‍රතිස්ථාපනය වේ.
+	The current file is kept as {name} until the next save.	ඊළඟ සුරැකීම තෙක් වත්මන් ගොනුව {name} ලෙස තබා ගැනේ.
+	This format can't keep these objects yet: {objects}.	මෙම ආකෘතියට තවම මෙම වස්තු රඳවා ගත නොහැක: {objects}.
+	{count} more types	තවත් වර්ග {count}
+	Additional Tools	අමතර මෙවලම්
+	Keyboard Shortcuts...	යතුරුපුවරු කෙටිමං...
+	Keyboard Shortcuts	යතුරුපුවරු කෙටිමං
+	Replaces the shortcut of {commands}	{commands} හි කෙටිමඟ ප්‍රතිස්ථාපනය කරයි
+	Needs Ctrl, Alt or a function key	Ctrl, Alt හෝ ක්‍රියාකාරී යතුරක් අවශ්‍යයි
+	Press the keys	යතුරු ඔබන්න
+	Back to DraftCraft's shortcut	DraftCraft හි කෙටිමඟට ආපසු
+	A shortcut you give wins over DraftCraft's own. Changes apply at once and are kept for next time.	ඔබ දෙන කෙටිමඟ DraftCraft හි කෙටිමඟට වඩා ප්‍රමුඛ වේ. වෙනස්කම් වහාම යෙදෙන අතර ඊළඟ වතාව සඳහා තබා ගැනේ.
+	Turned off, a right-click while a command runs does what Right-Click Customization sets for Command mode.	අක්‍රිය කළ විට, විධානයක් ක්‍රියාත්මක වන අතරතුර දකුණු ක්ලික් කිරීම, දකුණු ක්ලික් අභිරුචිකරණය විධාන ප්‍රකාරය සඳහා සකසා ඇති දේ කරයි.
+	Right-Click Customization...	දකුණු ක්ලික් අභිරුචිකරණය...
+	Right-Click Customization	දකුණු ක්ලික් අභිරුචිකරණය
+	Turn on time-sensitive right-click	කාල-සංවේදී දකුණු ක්ලික් සක්‍රිය කරන්න
+	Longer click duration:	දිගු ක්ලික් කාලය:
+	milliseconds	මිලිතත්පර
+	While a command runs, a quick click is Enter and a longer click opens the shortcut menu.	විධානයක් ක්‍රියාත්මක වන අතරතුර, ඉක්මන් ක්ලික් එකක් Enter වන අතර දිගු ක්ලික් එකක් කෙටිමං මෙනුව විවෘත කරයි.
+	Default Mode	පෙරනිමි ප්‍රකාරය
+	No objects selected and no command running:	කිසිදු වස්තුවක් තෝරා නැති සහ කිසිදු විධානයක් ක්‍රියාත්මක නොවන විට:
+	Edit Mode	සංස්කරණ ප්‍රකාරය
+	Objects selected and no command running:	වස්තු තෝරා ඇති සහ කිසිදු විධානයක් ක්‍රියාත්මක නොවන විට:
+	Repeat last command	අවසාන විධානය නැවත කරන්න
+	Shortcut Menu	කෙටිමං මෙනුව
+	Command Mode	විධාන ප්‍රකාරය
+	While a command runs:	විධානයක් ක්‍රියාත්මක වන අතරතුර:
+	ENTER	ENTER
+	Shortcut Menu: always enabled	කෙටිමං මෙනුව: සැමවිටම සබලයි
+	Shortcut Menu: enabled when command options are present	කෙටිමං මෙනුව: විධාන විකල්ප ඇති විට සබලයි
+	Import: there is no file dialog here; run ALIASEDIT with the file's contents using its text parameter.	ආයාතය: මෙහි ගොනු සංවාදයක් නැත; ගොනුවේ අන්තර්ගතය එහි text පරාමිතිය භාවිතයෙන් ALIASEDIT ධාවනය කරන්න.
+	Aliases are saved in your DraftCraft profile and survive restarts.	අන්වර්ථ ඔබගේ DraftCraft පැතිකඩෙහි සුරැකෙන අතර නැවත ආරම්භ කිරීම් වලින් පසුවද පවතී.
+	Import…	ආයාත කරන්න…
+	Run ALIASEDIT with the file's contents using its text parameter.	ගොනුවේ අන්තර්ගතය එහි text පරාමිතිය භාවිතයෙන් ALIASEDIT ධාවනය කරන්න.
+	Importing a file replaces your {n} aliases, and any changes not applied yet.	ගොනුවක් ආයාත කිරීමෙන් ඔබගේ අන්වර්ථ {n} සහ තවම නොයෙදූ වෙනස්කම් ප්‍රතිස්ථාපනය වේ.
+	Import and replace	ආයාත කර ප්‍රතිස්ථාපනය කරන්න
+	Keep my aliases	මගේ අන්වර්ථ තබා ගන්න
+	{n} more warnings; see the command line.	තවත් අනතුරු ඇඟවීම් {n}; විධාන පේළිය බලන්න.
+	Unit	ඒකකය
+	Drawing units: {unit}, {format}	ඇඳීම් ඒකක: {unit}, {format}
+	NEW DRAWING	නව ඇඳීම
+	OPEN	විවෘත කරන්න
+	WORKSPACE	වැඩබිම
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	මෙම නමින් බ්ලොක් එකක් දැනටමත් පවතී. එය යළි නිර්වචනය කරන්නද?
+	Action Parameters	ක්‍රියා පරාමිති
+	Allow exploding	ඛණ්ඩනයට ඉඩ දෙන්න
+	Allow press and drag for Lasso	ලාසෝ සඳහා ඔබා ඇදීමට ඉඩ දෙන්න
+	Annotative	විවරණ
+	Base point	පාදක ලක්ෂ්‍යය
+	Behavior	හැසිරීම
+	Block unit:	බ්ලොක් ඒකකය:
+	Block:	බ්ලොක්:
+	Change Case	අකුරු ප්‍රමාණය වෙනස් කරන්න
+	Close the text editor to pick an object for a field.	ක්ෂේත්‍රයක් සඳහා වස්තුවක් තේරීමට පෙළ සංස්කාරකය වසන්න.
+	Convert to block	බ්ලොක් බවට පරිවර්තනය කරන්න
+	Date & Time	දිනය සහ වේලාව
+	Delete from drawing	ඇඳීමෙන් මකන්න
+	Destination	ගමනාන්තය
+	Document	ලේඛනය
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	නිදහස් අතින් තේරීමක් ඇඳීමට ඇඳීම මත අදින්න: දකුණට ඇද්දොත් කවුළුවක්, වමට ඇද්දොත් හරස් තේරීමක්. හිස්තැන් යතුර වැට තේරීමට මාරු කරයි.
+	Drag to move the text editor	පෙළ සංස්කාරකය ගෙන යාමට අදින්න
+	Editor Settings	සංස්කාරක සැකසුම්
+	Enter to finish	අවසන් කිරීමට Enter
+	Export to PDF	PDF වෙත අපනයනය කරන්න
+	Field	ක්ෂේත්‍රය
+	Field...	ක්ෂේත්‍රය...
+	Field category:	ක්ෂේත්‍ර කාණ්ඩය:
+	Field expression:	ක්ෂේත්‍ර ප්‍රකාශනය:
+	Field names:	ක්ෂේත්‍ර නාම:
+	File name and path:	ගොනු නාමය සහ මාර්ගය:
+	Folders	ෆෝල්ඩර
+	Folders can't be browsed in the web build.	වෙබ් අනුවාදයේ ෆෝල්ඩර පිරික්සිය නොහැක.
+	Format:	ආකෘතිය:
+	Hyperlink:	අධිසබැඳිය:
+	Layout Viewports	පිරිසැලසුම් දර්ශන කවුළු
+	Linear Parameter	රේඛීය පරාමිතිය
+	Move Action	ගෙන යාමේ ක්‍රියාව
+	Name:	නාමය:
+	Named Views	නම් කළ දසුන්
+	No drawings here.	මෙහි ඇඳීම් නැත.
+	No objects selected	කිසිදු වස්තුවක් තෝරා නැත
+	No other drawing is open.	වෙනත් කිසිදු ඇඳීමක් විවෘතව නැත.
+	Object:	වස්තුව:
+	Objects	වස්තු
+	Open Drawings	විවෘත ඇඳීම්
+	Open in block editor	බ්ලොක් සංස්කාරකයේ විවෘත කරන්න
+	Other	වෙනත්
+	Page Setup	පිටු සැකසුම
+	Pick point	ලක්ෂ්‍යය තෝරන්න
+	Point Parameter	ලක්ෂ්‍ය පරාමිතිය
+	Preview:	පෙරදසුන:
+	Property:	ගුණාංගය:
+	Redefine	යළි නිර්වචනය කරන්න
+	Refresh	නැවුම් කරන්න
+	Retain	රඳවා ගන්න
+	Scale uniformly	ඒකාකාරව පරිමාණය කරන්න
+	Show Background	පසුබිම පෙන්වන්න
+	Show Ruler	රූලය පෙන්වන්න
+	Show Toolbar	මෙවලම් තීරුව පෙන්වන්න
+	Source	මූලාශ්‍රය
+	Stretch Action	ඇදීමේ ක්‍රියාව
+	Symbol	සංකේතය
+	System variable:	පද්ධති විචල්‍යය:
+	That drawing is no longer open.	එම ඇඳීම තවදුරටත් විවෘතව නැත.
+	The drawings you look at appear here.	ඔබ බලන ඇඳීම් මෙහි දිස් වේ.
+	Up one level	එක් මට්ටමක් ඉහළට
+	Written to {path}	ලියන ලදී: {path}
+	none	කිසිවක් නැත
+	Objects selected: {n}	තෝරාගත් වස්තු: {n}
+	Insert Field...	ක්ෂේත්‍රය ඇතුළු කරන්න...
+	UPPERCASE	ලොකු අකුරු
+	lowercase	කුඩා අකුරු
+	Remove Formatting	ආකෘතිකරණය ඉවත් කරන්න
+	Not equal	අසමාන
+	Almost equal	දළ වශයෙන් සමාන
+	(none)	(කිසිවක් නැත)
+	Uppercase	ලොකු අකුරු
+	Lowercase	කුඩා අකුරු
+	First capital	පළමු අකුර ලොකු
+	Title case	සෑම වචනයකම පළමු අකුර ලොකු
+	Name and extension	නාමය සහ දිගුව
+	Name only	නාමය පමණි
+	Full path	සම්පූර්ණ මාර්ගය
+	Current units	වත්මන් ඒකක
+	Decimal, 0 places	දශම, ස්ථාන 0
+	Decimal, 1 place	දශම, ස්ථාන 1
+	Decimal, 2 places	දශම, ස්ථාන 2
+	Decimal, 3 places	දශම, ස්ථාන 3
+	Decimal, 4 places	දශම, ස්ථාන 4
+	Dialog Pick	සංවාදයෙන් තේරීම
+	Insert View	දසුන ඇතුළු කරන්න
+	VP Layer	දර්ශන කවුළු ස්තරය
+	Update Fields	ක්ෂේත්‍ර යාවත්කාලීන කරන්න

@@ -420,7 +420,7 @@
 	Lock/Unlock	锁定/解锁
 	Loft	放样
 	MIT OR Apache-2.0. Not affiliated with Autodesk, Inc.	MIT 或 Apache-2.0。与 Autodesk, Inc. 无关。
-	DraftCraft and the DraftCraft logo are trademarks of WithShalom Studios.	DraftCraft 和 DraftCraft 标志是 WithShalom Studios 的商标。
+	DraftCraft and the DraftCraft logo are trademarks of DraftCraft Engineering Ventures.	DraftCraft 和 DraftCraft 标志是 DraftCraft Engineering Ventures 的商标。
 	MODEL	模型
 	MText	多行文字
 	Magenta	品红
@@ -1421,6 +1421,7 @@
 	Save Block As	块另存为
 	Save Layout as Template	将布局另存为样板
 	Set Dynamic Property	设置动态特性
+	Type a keyword or phrase	键入关键字或短语
 	Units	单位
 	Find All	查找全部
 	Find what:	查找内容：
@@ -1697,3 +1698,197 @@ menu	CAD Standards	CAD 标准
 	Total Area and Length	总面积和长度
 	Total Area	总面积
 	Specify point to place the totals as text	指定将合计放置为文字的点
+	A new drawing in centimeters	以厘米为单位的新图形
+	Metric (centimetres)	公制（厘米）
+	Metric	公制
+	Imperial	英制
+	A new drawing in millimeters	以毫米为单位的新图形
+	A new drawing in inches	以英寸为单位的新图形
+	Dialog Pick	对话框拾取
+	Field	字段
+	Field...	字段...
+	Update Fields	更新字段
+	Linear Parameter	线性参数
+	Point Parameter	点参数
+	Move Action	移动动作
+	Stretch Action	拉伸动作
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	已存在同名的块。是否重新定义？
+	Action Parameters	动作参数
+	Allow exploding	允许分解
+	Allow press and drag for Lasso	允许按住并拖动进行套索选择
+	Annotative	注释性
+	Base point	基点
+	Behavior	行为
+	Block unit:	块单位：
+	Block:	块：
+	Change Case	更改大小写
+	Close the text editor to pick an object for a field.	关闭文字编辑器以便为字段拾取对象。
+	Convert to block	转换为块
+	Date & Time	日期和时间
+	Delete from drawing	从图形中删除
+	Destination	目标
+	Document	文档
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	在图形上拖动以绘制徒手选择区域：向右拖动为窗口选择，向左拖动为交叉选择。按空格键切换为栏选。
+	Drag to move the text editor	拖动以移动文字编辑器
+	Editor Settings	编辑器设置
+	Enter to finish	Enter 完成
+	Export to PDF	导出为 PDF
+	Field category:	字段类别：
+	Field expression:	字段表达式：
+	Field names:	字段名称：
+	File name and path:	文件名和路径：
+	Folders	文件夹
+	Folders can't be browsed in the web build.	Web 版无法浏览文件夹。
+	Format:	格式：
+	Hyperlink:	超链接：
+	Layout Viewports	布局视口
+	Name:	名称：
+	Named Views	命名视图
+	No drawings here.	此处没有图形。
+	No objects selected	未选择对象
+	No other drawing is open.	没有打开其他图形。
+	Object:	对象：
+	Objects	对象
+	Open Drawings	打开的图形
+	Open in block editor	在块编辑器中打开
+	Other	其他
+	Page Setup	页面设置
+	Pick point	拾取点
+	Preview:	预览：
+	Property:	特性：
+	Redefine	重新定义
+	Refresh	刷新
+	Retain	保留
+	Scale uniformly	按统一比例缩放
+	Show Background	显示背景
+	Show Ruler	显示标尺
+	Show Toolbar	显示工具栏
+	Source	源
+	Symbol	符号
+	System variable:	系统变量：
+	That drawing is no longer open.	该图形已不再打开。
+	The drawings you look at appear here.	您查看过的图形会显示在这里。
+	Up one level	向上一级
+	Written to {path}	已写入 {path}
+	none	无
+	Objects selected: {n}	已选择对象: {n}
+	Insert Field...	插入字段...
+	UPPERCASE	全部大写
+	lowercase	全部小写
+	Remove Formatting	删除格式
+	Not equal	不等于
+	Almost equal	约等于
+	(none)	（无）
+	Uppercase	大写
+	Lowercase	小写
+	First capital	句首字母大写
+	Title case	每个单词首字母大写
+	Name and extension	名称和扩展名
+	Name only	仅名称
+	Full path	完整路径
+	Current units	当前单位
+	Decimal, 0 places	十进制，0 位小数
+	Decimal, 1 place	十进制，1 位小数
+	Decimal, 2 places	十进制，2 位小数
+	Decimal, 3 places	十进制，3 位小数
+	Decimal, 4 places	十进制，4 位小数
+	Insert View	插入视图
+	VP Layer	视口图层
+# Strings added since the original catalog: WithShalom (Shalom) with Claude Code (AI-assisted), 2026-11-30; not yet reviewed by a native speaker.
+	Drawing units: {unit}, {format}	图形单位：{unit}，{format}
+	NEW DRAWING	新图形
+	OPEN	打开
+	Unit	单位
+	WORKSPACE	工作空间
+	Some phrases aren't translated into {language} yet. Show them in:	部分短语尚未翻译为{language}。以下列语言显示:
+	When a phrase isn't translated, show it in:	短语未翻译时，以下列语言显示:
+# Ribbon labels: WithShalom (Shalom) with Claude Code (AI-assisted), 2026-11-30; not yet reviewed by a native speaker.
+	2-Point	两点
+	3-Point	三点
+	Action Recorder	动作录制器
+	Add-ins	附加模块
+	Add/Delete Scales	添加/删除比例
+	Adjust	调整
+	Adjust Space	调整间距
+	Annotation	注释
+	Annotation Scaling	注释缩放
+	Applications	应用程序
+	AutoLISP	AutoLISP
+	Batch Plot	批处理打印
+	Blend Curves	光顺曲线
+	Block Attribute Manager	块属性管理器
+	Block Definition	块定义
+	Blocks Palette	块选项板
+	Clipping	剪裁
+	Collaborate	协作
+	Compare	比较
+	Convert to MText	转换为多行文字
+	Copy Clip	复制到剪贴板
+	Create	创建
+	Create Clipping Boundary	创建剪裁边界
+	Customization	自定义
+	DWG Compare	DWG 比较
+	Data	数据
+	Data Link	数据链接
+	Dimension Style	标注样式
+	Dimensional	标注
+	Dimensions	标注
+	Edit Attribute	编辑属性
+	Edit Attributes	编辑属性
+	Edit Block	编辑块
+	Explode Attributes	分解属性
+	Export PDF	输出 PDF
+	Export to DWF/PDF	输出为 DWF/PDF
+	Extra Tools	附加工具
+	Extract Data	提取数据
+	File Tabs	文件选项卡
+	Find	查找
+	Find Text	查找文字
+	Formatting	格式
+	Four	四个
+	Geometric	几何
+	Group Selection On/Off	编组选择开/关
+	Hatch Editor	图案填充编辑器
+	Inspect	检查
+	Interface	界面
+	Layer States	图层状态
+	Leaders	引线
+	Load Application	加载应用程序
+	Manage	管理
+	Manage Attributes	管理属性
+	Markup	标记
+	Menu Bar	菜单栏
+	Merge	合并
+	Model Viewports	模型视口
+	Navigate	导航
+	Open Reference	打开参照
+	Open/Save	打开/保存
+	Output	输出
+	Overkill	删除重复对象
+	Paragraph	段落
+	Recover	修复
+	Reference	参照
+	Replace Block	替换块
+	Run Script	运行脚本
+	Scale List	比例列表
+	Settings	设置
+	Share Drawing	共享图形
+	Single	单个
+	Single Line	单行
+	Synchronize	同步
+	System Variables	系统变量
+	Table Style	表格样式
+	Text Angle	文字角度
+	Text Style	文字样式
+	Text Window	文本窗口
+	Text to Front	文字前置
+	Text to MText	文字转换为多行文字
+	Tolerance	公差
+	Two	两个
+	Unisolate	取消隔离
+	Unlock	解锁
+	Utilities	实用工具
+	View Cube	视图立方体
+	Viewport Configuration	视口配置
+	Viewport Tools	视口工具

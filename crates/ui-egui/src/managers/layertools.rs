@@ -47,83 +47,85 @@ pub(super) fn laytrans(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -
     let mut load: Option<String> = None;
     let mut close = false;
     egui::Window::new(crate::tl!("Layer Translator")).open(open).collapsible(false).resizable(true).default_width(520.0).show(ctx, |ui| {
-        ui.columns(2, |cols| {
-            cols[0].strong(crate::tl!("Translate From"));
-            egui::ScrollArea::vertical().id_salt("laytrans-from").max_height(220.0).show(&mut cols[0], |ui| {
-                for n in &names {
-                    let on = st.from.contains(n);
-                    if ui.selectable_label(on, n).clicked() {
-                        if on {
-                            st.from.remove(n);
-                        } else {
-                            st.from.insert(n.clone());
+        crate::rtl::body(ui, |ui| {
+            ui.columns(2, |cols| {
+                cols[0].strong(crate::tl!("Translate From"));
+                egui::ScrollArea::vertical().id_salt("laytrans-from").max_height(220.0).show(&mut cols[0], |ui| {
+                    for n in &names {
+                        let on = st.from.contains(n);
+                        if ui.selectable_label(on, n).clicked() {
+                            if on {
+                                st.from.remove(n);
+                            } else {
+                                st.from.insert(n.clone());
+                            }
                         }
                     }
-                }
-            });
-            cols[1].strong(crate::tl!("Translate To"));
-            cols[1].horizontal(|ui| {
-                if ui.button(crate::tl!("Load...")).clicked() {
-                    load = app.services.pick_file.as_ref().and_then(|pick| pick("Drawings (DWG, DXF)", &["dwg", "dxf"]));
-                }
-                ui.label(RichText::new(st.standards.rsplit(['/', '\\']).next().unwrap_or_default()).color(t.text_dim));
-            });
-            egui::ScrollArea::vertical().id_salt("laytrans-to").max_height(170.0).show(&mut cols[1], |ui| {
-                for n in &st.targets {
-                    if ui.selectable_label(*n == st.to, n).clicked() {
-                        st.to = n.clone();
+                });
+                cols[1].strong(crate::tl!("Translate To"));
+                cols[1].horizontal(|ui| {
+                    if ui.button(crate::tl!("Load...")).clicked() {
+                        load = app.services.pick_file.as_ref().and_then(|pick| pick("Drawings (DWG, DXF)", &["dwg", "dxf"]));
                     }
-                }
-            });
-            cols[1].add(egui::TextEdit::singleline(&mut st.to).hint_text(crate::tl!("New layer name")));
-        });
-        ui.horizontal(|ui| {
-            let can = !st.from.is_empty() && !st.to.trim().is_empty();
-            if ui.add_enabled(can, egui::Button::new(crate::tl!("Map"))).clicked() {
-                let to = st.to.trim().to_string();
-                for f in std::mem::take(&mut st.from) {
-                    st.map.retain(|(a, _)| *a != f);
-                    st.map.push((f, to.clone()));
-                }
-            }
-            ui.checkbox(&mut st.force, crate::tl!("Force object color and linetype to ByLayer"));
-        });
-        ui.separator();
-        ui.strong(crate::tl!("Layer Translation Mappings"));
-        let mut remove = None;
-        egui::ScrollArea::vertical().id_salt("laytrans-map").max_height(140.0).show(ui, |ui| {
-            if st.map.is_empty() {
-                ui.label(RichText::new(crate::tl!("No mappings yet: pick layers on the left, a name on the right, then Map.")).color(t.text_dim));
-            }
-            for (i, (f, to)) in st.map.iter().enumerate() {
-                ui.horizontal(|ui| {
-                    ui.label(format!("{f}  →  {to}"));
-                    if ui.small_button("×").on_hover_text(crate::tl!("Remove")).clicked() {
-                        remove = Some(i);
+                    ui.label(RichText::new(st.standards.rsplit(['/', '\\']).next().unwrap_or_default()).color(t.text_dim));
+                });
+                egui::ScrollArea::vertical().id_salt("laytrans-to").max_height(170.0).show(&mut cols[1], |ui| {
+                    for n in &st.targets {
+                        if ui.selectable_label(*n == st.to, n).clicked() {
+                            st.to = n.clone();
+                        }
                     }
                 });
-            }
-        });
-        if let Some(i) = remove {
-            st.map.remove(i);
-        }
-        if let Some(e) = &st.error {
-            ui.colored_label(t.warn, e);
-        }
-        ui.horizontal(|ui| {
-            if ui.add_enabled(!st.map.is_empty(), egui::Button::new(crate::tl!("Translate"))).clicked() {
-                let map: serde_json::Map<String, Value> = st.map.iter().map(|(f, to)| (f.clone(), json!(to))).collect();
-                let mut p = json!({ "map": map, "forceByLayer": st.force });
-                if !st.standards.is_empty() {
-                    p["standards"] = json!(st.standards);
+                cols[1].add(egui::TextEdit::singleline(&mut st.to).hint_text(crate::tl!("New layer name")));
+            });
+            ui.horizontal(|ui| {
+                let can = !st.from.is_empty() && !st.to.trim().is_empty();
+                if ui.add_enabled(can, egui::Button::new(crate::tl!("Map"))).clicked() {
+                    let to = st.to.trim().to_string();
+                    for f in std::mem::take(&mut st.from) {
+                        st.map.retain(|(a, _)| *a != f);
+                        st.map.push((f, to.clone()));
+                    }
                 }
-                action = Some(("laytrans", p));
-                close = true;
+                ui.checkbox(&mut st.force, crate::tl!("Force object color and linetype to ByLayer"));
+            });
+            ui.separator();
+            ui.strong(crate::tl!("Layer Translation Mappings"));
+            let mut remove = None;
+            egui::ScrollArea::vertical().id_salt("laytrans-map").max_height(140.0).show(ui, |ui| {
+                if st.map.is_empty() {
+                    ui.label(RichText::new(crate::tl!("No mappings yet: pick layers on the left, a name on the right, then Map.")).color(t.text_dim));
+                }
+                for (i, (f, to)) in st.map.iter().enumerate() {
+                    ui.horizontal(|ui| {
+                        ui.label(format!("{f}  →  {to}"));
+                        if ui.small_button("×").on_hover_text(crate::tl!("Remove")).clicked() {
+                            remove = Some(i);
+                        }
+                    });
+                }
+            });
+            if let Some(i) = remove {
+                st.map.remove(i);
             }
-            if ui.button(crate::tl!("Cancel")).clicked() {
-                close = true;
+            if let Some(e) = &st.error {
+                ui.colored_label(t.warn, e);
             }
-        });
+            ui.horizontal(|ui| {
+                if ui.add_enabled(!st.map.is_empty(), egui::Button::new(crate::tl!("Translate"))).clicked() {
+                    let map: serde_json::Map<String, Value> = st.map.iter().map(|(f, to)| (f.clone(), json!(to))).collect();
+                    let mut p = json!({ "map": map, "forceByLayer": st.force });
+                    if !st.standards.is_empty() {
+                        p["standards"] = json!(st.standards);
+                    }
+                    action = Some(("laytrans", p));
+                    close = true;
+                }
+                if ui.button(crate::tl!("Cancel")).clicked() {
+                    close = true;
+                }
+            });
+        })
     });
     if let Some(path) = load {
         match app.run("adcenter", json!({ "path": path })) {
@@ -162,29 +164,31 @@ pub(super) fn laywalk(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) ->
     let mut close = false;
     let t = Tokens::get();
     egui::Window::new(crate::tl!("Layer Walk")).open(open).collapsible(false).resizable(true).default_width(260.0).show(ctx, |ui| {
-        ui.label(RichText::new(crate::tl!("Click layers to show only them; Ctrl or Shift adds to the choice.")).color(t.text_dim));
-        egui::ScrollArea::vertical().id_salt("laywalk-list").max_height(320.0).show(ui, |ui| {
-            for n in &names {
-                let on = st.shown.contains(n);
-                if ui.selectable_label(on, n).clicked() {
-                    let multi = ui.input(|i| i.modifiers.command || i.modifiers.shift);
-                    if !multi {
-                        st.shown.clear();
+        crate::rtl::body(ui, |ui| {
+            ui.label(RichText::new(crate::tl!("Click layers to show only them; Ctrl or Shift adds to the choice.")).color(t.text_dim));
+            egui::ScrollArea::vertical().id_salt("laywalk-list").max_height(320.0).show(ui, |ui| {
+                for n in &names {
+                    let on = st.shown.contains(n);
+                    if ui.selectable_label(on, n).clicked() {
+                        let multi = ui.input(|i| i.modifiers.command || i.modifiers.shift);
+                        if !multi {
+                            st.shown.clear();
+                        }
+                        if on && multi {
+                            st.shown.remove(n);
+                        } else {
+                            st.shown.insert(n.clone());
+                        }
+                        action = Some(("laywalk", json!({ "layers": st.shown.iter().collect::<Vec<_>>() })));
                     }
-                    if on && multi {
-                        st.shown.remove(n);
-                    } else {
-                        st.shown.insert(n.clone());
-                    }
-                    action = Some(("laywalk", json!({ "layers": st.shown.iter().collect::<Vec<_>>() })));
                 }
+            });
+            ui.add_space(vec2(0.0, 4.0).y);
+            ui.checkbox(&mut st.restore, crate::tl!("Restore on exit"));
+            if ui.button(crate::tl!("Close")).clicked() {
+                close = true;
             }
-        });
-        ui.add_space(vec2(0.0, 4.0).y);
-        ui.checkbox(&mut st.restore, crate::tl!("Restore on exit"));
-        if ui.button(crate::tl!("Close")).clicked() {
-            close = true;
-        }
+        })
     });
     if close {
         *open = false;
@@ -227,31 +231,35 @@ pub(super) fn geo(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Act
     let mut action = None;
     let mut close = false;
     egui::Window::new(crate::tl!("Geographic Location")).open(open).collapsible(false).resizable(false).show(ctx, |ui| {
-        ui.label(RichText::new(crate::tl!("The drawing's origin is at this place (WGS 84 degrees).")).color(t.text_dim));
-        egui::Grid::new("geo-grid").num_columns(2).spacing(vec2(8.0, 6.0)).show(ui, |ui| {
-            for (label, value) in [("Latitude", &mut st.latitude), ("Longitude", &mut st.longitude), ("North direction", &mut st.north)] {
-                let l = ui.label(crate::i18n::t(label));
-                ui.add(egui::TextEdit::singleline(value).desired_width(140.0)).labelled_by(l.id);
-                ui.end_row();
-            }
-        });
-        ui.horizontal(|ui| {
-            let num = |s: &str| s.trim().replace(',', ".").parse::<f64>().ok().filter(|v| v.is_finite());
-            let parsed = (num(&st.latitude), num(&st.longitude), num(&st.north));
-            if ui.add_enabled(parsed.0.is_some() && parsed.1.is_some(), egui::Button::new(crate::tl!("OK"))).clicked()
-                && let (Some(la), Some(lo)) = (parsed.0, parsed.1)
-            {
-                action = Some(("geographiclocation", json!({ "latitude": la, "longitude": lo, "north": parsed.2.unwrap_or(0.0) })));
-                close = true;
-            }
-            if ui.add_enabled(has, egui::Button::new(crate::tl!("Remove Location"))).clicked() {
-                action = Some(("georemove", json!({})));
-                close = true;
-            }
-            if ui.button(crate::tl!("Cancel")).clicked() {
-                close = true;
-            }
-        });
+        crate::rtl::body(ui, |ui| {
+            ui.label(RichText::new(crate::tl!("The drawing's origin is at this place (WGS 84 degrees).")).color(t.text_dim));
+            crate::rtl::grid(ui, |ui| {
+                egui::Grid::new("geo-grid").num_columns(2).spacing(vec2(8.0, 6.0)).show(ui, |ui| {
+                    for (label, value) in [("Latitude", &mut st.latitude), ("Longitude", &mut st.longitude), ("North direction", &mut st.north)] {
+                        let l = ui.label(crate::i18n::t(label));
+                        ui.add(egui::TextEdit::singleline(value).desired_width(140.0)).labelled_by(l.id);
+                        ui.end_row();
+                    }
+                })
+            });
+            ui.horizontal(|ui| {
+                let num = |s: &str| s.trim().replace(',', ".").parse::<f64>().ok().filter(|v| v.is_finite());
+                let parsed = (num(&st.latitude), num(&st.longitude), num(&st.north));
+                if ui.add_enabled(parsed.0.is_some() && parsed.1.is_some(), egui::Button::new(crate::tl!("OK"))).clicked()
+                    && let (Some(la), Some(lo)) = (parsed.0, parsed.1)
+                {
+                    action = Some(("geographiclocation", json!({ "latitude": la, "longitude": lo, "north": parsed.2.unwrap_or(0.0) })));
+                    close = true;
+                }
+                if ui.add_enabled(has, egui::Button::new(crate::tl!("Remove Location"))).clicked() {
+                    action = Some(("georemove", json!({})));
+                    close = true;
+                }
+                if ui.button(crate::tl!("Cancel")).clicked() {
+                    close = true;
+                }
+            });
+        })
     });
     if close {
         *open = false;

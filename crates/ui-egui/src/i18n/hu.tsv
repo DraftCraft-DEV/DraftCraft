@@ -1360,3 +1360,96 @@ menu	View	Nézet
 	Text to find	Text to find
 	Whole words	Whole words
 	Nothing found	Nothing found
+# Block and Write Block dialogs, FIELD, lasso, Layout tab, DesignCenter, classic LPM: WithShalom (Shalom) with Claude Code (AI-assisted).
+	A block with this name already exists. Redefine it?	Már létezik ilyen nevű blokk. Újradefiniálod?
+	Action Parameters	Műveleti paraméterek
+	Allow exploding	Szétbontás engedélyezése
+	Allow press and drag for Lasso	Lasszó engedélyezése lenyomással és húzással
+	Annotative	Léptékfüggő
+	Base point	Bázispont
+	Behavior	Viselkedés
+	Block unit:	Blokk mértékegysége:
+	Block:	Blokk:
+	Change Case	Kis- és nagybetűk
+	Close the text editor to pick an object for a field.	Zárd be a szövegszerkesztőt, ha objektumot szeretnél választani a mezőhöz.
+	Convert to block	Átalakítás blokká
+	Date & Time	Dátum és idő
+	Delete from drawing	Törlés a rajzból
+	Destination	Cél
+	Document	Dokumentum
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	Húzd az egeret a rajzon szabadkézi kijelöléshez: jobbra ablakos, balra metsző kijelölés. A szóköz Kerítés módra vált.
+	Drag to move the text editor	Húzással mozgathatod a szövegszerkesztőt
+	Editor Settings	Szerkesztő beállításai
+	Enter to finish	Enter: befejezés
+	Export to PDF	Exportálás PDF-be
+	Field	Mező
+	Field...	Mező...
+	Field category:	Mezőkategória:
+	Field expression:	Mezőkifejezés:
+	Field names:	Mezőnevek:
+	File name and path:	Fájlnév és elérési út:
+	Folders	Mappák
+	Folders can't be browsed in the web build.	A webes verzióban nem lehet mappákat tallózni.
+	Format:	Formátum:
+	Hyperlink:	Hiperhivatkozás:
+	Layout Viewports	Elrendezés nézetablakai
+	Linear Parameter	Lineáris paraméter
+	Move Action	Mozgatás művelet
+	Name:	Név:
+	Named Views	Elnevezett nézetek
+	No drawings here.	Itt nincsenek rajzok.
+	No objects selected	Nincs kijelölt objektum
+	No other drawing is open.	Nincs más megnyitott rajz.
+	Object:	Objektum:
+	Objects	Objektumok
+	Open Drawings	Megnyitott rajzok
+	Open in block editor	Megnyitás a blokkszerkesztőben
+	Other	Egyéb
+	Page Setup	Oldalbeállítás
+	Pick point	Pont kijelölése
+	Point Parameter	Pontparaméter
+	Preview:	Előnézet:
+	Property:	Tulajdonság:
+	Redefine	Újradefiniálás
+	Refresh	Frissítés
+	Retain	Megtartás
+	Scale uniformly	Egyenletes átméretezés
+	Show Background	Háttér megjelenítése
+	Show Ruler	Vonalzó megjelenítése
+	Show Toolbar	Eszköztár megjelenítése
+	Source	Forrás
+	Stretch Action	Nyújtás művelet
+	Symbol	Szimbólum
+	System variable:	Rendszerváltozó:
+	That drawing is no longer open.	Az a rajz már nincs megnyitva.
+	The drawings you look at appear here.	Itt jelennek meg a megtekintett rajzok.
+	Up one level	Egy szinttel feljebb
+	Written to {path}	Kiírva ide: {path}
+	none	nincs
+	Objects selected: {n}	Kijelölt objektumok: {n}
+	Insert Field...	Mező beszúrása...
+	UPPERCASE	NAGYBETŰS
+	lowercase	kisbetűs
+	Remove Formatting	Formázás eltávolítása
+	Not equal	Nem egyenlő
+	Almost equal	Közel egyenlő
+	(none)	(nincs)
+	Uppercase	Nagybetűs
+	Lowercase	Kisbetűs
+	First capital	Első betű nagy
+	Title case	Minden szó első betűje nagy
+	Name and extension	Név és kiterjesztés
+	Name only	Csak név
+	Full path	Teljes elérési út
+	Current units	Aktuális mértékegység
+	Decimal, 0 places	Decimális, 0 tizedesjegy
+	Decimal, 1 place	Decimális, 1 tizedesjegy
+	Decimal, 2 places	Decimális, 2 tizedesjegy
+	Decimal, 3 places	Decimális, 3 tizedesjegy
+	Decimal, 4 places	Decimális, 4 tizedesjegy
+	Layouts	Elrendezések
+	Dialog Pick	Kiválasztás párbeszédablakból
+	Insert View	Nézet beszúrása
+	VP Layer	NA-réteg
+	Update Fields	Mezők frissítése
+	Type a keyword or phrase	Írjon be egy kulcsszót vagy kifejezést

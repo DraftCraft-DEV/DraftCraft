@@ -1362,7 +1362,8 @@ fn spline_with(r: &mut ObjectReader, last: &mut Option<[f64; 3]>) -> DwgResult<S
                 fit.push(flat(p));
             }
             // From AutoCAD 2013 on the file says how the knots are spaced, and AutoCAD's tangents
-            // are the curve's end derivatives, length included: the control points are AutoCAD's
+            // are the curve's end derivatives, length included (per unit of chord with chord-length
+            // knots, per unit of the 0..1 parameter otherwise): the control points are AutoCAD's
             // (its DXF lists them). Tangents of unit length are directions, as DraftCraft's writer
             // stores them and the drawing holds them: the drawing's own fit.
             if let Some(knots) = knot_param.filter(|_| !closed && fit.len() >= 2) {
@@ -1371,7 +1372,7 @@ fn spline_with(r: &mut ObjectReader, last: &mut Option<[f64; 3]>) -> DwgResult<S
                 let sp = if unit(start_tangent) && unit(end_tangent) {
                     draftcraft_geom::Spline::fit_with(&fit, false, opts)
                 } else {
-                    draftcraft_geom::Spline::fit_with_derivatives(&fit, opts, start_tangent, end_tangent)
+                    draftcraft_geom::Spline::fit_with_end_derivatives(&fit, false, opts)
                 };
                 return Ok(ready(EntityKind::Spline(sp), 0.0, UP));
             }

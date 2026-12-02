@@ -12,32 +12,104 @@ How to write it (see AGENTS.md):
 ## Unreleased
 
 ### New
-- Your settings in one file: Export Settings and Import Settings (Manage › Customization, or CONFIGEXPORT and CONFIGIMPORT) save the theme, Options, units, grid and snap, lineweights, plot style and command aliases to a TOML file and read it back on any computer.
 - 3DMOVE, 3DROTATE, ROTATE3D, 3DSCALE, MIRROR3D, 3DALIGN and 3DARRAY move, turn, scale, mirror, align and array objects in space, under Modify ▸ 3D Operations, with AutoCAD's prompts and aliases (3M, 3R, 3AL, 3A).
 - LINE takes points in space: type x,y,z or @dx,dy,dz and the line keeps its height.
-- The command line's AutoComplete learns which commands you use: the ones you run most, and most recently, move up the list, so typing LI soon offers LINE first if you draw lines more than you list. The arrow keys move through the suggestions, and Reset Suggestion Order in the command line's right-click menu forgets what was learned.
-- AREATOTAL (Home › Utilities › Total Area): select objects to get their total area and perimeter and the total length of the open ones, with how many were measured; the totals can be placed in the drawing as text. AREA also totals several objects at once from scripts and agents, with objects to subtract.
-- The Properties palette shows the Rho of a selected conic arc (an ellipse, parabola or hyperbola piece drawn with CONIC, or any spline of that shape) under Geometry, and typing a new value between 0 and 1 reshapes it; with several conics selected it shows their common Rho.
+- The menu bar, Quick Access Toolbar, file tabs, status bar and docked palettes are mirrored too in right-to-left languages: File is the rightmost menu, the palettes dock at the left, Undo's arrow points right, and the command line's history lines up on the right.
+- The ribbon runs right to left in Arabic, Hebrew, Persian, Urdu, Pashto and Dhivehi: Home is the rightmost tab, panels and buttons start from the right, and a button's icon sits to the right of its label.
+- Arabic, Hebrew, Persian, Urdu, Pashto and Dhivehi lay the interface out right to left: menus open to the left, window close buttons and scroll bars move to the left, and dialogs line up on the right. The drawing, numbers and what you type at the command line stay left to right.
 
 ### Improved
-- The Workspace button on the status bar opens a menu of the workspaces, as on Windows, with the current one checked.
 - The workspace menus show 3D Modeling greyed out, with a note that 3D solids are not available in this build yet.
+- Binary DXF files from AutoCAD R12 and earlier now open.
+- Opening large DXF files uses much less memory and is faster.
+- The web version downloads the font for your language when you choose it, so Arabic, Hebrew, Persian, Urdu, Pashto, Hindi, Marathi, Nepali, Bengali, Telugu, Tamil, Thai, Lao, Georgian, Japanese and Korean now work in the browser; other languages download nothing, and each font downloads once.
+- The search box's hint ("Type a keyword or phrase") is now shown in every interface language instead of English.
+- Saving a large drawing as DWG is much faster, because the preview picture stored in the file is no longer drawn at full detail; a text of millions of characters no longer runs out of memory when it is saved as DWG, exported or shown.
+- The ribbon is now fully translated in Persian, Urdu, Pashto and Dhivehi, along with the other labels those languages still showed in English.
+- The ribbon's tab names, panel titles and buttons are now translated in Arabic, Hebrew, French, Russian, Latin American Spanish and Chinese.
 
 ### Fixed
-- AutoCAD no longer reports an unknown header variable $CTABLESTYLE when it opens a DXF file saved by DraftCraft: the current table style is saved where AutoCAD keeps it.
 - MASSPROP gives a region's exact centroid and moments of inertia when it has arcs, the same as AutoCAD (they were measured on a fine polygon before).
+- A spline stored by its fit points only, as other programs save one, now opens with the same shape AutoCAD gives it (up to 2 units different before), and a spline you draw through points has that shape too, so it looks the same in AutoCAD after a DWG save.
+- Closed splines drawn through points are built as AutoCAD builds them and keep their shape where they close when a drawing is saved as DXF and opened again.
+- A DXF file whose last section has no ENDSEC no longer gets an extra unknown object from its end-of-file marker, and sections whose SECTION or ENDSEC lines end in spaces are no longer lost.
 
-## 3.0.0
+## 2.2.4
+
+### New
+- When a phrase isn't translated into your language yet, it is shown in the closest language written in the same alphabet (Latin American Spanish for Spain's Spanish and Portuguese, Russian for Belarusian, Simplified Chinese for Traditional, and so on) before English. For Ukrainian, Romanian, Albanian, Uzbek and Somali, Interface Language asks which you prefer.
+- Spanish comes in three versions: Español (España), Español (Latinoamérica) and Español (México). Latin America gets neutral Latin American Spanish, Mexico the same with Mexico's own words where they differ, and Spain a complete catalog in Spain's Spanish.
+- The interface in 8 more languages: Amharic, Armenian, Burmese, Dhivehi, Khmer, Pashto, Sinhala and Portuguese as written in Portugal (Portuguese systems outside Brazil now pick it). The script languages need an installed font for their script; none has been reviewed by native speakers yet.
+- The interface in 17 more languages: Bengali, Guarani, Hebrew, Hindi, Icelandic, Lao, Latvian, Lithuanian, Macedonian, Marathi, Nepali, Persian, Romanian, Slovenian, Telugu, Thai and Urdu. Languages in their own script need a font for it, installed or built in; they have not been reviewed by native speakers yet.
+- The interface in 28 more languages: Afrikaans, Albanian, Azerbaijani, Belarusian, Bulgarian, Catalan, Croatian, Danish, Dutch, Estonian, Filipino, Finnish, Galician, Indonesian, Japanese, Kazakh, Kyrgyz, Malay, Mongolian, Norwegian Bokmål, Serbian (Cyrillic and Latin), Slovak, Somali, Swahili, Tajik, Uzbek and Zulu. They have not been reviewed by native speakers yet.
+- FIELD: put dates, drawing and plot information, system variables and object properties (length, area, radius, layer…) in text that keeps itself up to date; the Field dialog opens from the Insert tab, the Text Editor tab and the text editor's shortcut menu, and UPDATEFIELD refreshes the values.
+- Lasso selection: press and drag on the drawing to draw a freehand selection, a window when dragged rightwards and a crossing when dragged leftwards; Space switches to Fence while dragging. Turn it off in Options › Selection (Allow press and drag for Lasso).
+- The selection options AutoCAD offers at every "Select objects" prompt: Previous, Last, Undo, Remove, Add, BOX, ALL and ? (which lists them).
+- A Layout contextual tab on the ribbon in a layout, with new layouts, page setup, viewports (rectangular, polygonal, clip, lock), named views, viewport layers and plotting.
+- The Block Definition dialog for BLOCK: name, base point, objects (retain, convert or delete), annotative, scale uniformly, allow exploding, block unit, hyperlink, description and "Open in block editor".
+- The Write Block dialog for WBLOCK: write a block, the entire drawing or chosen objects to a file, keeping the objects or deleting them.
+- DesignCenter browses folders for DWG, DXF and DWT drawings, shows the other open drawings and the drawings looked at before (Folders, Open Drawings and History tabs), and adds layouts and xrefs too.
+- LAYERDLGMODE 0 opens the classic Layer Properties Manager, a dialog with OK, Cancel and Apply.
+- The interface is available in Polish (Polski), Georgian (ქართული) and Tamil (தமிழ்): choose it in Edit › Interface Language, or let DraftCraft pick it on a computer set to one of them. Georgian needs the font that comes with release builds, and Tamil an installed Tamil font; without one the interface stays in English and the status line says so.
+
+### Improved
+- French, Russian, Arabic and Chinese now translate every part of the interface.
+- The workspace button on the status bar and in the Quick Access Toolbar opens a menu of the workspaces, as in AutoCAD.
+- TEXTEDIT and double-clicking a text or multileader edit the text in place, in the drawing, with the editor's shortcut menu (select all, symbols, change case, remove formatting, editor settings); Enter finishes a single-line text.
+- The Block Editor tab has Linear and Point parameters, Move and Stretch actions, and attribute tools (Attribute Definition, Manage Attributes, Synchronize).
+- The ribbon's Insert tab has a Data panel with Field, Update Fields, Data Link, Extract Data and Update Data Links.
+- Dynamic blocks now do more when you change a value in Properties: rotation and flip parameters turn and mirror their objects, scale actions resize them, polar stretch and array actions work, and base point and alignment parameters and lookup tables are read and kept.
+
+### Fixed
+- A small drawing whose arrays, hatches or wide polylines would need billions of points no longer runs DraftCraft out of memory: the view draws what fits and stops there.
+- AutoLISP routines that walk very long lists or call functions from callbacks yield in time, so a routine cannot freeze the window.
+- Hostile names, paths and counts in xrefs, layouts, attribute extraction, MOCORO copies, tables and path arrays are refused or bounded instead of taking all the memory or time.
+- Entities with a repeated handle, or a handle at the very top of the range, are no longer dropped when a DXF file is opened or saved.
+- Drawings with tens of thousands of layers or blocks open in seconds instead of minutes.
+- BREAK and TRIM keep the object's own handle, so groups, dimensions and other links stay on it; TRIM keeps a line's Z and a polyline's elevation and width, and PEDIT keeps the objects' height.
+- Changing properties leaves objects on locked layers alone and says how many were skipped.
+- JOIN joins onto the object you picked first, keeping it and its space.
+
+## 2.2.3
+
+### New
+- The interface is available in Traditional Chinese (繁體中文), with the terms used in Taiwan: choose it in Edit › Interface Language, or let DraftCraft pick it on a computer set to Taiwan, Hong Kong or Macau.
+- The Start page can begin a new drawing in centimeters, beside millimeters and inches; text, dimensions, linetypes and hatches are sized so the drawing prints as a millimeter one does. Options › Units of new drawings offers centimeters too, and a later New remembers the choice.
+
+### Fixed
+- DraftCraft and CADCraft can be installed side by side on Windows: installing one no longer removes the other or fails with an error. Updating DraftCraft still replaces an earlier DraftCraft.
+
+## 2.2.2
+
+### New
+- DraftCraft starts on the Start page, as AutoCAD does: begin a new drawing in Metric (millimeters) or Imperial (inches), open a drawing or the sample, and choose your workspace. Your choice of units is remembered for the next New.
+- Linux packages for Fedora, openSUSE and RHEL (.rpm) and for Arch Linux, Manjaro and EndeavourOS (a pacman package), for x86_64 and ARM64: DraftCraft appears in the applications menu and opens .dxf and .dwg files.
+
+### Improved
+- The status bar shows the drawing's unit as well as its format (for example "mm · Decimal" or "in · Architectural"), and its menu switches between millimeters, centimeters, meters, inches, feet and unitless.
+- The window title shows the DraftCraft version with the drawing's name, for example "DraftCraft 2.2.2   Plan.dwg".
+- The DraftCraft logo with its name no longer sits beside the menu bar: the application button already is the logo, so the menus (File, Edit …) start at the left edge.
+- The About window says DraftCraft and its logo are trademarks of DraftCraft Engineering Ventures, the organization that makes DraftCraft.
+
+### Fixed
+- The diameter sign (%%c) no longer shows as a box in text that uses a TrueType font such as Arial: it draws as the font's own Ø.
+
+## 2.2.0
 
 ### New
 - DWG: DraftCraft reads and writes DWG with its own code, in every version from AutoCAD 2000 to 2018. The files it saves open in AutoCAD without recovery.
-- DWG: drawings open much faster (100,000 layers in under a second) and keep far more: extension data, dynamic blocks, visual styles, materials, multileaders, tables, solids and regions.
+- DWG: drawings open much faster (100,000 layers in under a second) and keep far more: extension data, dynamic blocks, visual styles, materials, multileaders and tables.
 - What's New: after an update, DraftCraft shows what changed in this window. Open it again from Help › What's New.
 - ATTOUT and ATTIN (Express Tools): write block attribute values to a tab-delimited file, edit them in a spreadsheet, and read them back into the drawing.
 - Drawing units on the status bar: see the length format at a glance, switch it, or open the Drawing Units dialog.
 - Selecting with a window highlights the objects it will take while you drag.
-- Installers: a Windows MSI and a Linux .deb that open .dxf and .dwg files, builds for Intel Macs and Linux ARM64, and a new DMG window on macOS.
+- Installers: a Windows setup (.exe) and a Linux .deb that open .dxf and .dwg files, builds for Intel Macs and Linux ARM64, and a new DMG window on macOS.
+- Update Now also updates a copy installed with the Windows setup: it closes DraftCraft, installs the new version with a progress bar and opens it again.
 - In the browser, DraftCraft can be installed as an app, and its menus sit in the top row as on Windows.
+- Your settings in one file: Export Settings and Import Settings (Manage › Customization, or CONFIGEXPORT and CONFIGIMPORT) save the theme, Options, units, grid and snap, lineweights, plot style and command aliases to a TOML file and read it back on any computer.
+- The command line's AutoComplete learns which commands you use: the ones you run most, and most recently, move up the list, so typing LI soon offers LINE first if you draw lines more than you list. The arrow keys move through the suggestions, and Reset Suggestion Order in the command line's right-click menu forgets what was learned.
+- AREATOTAL (Home › Utilities › Total Area): select objects to get their total area and perimeter and the total length of the open ones, with how many were measured; the totals can be placed in the drawing as text. AREA also totals several objects at once from scripts and agents, with objects to subtract.
+- The Properties palette shows the Rho of a selected conic arc (an ellipse, parabola or hyperbola piece drawn with CONIC, or any spline of that shape) under Geometry, and typing a new value between 0 and 1 reshapes it; with several conics selected it shows their common Rho.
 
 ### Improved
 - Arc length and jogged radius dimensions are saved as AutoCAD's own dimension types in DXF and DWG.
@@ -49,6 +121,11 @@ How to write it (see AGENTS.md):
 - ARC: hold Ctrl (Cmd on macOS) to switch the direction, whichever way the arc is drawn.
 - Command line: the history lines fade when the command line is not in use and step aside when the pointer is over them, so that part of the drawing can be edited.
 - Command line: suggestions no longer cover the history window (F2), and a click on the drawing closes it.
+
+### Fixed
+- Update Now downloads from DraftCraft's new home on GitHub (DraftCraft-DEV/DraftCraft); since the move, 2.1.0 refused the new releases' files and only offered the release page.
+- DWG: the materials AutoCAD 2027 puts in every drawing (ByLayer, ByBlock and Global) are kept when a DXF file from it is saved as DWG and when one of its DWG files is opened; before, they were left out.
+- AutoCAD no longer reports an unknown header variable $CTABLESTYLE when it opens a DXF file saved by DraftCraft: the current table style is saved where AutoCAD keeps it.
 
 ## 2.1.0
 

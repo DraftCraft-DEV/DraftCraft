@@ -55,6 +55,14 @@ pub enum Icon {
     Table,
     Text,
     MText,
+    /// FIELD: a line of text with a shaded field in it.
+    Field,
+    /// A layout viewport (MVIEW): a sheet with a window onto the model.
+    Viewport,
+    /// A new layout: a sheet with a plus.
+    NewLayout,
+    /// A named model view put in a layout viewport.
+    InsertView,
     Move,
     Copy,
     Rotate,
@@ -719,6 +727,23 @@ fn paint_document_tools(pen: &Pen<'_>, icon: Icon, b: Color32, a: Color32, _dim:
                 pen.poly(&[(3.0, y + 2.0), (12.0, *y - 2.0), (21.0, y + 2.0), (12.0, y + 6.0)], true, c);
             }
         }
+        Viewport => {
+            // The sheet, and a viewport on it showing part of the model.
+            pen.rect(2.0, 4.0, 20.0, 16.0, b);
+            pen.rect(5.0, 7.0, 11.0, 10.0, a);
+            pen.c(10.5, 12.0, 2.5, a);
+        }
+        NewLayout => {
+            pen.rect(2.0, 4.0, 16.0, 13.0, b);
+            pen.la(18.0, 14.0, 18.0, 22.0);
+            pen.la(14.0, 18.0, 22.0, 18.0);
+        }
+        InsertView => {
+            pen.rect(7.0, 4.0, 15.0, 16.0, b);
+            pen.rect(10.0, 9.0, 9.0, 7.0, a);
+            pen.la(1.0, 12.5, 7.0, 12.5);
+            pen.big_arrow(10.0, 12.5, 1.0, 0.0, 4.0, 3.0, a);
+        }
         _ => {}
     }
 }
@@ -873,6 +898,13 @@ fn paint_draw_tools(pen: &Pen<'_>, icon: Icon, b: Color32, a: Color32, dim: bool
             pen.la(14.0, 15.0, 21.0, 15.0);
             pen.la(14.0, 18.0, 21.0, 18.0);
             pen.la(14.0, 21.0, 19.0, 21.0);
+        }
+        Field => {
+            // Text, then a shaded field holding a value, as fields show in text.
+            pen.text(6.0, 12.0, "A", 13.0, b);
+            pen.fill_rect(10.0, 6.0, 12.0, 12.0, a.gamma_multiply(0.35));
+            pen.rect(10.0, 6.0, 12.0, 12.0, a);
+            pen.text(16.0, 12.0, "#", 10.0, a);
         }
         _ => {}
     }

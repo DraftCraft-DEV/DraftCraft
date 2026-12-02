@@ -518,7 +518,7 @@ menu	Modify	Edita
 	Lock/Unlock	Blocca/Sblocca
 	Loft	Loft
 	MIT OR Apache-2.0. Not affiliated with Autodesk, Inc.	MIT OR Apache-2.0. Non affiliata ad Autodesk, Inc.
-	DraftCraft and the DraftCraft logo are trademarks of WithShalom Studios.	DraftCraft e il logo DraftCraft sono marchi di WithShalom Studios.
+	DraftCraft and the DraftCraft logo are trademarks of DraftCraft Engineering Ventures.	DraftCraft e il logo DraftCraft sono marchi di DraftCraft Engineering Ventures.
 	MODEL	MODELLO
 	MText	TestoM
 	Magenta	Magenta
@@ -1725,3 +1725,127 @@ menu	Workspaces	Aree di lavoro
 	Total Area	Area totale
 	Specify point to place the totals as text	Specificare il punto in cui inserire i totali come testo
 	Rho	Rho
+	Unit	Unità
+	Drawing units: {unit}, {format}	Unità del disegno: {unit}, {format}
+	NEW DRAWING	NUOVO DISEGNO
+	OPEN	APRI
+	WORKSPACE	AREA DI LAVORO
+	Metric	Metrico
+	Imperial	Imperiale
+	Millimeters	Millimetri
+	Inches	Pollici
+	A new drawing in millimeters	Un nuovo disegno in millimetri
+	A new drawing in inches	Un nuovo disegno in pollici
+	Unitless	Senza unità
+	Centimeters	Centimetri
+	A new drawing in centimeters	Un nuovo disegno in centimetri
+	Imperial (inches)	Imperiale (pollici)
+	Metric (millimetres)	Metrico (millimetri)
+	Metric (centimetres)	Metrico (centimetri)
+	A block with this name already exists. Redefine it?	Esiste già un blocco con questo nome. Ridefinirlo?
+	Action Parameters	Parametri azione
+	Allow exploding	Consenti esplosione
+	Allow press and drag for Lasso	Consenti clic e trascinamento per il lazo
+	Annotative	Annotativo
+	Base point	Punto base
+	Behavior	Comportamento
+	Block unit:	Unità del blocco:
+	Block:	Blocco:
+	Change Case	Maiuscole/minuscole
+	Close the text editor to pick an object for a field.	Chiudere l'editor di testo per scegliere un oggetto per un campo.
+	Convert to block	Converti in blocco
+	Date & Time	Data e ora
+	Delete from drawing	Elimina dal disegno
+	Destination	Destinazione
+	Document	Documento
+	Drag on the drawing to draw a freehand selection: rightwards a window, leftwards a crossing. Space switches to Fence.	Trascinare sul disegno per tracciare una selezione a mano libera: verso destra una finestra, verso sinistra un'intersezione. La barra spaziatrice passa a Intercetta.
+	Drag to move the text editor	Trascinare per spostare l'editor di testo
+	Editor Settings	Impostazioni editor
+	Enter to finish	Invio per terminare
+	Export to PDF	Esporta in PDF
+	Field	Campo
+	Field...	Campo...
+	Field category:	Categoria campo:
+	Field expression:	Espressione campo:
+	Field names:	Nomi campo:
+	File name and path:	Nome file e percorso:
+	Folders	Cartelle
+	Folders can't be browsed in the web build.	Nella versione web non si possono sfogliare le cartelle.
+	Format:	Formato:
+	Hyperlink:	Collegamento ipertestuale:
+	Layout Viewports	Finestre layout
+	Linear Parameter	Parametro lineare
+	Move Action	Azione Sposta
+	Name:	Nome:
+	Named Views	Viste con nome
+	No drawings here.	Nessun disegno qui.
+	No objects selected	Nessun oggetto selezionato
+	No other drawing is open.	Non è aperto nessun altro disegno.
+	Object:	Oggetto:
+	Objects	Oggetti
+	Open Drawings	Disegni aperti
+	Open in block editor	Apri nell'editor blocchi
+	Other	Altro
+	Page Setup	Imposta pagina
+	Pick point	Seleziona punto
+	Point Parameter	Parametro punto
+	Preview:	Anteprima:
+	Property:	Proprietà:
+	Redefine	Ridefinisci
+	Refresh	Aggiorna
+	Retain	Mantieni
+	Scale uniformly	Scala uniforme
+	Show Background	Mostra sfondo
+	Show Ruler	Mostra righello
+	Show Toolbar	Mostra barra degli strumenti
+	Source	Origine
+	Stretch Action	Azione Stira
+	Symbol	Simbolo
+	System variable:	Variabile di sistema:
+	That drawing is no longer open.	Quel disegno non è più aperto.
+	The drawings you look at appear here.	Qui compaiono i disegni che consulti.
+	Up one level	Livello superiore
+	Written to {path}	Scritto in {path}
+	none	nessuno
+	Objects selected: {n}	Oggetti selezionati: {n}
+	Insert Field...	Inserisci campo...
+	UPPERCASE	MAIUSCOLE
+	lowercase	minuscole
+	Remove Formatting	Rimuovi formattazione
+	Not equal	Diverso
+	Almost equal	Circa uguale
+	(none)	(nessuno)
+	Uppercase	Maiuscolo
+	Lowercase	Minuscolo
+	First capital	Prima maiuscola
+	Title case	Iniziali maiuscole
+	Name and extension	Nome ed estensione
+	Name only	Solo nome
+	Full path	Percorso completo
+	Current units	Unità correnti
+	Decimal, 0 places	Decimale, 0 cifre
+	Decimal, 1 place	Decimale, 1 cifra
+	Decimal, 2 places	Decimale, 2 cifre
+	Decimal, 3 places	Decimale, 3 cifre
+	Decimal, 4 places	Decimale, 4 cifre
+	Layouts	Layout
+	Dialog Pick	Selezione da finestra di dialogo
+	Insert View	Inserisci vista
+	VP Layer	Layer finestra
+	Analyze Usage	Analizza utilizzo
+	Backup copy	Copia di backup
+	Change	Modifica
+	Change Properties	Modifica proprietà
+	Create backup copy with each save	Crea una copia di backup a ogni salvataggio
+	DView	DView
+	Font	Carattere
+	Implied Loops	Contorni impliciti
+	Multiple Insert	Inserimento multiplo
+	New and the first drawing at startup use these units unless a default template is set (QNEWTEMPLATE).	Nuovo e il primo disegno all'avvio usano queste unità, a meno che non sia impostato un modello predefinito (QNEWTEMPLATE).
+	Raster Images	Immagini raster
+	Save Layout as Template	Salva layout come modello
+	Save changes to block "{name}"?	Salvare le modifiche al blocco "{name}"?
+	Units of new drawings	Unità dei nuovi disegni
+	Xref	Xrif
+	Some phrases aren't translated into {language} yet. Show them in:	Alcune frasi non sono ancora tradotte in {language}. Mostrale in:
+	When a phrase isn't translated, show it in:	Quando una frase non è tradotta, mostrala in:

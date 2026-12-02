@@ -5,6 +5,10 @@ use super::{
     assoc, cmd, find_command, guard, pointmod, select, snap, sysvars,
 };
 
+/// What `?` at "Select objects" lists: the ways to select.
+const SELECT_OPTIONS: &str =
+    "Expects a point or Window/Last/Crossing/BOX/ALL/Fence/WPolygon/CPolygon/Group/Add/Remove/Multiple/Previous/Undo/AUto/SIngle";
+
 impl Session {
     // ---------------- interactive commands ----------------
 
@@ -193,6 +197,15 @@ impl Session {
                 // AUto (a pick, or a window where nothing is picked) is how points always select;
                 // Multiple picks the same way until Enter.
                 "au" | "auto" | "m" | "multiple" => return Ok(None),
+                "box" | "bo" => {
+                    self.pending_window = None;
+                    self.select_box = true;
+                    return Ok(None);
+                }
+                "?" => {
+                    self.echo(SELECT_OPTIONS);
+                    return Ok(None);
+                }
                 _ => {}
             }
         }
@@ -200,6 +213,10 @@ impl Session {
         match input {
             Input::Point(p) => {
                 let ap = self.pixel_size() * self.settings.pickbox.max(1.0) * 1.5;
+                if std::mem::take(&mut self.select_box) {
+                    self.pending_window = Some(PendingWindow { corner: p, during_command: true });
+                    return Ok(None);
+                }
                 if let Some(pw) = self.pending_window.take() {
                     let crossing = self.window_is_crossing(pw.corner, p);
                     let hs = select::select_window(self.doc()?, &space, Bounds2::new(pw.corner, p), crossing);
@@ -218,8 +235,10 @@ impl Session {
                 let d = self.doc()?;
                 let store = d.space(&space);
                 let picked = match tl.as_str() {
-                    "all" => store.map(|s| s.iter().filter(|e| d.is_visible(e)).map(|e| e.handle).collect()),
-                    "l" | "last" => store.and_then(|s| s.last()).map(|e| vec![e.handle]),
+                    // Every object on a thawed layer, those on layers turned off too (AutoCAD's ALL).
+                    "all" => store.map(|s| s.iter().filter(|e| d.in_extents(e)).map(|e| e.handle).collect()),
+                    // The newest object that can be seen.
+                    "l" | "last" => store.and_then(|s| s.iter().filter(|e| d.is_visible(e)).last()).map(|e| vec![e.handle]),
                     "p" | "previous" => Some(self.state()?.previous_selection.clone()),
                     _ => None,
                 };
@@ -230,6 +249,7 @@ impl Session {
             }
             Input::Cancel => {
                 self.pending_window = None;
+                self.select_box = false;
                 Ok(Some(Input::Cancel))
             }
             other => Ok(Some(other)),
@@ -361,9 +381,10 @@ impl Session {
     }
 
     fn finish_guarded(&mut self, run: Running, cancelled: bool) {
-        // A typed selection mode or SIngle never outlives its command.
+        // A typed selection mode, SIngle or BOX never outlives its command.
         self.select_mode = None;
         self.select_single = false;
+        self.select_box = false;
         if find_command(&run.id).is_some_and(|c| c.undoable)
             && let Err(e) = self.refuse_non_finite(None, &run.before, &run.selection_before, &run.id)
         {
@@ -432,6 +453,8 @@ impl Session {
     /// transparent command, cancels it and the command it interrupted.
     pub fn cancel(&mut self) {
         self.point_mods.clear();
+        self.pending_lasso = None;
+        self.select_box = false;
         // Esc stops a LISP routine waiting for input, and the command it paused in.
         if self.lisp_waiting() {
             if self.running.is_some() {
@@ -460,6 +483,11 @@ impl Session {
     /// ([`Interactive::editing_mtext`]).
     pub fn editing_mtext(&self) -> Option<draftcraft_doc::MText> {
         self.running.as_ref().and_then(|r| r.machine.editing_mtext())
+    }
+
+    /// Whether the text being edited in place is single-line text ([`Interactive::editing_single_line`]).
+    pub fn editing_single_line(&self) -> bool {
+        self.running.as_ref().is_some_and(|r| r.machine.editing_single_line())
     }
 
     pub fn current_prompt(&self) -> Option<Prompt> {
