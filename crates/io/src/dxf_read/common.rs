@@ -69,7 +69,7 @@ pub(super) fn outside_app(tags: &[Tag]) -> impl Iterator<Item = (usize, &Tag)> {
 /// to `102 }`, whose codes are the application's) do not count.
 fn entity_groups(tags: &[Tag]) -> &[Tag] {
     let outside_app = || outside_app(tags);
-    let marked = outside_app().any(|(_, t)| t.code == 100 && t.str() == "AcDbEntity");
+    let marked = outside_app().any(|(_, t)| t.code == 100 && t.str_ref() == Some("AcDbEntity"));
     let end = outside_app().find(|(_, t)| (marked && t.code == 100 && t.str() != "AcDbEntity") || t.code == 101).map_or(tags.len(), |(i, _)| i);
     tags.get(..end).unwrap_or(tags)
 }

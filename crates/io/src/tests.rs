@@ -3108,3 +3108,36 @@ fn solid_hatch_keeps_angle_scale_and_double_flag() {
     assert!(f("41").is_some_and(|s| (s - 2.0).abs() < 1e-12), "{h:?}");
     assert_eq!(group(h, "77"), Some("0"), "{h:?}");
 }
+
+#[test]
+fn a_dxf_section_without_endsec_ends_at_the_eof() {
+    let text = "0\nSECTION\n2\nENTITIES\n0\nLINE\n8\n0\n10\n0\n20\n0\n11\n5\n21\n5\n0\nEOF\n";
+    let d = read(text.as_bytes(), "x.dxf").unwrap();
+    assert_eq!(d.entity_count(), 1);
+    // The EOF is not read as a record of the section it ends.
+    assert!(d.skipped_records.is_empty(), "{:?}", d.skipped_records);
+}
+
+#[test]
+fn dxf_section_words_with_trailing_spaces_still_split_sections() {
+    let text = "0\nSECTION  \n2\nENTITIES \n0\nLINE\n8\n0\n10\n0\n20\n0\n11\n5\n21\n5\n0\nENDSEC  \n\
+                0\nSECTION\n2\nENTITIES\n0\nCIRCLE\n8\n0\n10\n0\n20\n0\n40\n2\n0\nENDSEC\n0\nEOF\n";
+    let d = read(text.as_bytes(), "x.dxf").unwrap();
+    assert_eq!(d.entity_count(), 2);
+    assert!(d.skipped_records.is_empty(), "{:?}", d.skipped_records);
+}
+
+#[test]
+fn borrowed_sections_of_a_written_drawing_match_the_copies() {
+    let bytes = write(&sample(), "a.dxf").unwrap();
+    let tags = draftcraft_dxf::parse(&bytes).unwrap();
+    let (copies, slices) = (draftcraft_dxf::sections(&tags), draftcraft_dxf::section_slices(&tags));
+    assert!(slices.len() >= 5);
+    assert_eq!(copies.len(), slices.len());
+    for (c, s) in copies.iter().zip(&slices) {
+        assert_eq!((c.name.as_str(), c.tags.as_slice()), (s.name, s.tags));
+    }
+    let back = read(&bytes, "a.dxf").unwrap();
+    assert_eq!(back.entity_count(), sample().entity_count());
+    assert!(back.skipped_records.is_empty(), "{:?}", back.skipped_records);
+}

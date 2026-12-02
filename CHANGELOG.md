@@ -17,10 +17,14 @@ How to write it (see AGENTS.md):
 - Arabic, Hebrew, Persian, Urdu, Pashto and Dhivehi lay the interface out right to left: menus open to the left, window close buttons and scroll bars move to the left, and dialogs line up on the right. The drawing, numbers and what you type at the command line stay left to right.
 
 ### Improved
+- Opening large DXF files uses much less memory and is faster.
 - The web version downloads the font for your language when you choose it, so Arabic, Hebrew, Persian, Urdu, Pashto, Hindi, Marathi, Nepali, Bengali, Telugu, Tamil, Thai, Lao, Georgian, Japanese and Korean now work in the browser; other languages download nothing, and each font downloads once.
 - The search box's hint ("Type a keyword or phrase") is now shown in every interface language instead of English.
 - The ribbon is now fully translated in Persian, Urdu, Pashto and Dhivehi, along with the other labels those languages still showed in English.
 - The ribbon's tab names, panel titles and buttons are now translated in Arabic, Hebrew, French, Russian, Latin American Spanish and Chinese.
+
+### Fixed
+- A DXF file whose last section has no ENDSEC no longer gets an extra unknown object from its end-of-file marker, and sections whose SECTION or ENDSEC lines end in spaces are no longer lost.
 
 ## 2.2.4
 

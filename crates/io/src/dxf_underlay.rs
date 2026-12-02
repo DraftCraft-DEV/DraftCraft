@@ -14,7 +14,7 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use draftcraft_doc::{Drawing, EntityKind, EntityStore, Handle, Image, POINTS_PER_INCH, Underlay, UnderlayKind};
-use draftcraft_dxf::{Section, Tag};
+use draftcraft_dxf::{SectionRef, Tag};
 use draftcraft_geom::{Vec2, Vec3};
 
 /// Most clip boundary vertices kept per underlay (hostile files).
@@ -123,14 +123,14 @@ fn has_underlays(store: &EntityStore) -> bool {
 }
 
 /// Fill in each underlay's file, page and name from the definition it points to.
-pub(crate) fn resolve(secs: &[Section], d: &mut Drawing) {
+pub(crate) fn resolve(secs: &[SectionRef<'_>], d: &mut Drawing) {
     if !has_underlays(&d.model) && !d.layouts.iter().any(|l| has_underlays(&l.entities)) && !d.blocks.values().any(|b| has_underlays(&b.entities)) {
         return;
     }
     // Reference handle → definition handle.
     let mut refs: HashMap<Handle, String> = HashMap::new();
     for s in secs.iter().filter(|s| s.name == "ENTITIES" || s.name == "BLOCKS") {
-        each_record(&s.tags, |kind, tags| {
+        each_record(s.tags, |kind, tags| {
             if !is_reference(kind) {
                 return;
             }
@@ -144,7 +144,7 @@ pub(crate) fn resolve(secs: &[Section], d: &mut Drawing) {
     let mut defs: HashMap<String, Def> = HashMap::new();
     let mut names: HashMap<String, String> = HashMap::new();
     for s in secs.iter().filter(|s| s.name == "OBJECTS") {
-        each_record(&s.tags, |kind, tags| match kind {
+        each_record(s.tags, |kind, tags| match kind {
             "PDFDEFINITION" => {
                 let Some(h) = tags.iter().find(|t| t.code == 5).map(|t| key(&t.str())) else { return };
                 let start = tags.iter().position(|t| t.code == 100 && t.str() == "AcDbUnderlayDefinition").unwrap_or(0);
