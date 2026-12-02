@@ -67,6 +67,8 @@ pub(crate) fn property_groups(c: &Common) -> Vec<draftcraft_doc::RawTag> {
         next: 0,
         pstyles: HashMap::new(),
         layers: HashMap::new(),
+        ucss: HashMap::new(),
+        vport_ucs: Vec::new(),
         reactors: HashMap::new(),
         taken: std::collections::HashSet::new(),
     };
