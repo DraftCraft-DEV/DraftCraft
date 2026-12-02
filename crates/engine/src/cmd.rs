@@ -5,7 +5,6 @@ pub(crate) mod annoscale;
 mod annotate;
 mod array;
 mod audit;
-mod ucs;
 pub(crate) mod blocks;
 pub mod clipboard;
 pub mod config;
@@ -33,6 +32,7 @@ mod mleader_content;
 mod mleader_edit;
 mod modify;
 mod pointcloud;
+mod ucs;
 pub mod underlay;
 /// Area and perimeter of a closed object (AREA's Object option), for fields.
 pub(crate) use inquiry::object_area as object_area_of;
