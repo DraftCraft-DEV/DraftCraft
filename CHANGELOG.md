@@ -22,6 +22,10 @@ How to write it (see AGENTS.md):
 - The ribbon is now fully translated in Persian, Urdu, Pashto and Dhivehi, along with the other labels those languages still showed in English.
 - The ribbon's tab names, panel titles and buttons are now translated in Arabic, Hebrew, French, Russian, Latin American Spanish and Chinese.
 
+### Fixed
+- A spline stored by its fit points only, as other programs save one, now opens with the same shape AutoCAD gives it (up to 2 units different before), and a spline you draw through points has that shape too, so it looks the same in AutoCAD after a DWG save.
+- Closed splines drawn through points are built as AutoCAD builds them and keep their shape where they close when a drawing is saved as DXF and opened again.
+
 ## 2.2.4
 
 ### New
