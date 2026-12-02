@@ -17,6 +17,7 @@ mod region;
 mod write;
 
 pub use model::scramble;
+pub(crate) use read::file_trims;
 pub use read::{MAX_DATA, read};
 pub use region::{MAX_REGION_LOOPS, read_region};
 
