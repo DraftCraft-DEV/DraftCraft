@@ -268,3 +268,36 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+DXF slice reader (ported from craft-libs)
+=========================================
+
+crates/dxf (section_slices, record_slices, SectionRef, Tag::str_ref) and their callers in crates/io/src/dxf_read*.rs are adapted from
+craft-libs (https://github.com/storytold/craft-libs, commit ebb40fa0c, as cited in commit 8c616fc7):
+
+Copyright (c) 2026 ArtCraft Team and the craft-libs contributors.
+Licensed under the MIT License or the Apache License, Version 2.0, at your option (LICENSE-MIT, LICENSE-APACHE).
+
+DraftCraft has changed this code; see ATTRIBUTION.md, "Ported code".
+
+Binary DXF reader for R12 and earlier (ported from craft-libs)
+==============================================================
+
+The 1-byte group code layout in crates/dxf (binary DXF written before R13) follows storytold/cadcraft#1499 as ported in
+craft-libs (https://github.com/storytold/craft-libs, #847, commit ebb40fa0c, as cited in commit 85da3351):
+
+Copyright (c) 2026 ArtCraft Team and the craft-libs contributors.
+Licensed under the MIT License or the Apache License, Version 2.0, at your option (LICENSE-MIT, LICENSE-APACHE).
+
+DraftCraft has changed this code; see ATTRIBUTION.md, "Ported code".
+
+Fit-point splines (ported from CADCraft)
+========================================
+
+crates/geom/src/spline_fit.rs, spline.rs and nurbs.rs hold AutoCAD-style fit-point splines adapted from CADCraft
+(https://github.com/storytold/cadcraft, as cited in commit a3d31bbc):
+
+Copyright (c) 2026 ArtCraft Team and the CADCraft contributors.
+Licensed under the MIT License or the Apache License, Version 2.0, at your option (LICENSE-MIT, LICENSE-APACHE).
+
+DraftCraft has changed this code; see ATTRIBUTION.md, "Ported code".

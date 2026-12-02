@@ -48,6 +48,8 @@ pub struct Frame {
     pub cartesian: bool,
     /// DYNPICOORDS = 1: second and next points are absolute instead of relative.
     pub absolute: bool,
+    /// The UCS the boxes read and show values in (the engine reads the sent text in it too).
+    pub ucs: draftcraft_engine::ucs::UcsFrame,
 }
 
 impl Frame {
@@ -55,10 +57,11 @@ impl Frame {
     pub fn default_format(&self) -> Format {
         if self.base.is_some() && !self.cartesian { Format::Polar } else { Format::Cartesian }
     }
-    /// Where the typed values are measured from.
+    /// Where the typed values are measured from, in UCS coordinates: the last point, or the UCS
+    /// origin.
     pub fn origin(&self) -> Vec2 {
         match self.base {
-            Some(b) if !self.absolute => b,
+            Some(b) if !self.absolute => self.ucs.to_ucs(b),
             _ => Vec2::ZERO,
         }
     }
@@ -67,9 +70,9 @@ impl Frame {
         self.base.is_some() && !self.absolute
     }
 
-    /// The live (X, Y) or (distance, angle in radians) of `cursor`.
+    /// The live (X, Y) or (distance, angle in radians) of `cursor` (a world point), in the UCS.
     pub fn live(&self, format: Format, cursor: Vec2) -> (f64, f64) {
-        let d = cursor - self.origin();
+        let d = self.ucs.to_ucs(cursor) - self.origin();
         match format {
             Format::Cartesian => (d.x, d.y),
             Format::Polar => (d.len(), d.y.atan2(d.x)),
@@ -144,26 +147,28 @@ pub fn can_lock_second(text: &str, frame: &Frame) -> bool {
 /// Hold the cursor to the locked values: the first one once a separator follows it, and both
 /// when Tab has locked the second one too (`second_locked`), which pins the cursor to the point.
 pub fn constrain(entry: &Entry<'_>, frame: &Frame, p: Vec2, second_locked: bool) -> Vec2 {
+    // In UCS coordinates; `p` and the result are world points.
     let Some(v) = entry.first_locked() else { return p };
-    let o = frame.origin();
+    let (o, u) = (frame.origin(), frame.ucs.to_ucs(p));
     if second_locked && let Some(w) = entry.second_value() {
         let q = match entry.format {
             Format::Cartesian => o + Vec2::new(v, w),
             Format::Polar => o + Vec2::from_angle(w) * v,
         };
         if q.is_finite() {
-            return q;
+            return frame.ucs.to_wcs(q);
         }
     }
-    match entry.format {
-        Format::Cartesian => Vec2::new(o.x + v, p.y),
+    let q = match entry.format {
+        Format::Cartesian => Vec2::new(o.x + v, u.y),
         Format::Polar => {
-            let d = p - o;
+            let d = u - o;
             let l = d.len();
             let dir = if l > 1e-12 { d * (1.0 / l) } else { Vec2::X };
             o + dir * v
         }
-    }
+    };
+    frame.ucs.to_wcs(q)
 }
 
 /// The command-line text to send for a finished entry, or `None` to send the text as typed
@@ -181,7 +186,8 @@ pub fn complete(entry: &Entry<'_>, frame: &Frame, cursor: Vec2, last: Vec2) -> O
     if frame.relative() && frame.base == Some(last) {
         return Some(match entry.format {
             Format::Cartesian => format!("@{first},{second}"),
-            // `<<`: degrees from +X counterclockwise, as previewed, whatever ANGBASE/ANGDIR say.
+            // `<<`: degrees from the UCS X axis counterclockwise, as previewed, whatever
+            // ANGBASE/ANGDIR say.
             Format::Polar => format!("@{first}<<{}", second.to_degrees()),
         });
     }
@@ -189,6 +195,7 @@ pub fn complete(entry: &Entry<'_>, frame: &Frame, cursor: Vec2, last: Vec2) -> O
         Format::Cartesian => frame.origin() + Vec2::new(first, second),
         Format::Polar => frame.origin() + Vec2::from_angle(second) * first,
     };
+    // The finished point is in UCS coordinates, as the engine reads typed ones.
     p.is_finite().then(|| format!("#{},{}", p.x, p.y))
 }
 
@@ -230,7 +237,7 @@ mod tests {
     use super::*;
 
     fn second_point(base: Vec2) -> Frame {
-        Frame { base: Some(base), cartesian: false, absolute: false }
+        Frame { base: Some(base), cartesian: false, absolute: false, ..Frame::default() }
     }
 
     fn sent(text: &str, frame: &Frame, cursor: Vec2, last: Vec2) -> Option<Vec2> {
@@ -276,7 +283,7 @@ mod tests {
 
     #[test]
     fn absolute_setting_measures_from_the_origin() {
-        let f = Frame { base: Some(Vec2::new(5.0, 5.0)), cartesian: true, absolute: true };
+        let f = Frame { base: Some(Vec2::new(5.0, 5.0)), cartesian: true, absolute: true, ..Frame::default() };
         assert!(close(sent("40,100", &f, Vec2::ZERO, Vec2::new(5.0, 5.0)), Vec2::new(40.0, 100.0)));
     }
 

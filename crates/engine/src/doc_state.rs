@@ -32,6 +32,8 @@ pub struct DocState {
     pub uid: u64,
     /// The drawing is saved as binary DXF (it was opened from one, or last saved as one).
     pub binary_dxf: bool,
+    /// A tilted UCS has been noted at the command line this session (once, not on every use).
+    pub(crate) ucs_tilted_noted: bool,
     /// The Block Editor (BEDIT), when it is open: `doc` is then the editor's drawing, and the
     /// drawing itself waits in it ([`DocState::drawing`]).
     pub block_edit: Option<blockedit::BlockEdit>,
@@ -68,6 +70,7 @@ impl DocState {
             view_history: Vec::new(),
             uid: NEXT_UID.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
             binary_dxf: false,
+            ucs_tilted_noted: false,
             block_edit: None,
             erased: Default::default(),
             fonts_noted: String::new(),

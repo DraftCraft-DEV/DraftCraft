@@ -14,6 +14,8 @@ How to write it (see AGENTS.md):
 ### New
 - 3DMOVE, 3DROTATE, ROTATE3D, 3DSCALE, MIRROR3D, 3DALIGN and 3DARRAY move, turn, scale, mirror, align and array objects in space, under Modify ▸ 3D Operations, with AutoCAD's prompts and aliases (3M, 3R, 3AL, 3A).
 - LINE takes points in space: type x,y,z or @dx,dy,dz and the line keeps its height.
+- User coordinate systems: UCS and UCSICON set, save, restore, rename and delete named UCSs (Origin, 3 Point, Z, View, Object, World, Previous), and points you type, angles, ortho, polar and tracking, snap and grid, DIST, ID, DIMLINEAR, LISP points and `trans`, the status-bar coordinates, the UCS icon and the ViewCube label all follow the current UCS. Frames tilted out of the drawing plane are kept and saved but drawing stays in the World UCS until 3D arrives.
+- The UCS, its saved UCSs and the UCS icon settings are read from and written to DXF files, for model space and for each layout.
 - The menu bar, Quick Access Toolbar, file tabs, status bar and docked palettes are mirrored too in right-to-left languages: File is the rightmost menu, the palettes dock at the left, Undo's arrow points right, and the command line's history lines up on the right.
 - The ribbon runs right to left in Arabic, Hebrew, Persian, Urdu, Pashto and Dhivehi: Home is the rightmost tab, panels and buttons start from the right, and a button's icon sits to the right of its label.
 - Arabic, Hebrew, Persian, Urdu, Pashto and Dhivehi lay the interface out right to left: menus open to the left, window close buttons and scroll bars move to the left, and dialogs line up on the right. The drawing, numbers and what you type at the command line stay left to right.

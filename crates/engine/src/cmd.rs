@@ -33,6 +33,7 @@ mod mleader_edit;
 mod modify;
 mod modify3d;
 mod pointcloud;
+mod ucs;
 pub mod underlay;
 /// Area and perimeter of a closed object (AREA's Object option), for fields.
 pub(crate) use inquiry::object_area as object_area_of;
@@ -191,6 +192,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
         v.extend(file::specs());
         v.extend(file::alias_specs());
         v.extend(audit::specs());
+        v.extend(ucs::specs());
         v.extend(edit::specs());
         v.extend(qselect::specs());
         v.extend(selecttools::specs());

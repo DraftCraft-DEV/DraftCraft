@@ -4,6 +4,10 @@
 //! flat list of [`Tag`]s, splits them into sections and entities, and writes tags back. Mapping
 //! tags to a drawing model is left to the caller. Written from Autodesk's published DXF
 //! Reference; depends on nothing else in the workspace.
+//!
+//! The section and record slices (`section_slices`, `record_slices`, `SectionRef`, `Tag::str_ref`) are
+//! adapted, and changed, from storytold/craft-libs (MIT OR Apache-2.0; Copyright (c) 2026 ArtCraft Team
+//! and the craft-libs contributors). See NOTICE and ATTRIBUTION.md, "Ported code".
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 #![forbid(unsafe_code)]
 
