@@ -36,6 +36,7 @@ pub mod snap;
 pub mod spatial;
 pub mod sysvars;
 pub mod undoctl;
+pub mod ucs;
 pub mod units;
 
 use std::sync::Arc;

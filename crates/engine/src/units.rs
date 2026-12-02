@@ -269,11 +269,20 @@ pub struct AngleSettings {
     pub angbase: f64,
     /// ANGDIR 1: positive angles turn clockwise.
     pub clockwise: bool,
+    /// The current UCS's X axis, radians counterclockwise from world +X: directions are measured
+    /// in the UCS (ANGBASE from its X axis, the overrides and bearings too). Sizes of angles
+    /// ([`AngleSettings::amount`], [`AngleSettings::rotation`]) don't depend on it.
+    pub ucs: f64,
 }
 
 impl AngleSettings {
+    /// The same settings with directions measured in the World UCS (`*` coordinates).
+    pub fn world(&self) -> Self {
+        AngleSettings { ucs: 0.0, ..*self }
+    }
+
     pub fn from_header(h: &draftcraft_doc::Header) -> Self {
-        AngleSettings { aunits: h.i64("AUNITS", 0), angbase: h.f64("ANGBASE", 0.0), clockwise: h.i64("ANGDIR", 0) != 0 }
+        AngleSettings { aunits: h.i64("AUNITS", 0), angbase: h.f64("ANGBASE", 0.0), clockwise: h.i64("ANGDIR", 0) != 0, ucs: 0.0 }
     }
 
     /// A typed angle size in radians (included angles, sweeps, angles from an axis): a bare

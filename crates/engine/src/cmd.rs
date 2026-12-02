@@ -5,6 +5,7 @@ pub(crate) mod annoscale;
 mod annotate;
 mod array;
 mod audit;
+mod ucs;
 pub(crate) mod blocks;
 pub mod clipboard;
 pub mod config;
@@ -188,6 +189,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
         v.extend(file::specs());
         v.extend(file::alias_specs());
         v.extend(audit::specs());
+        v.extend(ucs::specs());
         v.extend(edit::specs());
         v.extend(qselect::specs());
         v.extend(selecttools::specs());
