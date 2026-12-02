@@ -281,9 +281,10 @@ fn control_edits_drop_fit_data_and_keep_closed_splines_closed() {
     let x = spline(&s, &sp);
     assert!(x.fit.is_empty() && x.control[1] == Vec2::new(1.0, 5.0));
 
-    let c = h(&s.execute("spline", &json!({ "fit": [[0, 0], [4, 0], [4, 4], [0, 4], [-2, 2]], "closed": true })).unwrap());
+    // Control points that wrap round (uniform knots): the first `degree` repeat at the end.
+    let c = h(&s.execute("spline", &json!({ "fit": [[0, 0], [4, 0], [4, 4], [0, 4], [-2, 2]], "closed": true, "knots": "uniform" })).unwrap());
     let before = spline(&s, &c);
-    assert!(before.is_periodic());
+    assert!(before.wraps() && before.is_periodic());
     let u = before.control.len() - before.degree;
     s.execute("splinedit", &json!({ "handle": c, "option": "vertexmove", "index": 0, "to": [-1, -1] })).unwrap();
     let x = spline(&s, &c);
