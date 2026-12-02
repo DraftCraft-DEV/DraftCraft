@@ -197,7 +197,16 @@ fn copy_layouts(d: &mut Drawing, src: &Drawing, names: &[String]) -> Result<(Vec
         merge_named(&mut d.layers, &new_layers, |x| &x.name);
         add_linetypes(d, src, linetypes);
         let order = d.layouts.iter().map(|x| x.tab_order).max().unwrap_or(0).saturating_add(1);
-        d.layouts.push(Layout { name: l.name.clone(), tab_order: order, page: l.page.clone(), entities: store, view: l.view, limits: l.limits });
+        d.layouts.push(Layout {
+            name: l.name.clone(),
+            tab_order: order,
+            page: l.page.clone(),
+            entities: store,
+            view: l.view,
+            ucs: l.ucs.clone(),
+            ucs_previous: Vec::new(),
+            limits: l.limits,
+        });
         added.push(l.name.clone());
     }
     Ok((added, kept))
