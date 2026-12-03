@@ -1,4 +1,4 @@
-# App identity: how Craft-family apps live side by side
+# App identity: how dev-family apps live side by side
 
 DraftCraft, CADCraft, SolidCraft and SteelCraft are separate programs that share an ancestry and are often
 installed on the same computer. The operating system tells installed apps apart by a handful of names. If two

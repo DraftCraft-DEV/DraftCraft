@@ -22,7 +22,7 @@ mod tests {
         &tag[at..at + tag[at..].find('"').unwrap()]
     }
 
-    /// `packaging/dev-family.json`: the identity each app of the Craft family has on a computer.
+    /// `packaging/dev-family.json`: the identity each app of the dev family has on a computer.
     fn family() -> serde_json::Value {
         serde_json::from_str(&read("packaging/dev-family.json")).unwrap()
     }
@@ -74,11 +74,11 @@ mod tests {
             .collect()
     }
 
-    /// The first time two Craft apps shared an installer identity, each removed the other (#35).
+    /// The first time two dev-family apps shared an installer identity, each removed the other (#35).
     /// No identity value may belong to two apps, whatever the kind: upgrade code, component GUID,
     /// registry key, ProgID, bundle id, Linux id, package, settings folder, token or URL scheme.
     #[test]
-    fn no_two_craft_apps_share_an_identity() {
+    fn no_two_family_apps_share_an_identity() {
         let family = family();
         let apps = family["apps"].as_object().unwrap();
         assert!(apps.len() >= 4, "DraftCraft, CADCraft, SolidCraft and SteelCraft are all listed");
