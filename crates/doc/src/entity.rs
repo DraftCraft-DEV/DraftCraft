@@ -21,6 +21,11 @@ impl Entity {
     pub fn new(handle: Handle, kind: EntityKind) -> Self {
         Entity { handle, common: Common::default(), kind }
     }
+    /// Transform the entity's geometry and any stored per-scale annotation contexts.
+    pub fn transform(&mut self, m: &Mat3) {
+        self.kind.transform(m);
+        self.common.transform_anno_contexts(m);
+    }
 }
 fn one() -> f64 {
     1.0

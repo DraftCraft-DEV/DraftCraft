@@ -62,6 +62,7 @@ fn entity_parts(b: &mut Builder, ctx: &Ctx, e: &Entity) {
             draftcraft_doc::AnnoDraw::Scaled(f) => {
                 let mut scaled = draftcraft_doc::anno_scaled(e, f);
                 scaled.common.anno_scales.clear();
+                scaled.common.anno_contexts.clear();
                 return entity_parts(b, ctx, &scaled);
             }
             draftcraft_doc::AnnoDraw::Plain => {}

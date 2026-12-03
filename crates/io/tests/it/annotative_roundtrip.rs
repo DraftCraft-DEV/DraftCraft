@@ -106,3 +106,68 @@ fn hostile_scales_and_records_are_ignored() {
         assert!(scales_of(&r, "ROOM").is_empty(), "{junk}");
     }
 }
+
+#[test]
+fn autocad_context_data_and_annotative_xdata_load_and_roundtrip() {
+    use draftcraft_doc::AnnoContextData;
+    use draftcraft_io::{read, write};
+
+    // Synthetic R2007+ DXF with:
+    // - SCALE objects 1:20 (500) and 1:50 (501) in ACAD_SCALELIST
+    // - An annotative DIMENSION (600) with xdictionary (610) -> AcDbContextDataManager (611)
+    //   -> ACDB_ANNOTATIONSCALES (612) -> two ACDB_ALDIMOBJECTCONTEXTDATA_CLASS records (620, 621)
+    // - An annotative TEXT (700) carrying only AcadAnnotative xdata with trailing NUL ("AnnotativeData\0")
+    let dxf = "\
+0\r\nSECTION\r\n2\r\nHEADER\r\n\
+9\r\n$ACADVER\r\n1\r\nAC1021\r\n\
+9\r\n$CANNOSCALE\r\n1\r\n1:20\r\n\
+0\r\nENDSEC\r\n\
+0\r\nSECTION\r\n2\r\nENTITIES\r\n\
+0\r\nDIMENSION\r\n5\r\n600\r\n102\r\n{ACAD_XDICTIONARY\r\n360\r\n610\r\n102\r\n}\r\n100\r\nAcDbEntity\r\n8\r\n0\r\n100\r\nAcDbDimension\r\n2\r\n*D1\r\n10\r\n0.0\r\n20\r\n50.0\r\n30\r\n0.0\r\n11\r\n50.0\r\n21\r\n50.0\r\n31\r\n0.0\r\n70\r\n32\r\n3\r\nStandard\r\n100\r\nAcDbAlignedDimension\r\n13\r\n0.0\r\n23\r\n0.0\r\n33\r\n0.0\r\n14\r\n100.0\r\n24\r\n0.0\r\n34\r\n0.0\r\n\
+0\r\nTEXT\r\n5\r\n700\r\n100\r\nAcDbEntity\r\n8\r\n0\r\n100\r\nAcDbText\r\n10\r\n1.0\r\n20\r\n2.0\r\n30\r\n0.0\r\n40\r\n2.5\r\n1\r\nTAG\r\n100\r\nAcDbText\r\n1001\r\nAcadAnnotative\r\n1000\r\nAnnotativeData\0\r\n1002\r\n{\r\n1070\r\n1\r\n1070\r\n1\r\n1002\r\n}\r\n\
+0\r\nENDSEC\r\n\
+0\r\nSECTION\r\n2\r\nOBJECTS\r\n\
+0\r\nDICTIONARY\r\n5\r\nC\r\n3\r\nACAD_SCALELIST\r\n350\r\n4F0\r\n\
+0\r\nDICTIONARY\r\n5\r\n4F0\r\n3\r\nA0\r\n350\r\n500\r\n3\r\nA1\r\n350\r\n501\r\n\
+0\r\nSCALE\r\n5\r\n500\r\n100\r\nAcDbScale\r\n70\r\n0\r\n300\r\n1:20\r\n140\r\n1.0\r\n141\r\n20.0\r\n290\r\n0\r\n\
+0\r\nSCALE\r\n5\r\n501\r\n100\r\nAcDbScale\r\n70\r\n0\r\n300\r\n1:50\r\n140\r\n1.0\r\n141\r\n50.0\r\n290\r\n0\r\n\
+0\r\nDICTIONARY\r\n5\r\n610\r\n3\r\nAcDbContextDataManager\r\n350\r\n611\r\n\
+0\r\nDICTIONARY\r\n5\r\n611\r\n3\r\nACDB_ANNOTATIONSCALES\r\n350\r\n612\r\n\
+0\r\nDICTIONARY\r\n5\r\n612\r\n3\r\n*A1\r\n350\r\n620\r\n3\r\n*A2\r\n350\r\n621\r\n\
+0\r\nACDB_ALDIMOBJECTCONTEXTDATA_CLASS\r\n5\r\n620\r\n100\r\nAcDbObjectContextData\r\n70\r\n3\r\n290\r\n1\r\n100\r\nAcDbAnnotScaleObjectContextData\r\n340\r\n500\r\n100\r\nAcDbDimensionObjectContextData\r\n2\r\n*D1\r\n293\r\n1\r\n10\r\n50.0\r\n20\r\n50.0\r\n30\r\n0.0\r\n294\r\n1\r\n140\r\n0.0\r\n280\r\n0\r\n100\r\nAcDbAlignedDimensionObjectContextData\r\n11\r\n0.0\r\n21\r\n50.0\r\n31\r\n0.0\r\n\
+0\r\nACDB_ALDIMOBJECTCONTEXTDATA_CLASS\r\n5\r\n621\r\n100\r\nAcDbObjectContextData\r\n70\r\n3\r\n290\r\n0\r\n100\r\nAcDbAnnotScaleObjectContextData\r\n340\r\n501\r\n100\r\nAcDbDimensionObjectContextData\r\n2\r\n*D2\r\n293\r\n1\r\n10\r\n125.0\r\n20\r\n75.0\r\n30\r\n0.0\r\n294\r\n0\r\n140\r\n1.5707963267948966\r\n298\r\n1\r\n280\r\n1\r\n100\r\nAcDbAlignedDimensionObjectContextData\r\n11\r\n0.0\r\n21\r\n75.0\r\n31\r\n0.0\r\n\
+0\r\nENDSEC\r\n\
+0\r\nEOF\r\n";
+
+    let d = read_dxf(dxf.as_bytes()).unwrap();
+    let dim = d.model.iter().find(|e| matches!(e.kind, EntityKind::Dimension(_))).unwrap();
+    assert_eq!(dim.common.anno_scales.iter().map(|s| s.name.as_str()).collect::<Vec<_>>(), ["1:20", "1:50"]);
+    assert_eq!(dim.common.anno_authored, Some(20.0));
+    assert_eq!(dim.common.anno_contexts.len(), 2);
+    let c50 = dim.common.anno_context_for(50.0).unwrap();
+    assert!(!c50.is_default);
+    let AnnoContextData::Dimension { defpt, text_mid, user_text_pos, text_rotation, block, overrides, .. } = &c50.data else {
+        panic!("expected Dimension context data");
+    };
+    assert_eq!(*defpt, Some(Vec3::new(0.0, 75.0, 0.0)));
+    assert_eq!(*text_mid, Vec3::new(125.0, 75.0, 0.0));
+    assert!(*user_text_pos);
+    assert!((*text_rotation - std::f64::consts::FRAC_PI_2).abs() < 1e-12);
+    assert_eq!(block.as_deref(), Some("*D2"));
+    assert_eq!(overrides.get("forceLineInside").and_then(|v| v.as_bool()), Some(true));
+
+    let txt = d.model.iter().find(|e| matches!(e.kind, EntityKind::Text(_))).unwrap();
+    assert_eq!(txt.common.anno_scales.iter().map(|s| s.name.as_str()).collect::<Vec<_>>(), ["1:20"]);
+
+    // Survives DXF and DWG roundtrips via DRAFTCRAFT_ANNOTATION.
+    let dxf_back = read_dxf(write_dxf(&d).as_bytes()).unwrap();
+    let dim_dxf = dxf_back.model.iter().find(|e| matches!(e.kind, EntityKind::Dimension(_))).unwrap();
+    assert_eq!(dim_dxf.common.anno_contexts.len(), 2);
+    assert!(dim_dxf.common.anno_context_for(50.0).is_some());
+
+    let dwg_bytes = write(&d, "anno_ctx.dwg").unwrap();
+    let dwg_back = read(&dwg_bytes, "anno_ctx.dwg").unwrap();
+    let dim_dwg = dwg_back.model.iter().find(|e| matches!(e.kind, EntityKind::Dimension(_))).unwrap();
+    assert_eq!(dim_dwg.common.anno_contexts.len(), 2);
+    assert!(dim_dwg.common.anno_context_for(50.0).is_some());
+}

@@ -219,17 +219,26 @@ fn draw_linear_lines(config: &DimConfig<'_>, g: &mut DimGeometry, state: &Linear
             seg(geometry, a, b);
         }
     };
-    let to_text = |geometry: &mut DimGeometry, from: Vec2| {
-        let to = state.text_mid - state.offset - u * (state.half_extent + config.gap);
-        if state.text_outside && (to - from).dot(u) > 0.0 {
-            seg(geometry, from, from + u * (to - from).dot(u));
+    let extend_to_text = state.text_outside || (d.user_text_pos && st.text_move == 0 && state.has_text);
+    let to_text = |geometry: &mut DimGeometry, from_left: Vec2, from_right: Vec2| {
+        if !extend_to_text {
+            return;
+        }
+        let to_right = state.text_mid - state.offset - u * (state.half_extent + config.gap);
+        if (to_right - from_right).dot(u) > 0.0 {
+            seg(geometry, from_right, from_right + u * (to_right - from_right).dot(u));
+        } else if d.user_text_pos && st.text_move == 0 {
+            let to_left = state.text_mid - state.offset + u * (state.half_extent + config.gap);
+            if (from_left - to_left).dot(u) > 0.0 {
+                seg(geometry, from_left - u * (from_left - to_left).dot(u), from_left);
+            }
         }
     };
     if state.arrows_inside {
         let first_inset = if st.suppress_dim1 { 0.0 } else { config.end(g, config.first_arrow, state.f1, -u) };
         let second_inset = if st.suppress_dim2 { 0.0 } else { config.end(g, config.second_arrow, state.f2, u) };
         inner(g, state.f1 - u * dle + u * first_inset, state.f2 + u * dle - u * second_inset);
-        to_text(g, state.f2);
+        to_text(g, state.f1, state.f2);
     } else {
         let stub = config.arrow_size * 2.0;
         if state.outside_arrows {
@@ -245,7 +254,8 @@ fn draw_linear_lines(config: &DimConfig<'_>, g: &mut DimGeometry, state: &Linear
         if st.force_line_inside {
             inner(g, state.f1, state.f2);
         }
-        to_text(g, if state.outside_arrows { state.f2 + u * stub } else { state.f2 });
+        let (left, right) = if state.outside_arrows { (state.f1 - u * stub, state.f2 + u * stub) } else { (state.f1, state.f2) };
+        to_text(g, left, right);
     }
     if (d.user_text_pos || state.moved) && st.text_move == 1 && state.has_text {
         let base = state.f1.mid(state.f2);

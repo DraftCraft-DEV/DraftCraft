@@ -386,9 +386,26 @@ pub(crate) fn xdata<'a>(tags: &'a [Tag], app: &str) -> &'a [Tag] {
     rest.get(..end).unwrap_or(&[])
 }
 
+/// Annotative status from `AcadAnnotative` xdata: `Some(true)` if the `AnnotativeData` list's
+/// second 1070 integer is non-zero, `Some(false)` if explicitly zero, `None` if absent.
+pub(crate) fn annotative_xdata(tags: &[Tag]) -> Option<bool> {
+    let x = xdata(tags, "AcadAnnotative");
+    if x.is_empty() {
+        return None;
+    }
+    let list = xdata_list(x, "AnnotativeData");
+    list.iter().filter(|t| t.code == 1070).nth(1).map(|t| t.i64() != 0)
+}
+
 /// The groups inside `1000 <name>` `1002 {` … `1002 }` of an xdata run (nested braces kept).
 pub(crate) fn xdata_list<'a>(x: &'a [Tag], name: &str) -> &'a [Tag] {
-    let Some(at) = x.iter().position(|t| t.code == 1000 && t.str().trim().eq_ignore_ascii_case(name)) else { return &[] };
+    // Some writers end the list name with a NUL (e.g. "DSTYLE\0"); treat it as the same name.
+    let Some(at) = x
+        .iter()
+        .position(|t| t.code == 1000 && t.str().trim_matches(|c: char| c.is_whitespace() || c == '\0').eq_ignore_ascii_case(name))
+    else {
+        return &[];
+    };
     let Some(open) = x.get(at + 1).filter(|t| t.code == 1002 && t.str().trim() == "{") else { return &[] };
     let _ = open;
     let body = x.get(at + 2..).unwrap_or(&[]);
@@ -840,6 +857,10 @@ pub(crate) struct AnnoPayload {
 struct AnnoObject {
     handle: String,
     scales: Vec<draftcraft_doc::AnnoScale>,
+    #[serde(default)]
+    authored: Option<f64>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    contexts: Vec<draftcraft_doc::AnnoContext>,
 }
 
 /// Most annotative objects read from one file.
@@ -856,7 +877,12 @@ pub(crate) fn anno_chunks(d: &draftcraft_doc::Drawing) -> Option<Vec<String>> {
         .iter()
         .chain(d.layouts.iter().flat_map(|l| l.entities.iter()))
         .filter(|e| draftcraft_doc::is_annotative(e))
-        .map(|e| AnnoObject { handle: e.handle.hex(), scales: e.common.anno_scales.clone() })
+        .map(|e| AnnoObject {
+            handle: e.handle.hex(),
+            scales: e.common.anno_scales.clone(),
+            authored: e.common.anno_authored,
+            contexts: e.common.anno_contexts.clone(),
+        })
         .collect();
     if cannoscale == "1:1" && annoallvisible == 1 && blocks.is_empty() && objects.is_empty() {
         return None;
@@ -902,6 +928,13 @@ pub(crate) fn apply_anno(d: &mut draftcraft_doc::Drawing, p: AnnoPayload) {
         let _ = d.modify_entity(h, |e| {
             if draftcraft_doc::can_be_annotative(&e.kind) {
                 e.common.anno_scales = scales;
+                e.common.anno_authored = o.authored.filter(|a| a.is_finite() && *a > 0.0);
+                e.common.anno_contexts = o
+                    .contexts
+                    .into_iter()
+                    .filter(|c| crate::anno_ctx::context_matches_kind(&e.kind, &c.data))
+                    .take(draftcraft_doc::MAX_SCALES)
+                    .collect();
             }
         });
     }

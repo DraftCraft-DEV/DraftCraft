@@ -284,7 +284,23 @@ fn run_set(s: &mut Session, p: &Value) -> Result<Value> {
         d.ensure_layer(l);
     }
     let dim_style = str_param(p, "dimStyle")
-        .map(|n| d.dim_style(n).map(|st| st.name.clone()).ok_or_else(|| bad("properties.set", format!("dimension style `{n}` not found"))))
+        .map(|n| {
+            d.dim_style(n).map(|st| (st.name.clone(), st.annotative)).ok_or_else(|| bad("properties.set", format!("dimension style `{n}` not found")))
+        })
+        .transpose()?;
+    let text_style = str_param(p, "textStyle")
+        .map(|n| {
+            d.text_style(n).map(|st| (st.name.clone(), st.annotative)).ok_or_else(|| bad("properties.set", format!("text style `{n}` not found")))
+        })
+        .transpose()?;
+    let mleader_style = str_param(p, "mleaderStyle")
+        .map(|n| {
+            d.mleader_styles
+                .iter()
+                .find(|s| s.name.eq_ignore_ascii_case(n))
+                .map(|st| (st.name.clone(), st.annotative))
+                .ok_or_else(|| bad("properties.set", format!("multileader style `{n}` not found")))
+        })
         .transpose()?;
     let dim_over = dim_overrides(p)?;
     let anno_scale = d.current_anno_scale();
@@ -292,7 +308,7 @@ fn run_set(s: &mut Session, p: &Value) -> Result<Value> {
     for h in &hs {
         d.modify_entity(*h, |e| {
             set_common_properties(e, p, &common);
-            apply_kind_properties(e, p, dim_style.as_ref(), &dim_over);
+            apply_kind_properties(e, p, dim_style.as_ref(), text_style.as_ref(), mleader_style.as_ref(), &dim_over, common.anno_scale);
         })?;
     }
     Ok(left_out.result(hs.len()))
@@ -315,8 +331,11 @@ fn check_rho(s: &Session, hs: &[draftcraft_doc::Handle], r: &Value) -> Result<()
 fn apply_kind_properties(
     entity: &mut draftcraft_doc::Entity,
     params: &Value,
-    dim_style: Option<&String>,
+    dim_style: Option<&(String, bool)>,
+    text_style: Option<&(String, bool)>,
+    mleader_style: Option<&(String, bool)>,
     dim_overrides: &serde_json::Map<String, Value>,
+    anno_scale: &draftcraft_doc::AnnoScale,
 ) {
     let num = |key: &str| params.get(key).and_then(Value::as_f64).filter(|value| value.is_finite());
     match &mut entity.kind {
@@ -371,6 +390,9 @@ fn apply_kind_properties(
             }
         }
         EntityKind::Text(t) => {
+            if let Some((name, _)) = text_style {
+                t.style.clone_from(name);
+            }
             if let Some(v) = str_param(params, "text") {
                 t.value = v.to_string();
             }
@@ -393,18 +415,10 @@ fn apply_kind_properties(
             }
         }
         EntityKind::MText(t) => {
-            if let Some(v) = str_param(params, "text") {
-                t.contents = v.replace('\n', "\\P");
+            if let Some((name, _)) = text_style {
+                t.style.clone_from(name);
             }
-            if let Some(x) = num("height").filter(|x| *x > 0.0) {
-                t.height = x;
-            }
-            if let Some(x) = num("width").filter(|x| *x >= 0.0) {
-                t.width = x;
-            }
-            if let Some(x) = num("rotation") {
-                t.rotation = x.to_radians();
-            }
+            set_mtext_properties(t, params);
         }
         EntityKind::LwPolyline(pl) => {
             if let Some(x) = num("width").filter(|x| *x >= 0.0) {
@@ -420,9 +434,46 @@ fn apply_kind_properties(
             }
         }
         EntityKind::Insert(insert) => set_insert_properties(insert, params),
-        EntityKind::Dimension(dimension) => set_dimension_properties(dimension, params, dim_style, dim_overrides),
+        EntityKind::Dimension(_) => {}
         EntityKind::Hatch(hatch) => set_hatch_properties(hatch, params),
+        EntityKind::MLeader(m) => {
+            if let Some((name, _)) = mleader_style {
+                m.style.clone_from(name);
+            }
+        }
         _ => {}
+    }
+    // After the kind match, so we can borrow the whole entity (Dim style also updates annotative).
+    if matches!(entity.kind, EntityKind::Dimension(_)) && set_dimension_properties(entity, params, dim_style, dim_overrides, anno_scale) {
+        entity.common.anno_contexts.clear();
+    }
+    // Text and multileader style changes follow the style's annotative flag, unless the same
+    // request also sets annotative (set_common_properties already applied that).
+    if params.get("annotative").is_none() {
+        let want = match &entity.kind {
+            EntityKind::Text(_) | EntityKind::MText(_) => text_style.map(|(_, a)| *a),
+            EntityKind::MLeader(_) => mleader_style.map(|(_, a)| *a),
+            _ => None,
+        };
+        if let Some(want) = want {
+            draftcraft_doc::set_annotative(entity, want, anno_scale);
+        }
+    }
+}
+
+fn set_mtext_properties(t: &mut draftcraft_doc::MText, params: &Value) {
+    let num = |k: &str| params.get(k).and_then(Value::as_f64).filter(|v| v.is_finite());
+    if let Some(v) = str_param(params, "text") {
+        t.contents = v.replace('\n', "\\P");
+    }
+    if let Some(x) = num("height").filter(|x| *x > 0.0) {
+        t.height = x;
+    }
+    if let Some(x) = num("width").filter(|x| *x >= 0.0) {
+        t.width = x;
+    }
+    if let Some(x) = num("rotation") {
+        t.rotation = x.to_radians();
     }
 }
 
@@ -468,23 +519,41 @@ fn set_insert_properties(insert: &mut draftcraft_doc::Insert, params: &Value) {
 }
 
 fn set_dimension_properties(
-    dimension: &mut draftcraft_doc::Dimension,
+    entity: &mut draftcraft_doc::Entity,
     params: &Value,
-    style: Option<&String>,
+    style: Option<&(String, bool)>,
     overrides: &serde_json::Map<String, Value>,
-) {
-    if let Some(v) = str_param(params, "textOverride") {
-        dimension.text = v.to_string();
-        dimension.block = None;
+    anno_scale: &draftcraft_doc::AnnoScale,
+) -> bool {
+    let mut changed = false;
+    let style_annotative = style.map(|(name, annotative)| {
+        if let EntityKind::Dimension(dimension) = &mut entity.kind {
+            dimension.style.clone_from(name);
+            dimension.block = None;
+        }
+        changed = true;
+        *annotative
+    });
+    if let EntityKind::Dimension(dimension) = &mut entity.kind {
+        if let Some(v) = str_param(params, "textOverride") {
+            dimension.text = v.to_string();
+            dimension.block = None;
+            changed = true;
+        }
+        if !overrides.is_empty() {
+            dimension.overrides.extend(overrides.clone());
+            dimension.block = None;
+            changed = true;
+        }
     }
-    if let Some(st) = style {
-        dimension.style.clone_from(st);
-        dimension.block = None;
+    // A Dim style change takes the style's annotative flag and scales, unless the same
+    // request also set annotative (ANNOUPDATE / Drawing::annotative_by_style).
+    if let Some(annotative) = style_annotative
+        && params.get("annotative").is_none()
+    {
+        draftcraft_doc::set_annotative(entity, annotative, anno_scale);
     }
-    if !overrides.is_empty() {
-        dimension.overrides.extend(overrides.clone());
-        dimension.block = None;
-    }
+    changed
 }
 
 fn set_hatch_properties(hatch: &mut draftcraft_doc::Hatch, params: &Value) {

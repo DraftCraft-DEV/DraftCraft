@@ -318,7 +318,7 @@ fn own_font(x: &[rec::XData]) -> Option<String> {
 /// second integer of its `AnnotativeData` list.
 fn annotative(x: &[rec::XData]) -> bool {
     let Some(a) = x.iter().find(|a| a.app_name().is_some_and(|n| n.eq_ignore_ascii_case("AcadAnnotative"))) else { return false };
-    let start = a.items.iter().position(|v| matches!(v, rec::XValue::Str(s) if s == "AnnotativeData"));
+    let start = a.items.iter().position(|v| matches!(v, rec::XValue::Str(s) if s.trim_matches(|c: char| c.is_whitespace() || c == '\0').eq_ignore_ascii_case("AnnotativeData")));
     let ints = a.items.iter().skip(start.map_or(a.items.len(), |i| i + 1)).filter_map(|v| match v {
         rec::XValue::Int16(i) => Some(i64::from(*i)),
         _ => None,

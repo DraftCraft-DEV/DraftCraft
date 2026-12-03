@@ -558,7 +558,7 @@ pub(super) fn entity_plot_style(tags: &[Tag], rx: &Rx) -> Option<String> {
 /// Dimension overrides and associativity, table references: data of an entity record that
 /// needs the file's handle maps.
 pub(super) fn entity_extras(kind: &str, tags: &[Tag], h: Handle, k: &mut EntityKind, rx: &mut Rx) {
-    match (kind, k) {
+    match (kind, &mut *k) {
         ("DIMENSION" | "ARC_DIMENSION" | "LARGE_RADIAL_DIMENSION", EntityKind::Dimension(dm)) => {
             dm.overrides = crate::dxf_ext::read_dstyle(tags, &rx.styles, &rx.brs, &rx.ltypes);
             dm.assoc = crate::dxf_ext::read_assoc(tags);
@@ -613,6 +613,19 @@ pub(super) fn entity_extras(kind: &str, tags: &[Tag], h: Handle, k: &mut EntityK
             v.frozen_layers = named.chain(&v.frozen_layers).filter(|n| seen.insert(n.to_ascii_uppercase())).cloned().collect();
         }
         _ => {}
+    }
+    if draftcraft_doc::can_be_annotative(k) {
+        let xdict = tags.windows(2).find_map(|w| match w {
+            [a, b] if a.code == 102 && a.str().trim().eq_ignore_ascii_case("{ACAD_XDICTIONARY") && b.code == 360 => {
+                let s = b.str().trim().to_ascii_uppercase();
+                (!s.is_empty() && s != "0").then_some(s)
+            }
+            _ => None,
+        });
+        let flag = crate::dxf_ext::annotative_xdata(tags);
+        if xdict.is_some() || flag.is_some() {
+            rx.anno_links.insert(h, (xdict, flag));
+        }
     }
 }
 

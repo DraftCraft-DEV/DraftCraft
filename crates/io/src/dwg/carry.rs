@@ -415,7 +415,7 @@ fn decode(src: &Source, unread: &mut Unread) -> Decoded {
             "GROUP" => Some(group(&mut r)),
             "WIPEOUTVARIABLES" => Some(wipeout_variables(&mut r)),
             "SPATIAL_FILTER" => Some(spatial_filter(&mut r)),
-            kind => super::dynblock::read(&mut r, kind),
+            kind => super::dynblock::read(&mut r, kind).or_else(|| object_context_data(&mut r, kind)),
         };
         let decoded = match own {
             Some(res) => Some(res.map(|(g, refs)| (NonGraphic::Groups(g), refs))),
@@ -571,7 +571,259 @@ fn model(src: &Source, dec: &Decoded, d: &mut Drawing, unread: &mut Unread) -> H
         }
     }
 
+    // Entity annotation scales and per-scale context data from AcDbContextDataManager ->
+    // ACDB_ANNOTATIONSCALES (for files without DraftCraft's own DRAFTCRAFT_ANNOTATION XRECORD).
+    let dicts_hex: HashMap<String, Vec<(String, String)>> = objs
+        .iter()
+        .filter_map(|(h, o)| match &o.value {
+            Some(NonGraphic::Dictionary(dict)) => {
+                Some((hex(*h), dict.entries.iter().map(|(k, eh)| (k.clone(), hex(eh.0))).collect()))
+            }
+            _ => None,
+        })
+        .collect();
+    let scales_hex: HashMap<String, draftcraft_doc::AnnoScale> = objs
+        .iter()
+        .filter_map(|(h, o)| match &o.value {
+            Some(NonGraphic::Scale(s)) => crate::dxf_ext::scale_from(&s.name, s.paper_units, s.drawing_units).map(|sc| (hex(*h), sc)),
+            _ => None,
+        })
+        .collect();
+    let blocks_by_hex: HashMap<String, String> = src.blocks.names.iter().map(|(h, n)| (hex(*h), n.clone())).collect();
+    let mut ctx_hex: HashMap<String, crate::anno_ctx::RawAnnoCtx> = HashMap::new();
+    let mut all_ctx_handles: HashSet<u64> = HashSet::new();
+    for (h, o) in objs {
+        if let Some(NonGraphic::Groups(g)) = &o.value
+            && is_object_context_kind(&g.kind)
+        {
+            all_ctx_handles.insert(*h);
+            let mut tags = Vec::new();
+            item_tags(&g.items, &mut tags);
+            let dxf_tags: Vec<draftcraft_dxf::Tag> = tags.iter().map(raw_to_dxf_tag).collect();
+            if let Some(parsed) = crate::anno_ctx::parse_context_tags(&g.kind, &dxf_tags, &blocks_by_hex) {
+                ctx_hex.insert(hex(*h), parsed);
+            }
+        }
+    }
+    let cur_scale = d.current_anno_scale();
+    let mut visited_hex: Vec<String> = Vec::new();
+    crate::anno_ctx::for_each_entity_mut(d, |e| {
+        let link = src.links.get(&e.handle.0);
+        let xdict = link.and_then(|l| (l.xdictionary != 0).then(|| hex(l.xdictionary)));
+        let flag = link.and_then(|l| l.annotative);
+        if xdict.is_none() && flag.is_none() {
+            return;
+        }
+        let (sc, authored, ctxs, vis) = crate::anno_ctx::resolve_entity_anno(
+            xdict.as_deref(),
+            flag,
+            &dicts_hex,
+            &scales_hex,
+            &ctx_hex,
+            &cur_scale,
+        );
+        visited_hex.extend(vis);
+        crate::anno_ctx::apply_to_entity(e, sc, authored, ctxs);
+    });
+    for vh in visited_hex {
+        if let Some(h) = Handle::parse_hex(&vh) {
+            modelled.insert(h.0);
+        }
+    }
+    modelled.extend(all_ctx_handles);
+
     modelled
+}
+
+fn raw_to_dxf_tag(r: &RawTag) -> draftcraft_dxf::Tag {
+    use draftcraft_dxf::{Kind, Tag, Value, kind_of};
+    let v = r.value.trim();
+    let value = match kind_of(r.code) {
+        Kind::Real => v.parse::<f64>().ok().filter(|x| x.is_finite()).map(Value::Real),
+        Kind::Int16 | Kind::Int32 | Kind::Int64 => v.parse::<i64>().ok().map(Value::Int),
+        Kind::Bool => v.parse::<i64>().ok().map(|x| Value::Bool(x != 0)),
+        Kind::Hex => Some(Value::Hex(v.to_string())),
+        Kind::Str => None,
+    };
+    Tag::new(r.code, value.unwrap_or_else(|| Value::Str(r.value.clone())))
+}
+
+fn is_object_context_kind(kind: &str) -> bool {
+    matches!(
+        kind,
+        "ACDB_ALDIMOBJECTCONTEXTDATA_CLASS"
+            | "ALDIMOBJECTCONTEXTDATA"
+            | "ACDB_ANGDIMOBJECTCONTEXTDATA_CLASS"
+            | "ANGDIMOBJECTCONTEXTDATA"
+            | "ACDB_DMDIMOBJECTCONTEXTDATA_CLASS"
+            | "DMDIMOBJECTCONTEXTDATA"
+            | "ACDB_ORDDIMOBJECTCONTEXTDATA_CLASS"
+            | "ORDDIMOBJECTCONTEXTDATA"
+            | "ACDB_RADIMOBJECTCONTEXTDATA_CLASS"
+            | "RADIMOBJECTCONTEXTDATA"
+            | "ACDB_RADIMLGOBJECTCONTEXTDATA_CLASS"
+            | "RADIMLGOBJECTCONTEXTDATA"
+            | "ACDB_MTEXTOBJECTCONTEXTDATA_CLASS"
+            | "MTEXTOBJECTCONTEXTDATA"
+            | "ACDB_TEXTOBJECTCONTEXTDATA_CLASS"
+            | "TEXTOBJECTCONTEXTDATA"
+            | "ACDB_BLKREFOBJECTCONTEXTDATA_CLASS"
+            | "BLKREFOBJECTCONTEXTDATA"
+            | "ACDB_LEADEROBJECTCONTEXTDATA_CLASS"
+            | "LEADEROBJECTCONTEXTDATA"
+            | "ACDB_MLEADEROBJECTCONTEXTDATA_CLASS"
+            | "MLEADEROBJECTCONTEXTDATA"
+            | "ACDB_FCFOBJECTCONTEXTDATA_CLASS"
+            | "FCFOBJECTCONTEXTDATA"
+            | "ACDB_ANNOTSCALEOBJECTCONTEXTDATA_CLASS"
+            | "ANNOTSCALEOBJECTCONTEXTDATA"
+    )
+}
+
+fn object_context_data(r: &mut ObjectReader, kind: &str) -> Option<DwgResult<(Groups, CommonRefs)>> {
+    if !is_object_context_kind(kind) {
+        return None;
+    }
+    Some(read_object_context_data(r, kind))
+}
+
+fn read_object_context_data(r: &mut ObjectReader, kind: &str) -> DwgResult<(Groups, CommonRefs)> {
+    let refs = r.common_refs()?;
+    let ver = r.bs()?;
+    let is_default = r.b()?;
+    let scale = r.reference()?;
+    let mut items = vec![
+        (70, XrValue::Int16(i16::try_from(ver).unwrap_or(0))),
+        (290, XrValue::Bool(is_default)),
+        (340, XrValue::Handle(draftcraft_dwg::file::Handle(scale))),
+    ];
+    match kind {
+        "ACDB_ALDIMOBJECTCONTEXTDATA_CLASS"
+        | "ALDIMOBJECTCONTEXTDATA"
+        | "ACDB_ANGDIMOBJECTCONTEXTDATA_CLASS"
+        | "ANGDIMOBJECTCONTEXTDATA"
+        | "ACDB_DMDIMOBJECTCONTEXTDATA_CLASS"
+        | "DMDIMOBJECTCONTEXTDATA"
+        | "ACDB_ORDDIMOBJECTCONTEXTDATA_CLASS"
+        | "ORDDIMOBJECTCONTEXTDATA"
+        | "ACDB_RADIMOBJECTCONTEXTDATA_CLASS"
+        | "RADIMOBJECTCONTEXTDATA"
+        | "ACDB_RADIMLGOBJECTCONTEXTDATA_CLASS"
+        | "RADIMLGOBJECTCONTEXTDATA" => {
+            let [tx, ty] = r.rd2()?;
+            let is_def_textloc = r.b()?;
+            let text_rotation = r.bd()?;
+            let block = r.reference()?;
+            let b293 = r.b()?;
+            let dimtofl = r.b()?;
+            let dimosxd = r.b()?;
+            let dimatfit = r.b()?;
+            let dimtix = r.b()?;
+            let dimtmove = r.b()?;
+            let override_code = r.rc()?;
+            let has_arrow2 = r.b()?;
+            let flip_arrow2 = r.b()?;
+            let flip_arrow1 = r.b()?;
+            items.extend([
+                (10, XrValue::Point(draftcraft_dwg::records::geom::Vec3::new(tx, ty, 0.0))),
+                (294, XrValue::Bool(is_def_textloc)),
+                (140, XrValue::Real(text_rotation)),
+                (2, XrValue::Handle(draftcraft_dwg::file::Handle(block))),
+                (293, XrValue::Bool(b293)),
+                (298, XrValue::Bool(dimtofl)),
+                (291, XrValue::Bool(dimosxd)),
+                (70, XrValue::Int16(i16::from(dimatfit))),
+                (292, XrValue::Bool(dimtix)),
+                (71, XrValue::Int16(i16::from(dimtmove))),
+                (280, XrValue::Int16(i16::from(override_code))),
+                (295, XrValue::Bool(has_arrow2)),
+                (296, XrValue::Bool(flip_arrow2)),
+                (297, XrValue::Bool(flip_arrow1)),
+            ]);
+            match kind {
+                "ACDB_ALDIMOBJECTCONTEXTDATA_CLASS"
+                | "ALDIMOBJECTCONTEXTDATA"
+                | "ACDB_ANGDIMOBJECTCONTEXTDATA_CLASS"
+                | "ANGDIMOBJECTCONTEXTDATA"
+                | "ACDB_RADIMOBJECTCONTEXTDATA_CLASS"
+                | "RADIMOBJECTCONTEXTDATA" => {
+                    let [x, y, z] = r.bd3()?;
+                    items.push((11, XrValue::Point(draftcraft_dwg::records::geom::Vec3::new(x, y, z))));
+                }
+                "ACDB_DMDIMOBJECTCONTEXTDATA_CLASS"
+                | "DMDIMOBJECTCONTEXTDATA"
+                | "ACDB_ORDDIMOBJECTCONTEXTDATA_CLASS"
+                | "ORDDIMOBJECTCONTEXTDATA" => {
+                    let [x1, y1, z1] = r.bd3()?;
+                    let [x2, y2, z2] = r.bd3()?;
+                    items.push((11, XrValue::Point(draftcraft_dwg::records::geom::Vec3::new(x1, y1, z1))));
+                    items.push((12, XrValue::Point(draftcraft_dwg::records::geom::Vec3::new(x2, y2, z2))));
+                }
+                "ACDB_RADIMLGOBJECTCONTEXTDATA_CLASS" | "RADIMLGOBJECTCONTEXTDATA" => {
+                    let [x1, y1, z1] = r.bd3()?;
+                    let [x2, y2, z2] = r.bd3()?;
+                    items.push((12, XrValue::Point(draftcraft_dwg::records::geom::Vec3::new(x1, y1, z1))));
+                    items.push((13, XrValue::Point(draftcraft_dwg::records::geom::Vec3::new(x2, y2, z2))));
+                }
+                _ => {}
+            }
+        }
+        "ACDB_MTEXTOBJECTCONTEXTDATA_CLASS" | "MTEXTOBJECTCONTEXTDATA" => {
+            let att = r.bl()?;
+            let [dx, dy, dz] = r.bd3()?;
+            let [ix, iy, iz] = r.bd3()?;
+            let rw = r.bd()?;
+            let rh = r.bd()?;
+            items.extend([
+                (70, XrValue::Int32(att as i32)),
+                (10, XrValue::Point(draftcraft_dwg::records::geom::Vec3::new(ix, iy, iz))),
+                (11, XrValue::Point(draftcraft_dwg::records::geom::Vec3::new(dx, dy, dz))),
+                (40, XrValue::Real(rw)),
+                (41, XrValue::Real(rh)),
+            ]);
+        }
+        "ACDB_TEXTOBJECTCONTEXTDATA_CLASS" | "TEXTOBJECTCONTEXTDATA" => {
+            let hmode = r.bs()?;
+            let rot = r.bd()?;
+            let [ix, iy] = r.rd2()?;
+            let [ax, ay] = r.rd2()?;
+            items.extend([
+                (70, XrValue::Int16(i16::try_from(hmode).unwrap_or(0))),
+                (50, XrValue::Real(rot.to_degrees())),
+                (10, XrValue::Point(draftcraft_dwg::records::geom::Vec3::new(ix, iy, 0.0))),
+                (11, XrValue::Point(draftcraft_dwg::records::geom::Vec3::new(ax, ay, 0.0))),
+            ]);
+        }
+        "ACDB_BLKREFOBJECTCONTEXTDATA_CLASS" | "BLKREFOBJECTCONTEXTDATA" => {
+            let rot = r.bd()?;
+            let [ix, iy, iz] = r.bd3()?;
+            let [sx, sy, sz] = match r.bb()? {
+                0 => {
+                    let x = r.rd()?;
+                    let y = r.dd(x)?;
+                    [x, y, r.dd(x)?]
+                }
+                1 => {
+                    let y = r.dd(1.0)?;
+                    [1.0, y, r.dd(1.0)?]
+                }
+                2 => {
+                    let x = r.rd()?;
+                    [x, x, x]
+                }
+                _ => [1.0, 1.0, 1.0],
+            };
+            items.extend([
+                (50, XrValue::Real(rot.to_degrees())),
+                (10, XrValue::Point(draftcraft_dwg::records::geom::Vec3::new(ix, iy, iz))),
+                (41, XrValue::Real(sx)),
+                (42, XrValue::Real(sy)),
+                (43, XrValue::Real(sz)),
+            ]);
+        }
+        _ => {}
+    }
+    Ok((Groups { kind: kind.into(), items }, refs))
 }
 
 /// What the drawing doesn't model, kept as the DXF reader keeps it; the rest of the structure
