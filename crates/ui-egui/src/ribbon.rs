@@ -120,7 +120,7 @@ const LEADER_MORE: &[Tool] = &[
     (Icon::AlignLeaders, "mleaderalign", "Align"),
     (Icon::MLeader, "mleadercollect", "Collect"),
 ];
-const INSERT_MORE: &[Tool] = &[(Icon::Insert, "insert", "Insert"), (Icon::Blocks, "ui.dialog.blocks", "Blocks Palette")];
+const INSERT_MORE: &[Tool] = &[(Icon::Blocks, "blockspalette", "Blocks Palette"), (Icon::Insert, "insert", "Insert")];
 const ATT_MORE: &[Tool] = &[
     (Icon::AttDef, "attedit", "Single"),
     (Icon::List, "battman", "Block Attribute Manager"),
@@ -303,7 +303,7 @@ pub(crate) const TABS: &[RibbonTab] = &[
             RibbonPanel {
                 title: "Block",
                 cols: &[
-                    Large(d(Icon::Insert, "insert", "Insert", INSERT_MORE)),
+                    Large(d(Icon::Insert, "blockspalette", "Insert", INSERT_MORE)),
                     Icons(&[
                         b(Icon::BlockCreate, "block", "Create"),
                         b(Icon::BlockEdit, "bedit", "Edit"),
@@ -351,12 +351,12 @@ pub(crate) const TABS: &[RibbonTab] = &[
             RibbonPanel {
                 title: "Block",
                 cols: &[
-                    Large(d(Icon::Insert, "insert", "Insert", INSERT_MORE)),
+                    Large(d(Icon::Insert, "blockspalette", "Insert", INSERT_MORE)),
                     Large(b(Icon::BlockCreate, "block", "Create Block")),
                     Small(&[
                         b(Icon::BlockEdit, "bedit", "Block Editor"),
                         b(Icon::Save, "wblock", "Write Block"),
-                        b(Icon::Blocks, "ui.dialog.blocks", "Blocks"),
+                        b(Icon::Blocks, "ui.panel.blocks", "Blocks"),
                     ]),
                 ],
             },
@@ -565,7 +565,7 @@ pub(crate) const TABS: &[RibbonTab] = &[
                         b(Icon::DesignCenter, "adcenter", "DesignCenter"),
                         b(Icon::Table, "ui.toggle.quickcalc", "QuickCalc"),
                     ]),
-                    Small(&[b(Icon::Attach, "xref", "External References"), b(Icon::Blocks, "ui.dialog.blocks", "Blocks")]),
+                    Small(&[b(Icon::Attach, "xref", "External References"), b(Icon::Blocks, "ui.panel.blocks", "Blocks")]),
                 ],
             },
             RibbonPanel {
@@ -2123,5 +2123,48 @@ mod tests {
     fn lineweight_names() {
         assert_eq!(lweight_name(-1), "ByLayer");
         assert_eq!(lweight_name(25), "0.25 mm");
+    }
+}
+
+#[cfg(test)]
+mod insert_block_button {
+    use super::*;
+
+    fn insert_buttons() -> Vec<&'static Btn> {
+        let mut out = Vec::new();
+        for tab in TABS {
+            for panel in tab.panels {
+                if panel.title != "Block" {
+                    continue;
+                }
+                for col in panel.cols {
+                    if let Col::Large(btn) = col {
+                        if btn.label == "Insert" {
+                            out.push(btn);
+                        }
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    #[test]
+    fn the_ribbon_insert_block_button_opens_the_blocks_palette() {
+        let buttons = insert_buttons();
+        assert!(!buttons.is_empty(), "Home and Insert tabs have a large Insert block button");
+        for btn in &buttons {
+            assert_eq!(btn.cmd, "blockspalette", "the large Insert button should open the Blocks palette");
+            assert!(
+                btn.more.iter().any(|(_, cmd, label)| *cmd == "blockspalette" && *label == "Blocks Palette"),
+                "the split should still offer the Blocks palette, got {:?}",
+                btn.more
+            );
+            assert!(
+                btn.more.iter().any(|(_, cmd, label)| *cmd == "insert" && *label == "Insert"),
+                "the split should still offer typed INSERT, got {:?}",
+                btn.more
+            );
+        }
     }
 }

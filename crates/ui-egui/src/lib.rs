@@ -160,6 +160,8 @@ pub struct UiState {
     pub workspaces: Vec<workspaces::SavedWorkspace>,
     /// The current workspace's name; empty: the built-in one.
     pub current_workspace: String,
+    /// INSERT exploded from the Blocks palette.
+    pub blocks_explode: bool,
 }
 
 /// A DXF/DWG file version (2000 … 2018).
@@ -246,6 +248,7 @@ impl Default for UiState {
             hidden_tabs: Vec::new(),
             workspaces: Vec::new(),
             current_workspace: String::new(),
+            blocks_explode: false,
         }
     }
 }
@@ -318,6 +321,8 @@ pub struct CadApp {
     /// A panel opened from a menu or command, whose floating window comes to the front on the
     /// next frame (craft-ui's `DockArea::raise_panel`).
     pub raise_panel: Option<docking::Panel>,
+    /// An on-demand palette whose tab/title × was clicked this frame, closed after the dock is drawn.
+    pub(crate) pending_palette_close: Option<docking::Panel>,
     /// One synthetic batch has been put into `RawInput` and is waiting for a real `App::ui` call.
     synthetic_injected: bool,
     /// Modifiers the control channel holds down (`ui.modifiers`): a synthetic move goes back to
@@ -422,6 +427,7 @@ impl CadApp {
             forwarded_modifiers: None,
             restore_modifiers: None,
             raise_panel: None,
+            pending_palette_close: None,
             synthetic_injected: false,
             synthetic_held: egui::Modifiers::NONE,
             ui_frames: 0,
@@ -539,8 +545,19 @@ impl CadApp {
             let first = text.split_whitespace().next().unwrap_or("");
             // `cmd {json}` is a programmatic call: the engine runs it with those parameters.
             let json_form = text.trim_start().get(first.len()..).is_some_and(|rest| rest.trim_start().starts_with('{'));
-            if !first.is_empty() && !json_form && menus::run_ui_command(self, &first.to_ascii_lowercase(), &Value::Null).is_some() {
-                return Ok(false);
+            if !first.is_empty() && !json_form {
+                if let Some(r) = menus::run_ui_command(self, &first.to_ascii_lowercase(), &Value::Null) {
+                    // Engine commands echo "Command: NAME"; UI commands must too, and a docking
+                    // error must not be swallowed (BLOCKSPALETTE used to fail silently).
+                    self.session.echo(format!("Command: {}", first.to_ascii_uppercase()));
+                    return match r {
+                        Ok(_) => Ok(false),
+                        Err(e) => {
+                            self.session.echo(e.clone());
+                            Err(e)
+                        }
+                    };
+                }
             }
         }
         let e = match (self.session.cmdline(text), fallback) {
@@ -579,6 +596,8 @@ impl CadApp {
             "saveVersion": self.ui.save_version,
             "quickcalc": self.quickcalc.prefs(),
             "toolPalettes": self.side_palettes.tool_palettes.prefs(),
+            "blocksPalette": self.side_palettes.blocks.prefs(),
+            "blocksExplode": self.ui.blocks_explode,
         });
         if self.spacemouse.settings != spacemouse::Settings::default() {
             prefs["spacemouse"] = json!(self.spacemouse.settings);
@@ -603,6 +622,12 @@ impl CadApp {
         }
         if let Some(tp) = v.get("toolPalettes") {
             self.side_palettes.tool_palettes.load_prefs(tp);
+        }
+        if let Some(bp) = v.get("blocksPalette") {
+            self.side_palettes.blocks.load_prefs(bp);
+        }
+        if let Some(be) = v.get("blocksExplode").and_then(Value::as_bool) {
+            self.ui.blocks_explode = be;
         }
         if let Some(prefs) = v.get("spacemouse") {
             let _ = self.spacemouse.load_settings(prefs);

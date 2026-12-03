@@ -83,6 +83,9 @@ How to write it (see AGENTS.md):
 - HATCH spline-edge boundaries are preserved through DXF and DWG load/save and render correctly (no conversion to straight segments).
 - Annotative objects keep their authored scale: text, dimensions and multileaders now record and apply the base annotation scale so sizes match on load, display and save.
 
+### New
+- Blocks palette: browse blocks in the current drawing, a recent list, and other drawings; filter by name, see thumbnails, and insert with explode and on‑screen placement.
+
 ## 2.2.2
 
 ### New

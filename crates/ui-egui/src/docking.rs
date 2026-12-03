@@ -17,6 +17,9 @@ pub enum Panel {
     QuickCalc,
     Layers,
     Properties,
+    /// Blocks palette
+    #[serde(alias = "blocksPalette")]
+    Blocks,
     #[serde(rename = "externalReferences")]
     ExternalRefs,
     DesignCenter,
@@ -33,6 +36,7 @@ impl Panel {
             Self::QuickCalc => "quickCalc",
             Self::Layers => "layers",
             Self::Properties => "properties",
+            Self::Blocks => "blocks",
             Self::ExternalRefs => "externalReferences",
             Self::DesignCenter => "designCenter",
             Self::ToolPalettes => "toolPalettes",
@@ -46,6 +50,7 @@ impl Panel {
             Self::QuickCalc => "QuickCalc",
             Self::Layers => "Layers",
             Self::Properties => "Properties",
+            Self::Blocks => "Blocks",
             Self::ExternalRefs => "External References",
             Self::DesignCenter => "DesignCenter",
             Self::ToolPalettes => "Tool Palettes",
@@ -61,6 +66,7 @@ impl Panel {
             Self::QuickCalc => Some(Icon::Table),
             Self::Layers => Some(Icon::Layers),
             Self::Properties => Some(Icon::Properties),
+            Self::Blocks => Some(Icon::Blocks),
             Self::ExternalRefs => Some(Icon::Attach),
             Self::DesignCenter => Some(Icon::DesignCenter),
             Self::ToolPalettes => Some(Icon::ToolPalette),
@@ -68,12 +74,29 @@ impl Panel {
         }
     }
     /// Palettes outside the default arrangement, opened on request (QUICKCALC).
-    pub const ON_DEMAND: &[Self] = &[Self::QuickCalc, Self::DesignCenter, Self::ToolPalettes, Self::SheetSet];
+    pub const ON_DEMAND: &[Self] = &[Self::QuickCalc, Self::Blocks, Self::DesignCenter, Self::ToolPalettes, Self::SheetSet];
 }
 
 /// The drawing view never moves, floats, closes or takes tabs; palettes dock beside it.
 pub fn permissions(panel: &Panel) -> Permissions {
     if *panel == Panel::Canvas { Permissions { accepts_splits: true, ..Permissions::PROTECTED } } else { Permissions::default() }
+}
+
+/// Palettes opened on demand (BLOCKSPALETTE, QUICKCALC, ADCENTER, TOOLPALETTES, SHEETSET): they
+/// are not part of the default workspace, and each has a visible close control and a *CLOSE command.
+fn on_demand_closable(panel: &Panel) -> bool {
+    matches!(panel, Panel::Blocks | Panel::QuickCalc | Panel::DesignCenter | Panel::ToolPalettes | Panel::SheetSet)
+}
+
+fn close_button_label(panel: &Panel) -> &'static str {
+    match panel {
+        Panel::Blocks => "Close Blocks Palette",
+        Panel::QuickCalc => "Close QuickCalc",
+        Panel::DesignCenter => "Close DesignCenter",
+        Panel::ToolPalettes => "Close Tool Palettes",
+        Panel::SheetSet => "Close Sheet Set Manager",
+        _ => "Close",
+    }
 }
 
 fn tabs(panel: Panel) -> Node<Panel> {
@@ -157,8 +180,9 @@ fn docked(layout: &Layout<Panel>, panel: Panel) -> bool {
 fn home_anchor(layout: &Layout<Panel>, panel: Panel) -> Option<(Panel, bool)> {
     let neighbours: &[(Panel, bool)] = match panel {
         Panel::Canvas | Panel::ToolSets => &[],
-        Panel::Layers => &[(Panel::Properties, false), (Panel::ExternalRefs, false)],
-        Panel::Properties => &[(Panel::Layers, true), (Panel::ExternalRefs, false)],
+        Panel::Layers => &[(Panel::Properties, false), (Panel::Blocks, false), (Panel::ExternalRefs, false)],
+        Panel::Properties => &[(Panel::Layers, true), (Panel::Blocks, true), (Panel::ExternalRefs, false)],
+        Panel::Blocks => &[(Panel::Properties, true), (Panel::Layers, true)],
         Panel::ExternalRefs => &[(Panel::Properties, true), (Panel::Layers, true)],
         Panel::QuickCalc | Panel::DesignCenter | Panel::ToolPalettes | Panel::SheetSet => {
             &[(Panel::ExternalRefs, true), (Panel::Properties, true), (Panel::Layers, true)]
@@ -384,8 +408,17 @@ pub fn show(app: &mut crate::CadApp, ui: &mut egui::Ui) {
     }
     publish_visibility(app, &workspace);
     app.ui.docking = workspace;
+    let pending_close = app.pending_palette_close.take();
     if stale {
+        if let Some(panel) = pending_close {
+            if let Err(error) = command(app, false, &json!({ "operation": "close", "panel": panel.id() })) {
+                app.set_status(format!("Panel close was not applied: {error}"));
+            }
+        }
         return;
+    }
+    if let Some(panel) = pending_close {
+        output.actions.push(Action::Close { panel });
     }
     for action in output.actions {
         if let Err(error) =
@@ -432,6 +465,7 @@ impl DockContent<Panel> for Panels<'_> {
             Panel::ExternalRefs => {
                 egui::ScrollArea::both().id_salt("dock-xrefs").auto_shrink([false, false]).show(ui, |ui| crate::xrefs::section(app, ui));
             }
+            Panel::Blocks => crate::palettes::blocks::show(app, ui),
             Panel::DesignCenter => crate::palettes::designcenter::show(app, ui),
             Panel::ToolPalettes => crate::palettes::toolpalettes::show(app, ui),
             Panel::SheetSet => crate::palettes::sheetset::show(app, ui),
@@ -455,6 +489,27 @@ impl DockContent<Panel> for Panels<'_> {
         crate::icons::paint(painter, rect, icon, false);
         true
     }
+    fn group_header_width(&self, _panels: &[Panel], active: &Panel, _floating: bool, _strip_width: f32) -> f32 {
+        if on_demand_closable(active) { 22.0 } else { 0.0 }
+    }
+    fn group_header(&mut self, ui: &mut egui::Ui, _panels: &[Panel], active: &Panel, _floating: bool) {
+        if !on_demand_closable(active) {
+            return;
+        }
+        let label = close_button_label(active);
+        let rect = ui.max_rect();
+        let icon = egui::Rect::from_center_size(rect.center(), egui::vec2(18.0, 18.0));
+        let resp = ui.allocate_rect(icon, egui::Sense::click());
+        if resp.hovered() {
+            ui.painter().rect_filled(icon.expand(2.0), 2.0, crate::theme::Tokens::get().control_hover.gamma_multiply(0.6));
+        }
+        crate::icons::paint(ui.painter(), icon, crate::icons::Icon::Close, false);
+        crate::icons::describe_control(ui, &resp, label, None, false);
+        resp.clone().on_hover_text(crate::i18n::t(label));
+        if resp.clicked() {
+            self.app.pending_palette_close = Some(active.clone());
+        }
+    }
 }
 
 fn panel_limits(panel: &Panel) -> PanelLimits {
@@ -463,24 +518,53 @@ fn panel_limits(panel: &Panel) -> PanelLimits {
         Panel::QuickCalc => (egui::vec2(240.0, 160.0), 600.0),
         Panel::ToolSets => (egui::vec2(220.0, 150.0), 480.0),
         Panel::Layers | Panel::Properties | Panel::ExternalRefs => (egui::vec2(220.0, 100.0), 720.0),
-        Panel::DesignCenter | Panel::ToolPalettes | Panel::SheetSet => (egui::vec2(220.0, 160.0), 900.0),
+        Panel::Blocks | Panel::DesignCenter | Panel::ToolPalettes | Panel::SheetSet => (egui::vec2(220.0, 160.0), 900.0),
     };
     PanelLimits { min, max: egui::vec2(max_width, 1_000_000.0) }
 }
 
-/// Open an on-demand palette (QuickCalc, DesignCenter, Tool Palettes, Sheet Set Manager). The
-/// first time it floats by the right edge of the drawing, `width` wide; afterwards it returns
-/// where it was closed.
+/// Open an on-demand palette (Blocks, QuickCalc, DesignCenter, Tool Palettes, Sheet Set Manager)
+/// and make it visible. The Blocks palette opens docked by Properties; the others first float by
+/// the right edge of the drawing; one that is already floating stays floating, moved onto the
+/// drawing if its window would sit off-screen, and is raised. An already-open palette is
+/// brought forward, never closed.
 pub(crate) fn open_on_demand(app: &mut crate::CadApp, panel: Panel, width: f32) -> Result<Value, String> {
     let first = !app.ui.docking.layout.contains(&panel) && !app.ui.docking.hidden.iter().any(|(p, _)| *p == panel);
     let r = command(app, false, &json!({ "operation": "open", "panel": panel.id() }))?;
-    if !first {
-        return Ok(r);
+    // The Blocks palette docks by Properties; the others (QuickCalc, DesignCenter, Tool
+    // Palettes, Sheet Set Manager) first float by the right edge of the drawing, as in LT.
+    if first && panel != Panel::Blocks {
+        let rect = visible_float_rect(app, width);
+        command(app, false, &json!({ "operation": "float", "panel": panel.id(), "rect": rect }))?;
+    } else if let Some(window) = app.ui.docking.layout.floating.iter().find(|w| w.contains(&panel)).cloned() {
+        let cur = egui::Rect::from_min_size(egui::pos2(window.rect[0], window.rect[1]), egui::vec2(window.rect[2], window.rect[3]));
+        if !float_is_on_screen(app, cur) {
+            let rect = visible_float_rect(app, width);
+            command(app, false, &json!({ "operation": "float", "panel": panel.id(), "rect": rect }))?;
+        }
     }
-    let area = app.canvas.rect.unwrap_or(egui::Rect::from_min_size(egui::pos2(220.0, 80.0), egui::vec2(1000.0, 800.0)));
-    let h = (area.height() - 40.0).clamp(200.0, 560.0);
-    let rect = [area.right() - width - 16.0, area.top() + 24.0, width, h];
-    command(app, false, &json!({ "operation": "float", "panel": panel.id(), "rect": rect }))
+    app.raise_panel = Some(panel);
+    Ok(r)
+}
+
+fn visible_area(app: &crate::CadApp) -> egui::Rect {
+    app.canvas.rect.unwrap_or(egui::Rect::from_min_size(egui::pos2(220.0, 80.0), egui::vec2(1000.0, 800.0)))
+}
+
+/// A rectangle over the drawing, `width` wide, used when a floating palette would otherwise
+/// open off-screen or behind the main window.
+fn visible_float_rect(app: &crate::CadApp, width: f32) -> [f32; 4] {
+    let area = visible_area(app);
+    let h = (area.height() - 40.0).clamp(200.0, 560.0).min(area.height().max(120.0));
+    let w = width.min(area.width().max(160.0) - 24.0).max(160.0);
+    let x = (area.right() - w - 16.0).clamp(area.left() + 8.0, (area.right() - 80.0).max(area.left() + 8.0));
+    let y = area.top() + 24.0;
+    [x, y, w, h]
+}
+
+fn float_is_on_screen(app: &crate::CadApp, rect: egui::Rect) -> bool {
+    let hit = visible_area(app).intersect(rect);
+    hit.width() >= 80.0 && hit.height() >= 80.0
 }
 
 /// Close an open palette, or open it.

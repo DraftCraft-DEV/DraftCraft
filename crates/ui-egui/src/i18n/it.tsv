@@ -722,6 +722,16 @@ menu	Modify	Edita
 	Raster Image	Immagine raster
 	Ray	Semiretta
 	Read-only	Sola lettura
+	Current Drawing	Disegno corrente
+	Libraries	Librerie
+	Filter blocks	Filtra blocchi
+	No drawing open.	Nessun disegno aperto.
+	No recent blocks.	Nessun blocco recente.
+	Open a drawing to see its blocks.	Apri un disegno per vedere i suoi blocchi.
+	Insertion point	Punto di inserimento
+	Specify on screen	Specifica sullo schermo
+	Uniform	Uniforme
+	Repeat Placement	Ripeti posizionamento
 	Real name	Nome reale
 	Realtime	Tempo reale
 	Reassociate Dimensions	Riassocia quote
@@ -1600,6 +1610,8 @@ menu	Modify	Edita
 	Close Tool Palettes	Chiudi tavolozze strumenti
 	Close DesignCenter	Chiudi DesignCenter
 	Close Sheet Set Manager	Chiudi gestione gruppo di fogli
+	Close Blocks Palette	Chiudi tavolozza Blocchi
+	Close QuickCalc	Chiudi CalcRapida
 	Manage Tool Palettes	Gestisci tavolozze strumenti
 menu	Palettes	Tavolozze
 	Changes apply at once; Save Current As keeps them in a workspace.	Le modifiche si applicano subito; Salva corrente con nome le conserva in un'area di lavoro.

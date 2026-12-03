@@ -1,5 +1,6 @@
 mod animation_effects;
 mod block_description_palette;
+mod blockspalette_command;
 mod chrome_geometry;
 mod clipboard_between_drawings;
 mod context_menu;

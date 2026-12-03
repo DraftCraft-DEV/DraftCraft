@@ -9,6 +9,8 @@ use crate::CadApp;
 use crate::icons::{self, Icon};
 use crate::theme::Tokens;
 
+/// Blocks palette.
+pub mod blocks;
 /// DesignCenter (ADCENTER).
 pub mod designcenter;
 #[cfg(test)]
@@ -27,16 +29,23 @@ pub mod toolpalettes;
 pub struct SidePalettes {
     pub design_center: designcenter::State,
     pub tool_palettes: toolpalettes::State,
+    pub blocks: blocks::State,
     pub sheet_set: sheetset::State,
 }
 
-/// Open or close DesignCenter, Tool Palettes and the Sheet Set Manager: typed or chosen without
-/// parameters (ADCENTER, TOOLPALETTES, SHEETSET and their CLOSE/HIDE commands); `ui.toolpalettes`
-/// manages the tool palettes.
+/// Open or close the on-demand palettes: typed or chosen without parameters (BLOCKSPALETTE,
+/// ADCENTER, TOOLPALETTES, SHEETSET, QUICKCALC is routed in menus) and their CLOSE/HIDE commands
+/// (BLOCKSPALETTECLOSE, ADCCLOSE, TOOLPALETTESCLOSE, SHEETSETHIDE, QCCLOSE). An open command
+/// brings a palette forward and does not toggle it closed. `ui.toolpalettes` manages the tool palettes.
 pub fn route(app: &mut CadApp, id: &str, params: &Value) -> Option<Result<Value, String>> {
     use crate::docking::{Panel, command};
     let close = |app: &mut CadApp, panel: Panel| command(app, false, &json!({ "operation": "close", "panel": panel.id() }));
     match id {
+        "ui.panel.blocks" | "blockspalette" | "blocks.palette" if params.is_null() || params.as_object().is_some_and(|o| o.is_empty()) => {
+            Some(blocks::open(app))
+        }
+        "blockspaletteclose" => Some(close(app, Panel::Blocks)),
+        "qcclose" => Some(close(app, Panel::QuickCalc)),
         "ui.toolpalettes" => Some(app.side_palettes.tool_palettes.command(params)),
         "toolpalettes" | "tp" if params.is_null() => Some(toolpalettes::open(app)),
         "toolpalettesclose" => Some(close(app, Panel::ToolPalettes)),
@@ -80,7 +89,7 @@ pub const DRAFTING: &[(&str, &[Tool], &[Tool])] = &[
         "Block",
         &[
             (Icon::BlockCreate, "block", "Create Block"),
-            (Icon::Insert, "insert", "Insert Block"),
+            (Icon::Insert, "blockspalette", "Insert Block"),
             (Icon::BlockEdit, "bedit", "Block Editor"),
             (Icon::AttDef, "attdef", "Define Attributes"),
         ],
