@@ -5,7 +5,7 @@
 //!
 //! Contents without any of these lay out exactly as in [`super::layout_mtext_with`]'s plain path.
 
-use draftcraft_geom::{Bounds2, Vec2};
+use draftcraft_geom::Vec2;
 
 use super::{Atom, Fmt, MTextLayout, MTextParams, MTextPiece, Seg, arg, num, parse, seg_plain, seg_shape, seg_width, split_thai};
 
@@ -705,7 +705,7 @@ pub(super) fn layout(contents: &str, p: &MTextParams, base: &Fmt) -> MTextLayout
     for pc in &out.pieces {
         out.strokes.extend(pc.shaped.outlines());
     }
-    out.bounds = Bounds2::from_points(
+    out.set_box(
         [Vec2::new(box_x0, top), Vec2::new(box_x0 + total_w, top), Vec2::new(box_x0 + total_w, top - block_h), Vec2::new(box_x0, top - block_h)]
             .map(xf),
     );

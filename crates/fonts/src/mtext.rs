@@ -147,8 +147,18 @@ pub struct MTextLayout {
     /// Geometry by colour run (strokes plus fillable glyph outlines).
     pub pieces: Vec<MTextPiece>,
     pub bounds: Bounds2,
+    /// The typographic box, turned with the text: defined wrap width (or the longest line) by
+    /// the block's line heights. A click anywhere inside this box selects the MTEXT.
+    pub quad: [Vec2; 4],
     /// Plain text of each laid-out line.
     pub lines: Vec<String>,
+}
+
+impl MTextLayout {
+    fn set_box(&mut self, corners: [Vec2; 4]) {
+        self.quad = corners;
+        self.bounds = Bounds2::from_points(corners);
+    }
 }
 
 /// Inline character format.
@@ -772,9 +782,7 @@ pub fn layout_mtext_with(contents: &str, p: &MTextParams) -> MTextLayout {
         1 => -block_w / 2.0,
         _ => -block_w,
     };
-    out.bounds = Bounds2::from_points(
-        [Vec2::new(x0, top), Vec2::new(x0 + block_w, top), Vec2::new(x0 + block_w, top - block_h), Vec2::new(x0, top - block_h)].map(xf),
-    );
+    out.set_box([Vec2::new(x0, top), Vec2::new(x0 + block_w, top), Vec2::new(x0 + block_w, top - block_h), Vec2::new(x0, top - block_h)].map(xf));
     out
 }
 

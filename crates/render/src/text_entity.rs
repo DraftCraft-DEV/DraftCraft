@@ -11,19 +11,21 @@ pub fn style_font(ts: &draftcraft_doc::TextStyle) -> draftcraft_fonts::TextFont 
     draftcraft_fonts::TextFont::resolve_style(&ts.font, &ts.big_font, ts.vertical)
 }
 
-/// Shape a TEXT / ATTRIB / ATTDEF with its style's font and generation flags.
 /// The most characters of one text that are shaped and drawn: a DWG field holds 65,535, and a
 /// longer text (a hostile file can hold a 100 MB line) would otherwise allocate hundreds of bytes
 /// per character before any display budget applies. The rest of the text is not drawn.
 pub const MAX_SHAPED_CHARS: usize = 65_536;
 
-pub fn place_text_entity(d: &Drawing, t: &draftcraft_doc::Text, value: &str) -> (draftcraft_fonts::Shaped, Bounds2) {
-    let value = match value.char_indices().nth(MAX_SHAPED_CHARS) {
+/// The first `MAX_SHAPED_CHARS` characters of a text value.
+fn shaped_part(value: &str) -> &str {
+    match value.char_indices().nth(MAX_SHAPED_CHARS) {
         Some((end, _)) => value.get(..end).unwrap_or(value),
         None => value,
-    };
+    }
+}
+
+fn text_params(d: &Drawing, t: &draftcraft_doc::Text) -> (draftcraft_fonts::TextFont, draftcraft_fonts::TextParams) {
     let ts = text_style(d, &t.style);
-    let font = style_font(&ts);
     let (h, v) = align(t.halign, t.valign);
     let p = draftcraft_fonts::TextParams {
         insert: t.insert.xy(),
@@ -37,7 +39,19 @@ pub fn place_text_entity(d: &Drawing, t: &draftcraft_doc::Text, value: &str) -> 
         backwards: ts.backwards,
         upside_down: ts.upside_down,
     };
-    draftcraft_fonts::place(&font, value, &p)
+    (style_font(&ts), p)
+}
+
+/// Shape a TEXT / ATTRIB / ATTDEF with its style's font and generation flags.
+pub fn place_text_entity(d: &Drawing, t: &draftcraft_doc::Text, value: &str) -> (draftcraft_fonts::Shaped, Bounds2) {
+    let (font, p) = text_params(d, t);
+    draftcraft_fonts::place(&font, shaped_part(value), &p)
+}
+
+/// The typographic box of a TEXT / ATTRIB / ATTDEF, turned with the text.
+pub fn place_text_quad(d: &Drawing, t: &draftcraft_doc::Text, value: &str) -> [draftcraft_geom::Vec2; 4] {
+    let (font, p) = text_params(d, t);
+    draftcraft_fonts::place_with_quad(&font, shaped_part(value), &p).1
 }
 
 /// Lay out an MTEXT with its style's font.

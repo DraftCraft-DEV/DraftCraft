@@ -1,6 +1,6 @@
 //! Hit testing and window/crossing selection.
 
-use draftcraft_doc::{Drawing, Entity, EntityKind, Handle, Prim, Space, entity_bounds, insert_text_outlines, text_outline};
+use draftcraft_doc::{AnnoDraw, Drawing, Entity, EntityKind, Handle, Prim, Space, anno_scaled, entity_bounds, insert_text_outlines, text_outline};
 use draftcraft_geom::{Bounds2, Line, Vec2, point_in_polygon};
 
 use crate::spatial::{self, SpatialIndex};
@@ -120,7 +120,22 @@ pub(crate) fn reach(d: &Drawing, e: &Entity, b: Bounds2) -> Bounds2 {
         return b;
     }
     let pad = match &e.kind {
-        EntityKind::Text(_) | EntityKind::MText(_) | EntityKind::AttDef(_) | EntityKind::MLeader(_) => 0.3 * b.width().max(b.height()),
+        EntityKind::Text(_) | EntityKind::MText(_) | EntityKind::AttDef(_) => {
+            // Include the typographic pick box (defined MTEXT wrap width, typographic TEXT
+            // height). Extents stay capped ([`entity_bounds`]) so a garbage wrap width cannot
+            // stretch ZOOM Extents; this only widens the pick/index probe, and only while the
+            // typographic box is a modest multiple of those extents.
+            if let Some(q) = typographic_quad(d, e) {
+                let typo = Bounds2::from_points(q);
+                let span = b.width().max(b.height());
+                let typo_span = typo.width().max(typo.height());
+                if !typo.is_empty() && typo_span.is_finite() && typo_span <= (span * 32.0).max(span) {
+                    return b.union(&typo);
+                }
+            }
+            0.3 * b.width().max(b.height())
+        }
+        EntityKind::MLeader(_) => 0.3 * b.width().max(b.height()),
         EntityKind::Dimension(dm) => {
             let th = d
                 .dim_style(&dm.style)
@@ -177,35 +192,56 @@ pub fn entity_distance(d: &Drawing, e: &Entity, p: Vec2, tol: f64) -> f64 {
     best
 }
 
-/// The box around the letters a TEXT, MTEXT or ATTDEF draws, turned with the text: the extents
-/// of its drawn strokes and glyphs along and across its baseline, as AutoCAD's text box. Spaces
-/// and the room above lower-case letters are not in it, which the estimate [`text_outline`]
-/// (the full height, a fixed width per character) took in; that estimate stands in when the text
-/// draws nothing measurable.
+/// The typographic box of a TEXT, MTEXT or ATTDEF, turned with the text: AutoCAD LT's text
+/// bounding box. A click anywhere inside these extents selects the object. MTEXT uses its
+/// defined wrap width and line heights; TEXT and ATTDEF use advance width, height and descent.
+/// Not the axis-aligned bounds of turned text, whose edges run through empty space, and not
+/// the tight ink of the glyphs (which missed clicks in the padding of a framed notes box).
+/// Hidden annotative objects have no box; [`text_outline`] stands in if layout yields nothing.
 fn text_quad(d: &Drawing, e: &Entity) -> Option<[Vec2; 4]> {
-    let est = text_outline(d, e)?;
-    let (a, b) = (est[0], est[1]);
-    let along = b - a;
-    let angle = if along.len() > 1e-12 { along.y.atan2(along.x) } else { 0.0 };
-    // Fine enough for a box: a few hundred steps along the text's estimated size.
-    let size = Bounds2::from_points(est);
-    let tol = ((size.width() + size.height()) / 400.0).max(1e-9);
-    let list = draftcraft_render::build_entities(
-        d,
-        std::iter::once(e),
-        &draftcraft_render::Options { tolerance: tol, text: true, linetypes: false, ..Default::default() },
-    );
-    let ink =
-        Bounds2::from_points(list.prims.iter().flat_map(|p| list.points(p).iter().copied()).filter(|q| q.is_finite()).map(|q| q.rotate(-angle)));
-    if ink.is_empty() || (ink.width() <= 0.0 && ink.height() <= 0.0) {
-        return Some(est);
-    }
-    let c = ink.corners();
-    Some(c.map(|q| q.rotate(angle)))
+    typographic_quad(d, e).or_else(|| text_outline(d, e))
 }
 
-/// Whether `p` is inside the box of a text-like object: around its letters, turned with the
-/// text, for TEXT, MTEXT and ATTDEF ([`text_quad`]), the bounds for tables and tolerances.
+fn typographic_quad(d: &Drawing, e: &Entity) -> Option<[Vec2; 4]> {
+    let scaled;
+    let e = match d.anno_draw(e) {
+        AnnoDraw::Hidden => return None,
+        AnnoDraw::Scaled(f) => {
+            scaled = anno_scaled(e, f);
+            &scaled
+        }
+        AnnoDraw::Plain => e,
+    };
+    let upright = e.common.matches_layout_orientation();
+    let quad = match &e.kind {
+        EntityKind::Text(t) if blank_text(&t.value) => return None,
+        EntityKind::MText(t) if blank_text(&t.contents) => return None,
+        EntityKind::Text(t) => {
+            let mut t = t.clone();
+            if upright {
+                t.rotation = 0.0;
+            }
+            draftcraft_render::place_text_quad(d, &t, &t.value)
+        }
+        EntityKind::AttDef(a) => draftcraft_render::place_text_quad(d, &a.text, &a.tag),
+        EntityKind::MText(t) => {
+            let mut t = t.clone();
+            if upright {
+                t.rotation = 0.0;
+            }
+            draftcraft_render::layout_mtext_entity(d, &t).quad
+        }
+        _ => return None,
+    };
+    quad.iter().all(|p| p.is_finite()).then_some(quad)
+}
+
+fn blank_text(s: &str) -> bool {
+    s.replace("\\~", " ").chars().all(char::is_whitespace)
+}
+
+/// Whether `p` is inside the typographic box of a text-like object, turned with the text, for
+/// TEXT, MTEXT and ATTDEF ([`text_quad`]), or the bounds for tables and tolerances.
 fn in_text_box(d: &Drawing, e: &Entity, p: Vec2) -> bool {
     match text_quad(d, e) {
         Some(q) => point_in_polygon(&q, p),
