@@ -91,6 +91,8 @@ pub struct PdfHooks {
     pub pages: fn(&[u8]) -> std::result::Result<Vec<(f64, f64)>, String>,
     /// Page (from 0) as pixels on white paper at up to this many dots per inch.
     pub rasterize: fn(&[u8], usize, f64) -> std::result::Result<draftcraft_doc::Raster, String>,
+    /// A rectangle of the page (`[x, y, w, h]` in points, y up) at `ppp` device pixels per point.
+    pub rasterize_region: fn(&[u8], usize, f64, [f64; 4]) -> std::result::Result<draftcraft_doc::Raster, String>,
     /// Page (from 0) as objects in points (lower-left corner at the origin, y up), reading
     /// vectors, fills, text; plus how many images were left out and whether content was cut.
     pub import: fn(&[u8], usize, bool, bool, bool) -> std::result::Result<(Vec<draftcraft_doc::ImportedShape>, usize, bool), String>,

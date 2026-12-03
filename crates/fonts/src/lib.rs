@@ -638,8 +638,17 @@ fn frame(font: &TextFont, s: &str, p: &TextParams) -> (Vec2, Vec2, f64, Vec2) {
 }
 
 /// Place a single-line TEXT in world coordinates with any font. Returns the shaped text and its
-/// bounding box.
+/// typographic bounding box (the axis-aligned box of [`place_with_quad`]).
 pub fn place(font: &TextFont, s: &str, p: &TextParams) -> (Shaped, Bounds2) {
+    let (sh, quad) = place_with_quad(font, s, p);
+    (sh, Bounds2::from_points(quad))
+}
+
+/// Place a single-line TEXT in world coordinates with any font. Returns the shaped text and the
+/// four corners of its typographic box, turned with the text: advance width by height and descent,
+/// not the tight ink of the glyphs. A click anywhere inside this box selects the text (as AutoCAD
+/// LT's text bounding box does).
+pub fn place_with_quad(font: &TextFont, s: &str, p: &TextParams) -> (Shaped, [Vec2; 4]) {
     let mut height = if p.height > 0.0 && p.height.is_finite() { p.height } else { 1.0 };
     let mut wf = p.width_factor;
     let mut rot = if p.rotation.is_finite() { p.rotation } else { 0.0 };
@@ -677,8 +686,8 @@ pub fn place(font: &TextFont, s: &str, p: &TextParams) -> (Shaped, Bounds2) {
     };
     sh.map(xf);
     let depth = bottom_depth(font, height);
-    let bb = Bounds2::from_points([Vec2::new(0.0, -depth), Vec2::new(width, -depth), Vec2::new(width, height), Vec2::new(0.0, height)].map(xf));
-    (sh, bb)
+    let quad = [Vec2::new(0.0, -depth), Vec2::new(width, -depth), Vec2::new(width, height), Vec2::new(0.0, height)].map(xf);
+    (sh, quad)
 }
 
 /// Place a single-line TEXT in world coordinates with the stroke font. Returns strokes and the

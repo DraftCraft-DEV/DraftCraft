@@ -120,7 +120,7 @@ const LEADER_MORE: &[Tool] = &[
     (Icon::AlignLeaders, "mleaderalign", "Align"),
     (Icon::MLeader, "mleadercollect", "Collect"),
 ];
-const INSERT_MORE: &[Tool] = &[(Icon::Insert, "insert", "Insert"), (Icon::Blocks, "ui.dialog.blocks", "Blocks Palette")];
+const INSERT_MORE: &[Tool] = &[(Icon::Blocks, "blockspalette", "Blocks Palette"), (Icon::Insert, "insert", "Insert")];
 const ATT_MORE: &[Tool] = &[
     (Icon::AttDef, "attedit", "Single"),
     (Icon::List, "battman", "Block Attribute Manager"),
@@ -303,7 +303,7 @@ pub(crate) const TABS: &[RibbonTab] = &[
             RibbonPanel {
                 title: "Block",
                 cols: &[
-                    Large(d(Icon::Insert, "insert", "Insert", INSERT_MORE)),
+                    Large(d(Icon::Insert, "blockspalette", "Insert", INSERT_MORE)),
                     Icons(&[
                         b(Icon::BlockCreate, "block", "Create"),
                         b(Icon::BlockEdit, "bedit", "Edit"),
@@ -351,12 +351,12 @@ pub(crate) const TABS: &[RibbonTab] = &[
             RibbonPanel {
                 title: "Block",
                 cols: &[
-                    Large(d(Icon::Insert, "insert", "Insert", INSERT_MORE)),
+                    Large(d(Icon::Insert, "blockspalette", "Insert", INSERT_MORE)),
                     Large(b(Icon::BlockCreate, "block", "Create Block")),
                     Small(&[
                         b(Icon::BlockEdit, "bedit", "Block Editor"),
                         b(Icon::Save, "wblock", "Write Block"),
-                        b(Icon::Blocks, "ui.dialog.blocks", "Blocks"),
+                        b(Icon::Blocks, "ui.panel.blocks", "Blocks"),
                     ]),
                 ],
             },
@@ -565,7 +565,7 @@ pub(crate) const TABS: &[RibbonTab] = &[
                         b(Icon::DesignCenter, "adcenter", "DesignCenter"),
                         b(Icon::Table, "ui.toggle.quickcalc", "QuickCalc"),
                     ]),
-                    Small(&[b(Icon::Attach, "xref", "External References"), b(Icon::Blocks, "ui.dialog.blocks", "Blocks")]),
+                    Small(&[b(Icon::Attach, "xref", "External References"), b(Icon::Blocks, "ui.panel.blocks", "Blocks")]),
                 ],
             },
             RibbonPanel {
@@ -1257,6 +1257,18 @@ fn app_bar(app: &mut CadApp, ui: &mut egui::Ui, bar: Rect, out: &mut Out) {
         }
         ui.data_mut(|d| d.insert_temp(id, scratch));
     }
+    // Help button near the search box: opens the Help panel.
+    let help_r = Rect::from_min_size(pos2(sr.left() - 28.0, cy - 12.0), vec2(24.0, 24.0));
+    let help_resp = ui.interact(help_r, ui.scope_id().with("help_button"), Sense::click());
+    if help_resp.hovered() {
+        p.rect_filled(help_r, 2.0, t.control_hover.gamma_multiply(0.55));
+        p.rect_stroke(help_r, 2.0, Stroke::new(1.0, t.control_hover), egui::StrokeKind::Inside);
+    }
+    icons::paint(&p, help_r.shrink(4.0), Icon::Help, false);
+    icons::describe_control(ui, &help_resp, "Help", None, false);
+    if help_resp.on_hover_text(crate::tl!("Help")).clicked() {
+        out.command = Some("ui.panel.help");
+    }
     // Window title, centred, between the toolbar and the search box.
     let title = crate::chrome::window_title(app);
     let galley = p.layout_no_wrap(title, FontId::proportional(13.0), t.text);
@@ -1441,9 +1453,15 @@ fn ribbon(app: &mut CadApp, ui: &mut egui::Ui, area: Rect, out: &mut Out) {
         return;
     }
     let Some(tab) = tabs.get(active).copied() else { return };
+    let body = Rect::from_min_max(pos2(area.left(), body_top + 2.0), pos2(area.right(), area.bottom() - 2.0));
+
+    // Hatch Creation has its own body (gallery, colour, scale, angle, …), not only command buttons.
+    if tab.name == context::HATCH_CREATION {
+        crate::hatchbar::ribbon_body(app, ui, body);
+        return;
+    }
 
     let (compacts, widths, small, collapsed) = fit_panels(&p, tab, area.width() - 8.0);
-    let body = Rect::from_min_max(pos2(area.left(), body_top + 2.0), pos2(area.right(), area.bottom() - 2.0));
     let clip = p.with_clip_rect(body);
     // Panels, and the columns and buttons in them, from the right in a right-to-left interface.
     let rtl = ui.style().right_to_left;
@@ -2117,5 +2135,48 @@ mod tests {
     fn lineweight_names() {
         assert_eq!(lweight_name(-1), "ByLayer");
         assert_eq!(lweight_name(25), "0.25 mm");
+    }
+}
+
+#[cfg(test)]
+mod insert_block_button {
+    use super::*;
+
+    fn insert_buttons() -> Vec<&'static Btn> {
+        let mut out = Vec::new();
+        for tab in TABS {
+            for panel in tab.panels {
+                if panel.title != "Block" {
+                    continue;
+                }
+                for col in panel.cols {
+                    if let Col::Large(btn) = col
+                        && btn.label == "Insert"
+                    {
+                        out.push(btn);
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    #[test]
+    fn the_ribbon_insert_block_button_opens_the_blocks_palette() {
+        let buttons = insert_buttons();
+        assert!(!buttons.is_empty(), "Home and Insert tabs have a large Insert block button");
+        for btn in &buttons {
+            assert_eq!(btn.cmd, "blockspalette", "the large Insert button should open the Blocks palette");
+            assert!(
+                btn.more.iter().any(|(_, cmd, label)| *cmd == "blockspalette" && *label == "Blocks Palette"),
+                "the split should still offer the Blocks palette, got {:?}",
+                btn.more
+            );
+            assert!(
+                btn.more.iter().any(|(_, cmd, label)| *cmd == "insert" && *label == "Insert"),
+                "the split should still offer typed INSERT, got {:?}",
+                btn.more
+            );
+        }
     }
 }

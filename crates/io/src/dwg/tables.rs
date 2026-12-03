@@ -188,7 +188,9 @@ fn style(r: &mut ObjectReader, apps: &HashMap<u64, String>) -> DwgResult<(TextSt
     });
     // Annotative: the second integer of the AnnotativeData list.
     let a = xdata(&x, apps, "AcadAnnotative");
-    let start = a.iter().position(|v| matches!(v, XDataItem::Text(s) if s == "AnnotativeData"));
+    let start = a.iter().position(
+        |v| matches!(v, XDataItem::Text(s) if s.trim_matches(|c: char| c.is_whitespace() || c == '\0').eq_ignore_ascii_case("AnnotativeData")),
+    );
     let annotative = a
         .iter()
         .skip(start.map_or(a.len(), |i| i + 1))
@@ -628,7 +630,9 @@ fn dim_style(
     let _flag = r.b();
     let x = r.xdata();
     let a = xdata(&x, apps, "AcadAnnotative");
-    let start = a.iter().position(|v| matches!(v, XDataItem::Text(s) if s == "AnnotativeData"));
+    let start = a.iter().position(
+        |v| matches!(v, XDataItem::Text(s) if s.trim_matches(|c: char| c.is_whitespace() || c == '\0').eq_ignore_ascii_case("AnnotativeData")),
+    );
     let annotative = a
         .iter()
         .skip(start.map_or(a.len(), |i| i + 1))

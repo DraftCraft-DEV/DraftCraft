@@ -84,6 +84,47 @@ pub(super) fn ensure_list(app: &mut CadApp, xf: &Xf, views: &[(Bounds2, f64)], c
         // The model space seen through a layout's active viewport is drawn apart: rebuilt too.
         app.canvas.vp.key = None;
     }
+    // Ask the engine to refresh PDF underlay rasters for this zoom band so they stay sharp.
+    // Use the finest view on screen, in device pixels per drawing unit. A visible-region
+    // re-render waits until zoom/pan has settled, so a drag does not re-render every frame.
+    let ppu = views.iter().map(|(_, v)| (1.0 / v.max(1e-300)) * f64::from(ctx.pixels_per_point())).fold(0.0, f64::max);
+    let space = match app.session.space() {
+        draftcraft_engine::doc::Space::Model => "Model".to_string(),
+        draftcraft_engine::doc::Space::Paper(n) => n,
+    };
+    let world = views.iter().fold(Bounds2::EMPTY, |a, (b, _)| a.union(b));
+    let underlay_hash = {
+        use std::hash::{Hash, Hasher};
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        ppu.to_bits().hash(&mut h);
+        space.hash(&mut h);
+        if !world.is_empty() {
+            world.min.x.to_bits().hash(&mut h);
+            world.min.y.to_bits().hash(&mut h);
+            world.max.x.to_bits().hash(&mut h);
+            world.max.y.to_bits().hash(&mut h);
+        }
+        h.finish()
+    };
+    let now = std::time::Instant::now();
+    let settle = std::time::Duration::from_millis(300);
+    let changed = app.canvas.underlay_seen.as_ref().is_none_or(|(h, _)| *h != underlay_hash);
+    if changed {
+        app.canvas.underlay_seen = Some((underlay_hash, now));
+        ctx.request_repaint_after(settle);
+    }
+    let settled = app.canvas.underlay_seen.as_ref().is_some_and(|(h, t)| *h == underlay_hash && now.saturating_duration_since(*t) >= settle);
+    let mut params = serde_json::json!({ "pxPerUnit": ppu, "space": space });
+    if settled && !world.is_empty() {
+        params["view"] = serde_json::json!([world.min.x, world.min.y, world.max.x, world.max.y]);
+        app.canvas.underlay_done = Some(underlay_hash);
+    }
+    let refreshed = app.session.execute("pdfunderlay.refresh", &params).ok().and_then(|r| r["refreshed"].as_u64()).unwrap_or(0);
+    if refreshed > 0 {
+        // Rasters are session data, not a drawing revision: drop the list so the new pixels draw.
+        app.canvas.list = None;
+        app.canvas.job = None;
+    }
     let Ok(st) = app.session.state() else { return };
     // Rebuild when the drawing changes, the zoom moves by more than 2x (tessellation band) or a
     // view leaves the area the list was built for.

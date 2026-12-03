@@ -97,3 +97,26 @@ fn print_opens_the_plot_dialog_but_json_plot_never_does() {
     assert!(app.ui.dialog.is_none());
     assert_eq!(picks.get(), 0);
 }
+
+#[test]
+fn dimstyle_opens_the_manager() {
+    let (mut app, _) = app();
+    app.cmdline("DIMSTYLE");
+    assert_eq!(app.ui.dialog.as_deref(), Some("dimstyle"), "typed DIMSTYLE opens the manager");
+    app.ui.dialog = None;
+    app.cmdline("DST");
+    assert_eq!(app.ui.dialog.as_deref(), Some("dimstyle"), "typed alias DST opens it too");
+    app.ui.dialog = None;
+    app.cmdline("D");
+    assert_eq!(app.ui.dialog.as_deref(), Some("dimstyle"), "typed alias D opens it too");
+    app.ui.dialog = None;
+    menus::activate(&mut app, "dimstyle");
+    assert_eq!(app.ui.dialog.as_deref(), Some("dimstyle"));
+    app.ui.dialog = None;
+    menus::activate(&mut app, "dimstyle.dimension");
+    assert_eq!(app.ui.dialog.as_deref(), Some("dimstyle"), "Dimension menu item opens it too");
+    app.ui.dialog = None;
+    // JSON calls with a style name never open the dialog.
+    let _ = app.run("dimstyle", json!({ "name": "Standard" }));
+    assert!(app.ui.dialog.is_none(), "JSON dimstyle never opens the dialog");
+}
