@@ -440,6 +440,15 @@ pub(crate) fn in_window(d: &Drawing, e: &Entity, known: Option<Bounds2>, bx: &Bo
     {
         return true;
     }
+    // A crossing window inside a hatch's fill selects the hatch, like a solid: pattern
+    // strokes alone would miss a sparse pattern or a solid fill that the box does not touch
+    // on an edge.
+    if let EntityKind::Hatch(h) = &e.kind {
+        let loops = draftcraft_render::hatch_fill_loops(h, tol);
+        if bx.corners().iter().any(|c| loops.iter().filter(|l| point_in_polygon(l, *c)).count() % 2 == 1) {
+            return true;
+        }
+    }
     // SOLID/TRACE are filled polygons. A crossing window wholly within the
     // fill must select them even when it does not touch their outline. Check
     // the polygon, not just its bounding rectangle (which can cover empty
@@ -882,5 +891,19 @@ mod hatch_pattern_pick_tests {
         // Ignore style fills over the island.
         let d = solid_hatch(loops(), 2);
         assert!(pick(&d, &Space::Model, Vec2::new(5.0, 5.0), 0.05).is_some());
+    }
+
+    #[test]
+    fn crossing_window_inside_a_hatch_fill_selects_it() {
+        let inside = Bounds2::new(Vec2::new(2.0, 2.0), Vec2::new(3.0, 3.0));
+        for d in [solid_hatch(vec![square(0.0, 10.0, true)], 0), ansi31_hatch(vec![square(0.0, 10.0, true)])] {
+            let hs = select_window(&d, &Space::Model, inside, true);
+            assert_eq!(hs.len(), 1, "crossing a hatch's fill should select it: {hs:?}");
+            assert!(select_window(&d, &Space::Model, inside, false).is_empty(), "a window wholly inside the fill is not a window selection");
+        }
+        // A crossing box in the empty island does not select a normal-style hatch.
+        let d = solid_hatch(vec![square(0.0, 10.0, true), square(4.0, 6.0, false)], 0);
+        let island = Bounds2::new(Vec2::new(4.4, 4.4), Vec2::new(5.6, 5.6));
+        assert!(select_window(&d, &Space::Model, island, true).is_empty());
     }
 }

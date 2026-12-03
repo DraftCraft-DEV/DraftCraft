@@ -719,7 +719,12 @@ pub(crate) fn previewed_objects(hover: Option<Handle>, window: &[Handle], sel: &
 /// drawing or the settings that say what it previews have changed since the last time (a
 /// window over many objects isn't worked out again every frame the cursor rests).
 fn update_window_preview(app: &mut CadApp, inside: bool, raw_world: Option<Vec2>) {
-    let (Some(pw), Some(w), true) = (app.session.pending_window, raw_world, inside) else {
+    let Some(w) = raw_world.filter(|_| inside) else {
+        app.canvas.window_preview.clear();
+        app.canvas.window_preview_key = None;
+        return;
+    };
+    let Some((corner, crossing)) = app.session.open_selection_window(w) else {
         app.canvas.window_preview.clear();
         app.canvas.window_preview_key = None;
         return;
@@ -728,8 +733,8 @@ fn update_window_preview(app: &mut CadApp, inside: bool, raw_world: Option<Vec2>
         use std::hash::{Hash, Hasher};
         let mut h = std::collections::hash_map::DefaultHasher::new();
         let s = &app.session.settings;
-        [w.x, w.y, pw.corner.x, pw.corner.y].map(f64::to_bits).hash(&mut h);
-        (pw.during_command, s.selectionpreview, s.previewfilter, s.pickstyle).hash(&mut h);
+        [w.x, w.y, corner.x, corner.y].map(f64::to_bits).hash(&mut h);
+        (crossing, s.selectionpreview, s.previewfilter, s.pickstyle).hash(&mut h);
         if let Ok(st) = app.session.state() {
             (st.uid, st.revision, std::sync::Arc::as_ptr(&st.doc) as usize, st.view().twist.to_bits()).hash(&mut h);
         }
@@ -993,11 +998,17 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui) {
     }
     if app.canvas.drag_window && resp.drag_stopped_by(egui::PointerButton::Primary) {
         app.canvas.drag_window = false;
-        if app.session.pending_window.is_some()
+        if let Some(pw) = app.session.pending_window
             && let Some(end) = ui.input(|i| i.pointer.interact_pos())
         {
             let end = xf.to_world(end);
-            let done = if app.session.prompting() { app.session.input(Input::Point(end)) } else { app.session.idle_click(end, mods.shift) };
+            let done = if app.session.prompting() {
+                // Feed both corners to commands that own their window prompts (e.g. STRETCH).
+                let _ = app.session.input(Input::Point(pw.corner));
+                app.session.input(Input::Point(end))
+            } else {
+                app.session.idle_click(end, mods.shift)
+            };
             if let Err(e) = done {
                 app.session.echo(e.to_string());
             }
@@ -1273,11 +1284,14 @@ fn paint_canvas(frame: CanvasPaint<'_>) {
             }
         }
     }
-    // Pending selection window.
-    if let (Some(pw), Some(c)) = (app.session.pending_window, raw_world) {
+    // Pending selection window (press-and-drag, or STRETCH's first corner).
+    // Fill and stroke follow WINDOWAREACOLOR (left-to-right, blue by default) and
+    // CROSSINGAREACOLOR (right-to-left, green by default).
+    if let Some(c) = raw_world
+        && let Some((corner, crossing)) = app.session.open_selection_window(c)
+    {
         // The world box it selects (turned in a twisted view).
-        let corners = [pw.corner, Vec2::new(c.x, pw.corner.y), c, Vec2::new(pw.corner.x, c.y)].map(|q| xf.to_screen(q));
-        let crossing = app.session.window_is_crossing(pw.corner, c);
+        let corners = [corner, Vec2::new(c.x, corner.y), c, Vec2::new(corner.x, c.y)].map(|q| xf.to_screen(q));
         if let Some(fill) = selection_area_fill(&app.session.settings, crossing) {
             painter.add(Shape::convex_polygon(corners.to_vec(), fill, Stroke::NONE));
         }

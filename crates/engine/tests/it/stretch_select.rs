@@ -174,3 +174,38 @@ fn small_area_around_a_multiline_vertex_moves_it_at_a_large_scale() {
     s.execute("stretch", &json!({ "window": [[2995, 605], [3005, 615]], "delta": [0, -610] })).unwrap();
     assert_eq!(mline_points(&s), vec![(0.0, 0.0), (3000.0, 0.0), (3000.0, 2000.0)]);
 }
+
+#[test]
+fn stretch_starts_with_the_plain_select_objects_prompt() {
+    let mut s = Session::new();
+    s.start("stretch").unwrap();
+    assert_eq!(s.prompt_text(), "STRETCH Select objects:");
+    assert!(s.log.iter().all(|l| !l.contains("crossing-window") && !l.contains("crossing-polygon")), "{:?}", s.log);
+}
+
+#[test]
+fn stretch_window_preview_highlights_a_hatch_the_crossing_box_covers() {
+    let mut s = Session::new();
+    s.execute("rectang", &json!({ "p1": [0, 0], "p2": [10, 10] })).unwrap();
+    s.execute("hatch", &json!({ "points": [[5, 5]], "pattern": "SOLID" })).unwrap();
+    let hatch = s
+        .doc()
+        .unwrap()
+        .model
+        .iter()
+        .find_map(|e| match &e.kind {
+            EntityKind::Hatch(_) => Some(e.handle),
+            _ => None,
+        })
+        .expect("hatch");
+    s.start("stretch").unwrap();
+    // First corner in empty space, then preview a crossing window (cursor left of the corner)
+    // that covers the hatch's fill.
+    s.input(draftcraft_engine::Input::Point(Vec2::new(20.0, 20.0))).unwrap();
+    assert!(s.current_prompt().is_some_and(|p| p.message == "Specify opposite corner"));
+    let (corner, crossing) = s.open_selection_window(Vec2::new(2.0, 2.0)).expect("the opposite-corner window is open");
+    assert!(crossing, "right-to-left is a crossing window");
+    assert!((corner.x - 20.0).abs() < 1e-9 && (corner.y - 20.0).abs() < 1e-9);
+    let preview = s.window_preview(Vec2::new(2.0, 2.0));
+    assert!(preview.iter().any(|h| *h == hatch), "hatch should highlight during the window: {preview:?}");
+}
