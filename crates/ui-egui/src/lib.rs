@@ -59,6 +59,7 @@ pub mod menus;
 pub mod modal;
 pub mod opening;
 pub mod options;
+pub mod attachdialog;
 pub mod palettes;
 pub mod parametric;
 pub mod plotstyles;

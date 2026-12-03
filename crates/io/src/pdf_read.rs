@@ -92,6 +92,63 @@ pub fn rasterize(bytes: &[u8], index: usize, dpi: f64) -> Result<Raster> {
     Raster::new(r.width, r.height, r.bytes().to_vec()).ok_or_else(|| bad("the page could not be drawn"))
 }
 
+/// Page `index` (from 0) as pixels of a rectangle on the page, at `ppp` device pixels per point
+/// (`y` up from the lower-left corner, as in PDF user space). The output is capped by
+/// [`MAX_RASTER_SIDE`] and [`MAX_RASTER_PIXELS`].
+///
+/// `region` is `[x, y, w, h]` in points. The returned raster's [`Raster::source`] is the
+/// rectangle actually drawn (intersected with the page and snapped to pixels).
+pub fn rasterize_region(bytes: &[u8], index: usize, ppp: f64, region: [f64; 4]) -> Result<Raster> {
+    let pdf = open(bytes)?;
+    let page = page(&pdf, index)?;
+    let (pw, ph) = page.render_dimensions();
+    let (pw, ph) = (f64::from(pw), f64::from(ph));
+    let [x, y, w, h] = region;
+    if ![pw, ph, ppp, x, y, w, h].iter().all(|v| v.is_finite()) || pw <= 0.0 || ph <= 0.0 || ppp <= 0.0 || w <= 0.0 || h <= 0.0 {
+        return Err(bad("the view of the page is empty or invalid"));
+    }
+    // Intersect with the page, y up from the lower-left.
+    let x0 = x.max(0.0);
+    let y0 = y.max(0.0);
+    let x1 = (x + w).min(pw);
+    let y1 = (y + h).min(ph);
+    if x1 - x0 < 1e-9 || y1 - y0 < 1e-9 {
+        return Err(bad("the view does not meet the page"));
+    }
+    let mut scale = ppp.min(f64::from(MAX_RASTER_SIDE) / (x1 - x0).max(1e-9)).min(f64::from(MAX_RASTER_SIDE) / (y1 - y0).max(1e-9));
+    let area = MAX_RASTER_PIXELS as f64 / ((x1 - x0) * (y1 - y0)).max(1.0);
+    if scale * scale > area {
+        scale = area.sqrt();
+    }
+    scale = scale.max(0.01);
+    // Device pixels of the scaled page, y down from the top.
+    let dev_x = x0 * scale;
+    let dev_y = (ph - y1) * scale;
+    let dev_w = ((x1 - x0) * scale).ceil().max(1.0);
+    let dev_h = ((y1 - y0) * scale).ceil().max(1.0);
+    let width = (dev_w as u32).clamp(1, MAX_RASTER_SIDE);
+    let height = (dev_h as u32).clamp(1, MAX_RASTER_SIDE);
+    if u64::from(width) * u64::from(height) > MAX_RASTER_PIXELS {
+        return Err(bad("the view of the page is too large to draw"));
+    }
+    let cache = craft_pdf::raster::RenderCache::new();
+    let options = craft_pdf::raster::Options {
+        scale: [scale as f32, scale as f32],
+        size: Some([width, height]),
+        offset: [dev_x as f32, dev_y as f32],
+        background: [255, 255, 255, 255],
+        ..Default::default()
+    };
+    let r = craft_pdf::raster::render(page, &cache, &InterpreterSettings::default(), &options).map_err(bad)?;
+    // Snap the reported source rectangle to the pixels actually filled.
+    let src_w = f64::from(r.width) / scale;
+    let src_h = f64::from(r.height) / scale;
+    let src_y = (ph - (dev_y + f64::from(r.height)) / scale).max(0.0);
+    Raster::new(r.width, r.height, r.bytes().to_vec())
+        .map(|raster| raster.with_source(x0, src_y, src_w.min(pw - x0), src_h.min(ph - src_y)))
+        .ok_or_else(|| bad("the page could not be drawn"))
+}
+
 /// What [`import`] reads.
 #[derive(Clone, Copy, Debug)]
 pub struct ImportOptions {

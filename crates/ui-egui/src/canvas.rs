@@ -138,6 +138,11 @@ pub struct CanvasState {
     vp_hover: VpHighlight,
     /// Model space seen through the active MSPACE viewport (see [`VpContent`]).
     vp: VpContent,
+    /// The underlay view last seen (hash of zoom and window) and when it last changed: a
+    /// visible-region re-render waits until the view has settled.
+    underlay_seen: Option<(u64, std::time::Instant)>,
+    /// The underlay view last sent with a `view` rectangle to `pdfunderlay.refresh`.
+    underlay_done: Option<u64>,
     /// What a running command shows in place of the drawing (see [`OnlyList`]).
     only: OnlyList,
     /// Indices of infinite-line primitives in `list` (drawn on the CPU in GPU mode).

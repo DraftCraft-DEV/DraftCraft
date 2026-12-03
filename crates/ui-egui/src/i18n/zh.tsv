@@ -1520,6 +1520,8 @@ menu	View	视图
 	PDF Import	PDF 输入
 	PDF Underlay	PDF 参考底图
 	Underlay Layers	参考底图图层
+	Refresh PDF underlay rasters	刷新 PDF 参考底图光栅
+	PDF Underlay Thumbnail	PDF 参考底图缩略图
 	Adjust...	调整...
 	Close Text Editor	关闭文字编辑器
 	Image Adjust	图像调整

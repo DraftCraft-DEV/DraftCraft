@@ -312,6 +312,18 @@ fn draw_image(b: &mut Builder, ctx: &Ctx, i: &draftcraft_doc::Image, rgb: Ink, l
     if let Some(r) = raster {
         b.image(ctx, rgb, i, r);
     }
+    // A sharp view tile covers only part of the page; draw it over the same underlay.
+    if i.display & 1 != 0 && i.underlay.is_some() {
+        let vkey = format!("{}#view", i.raster_key());
+        if let Some(r) = ctx.d.rasters.get(&vkey)
+            && let Some((x, y, w, h)) = r.source()
+        {
+            let mut tile = i.clone();
+            tile.insert = (i.insert.xy() + i.u.xy() * x + i.v.xy() * y).to3(i.insert.z);
+            tile.size = Vec2::new(w, h);
+            b.image(ctx, rgb, &tile, r);
+        }
+    }
     b.polyline(ctx, rgb, lw, &[o, o + u, o + u + v, o + v, o]);
     if raster.is_none() {
         b.polyline(ctx, rgb, lw, &[o, o + u + v]);
