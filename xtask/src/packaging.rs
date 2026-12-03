@@ -22,7 +22,7 @@ mod tests {
         &tag[at..at + tag[at..].find('"').unwrap()]
     }
 
-    /// `packaging/dev-family.json`: the identity each app of the dev family has on a computer.
+    /// `packaging/dev-family.json`: the identity each app of the DEV family has on a computer.
     fn family() -> serde_json::Value {
         serde_json::from_str(&read("packaging/dev-family.json")).unwrap()
     }
@@ -74,7 +74,7 @@ mod tests {
             .collect()
     }
 
-    /// The first time two dev-family apps shared an installer identity, each removed the other (#35).
+    /// The first time two DEV-family apps shared an installer identity, each removed the other (#35).
     /// No identity value may belong to two apps, whatever the kind: upgrade code, component GUID,
     /// registry key, ProgID, bundle id, Linux id, package, settings folder, token or URL scheme.
     #[test]
