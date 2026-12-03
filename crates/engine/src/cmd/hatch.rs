@@ -4,6 +4,9 @@ mod patfile;
 pub use patfile::{PatternChoice, pattern_choices};
 pub(super) use patfile::{lines_for, run_patterns};
 
+use std::cell::RefCell;
+use std::time::Instant;
+
 use draftcraft_color::Color;
 use draftcraft_doc::{Drawing, Entity, EntityKind, Gradient, Handle, Hatch, HatchLoop, Space, entity_bounds};
 use draftcraft_geom::{Bounds2, PolyVertex, Polyline, Vec2, point_in_polygon};
@@ -322,6 +325,7 @@ struct HatchSettings {
     angle: f64,
     gradient: Option<Gradient>,
     associative: bool,
+    background: Option<Color>,
     /// HPSEPARATE: one hatch per picked point or selected object.
     separate: bool,
     origin: Vec2,
@@ -336,6 +340,8 @@ impl HatchSettings {
             1.0,
             0.0,
         ));
+        let bg_idx = s.doc().map_or(-1, |d| d.header.i64("HPBACKGROUNDCOLOR", -1));
+        let background = (0..=256).contains(&bg_idx).then(|| Color::from_aci(bg_idx as i16));
         let pattern = str_param(p, "pattern").map(str::to_ascii_uppercase).unwrap_or(hdr.0);
         let g = gradient.then(|| Gradient {
             name: str_param(p, "name").and_then(gradient_name).unwrap_or("LINEAR").to_string(),
@@ -350,6 +356,7 @@ impl HatchSettings {
             angle: p.get("angle").and_then(Value::as_f64).map(f64::to_radians).unwrap_or(hdr.2),
             gradient: g,
             associative: bool_or(p, "associative", s.doc().map_or(true, |d| d.header.i64("HPASSOC", 1) != 0)),
+            background,
             separate: bool_or(p, "separate", s.doc().is_ok_and(|d| d.header.i64("HPSEPARATE", 0) != 0)),
             origin: point_param(p, "origin").filter(|o| o.is_finite()).unwrap_or_else(|| {
                 s.doc().ok().and_then(|d| d.header.point("HPORIGIN")).map(|o| o.xy()).filter(|o| o.is_finite()).unwrap_or(Vec2::ZERO)
@@ -382,7 +389,7 @@ impl HatchSettings {
             style: self.style,
             elevation: 0.0,
             gradient: self.gradient.clone(),
-            background: None,
+            background: self.background,
             pattern_lines: patfile::lines_for(&self.pattern),
         })
     }
@@ -426,6 +433,29 @@ fn make(s: &mut Session, p: &Value, gradient: bool) -> Result<Value> {
     let hs = add_hatches(s, &st, groups)?;
     let hex: Vec<String> = hs.iter().map(|h| h.hex()).collect();
     Ok(json!({ "handle": hex.first(), "handles": hex }))
+}
+
+/// Whether `p` lies inside a tessellated hatch loop.
+fn point_in_loop(l: &HatchLoop, p: Vec2) -> bool {
+    let pts = Polyline { vertices: l.vertices.clone(), closed: true }.tessellate(1e-6);
+    !pts.is_empty() && point_in_polygon(&pts, p)
+}
+
+/// The topmost hatch entity in the current space whose outer loop contains `p`.
+fn hatch_entity_at(s: &Session, p: Vec2) -> Option<draftcraft_doc::Entity> {
+    let d = s.doc().ok()?;
+    let store = d.space(&s.space())?;
+    let mut found = None;
+    for e in store.iter() {
+        if !d.is_visible(e) {
+            continue;
+        }
+        let EntityKind::Hatch(h) = &e.kind else { continue };
+        if h.loops.iter().any(|l| l.outer && point_in_loop(l, p)) && !h.loops.iter().any(|l| !l.outer && point_in_loop(l, p)) {
+            found = Some(e.as_ref().clone());
+        }
+    }
+    found
 }
 
 /// True when two loops have the same vertex sequence (ignoring cyclic shift and winding order).
@@ -580,6 +610,21 @@ enum HatchAsk {
     Origin,
 }
 
+/// Last hover-preview boundary lookup, so moving inside the same area does not re-trace.
+struct HoverCache {
+    at: Vec2,
+    /// `Some` when a boundary was found at `at` (or a later point still inside it).
+    loops: Option<Vec<HatchLoop>>,
+    ents: usize,
+    at_time: Option<Instant>,
+}
+
+impl Default for HoverCache {
+    fn default() -> Self {
+        Self { at: Vec2::ZERO, loops: None, ents: 0, at_time: None }
+    }
+}
+
 struct HatchM {
     gradient: bool,
     settings: HatchSettings,
@@ -591,6 +636,11 @@ struct HatchM {
     properties: bool,
     /// "Select objects" mode instead of "Pick internal point"; the next HATCH starts in it again.
     selecting: bool,
+    /// Click an already-picked area to drop it from the pending hatch.
+    removing: bool,
+    /// Click an existing hatch to copy its pattern, scale, angle and colour.
+    matching: bool,
+    hover: RefCell<HoverCache>,
 }
 
 impl HatchM {
@@ -602,13 +652,109 @@ impl HatchM {
             asking: None,
             properties: false,
             selecting: s.last_used.hatch_select,
+            removing: false,
+            matching: false,
+            hover: RefCell::new(HoverCache::default()),
         }
     }
     fn set_mode(&mut self, s: &mut Session, selecting: bool) {
         self.selecting = selecting;
         s.last_used.hatch_select = selecting;
+        self.removing = false;
+        self.matching = false;
+    }
+
+    fn space_ents(s: &Session) -> usize {
+        s.doc().ok().and_then(|d| d.space(&s.space()).map(|st| st.len())).unwrap_or(0)
+    }
+
+    /// Boundary loops around `c` when the cursor is inside a closed area, reused while it stays
+    /// there. Misses are throttled so a large plan is not re-traced every frame.
+    fn hover_loops(&self, s: &Session, c: Vec2) -> Vec<HatchLoop> {
+        let ents = Self::space_ents(s);
+        let now = Instant::now();
+        {
+            let g = self.hover.borrow();
+            if g.ents == ents {
+                if let Some(loops) = &g.loops
+                    && loops.iter().any(|l| l.outer && point_in_loop(l, c))
+                {
+                    return loops.clone();
+                }
+                if let Some(t) = g.at_time {
+                    let moved = (c - g.at).len();
+                    let ext = s.doc().ok().map(|d| d.extents(&s.space()));
+                    let span = ext.map(|e| (e.width() + e.height()).max(1e-6)).unwrap_or(1.0);
+                    // A recent miss: skip a re-trace for tiny moves (jitter) or within ~50 ms.
+                    if g.loops.is_none() && (moved < span * 1e-4 || now.duration_since(t).as_millis() < 50) {
+                        return Vec::new();
+                    }
+                }
+            }
+        }
+        let found = loops_at(s, c).ok();
+        let mut g = self.hover.borrow_mut();
+        g.at = c;
+        g.loops = found.clone();
+        g.ents = ents;
+        g.at_time = Some(now);
+        found.unwrap_or_default()
+    }
+
+    /// Drop the picked group that contains `p`.
+    fn remove_at(&mut self, p: Vec2) -> bool {
+        if let Some(i) = self.loops.iter().position(|g| g.iter().any(|l| l.outer && point_in_loop(l, p))) {
+            self.loops.remove(i);
+            true
+        } else {
+            false
+        }
+    }
+
+    /// Copy pattern, scale, angle, colour, transparency, background, associativity and island
+    /// style from the hatch under `p` into the current HP* settings.
+    fn match_at(&mut self, s: &mut Session, p: Vec2) -> Result<bool> {
+        let Some(e) = hatch_entity_at(s, p) else { return Ok(false) };
+        let EntityKind::Hatch(h) = &e.kind else { return Ok(false) };
+        self.settings.pattern = h.pattern.clone();
+        self.settings.scale = h.scale;
+        self.settings.angle = h.angle;
+        self.settings.associative = h.associative;
+        self.settings.style = h.style;
+        self.settings.background = h.background;
+        self.settings.origin = h.origin;
+        let header = &mut s.doc_mut()?.header;
+        header.set_str("HPNAME", &h.pattern);
+        header.set_f64("HPSCALE", h.scale);
+        header.set_f64("HPANG", h.angle);
+        header.set_i64("HPASSOC", i64::from(h.associative));
+        header.set_i64("HPISLANDDETECTION", i64::from(h.style));
+        header.set("HPORIGIN", draftcraft_doc::HVal::Point(h.origin.to3(0.0)));
+        let bg = h.background.map(Color::to_aci).map(i64::from).unwrap_or(-1);
+        header.set_i64("HPBACKGROUNDCOLOR", bg);
+        header.set_i64("HPANNOTATIVE", i64::from(!e.common.anno_scales.is_empty()));
+        header.set("CECOLOR", draftcraft_doc::HVal::Int(i64::from(e.common.color.to_aci())));
+        let trans = match e.common.transparency {
+            draftcraft_doc::Transparency::Percent(n) => {
+                let _ = crate::sysvars::set(s, "CETRANSPARENCY", &json!(n));
+            }
+            draftcraft_doc::Transparency::ByBlock => {
+                let _ = crate::sysvars::set(s, "CETRANSPARENCY", &json!("ByBlock"));
+            }
+            _ => {
+                let _ = crate::sysvars::set(s, "CETRANSPARENCY", &json!("ByLayer"));
+            }
+        };
+        let _ = trans;
+        self.settings = HatchSettings::from(s, &Value::Null, self.gradient);
+        Ok(true)
+    }
+    /// Take up HP* changes made while the command runs (the Hatch Creation window sets them).
+    fn refresh(&mut self, s: &Session) {
+        self.settings = HatchSettings::from(s, &Value::Null, self.gradient);
     }
     fn finish(&mut self, s: &mut Session) -> Result<Step> {
+        self.refresh(s);
         add_hatches(s, &self.settings, std::mem::take(&mut self.loops))?;
         Ok(Step::Done)
     }
@@ -696,6 +842,20 @@ impl Interactive for HatchM {
         Ok(Step::Continue)
     }
     fn prompt(&self, s: &Session) -> Prompt {
+        if self.matching {
+            return Prompt::new("Select hatch object to copy properties from", Accept::POINT).kw(&[
+                "picK internal point",
+                "Select objects",
+                "Remove",
+            ]);
+        }
+        if self.removing {
+            return Prompt::new("Select hatch to be removed from boundary definition", Accept::POINT).kw(&[
+                "picK internal point",
+                "Select objects",
+                "Undo",
+            ]);
+        }
         // The sub-prompts offer the current value: Enter keeps it.
         match self.asking {
             Some(HatchAsk::Pattern) => {
@@ -723,25 +883,30 @@ impl Interactive for HatchM {
             return picker(Prompt::new("Select objects", Accept::SELECT).kw(&[
                 "picK internal point",
                 "Undo",
+                "Remove",
                 "seTtings",
                 "sCale",
                 "Angle",
                 "Origin",
                 "sEparate",
+                "Match properties",
             ]));
         }
         picker(Prompt::new("Pick internal point", Accept::POINT).kw(&[
             "Select objects",
             "Undo",
+            "Remove",
             "seTtings",
             "Pattern",
             "sCale",
             "Angle",
             "Origin",
             "sEparate",
+            "Match properties",
         ]))
     }
     fn input(&mut self, s: &mut Session, i: Input) -> Result<Step> {
+        self.refresh(s);
         if let Some(a) = self.asking.take() {
             let taken = match &i {
                 Input::Point(p) if a == HatchAsk::Origin => {
@@ -759,6 +924,23 @@ impl Interactive for HatchM {
             return Ok(Step::Continue);
         }
         match i {
+            Input::Point(p) if self.matching => {
+                if self.match_at(s, p)? {
+                    s.echo("Hatch properties copied.");
+                    self.matching = false;
+                } else {
+                    s.echo("A hatch object was not found.");
+                }
+                Ok(Step::Continue)
+            }
+            Input::Point(p) if self.removing => {
+                if self.remove_at(p) {
+                    s.echo("Boundary removed.");
+                } else {
+                    s.echo("Valid hatch boundary not found.");
+                }
+                Ok(Step::Continue)
+            }
             Input::Point(p) if !self.selecting => {
                 match loops_at(s, p) {
                     Ok(l) => {
@@ -787,14 +969,44 @@ impl Interactive for HatchM {
                 match k.as_str() {
                     "Select objects" => self.set_mode(s, true),
                     "picK internal point" => self.set_mode(s, false),
-                    "Undo" => self.loops.clear(),
+                    "Undo" => {
+                        self.loops.clear();
+                        self.removing = false;
+                    }
+                    "Remove" => {
+                        self.matching = false;
+                        if self.loops.is_empty() {
+                            s.echo("No boundary to remove.");
+                            self.removing = false;
+                        } else {
+                            self.removing = true;
+                        }
+                    }
+                    "Match properties" => {
+                        self.removing = false;
+                        self.matching = true;
+                    }
                     "Pattern" | "seTtings" => {
                         self.asking = Some(HatchAsk::Pattern);
                         self.properties = !self.gradient;
+                        self.removing = false;
+                        self.matching = false;
                     }
-                    "sCale" => self.asking = Some(HatchAsk::Scale),
-                    "Angle" => self.asking = Some(HatchAsk::Angle),
-                    "Origin" => self.asking = Some(HatchAsk::Origin),
+                    "sCale" => {
+                        self.asking = Some(HatchAsk::Scale);
+                        self.removing = false;
+                        self.matching = false;
+                    }
+                    "Angle" => {
+                        self.asking = Some(HatchAsk::Angle);
+                        self.removing = false;
+                        self.matching = false;
+                    }
+                    "Origin" => {
+                        self.asking = Some(HatchAsk::Origin);
+                        self.removing = false;
+                        self.matching = false;
+                    }
                     "sEparate" => {
                         self.settings.separate = !self.settings.separate;
                         s.doc_mut()?.header.set_i64("HPSEPARATE", i64::from(self.settings.separate));
@@ -814,11 +1026,20 @@ impl Interactive for HatchM {
             _ => Ok(Step::Continue),
         }
     }
-    fn preview(&self, _s: &Session, _c: Vec2) -> Vec<EntityKind> {
-        if self.loops.is_empty() {
+    fn preview(&self, s: &Session, c: Vec2) -> Vec<EntityKind> {
+        let mut groups = self.loops.clone();
+        // Live fill under the cursor while "Pick internal point" is waiting, before any click.
+        if !self.selecting && !self.removing && !self.matching && self.asking.is_none() && c.is_finite() {
+            let hover = self.hover_loops(s, c);
+            if !hover.is_empty() && !groups.iter().any(|g| g.len() == hover.len() && g.iter().zip(&hover).all(|(a, b)| same_loop(a, b))) {
+                groups.push(hover);
+            }
+        }
+        if groups.is_empty() {
             return Vec::new();
         }
-        vec![self.settings.hatch(self.loops.iter().flatten().cloned().collect())]
+        let st = HatchSettings::from(s, &Value::Null, self.gradient);
+        if st.separate { groups.into_iter().map(|g| st.hatch(g)).collect() } else { vec![st.hatch(groups.into_iter().flatten().collect())] }
     }
 }
 
@@ -1054,5 +1275,116 @@ mod tests {
         s.execute("gradient", &json!({ "points": [[2, 2], [8, 8]], "color1": "1", "color2": "3" })).unwrap();
         let (_, hg) = only_hatch(&s);
         assert_eq!(hg.loops.len(), 1, "gradient with repeated picks in same region must deduplicate loops");
+    }
+
+    fn hatch_preview(s: &Session, c: Vec2) -> Vec<Hatch> {
+        s.preview(c).into_iter().filter_map(|e| if let EntityKind::Hatch(h) = e.kind { Some(h) } else { None }).collect()
+    }
+
+    #[test]
+    fn preview_fills_a_closed_area_under_the_cursor_before_a_click() {
+        let mut s = Session::new();
+        s.execute("rectang", &json!({ "p1": [0, 0], "p2": [10, 10] })).unwrap();
+        s.start("hatch").unwrap();
+        let inside = hatch_preview(&s, Vec2::new(5.0, 5.0));
+        assert_eq!(inside.len(), 1, "a hover inside the rectangle previews the hatch");
+        assert!(!inside[0].loops.is_empty());
+        assert!(hatch_preview(&s, Vec2::new(50.0, 50.0)).is_empty(), "outside the rectangle there is no fill");
+        // Nothing has been committed yet.
+        assert!(s.doc().unwrap().model.iter().all(|e| !matches!(e.kind, EntityKind::Hatch(_))));
+        // Click adds the area; Enter commits it.
+        s.input(Input::Point(Vec2::new(5.0, 5.0))).unwrap();
+        s.input(Input::Enter).unwrap();
+        assert!(s.running.is_none());
+        only_hatch(&s);
+    }
+
+    #[test]
+    fn preview_takes_up_scale_angle_and_pattern_at_once() {
+        let mut s = Session::new();
+        s.execute("rectang", &json!({ "p1": [0, 0], "p2": [20, 20] })).unwrap();
+        s.start("hatch").unwrap();
+        s.execute("setvar", &json!({ "name": "HPNAME", "value": "ANSI37" })).unwrap();
+        s.execute("setvar", &json!({ "name": "HPSCALE", "value": 2.5 })).unwrap();
+        s.execute("setvar", &json!({ "name": "HPANG", "value": 45.0 })).unwrap();
+        let h = &hatch_preview(&s, Vec2::new(10.0, 10.0))[0];
+        assert_eq!(h.pattern, "ANSI37");
+        assert!((h.scale - 2.5).abs() < 1e-9, "scale {}", h.scale);
+        // HPANG is stored in radians; SETVAR accepts degrees.
+        assert!((h.angle - 45f64.to_radians()).abs() < 1e-9, "angle {}", h.angle);
+    }
+
+    #[test]
+    fn preview_keeps_a_clicked_area_and_adds_the_one_under_the_cursor() {
+        let mut s = Session::new();
+        s.execute("rectang", &json!({ "p1": [0, 0], "p2": [10, 10] })).unwrap();
+        s.execute("rectang", &json!({ "p1": [20, 0], "p2": [30, 10] })).unwrap();
+        s.start("hatch").unwrap();
+        s.input(Input::Point(Vec2::new(5.0, 5.0))).unwrap();
+        // Still over the first rectangle: one preview (the clicked area, not doubled).
+        let over_first = hatch_preview(&s, Vec2::new(6.0, 6.0));
+        assert_eq!(over_first.len(), 1);
+        assert_eq!(over_first[0].loops.iter().filter(|l| l.outer).count(), 1);
+        // Over the second rectangle: the clicked area plus the hover.
+        let over_second = hatch_preview(&s, Vec2::new(25.0, 5.0));
+        assert_eq!(over_second.len(), 1);
+        assert_eq!(over_second[0].loops.iter().filter(|l| l.outer).count(), 2);
+    }
+
+    #[test]
+    fn remove_drops_a_clicked_pending_area() {
+        let mut s = Session::new();
+        s.execute("rectang", &json!({ "p1": [0, 0], "p2": [10, 10] })).unwrap();
+        s.execute("rectang", &json!({ "p1": [20, 0], "p2": [30, 10] })).unwrap();
+        s.start("hatch").unwrap();
+        s.input(Input::Point(Vec2::new(5.0, 5.0))).unwrap();
+        s.input(Input::Point(Vec2::new(25.0, 5.0))).unwrap();
+        s.input(Input::Keyword("Remove".into())).unwrap();
+        s.input(Input::Point(Vec2::new(5.0, 5.0))).unwrap();
+        s.input(Input::Enter).unwrap();
+        let h = only_hatch(&s).1;
+        // Only the second rectangle remains.
+        let outers = h.loops.iter().filter(|l| l.outer).count();
+        assert_eq!(outers, 1);
+        assert!(h.loops.iter().any(|l| l.vertices.iter().any(|v| (v.p.x - 20.0).abs() < 1e-6)));
+    }
+
+    #[test]
+    fn match_properties_copies_pattern_scale_and_angle() {
+        let mut s = Session::new();
+        s.execute("rectang", &json!({ "p1": [0, 0], "p2": [10, 10] })).unwrap();
+        s.execute("hatch", &json!({ "points": [[5, 5]], "pattern": "BRICK", "scale": 3.0, "angle": 15.0 })).unwrap();
+        s.execute("rectang", &json!({ "p1": [20, 0], "p2": [30, 10] })).unwrap();
+        s.start("hatch").unwrap();
+        s.input(Input::Keyword("Match properties".into())).unwrap();
+        s.input(Input::Point(Vec2::new(5.0, 5.0))).unwrap();
+        let h = &hatch_preview(&s, Vec2::new(25.0, 5.0))[0];
+        assert_eq!(h.pattern, "BRICK");
+        assert!((h.scale - 3.0).abs() < 1e-9);
+        assert!((h.angle - 15f64.to_radians()).abs() < 1e-9);
+    }
+
+    #[test]
+    #[ignore = "needs the near-first boundary search from the HATCH progressive-search PR (#4)"]
+    fn hover_preview_reuses_a_boundary_on_a_busy_drawing() {
+        let mut s = Session::new();
+        s.execute("rectang", &json!({ "p1": [0, 0], "p2": [10, 10] })).unwrap();
+        // Far-away mass of segments that would trip a global trace; the near-first search and
+        // the hover cache must still leave the nearby rectangle hatchable at interactive rates.
+        let mut vertices = Vec::new();
+        for i in 0..=draftcraft_geom::region::MAX_SEGMENTS + 200 {
+            vertices.push(PolyVertex::new(Vec2::new(100_000.0 + i as f64, 100_000.0)));
+        }
+        let poly = draftcraft_doc::LwPolyline { vertices, closed: false, const_width: 0.0, elevation: 0.0, plinegen: false };
+        s.doc_mut().unwrap().add(&Space::Model, draftcraft_doc::Common::default(), EntityKind::LwPolyline(poly)).unwrap();
+        s.start("hatch").unwrap();
+        let start = Instant::now();
+        for i in 0..40 {
+            let c = Vec2::new(5.0 + (i as f64) * 0.01, 5.0);
+            assert_eq!(hatch_preview(&s, c).len(), 1, "iteration {i}");
+        }
+        let elapsed = start.elapsed();
+        assert!(elapsed.as_millis() < 2000, "40 hovers inside one region took {elapsed:?}");
+        assert!(hatch_preview(&s, Vec2::new(50.0, 50.0)).is_empty());
     }
 }

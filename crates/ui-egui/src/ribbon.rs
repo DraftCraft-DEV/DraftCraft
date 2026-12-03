@@ -1441,9 +1441,15 @@ fn ribbon(app: &mut CadApp, ui: &mut egui::Ui, area: Rect, out: &mut Out) {
         return;
     }
     let Some(tab) = tabs.get(active).copied() else { return };
+    let body = Rect::from_min_max(pos2(area.left(), body_top + 2.0), pos2(area.right(), area.bottom() - 2.0));
+
+    // Hatch Creation has its own body (gallery, colour, scale, angle, …), not only command buttons.
+    if tab.name == context::HATCH_CREATION {
+        crate::hatchbar::ribbon_body(app, ui, body);
+        return;
+    }
 
     let (compacts, widths, small, collapsed) = fit_panels(&p, tab, area.width() - 8.0);
-    let body = Rect::from_min_max(pos2(area.left(), body_top + 2.0), pos2(area.right(), area.bottom() - 2.0));
     let clip = p.with_clip_rect(body);
     // Panels, and the columns and buttons in them, from the right in a right-to-left interface.
     let rtl = ui.style().right_to_left;
