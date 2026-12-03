@@ -21,6 +21,7 @@ How to write it (see AGENTS.md):
 - Arabic, Hebrew, Persian, Urdu, Pashto and Dhivehi lay the interface out right to left: menus open to the left, window close buttons and scroll bars move to the left, and dialogs line up on the right. The drawing, numbers and what you type at the command line stay left to right.
 
 ### Improved
+- A point typed with a height (`x,y,z`) now sets the height of a CIRCLE, ARC or PLINE, and COPY and MOVE carry the height difference between their two points. They used to drop it.
 - The workspace menus show 3D Modeling greyed out, with a note that 3D solids are not available in this build yet.
 - Binary DXF files from AutoCAD R12 and earlier now open.
 - Opening large DXF files uses much less memory and is faster.

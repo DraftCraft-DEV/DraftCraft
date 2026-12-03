@@ -25,6 +25,8 @@ pub(super) struct SelectThen {
     sel: SelectPhase,
     objs: Vec<Handle>,
     pts: Vec<Vec2>,
+    /// The Z of the base point when it was typed with one (`x,y,z`).
+    base_z: f64,
     reference: bool,
     /// ROTATE Reference: the reference angle (radians), once known. Its first point, and the
     /// first of the two new-angle points, are kept in `ref_from`.
@@ -50,6 +52,7 @@ impl SelectThen {
             sel: SelectPhase::default(),
             objs: Vec::new(),
             pts: Vec::new(),
+            base_z: 0.0,
             reference: false,
             ref_angle: None,
             ref_points: false,
@@ -416,24 +419,27 @@ impl Interactive for SelectThen {
                 Ok(Step::Done)
             }
             (_, 0, Input::Point(p)) => {
+                self.base_z = s.point_z.unwrap_or(0.0);
                 self.pts.push(p);
                 Ok(Step::Continue)
             }
             (Op::Move, 1, Input::Point(p)) => {
                 let d = p - self.pts[0];
-                transform_entities(s, &self.objs, &Mat3::translate(d), false)?;
+                let dz = s.point_z.map_or(0.0, |z| z - self.base_z);
+                translate_objects(s, &self.objs, d, dz, false)?;
                 s.set_selection(Vec::new());
                 Ok(Step::Done)
             }
             (Op::Move, 1, Input::Enter) => {
                 let d = self.pts[0];
-                transform_entities(s, &self.objs, &Mat3::translate(d), false)?;
+                translate_objects(s, &self.objs, d, self.base_z, false)?;
                 s.set_selection(Vec::new());
                 Ok(Step::Done)
             }
             (Op::Copy, _, Input::Point(p)) => {
                 let d = p - self.pts[0];
-                transform_entities(s, &self.objs, &Mat3::translate(d), true)?;
+                let dz = s.point_z.map_or(0.0, |z| z - self.base_z);
+                translate_objects(s, &self.objs, d, dz, true)?;
                 Ok(Step::Continue)
             }
             (Op::Copy, _, Input::Enter) => {
@@ -554,6 +560,20 @@ impl Interactive for SelectThen {
     }
 }
 
+/// Move or copy `hs` by `d` in the plane and `dz` along Z. Without a Z it is the flat move as
+/// ever; with one the objects that can leave the XY plane do, and the report names the others.
+fn translate_objects(s: &mut Session, hs: &[draftcraft_doc::Handle], d: Vec2, dz: f64, copy: bool) -> Result<()> {
+    if dz == 0.0 || !dz.is_finite() {
+        return transform_entities(s, hs, &Mat3::translate(d), copy).map(|_| ());
+    }
+    let m = draftcraft_geom::Mat4::translation(draftcraft_geom::Vec3 { x: d.x, y: d.y, z: dz });
+    let (_, left) = crate::cmd::modify3d::transform3_entities(s, hs, &m, copy)?;
+    if left > 0 {
+        s.echo(format!("{left} object(s) can't leave the XY plane yet (text, dimensions, hatches, block references…) and were left as they were."));
+    }
+    Ok(())
+}
+
 /// MOVE and COPY: [`SelectThen`], plus the Displacement option at the base point prompt
 /// (the keyword, or Enter): the typed point is the displacement itself.
 pub(super) struct DisplaceM {
@@ -594,8 +614,9 @@ impl Interactive for DisplaceM {
                 Input::Enter => Vec2::ZERO,
                 _ => return Ok(Step::Continue),
             };
-            if d != Vec2::ZERO {
-                transform_entities(s, &self.inner.objs, &Mat3::translate(d), self.inner.op == Op::Copy)?;
+            let dz = s.point_z.unwrap_or(0.0);
+            if d != Vec2::ZERO || dz != 0.0 {
+                translate_objects(s, &self.inner.objs, d, dz, self.inner.op == Op::Copy)?;
             }
             s.set_selection(Vec::new());
             return Ok(Step::Done);
