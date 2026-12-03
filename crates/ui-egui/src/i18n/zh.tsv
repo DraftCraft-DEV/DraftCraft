@@ -610,7 +610,6 @@
 	Specify on screen	在屏幕上指定
 	Uniform	等比
 	Repeat Placement	重复放置
-	Blocks Palette	块面板
 	Real name	真实姓名
 	Realtime	实时
 	Reassociate Dimensions	重新关联标注
@@ -1864,6 +1863,7 @@ menu	CAD Standards	CAD 标准
 	Z	Z
 	Unnamed	未命名
 	Explode Text	分解文本
+	Hatch Creation	图案填充创建
 	Close Hatch Creation	关闭图案填充创建
 	Hatch Library	填充图案库
 	Hatch and Gradient dialog…	填充和渐变对话框…
