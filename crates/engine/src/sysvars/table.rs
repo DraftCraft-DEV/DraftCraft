@@ -100,6 +100,10 @@ fn toggle(name: &str) -> Option<&'static Toggle> {
     SETTINGS.iter().find(|(n, _, _)| *n == name)
 }
 
+pub(super) fn names() -> impl Iterator<Item = &'static str> {
+    HEADER.iter().map(|(n, _, _)| *n).chain(SETTINGS.iter().map(|(n, _, _)| *n))
+}
+
 /// Whether `name` (upper case) is a table variable SETVAR can't change.
 pub(super) fn is_read_only(name: &str) -> bool {
     header_var(name).is_some_and(|(_, k, _)| matches!(k, Kind::ReadOnlyStr))

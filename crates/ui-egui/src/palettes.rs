@@ -833,7 +833,38 @@ pub(crate) fn properties_section(app: &mut CadApp, ui: &mut egui::Ui) {
                 }
             });
         });
-        prop_row(ui, "Transparency", |ui| unavailable(ui, "ByLayer"));
+        let tr = match draftcraft_engine::sysvars::get(&app.session, "CETRANSPARENCY") {
+            Some(Value::Number(n)) => n.to_string(),
+            Some(Value::String(s)) if s.eq_ignore_ascii_case("BYBLOCK") => "ByBlock".to_string(),
+            _ => "ByLayer".to_string(),
+        };
+        prop_row(ui, "Transparency", |ui| {
+            ui.menu_button(crate::i18n::t(&tr), |ui| {
+                for v in ["ByLayer", "ByBlock"] {
+                    if ui.button(crate::i18n::t(v)).clicked() {
+                        act("setvar", json!({ "name": "CETRANSPARENCY", "value": v }));
+                        ui.close();
+                    }
+                }
+                ui.separator();
+                let tid = egui::Id::unique("cur_cetransparency");
+                let cur = tr.parse::<u8>().ok();
+                let mut pct = ui.data_mut(|d| d.get_temp::<u8>(tid)).or(cur).unwrap_or(0);
+                ui.horizontal(|ui| {
+                    ui.label(crate::tl!("Percent"));
+                    let r = ui.add(egui::DragValue::new(&mut pct).range(0..=90).speed(0.5));
+                    if r.dragged() || r.has_focus() {
+                        ui.data_mut(|d| d.insert_temp(tid, pct));
+                    }
+                    if r.drag_stopped() || r.lost_focus() {
+                        if cur != Some(pct) {
+                            act("setvar", json!({ "name": "CETRANSPARENCY", "value": pct }));
+                        }
+                        ui.data_mut(|d| d.remove::<u8>(tid));
+                    }
+                });
+            });
+        });
         prop_row(ui, "Thickness", |ui| {
             if let Some(f) = number(edit_field(ui, ui.scope_id().with("cur_thickness"), len(h.f64("THICKNESS", 0.0))), &mut bad) {
                 act("setvar", json!({ "name": "THICKNESS", "value": f }));

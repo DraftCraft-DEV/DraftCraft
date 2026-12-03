@@ -764,6 +764,39 @@ fn transparent_solid_hatch_blends_with_the_line_under_it() {
     assert_eq!(pixel(&Options::default(), 1.0, 2.025), (255, 0, 0));
 }
 
+#[test]
+fn transparent_line_blends_with_the_red_line_under_it() {
+    let mut d = Drawing::new_imperial();
+    // A red line, then a white 50% line crossing it mid-pixel so each fills one row/column.
+    d.add(
+        &Space::Model,
+        Common { color: Color::Index(1), ..Default::default() },
+        EntityKind::Line(draftcraft_doc::Line { a: Vec3::new(-2.0, 2.025, 0.0), b: Vec3::new(6.0, 2.025, 0.0) }),
+    )
+    .unwrap();
+    d.add(
+        &Space::Model,
+        Common { color: Color::Index(7), transparency: draftcraft_doc::Transparency::Percent(50), ..Default::default() },
+        EntityKind::Line(draftcraft_doc::Line { a: Vec3::new(2.025, -2.0, 0.0), b: Vec3::new(2.025, 6.0, 0.0) }),
+    )
+    .unwrap();
+    let pixel = |o: &Options, x: f64, y: f64| {
+        let l = build(&d, &Space::Model, o);
+        let v = View { center: Vec2::new(2.0, 2.0), scale: 20.0, width: 200, height: 200 };
+        let pm = render(&l, &v, &RasterOptions { background: Rgb(0, 0, 0), antialias: false, ..Default::default() }).unwrap();
+        let (px, py) = v.to_screen(Vec2::new(x, y));
+        let c = pm.pixel(px as u32, py as u32).unwrap();
+        (c.red(), c.green(), c.blue())
+    };
+    let near = |a: (u8, u8, u8), b: (u8, u8, u8)| [(a.0, b.0), (a.1, b.1), (a.2, b.2)].iter().all(|(x, y)| x.abs_diff(*y) <= 2);
+    // Off the red line, white at 50% over black reads grey.
+    let grey = pixel(&with_transparency(), 2.025, 1.0);
+    assert!(near(grey, (128, 128, 128)), "against the background: {grey:?}");
+    // Over the red line, the red shows through (not grey covering it, and not solid white).
+    let over = pixel(&with_transparency(), 2.025, 2.025);
+    assert!(near(over, (255, 127, 127)), "see-through over red: {over:?}");
+}
+
 fn attrib(tag: &str) -> draftcraft_doc::Attrib {
     draftcraft_doc::Attrib {
         tag: tag.into(),
