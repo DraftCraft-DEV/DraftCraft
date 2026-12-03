@@ -22,9 +22,9 @@ mod tests {
         &tag[at..at + tag[at..].find('"').unwrap()]
     }
 
-    /// `packaging/craft-family.json`: the identity each app of the Craft family has on a computer.
+    /// `packaging/dev-family.json`: the identity each app of the Craft family has on a computer.
     fn family() -> serde_json::Value {
-        serde_json::from_str(&read("packaging/craft-family.json")).unwrap()
+        serde_json::from_str(&read("packaging/dev-family.json")).unwrap()
     }
 
     /// The identity kinds whose values are specific enough to look for in another app's files
@@ -65,7 +65,7 @@ mod tests {
         paths.push(root.join("crates/mcp/src/control_token.rs"));
         paths
             .into_iter()
-            .filter(|p| p.file_name().is_none_or(|n| n != "craft-family.json") && p.extension().is_none_or(|e| e != "md"))
+            .filter(|p| p.file_name().is_none_or(|n| n != "dev-family.json") && p.extension().is_none_or(|e| e != "md"))
             .filter_map(|p| {
                 let text = std::fs::read_to_string(&p).ok()?;
                 let name = p.strip_prefix(&root).unwrap().display().to_string();
@@ -125,7 +125,7 @@ mod tests {
                 }
                 assert!(
                     everything_lower.contains(&value.to_ascii_lowercase()),
-                    "{kind} `{value}` is declared in craft-family.json but no packaging file uses it"
+                    "{kind} `{value}` is declared in dev-family.json but no packaging file uses it"
                 );
             }
         }
@@ -136,7 +136,7 @@ mod tests {
         in_wxs.sort();
         let mut declared: Vec<String> = values(&apps[me], "windowsComponentGuids").iter().map(|g| g.to_ascii_uppercase()).collect();
         declared.sort();
-        assert_eq!(in_wxs, declared, "every component GUID in draftcraft.wxs is declared in craft-family.json, and the other way round");
+        assert_eq!(in_wxs, declared, "every component GUID in draftcraft.wxs is declared in dev-family.json, and the other way round");
 
         // No other app's identity appears anywhere in DraftCraft's packaging, except the retired
         // code on the lines that match its version range.

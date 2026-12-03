@@ -6,7 +6,7 @@ apps use the same one, the second install replaces, blocks or breaks the first. 
 1.0.0 to 2.2.2 carried CADCraft's Windows installer identity, so installing either removed or refused the other
 (#35, fixed in 2.2.3).
 
-`packaging/craft-family.json` lists every identity value of every app in the family. `cargo xtask test`
+`packaging/dev-family.json` lists every identity value of every app in the family. `cargo xtask test`
 (`xtask/src/packaging.rs`) fails when
 
 - two apps list the same value (any kind, case aside);
@@ -33,7 +33,7 @@ Do this in the same change that renames it, not later:
 1. New UpgradeCode and new component GUIDs (never keep the parent's: Windows treats a package with the parent's
    code as an older or newer copy of the parent). Give it its own install folder and registry keys.
 2. New bundle id, Linux app id, package and binary names, settings folder, token prefix and URL scheme.
-3. Add its row to `packaging/craft-family.json` here and in every sibling's copy of the file, so each guard knows it.
+3. Add its row to `packaging/dev-family.json` here and in every sibling's copy of the file, so each guard knows it.
 4. Run `cargo xtask test`. A shared value fails with the two app names.
 5. Before the first release, install the new app beside each sibling on a Windows machine, both orders, then
    uninstall one and check the other still runs and the Apps list shows both.
