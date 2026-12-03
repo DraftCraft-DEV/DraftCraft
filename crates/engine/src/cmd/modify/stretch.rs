@@ -59,11 +59,29 @@ fn stretch_entity(e: &mut Entity, wins: &[StretchArea], d: Vec2) {
             }
         }
         EntityKind::MLine(m) => m.vertices.iter_mut().for_each(|v| mv(&mut v.p)),
-        EntityKind::Arc(a) => {
-            // Arcs keep their shape: move when the centre is inside.
-            if inside(a.center.xy()) {
-                a.center.x += d.x;
-                a.center.y += d.y;
+        EntityKind::Arc(a) => stretch_arc(a, &inside, d),
+        EntityKind::Leader(l) => l.vertices.iter_mut().for_each(mv),
+        EntityKind::MLeader(ml) => {
+            for l in &mut ml.leaders {
+                for v in l {
+                    mv(v);
+                }
+            }
+            mv(&mut ml.landing);
+            if let Some(t) = &mut ml.text {
+                mv(&mut t.insert);
+            }
+            if let Some(b) = &mut ml.block {
+                mv(&mut b.insert);
+            }
+        }
+        EntityKind::Hatch(h) => {
+            for lp in &mut h.loops {
+                for v in &mut lp.vertices {
+                    if inside(v.p) {
+                        v.p += d;
+                    }
+                }
             }
         }
         EntityKind::Solid(so) | EntityKind::Trace(so) => so.corners.iter_mut().for_each(mv),
@@ -80,6 +98,40 @@ fn stretch_entity(e: &mut Entity, wins: &[StretchArea], d: Vec2) {
             }
         }
     }
+}
+
+/// STRETCH on an arc, as LT does: with both ends inside it moves; with one end inside that end
+/// moves and the arc keeps its height above the chord (its sagitta); otherwise it stays.
+fn stretch_arc(a: &mut draftcraft_doc::Arc, inside: &dyn Fn(Vec2) -> bool, d: Vec2) {
+    let c = a.center.xy();
+    let at = |t: f64| c + Vec2::new(t.cos(), t.sin()) * a.radius;
+    let (s0, e0) = (at(a.start), at(a.end));
+    let (si, ei) = (inside(s0), inside(e0));
+    if si && ei {
+        a.center.x += d.x;
+        a.center.y += d.y;
+        return;
+    }
+    if !si && !ei {
+        return;
+    }
+    let tau = std::f64::consts::TAU;
+    let sweep = (a.end - a.start).rem_euclid(tau);
+    let h = a.radius * (1.0 - (sweep / 2.0).cos());
+    let (s1, e1) = (if si { s0 + d } else { s0 }, if ei { e0 + d } else { e0 });
+    let chord = e1 - s1;
+    let l = chord.len();
+    if l < 1e-12 || h < 1e-12 {
+        return;
+    }
+    let r = (l * l / 4.0 + h * h) / (2.0 * h);
+    let left = Vec2::new(-chord.y, chord.x) / l;
+    let center = (s1 + e1) / 2.0 + left * (r - h);
+    a.center.x = center.x;
+    a.center.y = center.y;
+    a.radius = r;
+    a.start = (s1 - center).y.atan2((s1 - center).x);
+    a.end = (e1 - center).y.atan2((e1 - center).x);
 }
 
 pub(super) fn run_stretch(s: &mut Session, p: &Value) -> Result<Value> {
@@ -311,7 +363,6 @@ impl Interactive for StretchM {
     }
     fn begin(&mut self, s: &mut Session) -> Result<Step> {
         s.set_selection(Vec::new());
-        s.echo("Select objects to stretch by crossing-window or crossing-polygon...");
         Ok(Step::Continue)
     }
     fn prompt(&self, _s: &Session) -> Prompt {
@@ -350,14 +401,11 @@ impl Interactive for StretchM {
         }
     }
     fn preview(&self, s: &Session, c: Vec2) -> Vec<EntityKind> {
-        let rect = |a: Vec2| {
-            let (b, d) = (Vec2::new(c.x, a.y), Vec2::new(a.x, c.y));
-            vec![line(a, b), line(b, c), line(c, d), line(d, a)]
-        };
         if let (StretchPhase::Select, Some(m)) = (self.phase, &self.mode) {
             let Some(first) = m.pts.first().copied() else { return Vec::new() };
             if !matches!(m.kind, SelectKind::Fence | SelectKind::WPolygon | SelectKind::CPolygon) {
-                return rect(first);
+                // The canvas draws the tinted window / crossing area from the prompt's first corner.
+                return Vec::new();
             }
             // The fence or polygon so far, on to the cursor; a polygon closes back to its start.
             let mut out: Vec<EntityKind> = m.pts.windows(2).filter_map(|w| Some(line(*w.first()?, *w.get(1)?))).collect();
@@ -368,7 +416,7 @@ impl Interactive for StretchM {
             return out;
         }
         match (self.phase, self.corner, self.base) {
-            (StretchPhase::Select, Some(a), _) => rect(a),
+            (StretchPhase::Select, Some(_a), _) => Vec::new(),
             (StretchPhase::Second, _, Some(base)) => {
                 let Ok(doc) = s.doc() else { return Vec::new() };
                 let m = Mat3::translate(c - base);

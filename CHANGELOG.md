@@ -10,8 +10,8 @@ How to write it (see AGENTS.md):
 - Before a release, `cargo xtask version set X.Y.Z` moves the `## Unreleased` lines into `## X.Y.Z`.
 
 ## Unreleased
-
 ### New
+- TXTEXP (Express Tools): explode TEXT and MTEXT into polylines that follow the glyph outlines, keeping the text's layer and properties. Alias: TXTEXPLODE.
 - User coordinate systems: UCS and UCSICON set, save, restore, rename and delete named UCSs (Origin, 3 Point, Z, View, Object, World, Previous), and points you type, angles, ortho, polar and tracking, snap and grid, DIST, ID, DIMLINEAR, LISP points and `trans`, the status-bar coordinates, the UCS icon and the ViewCube label all follow the current UCS. Frames tilted out of the drawing plane are kept and saved but drawing stays in the World UCS until 3D arrives.
 - The UCS, its saved UCSs and the UCS icon settings are read from and written to DXF files, for model space and for each layout.
 - The menu bar, Quick Access Toolbar, file tabs, status bar and docked palettes are mirrored too in right-to-left languages: File is the rightmost menu, the palettes dock at the left, Undo's arrow points right, and the command line's history lines up on the right.
@@ -76,6 +76,16 @@ How to write it (see AGENTS.md):
 
 ### Fixed
 - DraftCraft and CADCraft can be installed side by side on Windows: installing one no longer removes the other or fails with an error. Updating DraftCraft still replaces an earlier DraftCraft.
+
+### Fixed
+- HATCH spline-edge boundaries are preserved through DXF and DWG load/save and render correctly (no conversion to straight segments).
+- Annotative objects keep their authored scale: text, dimensions and multileaders now record and apply the base annotation scale so sizes match on load, display and save.
+
+### New
+- Blocks palette: browse blocks in the current drawing, a recent list, and other drawings; filter by name, see thumbnails, and insert with explode and on‑screen placement.
+
+### New
+- Help panel: press F1, type HELP or a natural question at the command line (e.g. “how do I draw a line”), use Help ▸ DraftCraft Help, or click the toolbar Help button to open a searchable, plain‑English Help. Results show the tool’s icon, a summary, numbered steps, where to find it (command, menu, Tool Sets, ribbon, shortcut), tips, related topics, and a Start button that runs it. The old Command Reference remains available, and HELP is listed there.
 
 ## 2.2.2
 

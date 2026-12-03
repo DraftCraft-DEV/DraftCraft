@@ -21,6 +21,11 @@ impl Entity {
     pub fn new(handle: Handle, kind: EntityKind) -> Self {
         Entity { handle, common: Common::default(), kind }
     }
+    /// Transform the entity's geometry and any stored per-scale annotation contexts.
+    pub fn transform(&mut self, m: &Mat3) {
+        self.kind.transform(m);
+        self.common.transform_anno_contexts(m);
+    }
 }
 fn one() -> f64 {
     1.0
@@ -50,7 +55,7 @@ pub use block::{Attrib, AttribModes, AttribProps, Insert, MultilineAttrib, mtext
 pub use common::{Common, Handle, Lineweight, RawTag, Transparency};
 pub use curves::{Arc, Circle, Ellipse, Face3d, Line, LwPolyline, Point, PolyfaceMesh, Polyline3d, RayLine, Solid};
 pub use dim::{AssocSnap, DimAssoc, DimBreak, DimKind, DimMarks, Dimension, Inspection, JoggedRadius, Leader, MLeader};
-pub use fill::{Gradient, Hatch, HatchLoop};
+pub use fill::{Gradient, Hatch, HatchEdge, HatchLoop};
 pub use layout::{Image, POINTS_PER_INCH, Table, TableCell, Underlay, UnderlayKind, Viewport};
 pub use text::{HAlign, MText, MTextColumnType, MTextColumns, Text, VAlign};
 pub use wipeout::Wipeout;

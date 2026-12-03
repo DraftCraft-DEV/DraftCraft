@@ -83,3 +83,73 @@ fn centre_mark_only_when_the_dimension_line_is_outside_the_circle() {
     rad.user_text_pos = false;
     assert!(ext_lines(&rad, &tofl).is_empty());
 }
+
+fn polar(angle_deg: f64, r: f64) -> Vec3 {
+    let a = angle_deg.to_radians();
+    Vec3::new(a.cos() * r, a.sin() * r, 0.0)
+}
+
+fn angular(kind: DimKind, mut setup: impl FnMut(&mut Dimension)) -> draftcraft_render::DimGeometry {
+    let mut a = dim(kind);
+    setup(&mut a);
+    dimension_geometry(&a, &DimStyle::default(), 1.0)
+}
+
+/// Two-line DIMANGULAR: the line segments lie on opposite sides of the vertex
+/// from the 21° opening. The arc must still be that 21° sector, not a 159°/201°
+/// complement from taking `angle_to` of the far endpoints only.
+#[test]
+fn two_line_angular_uses_the_sector_that_contains_the_arc_point() {
+    let g = angular(DimKind::Angular, |a| {
+        a.defpt = polar(21.0, 2.0);
+        a.p13 = Vec3::new(-2.0, 0.0, 0.0);
+        a.p14 = Vec3::new(-1.0, 0.0, 0.0);
+        a.p15 = polar(21.0, 1.0);
+        a.p16 = polar(10.5, 3.0);
+        a.measurement = 21.0_f64.to_radians();
+    });
+    assert_eq!(g.value, "21°");
+    assert!((g.measurement - 21.0_f64.to_radians()).abs() < 1e-9);
+}
+
+#[test]
+fn two_line_angular_51_degree_opening() {
+    let g = angular(DimKind::Angular, |a| {
+        a.defpt = polar(51.0, 2.0);
+        a.p13 = Vec3::new(-2.0, 0.0, 0.0);
+        a.p14 = Vec3::new(-1.0, 0.0, 0.0);
+        a.p15 = polar(51.0, 1.0);
+        a.p16 = polar(25.5, 3.0);
+        a.measurement = 51.0_f64.to_radians();
+    });
+    assert_eq!(g.value, "51°");
+    assert!((g.measurement - 51.0_f64.to_radians()).abs() < 1e-9);
+}
+
+#[test]
+fn three_point_angular_minor_21_degree() {
+    let g = angular(DimKind::Angular3P, |a| {
+        a.defpt = polar(10.5, 3.0);
+        a.p13 = Vec3::new(4.0, 0.0, 0.0);
+        a.p14 = polar(21.0, 4.0);
+        a.p15 = Vec3::ZERO;
+        a.measurement = 21.0_f64.to_radians();
+    });
+    assert_eq!(g.value, "21°");
+    assert!((g.measurement - 21.0_f64.to_radians()).abs() < 1e-9);
+}
+
+/// p16 at the vertex is unusable; fall back to the stored measurement (21°), not a full circle.
+#[test]
+fn two_line_angular_falls_back_to_measurement_when_arc_point_is_degenerate() {
+    let g = angular(DimKind::Angular, |a| {
+        a.defpt = polar(21.0, 2.0);
+        a.p13 = Vec3::new(-2.0, 0.0, 0.0);
+        a.p14 = Vec3::new(-1.0, 0.0, 0.0);
+        a.p15 = polar(21.0, 1.0);
+        a.p16 = Vec3::ZERO;
+        a.measurement = 21.0_f64.to_radians();
+    });
+    assert_eq!(g.value, "21°");
+    assert!((g.measurement - 21.0_f64.to_radians()).abs() < 1e-9);
+}

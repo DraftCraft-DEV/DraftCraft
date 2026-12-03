@@ -158,7 +158,33 @@ pub fn suggestions(prefix: &str, usage: &crate::cmd_usage::Usage) -> Vec<Suggest
         })
         .collect();
     let mut found: Vec<Option<Suggestion>> = found.into_iter().map(|(s, _)| Some(s)).collect();
-    crate::cmd_usage::rank(&weights).into_iter().filter_map(|i| found.get_mut(i).and_then(Option::take)).take(MAX_SUGGESTIONS).collect()
+    let mut out: Vec<Suggestion> =
+        crate::cmd_usage::rank(&weights).into_iter().filter_map(|i| found.get_mut(i).and_then(Option::take)).take(MAX_SUGGESTIONS).collect();
+    // System variables, like AutoCAD LT: after commands, while there is room in the list.
+    if out.len() < MAX_SUGGESTIONS {
+        let have: HashSet<String> = out.iter().map(|s| s.id.clone()).collect();
+        for s in sysvar_suggestions(prefix) {
+            if have.contains(&s.id) {
+                continue;
+            }
+            out.push(s);
+            if out.len() >= MAX_SUGGESTIONS {
+                break;
+            }
+        }
+    }
+    out
+}
+
+/// System variable names matching `prefix`, shortest first, for AutoComplete.
+fn sysvar_suggestions(prefix: &str) -> Vec<Suggestion> {
+    if prefix.is_empty() || prefix.contains(' ') {
+        return Vec::new();
+    }
+    let p = prefix.to_ascii_uppercase();
+    let mut names: Vec<String> = draftcraft_engine::sysvars::known_names().into_iter().filter(|n| n.starts_with(&p)).collect();
+    names.sort_by_key(|n| (n.len(), n.clone()));
+    names.into_iter().map(|n| Suggestion { id: n.clone(), display: n, label: "System Variable" }).collect()
 }
 
 /// Every command matching `prefix`, in the unlearned order; `true` marks the exact match.
@@ -427,7 +453,8 @@ pub fn keyboard(app: &mut CadApp, ctx: &egui::Context) {
                 } else if t == " " && app.session.pending_lasso.is_some() {
                     // Space while a lasso is dragged steps through Window, Crossing and Fence.
                     app.session.cycle_lasso_mode();
-                } else if t == " " && !text_prompt {
+                } else if t == " " && !text_prompt && !(app.session.running.is_none() && crate::help::starts_question(&app.cmd.buffer)) {
+                    // A space ends the entry, except in a question for Help ("how do I ...").
                     submit(app);
                 } else {
                     app.cmd.preedit.clear();
@@ -532,6 +559,11 @@ pub fn submit(app: &mut CadApp) {
         if let Err(e) = app.session.input(Input::Enter) {
             app.session.echo(e.to_string());
         }
+        return;
+    }
+    // A plain-English question opens Help instead of trying to run a command.
+    if !app.session.prompting() && crate::help::is_question(&text) {
+        crate::help::ask(app, &text);
         return;
     }
     if app.session.prompting() {
@@ -1360,5 +1392,25 @@ mod autocomplete_tests {
         assert_eq!(r, Some(Ok(serde_json::json!({ "forgotten": 1 }))));
         assert_eq!(suggestions("li", &restarted.cmd.usage)[0].id, "LIST");
         assert!(!restarted.prefs_json().contains("cmdlineUsage"));
+    }
+
+    #[test]
+    fn system_variables_are_suggested_like_commands() {
+        let sug = suggestions("cetrans", &Default::default());
+        assert!(sug.iter().any(|s| s.id == "CETRANSPARENCY"), "{:?}", ids(&sug));
+        assert_eq!(sug.iter().find(|s| s.id == "CETRANSPARENCY").unwrap().label, "System Variable");
+        // CET matches no command; the first row is the variable, and Enter runs SETVAR.
+        let cet = suggestions("cet", &Default::default());
+        assert_eq!(cet[0].id, "CETRANSPARENCY", "{:?}", ids(&cet));
+        let mut app = app();
+        app.cmd.buffer = "CETRANSPARENCY".to_string();
+        submit(&mut app);
+        assert_eq!(running(&app), Some("setvar"));
+        assert!(app.session.prompt_text().contains("Enter new value for CETRANSPARENCY"), "{}", app.session.prompt_text());
+        app.session.cancel();
+        // Tab completes the prefix to the variable name.
+        app.cmd.buffer = "cetrans".to_string();
+        tab(&mut app);
+        assert_eq!(app.cmd.buffer, "CETRANSPARENCY");
     }
 }

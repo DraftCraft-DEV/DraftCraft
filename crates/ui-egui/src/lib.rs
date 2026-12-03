@@ -39,7 +39,9 @@ pub mod fault;
 // The Find and Replace window behind the FIND command.
 pub mod fielddlg;
 pub mod finddlg;
+pub mod hatchbar;
 pub mod hatchdlg;
+pub mod help;
 mod mtext_editor;
 mod panel_state;
 pub mod spacemouse;
@@ -47,6 +49,7 @@ pub mod switch;
 // The External References palette.
 pub mod xrefs;
 
+pub mod attachdialog;
 pub mod dyngrips;
 pub mod dyninput;
 pub mod gpu;
@@ -57,6 +60,7 @@ pub mod layers;
 pub mod managers;
 pub mod menus;
 pub mod modal;
+pub mod objscale;
 pub mod opening;
 pub mod options;
 pub mod palettes;
@@ -135,6 +139,9 @@ pub struct UiState {
     pub in_window_menu: bool,
     pub start_tab: bool,
     pub dialog: Option<String>,
+    /// The Help panel's question and topic (not saved).
+    #[serde(skip)]
+    pub help: help::State,
     pub history_lines: usize,
     /// Interface theme: "system" (follow the OS light/dark appearance), "light" or "dark".
     pub theme: theme::ThemePref,
@@ -158,6 +165,8 @@ pub struct UiState {
     pub workspaces: Vec<workspaces::SavedWorkspace>,
     /// The current workspace's name; empty: the built-in one.
     pub current_workspace: String,
+    /// INSERT exploded from the Blocks palette.
+    pub blocks_explode: bool,
 }
 
 /// A DXF/DWG file version (2000 … 2018).
@@ -233,6 +242,7 @@ impl Default for UiState {
             in_window_menu: !cfg!(target_os = "macos"),
             start_tab: false,
             dialog: None,
+            help: help::State::default(),
             history_lines: 3,
             theme: theme::ThemePref::default(),
             animations: animation::AnimationPref::default(),
@@ -244,6 +254,7 @@ impl Default for UiState {
             hidden_tabs: Vec::new(),
             workspaces: Vec::new(),
             current_workspace: String::new(),
+            blocks_explode: false,
         }
     }
 }
@@ -291,6 +302,8 @@ pub struct CadApp {
     pub(crate) side_palettes: palettes::SidePalettes,
     pub cmd: cmdline::CmdLine,
     pub status: Option<(String, f64)>,
+    /// Annotation Object Scale dialog state.
+    pub objscale_dlg: Option<crate::objscale::State>,
     /// Drawings being read on worker threads ([`opening`]).
     pub opening: opening::Opening,
     pub integrated_titlebar: bool,
@@ -316,6 +329,8 @@ pub struct CadApp {
     /// A panel opened from a menu or command, whose floating window comes to the front on the
     /// next frame (craft-ui's `DockArea::raise_panel`).
     pub raise_panel: Option<docking::Panel>,
+    /// An on-demand palette whose tab/title × was clicked this frame, closed after the dock is drawn.
+    pub(crate) pending_palette_close: Option<docking::Panel>,
     /// One synthetic batch has been put into `RawInput` and is waiting for a real `App::ui` call.
     synthetic_injected: bool,
     /// Modifiers the control channel holds down (`ui.modifiers`): a synthetic move goes back to
@@ -407,6 +422,7 @@ impl CadApp {
             side_palettes: palettes::SidePalettes::default(),
             cmd: cmdline::CmdLine::default(),
             status: None,
+            objscale_dlg: None,
             opening: opening::Opening::default(),
             integrated_titlebar: false,
             own_window_frame: false,
@@ -420,6 +436,7 @@ impl CadApp {
             forwarded_modifiers: None,
             restore_modifiers: None,
             raise_panel: None,
+            pending_palette_close: None,
             synthetic_injected: false,
             synthetic_held: egui::Modifiers::NONE,
             ui_frames: 0,
@@ -534,11 +551,28 @@ impl CadApp {
     /// ran instead, `Ok(false)` when `text` ran, `Err` when it failed (the error is echoed).
     pub fn cmdline_or_ran(&mut self, text: &str, fallback: Option<&str>) -> Result<bool, String> {
         if !self.session.prompting() {
+            // A plain-English question opens Help instead of trying to run a command.
+            if help::is_question(text) {
+                help::ask(self, text);
+                return Ok(false);
+            }
             let first = text.split_whitespace().next().unwrap_or("");
             // `cmd {json}` is a programmatic call: the engine runs it with those parameters.
             let json_form = text.trim_start().get(first.len()..).is_some_and(|rest| rest.trim_start().starts_with('{'));
-            if !first.is_empty() && !json_form && menus::run_ui_command(self, &first.to_ascii_lowercase(), &Value::Null).is_some() {
-                return Ok(false);
+            if !first.is_empty()
+                && !json_form
+                && let Some(r) = menus::run_ui_command(self, &first.to_ascii_lowercase(), &Value::Null)
+            {
+                // Engine commands echo "Command: NAME"; UI commands must too, and a docking
+                // error must not be swallowed (BLOCKSPALETTE used to fail silently).
+                self.session.echo(format!("Command: {}", first.to_ascii_uppercase()));
+                return match r {
+                    Ok(_) => Ok(false),
+                    Err(e) => {
+                        self.session.echo(e.clone());
+                        Err(e)
+                    }
+                };
             }
         }
         let e = match (self.session.cmdline(text), fallback) {
@@ -577,6 +611,8 @@ impl CadApp {
             "saveVersion": self.ui.save_version,
             "quickcalc": self.quickcalc.prefs(),
             "toolPalettes": self.side_palettes.tool_palettes.prefs(),
+            "blocksPalette": self.side_palettes.blocks.prefs(),
+            "blocksExplode": self.ui.blocks_explode,
         });
         if self.spacemouse.settings != spacemouse::Settings::default() {
             prefs["spacemouse"] = json!(self.spacemouse.settings);
@@ -601,6 +637,12 @@ impl CadApp {
         }
         if let Some(tp) = v.get("toolPalettes") {
             self.side_palettes.tool_palettes.load_prefs(tp);
+        }
+        if let Some(bp) = v.get("blocksPalette") {
+            self.side_palettes.blocks.load_prefs(bp);
+        }
+        if let Some(be) = v.get("blocksExplode").and_then(Value::as_bool) {
+            self.ui.blocks_explode = be;
         }
         if let Some(prefs) = v.get("spacemouse") {
             let _ = self.spacemouse.load_settings(prefs);
@@ -1087,6 +1129,9 @@ impl CadApp {
                 chrome::start_page(self, ui);
             }
         });
+        // Hatch Creation bar: a compact overlay shown while HATCH/GRADIENT are picking boundaries.
+        // It drives HP* vars so the interactive preview updates and the created hatch uses them.
+        hatchbar::show(self, ui.ctx(), ui.max_rect());
         self.opening.show(ui.ctx());
         #[cfg(not(target_arch = "wasm32"))]
         updates_ui::show(self, ui.ctx());

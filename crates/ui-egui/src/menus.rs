@@ -30,8 +30,13 @@ pub const UI_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
     ("ui.toggle.toolsets", "Tool Sets", &[], Some("Cmd+3")),
     ("ui.panel.properties", "Properties Inspector", &["Window", "Properties Inspector"], Some("Cmd+1")),
     ("ui.panel.layers", "Layers Palette", &["Window", "Layers Palette"], None),
+    ("ui.panel.blocks", "Blocks Palette", &["Window", "Blocks Palette"], None),
+    // LT name
+    ("blockspalette", "Blocks Palette", &["Window", "Blocks Palette"], None),
+    ("blockspaletteclose", "Close Blocks Palette", &[], None),
     ("ui.toggle.quickcalc", "QuickCalc", &["Window", "QuickCalc"], Some("Cmd+8")),
     ("ui.panel.quickcalc", "QuickCalc", &[], None),
+    ("qcclose", "Close QuickCalc", &[], None),
     ("toolpalettes", "Tool Palettes", &["Tools", "Palettes", "Tool Palettes"], None),
     ("toolpalettesclose", "Close Tool Palettes", &[], None),
     ("adcclose", "Close DesignCenter", &[], None),
@@ -76,7 +81,8 @@ pub const UI_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
     ("ui.dialog.about", "About DraftCraft", &["Help", "About DraftCraft"], None),
     #[cfg(not(target_arch = "wasm32"))]
     ("ui.updates.check", "Check for Updates...", &["Help", "Check for Updates..."], None),
-    ("ui.dialog.commands", "Command Reference", &["Help", "DraftCraft Help"], Some("F1")),
+    ("ui.panel.help", "DraftCraft Help", &["Help", "DraftCraft Help"], Some("F1")),
+    ("ui.dialog.commands", "Command Reference", &["Help", "Command Reference"], None),
     ("ui.whatsnew", "What's New", &["Help", "What's New"], None),
     ("ui.toggle.history", "Command History", &["Window", "Command History"], Some("F2")),
     ("ui.cmdline.lines", "Command Line History Lines", &[], None),
@@ -110,6 +116,16 @@ pub const UI_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
     ("ui.mtext.tab", "Insert tab", &[], None),
     ("ui.mtext.ok", "Close Text Editor", &[], None),
     ("ui.mtext.cancel", "Cancel", &[], None),
+    ("ui.hatch.pick", "Pick Points", &[], None),
+    ("ui.hatch.select", "Select", &[], None),
+    ("ui.hatch.remove", "Remove", &[], None),
+    ("ui.hatch.library", "Hatch Library", &[], None),
+    ("ui.hatch.dialog", "Hatch and Gradient dialog…", &[], None),
+    ("ui.hatch.origin", "Origin", &[], None),
+    ("ui.hatch.match", "Match Properties", &[], None),
+    ("ui.hatch.annotative", "Annotative", &[], None),
+    ("ui.hatch.close", "Close Hatch Creation", &[], None),
+    ("ui.hatch.cancel", "Cancel", &[], None),
     ("ui.quit", "Quit DraftCraft", &[], Some("Cmd+Q")),
     ("cui", "Customize User Interface", &["Tools", "Customize", "Interface..."], None),
     ("workspace", "Workspaces", &["Tools", "Workspaces", "Workspace Settings..."], None),
@@ -179,6 +195,10 @@ fn route_ui_subsystems(app: &mut CadApp, id: &str, params: &Value) -> Option<Res
     }
     if let Some(r) = crate::options::config_route(app, id, params) {
         return Some(r);
+    }
+    // F1, Help ▸ DraftCraft Help and typed HELP or ? open the Help panel.
+    if id == "ui.panel.help" || (matches!(id, "help" | "?") && params.is_null()) {
+        return Some(crate::help::command(app, params));
     }
     None
 }
@@ -634,6 +654,11 @@ fn run_ui_command_inner(app: &mut CadApp, id: &str, params: &Value) -> Option<Re
             app.ui.dialog = Some(id.trim_start_matches("ui.dialog.").to_string());
             Ok(Value::Null)
         }
+        // Explicit open for Annotation Object Scale dialog.
+        "ui.objectscale.dialog" => {
+            let _ = crate::objscale::open(app);
+            Ok(Value::Null)
+        }
         #[cfg(not(target_arch = "wasm32"))]
         "ui.updates.check" => {
             crate::updates_ui::check_now(app);
@@ -659,6 +684,8 @@ fn run_ui_command_inner(app: &mut CadApp, id: &str, params: &Value) -> Option<Re
             app.ui.dialog = Some("qselect".into());
             Ok(Value::Null)
         }
+        // OBJECTSCALE typed (no parameters): when annotative objects are selected, open the dialog.
+        "objectscale" if params.is_null() && crate::objscale::open(app) => Ok(Value::Null),
         "units" | "un" if params.is_null() => {
             app.ui.dialog = Some("units".into());
             Ok(Value::Null)
@@ -677,12 +704,11 @@ fn run_ui_command_inner(app: &mut CadApp, id: &str, params: &Value) -> Option<Re
             app.ui.dialog = Some("dsettings".into());
             Ok(Value::Null)
         }
-        // Typed or from a menu (no parameters): the Hatch and Gradient dialog (HPDLGMODE 1) and the
-        // Hatch Edit dialog. -HATCH, -HATCHEDIT and JSON calls keep the command line and the JSON form.
-        "hatch" | "h" | "bh" | "gradient" | "gd" if params.is_null() && crate::hatchdlg::dialog_on(app) => {
-            crate::hatchdlg::open_create(app, matches!(id, "gradient" | "gd"));
-            Ok(Value::Null)
-        }
+        // Plain HATCH/GRADIENT (typed or from menu) now start interactive picking by default so the
+        // contextual Hatch Creation bar is shown immediately. The full dialog remains reachable
+        // from the bar's link. JSON calls keep the JSON form; -HATCH/-GRADIENT stay command-line.
+        // No early return here: let the engine start the interactive command.
+        "hatch" | "h" | "bh" | "gradient" | "gd" if params.is_null() => return None,
         // Typed or from the Tools menu: the Command Aliases dialog. JSON calls keep the JSON form.
         "aliasedit" if params.is_null() => {
             crate::aliasdlg::open(app);
@@ -1046,7 +1072,7 @@ pub(crate) fn builtin_shortcuts() -> Vec<(egui::KeyboardShortcut, &'static str)>
         (sc(cmd, Key::Num1), "ui.panel.properties"),
         (sc(cmd, Key::Num3), "ui.toggle.toolsets"),
         (sc(cmd, Key::Num9), "ui.toggle.cmdline"),
-        (sc(Modifiers::NONE, Key::F1), "ui.dialog.commands"),
+        (sc(Modifiers::NONE, Key::F1), "ui.panel.help"),
         (sc(Modifiers::NONE, Key::F2), "ui.toggle.history"),
         (sc(Modifiers::NONE, Key::F3), "osnap"),
         (sc(Modifiers::NONE, Key::F5), "isoplane"),

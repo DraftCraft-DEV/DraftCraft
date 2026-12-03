@@ -197,13 +197,18 @@ fn ext_line(origin: Vec2, foot: Vec2, st: &DimStyle, k: f64) -> Option<Vec<Vec2>
         return None;
     }
     let u = v / len;
-    let mut start = origin + u * (st.ext_offset * k);
+    let off = if st.ext_offset.is_finite() { (st.ext_offset * k).max(0.0).min(len) } else { 0.0 };
+    let mut start = origin + u * off;
     // DIMFXLON: a fixed length from the dimension line toward the origin (never past the offset).
     let fixed = st.fixed_ext_length * k;
-    if st.fixed_ext && fixed.is_finite() && fixed >= 0.0 && fixed < len - st.ext_offset * k {
+    if st.fixed_ext && fixed.is_finite() && fixed >= 0.0 && fixed < len - off {
         start = foot - u * fixed;
     }
-    Some(vec![start, foot + u * (st.ext_extend * k)])
+    let end = foot + u * (st.ext_extend * k);
+    if start.dist(end) < 1e-12 {
+        return None;
+    }
+    Some(vec![start, end])
 }
 
 /// An angle reduced to the readable range (text never upside down).

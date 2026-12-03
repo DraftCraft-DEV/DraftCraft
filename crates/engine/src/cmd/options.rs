@@ -50,6 +50,7 @@ pub const PROFILE_VARS: &[&str] = &[
     "CURSORSIZE",
     "PICKFIRST",
     "PICKADD",
+    "MBUTTONPAN",
     "PICKDRAG",
     "PICKAUTO",
     "LAYERDLGMODE",
@@ -149,6 +150,7 @@ pub fn reset(s: &mut Session) {
     st.pickdrag = d.pickdrag;
     st.pickauto = d.pickauto;
     st.layerdlgmode = d.layerdlgmode;
+    st.mbuttonpan = d.mbuttonpan;
     st.maxarray = d.maxarray;
 }
 

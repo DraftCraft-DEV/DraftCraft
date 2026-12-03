@@ -73,6 +73,7 @@
 	Block...	块...
 	Blocks	块
 	Blue	蓝色
+	Middle button pans	中键平移
 	Bold	粗体
 	Boolean	布尔运算
 	Boundary	边界
@@ -599,6 +600,16 @@
 	Raster Images	光栅图像
 	Ray	射线
 	Read-only	只读
+	Current Drawing	当前图形
+	Libraries	库
+	Filter blocks	筛选块
+	No drawing open.	没有打开的图形。
+	No recent blocks.	没有最近的块。
+	Open a drawing to see its blocks.	打开一个图形以查看其块。
+	Insertion point	插入点
+	Specify on screen	在屏幕上指定
+	Uniform	等比
+	Repeat Placement	重复放置
 	Real name	真实姓名
 	Realtime	实时
 	Reassociate Dimensions	重新关联标注
@@ -1519,6 +1530,8 @@ menu	View	视图
 	PDF Import	PDF 输入
 	PDF Underlay	PDF 参考底图
 	Underlay Layers	参考底图图层
+	Refresh PDF underlay rasters	刷新 PDF 参考底图光栅
+	PDF Underlay Thumbnail	PDF 参考底图缩略图
 	Adjust...	调整...
 	Close Text Editor	关闭文字编辑器
 	Image Adjust	图像调整
@@ -1567,6 +1580,8 @@ menu	View	视图
 	Close Tool Palettes	关闭工具选项板
 	Close DesignCenter	关闭设计中心
 	Close Sheet Set Manager	关闭图纸集管理器
+	Close Blocks Palette	关闭块选项板
+	Close QuickCalc	关闭快速计算器
 	Manage Tool Palettes	管理工具选项板
 	Palettes	选项板
 menu	Palettes	选项板
@@ -1847,3 +1862,9 @@ menu	CAD Standards	CAD 标准
 	World	世界
 	Z	Z
 	Unnamed	未命名
+	Explode Text	分解文本
+	Hatch Creation	图案填充创建
+	Close Hatch Creation	关闭图案填充创建
+	Hatch Library	填充图案库
+	Hatch and Gradient dialog…	填充和渐变对话框…
+	Pick Points	拾取点

@@ -1,7 +1,7 @@
 use super::text::{apply_override, inspected, linear_text};
 use super::{Arrowhead, DimConfig, DimGeometry, DimKind, Vec2, ext_line, readable};
 use crate::units::format_angle_with_separator;
-use draftcraft_geom::{Arc, ccw_sweep};
+use draftcraft_geom::{Arc, TAU, angle_in_sweep, ccw_sweep, norm_angle};
 
 pub(super) fn draw_jogged_radius(config: &DimConfig<'_>, g: &mut DimGeometry, text_angle_out: &mut f64, text_mid_out: &mut Vec2) {
     let d = config.dimension;
@@ -164,16 +164,14 @@ pub(super) fn draw_angular(config: &DimConfig<'_>, g: &mut DimGeometry, text_ang
 
     // Angular3P: p15 vertex, p13/p14 on the legs, defpt on the arc.
     // Angular (2 lines): lines p13-p14 and defpt-p15; p16 on the arc.
-    let (vertex, a1, a2, arc_pt) = if matches!(d.kind, DimKind::Angular3P) {
-        (d.p15.xy(), d.p13.xy(), d.p14.xy(), d.defpt.xy())
+    let (vertex, a1, a2, arc_pt, line_dirs) = if matches!(d.kind, DimKind::Angular3P) {
+        (d.p15.xy(), d.p13.xy(), d.p14.xy(), d.defpt.xy(), None)
     } else {
         let v = draftcraft_geom::line_line_infinite(d.p13.xy(), d.p14.xy(), d.defpt.xy(), d.p15.xy()).map(|x| x.0).unwrap_or(d.p14.xy());
-        (v, d.p14.xy(), d.p15.xy(), d.p16.xy())
+        (v, d.p14.xy(), d.p15.xy(), d.p16.xy(), Some((d.p14.xy() - d.p13.xy(), d.p15.xy() - d.defpt.xy())))
     };
-    let r = vertex.dist(arc_pt).max(1e-9);
-    let s = vertex.angle_to(a1);
-    let e = vertex.angle_to(a2);
-    let arc = if draftcraft_geom::angle_in_sweep(vertex.angle_to(arc_pt), s, e) { Arc::new(vertex, r, s, e) } else { Arc::new(vertex, r, e, s) };
+    let arc = angular_arc(vertex, a1, a2, arc_pt, line_dirs, d.measurement);
+    let r = arc.radius;
     let sweep = ccw_sweep(arc.start, arc.end);
     g.measurement = sweep;
     // DIMAZIN 1 / 2 suppress leading / trailing zeros (DIMZIN's bits 4 / 8).
@@ -186,11 +184,14 @@ pub(super) fn draw_angular(config: &DimConfig<'_>, g: &mut DimGeometry, text_ang
     g.dim(pts);
     let sp = arc.start_point();
     let ep = arc.end_point();
-    // The arc's ends with the outward tangents there, paired with leg 1 and leg 2: when
-    // the arc location is outside the leg 1 → leg 2 sweep the arc runs from leg 2 to
-    // leg 1, and each leg keeps its own extension line, DIMSE1/2 and DIMBLK1/2.
+    // Pair each arc end with the nearer of the two legs so DIMSE1/2 and DIMBLK1/2 stay
+    // with those legs, including when the arc is the long way around.
     let (start, finish) = ((sp, -(sp - vertex).perp().normalized()), (ep, (ep - vertex).perp().normalized()));
-    let ((p1, dir1), (p2, dir2)) = if draftcraft_geom::angle_in_sweep(vertex.angle_to(arc_pt), s, e) { (start, finish) } else { (finish, start) };
+    let nearer = |p: Vec2, q: Vec2| {
+        let d = norm_angle(vertex.angle_to(p) - vertex.angle_to(q));
+        d.min(TAU - d)
+    };
+    let ((p1, dir1), (p2, dir2)) = if nearer(sp, a1) <= nearer(ep, a1) { (start, finish) } else { (finish, start) };
     if !st.suppress_ext1 {
         g.ext_n(ext_line(vertex + (p1 - vertex).normalized() * vertex.dist(a1).min(r), p1, st, k), false);
     }
@@ -210,6 +211,48 @@ pub(super) fn draw_angular(config: &DimConfig<'_>, g: &mut DimGeometry, text_ang
     }
     *text_angle_out = text_angle;
     *text_mid_out = text_mid;
+}
+
+/// The dimension arc through `arc_pt`. Two-line angular dimensions use the two infinite
+/// lines (four rays, four sectors); the arc point selects that sector, so a 21° opening
+/// is not drawn as its 339° complement. Three-point dimensions use the two rays from the
+/// vertex through `a1` and `a2`. A missing or degenerate arc point takes the minor sector.
+fn angular_arc(vertex: Vec2, a1: Vec2, a2: Vec2, arc_pt: Vec2, line_dirs: Option<(Vec2, Vec2)>, measurement: f64) -> Arc {
+    let r = vertex.dist(arc_pt).max(1e-9);
+    let arc_ok = arc_pt.is_finite() && vertex.is_finite() && arc_pt.dist(vertex) > 1e-9;
+    let a_arc = if arc_ok { Some(vertex.angle_to(arc_pt)) } else { None };
+    let ray_pair = |s: f64, e: f64| vec![(s, e), (e, s)];
+    let candidates: Vec<(f64, f64)> = match line_dirs {
+        Some((d1, d2)) if d1.is_finite() && d2.is_finite() && d1.len() > 1e-12 && d2.len() > 1e-12 => {
+            let mut rays = [
+                norm_angle(d1.angle()),
+                norm_angle(d1.angle() + std::f64::consts::PI),
+                norm_angle(d2.angle()),
+                norm_angle(d2.angle() + std::f64::consts::PI),
+            ];
+            rays.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+            (0..4).map(|i| (rays[i], rays[(i + 1) % 4])).collect()
+        }
+        _ => ray_pair(vertex.angle_to(a1), vertex.angle_to(a2)),
+    };
+    let sweep_of = |se: &(f64, f64)| ccw_sweep(se.0, se.1);
+    let pick = a_arc.and_then(|a| {
+        candidates
+            .iter()
+            .copied()
+            .filter(|(s, e)| angle_in_sweep(a, *s, *e))
+            .min_by(|x, y| sweep_of(x).partial_cmp(&sweep_of(y)).unwrap_or(std::cmp::Ordering::Equal))
+    });
+    let (s, e) = pick
+        .or_else(|| {
+            let score = |se: &(f64, f64)| {
+                let w = sweep_of(se);
+                if measurement.is_finite() && measurement > 1e-12 && measurement < TAU - 1e-12 { (w - measurement).abs() } else { w }
+            };
+            candidates.iter().copied().min_by(|x, y| score(x).partial_cmp(&score(y)).unwrap_or(std::cmp::Ordering::Equal))
+        })
+        .unwrap_or((vertex.angle_to(a1), vertex.angle_to(a2)));
+    Arc::new(vertex, r, s, e)
 }
 
 pub(super) fn draw_ordinate(config: &DimConfig<'_>, g: &mut DimGeometry, text_angle_out: &mut f64, text_mid_out: &mut Vec2, x_type: bool) {

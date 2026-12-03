@@ -1,6 +1,6 @@
 #[derive(Debug, thiserror::Error)]
 pub enum EngineError {
-    #[error("unknown command `{0}`")]
+    #[error("{}", unknown_command_msg(.0))]
     UnknownCommand(String),
     #[error("command `{0}` is not available right now: {1}")]
     Disabled(String, String),
@@ -22,3 +22,12 @@ impl From<draftcraft_doc::DocError> for EngineError {
 }
 
 pub type Result<T> = std::result::Result<T, EngineError>;
+
+fn unknown_command_msg(name: &str) -> String {
+    let t = name.trim();
+    if !t.is_empty() && t.parse::<f64>().is_ok() {
+        format!("unknown command `{t}`. A number is not a command; type a command name or a system variable.")
+    } else {
+        format!("unknown command `{t}`")
+    }
+}

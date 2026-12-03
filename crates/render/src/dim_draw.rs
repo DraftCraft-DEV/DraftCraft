@@ -7,7 +7,10 @@ use super::{Builder, Color, Ctx, DimGeometry, DimText, Drawing, Entity, EntityKi
 /// The font settings of a dimension style's text style.
 pub fn dim_text(d: &Drawing, st: &draftcraft_doc::DimStyle) -> DimText {
     let ts = text_style(d, &st.text_style);
-    DimText { font: style_font(&ts), fixed_height: ts.height, width_factor: ts.width_factor, oblique: ts.oblique }
+    // An annotative text style stores paper height, so scale it by the dimension's effective
+    // DIMSCALE (which annotative dimensions override with the view/fallback factor).
+    let fixed_height = if ts.annotative && ts.height > 0.0 { ts.height * st.effective_scale(d.header.f64("DIMSCALE", 1.0)) } else { ts.height };
+    DimText { font: style_font(&ts), fixed_height, width_factor: ts.width_factor, oblique: ts.oblique }
 }
 
 /// Geometry of a dimension in a drawing: its style, overrides and text font.
