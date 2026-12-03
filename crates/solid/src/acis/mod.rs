@@ -21,7 +21,7 @@ pub use model::scramble;
 pub(crate) use read::file_trims;
 pub use read::{MAX_DATA, read};
 pub use region::{MAX_REGION_LOOPS, read_region};
-pub use retransform::retransform_sat;
+pub use retransform::{retransform_sab, retransform_sat};
 
 use crate::body::{Body, Result};
 

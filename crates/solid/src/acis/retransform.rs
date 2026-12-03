@@ -152,6 +152,110 @@ pub fn retransform_sat(sat: &str, m: &Mat4) -> Option<String> {
     Some(format!("{} {head_rest}{new_body}{}#\n{}#{tail}", first.join(" "), rest.get(b0..last_end)?, transform_line(&a2, &t2)))
 }
 
+/// A SAB stream (ACIS binary, four-byte references) moved by `m`, as [`retransform_sat`] does for text:
+/// the body's `transform` record is composed with the move, or one is added when the body has none.
+/// `None` when it can't be done exactly.
+pub fn retransform_sab(data: &[u8], m: &Mat4) -> Option<Vec<u8>> {
+    let mv = rigid(m)?;
+    let (records, end, four) = super::read::frame_binary(data)?;
+    if !four {
+        return None;
+    }
+    let bytes = |r: &cadmpeg_asm::sab::Record| data.get(r.offset..r.offset.checked_add(r.len)?);
+    let body = records.iter().find(|r| r.name == "body")?;
+    let b = bytes(body)?;
+    // ... 0c <ref transform> 11
+    let tail = b.len().checked_sub(6)?;
+    if b.get(tail) != Some(&0x0c) || b.last() != Some(&0x11) {
+        return None;
+    }
+    let tref = i32::from_le_bytes(b.get(tail + 1..tail + 5)?.try_into().ok()?);
+    let mut out = data.to_vec();
+    if tref >= 0 {
+        let rec = records.iter().find(|r| r.name == "transform" && i64::try_from(r.index).ok() == Some(i64::from(tref)))?;
+        let t = bytes(rec)?;
+        let (a, tr, rotate, prefix) = parse_sab_transform(t)?;
+        let (a2, t2) = compose(&a, &tr, &mv);
+        let new = sab_transform(t.get(..prefix)?, &a2, &t2, rotate)?;
+        out.splice(rec.offset..rec.offset + rec.len, new);
+        return Some(out);
+    }
+    // No transform: add one after the last record, with the next index, and point the body at it.
+    let last = records.iter().max_by_key(|r| r.index)?;
+    let at = last.offset.checked_add(last.len)?;
+    if at > end {
+        return None;
+    }
+    let (a2, t2) = compose(&ID3, &[0.0; 3], &mv);
+    let mut prefix = vec![0x0d, 0x09];
+    prefix.extend_from_slice(b"transform");
+    // AutoCAD's stream (it has an `asmheader` record) writes a transform with two common fields; ours with three.
+    prefix.extend_from_slice(&[0x0c, 0xff, 0xff, 0xff, 0xff, 0x04, 0xff, 0xff, 0xff, 0xff]);
+    if !records.iter().any(|r| r.name == "asmheader") {
+        prefix.extend_from_slice(&[0x0c, 0xff, 0xff, 0xff, 0xff]);
+    }
+    let new = sab_transform(&prefix, &a2, &t2, true)?;
+    let index = i32::try_from(last.index.checked_add(1)?).ok()?;
+    out.get_mut(body.offset + tail + 1..body.offset + tail + 5)?.copy_from_slice(&index.to_le_bytes());
+    out.splice(at..at, new);
+    Some(out)
+}
+
+/// A transform record's `A`, `t`, whether it says `rotate` and the length of what comes before its vectors
+/// (its name and its common fields: a reference, an integer and, in some forms, a second reference): none for
+/// any other shape (a scale, a reflection, a shear, a different layout).
+fn parse_sab_transform(t: &[u8]) -> Option<(Rows, [f64; 3], bool, usize)> {
+    if t.get(0..2) != Some(&[0x0d, 0x09]) || t.get(2..11) != Some(&b"transform"[..]) {
+        return None;
+    }
+    // The common fields: references (0x0c) and integers (0x04), five bytes each.
+    let mut prefix = 11;
+    while matches!(t.get(prefix), Some(0x0c | 0x04)) {
+        prefix += 5;
+    }
+    // Then four vectors (0x14 and 24 bytes), the scale (0x06 and 8), rotate, reflect, shear and the end.
+    if t.len() != prefix + 4 * 25 + 9 + 3 + 1 {
+        return None;
+    }
+    let mut v = [[0.0f64; 3]; 4];
+    for (i, row) in v.iter_mut().enumerate() {
+        let at = prefix + i * 25;
+        if t.get(at) != Some(&0x14) {
+            return None;
+        }
+        for (j, x) in row.iter_mut().enumerate() {
+            *x = f64::from_le_bytes(t.get(at + 1 + j * 8..at + 9 + j * 8)?.try_into().ok()?);
+            if !x.is_finite() {
+                return None;
+            }
+        }
+    }
+    let at = prefix + 100;
+    if t.get(at) != Some(&0x06) || f64::from_le_bytes(t.get(at + 1..at + 9)?.try_into().ok()?) != 1.0 {
+        return None;
+    }
+    let (rotate, reflect, shear, end) = (*t.get(at + 9)?, *t.get(at + 10)?, *t.get(at + 11)?, *t.get(at + 12)?);
+    if reflect != 0x0b || shear != 0x0b || end != 0x11 || !(rotate == 0x0a || rotate == 0x0b) {
+        return None;
+    }
+    Some(([v[0], v[1], v[2]], v[3], rotate == 0x0a, prefix))
+}
+
+fn sab_transform(prefix: &[u8], a: &Rows, t: &[f64; 3], rotate: bool) -> Option<Vec<u8>> {
+    let mut o = prefix.to_vec();
+    for row in a.iter().chain(std::iter::once(t)) {
+        o.push(0x14);
+        for x in row {
+            o.extend_from_slice(&x.to_le_bytes());
+        }
+    }
+    o.push(0x06);
+    o.extend_from_slice(&1.0f64.to_le_bytes());
+    let rotated = a.iter().zip(&ID3).any(|(x, y)| x.iter().zip(y).any(|(p, q)| (p - q).abs() > 1e-12));
+    o.extend_from_slice(&[if rotate || rotated { 0x0a } else { 0x0b }, 0x0b, 0x0b, 0x11]);
+    (o.len() == prefix.len() + 4 * 25 + 9 + 4).then_some(o)
+}
+
 #[cfg(test)]
 mod tests {
     use draftcraft_geom::{Mat4, Vec3};
@@ -202,6 +306,42 @@ mod tests {
         let mut stretch = Mat4::IDENTITY;
         stretch.m[0][0] = 2.0;
         assert!(retransform_sat(&sat, &stretch).is_none());
+    }
+
+    #[test]
+    fn a_moved_box_in_sab_reads_back_where_the_move_put_it() {
+        let b = box_solid(Vec3::new(0.0, 0.0, 0.0), Vec3::new(100.0, 60.0, 40.0)).expect("box");
+        let sab = crate::acis::write_sab(&b).expect("sab");
+        let m = Mat4::rotation_about(Vec3::new(0.0, 0.0, 0.0), Vec3::new(0.0, 0.0, 1.0), 0.5)
+            .expect("rotation")
+            .mul(&Mat4::translation(Vec3::new(1000.0, -50.0, 7.0)));
+        // Our own SAB has no transform: one is added; moved again, it is composed.
+        let once = retransform_sab(&sab, &m).expect("added");
+        let twice = retransform_sab(&once, &m).expect("composed");
+        let (w1, w2) = (b.transformed(&m).expect("moved"), b.transformed(&m).and_then(|x| x.transformed(&m)).expect("moved twice"));
+        for (data, want) in [(&once, &w1), (&twice, &w2)] {
+            let got = read(data).expect("read");
+            assert_eq!(got.len(), 1);
+            let (w, g) = (want.mass().expect("mass"), got[0].mass().expect("mass"));
+            assert!((w.volume - g.volume).abs() < 1e-6 * w.volume, "{} {}", w.volume, g.volume);
+            assert!((w.centroid - g.centroid).len() < 1e-6, "{:?} {:?}", w.centroid, g.centroid);
+        }
+        assert!(retransform_sab(&sab, &Mat4::scale_about(Vec3::new(0.0, 0.0, 0.0), 2.0)).is_none());
+    }
+
+    #[test]
+    fn hostile_sab_is_none_not_a_panic() {
+        let m = Mat4::translation(Vec3::new(1.0, 0.0, 0.0));
+        let b = box_solid(Vec3::new(0.0, 0.0, 0.0), Vec3::new(1.0, 1.0, 1.0)).expect("box");
+        let sab = crate::acis::write_sab(&b).expect("sab");
+        for n in [0, 5, 20, 60, sab.len() / 2, sab.len() - 3] {
+            let _ = retransform_sab(sab.get(..n).unwrap_or(&[]), &m);
+        }
+        let mut bad = sab.clone();
+        for i in (40..bad.len()).step_by(7) {
+            bad[i] ^= 0x5a;
+            let _ = retransform_sab(&bad, &m);
+        }
     }
 
     #[test]

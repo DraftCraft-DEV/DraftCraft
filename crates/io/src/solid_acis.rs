@@ -373,11 +373,8 @@ fn as_read(e: &Entity, src: &AcisSource, version: Version) -> Option<(Unknown, O
         return None;
     }
     // The same body, moved or turned: AutoCAD's description with its body transform composed with
-    // the move (SAT only for now: a SAB is rewritten).
+    // the move.
     let moved = if unchanged(&e.kind, &src.read) { None } else { Some(only_moved(&e.kind, &src.read)?) };
-    if moved.is_some() && sab {
-        return None;
-    }
     // Its modeler groups: the entity's properties are the drawing's now, its xdata the kept
     // foreign data's.
     let own: Vec<&RawTag> = src.entity.tags.iter().take_while(|t| t.code < 1000).collect();
@@ -388,10 +385,15 @@ fn as_read(e: &Entity, src: &AcisSource, version: Version) -> Option<(Unknown, O
     if solid && version >= Version::R2007 && !u.tags.iter().any(|t| t.code == 100 && t.value.trim() == "AcDb3dSolid") {
         u.tags.extend([tag(100, "AcDb3dSolid"), tag(350, "0")]);
     }
+    let mut sab_out = src.sab.clone();
     if let Some(m) = moved {
-        u.tags = moved_sat(&u.tags, &m)?;
+        if sab {
+            sab_out = Some(acis::retransform_sab(src.sab.as_deref()?, &m)?);
+        } else {
+            u.tags = moved_sat(&u.tags, &m)?;
+        }
     }
-    Some((u, src.sab.clone()))
+    Some((u, sab_out))
 }
 
 /// The placement of solid `kind` when it is `read`'s body, as read (placed at the origin), only
