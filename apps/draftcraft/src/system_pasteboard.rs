@@ -149,8 +149,9 @@ fn decode_drawing_path(bytes: &[u8]) -> Option<String> {
         return None;
     }
     let mut units = Vec::with_capacity(bytes.len() / 4);
-    for c in bytes.chunks_exact(4) {
-        units.push(u32::from_le_bytes([c[0], c[1], c[2], c[3]]));
+    let (chunks, _) = bytes.as_chunks::<4>();
+    for c in chunks {
+        units.push(u32::from_le_bytes(*c));
     }
     let end = units.iter().position(|&u| u == 0)?;
     if end == 0 || !units[end..].iter().all(|&u| u == 0) {
@@ -210,7 +211,7 @@ fn path_from_payload_bytes(bytes: &[u8]) -> Option<PathBuf> {
         return Some(p);
     }
     if bytes.len() >= 4 && bytes.len().is_multiple_of(2) && !sp_looks_like_dwg(bytes) && !sp_looks_like_dxf(bytes) {
-        let units: Vec<u16> = bytes.chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).collect();
+        let units: Vec<u16> = bytes.as_chunks::<2>().0.iter().map(|c| u16::from_le_bytes(*c)).collect();
         let end = units.iter().position(|&u| u == 0).unwrap_or(units.len());
         if end > 0
             && let Ok(s) = String::from_utf16(&units[..end])
