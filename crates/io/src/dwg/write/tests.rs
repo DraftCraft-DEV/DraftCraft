@@ -372,3 +372,17 @@ fn files_carry_a_preview() {
     let empty = draftcraft_doc::Drawing::default();
     assert!(preview(&empty).is_none());
 }
+
+/// AutoCAD's binary solids of DWG 2004 to 2010 are kept without the solid kernel too, and saved again in every
+/// version without a crash (what the writer can't describe is left out and counted).
+#[test]
+fn binary_solids_of_dwg_2004_are_carried_and_saved_without_a_crash() {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/acad-solids/sab-2004.dwg");
+    let d = crate::read(&std::fs::read(&path).expect("file"), "sab-2004.dwg").expect("read");
+    for v in [draftcraft_dxf::Version::R2000, draftcraft_dxf::Version::R2010, draftcraft_dxf::Version::R2018] {
+        let (bytes, _) = crate::write_dwg_own(&d, v).expect("write");
+        crate::read(&bytes, "a.dwg").expect("read back");
+        let dxf = crate::write_with(&d, "a.dxf", &crate::SaveOptions { version: Some(v), binary: false }).expect("dxf");
+        crate::read(&dxf, "a.dxf").expect("read back dxf");
+    }
+}

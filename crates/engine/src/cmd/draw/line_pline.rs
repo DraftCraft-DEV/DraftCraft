@@ -193,6 +193,8 @@ impl Interactive for LineM {
 #[derive(Default)]
 pub(super) struct PlineM {
     verts: Vec<PolyVertex>,
+    /// The Z of the first point typed (`x,y,z`): a polyline is flat, at that elevation.
+    z: f64,
     arc_mode: bool,
     /// Total width at the start and end of the next segment (Width / Halfwidth answers).
     start_w: f64,
@@ -210,6 +212,7 @@ impl PlineM {
     fn entity(&self, closed: bool) -> EntityKind {
         let mut k = lwpoly(self.verts.clone(), closed);
         if let EntityKind::LwPolyline(pl) = &mut k {
+            pl.elevation = self.z;
             // Every segment the same uniform width: store it as the constant width, as before.
             let segs = if closed { pl.vertices.len() } else { pl.vertices.len().saturating_sub(1) };
             let w = pl.vertices.first().map_or(0.0, |v| v.start_width);
@@ -353,6 +356,9 @@ impl Interactive for PlineM {
                     if let Some(last) = self.verts.last_mut() {
                         last.bulge = b;
                     }
+                }
+                if self.verts.is_empty() {
+                    self.z = s.point_z.unwrap_or(0.0);
                 }
                 self.verts.push(PolyVertex::new(p));
                 self.sync(s, false)?;

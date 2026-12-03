@@ -637,7 +637,7 @@ pub fn write_step(solids: &[StepSolid<'_>], mm: f64, header: &StepHeader) -> Res
         let color = colour.map(|rgb| Colour { rgb, opacity: 1.0, name: String::new() });
         products.push(ExportProduct {
             name: name.clone(),
-            bodies: vec![ExportBody { name: name.clone(), record, color, faces: Vec::new() }],
+            bodies: vec![ExportBody { name: name.clone(), record, color, faces: Vec::new(), layer: String::new() }],
             children: Vec::new(),
         });
     }

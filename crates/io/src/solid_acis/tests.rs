@@ -787,3 +787,21 @@ fn a_moved_autocad_solid_keeps_autocads_sab_and_moves_its_transform() {
         eprintln!("{at}: {kept} of {} kept AutoCAD's description", handles.len());
     }
 }
+
+/// AutoCAD's MASSPROP for the three primitives of `sab` (the drawings' README).
+const SAB: [(f64, [f64; 3]); 3] = [(240000.0, [50.0, 30.0, 20.0]), (98174.7704, [200.0, 0.0, 25.0]), (113097.3355, [400.0, 0.0, 30.0])];
+
+#[test]
+fn autocads_binary_solids_of_dwg_2004_to_2010_open_as_solids() {
+    for name in ["sab-2004.dwg", "sab-2007.dwg", "sab-2010.dwg", "sab-2018.dwg", "sab-2000.dxf"] {
+        let d = crate::read(&data(name), name).unwrap_or_else(|e| panic!("{name}: {e}"));
+        assert!(d.read_notes.iter().all(|n| !n.contains("3DSOLID")), "{name}: {:?}", d.read_notes);
+        close4(&solids(&d), &SAB, name);
+        // Saved again, as a version that holds SAT and as one that holds SAB: the same solids.
+        for (out, v) in [("a.dxf", Version::R2000), ("a.dxf", Version::R2010), ("a.dxf", Version::R2018)] {
+            let bytes = crate::write_with(&d, out, &crate::SaveOptions { version: Some(v), binary: false }).expect("write");
+            let back = crate::read(&bytes, out).expect("read back");
+            close4(&solids(&back), &SAB, &format!("{name} → {out} {v:?}"));
+        }
+    }
+}

@@ -229,7 +229,7 @@ The three checks from the advisory's section 5:
 
 ### Decisions
 
-- **The kernel: solidcore**, the crates `solidcore-ops`, `solidcore-record` and `solidcore-tess` as git dependencies pinned to `tangency-labs/solidcore` `ce5c6e9` (Apache-2.0). This is the owner's decision of 2026-11-14 and replaces SolidCraft's truck-based kernel (`withshalom/solidcraft` `d11d268`), which the branch used first. The facade's API did not change, so the document model, the file form, the engine and the UI are the same with either kernel.
+- **The kernel: solidcore**, the crates `solidcore-ops`, `solidcore-record` and `solidcore-tess` as git dependencies pinned to `tangency-labs/solidcore` `ffcd96e` (Apache-2.0; moved from `ce5c6e9` on 2026-12-03, one API change: `ExportBody::layer`). Choosing solidcore is the owner's decision of 2026-11-14 and replaces SolidCraft's truck-based kernel (`withshalom/solidcraft` `d11d268`), which the branch used first. The facade's API did not change, so the document model, the file form, the engine and the UI are the same with either kernel.
   - What solidcore brings: primitives, extrude (with draft), revolve, exact booleans, fillets and chamfers (`blend_ordered`), shell, slicing, exact mass properties with the inertia tensor (so MASSPROP now reports moments), point classification, contact tests, a native `.smb` format and a display mesher.
   - What it doesn't have: a hidden-line module. FLATSHOT's projection is DraftCraft's own (see S6).
   - Its positive shell thickness grows the body outward; the facade passes it negated, so a shell's walls go inside as in AutoCAD.
