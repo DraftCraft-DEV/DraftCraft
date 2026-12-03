@@ -102,4 +102,3 @@ fn a_layout_plots_its_paper_where_the_screen_shows_it_on_any_paper() {
         assert!((placed.printable.min - (screen.origin + Vec2::new(5.0, 5.0))).len() < 1e-6, "{}: {:?}", c.name, placed.printable);
     }
 }
-

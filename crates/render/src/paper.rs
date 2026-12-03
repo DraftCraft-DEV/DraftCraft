@@ -159,21 +159,13 @@ pub fn sheet_for(d: &Drawing, layout: &str, page: &PageSetup) -> Sheet {
         .layouts
         .iter()
         .find(|l| l.name.eq_ignore_ascii_case(layout))
-        .and_then(|l| {
-            l.limits.and_then(|(lo, hi)| {
-                if limits_match_sheet(lo, hi) {
-                    Some(lo)
-                } else {
-                    None
-                }
-            })
-        });
+        .and_then(|l| l.limits.and_then(|(lo, hi)| if limits_match_sheet(lo, hi) { Some(lo) } else { None }));
     let origin = if let Some(o) = origin_from_limits {
         o
     } else if let Some(io) = image_origin {
         // Offset by the negative image origin less margins (left/bottom).
-            let [l, b, _, _] = page.margins_mm;
-            Vec2::ZERO - io / u - Vec2::new(l / u, b / u)
+        let [l, b, _, _] = page.margins_mm;
+        Vec2::ZERO - io / u - Vec2::new(l / u, b / u)
     } else {
         // A layout authored here: keep the paper at the origin.
         Vec2::ZERO
