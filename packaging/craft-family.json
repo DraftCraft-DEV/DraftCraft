@@ -58,15 +58,15 @@
         "131FEA78-A977-4E10-A218-31D38C3DC8A8",
         "913A84B3-6F0F-4F22-B778-FDF4890EBDD2"
       ],
-      "windowsRegistryKeys": ["Software\\SteelCraft", "Software\\DraftCraft Engineering Ventures\\SteelCraft"],
+      "windowsRegistryKeys": ["Software\\SteelCraft"],
       "windowsProgIds": ["Steelcraft.Design", "Steelcraft.Model"],
       "windowsExe": ["steelcraft.exe"],
       "macBundleIds": ["dev.draftcraft.steelcraft"],
       "linuxAppIds": ["dev.draftcraft.steelcraft"],
       "linuxPackages": ["steelcraft"],
       "settingsFolders": ["SteelCraft", "steelcraft"],
-      "controlTokenPrefixes": ["steelcraft-control-"],
-      "urlSchemes": ["steelcraft"]
+      "controlTokenPrefixes": [],
+      "urlSchemes": []
     }
   },
   "retired": [
