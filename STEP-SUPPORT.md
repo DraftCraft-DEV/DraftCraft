@@ -44,7 +44,7 @@ DraftCraft 3D opens and saves **STEP** files (ISO 10303-21 "Part 21" text; appli
 
 | Piece | Where | State |
 |---|---|---|
-| SolidCore kernel | `draftcraft-solid` (L0, the only crate allowed to name `solidcore*` and `cadmpeg*`); pinned `tangency-labs/solidcore` rev `ce5c6e9` | Working |
+| SolidCore kernel | `draftcraft-solid` (L0, the only crate allowed to name `solidcore*` and `cadmpeg*`); pinned `tangency-labs/solidcore` rev `ffcd96e` | Working |
 | `solidcore-step` | Workspace dependency of `draftcraft-solid` | **Already used**, by the ACIS translator |
 | Part 21 parser | `solidcore_step::p21::parse` | Used in `crates/solid/src/acis/read.rs` |
 | STEP topology reader | `solidcore_step::topology::read_solids_with` | Used in `acis/read.rs` |
@@ -54,7 +54,7 @@ DraftCraft 3D opens and saves **STEP** files (ISO 10303-21 "Part 21" text; appli
 
 So DraftCraft already reads and writes STEP entities **internally**: its ACIS translator converts AutoCAD solids through STEP topology. What's missing is the **file level**: product and assembly structure, units, colours, repair of real-world files, the commands, and the user interface.
 
-### 2.1b What `solidcore-step` already gives us (checked at the pinned `ce5c6e9`)
+### 2.1b What `solidcore-step` already gives us (checked at the pinned `ffcd96e`)
 
 `solidcore-step` *is* SolidCraft's STEP crate, moved into SolidCore with its history ("Origin: SolidCraft's `crates/step` (MIT OR Apache-2.0)"). At the pinned revision it already has:
 
@@ -181,7 +181,7 @@ Each phase is its own pull request into `3D`, from a branch such as `feat/step-<
 |---|---|---|
 | **A1: the NURBS writer** (AutoCAD refuses spline faces DraftCraft writes) | STEP → DWG of curved parts won't open in AutoCAD | Fix A1 before declaring STEP → DWG done; warn until then |
 | SolidCore weak spots (blends, surface–surface intersection, NURBS trims; API at 0.0.x) | Some imported files won't make valid solids | Fall back to a surface body or a warning; never crash; report the kernel's issues upstream |
-| Two SolidCore versions (SolidCraft's copy vs DraftCraft's pin `ce5c6e9`) | A ported fix may need newer kernel code | Move DraftCraft's pin forward to an upstream `tangency-labs/solidcore` commit, never to SolidCraft's copy |
+| Two SolidCore versions (SolidCraft's copy vs DraftCraft's pin `ffcd96e`) | A ported fix may need newer kernel code | Move DraftCraft's pin forward to an upstream `tangency-labs/solidcore` commit, never to SolidCraft's copy |
 | Huge assemblies | Memory and time | Blocks for shared parts, caps, parallel conversion as in SolidCraft's `parallel.rs`, and measured limits |
 | Interpretation differences between programs (units, orientation, colour styling) | Wrong scale or colours | Test files from several sources; owner checks in AutoCAD |
 | wasm | `solids` isn't in `draftcraft-web` yet | Keep `draftcraft-solid`'s wasm check green; browser STEP waits for I1 |

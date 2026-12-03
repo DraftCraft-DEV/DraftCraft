@@ -22,7 +22,7 @@ tests.
 Builds with the optional `solids` feature (3D solids, docs/solids.md) link solidcore, a pure-Rust
 B-rep modeller (the crates solidcore, solidcore-ops, solidcore-record, solidcore-convert and
 solidcore-tess and solidcore-step of https://github.com/tangency-labs/solidcore, pinned to commit
-ce5c6e95ff4ec28e673f287b8291dc0cd38b1901), used unmodified, under the Apache License, Version 2.0.
+ffcd96e252d7a3a52d5943d5f9a126aaab300e63), used unmodified, under the Apache License, Version 2.0.
 Builds without the feature contain none of it. solidcore's notice reads, in part:
 
   Copyright (c) 2026 The solidcore contributors

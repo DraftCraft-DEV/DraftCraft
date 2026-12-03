@@ -236,4 +236,4 @@ without `--features solids` contain none of it.
 
 | Code | Author | Source | Licence | Notes |
 |---|---|---|---|---|
-| solidcore (solidcore, solidcore-ops, solidcore-record, solidcore-convert, solidcore-tess) | The solidcore contributors; a Rust port of NVIDIA's SMLib and SM_API (USD BRep v1.0.1, Copyright (c) 2020-2026 NVIDIA CORPORATION & AFFILIATES) | [tangency-labs/solidcore ce5c6e9](https://github.com/tangency-labs/solidcore/tree/ce5c6e95ff4ec28e673f287b8291dc0cd38b1901) | Apache-2.0 | Git dependency, used unmodified; only `crates/solid` (draftcraft-solid) names it; its notice is reproduced in `NOTICE` |
+| solidcore (solidcore, solidcore-ops, solidcore-record, solidcore-convert, solidcore-tess) | The solidcore contributors; a Rust port of NVIDIA's SMLib and SM_API (USD BRep v1.0.1, Copyright (c) 2020-2026 NVIDIA CORPORATION & AFFILIATES) | [tangency-labs/solidcore ffcd96e](https://github.com/tangency-labs/solidcore/tree/ffcd96e252d7a3a52d5943d5f9a126aaab300e63) | Apache-2.0 | Git dependency, used unmodified; only `crates/solid` (draftcraft-solid) names it; its notice is reproduced in `NOTICE` |
