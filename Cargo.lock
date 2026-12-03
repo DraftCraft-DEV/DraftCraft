@@ -1273,6 +1273,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "draftcraft-dstv"
+version = "2.2.4"
+dependencies = [
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "draftcraft-dwg"
 version = "2.2.4"
 dependencies = [
