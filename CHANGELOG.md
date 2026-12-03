@@ -10,6 +10,8 @@ How to write it (see AGENTS.md):
 - Before a release, `cargo xtask version set X.Y.Z` moves the `## Unreleased` lines into `## X.Y.Z`.
 
 ## Unreleased
+### New
+- TXTEXP (Express Tools): explode TEXT and MTEXT into polylines that follow the glyph outlines, keeping the text's layer and properties. Alias: TXTEXPLODE.
 
 ### New
 - User coordinate systems: UCS and UCSICON set, save, restore, rename and delete named UCSs (Origin, 3 Point, Z, View, Object, World, Previous), and points you type, angles, ortho, polar and tracking, snap and grid, DIST, ID, DIMLINEAR, LISP points and `trans`, the status-bar coordinates, the UCS icon and the ViewCube label all follow the current UCS. Frames tilted out of the drawing plane are kept and saved but drawing stays in the World UCS until 3D arrives.
