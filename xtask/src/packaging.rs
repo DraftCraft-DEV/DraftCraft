@@ -22,6 +22,142 @@ mod tests {
         &tag[at..at + tag[at..].find('"').unwrap()]
     }
 
+    /// `packaging/craft-family.json`: the identity each app of the Craft family has on a computer.
+    fn family() -> serde_json::Value {
+        serde_json::from_str(&read("packaging/craft-family.json")).unwrap()
+    }
+
+    /// The identity kinds whose values are specific enough to look for in another app's files
+    /// (a bare name such as `solidcraft` also occurs in prose and comments; those kinds are only
+    /// compared across apps).
+    const STRICT: [&str; 7] = [
+        "windowsUpgradeCodes",
+        "windowsComponentGuids",
+        "windowsRegistryKeys",
+        "windowsProgIds",
+        "macBundleIds",
+        "linuxAppIds",
+        "controlTokenPrefixes",
+    ];
+
+    fn values(app: &serde_json::Value, kind: &str) -> Vec<String> {
+        app[kind].as_array().unwrap_or_else(|| panic!("{kind} is not a list")).iter().map(|v| v.as_str().unwrap().to_string()).collect()
+    }
+
+    /// The text of every file that carries DraftCraft's identity, with JSON's doubled backslashes
+    /// undone, so a registry key reads the same in the manifest as in the `.wxs`.
+    fn identity_files() -> Vec<(String, String)> {
+        fn walk(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
+            let Ok(entries) = std::fs::read_dir(dir) else { return };
+            for e in entries.flatten() {
+                let p = e.path();
+                if p.is_dir() {
+                    walk(&p, out);
+                } else {
+                    out.push(p);
+                }
+            }
+        }
+        let root = crate::root();
+        let mut paths = Vec::new();
+        walk(&root.join("packaging"), &mut paths);
+        paths.push(root.join("crates/engine/src/settings_dir.rs"));
+        paths.push(root.join("crates/mcp/src/control_token.rs"));
+        paths
+            .into_iter()
+            .filter(|p| p.file_name().is_none_or(|n| n != "craft-family.json") && p.extension().is_none_or(|e| e != "md"))
+            .filter_map(|p| {
+                let text = std::fs::read_to_string(&p).ok()?;
+                let name = p.strip_prefix(&root).unwrap().display().to_string();
+                Some((name, text.replace("\\\\", "\\")))
+            })
+            .collect()
+    }
+
+    /// The first time two Craft apps shared an installer identity, each removed the other (#35).
+    /// No identity value may belong to two apps, whatever the kind: upgrade code, component GUID,
+    /// registry key, ProgID, bundle id, Linux id, package, settings folder, token or URL scheme.
+    #[test]
+    fn no_two_craft_apps_share_an_identity() {
+        let family = family();
+        let apps = family["apps"].as_object().unwrap();
+        assert!(apps.len() >= 4, "DraftCraft, CADCraft, SolidCraft and SteelCraft are all listed");
+        let mut seen: std::collections::BTreeMap<(String, String), String> = std::collections::BTreeMap::new();
+        for (name, app) in apps {
+            for (kind, list) in app.as_object().unwrap() {
+                let own: std::collections::BTreeSet<String> =
+                    list.as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_ascii_lowercase()).collect();
+                for value in own {
+                    if let Some(other) = seen.insert((kind.clone(), value.clone()), name.clone()) {
+                        panic!("{kind} `{value}` belongs to both {other} and {name}: two apps would replace or block each other");
+                    }
+                }
+            }
+        }
+        // The retired value is the one DraftCraft shared with CADCraft; it is now only ever matched
+        // by its version range, never claimed as an identity.
+        let retired = &family["retired"][0];
+        let code = retired["windowsUpgradeCode"].as_str().unwrap().to_ascii_uppercase();
+        assert_eq!(values(&apps["cadcraft"], "windowsUpgradeCodes"), vec![code.clone()], "the shared code is CADCraft's");
+        assert!(!values(&apps["draftcraft"], "windowsUpgradeCodes").contains(&code), "DraftCraft no longer claims it");
+    }
+
+    /// The table cannot drift from the packaging: every value DraftCraft declares is used by its
+    /// files, the installer declares no other component GUID, and no other app's value appears.
+    #[test]
+    fn draftcraft_packaging_uses_its_own_identity_and_no_other_apps() {
+        let family = family();
+        let me = family["self"].as_str().unwrap();
+        assert_eq!(me, "draftcraft");
+        let files = identity_files();
+        assert!(files.len() > 5, "the packaging files were found");
+        let everything: String = files.iter().map(|(_, t)| t.as_str()).collect::<Vec<_>>().join("\n");
+        let everything_lower = everything.to_ascii_lowercase();
+        let apps = family["apps"].as_object().unwrap();
+
+        // Everything DraftCraft declares is in use. Bare names are matched as whole words, case
+        // aside, so `draftcraft` in `/usr/bin/draftcraft` counts and a prefix of another word does not.
+        for (kind, list) in apps[me].as_object().unwrap() {
+            for value in list.as_array().unwrap() {
+                let value = value.as_str().unwrap();
+                if matches!(kind.as_str(), "urlSchemes") {
+                    continue;
+                }
+                assert!(
+                    everything_lower.contains(&value.to_ascii_lowercase()),
+                    "{kind} `{value}` is declared in craft-family.json but no packaging file uses it"
+                );
+            }
+        }
+
+        // The installer's component GUIDs are exactly the declared ones.
+        let wxs = read("packaging/windows/draftcraft.wxs").to_ascii_uppercase();
+        let mut in_wxs: Vec<String> = wxs.match_indices(" GUID=\"").map(|(i, _)| wxs[i + 7..i + 7 + 36].to_string()).collect();
+        in_wxs.sort();
+        let mut declared: Vec<String> = values(&apps[me], "windowsComponentGuids").iter().map(|g| g.to_ascii_uppercase()).collect();
+        declared.sort();
+        assert_eq!(in_wxs, declared, "every component GUID in draftcraft.wxs is declared in craft-family.json, and the other way round");
+
+        // No other app's identity appears anywhere in DraftCraft's packaging, except the retired
+        // code on the lines that match its version range.
+        let retired = family["retired"][0]["windowsUpgradeCode"].as_str().unwrap().to_ascii_lowercase();
+        for (name, other) in apps {
+            if name == me {
+                continue;
+            }
+            for kind in STRICT {
+                for value in values(other, kind) {
+                    let needle = value.to_ascii_lowercase();
+                    for (file, text) in &files {
+                        for line in text.lines().filter(|l| !l.to_ascii_lowercase().contains(&retired)) {
+                            assert!(!line.to_ascii_lowercase().contains(&needle), "{file} uses {name}'s {kind} `{value}`: {line}");
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     fn version(v: &str) -> (u64, u64, u64) {
         let n: Vec<u64> = v.split('.').map(|p| p.parse().unwrap()).collect();
         (n[0], n[1], n[2])
