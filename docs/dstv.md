@@ -18,9 +18,9 @@ Blocks start with a two-letter code at column 1: `ST` (the part's header), `BO` 
 ```
 NC1 text ──▶ draftcraft-dstv (parse, no kernel, L0 standalone, like draftcraft-dxf)
                 │
-                ├──▶ 2D (main): the part drawn as a flat pattern and views: outline, holes, markings
+                ├──▶ 2D drawing: the part drawn as a flat pattern and views: outline, holes, markings
                 │               as ordinary entities. Needs no solid kernel.
-                └──▶ 3D (`3D` branch): the part as a solid. draftcraft-solid builds it with the kernel
+                └──▶ 3D solid: the part as a solid. draftcraft-solid builds it with the kernel
                                        directly: extrude the section along the length, subtract the
                                        holes and cut-outs. Then it is a `Solid3d`, and the existing
                                        ACIS writer saves it as a 3DSOLID in DWG and DXF.
@@ -33,8 +33,9 @@ NC1 text ──▶ draftcraft-dstv (parse, no kernel, L0 standalone, like draftc
 - **solidcore does not read or write ACIS.** ACIS is DraftCraft's own translator (`crates/solid/src/acis`).
   For NC1 parts (planar and cylindrical faces) the ACIS writer works and is checked in AutoCAD;
   the known AutoCAD failure is for NURBS faces only (handoff A1).
-- **Where it goes:** the parser, the 2D drawing of a part and its tests go to `main`. The solid builder
-  needs the kernel, so it goes to `3D`.
+- **Where it goes:** all of it, the parser, the 2D drawing of a part and the solid builder, goes to the
+  `3D` branch and ships with 3D (owner's decision, 2026-12-03). The parser needs no kernel, but it is
+  released together with the rest.
 - **SolidCraft and SteelCraft:** a plug-in or fork for SolidCraft would reuse `draftcraft-dstv` as it
   is (it has no dependency on DraftCraft's crates), and the builder written against solidcore's
   `extrude` and `boolean` carries over. SolidCraft's plug-in architecture is not read yet.
