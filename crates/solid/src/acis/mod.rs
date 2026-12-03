@@ -14,12 +14,14 @@
 mod model;
 mod read;
 mod region;
+mod retransform;
 mod write;
 
 pub use model::scramble;
 pub(crate) use read::file_trims;
 pub use read::{MAX_DATA, read};
 pub use region::{MAX_REGION_LOOPS, read_region};
+pub use retransform::retransform_sat;
 
 use crate::body::{Body, Result};
 

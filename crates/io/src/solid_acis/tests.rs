@@ -691,3 +691,48 @@ fn dump_sab() {
         }
     }
 }
+
+/// The records of a SAT description other than the header, the body and its transform: the faces, edges
+/// and surfaces AutoCAD wrote.
+fn geometry_records(src: &draftcraft_doc::foreign::AcisSource) -> Vec<String> {
+    let (sat, _) = description(src);
+    let sat = sat.expect("SAT");
+    let body: String = sat.lines().skip(3).collect::<Vec<_>>().join("\n");
+    body.split('#')
+        .map(|r| r.trim().to_string())
+        .filter(|r| !r.is_empty() && !r.starts_with("body ") && !r.starts_with("transform ") && !r.starts_with("End-of-ACIS-data"))
+        .collect()
+}
+
+#[test]
+fn a_moved_autocad_solid_keeps_autocads_geometry_and_moves_its_transform() {
+    for name in ["solids-free-2000.dxf", "solids-basic-2000.dxf"] {
+        let mut d = crate::read(&data(name), name).expect("read");
+        let before = solids(&d);
+        let handles: Vec<draftcraft_doc::Handle> = d.model.iter().filter(|e| matches!(e.kind, EntityKind::Solid3d(_))).map(|e| e.handle).collect();
+        assert!(!handles.is_empty(), "{name}");
+        // Turned 30° about Z and moved: a rotation and a shift.
+        let (s, c) = (30f64.to_radians().sin(), 30f64.to_radians().cos());
+        let m = Mat4 { m: [[c, -s, 0.0, 1000.0], [s, c, 0.0, -250.0], [0.0, 0.0, 1.0, 7.0], [0.0, 0.0, 0.0, 1.0]] };
+        for h in &handles {
+            d.model.modify(*h, |e| {
+                if let EntityKind::Solid3d(so) = &mut e.kind {
+                    so.placement = m;
+                }
+            });
+        }
+        let bytes = crate::write_with(&d, "a.dxf", &crate::SaveOptions { version: Some(Version::R2000), binary: false }).expect("write");
+        let back = crate::read(&bytes, "a.dxf").expect("read back");
+        let after = solids(&back);
+        assert_eq!(after.len(), before.len(), "{name}");
+        for ((v0, c0), (v1, c1)) in before.iter().zip(&after) {
+            assert!((v0 - v1).abs() <= 1e-6 * v0, "{name}: volume {v0} → {v1}");
+            let want = m.apply(*c0);
+            assert!((want - *c1).len() <= 1e-4 * (1.0 + want.len()), "{name}: centroid {c0:?} → {c1:?}, wanted {want:?}");
+        }
+        for h in &handles {
+            let (old, new) = (&d.foreign.acis[h], back.foreign.acis.get(h).expect("read back as a solid"));
+            assert_eq!(geometry_records(new), geometry_records(old), "{name}: {h:?} keeps AutoCAD's faces, edges and surfaces");
+        }
+    }
+}

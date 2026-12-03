@@ -203,6 +203,8 @@ and last repeated once more). Its findings:
 4. In SAB both fail, so also check the SAB tail after a spline's discontinuity lists (`Tok::Sab` in
    `acis/model.rs`) once SAT works.
 
+**Quick and exact for the common case: SAT done 2026-12-03 (`acis::retransform_sat`, `solid_acis::moved_sat`), SAB still to do.** A solid read from AutoCAD (SAT, ACIS 400 form) and then moved or turned keeps AutoCAD's faces, edges and surfaces; only the body's transform record changes (tests `a_moved_autocad_solid_keeps_autocads_geometry_and_moves_its_transform`, `crates/solid/src/acis/retransform.rs`). Still rewritten: scaled, mirrored or stretched solids, SAT in the newer ACIS forms (2004–2010 files written by AutoCAD with history fields), and every SAB (2013 and later). Needs an AutoCAD check of a moved loft and sweep (`dc-free-*`). Original plan:
+
 **Quick and exact for the common case (do this first):** a solid read from AutoCAD and then only moved,
 rotated, mirrored or uniformly scaled has the same body and a new `placement`. Today `unchanged()` in
 `crates/io/src/solid_acis.rs` then drops AutoCAD's ACIS and rewrites the geometry (and hits the bugs
