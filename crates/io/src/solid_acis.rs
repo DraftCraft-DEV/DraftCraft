@@ -107,6 +107,22 @@ fn sat_text(tags: &[RawTag]) -> Option<Vec<u8>> {
     Some(text.chars().map(|c| u8::try_from(u32::from(c)).unwrap_or(b'?')).collect())
 }
 
+/// The binary description an entity of DWG 2004 to 2010 holds in its groups: group 70 = 2, then group 310 chunks.
+fn binary_groups(tags: &[RawTag]) -> Option<Vec<u8>> {
+    if !tags.iter().any(|t| t.code == 70 && t.value.trim() == "2") {
+        return None;
+    }
+    let mut data = Vec::new();
+    for t in tags.iter().filter(|t| t.code == 310) {
+        let b = unhex(&t.value)?;
+        if data.len() + b.len() > acis::MAX_DATA {
+            return None;
+        }
+        data.extend(b);
+    }
+    (!data.is_empty()).then_some(data)
+}
+
 fn unhex(s: &str) -> Option<Vec<u8>> {
     let s = s.trim().as_bytes();
     if !s.len().is_multiple_of(2) {
@@ -195,6 +211,7 @@ pub(crate) fn adopt(d: &mut Drawing) {
     let mut failed: BTreeMap<(Modeler, String), usize> = BTreeMap::new();
     let mut n = 0usize;
     for_each_store(d, |st| {
+        let mut unwritable: Vec<Handle> = Vec::new();
         let hs: Vec<Handle> = st.iter().filter(|e| matches!(&e.kind, EntityKind::Unknown(u) if Modeler::of(u).is_some())).map(|e| e.handle).collect();
         for h in hs {
             if n >= MAX_SOLIDS {
@@ -203,10 +220,13 @@ pub(crate) fn adopt(d: &mut Drawing) {
             n += 1;
             let Some(EntityKind::Unknown(u)) = st.get(h).map(|e| &e.kind) else { continue };
             let Some(kind) = Modeler::of(u) else { continue };
+            // From the data store (2013 on), or in the entity itself (the binary form of DWG 2004 to 2010).
+            let own = binary_groups(&u.tags);
+            let sab = stored.get(&h).or(own.as_ref());
             let made = match kind {
-                Modeler::Solid => adopt_one(u, stored.get(&h)).map(EntityKind::Solid3d),
-                Modeler::Body => adopt_one(u, stored.get(&h)).map(|so| EntityKind::Solid3d(Solid3d { body_entity: true, ..so })),
-                Modeler::Region => region_of(u, stored.get(&h)).map(EntityKind::Region),
+                Modeler::Solid => adopt_one(u, sab).map(EntityKind::Solid3d),
+                Modeler::Body => adopt_one(u, sab).map(|so| EntityKind::Solid3d(Solid3d { body_entity: true, ..so })),
+                Modeler::Region => region_of(u, sab).map(EntityKind::Region),
             };
             match made {
                 Ok(k) => {
@@ -215,12 +235,24 @@ pub(crate) fn adopt(d: &mut Drawing) {
                     let mut was = None;
                     let _ = st.modify(h, |e| was = Some(std::mem::replace(&mut e.kind, k)));
                     if let Some(EntityKind::Unknown(entity)) = was {
-                        sources.push((h, AcisSource { acadver: acadver.clone(), entity, sab: stored.remove(&h), read }));
+                        sources.push((h, AcisSource { acadver: acadver.clone(), entity, sab: stored.remove(&h).or(own), read }));
                     }
                     adopted.push(h);
                 }
-                Err(why) => *failed.entry((kind, why)).or_default() += 1,
+                Err(why) => {
+                    // The binary form of DWG 2004 to 2010 has no DXF form: it isn't kept as it was.
+                    let why = if own.is_some() {
+                        unwritable.push(h);
+                        format!("{why}; this form can't be saved, so it is left out of a saved file")
+                    } else {
+                        why
+                    };
+                    *failed.entry((kind, why)).or_default() += 1
+                }
             }
+        }
+        for h in unwritable {
+            st.remove(h);
         }
     });
     if !adopted.is_empty() {

@@ -230,13 +230,7 @@ and so do DWG 2010, 2013 and 2018. DWG 2000 has no transparency field. Observe h
 object with transparency as DWG 2000: likely as xdata under an application of its own; if so, write and
 read that.
 
-**A2. DWG 2004–2010 solids stored as SAB.** AutoCAD-made test drawings `acad-solids/sab-2004.dwg`,
-`sab-2007.dwg`, `sab-2010.dwg` (and `sab-2000.dxf`, `sab-2018.*`) were made on 2026-11-17 by the AutoCAD
-session (its README holds their MASSPROP values). `modeler()` in `crates/io/src/dwg/entities.rs` reads only SAT
-text before 2013 (`bs != 1` → not read). AutoCAD 2004–2010 DWGs can hold binary SAB (modeler format 2)
-right after the entity header up to the end marker. Read it into the same path as the 2013+ data store,
-with caps on its size, and add AutoCAD-made DWG 2004/2007/2010 test drawings. Check whether DraftCraft
-should also write SAB there (what AutoCAD writes when saving as 2004/2007/2010; observe its files).
+**A2. DWG 2004–2010 solids stored as SAB.** *Done 2026-12-03:* the binary stream follows the entity's format number 2 directly, up to the end marker (`binary_modeler` in `crates/io/src/dwg/entities.rs`); it is kept in the entity's groups (70 = 2, 310 chunks) and adopted as a solid like a data store record (`binary_groups` in `solid_acis.rs`); saving writes a new SAT description (a SAB can't go in a DXF or pre-2013 DWG entity), and a solid whose data can't be read is left out of a saved file with a read note. Test `autocads_binary_solids_of_dwg_2004_to_2010_open_as_solids` (MASSPROP of `sab-2004/2007/2010.dwg` to four decimals). Without the `solids` feature these entities are still left out and counted, as before.
 
 **A3. A 3DSOLID or BODY with several separate lumps.** *Reading done (section 1).* Still open: SOLIDEDIT
 Body ▸ seParate, a test against AutoCAD's `acad-solids/lumps-*`, and a check in AutoCAD of a DraftCraft

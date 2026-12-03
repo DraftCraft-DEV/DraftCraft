@@ -2484,8 +2484,21 @@ fn modeler(r: &mut ObjectReader, dxf_type: &'static str) -> DwgResult<Option<Sha
     let empty = r.b()?;
     if !empty {
         let _unknown = r.b()?;
-        if r.bs()? != 1 {
-            return Ok(None);
+        match r.bs()? {
+            1 => {}
+            // The binary form (SAB) of 2004 to 2010: the bytes follow, up to the end marker.
+            // Kept only where the solid kernel can open it: a file's 3DSOLID with this form in its groups would not open
+            // in AutoCAD.
+            #[cfg(feature = "solids")]
+            2 => {
+                t.push(tag(70, "2".into()));
+                let data = binary_modeler(r)?;
+                for chunk in data.chunks(127) {
+                    t.push(tag(310, chunk.iter().map(|b| format!("{b:02X}")).collect()));
+                }
+                return Ok(Some(Shape { body: Body::Unknown(dxf_type, t), thickness: 0.0, normal: UP }));
+            }
+            _ => return Ok(None),
         }
         let mut text: Vec<u8> = Vec::new();
         loop {
@@ -2510,6 +2523,24 @@ fn modeler(r: &mut ObjectReader, dxf_type: &'static str) -> DwgResult<Option<Sha
         }
     }
     Ok(Some(Shape { body: Body::Unknown(dxf_type, t), thickness: 0.0, normal: UP }))
+}
+
+/// The SAB a modeler entity of 2004 to 2010 holds: its bytes, one at a time, up to and including the
+/// end marker of ACIS's or ShapeManager's binary stream.
+#[cfg(feature = "solids")]
+fn binary_modeler(r: &mut ObjectReader) -> DwgResult<Vec<u8>> {
+    const ENDS: [&[u8]; 2] = [b"\x0e\x03End\x0e\x02of\x0e\x03ASM\x0d\x04data", b"\x0e\x03End\x0e\x02of\x0e\x04ACIS\x0d\x04data"];
+    let mut data: Vec<u8> = Vec::new();
+    loop {
+        let b = r.bytes(1)?;
+        data.extend(b);
+        if data.last() == Some(&b'a') && ENDS.iter().any(|e| data.ends_with(e)) {
+            return Ok(data);
+        }
+        if data.len() > MAX_ACIS_TEXT {
+            return Err(draftcraft_dwg::records::Error::format("ACIS data is implausibly long"));
+        }
+    }
 }
 
 /// Most wires, or points of one wire, read from a modeler entity's wireframe block.
