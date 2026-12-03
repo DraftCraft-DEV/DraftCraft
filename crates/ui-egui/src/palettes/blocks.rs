@@ -29,17 +29,12 @@ pub struct Recent {
     pub file: Option<String>,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 enum Tab {
+    #[default]
     Current,
     Recent,
     Libraries,
-}
-
-impl Default for Tab {
-    fn default() -> Self {
-        Tab::Current
-    }
 }
 
 /// Insert options from the palette. Mapping to JSON is pure for tests.
@@ -242,13 +237,8 @@ fn tile(ui: &mut egui::Ui, name: &str, list: &DisplayList, selected: bool) -> bo
         let inner = thumb.shrink(6.0);
         let (iw, ih) = (f64::from(inner.width()).max(1e-9), f64::from(inner.height()).max(1e-9));
         let scale = (iw / b.width()).min(ih / b.height()) * 0.95;
-        let xf = crate::canvas::Xf {
-            rect: inner,
-            center: Vec2::new((b.min.x + b.max.x) / 2.0, (b.min.y + b.max.y) / 2.0),
-            scale,
-            twist: 0.0,
-        };
-        crate::canvas::draw_list(&p, &xf, list, draftcraft_color::Rgb(t.panel.r(), t.panel.g(), t.panel.b()), false);
+        let xf = crate::canvas::Xf { rect: inner, center: Vec2::new((b.min.x + b.max.x) / 2.0, (b.min.y + b.max.y) / 2.0), scale, twist: 0.0 };
+        crate::canvas::draw_list(p, &xf, list, draftcraft_color::Rgb(t.panel.r(), t.panel.g(), t.panel.b()), false);
     }
     // Label
     p.text(egui::pos2(rect.center().x, rect.bottom() - label_h / 2.0 - 2.0), egui::Align2::CENTER_CENTER, name, crate::theme::small(), t.text);
@@ -264,6 +254,7 @@ pub(crate) fn open(app: &mut CadApp) -> Result<Value, String> {
 /// - a uniform scale with the Scale keyword, or X/Y factors with X/Y keywords;
 /// - a rotation preset with the Rotate keyword;
 /// - explode by prefixing the name with `*`.
+///
 /// If `file` is given and the block is not defined, it is defined first from that file's model space.
 pub(crate) fn start_insert_with_presets(app: &mut CadApp, name: &str, file: Option<&str>, explode: bool, st: &State) {
     // If this came from a library and the block isn't defined yet, copy it first.
@@ -412,7 +403,7 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui) {
                 .filter(|b| !b.anonymous && b.xref_path.is_none())
                 .filter(|b| st.filter.is_empty() || b.name.to_lowercase().contains(&st.filter.to_ascii_lowercase()))
                 .collect();
-            blocks.sort_by(|a, b| a.name.to_ascii_lowercase().cmp(&b.name.to_ascii_lowercase()));
+            blocks.sort_by_key(|a| a.name.to_ascii_lowercase());
             let mut to_run: Option<(Value, String)> = None;
             egui::ScrollArea::vertical().id_salt("blocks-current").auto_shrink([false, false]).show(ui, |ui| {
                 let mut row = 0;
@@ -422,13 +413,13 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui) {
                         // Cache preview per (uid, revision, name).
                         let key =
                             (app.session.state().map(|s| s.uid).unwrap_or(0), app.session.state().map(|s| s.revision).unwrap_or(0), b.name.clone());
-                        let list = ui.data(|d| d.get_temp::<Arc<DisplayList>>(egui::Id::new(("block-preview", key.0, key.1, &key.2))));
+                        let list = ui.data(|d| d.get_temp::<Arc<DisplayList>>(egui::Id::unique(("block-preview", key.0, key.1, &key.2))));
                         let list = match list {
                             Some(l) => l,
                             None => {
-                                let l = block_preview(&d, b);
+                                let l = block_preview(d, b);
                                 let out = l.clone();
-                                ui.data_mut(|dd| dd.insert_temp(egui::Id::new(("block-preview", key.0, key.1, &key.2)), out));
+                                ui.data_mut(|dd| dd.insert_temp(egui::Id::unique(("block-preview", key.0, key.1, &key.2)), out));
                                 l
                             }
                         };
@@ -605,7 +596,7 @@ fn load_listing(app: &mut CadApp, st: &mut State, path: &str) {
                 })
                 .unwrap_or_default();
             let mut blocks = blocks;
-            blocks.sort_by(|a, b| a.0.to_ascii_lowercase().cmp(&b.0.to_ascii_lowercase()));
+            blocks.sort_by_key(|a| a.0.to_ascii_lowercase());
             st.lib.listing_blocks = blocks;
             st.lib.error = None;
         }
@@ -620,8 +611,8 @@ fn file_name(path: &str) -> &str {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use draftcraft_engine::{Session, Input};
     use crate::Services;
+    use draftcraft_engine::{Input, Session};
 
     #[test]
     fn insert_params_mapping() {
@@ -657,15 +648,13 @@ mod tests {
 
     #[test]
     fn filter_is_case_insensitive() {
-        let mut st = State::default();
-        st.filter = "win".into();
+        let st = State { filter: "win".into(), ..State::default() };
         assert!(st.filter.to_ascii_lowercase().contains("win"));
     }
 
     #[test]
     fn repeat_placement_persists() {
-        let mut st = State::default();
-        st.repeat = true;
+        let st = State { repeat: true, ..State::default() };
         let prefs = st.prefs();
         let mut st2 = State::default();
         st2.load_prefs(&prefs);
@@ -679,12 +668,14 @@ mod tests {
         let l = app.session.execute("line", &json!({"points": [[0,0],[10,0]]})).unwrap()["handles"][0].as_str().unwrap().to_string();
         app.session.execute("block", &json!({"name":"B","base":[0,0],"handles":[l],"keep":"delete"})).unwrap();
         // Options: uniform scale 2, rotation 45°, both preset (not on screen).
-        let mut st = State::default();
-        st.scale_specify_on_screen = false;
-        st.uniform_scale = true;
-        st.scale_uniform = 2.0;
-        st.rotation_specify_on_screen = false;
-        st.rotation_deg = 45.0;
+        let st = State {
+            scale_specify_on_screen: false,
+            uniform_scale: true,
+            scale_uniform: 2.0,
+            rotation_specify_on_screen: false,
+            rotation_deg: 45.0,
+            ..State::default()
+        };
         start_insert_with_presets(&mut app, "B", None, false, &st);
         // Should be waiting for the insertion point now.
         assert!(app.session.running.is_some());
@@ -711,13 +702,15 @@ mod tests {
         let l = app.session.execute("line", &json!({"points": [[0,0],[1,0]]})).unwrap()["handles"][0].as_str().unwrap().to_string();
         app.session.execute("block", &json!({"name":"R","base":[0,0],"handles":[l],"keep":"delete"})).unwrap();
         // Arm repeat.
-        let mut st = State::default();
-        st.repeat = true;
-        st.scale_specify_on_screen = false;
-        st.uniform_scale = true;
-        st.scale_uniform = 1.0;
-        st.rotation_specify_on_screen = false;
-        st.rotation_deg = 0.0;
+        let st = State {
+            repeat: true,
+            scale_specify_on_screen: false,
+            uniform_scale: true,
+            scale_uniform: 1.0,
+            rotation_specify_on_screen: false,
+            rotation_deg: 0.0,
+            ..State::default()
+        };
         // Record into app state so repeat_tick can see it.
         app.side_palettes.blocks = st.clone();
         start_insert_with_presets(&mut app, "R", None, false, &st);

@@ -141,7 +141,6 @@ const ALWAYS_NAMED: &[&str] = &[
     "VIEWTWIST",
 ];
 
-
 pub fn get(s: &Session, name: &str) -> Option<Value> {
     let n = name.trim().to_ascii_uppercase();
     let st = &s.settings;

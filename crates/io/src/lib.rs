@@ -5,11 +5,11 @@
 /// What a DXF file holds that DraftCraft doesn't model, kept and written back (#528).
 mod dxf_raw;
 
+mod anno_ctx;
 pub mod dwg;
 pub mod dwg_read;
 /// XCLIP boundaries as SPATIAL_FILTER objects.
 mod dxf_clip;
-mod anno_ctx;
 mod dxf_ext;
 mod dxf_image;
 mod dxf_mleader;

@@ -749,6 +749,73 @@ fn properties_header(app: &mut CadApp, ui: &mut egui::Ui) {
     }
 }
 
+/// What a height row edits: its label when the object is not annotative, its command key and value.
+struct HeightRow {
+    plain: &'static str,
+    key: &'static str,
+    value: f64,
+}
+
+type NumRow<'a> = dyn Fn(&mut egui::Ui, &str, &str, String, &mut Option<Value>, &mut Option<String>, &Vec<String>) + 'a;
+
+/// The text height rows of an object: one row, or for an annotative object its paper height and
+/// the model height it draws at in the current annotation scale.
+#[allow(clippy::too_many_arguments)]
+fn height_rows(
+    ui: &mut egui::Ui,
+    d: &draftcraft_doc::Drawing,
+    e: &draftcraft_doc::Entity,
+    row: HeightRow,
+    len: &dyn Fn(f64) -> String,
+    num: &NumRow<'_>,
+    set: &mut Option<Value>,
+    bad: &mut Option<String>,
+    ids: &Vec<String>,
+) {
+    if !draftcraft_doc::is_annotative(e) {
+        num(ui, row.plain, row.key, len(row.value), set, bad, ids);
+        return;
+    }
+    let f = match d.anno_draw(e) {
+        draftcraft_doc::AnnoDraw::Scaled(f) => f,
+        _ => d.current_anno_scale().factor(),
+    };
+    num(ui, "Paper text height", row.key, len(row.value), set, bad, ids);
+    prop_row(ui, "Model text height", |ui| read_only(ui, &len(row.value * f)));
+}
+
+/// The transparency menu of the Properties palette: ByLayer, ByBlock or a percentage (0 to 90).
+/// Returns the value to set, when one was chosen.
+fn transparency_menu(ui: &mut egui::Ui, current: &str) -> Option<Value> {
+    let mut chosen = None;
+    ui.menu_button(crate::i18n::t(current), |ui| {
+        for v in ["ByLayer", "ByBlock"] {
+            if ui.button(crate::i18n::t(v)).clicked() {
+                chosen = Some(json!(v));
+                ui.close();
+            }
+        }
+        ui.separator();
+        let tid = egui::Id::unique("cur_cetransparency");
+        let cur = current.parse::<u8>().ok();
+        let mut pct = ui.data_mut(|d| d.get_temp::<u8>(tid)).or(cur).unwrap_or(0);
+        ui.horizontal(|ui| {
+            ui.label(crate::tl!("Percent"));
+            let r = ui.add(egui::DragValue::new(&mut pct).range(0..=90).speed(0.5));
+            if r.dragged() || r.has_focus() {
+                ui.data_mut(|d| d.insert_temp(tid, pct));
+            }
+            if r.drag_stopped() || r.lost_focus() {
+                if cur != Some(pct) {
+                    chosen = Some(json!(pct));
+                }
+                ui.data_mut(|d| d.remove::<u8>(tid));
+            }
+        });
+    });
+    chosen
+}
+
 /// Properties palette: the selection's common properties, or the current defaults when nothing is selected; formats lengths per drawing units and dispatches setter commands.
 pub(crate) fn properties_section(app: &mut CadApp, ui: &mut egui::Ui) {
     let t = Tokens::get();
@@ -848,31 +915,9 @@ pub(crate) fn properties_section(app: &mut CadApp, ui: &mut egui::Ui) {
             _ => "ByLayer".to_string(),
         };
         prop_row(ui, "Transparency", |ui| {
-            ui.menu_button(crate::i18n::t(&tr), |ui| {
-                for v in ["ByLayer", "ByBlock"] {
-                    if ui.button(crate::i18n::t(v)).clicked() {
-                        act("setvar", json!({ "name": "CETRANSPARENCY", "value": v }));
-                        ui.close();
-                    }
-                }
-                ui.separator();
-                let tid = egui::Id::unique("cur_cetransparency");
-                let cur = tr.parse::<u8>().ok();
-                let mut pct = ui.data_mut(|d| d.get_temp::<u8>(tid)).or(cur).unwrap_or(0);
-                ui.horizontal(|ui| {
-                    ui.label(crate::tl!("Percent"));
-                    let r = ui.add(egui::DragValue::new(&mut pct).range(0..=90).speed(0.5));
-                    if r.dragged() || r.has_focus() {
-                        ui.data_mut(|d| d.insert_temp(tid, pct));
-                    }
-                    if r.drag_stopped() || r.lost_focus() {
-                        if cur != Some(pct) {
-                            act("setvar", json!({ "name": "CETRANSPARENCY", "value": pct }));
-                        }
-                        ui.data_mut(|d| d.remove::<u8>(tid));
-                    }
-                });
-            });
+            if let Some(v) = transparency_menu(ui, &tr) {
+                act("setvar", json!({ "name": "CETRANSPARENCY", "value": v }));
+            }
         });
         prop_row(ui, "Thickness", |ui| {
             if let Some(f) = number(edit_field(ui, ui.scope_id().with("cur_thickness"), len(h.f64("THICKNESS", 0.0))), &mut bad) {
@@ -1205,18 +1250,7 @@ pub(crate) fn properties_section(app: &mut CadApp, ui: &mut egui::Ui) {
                     }
                 });
                 // LT-style paper/model height rows for annotative text.
-                if draftcraft_doc::is_annotative(&e) {
-                    let f = match d.anno_draw(&e) {
-                        draftcraft_doc::AnnoDraw::Scaled(f) => f,
-                        _ => d.current_anno_scale().factor(),
-                    };
-                    num(ui, "Paper text height", "height", len(tx.height), &mut set, &mut bad, &ids);
-                    prop_row(ui, "Model text height", |ui| {
-                        read_only(ui, &len(tx.height * f));
-                    });
-                } else {
-                    num(ui, "Height", "height", len(tx.height), &mut set, &mut bad, &ids);
-                }
+                height_rows(ui, d, &e, HeightRow { plain: "Height", key: "height", value: tx.height }, &len, &num, &mut set, &mut bad, &ids);
                 num(ui, "Rotation", "rotation", real(angles.shown(tx.rotation).to_degrees()), &mut set, &mut bad, &ids);
                 num(ui, "Width factor", "widthFactor", real(tx.width_factor), &mut set, &mut bad, &ids);
             }
@@ -1226,18 +1260,7 @@ pub(crate) fn properties_section(app: &mut CadApp, ui: &mut egui::Ui) {
                         set = Some(json!({ "handles": ids, "text": s }));
                     }
                 });
-                if draftcraft_doc::is_annotative(&e) {
-                    let f = match d.anno_draw(&e) {
-                        draftcraft_doc::AnnoDraw::Scaled(f) => f,
-                        _ => d.current_anno_scale().factor(),
-                    };
-                    num(ui, "Paper text height", "height", len(tx.height), &mut set, &mut bad, &ids);
-                    prop_row(ui, "Model text height", |ui| {
-                        read_only(ui, &len(tx.height * f));
-                    });
-                } else {
-                    num(ui, "Text height", "height", len(tx.height), &mut set, &mut bad, &ids);
-                }
+                height_rows(ui, d, &e, HeightRow { plain: "Text height", key: "height", value: tx.height }, &len, &num, &mut set, &mut bad, &ids);
                 num(ui, "Defined width", "width", len(tx.width), &mut set, &mut bad, &ids);
             }
             EntityKind::LwPolyline(pl) => {
@@ -1287,18 +1310,17 @@ pub(crate) fn properties_section(app: &mut CadApp, ui: &mut egui::Ui) {
                 // The style's values with this dimension's own overrides; editing one overrides
                 // it for the selected dimensions, as AutoCAD's Properties palette does.
                 let st = d.dim_style(&dm.style).cloned().unwrap_or_default().with_overrides(&dm.overrides);
-                if draftcraft_doc::is_annotative(&e) {
-                    let f = match d.anno_draw(&e) {
-                        draftcraft_doc::AnnoDraw::Scaled(f) => f,
-                        _ => d.current_anno_scale().factor(),
-                    };
-                    num(ui, "Paper text height", "textHeight", len(st.text_height), &mut set, &mut bad, &ids);
-                    prop_row(ui, "Model text height", |ui| {
-                        read_only(ui, &len(st.text_height * f));
-                    });
-                } else {
-                    num(ui, "Text height", "textHeight", len(st.text_height), &mut set, &mut bad, &ids);
-                }
+                height_rows(
+                    ui,
+                    d,
+                    &e,
+                    HeightRow { plain: "Text height", key: "textHeight", value: st.text_height },
+                    &len,
+                    &num,
+                    &mut set,
+                    &mut bad,
+                    &ids,
+                );
                 num(ui, "Arrow size", "arrowSize", len(st.arrow_size), &mut set, &mut bad, &ids);
                 num(ui, "Dim scale overall", "dimScale", real(st.scale), &mut set, &mut bad, &ids);
                 prop_row(ui, "Precision", |ui| {
@@ -1310,18 +1332,7 @@ pub(crate) fn properties_section(app: &mut CadApp, ui: &mut egui::Ui) {
             }
             EntityKind::MLeader(m) => {
                 if let Some(t) = &m.text {
-                    if draftcraft_doc::is_annotative(&e) {
-                        let f = match d.anno_draw(&e) {
-                            draftcraft_doc::AnnoDraw::Scaled(f) => f,
-                            _ => d.current_anno_scale().factor(),
-                        };
-                        num(ui, "Paper text height", "height", len(t.height), &mut set, &mut bad, &ids);
-                        prop_row(ui, "Model text height", |ui| {
-                            read_only(ui, &len(t.height * f));
-                        });
-                    } else {
-                        num(ui, "Text height", "height", len(t.height), &mut set, &mut bad, &ids);
-                    }
+                    height_rows(ui, d, &e, HeightRow { plain: "Text height", key: "height", value: t.height }, &len, &num, &mut set, &mut bad, &ids);
                 }
             }
             EntityKind::Insert(i) => {

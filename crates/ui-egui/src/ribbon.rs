@@ -2150,10 +2150,10 @@ mod insert_block_button {
                     continue;
                 }
                 for col in panel.cols {
-                    if let Col::Large(btn) = col {
-                        if btn.label == "Insert" {
-                            out.push(btn);
-                        }
+                    if let Col::Large(btn) = col
+                        && btn.label == "Insert"
+                    {
+                        out.push(btn);
                     }
                 }
             }

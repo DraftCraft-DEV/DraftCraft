@@ -49,6 +49,7 @@ pub mod switch;
 // The External References palette.
 pub mod xrefs;
 
+pub mod attachdialog;
 pub mod dyngrips;
 pub mod dyninput;
 pub mod gpu;
@@ -62,7 +63,6 @@ pub mod modal;
 pub mod objscale;
 pub mod opening;
 pub mod options;
-pub mod attachdialog;
 pub mod palettes;
 pub mod parametric;
 pub mod plotstyles;
@@ -559,19 +559,20 @@ impl CadApp {
             let first = text.split_whitespace().next().unwrap_or("");
             // `cmd {json}` is a programmatic call: the engine runs it with those parameters.
             let json_form = text.trim_start().get(first.len()..).is_some_and(|rest| rest.trim_start().starts_with('{'));
-            if !first.is_empty() && !json_form {
-                if let Some(r) = menus::run_ui_command(self, &first.to_ascii_lowercase(), &Value::Null) {
-                    // Engine commands echo "Command: NAME"; UI commands must too, and a docking
-                    // error must not be swallowed (BLOCKSPALETTE used to fail silently).
-                    self.session.echo(format!("Command: {}", first.to_ascii_uppercase()));
-                    return match r {
-                        Ok(_) => Ok(false),
-                        Err(e) => {
-                            self.session.echo(e.clone());
-                            Err(e)
-                        }
-                    };
-                }
+            if !first.is_empty()
+                && !json_form
+                && let Some(r) = menus::run_ui_command(self, &first.to_ascii_lowercase(), &Value::Null)
+            {
+                // Engine commands echo "Command: NAME"; UI commands must too, and a docking
+                // error must not be swallowed (BLOCKSPALETTE used to fail silently).
+                self.session.echo(format!("Command: {}", first.to_ascii_uppercase()));
+                return match r {
+                    Ok(_) => Ok(false),
+                    Err(e) => {
+                        self.session.echo(e.clone());
+                        Err(e)
+                    }
+                };
             }
         }
         let e = match (self.session.cmdline(text), fallback) {

@@ -81,12 +81,13 @@ fn percent_decode(s: &str) -> String {
     let mut out = Vec::with_capacity(bytes.len());
     let mut i = 0;
     while i < bytes.len() {
-        if bytes[i] == b'%' && i + 2 < bytes.len() {
-            if let Ok(b) = u8::from_str_radix(std::str::from_utf8(&bytes[i + 1..i + 3]).unwrap_or(""), 16) {
-                out.push(b);
-                i += 3;
-                continue;
-            }
+        if bytes[i] == b'%'
+            && i + 2 < bytes.len()
+            && let Ok(b) = u8::from_str_radix(std::str::from_utf8(&bytes[i + 1..i + 3]).unwrap_or(""), 16)
+        {
+            out.push(b);
+            i += 3;
+            continue;
         }
         out.push(bytes[i]);
         i += 1;
@@ -126,9 +127,9 @@ const DRAWING_PATH_ALIGN: usize = 32;
 fn encode_drawing_path(path: &str) -> Vec<u8> {
     let mut units: Vec<u32> = path.chars().map(|c| c as u32).collect();
     units.push(0);
-    let min_units = (DRAWING_PATH_MIN_BYTES / 4).max((DRAWING_PATH_ALIGN + 3) / 4);
+    let min_units = (DRAWING_PATH_MIN_BYTES / 4).max(DRAWING_PATH_ALIGN.div_ceil(4));
     let align_units = DRAWING_PATH_ALIGN / 4;
-    while units.len() < min_units || units.len() % align_units != 0 {
+    while units.len() < min_units || !units.len().is_multiple_of(align_units) {
         units.push(0);
     }
     let mut out = Vec::with_capacity(units.len() * 4);
@@ -185,12 +186,11 @@ fn paths_from_item(name: &str, bytes: &[u8]) -> Vec<PathBuf> {
     }
     if sp_is_file_type(name) || text.contains("<plist") || text.contains("<string>") {
         for cap in text.split("<string>").skip(1) {
-            if let Some(inner) = cap.split("</string>").next() {
-                if let Some(p) = path_from_url_or_path(inner.trim()) {
-                    if !out.contains(&p) {
-                        out.push(p);
-                    }
-                }
+            if let Some(inner) = cap.split("</string>").next()
+                && let Some(p) = path_from_url_or_path(inner.trim())
+                && !out.contains(&p)
+            {
+                out.push(p);
             }
         }
     }
@@ -204,18 +204,18 @@ fn path_from_payload_bytes(bytes: &[u8]) -> Option<PathBuf> {
     if let Some(s) = decode_drawing_path(bytes) {
         return Some(PathBuf::from(s));
     }
-    if let Ok(s) = std::str::from_utf8(bytes) {
-        if let Some(p) = path_from_url_or_path(s) {
-            return Some(p);
-        }
+    if let Ok(s) = std::str::from_utf8(bytes)
+        && let Some(p) = path_from_url_or_path(s)
+    {
+        return Some(p);
     }
     if bytes.len() >= 4 && bytes.len().is_multiple_of(2) && !sp_looks_like_dwg(bytes) && !sp_looks_like_dxf(bytes) {
         let units: Vec<u16> = bytes.chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).collect();
         let end = units.iter().position(|&u| u == 0).unwrap_or(units.len());
-        if end > 0 {
-            if let Ok(s) = String::from_utf16(&units[..end]) {
-                return path_from_url_or_path(&s);
-            }
+        if end > 0
+            && let Ok(s) = String::from_utf16(&units[..end])
+        {
+            return path_from_url_or_path(&s);
         }
     }
     None
@@ -284,10 +284,10 @@ fn choose_system_paste(items: &[(String, Vec<u8>)]) -> Option<draftcraft_engine:
         }
     }
     for (name, bytes) in &items {
-        if sp_is_text_type(name) {
-            if let Ok(s) = String::from_utf8(bytes.clone()) {
-                return Some(SystemPaste::Text(s));
-            }
+        if sp_is_text_type(name)
+            && let Ok(s) = String::from_utf8(bytes.clone())
+        {
+            return Some(SystemPaste::Text(s));
         }
     }
     for (_, bytes) in &items {

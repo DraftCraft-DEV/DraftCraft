@@ -414,10 +414,10 @@ pub fn show(app: &mut crate::CadApp, ui: &mut egui::Ui) {
     app.ui.docking = workspace;
     let pending_close = app.pending_palette_close.take();
     if stale {
-        if let Some(panel) = pending_close {
-            if let Err(error) = command(app, false, &json!({ "operation": "close", "panel": panel.id() })) {
-                app.set_status(format!("Panel close was not applied: {error}"));
-            }
+        if let Some(panel) = pending_close
+            && let Err(error) = command(app, false, &json!({ "operation": "close", "panel": panel.id() }))
+        {
+            app.set_status(format!("Panel close was not applied: {error}"));
         }
         return;
     }
@@ -512,7 +512,7 @@ impl DockContent<Panel> for Panels<'_> {
         crate::icons::describe_control(ui, &resp, label, None, false);
         resp.clone().on_hover_text(crate::i18n::t(label));
         if resp.clicked() {
-            self.app.pending_palette_close = Some(active.clone());
+            self.app.pending_palette_close = Some(*active);
         }
     }
 }

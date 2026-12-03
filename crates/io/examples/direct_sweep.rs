@@ -190,7 +190,9 @@ fn stress_drawing(case: &str, n: usize) -> Drawing {
                     4 => EntityKind::Text(text(p(x, y), format!("T{i}"))),
                     5 => EntityKind::MText(mtext(p(x, y), format!("M{i}\\Pline two"))),
                     6 => EntityKind::Insert(insert("TAG", p(x, y), vec![Attrib { text: text(p(x, y), format!("{i}")), ..attdef("NO") }])),
-                    7 => EntityKind::Hatch(hatch(vec![HatchLoop { vertices: square(x, y, 1.5), edges: Vec::new(), outer: true, sources: Vec::new() }])),
+                    7 => {
+                        EntityKind::Hatch(hatch(vec![HatchLoop { vertices: square(x, y, 1.5), edges: Vec::new(), outer: true, sources: Vec::new() }]))
+                    }
                     _ => EntityKind::Dimension(Dimension {
                         kind: DimKind::Aligned,
                         defpt: p(x + 2.0, y + 1.0),

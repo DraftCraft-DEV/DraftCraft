@@ -576,9 +576,7 @@ fn model(src: &Source, dec: &Decoded, d: &mut Drawing, unread: &mut Unread) -> H
     let dicts_hex: HashMap<String, Vec<(String, String)>> = objs
         .iter()
         .filter_map(|(h, o)| match &o.value {
-            Some(NonGraphic::Dictionary(dict)) => {
-                Some((hex(*h), dict.entries.iter().map(|(k, eh)| (k.clone(), hex(eh.0))).collect()))
-            }
+            Some(NonGraphic::Dictionary(dict)) => Some((hex(*h), dict.entries.iter().map(|(k, eh)| (k.clone(), hex(eh.0))).collect())),
             _ => None,
         })
         .collect();
@@ -614,14 +612,7 @@ fn model(src: &Source, dec: &Decoded, d: &mut Drawing, unread: &mut Unread) -> H
         if xdict.is_none() && flag.is_none() {
             return;
         }
-        let (sc, authored, ctxs, vis) = crate::anno_ctx::resolve_entity_anno(
-            xdict.as_deref(),
-            flag,
-            &dicts_hex,
-            &scales_hex,
-            &ctx_hex,
-            &cur_scale,
-        );
+        let (sc, authored, ctxs, vis) = crate::anno_ctx::resolve_entity_anno(xdict.as_deref(), flag, &dicts_hex, &scales_hex, &ctx_hex, &cur_scale);
         visited_hex.extend(vis);
         crate::anno_ctx::apply_to_entity(e, sc, authored, ctxs);
     });
@@ -750,10 +741,7 @@ fn read_object_context_data(r: &mut ObjectReader, kind: &str) -> DwgResult<(Grou
                     let [x, y, z] = r.bd3()?;
                     items.push((11, XrValue::Point(draftcraft_dwg::records::geom::Vec3::new(x, y, z))));
                 }
-                "ACDB_DMDIMOBJECTCONTEXTDATA_CLASS"
-                | "DMDIMOBJECTCONTEXTDATA"
-                | "ACDB_ORDDIMOBJECTCONTEXTDATA_CLASS"
-                | "ORDDIMOBJECTCONTEXTDATA" => {
+                "ACDB_DMDIMOBJECTCONTEXTDATA_CLASS" | "DMDIMOBJECTCONTEXTDATA" | "ACDB_ORDDIMOBJECTCONTEXTDATA_CLASS" | "ORDDIMOBJECTCONTEXTDATA" => {
                     let [x1, y1, z1] = r.bd3()?;
                     let [x2, y2, z2] = r.bd3()?;
                     items.push((11, XrValue::Point(draftcraft_dwg::records::geom::Vec3::new(x1, y1, z1))));

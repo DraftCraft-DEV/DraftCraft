@@ -29,4 +29,3 @@ fn mbuttonpan_defaults_on_is_typed_and_kept_in_the_profile() {
     s.execute("options", &json!({ "reset": true })).unwrap();
     assert!(s.settings.mbuttonpan);
 }
-

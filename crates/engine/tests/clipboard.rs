@@ -399,4 +399,3 @@ fn system_plain_text_is_the_words_not_dxf() {
     lines.execute("copyclip", &json!({ "handles": handles(&lines) })).unwrap();
     assert_eq!(clipboard::system_plain_text(&lines), None, "geometry-only copies publish no plain text");
 }
-

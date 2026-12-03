@@ -1,4 +1,4 @@
-use egui::{vec2, ColorImage, TextureHandle};
+use egui::{ColorImage, TextureHandle, vec2};
 use serde_json::json;
 
 use crate::CadApp;
@@ -19,14 +19,13 @@ pub fn image_dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
                 v.4 = None;
                 v.5 = None;
             }
-            if let Some(pick) = app.services.pick_file.as_ref() {
-                if ui.button(crate::tl!("Browse…")).clicked() {
-                    if let Some(path) = pick("Images (PNG, JPEG, BMP, TIFF)", &["png", "jpg", "jpeg", "bmp", "tif", "tiff"]) {
-                        v.0 = path;
-                        v.4 = None;
-                        v.5 = None;
-                    }
-                }
+            if let Some(pick) = app.services.pick_file.as_ref()
+                && ui.button(crate::tl!("Browse…")).clicked()
+                && let Some(path) = pick("Images (PNG, JPEG, BMP, TIFF)", &["png", "jpg", "jpeg", "bmp", "tif", "tiff"])
+            {
+                v.0 = path;
+                v.4 = None;
+                v.5 = None;
             }
         });
         ui.horizontal(|ui| {
@@ -49,7 +48,11 @@ pub fn image_dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
                 if let Ok(img) = image::load_from_memory(&bytes) {
                     let rgba = img.to_rgba8();
                     let size = [rgba.width() as usize, rgba.height() as usize];
-                    v.5 = Some(ui.ctx().load_texture("attach_image_preview", ColorImage::from_rgba_unmultiplied(size, rgba.as_raw()), Default::default()));
+                    v.5 = Some(ui.ctx().load_texture(
+                        "attach_image_preview",
+                        ColorImage::from_rgba_unmultiplied(size, rgba.as_raw()),
+                        Default::default(),
+                    ));
                 } else {
                     v.4 = Some(crate::tl!("Could not load the image file.").to_string());
                 }
@@ -104,14 +107,13 @@ pub fn pdf_dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
                     v.5 = None;
                     v.6 = None;
                 }
-                if let Some(pick) = app.services.pick_file.as_ref() {
-                    if ui.button(crate::tl!("Browse…")).clicked() {
-                        if let Some(path) = pick("PDF files", &["pdf"]) {
-                            v.0 = path;
-                            v.5 = None;
-                            v.6 = None;
-                        }
-                    }
+                if let Some(pick) = app.services.pick_file.as_ref()
+                    && ui.button(crate::tl!("Browse…")).clicked()
+                    && let Some(path) = pick("PDF files", &["pdf"])
+                {
+                    v.0 = path;
+                    v.5 = None;
+                    v.6 = None;
                 }
             });
             ui.horizontal(|ui| {
@@ -133,16 +135,12 @@ pub fn pdf_dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
             });
             ui.separator();
             if v.5.is_none() && !v.0.trim().is_empty() && v.6.is_none() {
-                let thumb = app
-                    .session
-                    .execute("pdfunderlay.thumb", &json!({ "path": v.0, "page": v.1, "maxSize": 256 }))
-                    .ok()
-                    .and_then(|r| {
-                        let w = r["width"].as_u64()?;
-                        let h = r["height"].as_u64()?;
-                        let rgba = r["rgba"].as_str().and_then(draftcraft_engine::cmd::file::base64_decode)?;
-                        Some((w as usize, h as usize, rgba))
-                    });
+                let thumb = app.session.execute("pdfunderlay.thumb", &json!({ "path": v.0, "page": v.1, "maxSize": 256 })).ok().and_then(|r| {
+                    let w = r["width"].as_u64()?;
+                    let h = r["height"].as_u64()?;
+                    let rgba = r["rgba"].as_str().and_then(draftcraft_engine::cmd::file::base64_decode)?;
+                    Some((w as usize, h as usize, rgba))
+                });
                 match thumb {
                     Some((w, h, rgba)) => {
                         v.5 = Some(ui.ctx().load_texture("attach_pdf_thumb", ColorImage::from_rgba_unmultiplied([w, h], &rgba), Default::default()));
@@ -175,4 +173,3 @@ pub fn pdf_dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
         ctx.data_mut(|d| d.insert_temp(id, v));
     }
 }
-

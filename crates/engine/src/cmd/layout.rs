@@ -820,12 +820,12 @@ fn run_plot(s: &mut Session, p: &Value, cmd: &str) -> Result<Value> {
             }
         };
         // Overrides from the call (`device` already resolved to width/height/margins/orientation).
-        if let Some(name) = str_param(p, "paper") {
-            if let Some(ps) = draftcraft_render::paper::paper_size(name) {
-                page.paper = ps.name.into();
-                page.width_mm = ps.width_mm;
-                page.height_mm = ps.height_mm;
-            }
+        if let Some(name) = str_param(p, "paper")
+            && let Some(ps) = draftcraft_render::paper::paper_size(name)
+        {
+            page.paper = ps.name.into();
+            page.width_mm = ps.width_mm;
+            page.height_mm = ps.height_mm;
         }
         if let Some(l) = p.get("landscape").and_then(Value::as_bool) {
             page.landscape = l;
@@ -854,7 +854,10 @@ fn run_plot(s: &mut Session, p: &Value, cmd: &str) -> Result<Value> {
             if sfit.is_finite() && sfit > 0.0 { sfit } else { 1.0 }
         };
         let px_per_unit = k * s_per_model;
-        let _ = s.execute("pdfunderlay.refresh", &json!({ "pxPerUnit": px_per_unit, "space": match &space { Space::Model => "Model", Space::Paper(n) => n } }));
+        let _ = s.execute(
+            "pdfunderlay.refresh",
+            &json!({ "pxPerUnit": px_per_unit, "space": match &space { Space::Model => "Model", Space::Paper(n) => n } }),
+        );
     }
     let mut opts = if p.is_object() { p.clone() } else { json!({}) };
     if let Some(raw) = p.get("offset") {

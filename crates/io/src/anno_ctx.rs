@@ -4,8 +4,8 @@
 use std::collections::HashMap;
 
 use draftcraft_doc::{AnnoContext, AnnoContextData, AnnoScale, Drawing, Entity, EntityKind, MAX_SCALES};
-use draftcraft_geom::Vec3;
 use draftcraft_dxf::Tag;
+use draftcraft_geom::Vec3;
 
 /// Parsed fields of one `ACDB_*OBJECTCONTEXTDATA_CLASS` record.
 pub(crate) struct RawAnnoCtx {
@@ -153,17 +153,7 @@ fn parse_dim_context(kind: &str, tail: &[Tag], blocks_by_hex: &HashMap<String, S
         _ => {}
     }
 
-    Some(AnnoContextData::Dimension {
-        defpt,
-        p13,
-        p14,
-        p15,
-        text_mid,
-        user_text_pos: !is_def_textloc,
-        text_rotation,
-        block,
-        overrides,
-    })
+    Some(AnnoContextData::Dimension { defpt, p13, p14, p15, text_mid, user_text_pos: !is_def_textloc, text_rotation, block, overrides })
 }
 
 /// Resolve an entity's `anno_scales`, `anno_authored`, and `anno_contexts` from its
@@ -211,12 +201,7 @@ pub(crate) fn resolve_entity_anno(
                         && out_contexts.len() < MAX_SCALES
                         && !out_contexts.iter().any(|c| c.scale.eq_ignore_ascii_case(&sc.name))
                     {
-                        out_contexts.push(AnnoContext {
-                            scale: sc.name.clone(),
-                            factor: Some(sc.factor()),
-                            is_default: raw.is_default,
-                            data,
-                        });
+                        out_contexts.push(AnnoContext { scale: sc.name.clone(), factor: Some(sc.factor()), is_default: raw.is_default, data });
                     }
                 }
             }

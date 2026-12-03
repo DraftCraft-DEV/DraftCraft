@@ -1,4 +1,4 @@
-use draftcraft_io::{read, write_dxf, write};
+use draftcraft_io::{read, write, write_dxf};
 
 // A minimal DXF with one HATCH whose loop has one spline edge, then a closing line.
 fn spline_hatch_dxf() -> String {
@@ -113,7 +113,9 @@ fn dxf_roundtrip_keeps_spline_edges() {
     let d = read(spline_hatch_dxf().as_bytes(), "h.dxf").unwrap();
     let out = write_dxf(&d);
     // Edge-based boundary with a spline edge (72=4), not converted to a polyline loop (92 has no bit 2).
-    let has_spline = out.contains("\n72\n4\n") || out.contains("\r\n72\r\n4\r\n") || out.lines().collect::<Vec<_>>().windows(2).any(|w| w[0].trim() == "72" && w[1].trim() == "4");
+    let has_spline = out.contains("\n72\n4\n")
+        || out.contains("\r\n72\r\n4\r\n")
+        || out.lines().collect::<Vec<_>>().windows(2).any(|w| w[0].trim() == "72" && w[1].trim() == "4");
     assert!(has_spline, "no spline edge written:\n{out}");
     // The loop header did not force a polyline boundary (2|outer): only the outer bit when edges exist.
     let has_ok_92 = out.lines().collect::<Vec<_>>().windows(2).any(|w| w[0].trim() == "92" && (w[1].trim() == "1" || w[1].trim() == "0"));
@@ -127,7 +129,8 @@ fn dwg_write_keeps_spline_edges() {
     // Read back the DWG and dump as DXF, which the DWG writer derives from our DXF tags.
     let back = draftcraft_io::read(&dwg, "x.dwg").unwrap();
     let text = write_dxf(&back);
-    let has = text.contains("\n72\n4\n") || text.contains("\r\n72\r\n4\r\n") || text.lines().collect::<Vec<_>>().windows(2).any(|w| w[0].trim() == "72" && w[1].trim() == "4");
+    let has = text.contains("\n72\n4\n")
+        || text.contains("\r\n72\r\n4\r\n")
+        || text.lines().collect::<Vec<_>>().windows(2).any(|w| w[0].trim() == "72" && w[1].trim() == "4");
     assert!(has, "DWG path lost spline edge:\n{text}");
 }
-

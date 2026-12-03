@@ -770,7 +770,8 @@ fn hatches_drawing() -> draftcraft_doc::Drawing {
         .expect("circle");
     let mut solid_loop = square(0.0, 0.0, 10.0);
     solid_loop[1].bulge = 0.4;
-    let mut solid = hatch("SOLID", vec![outer(solid_loop), HatchLoop { vertices: square(3.0, 3.0, 2.0), edges: Vec::new(), outer: false, sources: Vec::new() }]);
+    let mut solid =
+        hatch("SOLID", vec![outer(solid_loop), HatchLoop { vertices: square(3.0, 3.0, 2.0), edges: Vec::new(), outer: false, sources: Vec::new() }]);
     solid.elevation = 1.5;
     let mut ansi = hatch("ANSI31", vec![outer(square(15.0, 0.0, 10.0))]);
     ansi.scale = 2.0;

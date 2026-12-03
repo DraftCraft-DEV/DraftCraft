@@ -332,7 +332,7 @@ pub fn show(app: &mut CadApp, ctx: &egui::Context, area: egui::Rect) {
                 // Origin
                 let l = ui.label(egui::RichText::new(crate::tl!("Origin")).color(t.text_dim));
                 let origin = usize::try_from(v.origin).ok().and_then(|i| ORIGINS.get(i)).copied().unwrap_or(ORIGINS[0]);
-                egui::ComboBox::from_id_salt("hatch_creation_origin")
+                craft_ui::ComboBox::from_id_salt("hatch_creation_origin")
                     .selected_text(crate::i18n::t(origin))
                     .show_ui(ui, |ui| {
                         for (i, n) in ORIGINS.iter().enumerate() {
@@ -347,7 +347,7 @@ pub fn show(app: &mut CadApp, ctx: &egui::Context, area: egui::Rect) {
                 // Island detection
                 let l = ui.label(egui::RichText::new(crate::tl!("Island detection")).color(t.text_dim));
                 let island = usize::try_from(v.island).ok().and_then(|i| ISLANDS.get(i)).copied().unwrap_or(ISLANDS[0]);
-                egui::ComboBox::from_id_salt("hatch_creation_islands")
+                craft_ui::ComboBox::from_id_salt("hatch_creation_islands")
                     .selected_text(crate::i18n::t(island))
                     .show_ui(ui, |ui| {
                         for (i, n) in ISLANDS.iter().enumerate() {
@@ -537,7 +537,7 @@ pub fn ribbon_body(app: &mut CadApp, ui: &mut egui::Ui, body: egui::Rect) {
                         ui.horizontal(|ui| {
                             let typ_l = ui.label(egui::RichText::new(crate::tl!("Type")).color(t.text_dim));
                             let typ = if v.pattern.eq_ignore_ascii_case("SOLID") { "Solid" } else { "Hatch Pattern" };
-                            egui::ComboBox::from_id_salt("hatch_ribbon_type")
+                            craft_ui::ComboBox::from_id_salt("hatch_ribbon_type")
                                 .selected_text(crate::i18n::t(typ))
                                 .width(110.0)
                                 .show_ui(ui, |ui| {
@@ -600,7 +600,7 @@ pub fn ribbon_body(app: &mut CadApp, ui: &mut egui::Ui, body: egui::Rect) {
                 |ui, actions| {
                     let origin_l = ui.label(egui::RichText::new(crate::tl!("Origin")).color(t.text_dim));
                     let origin = usize::try_from(v.origin).ok().and_then(|i| ORIGINS.get(i)).copied().unwrap_or(ORIGINS[0]);
-                    egui::ComboBox::from_id_salt("hatch_ribbon_origin")
+                    craft_ui::ComboBox::from_id_salt("hatch_ribbon_origin")
                         .selected_text(crate::i18n::t(origin))
                         .width(118.0)
                         .show_ui(ui, |ui| {

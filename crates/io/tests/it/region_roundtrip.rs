@@ -26,7 +26,12 @@ fn square(x: f64, y: f64, s: f64, outer: bool) -> HatchLoop {
 fn region_with_islands_survives_save_and_reopen() {
     let mut d = Drawing::new_imperial();
     // A square with a round hole and a square island in it, and a second square piece.
-    let hole = HatchLoop { vertices: vec![PolyVertex::with_bulge(Vec2::new(3.0, 5.0), 1.0), PolyVertex::with_bulge(Vec2::new(7.0, 5.0), 1.0)], edges: Vec::new(), outer: false, sources: Vec::new() };
+    let hole = HatchLoop {
+        vertices: vec![PolyVertex::with_bulge(Vec2::new(3.0, 5.0), 1.0), PolyVertex::with_bulge(Vec2::new(7.0, 5.0), 1.0)],
+        edges: Vec::new(),
+        outer: false,
+        sources: Vec::new(),
+    };
     let r = Region { loops: vec![square(0.0, 0.0, 10.0, true), hole, square(4.5, 4.5, 1.0, true), square(20.0, 0.0, 2.0, true)] };
     let h = d.add(&Space::Model, Common { layer: "Areas".into(), ..Common::default() }, EntityKind::Region(r.clone())).unwrap();
     let plain = d

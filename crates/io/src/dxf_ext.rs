@@ -400,9 +400,7 @@ pub(crate) fn annotative_xdata(tags: &[Tag]) -> Option<bool> {
 /// The groups inside `1000 <name>` `1002 {` … `1002 }` of an xdata run (nested braces kept).
 pub(crate) fn xdata_list<'a>(x: &'a [Tag], name: &str) -> &'a [Tag] {
     // Some writers end the list name with a NUL (e.g. "DSTYLE\0"); treat it as the same name.
-    let Some(at) = x
-        .iter()
-        .position(|t| t.code == 1000 && t.str().trim_matches(|c: char| c.is_whitespace() || c == '\0').eq_ignore_ascii_case(name))
+    let Some(at) = x.iter().position(|t| t.code == 1000 && t.str().trim_matches(|c: char| c.is_whitespace() || c == '\0').eq_ignore_ascii_case(name))
     else {
         return &[];
     };

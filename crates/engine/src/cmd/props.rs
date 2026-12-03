@@ -328,6 +328,57 @@ fn check_rho(s: &Session, hs: &[draftcraft_doc::Handle], r: &Value) -> Result<()
     Ok(())
 }
 
+/// A finite number parameter.
+fn finite_num(params: &Value, key: &str) -> Option<f64> {
+    params.get(key).and_then(Value::as_f64).filter(|value| value.is_finite())
+}
+
+fn set_circle_properties(c: &mut draftcraft_doc::Circle, params: &Value) {
+    let num = |key: &str| finite_num(params, key);
+    if let Some(v) = params.get("center") {
+        set_xy(&mut c.center, v);
+    }
+    if let Some(r) = num("radius").filter(|r| *r > 0.0) {
+        c.radius = r;
+    }
+    if let Some(dm) = num("diameter").filter(|r| *r > 0.0) {
+        c.radius = dm / 2.0;
+    }
+    if let Some(cf) = num("circumference").filter(|x| *x > 0.0) {
+        c.radius = cf / draftcraft_geom::TAU;
+    }
+    if let Some(a) = num("area").filter(|x| *x > 0.0) {
+        c.radius = (a / draftcraft_geom::PI).sqrt();
+    }
+}
+
+fn set_text_properties(t: &mut draftcraft_doc::Text, params: &Value, text_style: Option<&(String, bool)>) {
+    let num = |key: &str| finite_num(params, key);
+    if let Some((name, _)) = text_style {
+        t.style.clone_from(name);
+    }
+    if let Some(v) = str_param(params, "text") {
+        t.value = v.to_string();
+    }
+    if let Some(x) = num("height").filter(|x| *x > 0.0) {
+        t.height = x;
+    }
+    if let Some(x) = num("rotation") {
+        t.rotation = x.to_radians();
+    }
+    if let Some(x) = num("widthFactor").filter(|x| *x > 0.0) {
+        t.width_factor = x;
+    }
+    // The position is the point the text is placed by: moving it moves the text.
+    if let Some(to) = params.get("position").and_then(point_value) {
+        let d = to - t.justify_point();
+        for q in std::iter::once(&mut t.insert).chain(t.align_pt.as_mut()) {
+            q.x += d.x;
+            q.y += d.y;
+        }
+    }
+}
+
 fn apply_kind_properties(
     entity: &mut draftcraft_doc::Entity,
     params: &Value,
@@ -337,7 +388,7 @@ fn apply_kind_properties(
     dim_overrides: &serde_json::Map<String, Value>,
     anno_scale: &draftcraft_doc::AnnoScale,
 ) {
-    let num = |key: &str| params.get(key).and_then(Value::as_f64).filter(|value| value.is_finite());
+    let num = |key: &str| finite_num(params, key);
     match &mut entity.kind {
         EntityKind::Line(l) => {
             if let Some(v) = params.get("start") {
@@ -358,23 +409,7 @@ fn apply_kind_properties(
                 }
             }
         }
-        EntityKind::Circle(c) => {
-            if let Some(v) = params.get("center") {
-                set_xy(&mut c.center, v);
-            }
-            if let Some(r) = num("radius").filter(|r| *r > 0.0) {
-                c.radius = r;
-            }
-            if let Some(dm) = num("diameter").filter(|r| *r > 0.0) {
-                c.radius = dm / 2.0;
-            }
-            if let Some(cf) = num("circumference").filter(|x| *x > 0.0) {
-                c.radius = cf / draftcraft_geom::TAU;
-            }
-            if let Some(a) = num("area").filter(|x| *x > 0.0) {
-                c.radius = (a / draftcraft_geom::PI).sqrt();
-            }
-        }
+        EntityKind::Circle(c) => set_circle_properties(c, params),
         EntityKind::Arc(a) => {
             if let Some(v) = params.get("center") {
                 set_xy(&mut a.center, v);
@@ -389,31 +424,7 @@ fn apply_kind_properties(
                 a.end = draftcraft_geom::norm_angle(x.to_radians());
             }
         }
-        EntityKind::Text(t) => {
-            if let Some((name, _)) = text_style {
-                t.style.clone_from(name);
-            }
-            if let Some(v) = str_param(params, "text") {
-                t.value = v.to_string();
-            }
-            if let Some(x) = num("height").filter(|x| *x > 0.0) {
-                t.height = x;
-            }
-            if let Some(x) = num("rotation") {
-                t.rotation = x.to_radians();
-            }
-            if let Some(x) = num("widthFactor").filter(|x| *x > 0.0) {
-                t.width_factor = x;
-            }
-            // The position is the point the text is placed by: moving it moves the text.
-            if let Some(to) = params.get("position").and_then(point_value) {
-                let d = to - t.justify_point();
-                for q in std::iter::once(&mut t.insert).chain(t.align_pt.as_mut()) {
-                    q.x += d.x;
-                    q.y += d.y;
-                }
-            }
-        }
+        EntityKind::Text(t) => set_text_properties(t, params, text_style),
         EntityKind::MText(t) => {
             if let Some((name, _)) = text_style {
                 t.style.clone_from(name);

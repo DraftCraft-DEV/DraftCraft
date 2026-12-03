@@ -82,9 +82,7 @@ impl Objects {
                     if self.scales_by_handle.len() < MAX_OBJECTS && !h.is_empty() {
                         self.scales_by_handle.insert(h, s.clone());
                     }
-                    if self.scales.len() < draftcraft_doc::MAX_SCALES
-                        && !self.scales.iter().any(|x| x.name.eq_ignore_ascii_case(&s.name))
-                    {
+                    if self.scales.len() < draftcraft_doc::MAX_SCALES && !self.scales.iter().any(|x| x.name.eq_ignore_ascii_case(&s.name)) {
                         self.scales.push(s);
                     }
                 }
@@ -310,9 +308,7 @@ impl Objects {
             let parsed_contexts: HashMap<String, crate::anno_ctx::RawAnnoCtx> = self
                 .anno_contexts
                 .iter()
-                .filter_map(|(h, (kind, tags))| {
-                    crate::anno_ctx::parse_context_tags(kind, tags, &rx.brs).map(|c| (h.clone(), c))
-                })
+                .filter_map(|(h, (kind, tags))| crate::anno_ctx::parse_context_tags(kind, tags, &rx.brs).map(|c| (h.clone(), c)))
                 .collect();
             let cur_scale = d.current_anno_scale();
             crate::anno_ctx::for_each_entity_mut(d, |e| {

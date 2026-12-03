@@ -24,11 +24,11 @@ pub fn route(app: &mut CadApp, id: &str) -> Result<Value, String> {
             Ok(Value::Null)
         }
         "attach" | "imageattach" | "iat" | "pdfattach" | "pdfat" | "pdfimport" => {
-            let (label, exts, cmd): (&str, &[&str], &str) = match id {
-                "imageattach" | "iat" => ("Images (PNG, JPEG, BMP, TIFF)", &["png", "jpg", "jpeg", "bmp", "tif", "tiff"], "imageattach"),
-                "pdfattach" | "pdfat" => ("PDF files", &["pdf"], "pdfattach"),
-                "pdfimport" => ("PDF files", &["pdf"], "pdfimport"),
-                _ => ("Images and PDF files", &["pdf", "png", "jpg", "jpeg", "bmp", "tif", "tiff"], "attach"),
+            let cmd = match id {
+                "imageattach" | "iat" => "imageattach",
+                "pdfattach" | "pdfat" => "pdfattach",
+                "pdfimport" => "pdfimport",
+                _ => "attach",
             };
             if cmd == "pdfimport"
                 && let Some(h) = selected_underlay(app)
@@ -36,12 +36,14 @@ pub fn route(app: &mut CadApp, id: &str) -> Result<Value, String> {
                 return app.run("pdfimport", json!({ "handle": h }));
             }
             // Open purpose-built attach dialogs instead of a bare file picker.
-            app.ui.dialog = Some(match cmd {
-                "imageattach" => "attach.image",
-                "pdfattach" | "pdfimport" => "attach.pdf",
-                _ => "attach.image", // default to image; PDF can be attached from its own dialog
-            }
-            .into());
+            app.ui.dialog = Some(
+                match cmd {
+                    "imageattach" => "attach.image",
+                    "pdfattach" | "pdfimport" => "attach.pdf",
+                    _ => "attach.image", // default to image; PDF can be attached from its own dialog
+                }
+                .into(),
+            );
             Ok(Value::Null)
         }
         "pointcloudattach" | "pcattach" | "pointcloud" => {

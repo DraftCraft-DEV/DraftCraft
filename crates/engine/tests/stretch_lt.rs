@@ -79,15 +79,7 @@ fn leader_and_mleader_points_stretch() {
 
     // Multileader from (0,0) to (10,0), with text.
     s.execute("mleader", &json!({"points": [[0,0],[10,0]], "text": "X"})).unwrap();
-    let ml = s
-        .doc()
-        .unwrap()
-        .model
-        .iter()
-        .filter(|e| matches!(e.kind, EntityKind::MLeader(_)))
-        .last()
-        .unwrap()
-        .handle;
+    let ml = s.doc().unwrap().model.iter().filter(|e| matches!(e.kind, EntityKind::MLeader(_))).last().unwrap().handle;
     s.execute("stretch", &json!({ "window": [[12,1],[8,-1]], "delta": [5, 0] })).unwrap();
     let d = s.doc().unwrap();
     if let EntityKind::MLeader(m) = &d.entity(ml).unwrap().kind {
@@ -96,4 +88,3 @@ fn leader_and_mleader_points_stretch() {
         panic!("not a multileader");
     }
 }
-

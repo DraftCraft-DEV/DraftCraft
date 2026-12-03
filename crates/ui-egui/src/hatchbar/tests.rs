@@ -1,6 +1,6 @@
-use draftcraft_engine::{Input, Session};
 use draftcraft_engine::doc::{Drawing, EntityKind};
 use draftcraft_engine::geom::Vec2;
+use draftcraft_engine::{Input, Session};
 use serde_json::json;
 
 use crate::{CadApp, Services};
@@ -72,4 +72,3 @@ fn transparency_annotative_and_background_flow_into_created_hatch() {
         panic!("expected hatch");
     }
 }
-

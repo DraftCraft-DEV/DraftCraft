@@ -407,7 +407,6 @@ pub fn places(command: &str) -> Vec<String> {
     let twin = spec
         .filter(|s| s.menu.is_empty())
         .and_then(|s| draftcraft_engine::command_specs().iter().find(|o| o.id != s.id && o.label == s.label && !o.menu.is_empty()));
-    let on_screen = |c: &str| runs(c, command) || twin.is_some_and(|t| c == t.id);
     let menu: Vec<&str> = match spec.map(|s| s.menu).filter(|m| !m.is_empty()).or(twin.map(|t| t.menu)) {
         Some(m) => m.to_vec(),
         None => {

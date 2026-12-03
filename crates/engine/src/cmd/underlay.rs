@@ -388,11 +388,9 @@ fn run_refresh(s: &mut Session, p: &Value) -> Result<Value> {
         };
         remember_pdf_bytes(s, path, &bytes);
         let page_is_sharp = rasters.get(key).is_some_and(|r| f64::from(r.width()) >= want_px_w * 0.9);
-        if !page_is_sharp {
-            if let Ok(r) = (hooks.rasterize)(&bytes, *page, want_dpi) {
-                rasters.insert(key, Arc::new(r));
-                refreshed = refreshed.saturating_add(1);
-            }
+        if !page_is_sharp && let Ok(r) = (hooks.rasterize)(&bytes, *page, want_dpi) {
+            rasters.insert(key, Arc::new(r));
+            refreshed = refreshed.saturating_add(1);
         }
         let vkey = view_raster_key(key);
         if let Some(world) = view {
@@ -402,11 +400,9 @@ fn run_refresh(s: &mut Session, p: &Value) -> Result<Value> {
             };
             let need_tile = base_too_soft_for_region(rasters.get(key).map(|r| r.as_ref()), img, region, ppp)
                 && !view_tile_still_good(rasters.get(&vkey).map(|r| r.as_ref()), region, ppp);
-            if need_tile {
-                if let Ok(r) = (hooks.rasterize_region)(&bytes, *page, ppp, region) {
-                    rasters.insert(&vkey, Arc::new(r));
-                    refreshed = refreshed.saturating_add(1);
-                }
+            if need_tile && let Ok(r) = (hooks.rasterize_region)(&bytes, *page, ppp, region) {
+                rasters.insert(&vkey, Arc::new(r));
+                refreshed = refreshed.saturating_add(1);
             }
         }
     }

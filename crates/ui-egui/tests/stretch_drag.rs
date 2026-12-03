@@ -103,4 +103,3 @@ fn crossing_drag_then_enter_stretches() {
     assert!(line.a.xy().dist(Vec2::new(0.0, 0.0)) < 1e-5, "{line:?}");
     assert!(line.b.xy().dist(Vec2::new(120.0, 0.0)) < 1e-5, "{line:?}");
 }
-

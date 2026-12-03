@@ -207,5 +207,5 @@ fn stretch_window_preview_highlights_a_hatch_the_crossing_box_covers() {
     assert!(crossing, "right-to-left is a crossing window");
     assert!((corner.x - 20.0).abs() < 1e-9 && (corner.y - 20.0).abs() < 1e-9);
     let preview = s.window_preview(Vec2::new(2.0, 2.0));
-    assert!(preview.iter().any(|h| *h == hatch), "hatch should highlight during the window: {preview:?}");
+    assert!(preview.contains(&hatch), "hatch should highlight during the window: {preview:?}");
 }

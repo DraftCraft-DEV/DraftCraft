@@ -7,10 +7,34 @@ use super::{Color, Deserialize, PolyVertex, Serialize, Vec2, one};
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "camelCase")]
 pub enum HatchEdge {
-    Line { start: Vec2, end: Vec2 },
-    CircularArc { center: Vec2, radius: f64, start: f64, end: f64, ccw: bool },
-    EllipticArc { center: Vec2, major: Vec2, ratio: f64, start: f64, end: f64, ccw: bool },
-    Spline { degree: usize, knots: Vec<f64>, control: Vec<Vec2>, #[serde(default, skip_serializing_if = "Vec::is_empty")] weights: Vec<f64>, #[serde(default, skip_serializing_if = "Vec::is_empty")] fit: Vec<Vec2> },
+    Line {
+        start: Vec2,
+        end: Vec2,
+    },
+    CircularArc {
+        center: Vec2,
+        radius: f64,
+        start: f64,
+        end: f64,
+        ccw: bool,
+    },
+    EllipticArc {
+        center: Vec2,
+        major: Vec2,
+        ratio: f64,
+        start: f64,
+        end: f64,
+        ccw: bool,
+    },
+    Spline {
+        degree: usize,
+        knots: Vec<f64>,
+        control: Vec<Vec2>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        weights: Vec<f64>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        fit: Vec<Vec2>,
+    },
 }
 
 /// A hatch boundary loop: closed polyline with bulges, with optional exact edges for file fidelity.

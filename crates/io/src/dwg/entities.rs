@@ -2827,19 +2827,9 @@ pub(super) fn read(
             continue;
         };
         let reopened = file.read_object(o).ok();
-        let annotative = reopened
-            .as_ref()
-            .and_then(|r| crate::dxf_ext::annotative_xdata(&xdata_tags(&r.xdata(), &names.tables.apps)));
+        let annotative = reopened.as_ref().and_then(|r| crate::dxf_ext::annotative_xdata(&xdata_tags(&r.xdata(), &names.tables.apps)));
         if refs.xdictionary != 0 || !refs.reactors.is_empty() || refs.material != 0 || annotative.is_some() {
-            links.insert(
-                o.handle,
-                Link {
-                    xdictionary: refs.xdictionary,
-                    reactors: refs.reactors.clone(),
-                    material: refs.material,
-                    annotative,
-                },
-            );
+            links.insert(o.handle, Link { xdictionary: refs.xdictionary, reactors: refs.reactors.clone(), material: refs.material, annotative });
         }
         let record = match reopened.as_ref().and_then(|r| r.entity()).map(|h| h.space) {
             Some(EntitySpace::Model) => blocks.model,

@@ -6,10 +6,19 @@ fn annotative_text(authored: f64) -> Drawing {
     let mut d = Drawing::new_metric();
     d.scales.push(AnnoScale::new("1:1250", 1.0, 1250.0));
     d.header.set_str("CANNOSCALE", "1:1250");
-    let mut c = Common::default();
-    c.anno_scales = vec![AnnoScale::new("1:1250", 1.0, 1250.0)];
-    c.anno_authored = Some(authored);
-    let t = Text { insert: Vec3::ZERO, align_pt: None, height: 2.5, value: "A".into(), rotation: 0.0, width_factor: 1.0, oblique: 0.0, style: "Standard".into(), halign: Default::default(), valign: Default::default() };
+    let c = Common { anno_scales: vec![AnnoScale::new("1:1250", 1.0, 1250.0)], anno_authored: Some(authored), ..Common::default() };
+    let t = Text {
+        insert: Vec3::ZERO,
+        align_pt: None,
+        height: 2.5,
+        value: "A".into(),
+        rotation: 0.0,
+        width_factor: 1.0,
+        oblique: 0.0,
+        style: "Standard".into(),
+        halign: Default::default(),
+        valign: Default::default(),
+    };
     d.add(&Space::Model, c, EntityKind::Text(t)).unwrap();
     d
 }
@@ -25,4 +34,3 @@ fn authored_scale_is_recorded_and_restored() {
     let e = back.model.iter().find(|e| matches!(e.kind, EntityKind::Text(_))).unwrap();
     assert_eq!(e.common.anno_authored, Some(1250.0));
 }
-

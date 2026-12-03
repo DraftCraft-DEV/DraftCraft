@@ -105,6 +105,11 @@ fn set_temp<T: Clone + Send + Sync + 'static>(ctx: &egui::Context, id: &str, v: 
     ctx.data_mut(|d| d.insert_temp(egui::Id::unique(id), v));
 }
 
+/// Forget a stored value, so a finished dialog does not come back on the next frame.
+fn clear_temp<T: Clone + Send + Sync + 'static>(ctx: &egui::Context, id: &str) {
+    ctx.data_mut(|d| d.remove::<T>(egui::Id::unique(id)));
+}
+
 fn no_drawing(ctx: &egui::Context, title: &str, open: &mut bool) {
     egui::Window::new(title).open(open).collapsible(false).resizable(false).show(ctx, |ui| {
         crate::rtl::body(ui, |ui| {
@@ -424,9 +429,9 @@ fn dim_field_to_var(field: &str) -> Option<&'static str> {
 fn color_picker(ui: &mut egui::Ui, label: &str, cur: &DcColor) -> Option<DcColor> {
     ui.label(label);
     let mut change: Option<DcColor> = None;
-    let mut kind_index = matches!(cur, DcColor::Index(_));
-    let mut kind_bylayer = matches!(cur, DcColor::ByLayer);
-    let mut kind_byblock = matches!(cur, DcColor::ByBlock);
+    let kind_index = matches!(cur, DcColor::Index(_));
+    let kind_bylayer = matches!(cur, DcColor::ByLayer);
+    let kind_byblock = matches!(cur, DcColor::ByBlock);
     ui.horizontal(|ui| {
         if ui.radio(kind_bylayer, "ByLayer").clicked() {
             change = Some(DcColor::ByLayer);
@@ -436,7 +441,7 @@ fn color_picker(ui: &mut egui::Ui, label: &str, cur: &DcColor) -> Option<DcColor
         }
         if ui.radio(kind_index, "Index").clicked() {
             let aci = match cur {
-                DcColor::Index(i) if *i > 0 && *i <= 255 => *i,
+                DcColor::Index(i) if *i > 0 => *i,
                 _ => 7,
             };
             change = Some(DcColor::Index(aci));
@@ -451,13 +456,8 @@ fn color_picker(ui: &mut egui::Ui, label: &str, cur: &DcColor) -> Option<DcColor
         if !idx.is_finite() {
             idx = 7.0;
         }
-        if idx < 1.0 {
-            idx = 1.0;
-        }
-        if idx > 255.0 {
-            idx = 255.0;
-        }
-        change = Some(DcColor::Index((idx.round() as u8)));
+        idx = idx.clamp(1.0, 255.0);
+        change = Some(DcColor::Index(idx.round() as u8));
     }
     change
 }
@@ -637,17 +637,17 @@ fn dim_style(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
                 }
             });
             left.horizontal(|ui| {
-                if ui.button("Modify…").clicked() {
-                    if let Some(cur) = styles.iter().find(|s| s.name == sel).cloned() {
-                        staged = Some(DimEdit { kind: EditKind::Modify(sel.clone()), working: cur, tab: 0 });
-                    }
+                if ui.button("Modify…").clicked()
+                    && let Some(cur) = styles.iter().find(|s| s.name == sel).cloned()
+                {
+                    staged = Some(DimEdit { kind: EditKind::Modify(sel.clone()), working: cur, tab: 0 });
                 }
             });
             left.horizontal(|ui| {
-                if ui.button("Override…").clicked() {
-                    if let Some(cur) = styles.iter().find(|s| s.name == sel).cloned() {
-                        staged = Some(DimEdit { kind: EditKind::Override(sel.clone()), working: cur, tab: 0 });
-                    }
+                if ui.button("Override…").clicked()
+                    && let Some(cur) = styles.iter().find(|s| s.name == sel).cloned()
+                {
+                    staged = Some(DimEdit { kind: EditKind::Override(sel.clone()), working: cur, tab: 0 });
                 }
             });
             left.horizontal(|ui| {
@@ -954,10 +954,10 @@ fn dim_style(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
                         ui.end_row();
                         ui.label("Prefix/suffix (DIMPOST)");
                         let eid = ui.make_persistent_id(("dimstyle", "post"));
-                        if let Some(txt) = expr_field(ui, eid, &cur.post, None) {
-                            if txt != cur.post {
-                                action = Some(("dimstyle", json!({ "name": sel, "post": txt, "current": false })));
-                            }
+                        if let Some(txt) = expr_field(ui, eid, &cur.post, None)
+                            && txt != cur.post
+                        {
+                            action = Some(("dimstyle", json!({ "name": sel, "post": txt, "current": false })));
                         }
                         ui.end_row();
                     });
@@ -1064,7 +1064,7 @@ fn dim_style(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
                             ui.checkbox(&mut feet, "Zero feet");
                             ui.checkbox(&mut inches, "Zero inches");
                         });
-                        let new_z = (u8::from(leading) * 1) | (u8::from(trailing) * 2) | (u8::from(feet) * 4) | (u8::from(inches) * 8);
+                        let new_z = u8::from(leading) | (u8::from(trailing) * 2) | (u8::from(feet) * 4) | (u8::from(inches) * 8);
                         if new_z != cur.zero_suppression {
                             action = Some(("dimstyle", json!({ "name": sel, "zeroSuppression": new_z, "current": false })));
                         }
@@ -1091,10 +1091,10 @@ fn dim_style(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
                         ui.end_row();
                         ui.label("Decimal separator (DIMDSEP)");
                         let eid = ui.make_persistent_id(("dimstyle", "dsep"));
-                        if let Some(txt) = expr_field(ui, eid, &cur.decimal_separator, None) {
-                            if txt != cur.decimal_separator {
-                                action = Some(("dimstyle", json!({ "name": sel, "decimalSeparator": txt, "current": false })));
-                            }
+                        if let Some(txt) = expr_field(ui, eid, &cur.decimal_separator, None)
+                            && txt != cur.decimal_separator
+                        {
+                            action = Some(("dimstyle", json!({ "name": sel, "decimalSeparator": txt, "current": false })));
                         }
                         ui.end_row();
                     });
@@ -1162,7 +1162,7 @@ fn dim_style(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
                             ui.checkbox(&mut feet, "Zero feet");
                             ui.checkbox(&mut inches, "Zero inches");
                         });
-                        let new_az = (u8::from(leading) * 1) | (u8::from(trailing) * 2) | (u8::from(feet) * 4) | (u8::from(inches) * 8);
+                        let new_az = u8::from(leading) | (u8::from(trailing) * 2) | (u8::from(feet) * 4) | (u8::from(inches) * 8);
                         if new_az != cur.alt_zero_suppression {
                             action = Some(("dimstyle", json!({ "name": sel, "altZeroSuppression": new_az, "current": false })));
                         }
@@ -1246,10 +1246,10 @@ fn dim_style(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
                                 if k == "name" {
                                     continue;
                                 }
-                                if let Some(vb) = bo.get(k) {
-                                    if va != vb {
-                                        diffs.push((k.clone(), va.to_string().chars().take(40).collect(), vb.to_string().chars().take(40).collect()));
-                                    }
+                                if let Some(vb) = bo.get(k)
+                                    && va != vb
+                                {
+                                    diffs.push((k.clone(), va.to_string().chars().take(40).collect(), vb.to_string().chars().take(40).collect()));
                                 }
                             }
                         }
@@ -1353,10 +1353,10 @@ fn dim_style(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
                     }
                 }
             }
-            staged = None;
+            clear_temp::<DimEdit>(ctx, edit_key);
         } else if cancel {
             app.session.echo("Edit cancelled.");
-            staged = None;
+            clear_temp::<DimEdit>(ctx, edit_key);
         } else {
             set_temp(ctx, edit_key, ed);
         }

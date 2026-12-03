@@ -5,10 +5,10 @@
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use draftcraft_engine::{Input, Session};
 use draftcraft_engine::cmd::clipboard::{self, SystemPaste};
 use draftcraft_engine::doc::{Common, Drawing, EntityKind, Line, Space};
 use draftcraft_engine::geom::Vec3;
+use draftcraft_engine::{Input, Session};
 use serde_json::json;
 
 static OURS: AtomicBool = AtomicBool::new(true);

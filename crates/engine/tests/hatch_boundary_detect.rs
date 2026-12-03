@@ -2,7 +2,7 @@
 //! large drawings. A far-away mass of segments must not prevent picking a nearby simple region.
 
 use draftcraft_engine::Session;
-use draftcraft_engine::doc::geom::{PolyVertex, Vec2, Vec3};
+use draftcraft_engine::doc::geom::{PolyVertex, Vec2};
 use draftcraft_engine::doc::{Common, EntityKind, LwPolyline, Space};
 use serde_json::json;
 

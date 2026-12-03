@@ -2,7 +2,7 @@
 //! opens the Help panel on the answer, F1 opens it, and its Start button runs the command.
 
 use draftcraft_engine::Session;
-use draftcraft_ui_egui::{CadApp, Services, docking::Panel, help};
+use draftcraft_ui_egui::{CadApp, Services, docking::Panel};
 use egui::{Event, vec2};
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;

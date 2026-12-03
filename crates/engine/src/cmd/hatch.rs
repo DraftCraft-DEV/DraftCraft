@@ -734,7 +734,7 @@ impl HatchM {
         header.set_i64("HPBACKGROUNDCOLOR", bg);
         header.set_i64("HPANNOTATIVE", i64::from(!e.common.anno_scales.is_empty()));
         header.set("CECOLOR", draftcraft_doc::HVal::Int(i64::from(e.common.color.to_aci())));
-        let trans = match e.common.transparency {
+        match e.common.transparency {
             draftcraft_doc::Transparency::Percent(n) => {
                 let _ = crate::sysvars::set(s, "CETRANSPARENCY", &json!(n));
             }
@@ -744,8 +744,7 @@ impl HatchM {
             _ => {
                 let _ = crate::sysvars::set(s, "CETRANSPARENCY", &json!("ByLayer"));
             }
-        };
-        let _ = trans;
+        }
         self.settings = HatchSettings::from(s, &Value::Null, self.gradient);
         Ok(true)
     }

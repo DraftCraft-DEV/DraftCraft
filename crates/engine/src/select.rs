@@ -904,7 +904,12 @@ mod hatch_pattern_pick_tests {
 
     #[test]
     fn solid_hatch_is_picked_inside_its_fill_not_its_bounding_rectangle() {
-        let tri = HatchLoop { vertices: [(0.0, 0.0), (10.0, 0.0), (0.0, 10.0)].iter().map(|&(x, y)| PolyVertex::new(Vec2::new(x, y))).collect(), edges: Vec::new(), outer: true, sources: Vec::new() };
+        let tri = HatchLoop {
+            vertices: [(0.0, 0.0), (10.0, 0.0), (0.0, 10.0)].iter().map(|&(x, y)| PolyVertex::new(Vec2::new(x, y))).collect(),
+            edges: Vec::new(),
+            outer: true,
+            sources: Vec::new(),
+        };
         let d = solid_hatch(vec![tri], 0);
         // The empty corner of the bounding rectangle, 5.66 from the hypotenuse.
         assert!(pick(&d, &Space::Model, Vec2::new(9.0, 9.0), 0.25).is_none());
