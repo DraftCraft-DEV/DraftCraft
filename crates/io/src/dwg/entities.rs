@@ -2527,6 +2527,7 @@ fn modeler(r: &mut ObjectReader, dxf_type: &'static str) -> DwgResult<Option<Sha
 
 /// The SAB a modeler entity of 2004 to 2010 holds: its bytes, one at a time, up to and including the
 /// end marker of ACIS's or ShapeManager's binary stream.
+#[cfg(feature = "solids")]
 fn binary_modeler(r: &mut ObjectReader) -> DwgResult<Vec<u8>> {
     const ENDS: [&[u8]; 2] = [b"\x0e\x03End\x0e\x02of\x0e\x03ASM\x0d\x04data", b"\x0e\x03End\x0e\x02of\x0e\x04ACIS\x0d\x04data"];
     let mut data: Vec<u8> = Vec::new();
