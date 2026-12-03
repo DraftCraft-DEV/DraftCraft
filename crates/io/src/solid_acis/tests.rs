@@ -692,6 +692,102 @@ fn dump_sab() {
     }
 }
 
+/// The records of a SAT description other than the header, the body and its transform: the faces, edges
+/// and surfaces AutoCAD wrote.
+fn geometry_records(src: &draftcraft_doc::foreign::AcisSource) -> Vec<String> {
+    let (sat, _) = description(src);
+    let sat = sat.expect("SAT");
+    let body: String = sat.lines().skip(3).collect::<Vec<_>>().join("\n");
+    body.split('#')
+        .map(|r| r.trim().to_string())
+        .filter(|r| !r.is_empty() && !r.starts_with("body ") && !r.starts_with("transform ") && !r.starts_with("End-of-ACIS-data"))
+        .collect()
+}
+
+#[test]
+fn a_moved_autocad_solid_keeps_autocads_geometry_and_moves_its_transform() {
+    for name in ["solids-free-2000.dxf", "solids-basic-2000.dxf"] {
+        let mut d = crate::read(&data(name), name).expect("read");
+        let before = solids(&d);
+        let handles: Vec<draftcraft_doc::Handle> = d.model.iter().filter(|e| matches!(e.kind, EntityKind::Solid3d(_))).map(|e| e.handle).collect();
+        assert!(!handles.is_empty(), "{name}");
+        // Turned 30° about Z and moved: a rotation and a shift.
+        let (s, c) = (30f64.to_radians().sin(), 30f64.to_radians().cos());
+        let m = Mat4 { m: [[c, -s, 0.0, 1000.0], [s, c, 0.0, -250.0], [0.0, 0.0, 1.0, 7.0], [0.0, 0.0, 0.0, 1.0]] };
+        for h in &handles {
+            d.model.modify(*h, |e| {
+                if let EntityKind::Solid3d(so) = &mut e.kind {
+                    so.placement = m;
+                }
+            });
+        }
+        let bytes = crate::write_with(&d, "a.dxf", &crate::SaveOptions { version: Some(Version::R2000), binary: false }).expect("write");
+        let back = crate::read(&bytes, "a.dxf").expect("read back");
+        let after = solids(&back);
+        assert_eq!(after.len(), before.len(), "{name}");
+        for ((v0, c0), (v1, c1)) in before.iter().zip(&after) {
+            assert!((v0 - v1).abs() <= 1e-6 * v0, "{name}: volume {v0} → {v1}");
+            let want = m.apply(*c0);
+            assert!((want - *c1).len() <= 1e-4 * (1.0 + want.len()), "{name}: centroid {c0:?} → {c1:?}, wanted {want:?}");
+        }
+        for h in &handles {
+            let (old, new) = (&d.foreign.acis[h], back.foreign.acis.get(h).expect("read back as a solid"));
+            assert_eq!(geometry_records(new), geometry_records(old), "{name}: {h:?} keeps AutoCAD's faces, edges and surfaces");
+        }
+    }
+}
+
+#[test]
+fn a_moved_autocad_solid_keeps_autocads_sab_and_moves_its_transform() {
+    for (name, out, v) in [
+        ("solids-free-2018.dwg", "a.dwg", Version::R2018),
+        ("solids-basic-2018.dxf", "a.dxf", Version::R2018),
+        ("solids-basic-2013.dwg", "a.dwg", Version::R2013),
+    ] {
+        let at = format!("{name} → {out} {v:?}");
+        let mut d = crate::read(&data(name), name).expect("read");
+        let before = solids(&d);
+        let handles: Vec<draftcraft_doc::Handle> = d.model.iter().filter(|e| matches!(e.kind, EntityKind::Solid3d(_))).map(|e| e.handle).collect();
+        assert!(!handles.is_empty(), "{at}");
+        let (s, c) = (30f64.to_radians().sin(), 30f64.to_radians().cos());
+        let m = Mat4 { m: [[c, -s, 0.0, 1000.0], [s, c, 0.0, -250.0], [0.0, 0.0, 1.0, 7.0], [0.0, 0.0, 0.0, 1.0]] };
+        for h in &handles {
+            d.model.modify(*h, |e| {
+                if let EntityKind::Solid3d(so) = &mut e.kind {
+                    so.placement = m;
+                }
+            });
+        }
+        let bytes = if out.ends_with("dwg") {
+            crate::write_dwg_own(&d, v).expect("dwg").0
+        } else {
+            crate::write_with(&d, out, &crate::SaveOptions { version: Some(v), binary: false }).expect("dxf")
+        };
+        let back = crate::read(&bytes, out).expect("read back");
+        let after = solids(&back);
+        assert_eq!(after.len(), before.len(), "{at}");
+        for ((v0, c0), (v1, c1)) in before.iter().zip(&after) {
+            assert!((v0 - v1).abs() <= 1e-6 * v0, "{at}: volume {v0} → {v1}");
+            let want = m.apply(*c0);
+            assert!((want - *c1).len() <= 1e-4 * (1.0 + want.len()), "{at}: centroid {c0:?} → {c1:?}, wanted {want:?}");
+        }
+        // A solid whose transform AutoCAD wrote with a mirror, a scale or a shear is written afresh; the others keep
+        // AutoCAD's description with one transform record changed or added (at most 139 bytes longer), the same
+        // header and the same end marker.
+        let mut kept = 0;
+        for h in &handles {
+            let (Some(old), Some(new)) = (d.foreign.acis[h].sab.as_ref(), back.foreign.acis.get(h).and_then(|s| s.sab.as_ref())) else { continue };
+            if new.len() == old.len() || new.len() == old.len() + 134 || new.len() == old.len() + 139 {
+                assert_eq!(new.get(..100), old.get(..100), "{at}: {h:?} header");
+                assert_eq!(new.get(new.len() - 21..), old.get(old.len() - 21..), "{at}: {h:?} end marker");
+                kept += 1;
+            }
+        }
+        assert!(kept > 0, "{at}: no solid kept AutoCAD's description");
+        eprintln!("{at}: {kept} of {} kept AutoCAD's description", handles.len());
+    }
+}
+
 /// AutoCAD's MASSPROP for the three primitives of `sab` (the drawings' README).
 const SAB: [(f64, [f64; 3]); 3] = [(240000.0, [50.0, 30.0, 20.0]), (98174.7704, [200.0, 0.0, 25.0]), (113097.3355, [400.0, 0.0, 30.0])];
 

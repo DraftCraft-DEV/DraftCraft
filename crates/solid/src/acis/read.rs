@@ -142,6 +142,29 @@ fn decode_binary(data: &[u8]) -> Result<(Value, f64)> {
     Ok((serde_json::to_value(&brep).map_err(decode_error)?, scale))
 }
 
+/// A binary stream framed into its records, for editing it in place: the records, where the stream
+/// ends (before the end marker) and whether its references are four bytes wide.
+pub(super) fn frame_binary(data: &[u8]) -> Option<(Vec<cadmpeg_asm::sab::Record>, usize, bool)> {
+    use cadmpeg_asm::{acis_header, asm_header, kernel_header::RefWidth};
+    let arena = DecodeArena::new();
+    let (ctx, _) = DecodeContext::from_root_bytes(data, &arena, &DecodePolicy::desktop()).ok()?;
+    let asm = || {
+        let h = asm_header::parse(data)?;
+        let start = asm_header::record_stream_start_with_header(data, &h)?;
+        Some((h.width, start, asm_header::solved_record_limit_with_header(data, &h).unwrap_or(data.len())))
+    };
+    let acis = || {
+        let h = acis_header::parse(data)?;
+        let start = acis_header::record_stream_start_with_header(data, &h)?;
+        Some((h.width, start, acis_header::solved_record_limit(data).unwrap_or(data.len())))
+    };
+    let (width, start, limit) = asm().or_else(acis)?;
+    let limit = end_marker(data, start).map_or(limit, |end| end.min(limit));
+    let four = matches!(width, RefWidth::Four);
+    let records = cadmpeg_asm::sab::frame(&ctx, data, start, limit, width, None).ok()?;
+    Some((records, limit, four))
+}
+
 /// The records with ACIS 4's short subtype names spelt as the decoder looks them up.
 ///
 /// Save format 400 (AutoCAD's DWG 2000, and what [`super::write`] writes for NURBS faces)

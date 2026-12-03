@@ -401,9 +401,12 @@ fn unchanged(kind: &EntityKind, read: &EntityKind) -> bool {
 fn as_read(e: &Entity, src: &AcisSource, version: Version) -> Option<(Unknown, Option<Vec<u8>>)> {
     let from = Version::for_acadver(src.acadver.trim())?;
     let sab = version >= Version::R2013;
-    if (from >= Version::R2013) != sab || src.sab.is_some() != sab || version < from || !unchanged(&e.kind, &src.read) {
+    if (from >= Version::R2013) != sab || src.sab.is_some() != sab || version < from {
         return None;
     }
+    // The same body, moved or turned: AutoCAD's description with its body transform composed with
+    // the move.
+    let moved = if unchanged(&e.kind, &src.read) { None } else { Some(only_moved(&e.kind, &src.read)?) };
     // Its modeler groups: the entity's properties are the drawing's now, its xdata the kept
     // foreign data's.
     let own: Vec<&RawTag> = src.entity.tags.iter().take_while(|t| t.code < 1000).collect();
@@ -414,7 +417,35 @@ fn as_read(e: &Entity, src: &AcisSource, version: Version) -> Option<(Unknown, O
     if solid && version >= Version::R2007 && !u.tags.iter().any(|t| t.code == 100 && t.value.trim() == "AcDb3dSolid") {
         u.tags.extend([tag(100, "AcDb3dSolid"), tag(350, "0")]);
     }
-    Some((u, src.sab.clone()))
+    let mut sab_out = src.sab.clone();
+    if let Some(m) = moved {
+        if sab {
+            sab_out = Some(acis::retransform_sab(src.sab.as_deref()?, &m)?);
+        } else {
+            u.tags = moved_sat(&u.tags, &m)?;
+        }
+    }
+    Some((u, sab_out))
+}
+
+/// The placement of solid `kind` when it is `read`'s body, as read (placed at the origin), only
+/// moved or turned: what the body transform of AutoCAD's own description can take on.
+fn only_moved(kind: &EntityKind, read: &EntityKind) -> Option<Mat4> {
+    let (EntityKind::Solid3d(a), EntityKind::Solid3d(b)) = (kind, read) else { return None };
+    let identity = |m: &Mat4| m.m.iter().flatten().zip(Mat4::IDENTITY.m.iter().flatten()).all(|(x, y)| (x - y).abs() <= 1e-15);
+    (a.body == b.body && a.body_entity == b.body_entity && identity(&b.placement) && !identity(&a.placement)).then_some(a.placement)
+}
+
+/// The modeler groups `tags` (SAT text from group 1 on) with the body moved by `m`.
+fn moved_sat(tags: &[RawTag], m: &Mat4) -> Option<Vec<RawTag>> {
+    let first = tags.iter().position(|t| t.code == 1)?;
+    let last = tags.iter().rposition(|t| t.code == 1 || t.code == 3)?;
+    let text: String = sat_text(tags)?.into_iter().map(char::from).collect();
+    let moved = acis::retransform_sat(&acis::scramble(&text), m)?;
+    let mut out: Vec<RawTag> = tags.get(..first)?.to_vec();
+    sat_groups(&acis::scramble(&moved), &mut out);
+    out.extend(tags.get(last + 1..)?.iter().cloned());
+    Some(out)
 }
 
 /// `d` with every solid the ACIS writer can describe as AutoCAD's own 3DSOLID (or BODY) for a file
