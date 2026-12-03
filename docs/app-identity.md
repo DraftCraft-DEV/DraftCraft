@@ -14,6 +14,19 @@ apps use the same one, the second install replaces, blocks or breaks the first. 
   table does not list;
 - another app's strict identity value appears in DraftCraft's packaging files.
 
+## Keeping the copies equal
+
+Every app has its own copy of `packaging/dev-family.json`, so its guard runs offline. The copies must say the
+same: a row added to one and forgotten in another would let two apps share an identity with no guard noticing.
+`cargo xtask family` compares this repository's `apps`, `retired` and `copies` with the copy in each repository
+listed under `copies` (fetched from its default branch with `gh api`; `self` and the prose of `about` differ
+per repository and are ignored, and the order of values in a row does not matter). A sibling that has no copy
+yet is skipped. For a change that is not merged yet, compare local files instead:
+`cargo xtask family --against ../SteelCraft/packaging/dev-family.json`.
+
+A change to the table lands in every repository together; run the check against each other's branch before the
+pull requests are reviewed.
+
 ## What identifies an app
 
 | Platform | Names the system uses | Table key |
@@ -33,8 +46,10 @@ Do this in the same change that renames it, not later:
 1. New UpgradeCode and new component GUIDs (never keep the parent's: Windows treats a package with the parent's
    code as an older or newer copy of the parent). Give it its own install folder and registry keys.
 2. New bundle id, Linux app id, package and binary names, settings folder, token prefix and URL scheme.
-3. Add its row to `packaging/dev-family.json` here and in every sibling's copy of the file, so each guard knows it.
-4. Run `cargo xtask test`. A shared value fails with the two app names.
+3. Add its row to `packaging/dev-family.json` here and in every sibling's copy of the file, so each guard knows it,
+   and list its repository under `copies`. The new app's own copy of the file has `self` set to its name, and its
+   `xtask` carries `family.rs` and a guard test like the ones in `xtask/src/packaging.rs`.
+4. Run `cargo xtask test`. A shared value fails with the two app names. Run `cargo xtask family`.
 5. Before the first release, install the new app beside each sibling on a Windows machine, both orders, then
    uninstall one and check the other still runs and the Apps list shows both.
 
