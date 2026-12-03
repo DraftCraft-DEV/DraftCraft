@@ -24,7 +24,7 @@ Verified in the code and, where it says so, in AutoCAD 2027.
 
 **Kernel and document**
 - `crates/solid` (`draftcraft-solid`, L0) is the only crate that names the kernel (solidcore, pinned to
-  `tangency-labs/solidcore` `ce5c6e9`) and the ACIS record reader (`cadmpeg-asm` 0.6.12).
+  `tangency-labs/solidcore` `ffcd96e`) and the ACIS record reader (`cadmpeg-asm` 0.6.12).
   `cargo xtask layers` enforces this.
 - `EntityKind::Solid3d` (`crates/doc/src/entity/solid3d.rs`): the exact body (solidcore `.smb`), a
   placement matrix, a display look, face/edge counts, volume, and `body_entity` (saved back as BODY).
@@ -158,7 +158,7 @@ AutoCAD". Give them files and what to compare:
 ## 3. Everything that is missing
 
 Each item says what AutoCAD does, what DraftCraft has, what to build and what kernel support exists
-(solidcore-ops at `ce5c6e9` has, among others: `extrude`, `revolve`, `sweep_placed`, `sweep_controlled`,
+(solidcore-ops at `ffcd96e` has, among others: `extrude`, `revolve`, `sweep_placed`, `sweep_controlled`,
 `sweep_stations`, `sweep_two_rails`, `screw_sweep`, `loft`, `loft_rails`, `loft_to_point`, `loft_blend`,
 `thicken`, `offset_faces`, `offset_sheet`, `remove_faces`, `draft`, `imprint`, `split_body`,
 `split_body_by_sheet`, `split_faces`, `split_face_by_curves`, `stitch`, `extend_sheet`, `fillet_sheets`,

@@ -28,10 +28,10 @@ draftcraft-solid = { path = "crates/solid" }
 # 3D solids (cargo feature `solids`, docs/solids.md): solidcore, the pure-Rust B-rep kernel (a port
 # of NVIDIA's SMLib, Apache-2.0), with its operations, record and display-mesh crates, pinned to a
 # reviewed commit of tangency-labs/solidcore. Only `draftcraft-solid` names them.
-solidcore-ops = { git = "https://github.com/tangency-labs/solidcore", rev = "ce5c6e95ff4ec28e673f287b8291dc0cd38b1901" }
-solidcore-record = { git = "https://github.com/tangency-labs/solidcore", rev = "ce5c6e95ff4ec28e673f287b8291dc0cd38b1901" }
-solidcore-tess = { git = "https://github.com/tangency-labs/solidcore", rev = "ce5c6e95ff4ec28e673f287b8291dc0cd38b1901" }
-solidcore-step = { git = "https://github.com/tangency-labs/solidcore", rev = "ce5c6e95ff4ec28e673f287b8291dc0cd38b1901" }
+solidcore-ops = { git = "https://github.com/tangency-labs/solidcore", rev = "ffcd96e252d7a3a52d5943d5f9a126aaab300e63" }
+solidcore-record = { git = "https://github.com/tangency-labs/solidcore", rev = "ffcd96e252d7a3a52d5943d5f9a126aaab300e63" }
+solidcore-tess = { git = "https://github.com/tangency-labs/solidcore", rev = "ffcd96e252d7a3a52d5943d5f9a126aaab300e63" }
+solidcore-step = { git = "https://github.com/tangency-labs/solidcore", rev = "ffcd96e252d7a3a52d5943d5f9a126aaab300e63" }
 # ACIS (SAT/SAB) records, read for AutoCAD's 3D solids (docs/solids.md, "The ACIS translator"). Apache-2.0.
 cadmpeg-asm = "=0.6.12"
 cadmpeg-core = "=0.6.12"

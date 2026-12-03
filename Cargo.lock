@@ -634,6 +634,14 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fc652a48c352aef3ea3aed32080501cf3ef6ed5da78602a020c991775b0aff04"
 
 [[package]]
+name = "cad-values"
+version = "0.1.0"
+source = "git+https://github.com/tangency-labs/solidcore?rev=ffcd96e252d7a3a52d5943d5f9a126aaab300e63#ffcd96e252d7a3a52d5943d5f9a126aaab300e63"
+dependencies = [
+ "serde",
+]
+
+[[package]]
 name = "cadmpeg-asm"
 version = "0.6.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4846,26 +4854,58 @@ dependencies = [
 [[package]]
 name = "solidcore"
 version = "1.0.1"
-source = "git+https://github.com/tangency-labs/solidcore?rev=ce5c6e95ff4ec28e673f287b8291dc0cd38b1901#ce5c6e95ff4ec28e673f287b8291dc0cd38b1901"
+source = "git+https://github.com/tangency-labs/solidcore?rev=ffcd96e252d7a3a52d5943d5f9a126aaab300e63#ffcd96e252d7a3a52d5943d5f9a126aaab300e63"
 dependencies = [
- "serde",
- "thiserror 2.0.21",
+ "solidcore-blend",
+ "solidcore-kernel",
+ "solidcore-offset",
+ "solidcore-sweep",
+]
+
+[[package]]
+name = "solidcore-blend"
+version = "1.0.1"
+source = "git+https://github.com/tangency-labs/solidcore?rev=ffcd96e252d7a3a52d5943d5f9a126aaab300e63#ffcd96e252d7a3a52d5943d5f9a126aaab300e63"
+dependencies = [
+ "solidcore-kernel",
+ "solidcore-sweep",
 ]
 
 [[package]]
 name = "solidcore-convert"
 version = "0.1.0"
-source = "git+https://github.com/tangency-labs/solidcore?rev=ce5c6e95ff4ec28e673f287b8291dc0cd38b1901#ce5c6e95ff4ec28e673f287b8291dc0cd38b1901"
+source = "git+https://github.com/tangency-labs/solidcore?rev=ffcd96e252d7a3a52d5943d5f9a126aaab300e63#ffcd96e252d7a3a52d5943d5f9a126aaab300e63"
 dependencies = [
  "solidcore",
  "solidcore-record",
 ]
 
 [[package]]
+name = "solidcore-kernel"
+version = "1.0.1"
+source = "git+https://github.com/tangency-labs/solidcore?rev=ffcd96e252d7a3a52d5943d5f9a126aaab300e63#ffcd96e252d7a3a52d5943d5f9a126aaab300e63"
+dependencies = [
+ "serde",
+ "spade",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "solidcore-offset"
+version = "1.0.1"
+source = "git+https://github.com/tangency-labs/solidcore?rev=ffcd96e252d7a3a52d5943d5f9a126aaab300e63#ffcd96e252d7a3a52d5943d5f9a126aaab300e63"
+dependencies = [
+ "solidcore-blend",
+ "solidcore-kernel",
+ "solidcore-sweep",
+]
+
+[[package]]
 name = "solidcore-ops"
 version = "0.1.0"
-source = "git+https://github.com/tangency-labs/solidcore?rev=ce5c6e95ff4ec28e673f287b8291dc0cd38b1901#ce5c6e95ff4ec28e673f287b8291dc0cd38b1901"
+source = "git+https://github.com/tangency-labs/solidcore?rev=ffcd96e252d7a3a52d5943d5f9a126aaab300e63#ffcd96e252d7a3a52d5943d5f9a126aaab300e63"
 dependencies = [
+ "serde",
  "solidcore",
  "solidcore-convert",
  "solidcore-record",
@@ -4874,8 +4914,9 @@ dependencies = [
 [[package]]
 name = "solidcore-record"
 version = "0.1.0"
-source = "git+https://github.com/tangency-labs/solidcore?rev=ce5c6e95ff4ec28e673f287b8291dc0cd38b1901#ce5c6e95ff4ec28e673f287b8291dc0cd38b1901"
+source = "git+https://github.com/tangency-labs/solidcore?rev=ffcd96e252d7a3a52d5943d5f9a126aaab300e63#ffcd96e252d7a3a52d5943d5f9a126aaab300e63"
 dependencies = [
+ "cad-values",
  "serde",
  "serde_json",
  "thiserror 2.0.21",
@@ -4884,7 +4925,7 @@ dependencies = [
 [[package]]
 name = "solidcore-step"
 version = "0.1.0"
-source = "git+https://github.com/tangency-labs/solidcore?rev=ce5c6e95ff4ec28e673f287b8291dc0cd38b1901#ce5c6e95ff4ec28e673f287b8291dc0cd38b1901"
+source = "git+https://github.com/tangency-labs/solidcore?rev=ffcd96e252d7a3a52d5943d5f9a126aaab300e63#ffcd96e252d7a3a52d5943d5f9a126aaab300e63"
 dependencies = [
  "solidcore",
  "solidcore-convert",
@@ -4893,9 +4934,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "solidcore-sweep"
+version = "1.0.1"
+source = "git+https://github.com/tangency-labs/solidcore?rev=ffcd96e252d7a3a52d5943d5f9a126aaab300e63#ffcd96e252d7a3a52d5943d5f9a126aaab300e63"
+dependencies = [
+ "solidcore-kernel",
+]
+
+[[package]]
 name = "solidcore-tess"
 version = "0.1.0"
-source = "git+https://github.com/tangency-labs/solidcore?rev=ce5c6e95ff4ec28e673f287b8291dc0cd38b1901#ce5c6e95ff4ec28e673f287b8291dc0cd38b1901"
+source = "git+https://github.com/tangency-labs/solidcore?rev=ffcd96e252d7a3a52d5943d5f9a126aaab300e63#ffcd96e252d7a3a52d5943d5f9a126aaab300e63"
 dependencies = [
  "rayon",
  "serde",
