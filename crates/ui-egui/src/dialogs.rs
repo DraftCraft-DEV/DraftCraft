@@ -17,6 +17,7 @@ pub fn show(app: &mut CadApp, ctx: &egui::Context) {
         "spacemouse" => crate::spacemouse::dialog(app, ctx, &mut open),
         "language" => language(app, ctx, &mut open),
         "layers" => crate::layers::dialog(app, ctx, &mut open),
+        "objectscale" => crate::objscale::dialog(app, ctx, &mut open),
         "qselect" => crate::quick::qselect_dialog(app, ctx, &mut open),
         "attach.image" => crate::attachdialog::image_dialog(app, ctx, &mut open),
         "attach.pdf" => crate::attachdialog::pdf_dialog(app, ctx, &mut open),

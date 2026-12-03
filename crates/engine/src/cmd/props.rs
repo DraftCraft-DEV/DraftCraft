@@ -440,6 +440,12 @@ fn apply_kind_properties(
             if let Some((name, _)) = mleader_style {
                 m.style.clone_from(name);
             }
+            // Paper text height of a multileader's text content.
+            if let Some(x) = num("height").filter(|x| *x > 0.0)
+                && let Some(t) = &mut m.text
+            {
+                t.height = x;
+            }
         }
         _ => {}
     }
