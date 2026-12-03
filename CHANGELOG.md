@@ -79,6 +79,9 @@ How to write it (see AGENTS.md):
 ### Fixed
 - DraftCraft and CADCraft can be installed side by side on Windows: installing one no longer removes the other or fails with an error. Updating DraftCraft still replaces an earlier DraftCraft.
 
+### Fixed
+- HATCH spline-edge boundaries are preserved through DXF and DWG load/save and render correctly (no conversion to straight segments).
+
 ## 2.2.2
 
 ### New
