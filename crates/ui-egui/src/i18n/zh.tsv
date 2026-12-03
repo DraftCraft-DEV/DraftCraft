@@ -1519,6 +1519,8 @@ menu	View	视图
 	PDF Import	PDF 输入
 	PDF Underlay	PDF 参考底图
 	Underlay Layers	参考底图图层
+	PDF Underlay Thumbnail	PDF 参考底图缩略图
+	PDF Underlay Pages	PDF 参考底图页面
 	Adjust...	调整...
 	Close Text Editor	关闭文字编辑器
 	Image Adjust	图像调整
