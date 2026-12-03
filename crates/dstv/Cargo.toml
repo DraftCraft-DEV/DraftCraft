@@ -1,0 +1,12 @@
+[package]
+name = "draftcraft-dstv"
+description = "Standalone reader for DSTV NC files (.nc, .nc1): the steel detailing exchange format for plates and profiles, with their holes, contours and markings"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+thiserror = { workspace = true }
