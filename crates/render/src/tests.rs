@@ -1223,13 +1223,14 @@ fn rotated_and_reversed_copies_of_a_curved_loop_fill_once() {
             }
         }
         v.rotate_left(rot);
-        HatchLoop { vertices: v, outer: true, sources: Vec::new() }
+        HatchLoop { vertices: v, edges: Vec::new(), outer: true, sources: Vec::new() }
     };
     let mut h = pattern_hatch("SOLID", 1.0, (0.0, 0.0, 1.0, 1.0));
     h.loops = vec![ring(0, false), ring(2, false), ring(1, true), ring(3, true)];
     assert_eq!(loops_of(&h).len(), 1);
     // A different boundary is kept.
     h.loops.push(HatchLoop {
+        edges: Vec::new(),
         vertices: ring(0, false).vertices.into_iter().map(|q| PolyVertex { bulge: 0.0, ..q }).collect(),
         outer: true,
         sources: Vec::new(),
