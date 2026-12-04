@@ -10,6 +10,9 @@ How to write it (see AGENTS.md):
 - Before a release, `cargo xtask version set X.Y.Z` moves the `## Unreleased` lines into `## X.Y.Z`.
 
 ## Unreleased
+
+## 2.2.5
+
 ### New
 - -DIMSTYLE at the command line: Save the current settings as a style, Restore a style (by name or from a dimension), STatus, ? to list the styles, and Apply the current style to dimensions.
 - An Update button on the Annotate tab (Dimensions panel) and "Apply to Selected Dimensions" in the Dimension Style Manager give dimensions a style.
@@ -19,6 +22,14 @@ How to write it (see AGENTS.md):
 - The menu bar, Quick Access Toolbar, file tabs, status bar and docked palettes are mirrored too in right-to-left languages: File is the rightmost menu, the palettes dock at the left, Undo's arrow points right, and the command line's history lines up on the right.
 - The ribbon runs right to left in Arabic, Hebrew, Persian, Urdu, Pashto and Dhivehi: Home is the rightmost tab, panels and buttons start from the right, and a button's icon sits to the right of its label.
 - Arabic, Hebrew, Persian, Urdu, Pashto and Dhivehi lay the interface out right to left: menus open to the left, window close buttons and scroll bars move to the left, and dialogs line up on the right. The drawing, numbers and what you type at the command line stay left to right.
+- Help panel: press F1, type HELP or a natural question at the command line (e.g. “how do I draw a line”), use Help ▸ DraftCraft Help, or click the toolbar Help button to open a searchable, plain‑English Help. Results show the tool’s icon, a summary, numbered steps, where to find it (command, menu, Tool Sets, ribbon, shortcut), tips, related topics, and a Start button that runs it. The old Command Reference remains available, and HELP is listed there.
+- Blocks palette: browse blocks in the current drawing, a recent list, and other drawings; filter by name, see thumbnails, and insert with explode and on‑screen placement.
+- DIMSTYLE (also D, DST and Format ▸ Dimension Style) opens the Dimension Style Manager: set current, new, modify, override and compare styles, with a live preview and the Lines, Symbols and Arrows, Text, Fit, Primary Units and Tolerances tabs.
+- HATCH opens a Hatch Creation ribbon tab: boundaries, a pattern gallery with live preview, color, background color, transparency, angle, scale, origin, annotative and Match Properties. With the ribbon off, a Hatch Creation window gives the same settings.
+- OBJECTSCALE opens the Annotation Object Scale list to add or delete an object's scales, and Properties shows Annotative, the annotative scale, and the paper and model text heights of annotative text, dimensions and multileaders.
+- Copy and paste work both ways between DraftCraft and AutoCAD LT for Mac, and pasting plain text creates an MTEXT.
+- CETRANSPARENCY sets the transparency of new objects (ByLayer, ByBlock or 0–90), is saved in the drawing and shows in Properties when nothing is selected; the command line also suggests system variables as you type.
+- MBUTTONPAN: with 1 (the default) dragging with the middle button pans; with 0 a middle click opens the object snap menu. Options has a checkbox for it.
 
 ### Improved
 - The Dimension Style Manager's Primary Units tab now holds Precision (shown as 0.0000 or 1/16 to match the format), a Unit suffix list (inches, feet, mm, cm, m) next to the prefix/suffix field, and a sample of how a length will read.
@@ -30,6 +41,10 @@ How to write it (see AGENTS.md):
 - Saving a large drawing as DWG is much faster, because the preview picture stored in the file is no longer drawn at full detail; a text of millions of characters no longer runs out of memory when it is saved as DWG, exported or shown.
 - The ribbon is now fully translated in Persian, Urdu, Pashto and Dhivehi, along with the other labels those languages still showed in English.
 - The ribbon's tab names, panel titles and buttons are now translated in Arabic, Hebrew, French, Russian, Latin American Spanish and Chinese.
+- STRETCH works as in AutoCAD: an arc keeps its bulge, hatch boundaries and leader points inside the crossing window move with the lines, a press-and-drag crossing window starts it directly, and the window is tinted like AutoCAD's.
+- Selection windows follow the cursor exactly, ignoring snaps, grid and ortho; with PICKFIRST off, a selection is cleared when a command starts; and a click anywhere inside a text's box selects it.
+- PDF underlays stay sharp when you zoom in and in plots: the visible part is drawn again at screen or plot resolution.
+- HATCH's Pick Points works on large plans: it looks for the boundary near the click first, so it no longer fails on drawings with thousands of lines.
 
 ### Fixed
 - Changing a dimension style or the drawing's units now updates the dimensions already in the drawing, including dimensions in DWG and DXF files, which kept their old numbers and units before.
@@ -40,6 +55,12 @@ How to write it (see AGENTS.md):
 - A spline stored by its fit points only, as other programs save one, now opens with the same shape AutoCAD gives it (up to 2 units different before), and a spline you draw through points has that shape too, so it looks the same in AutoCAD after a DWG save.
 - Closed splines drawn through points are built as AutoCAD builds them and keep their shape where they close when a drawing is saved as DXF and opened again.
 - A DXF file whose last section has no ENDSEC no longer gets an extra unknown object from its end-of-file marker, and sections whose SECTION or ENDSEC lines end in spaces are no longer lost.
+- HATCH spline-edge boundaries are preserved through DXF and DWG load/save and render correctly (no conversion to straight segments).
+- Annotative objects keep their authored scale: text, dimensions and multileaders now record and apply the base annotation scale so sizes match on load, display and save.
+- Plot's Apply to Layout keeps everything chosen in the dialog (printer, plot style table, scale and options), so the next plot no longer goes back to the defaults.
+- Tool Sets you hide stay hidden after DraftCraft restarts.
+- Layouts whose paper origin is not 0,0 are no longer drawn and plotted shifted: title blocks line up on screen and in 1:1 plots.
+- Dimensions whose style overrides were saved with a trailing NUL character, as some programs write them, keep their overrides (decimals, arrows, text) when opened.
 
 ## 2.2.4
 
@@ -85,16 +106,6 @@ How to write it (see AGENTS.md):
 
 ### Fixed
 - DraftCraft and CADCraft can be installed side by side on Windows: installing one no longer removes the other or fails with an error. Updating DraftCraft still replaces an earlier DraftCraft.
-
-### Fixed
-- HATCH spline-edge boundaries are preserved through DXF and DWG load/save and render correctly (no conversion to straight segments).
-- Annotative objects keep their authored scale: text, dimensions and multileaders now record and apply the base annotation scale so sizes match on load, display and save.
-
-### New
-- Blocks palette: browse blocks in the current drawing, a recent list, and other drawings; filter by name, see thumbnails, and insert with explode and on‑screen placement.
-
-### New
-- Help panel: press F1, type HELP or a natural question at the command line (e.g. “how do I draw a line”), use Help ▸ DraftCraft Help, or click the toolbar Help button to open a searchable, plain‑English Help. Results show the tool’s icon, a summary, numbered steps, where to find it (command, menu, Tool Sets, ribbon, shortcut), tips, related topics, and a Start button that runs it. The old Command Reference remains available, and HELP is listed there.
 
 ## 2.2.2
 
