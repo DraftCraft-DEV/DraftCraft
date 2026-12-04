@@ -469,6 +469,15 @@ pub fn dim_styles_follow_units(d: &mut draftcraft_doc::Drawing, before: DrawingU
     // Architectural and fractional formats read the precision as a denominator (1/2^n), the
     // others as decimal places.
     let fractional = |u: i64| matches!(u, 4 | 5);
+    // The header's DIM* variables that differ from the current style are overrides the user
+    // set; the others are the style's own values and follow it below.
+    let current = d.header.str("DIMSTYLE", "Standard");
+    let overrides = d.dim_overrides();
+    let kept: Vec<(&str, draftcraft_doc::HVal)> = draftcraft_doc::DIMVARS
+        .iter()
+        .filter(|(_, field)| overrides.contains_key(*field))
+        .filter_map(|(var, _)| d.header.get(var).cloned().map(|h| (*var, h)))
+        .collect();
     let mut changed = Vec::new();
     for st in &mut d.dim_styles {
         let mut touched = false;
@@ -509,6 +518,15 @@ pub fn dim_styles_follow_units(d: &mut draftcraft_doc::Drawing, before: DrawingU
         }
         if touched {
             changed.push(st.name.clone());
+        }
+    }
+    // New dimensions take the current style through the header's DIM* variables: when that
+    // style followed, so do they (a DWG or DXF header holds them all, and left behind they
+    // would read as overrides and keep the old format). The user's own overrides stay.
+    if changed.iter().any(|n| n.eq_ignore_ascii_case(&current)) {
+        d.sync_dim_vars();
+        for (k, h) in kept {
+            d.header.set(k, h);
         }
     }
     d.regenerate_dims(&changed);

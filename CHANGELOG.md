@@ -33,6 +33,7 @@ How to write it (see AGENTS.md):
 
 ### Fixed
 - Changing a dimension style or the drawing's units now updates the dimensions already in the drawing, including dimensions in DWG and DXF files, which kept their old numbers and units before.
+- In a drawing opened from a DWG or DXF file, new dimensions now follow a change of units (such as Decimal to Fractional on the status bar); they kept the old format before.
 - Switching a drawing to fractional inches no longer rounds dimensions to quarter inches in drawings started as metric: the dimension style takes the drawing's precision (1/16 by default).
 - UPDATE (-DIMSTYLE Apply) now gives dimensions the current style together with its overrides and drops their own overrides, as in AutoCAD.
 - TRIM, EXTEND, FILLET and CHAMFER now work on rays and xlines, as in AutoCAD: trimming an xline leaves a ray (or two), trimming a ray leaves a line or a ray, EXTEND runs a ray's start back to the boundary, and a ray used as a cutting edge only cuts ahead of its start. Before, TRIM did nothing on them.

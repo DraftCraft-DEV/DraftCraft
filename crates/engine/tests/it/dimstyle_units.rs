@@ -84,6 +84,28 @@ fn a_units_change_redraws_dimensions_read_from_a_file() {
     assert_eq!(text(&s, h), "10.4375");
 }
 
+/// Found by driving the app: a DWG or DXF header carries every DIM* variable, and after a units
+/// change they still held the old format, so they read as overrides and new dimensions stayed
+/// decimal while the style had gone fractional.
+#[test]
+fn new_dimensions_follow_a_units_change_in_a_drawing_from_a_file() {
+    let mut s = Session::new();
+    dim(&mut s);
+    let mut s = reopened(&s);
+    assert_eq!(s.doc().unwrap().header.i64("DIMLUNIT", 0), 2, "the file's header holds DIMLUNIT");
+    // An override of the user's own, which a units change leaves alone.
+    s.execute("setvar", &json!({ "name": "DIMPOST", "value": "<>\"" })).unwrap();
+    s.execute("units", &json!({ "lunits": 5 })).unwrap();
+    let d = s.doc().unwrap();
+    assert_eq!((d.header.i64("DIMLUNIT", 0), d.header.i64("DIMDEC", 0)), (5, 4));
+    assert_eq!(d.header.str("DIMPOST", ""), "<>\"");
+    let h = dim(&mut s);
+    assert_eq!(text(&s, h), "10 7/16\"");
+    s.execute("units", &json!({ "lunits": 2 })).unwrap();
+    let h = dim(&mut s);
+    assert_eq!(text(&s, h), "10.4375\"");
+}
+
 #[test]
 fn an_unchanged_style_keeps_the_dimensions_as_the_file_drew_them() {
     let mut s = Session::new();
@@ -142,6 +164,8 @@ fn fractional_inches_in_a_metric_drawing_keep_sixteenths() {
     // ISO-25's 2 places would be quarters (10 1/2); it takes the drawing's 1/16 instead.
     assert_eq!(s.doc().unwrap().dim_style("ISO-25").unwrap().decimals, 4);
     assert_eq!(text(&s, h), "10 7/16");
+    let h = dim(&mut s);
+    assert_eq!(text(&s, h), "10 7/16", "a new dimension too");
     // A style set to architectural on purpose, with its own precision, keeps both.
     s.execute("dimstyle", &json!({ "name": "Arch", "DIMLUNIT": 4, "DIMDEC": 5, "current": false })).unwrap();
     s.execute("units", &json!({ "lunits": 2 })).unwrap();
