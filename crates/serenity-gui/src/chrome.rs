@@ -269,7 +269,10 @@ pub fn panel_width(panel: &RibbonPanel, m: &Metrics) -> i64 {
     for c in panel.cols {
         w += col_width(c, m) + 2;
     }
-    w + 4
+    // the panel's title has to fit too: on the bitmap face a two-word title is wider than two icon columns, and a
+    // title wider than its panel runs into the next one ("POINT CLOUDLOCATION", seen in a --shot strip)
+    let title = crate::text::width(panel.title, 11.0, false).ceil() as i64 + 12;
+    (w + 4).max(title)
 }
 
 impl Layout {

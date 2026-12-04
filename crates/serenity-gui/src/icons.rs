@@ -14,6 +14,9 @@ use draftcraft_ribbon::Icon;
 use crate::Frame;
 
 /// One icon on a 16×16 grid, painted into `(x, y, size, size)`.
+///
+/// The match in [`draw`] is exhaustive on purpose: a new `Icon` variant upstream fails to compile until it has a
+/// drawing, so the ribbon cannot silently show a placeholder square for a command.
 pub fn paint(frame: &mut Frame<'_>, x: f64, y: f64, size: f64, icon: Icon, ink: u32, accent: u32) {
     if !size.is_finite() || size < 8.0 {
         return;
@@ -97,13 +100,6 @@ impl Pen<'_, '_> {
         let (nx, ny) = (-uy, ux);
         self.l(x, y, x - ux * 3.0 + nx * 1.6, y - uy * 3.0 + ny * 1.6);
         self.l(x, y, x - ux * 3.0 - nx * 1.6, y - uy * 3.0 - ny * 1.6);
-    }
-    /// The generic "no icon drawn yet" mark: a document with two lines on it.
-    fn generic(&mut self) {
-        self.rect(3.0, 2.0, 12.0, 14.0);
-        self.l(5.5, 6.0, 9.5, 6.0);
-        self.l(5.5, 8.5, 9.5, 8.5);
-        self.l(5.5, 11.0, 8.0, 11.0);
     }
 }
 
@@ -562,7 +558,379 @@ fn draw(p: &mut Pen<'_, '_>, icon: Icon) {
             p.l(2.5, 8.0, 13.5, 8.0);
             p.l(8.0, 2.5, 8.0, 13.5);
         }
-        Lineweight | Transparency | Gear | SettingsImport | SettingsExport => p.generic(),
-        _ => p.generic(),
+        Lineweight => {
+            // three strokes, heavier each row
+            p.l(2.0, 4.0, 14.0, 4.0);
+            p.l(2.0, 7.0, 14.0, 7.0);
+            p.l(2.0, 8.0, 14.0, 8.0);
+            p.l(2.0, 11.0, 14.0, 11.0);
+            p.l(2.0, 12.0, 14.0, 12.0);
+            p.l(2.0, 13.0, 14.0, 13.0);
+        }
+        Transparency => {
+            // a checkerboard: half the squares see through
+            for (i, (x, y)) in [(2.0, 3.0), (6.5, 3.0), (11.0, 3.0), (2.0, 7.5), (6.5, 7.5), (11.0, 7.5), (2.0, 12.0), (6.5, 12.0), (11.0, 12.0)]
+                .into_iter()
+                .enumerate()
+            {
+                if i % 2 == 0 {
+                    p.rect(x, y, x + 3.0, y + 3.0);
+                } else {
+                    p.ra(x, y, x + 3.0, y + 3.0);
+                }
+            }
+        }
+        Gear | SettingsImport | SettingsExport => {
+            p.circle(8.0, 8.0, 4.0);
+            p.circle(8.0, 8.0, 1.5);
+            for a in 0..8 {
+                let t = std::f64::consts::TAU * f64::from(a) / 8.0;
+                p.l(8.0 + 4.0 * t.cos(), 8.0 + 4.0 * t.sin(), 8.0 + 6.0 * t.cos(), 8.0 + 6.0 * t.sin());
+            }
+            match icon {
+                Icon::SettingsImport => {
+                    p.la(1.5, 8.0, 5.5, 8.0);
+                    p.arrow(5.5, 8.0, 1.0, 0.0);
+                }
+                Icon::SettingsExport => {
+                    p.la(10.5, 8.0, 14.5, 8.0);
+                    p.arrow(14.5, 8.0, 1.0, 0.0);
+                }
+                _ => {}
+            }
+        }
+        // ---------- interface: toggles, workspaces, text and dimension styles ----------
+        Isodraft => {
+            // an isometric cube: the hexagon's outline and the three edges to its centre
+            p.poly(&[(8.0, 2.5), (13.0, 5.0), (13.0, 11.0), (8.0, 13.5), (3.0, 11.0), (3.0, 5.0), (8.0, 2.5)]);
+            p.l(8.0, 8.0, 13.0, 5.0);
+            p.l(8.0, 8.0, 3.0, 5.0);
+            p.l(8.0, 8.0, 8.0, 13.5);
+        }
+        DynInput => {
+            // the dynamic input field with a caret
+            p.rect(2.5, 5.0, 13.5, 9.0);
+            p.la(4.5, 7.0, 8.5, 7.0);
+            p.l(10.0, 6.5, 10.0, 8.5);
+        }
+        QuickProps => {
+            // three sliders
+            for (y, x) in [(4.0, 5.0), (8.0, 11.0), (12.0, 7.0)] {
+                p.l(2.0, y, 14.0, y);
+                p.dot(x, y);
+            }
+        }
+        Annotation => {
+            // an "A" over a dimension line
+            p.poly(&[(4.5, 10.5), (8.0, 4.0), (11.5, 10.5)]);
+            p.l(6.0, 8.0, 10.0, 8.0);
+            p.la(2.0, 13.0, 14.0, 13.0);
+        }
+        Workspace => {
+            // two overlapping frames
+            p.rect(2.0, 2.5, 9.0, 8.0);
+            p.ra(7.0, 7.5, 14.0, 13.5);
+        }
+        Switcher => {
+            // two windows with a cycle arrow
+            p.rect(2.0, 3.0, 8.0, 8.0);
+            p.rect(8.0, 8.0, 14.0, 13.5);
+            p.arc(11.0, 4.0, 2.5, 200.0, 20.0);
+            p.arrow(13.2, 4.6, 1.0, 0.2);
+        }
+
+        // ---------- parametric constraints ----------
+        Constraint => {
+            // a chain link: two overlapping rings and the bar through them
+            p.circle(6.0, 8.0, 2.5);
+            p.circle(10.0, 8.0, 2.5);
+            p.l(6.0, 8.0, 10.0, 8.0);
+        }
+        Coincident => {
+            p.l(2.0, 12.0, 8.0, 8.0);
+            p.l(8.0, 8.0, 14.0, 4.0);
+            p.dot(8.0, 8.0);
+        }
+        Parallel => {
+            p.l(3.0, 12.0, 9.0, 3.0);
+            p.l(7.0, 13.0, 13.0, 4.0);
+            p.la(4.0, 9.0, 6.0, 9.0);
+        }
+        Perpendicular => {
+            p.l(3.0, 4.0, 3.0, 13.0);
+            p.l(3.0, 13.0, 13.0, 13.0);
+            p.rect(3.0, 10.5, 5.5, 13.0);
+        }
+        Horizontal => {
+            p.l(2.0, 8.0, 14.0, 8.0);
+            p.arrow(2.0, 8.0, -1.0, 0.0);
+            p.arrow(14.0, 8.0, 1.0, 0.0);
+        }
+        Vertical => {
+            p.l(8.0, 2.0, 8.0, 14.0);
+            p.arrow(8.0, 2.0, 0.0, -1.0);
+            p.arrow(8.0, 14.0, 0.0, 1.0);
+        }
+        Tangent => {
+            p.circle(8.0, 9.5, 4.0);
+            p.l(2.0, 4.0, 14.0, 4.0);
+        }
+        Concentric => {
+            p.circle(8.0, 8.0, 5.5);
+            p.circle(8.0, 8.0, 2.5);
+            p.dot(8.0, 8.0);
+        }
+        Equal => {
+            p.l(3.0, 5.5, 13.0, 5.5);
+            p.l(3.0, 10.5, 13.0, 10.5);
+            p.la(11.0, 7.0, 13.0, 7.0);
+            p.la(11.0, 9.0, 13.0, 9.0);
+        }
+        Fix => {
+            // a pin: the anchored point and its stake
+            p.circle(8.0, 6.5, 2.0);
+            p.l(8.0, 8.5, 8.0, 13.0);
+            p.l(5.0, 13.0, 11.0, 13.0);
+        }
+        Collinear => {
+            p.l(2.0, 8.0, 6.5, 8.0);
+            p.l(9.5, 8.0, 14.0, 8.0);
+            p.dot(2.0, 8.0);
+            p.dot(14.0, 8.0);
+        }
+        Smooth => {
+            p.poly(&[(2.0, 11.0), (5.0, 5.0), (8.0, 9.0), (11.0, 4.0), (14.0, 8.0)]);
+            p.la(5.5, 7.5, 10.5, 6.0);
+        }
+        Symmetric => {
+            p.poly(&[(2.0, 12.0), (6.0, 4.0), (6.0, 12.0), (2.0, 12.0)]);
+            p.poly(&[(14.0, 12.0), (10.0, 4.0), (10.0, 12.0), (14.0, 12.0)]);
+            p.l(8.0, 2.5, 8.0, 13.5);
+        }
+        DelConstraint => {
+            p.circle(6.5, 8.0, 2.0);
+            p.circle(10.0, 8.0, 2.0);
+            p.la(11.5, 11.5, 14.5, 14.5);
+            p.la(14.5, 11.5, 11.5, 14.5);
+        }
+
+        // ---------- display order ----------
+        MoveTop => {
+            p.rect(3.0, 3.0, 13.0, 5.0);
+            p.l(3.0, 8.0, 13.0, 8.0);
+            p.l(3.0, 11.5, 13.0, 11.5);
+            p.la(8.0, 14.0, 8.0, 9.0);
+            p.arrow(8.0, 9.0, 0.0, -1.0);
+        }
+        MoveUp => {
+            p.l(3.0, 4.0, 13.0, 4.0);
+            p.l(3.0, 8.0, 13.0, 8.0);
+            p.l(3.0, 12.0, 13.0, 12.0);
+            p.la(8.0, 13.5, 8.0, 9.0);
+            p.arrow(8.0, 9.0, 0.0, -1.0);
+        }
+        MoveDown => {
+            p.l(3.0, 4.0, 13.0, 4.0);
+            p.l(3.0, 8.0, 13.0, 8.0);
+            p.l(3.0, 12.0, 13.0, 12.0);
+            p.la(8.0, 2.5, 8.0, 7.0);
+            p.arrow(8.0, 7.0, 0.0, 1.0);
+        }
+        MoveBottom => {
+            p.rect(3.0, 11.0, 13.0, 13.0);
+            p.l(3.0, 8.0, 13.0, 8.0);
+            p.l(3.0, 4.5, 13.0, 4.5);
+            p.la(8.0, 2.0, 8.0, 7.0);
+            p.arrow(8.0, 7.0, 0.0, 1.0);
+        }
+
+        // ---------- text styles ----------
+        TextStyle => {
+            p.l(3.0, 3.5, 13.0, 3.5);
+            p.l(8.0, 3.5, 8.0, 11.0);
+            p.la(5.0, 13.0, 11.0, 13.0);
+        }
+        Bold => {
+            p.l(4.0, 3.0, 4.0, 13.0);
+            p.l(4.0, 3.0, 9.0, 3.0);
+            p.l(9.0, 3.0, 10.0, 4.0);
+            p.l(10.0, 4.0, 10.0, 6.0);
+            p.l(10.0, 6.0, 9.0, 7.0);
+            p.l(9.0, 7.0, 4.0, 7.0);
+            p.l(4.0, 7.0, 9.5, 7.0);
+            p.l(9.5, 7.0, 11.0, 8.5);
+            p.l(11.0, 8.5, 11.0, 11.0);
+            p.l(11.0, 11.0, 9.5, 13.0);
+            p.l(9.5, 13.0, 4.0, 13.0);
+        }
+        Italic => {
+            p.l(6.0, 3.0, 12.0, 3.0);
+            p.l(4.0, 13.0, 10.0, 13.0);
+            p.la(9.5, 3.0, 6.5, 13.0);
+        }
+        Underline => {
+            p.l(4.0, 3.0, 4.0, 9.0);
+            p.arc(8.0, 9.0, 4.0, 180.0, 0.0);
+            p.l(12.0, 3.0, 12.0, 9.0);
+            p.la(2.0, 14.0, 14.0, 14.0);
+        }
+        Overline => {
+            p.circle(8.0, 9.0, 4.0);
+            p.la(2.0, 2.5, 14.0, 2.5);
+        }
+        AlignLeft => {
+            p.l(2.0, 4.0, 10.0, 4.0);
+            p.l(2.0, 7.0, 14.0, 7.0);
+            p.l(2.0, 10.0, 8.0, 10.0);
+            p.l(2.0, 13.0, 12.0, 13.0);
+        }
+        AlignCenter => {
+            p.l(3.0, 4.0, 13.0, 4.0);
+            p.l(2.0, 7.0, 14.0, 7.0);
+            p.l(4.0, 10.0, 12.0, 10.0);
+            p.l(3.0, 13.0, 13.0, 13.0);
+        }
+        AlignRight => {
+            p.l(6.0, 4.0, 14.0, 4.0);
+            p.l(2.0, 7.0, 14.0, 7.0);
+            p.l(8.0, 10.0, 14.0, 10.0);
+            p.l(4.0, 13.0, 14.0, 13.0);
+        }
+        AlignJustify => {
+            for y in [4.0, 7.0, 10.0, 13.0] {
+                p.l(2.0, y, 14.0, y);
+            }
+        }
+        Bullets => {
+            for y in [4.0, 8.0, 12.0] {
+                p.dot(3.0, y);
+                p.l(6.0, y, 14.0, y);
+            }
+        }
+        Numbering => {
+            // one small "1"-like mark per row: at 16 px a numbered list reads as a stem and a foot
+            for y in [4.0, 8.0, 12.0] {
+                p.l(2.5, y - 1.5, 3.5, y - 1.5);
+                p.l(3.0, y - 1.5, 3.0, y);
+                p.l(2.5, y, 3.5, y);
+                p.l(5.0, y, 14.0, y);
+            }
+        }
+        Symbol => {
+            // the Greek capital omega: a bowl with two feet
+            p.arc(8.0, 7.5, 4.0, 200.0, 340.0);
+            p.l(4.6, 10.5, 4.6, 12.5);
+            p.l(11.4, 10.5, 11.4, 12.5);
+            p.l(3.5, 13.5, 12.5, 13.5);
+        }
+
+        // ---------- panels and palettes ----------
+        ClipFrame => {
+            p.rect(3.0, 3.0, 13.0, 13.0);
+            p.la(1.0, 1.0, 4.0, 4.0);
+            p.la(15.0, 1.0, 12.0, 4.0);
+            p.la(1.0, 15.0, 4.0, 12.0);
+            p.la(15.0, 15.0, 12.0, 12.0);
+        }
+        DesignCenter => {
+            // a folder with a tree under it
+            p.poly(&[(2.0, 4.0), (6.0, 4.0), (7.5, 6.0), (14.0, 6.0), (14.0, 12.0), (2.0, 12.0), (2.0, 4.0)]);
+            p.l(4.0, 6.0, 4.0, 9.0);
+            p.la(4.0, 9.0, 7.0, 9.0);
+            p.la(4.0, 6.0, 7.0, 6.0);
+        }
+        ToolPalette => {
+            p.rect(2.0, 3.0, 9.5, 13.0);
+            p.l(4.0, 6.0, 7.5, 6.0);
+            p.l(4.0, 8.5, 7.5, 8.5);
+            p.la(10.5, 10.0, 14.0, 6.5);
+        }
+        SheetSet => {
+            p.rect(2.0, 5.0, 10.0, 13.0);
+            p.ra(4.5, 2.5, 14.0, 11.0);
+        }
+        GeoLocation => {
+            // a globe with its pin
+            p.circle(7.0, 7.0, 4.0);
+            p.ellipse(7.0, 7.0, 4.0, 1.8);
+            p.l(7.0, 3.0, 7.0, 11.0);
+            p.dot(12.0, 11.5);
+            p.l(12.0, 11.5, 12.0, 14.0);
+        }
+        PointCloud => {
+            p.arc(5.0, 7.0, 2.5, 180.0, 20.0);
+            p.arc(9.0, 7.0, 2.5, 160.0, 0.0);
+            p.arc(7.0, 10.0, 2.5, 180.0, 0.0);
+            p.dot(4.0, 12.0);
+            p.dot(11.5, 11.5);
+            p.dot(8.0, 13.5);
+        }
+        Customize => {
+            // a spanner over the work it adjusts
+            p.circle(5.0, 11.0, 2.5);
+            p.l(6.5, 9.5, 13.0, 3.0);
+            p.l(11.5, 3.0, 13.0, 3.0);
+            p.l(13.0, 3.0, 13.0, 4.5);
+        }
+
+        DimStyle | DimUpdate => {
+            // a dimension with its style applied again: the line, and the circular "update" arrow when the icon is
+            // DimUpdate (they read the same at 16 px, and the Annotate tab has both)
+            p.l(2.0, 4.0, 2.0, 9.0);
+            p.l(14.0, 4.0, 14.0, 9.0);
+            p.la(2.0, 6.5, 14.0, 6.5);
+            p.arrow(2.0, 6.5, -1.0, 0.0);
+            p.arrow(14.0, 6.5, 1.0, 0.0);
+            if matches!(icon, Icon::DimUpdate) {
+                p.arc(11.0, 12.0, 2.5, 30.0, 300.0);
+                p.arrow(13.2, 12.8, 1.0, 0.3);
+            } else {
+                p.circle(8.0, 12.0, 2.0);
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use draftcraft_ribbon::{APP_MENU, Col, QAT, TABS};
+
+    /// Every icon the ribbon, the Quick Access Toolbar and the application menu can show.
+    fn table_icons() -> Vec<Icon> {
+        let mut v = Vec::new();
+        for tab in TABS {
+            for panel in tab.panels {
+                for col in panel.cols {
+                    match col {
+                        Col::Large(b) => v.push(b.icon),
+                        Col::Small(rows) | Col::Icons(rows) => v.extend(rows.iter().map(|b| b.icon)),
+                        Col::Layers(rows, own) => {
+                            v.extend(rows.iter().flat_map(|r| r.iter()).map(|b| b.icon));
+                            v.extend(own.iter().map(|b| b.icon));
+                        }
+                        Col::Props => {}
+                    }
+                }
+            }
+        }
+        v.extend(QAT.iter().map(|(icon, _, _)| *icon));
+        v.extend(APP_MENU.iter().map(|(icon, _, _)| *icon));
+        v
+    }
+
+    #[test]
+    fn every_ribbon_icon_paints_something() {
+        // The match in `draw` is exhaustive, so an icon without a drawing does not compile; this catches the other
+        // mistake, an arm that draws outside the box or nothing at all.
+        let mut pixels = vec![0u32; 16 * 16];
+        let icons = table_icons();
+        assert!(icons.len() > 100, "the tables name {} icons", icons.len());
+        for icon in icons {
+            let mut frame = Frame::new(&mut pixels, 16, 16);
+            paint(&mut frame, 0.0, 0.0, 16.0, icon, 0xFFE8E8E8, 0xFF4EA1FF);
+            assert!(pixels.iter().any(|p| *p != 0), "{icon:?} painted nothing");
+            pixels.fill(0);
+        }
     }
 }
