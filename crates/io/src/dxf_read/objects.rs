@@ -31,6 +31,12 @@ pub(super) struct Objects {
     variables: Vec<(String, Vec<String>, String)>,
     /// WIPEOUTVARIABLES: the drawing's WIPEOUTFRAME (0 = frames hidden, 1 = shown).
     wipeout_frame: Option<i64>,
+    /// SCALE objects by handle (upper case) for resolving OBJECTCONTEXTDATA.
+    scales_by_handle: HashMap<String, draftcraft_doc::AnnoScale>,
+    /// DICTIONARY entries by dictionary handle (upper case).
+    dictionaries: HashMap<String, Vec<(String, String)>>,
+    /// ACDB_*OBJECTCONTEXTDATA_CLASS objects by handle (upper case): (kind, tags).
+    anno_contexts: HashMap<String, (String, Vec<Tag>)>,
 }
 
 pub(super) const MAX_OBJECTS: usize = 1_000_000;
@@ -71,28 +77,42 @@ impl Objects {
     pub(super) fn add(&mut self, kind: &str, tags: &[Tag]) {
         let h = T(tags).s(5).map(|h| h.trim().to_ascii_uppercase()).unwrap_or_default();
         match kind {
-            "SCALE" if self.scales.len() < draftcraft_doc::MAX_SCALES => {
-                if let Some(s) = crate::dxf_ext::read_scale(tags)
-                    && !self.scales.iter().any(|x| x.name.eq_ignore_ascii_case(&s.name))
-                {
-                    self.scales.push(s);
+            "SCALE" => {
+                if let Some(s) = crate::dxf_ext::read_scale(tags) {
+                    if self.scales_by_handle.len() < MAX_OBJECTS && !h.is_empty() {
+                        self.scales_by_handle.insert(h, s.clone());
+                    }
+                    if self.scales.len() < draftcraft_doc::MAX_SCALES && !self.scales.iter().any(|x| x.name.eq_ignore_ascii_case(&s.name)) {
+                        self.scales.push(s);
+                    }
                 }
             }
             "DICTIONARY" => {
                 let mut name: Option<String> = None;
+                let mut entries: Vec<(String, String)> = Vec::new();
                 for t in tags {
                     match t.code {
                         3 => name = Some(t.str()),
                         350 | 360 => {
-                            if let Some(n) = name.take()
-                                && self.names.len() < MAX_OBJECTS
-                            {
-                                self.names.insert(t.str().trim().to_ascii_uppercase(), n);
+                            if let Some(n) = name.take() {
+                                let vh = t.str().trim().to_ascii_uppercase();
+                                if self.names.len() < MAX_OBJECTS {
+                                    self.names.insert(vh.clone(), n.clone());
+                                }
+                                if entries.len() < MAX_OBJECTS {
+                                    entries.push((n, vh));
+                                }
                             }
                         }
                         _ => {}
                     }
                 }
+                if self.dictionaries.len() < MAX_OBJECTS && !h.is_empty() && !entries.is_empty() {
+                    self.dictionaries.insert(h, entries);
+                }
+            }
+            k if is_dxf_context_kind(k) && self.anno_contexts.len() < MAX_OBJECTS && !h.is_empty() => {
+                self.anno_contexts.insert(h, (k.to_string(), tags.to_vec()));
             }
             "XRECORD" if self.xrecords.len() < MAX_OBJECTS => {
                 self.xrecords.insert(h, tags.to_vec());
@@ -280,7 +300,34 @@ impl Objects {
         self.apply_table_styles(d);
         self.apply_table_style_fixes(d, rx);
         apply_scales(d, &self.scales);
+        let had_anno = self.xrecord_text(crate::dxf_ext::ANNOTATION_KEY).is_some();
         apply_own_records(d, &|key| self.xrecord_text(key));
+        // Files without our annotation record: read AcadAnnotative + AcDbContextDataManager
+        // scales and per-scale contexts, then fill any remaining anno_authored from CANNOSCALE.
+        if !had_anno {
+            let parsed_contexts: HashMap<String, crate::anno_ctx::RawAnnoCtx> = self
+                .anno_contexts
+                .iter()
+                .filter_map(|(h, (kind, tags))| crate::anno_ctx::parse_context_tags(kind, tags, &rx.brs).map(|c| (h.clone(), c)))
+                .collect();
+            let cur_scale = d.current_anno_scale();
+            crate::anno_ctx::for_each_entity_mut(d, |e| {
+                if let Some((xdict, flag)) = rx.anno_links.get(&e.handle) {
+                    let (sc, authored, ctxs, _) = crate::anno_ctx::resolve_entity_anno(
+                        xdict.as_deref(),
+                        *flag,
+                        &self.dictionaries,
+                        &self.scales_by_handle,
+                        &parsed_contexts,
+                        &cur_scale,
+                    );
+                    crate::anno_ctx::apply_to_entity(e, sc, authored, ctxs);
+                }
+                if draftcraft_doc::is_annotative(e) && e.common.anno_authored.is_none() {
+                    e.common.anno_authored = Some(cur_scale.factor());
+                }
+            });
+        }
         self.apply_mleader_styles(d, rx);
         crate::dxf_mleader::apply(d, &rx.mleader_fix, &self.names);
         for (name, view) in &self.layout_views {
@@ -417,4 +464,36 @@ fn layout_view(tags: &[Tag]) -> Option<(Vec2, f64)> {
     let list = crate::dxf_ext::xdata_list(crate::dxf_ext::xdata(tags, crate::dxf_ext::APP), "PSVIEW");
     let g = |c: i32| list.iter().find(|t| t.code == c).map(Tag::f64).filter(|v| v.is_finite());
     Some((Vec2::new(g(1010)?, g(1020)?), g(1040)?))
+}
+
+fn is_dxf_context_kind(kind: &str) -> bool {
+    matches!(
+        kind.trim().to_ascii_uppercase().as_str(),
+        "ACDB_ALDIMOBJECTCONTEXTDATA_CLASS"
+            | "ALDIMOBJECTCONTEXTDATA"
+            | "ACDB_ANGDIMOBJECTCONTEXTDATA_CLASS"
+            | "ANGDIMOBJECTCONTEXTDATA"
+            | "ACDB_DMDIMOBJECTCONTEXTDATA_CLASS"
+            | "DMDIMOBJECTCONTEXTDATA"
+            | "ACDB_ORDDIMOBJECTCONTEXTDATA_CLASS"
+            | "ORDDIMOBJECTCONTEXTDATA"
+            | "ACDB_RADIMOBJECTCONTEXTDATA_CLASS"
+            | "RADIMOBJECTCONTEXTDATA"
+            | "ACDB_RADIMLGOBJECTCONTEXTDATA_CLASS"
+            | "RADIMLGOBJECTCONTEXTDATA"
+            | "ACDB_MTEXTOBJECTCONTEXTDATA_CLASS"
+            | "MTEXTOBJECTCONTEXTDATA"
+            | "ACDB_TEXTOBJECTCONTEXTDATA_CLASS"
+            | "TEXTOBJECTCONTEXTDATA"
+            | "ACDB_BLKREFOBJECTCONTEXTDATA_CLASS"
+            | "BLKREFOBJECTCONTEXTDATA"
+            | "ACDB_LEADEROBJECTCONTEXTDATA_CLASS"
+            | "LEADEROBJECTCONTEXTDATA"
+            | "ACDB_MLEADEROBJECTCONTEXTDATA_CLASS"
+            | "MLEADEROBJECTCONTEXTDATA"
+            | "ACDB_FCFOBJECTCONTEXTDATA_CLASS"
+            | "FCFOBJECTCONTEXTDATA"
+            | "ACDB_ANNOTSCALEOBJECTCONTEXTDATA_CLASS"
+            | "ANNOTSCALEOBJECTCONTEXTDATA"
+    )
 }

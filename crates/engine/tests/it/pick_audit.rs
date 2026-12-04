@@ -4,8 +4,8 @@
 //! bounds, an estimate of its text, a stale shape) shows up here as a pick in empty space.
 
 use draftcraft_engine::Session;
-use draftcraft_engine::doc::{Handle, Space};
-use draftcraft_engine::geom::{Bounds2, Vec2};
+use draftcraft_engine::doc::{EntityKind, Handle, Space};
+use draftcraft_engine::geom::{Bounds2, Vec2, point_in_polygon};
 use draftcraft_engine::render::{self, Kind};
 use draftcraft_engine::select::pick;
 use serde_json::{Value, json};
@@ -29,13 +29,14 @@ fn in_triangle(p: Vec2, a: Vec2, b: Vec2, c: Vec2) -> bool {
 }
 
 /// What `h` draws: its strokes (lines, curves, point markers, infinite lines as long segments),
-/// its filled triangles, and the boxes around the strokes of its words.
+/// its filled triangles, and the typographic boxes of its words (TEXT / MTEXT extents, or the
+/// ink box of a dimension or leader's words).
 struct Drawn {
     strokes: Vec<Vec<Vec2>>,
     tris: Vec<[Vec2; 3]>,
     /// Filled areas picked on their frame only (a wipeout), not inside.
     masks: Vec<[Vec2; 3]>,
-    words: Option<Bounds2>,
+    words: Vec<[Vec2; 4]>,
 }
 
 fn drawn(s: &Session, h: Handle) -> Drawn {
@@ -47,7 +48,7 @@ fn drawn(s: &Session, h: Handle) -> Drawn {
     let (full, bare) = (build(true), build(false));
     let key = |q: Vec2| (q.x.to_bits(), q.y.to_bits());
     let bare_pts: std::collections::HashSet<_> = bare.prims.iter().flat_map(|p| bare.points(p).iter().map(|q| key(*q))).collect();
-    let mut out = Drawn { strokes: Vec::new(), tris: Vec::new(), masks: Vec::new(), words: None };
+    let mut out = Drawn { strokes: Vec::new(), tris: Vec::new(), masks: Vec::new(), words: Vec::new() };
     for p in &full.prims {
         let pts = full.points(p);
         let text = !pts.iter().all(|q| bare_pts.contains(&key(*q)));
@@ -65,10 +66,31 @@ fn drawn(s: &Session, h: Handle) -> Drawn {
         }
         if text {
             let b = Bounds2::from_points(pts.iter().copied());
-            out.words = Some(out.words.map_or(b, |w| w.union(&b)));
+            if out.words.is_empty() {
+                out.words.push(b.corners());
+            } else {
+                let u = Bounds2::from_points(out.words[0]).union(&b);
+                out.words[0] = u.corners();
+            }
         }
     }
+    // TEXT / MTEXT / ATTDEF are picked in their typographic box (LT's text bounding box),
+    // which includes descent and unused wrap width, not only the ink of the glyphs.
+    if let Some(q) = typographic_words(s, h) {
+        out.words = vec![q];
+    }
     out
+}
+
+fn typographic_words(s: &Session, h: Handle) -> Option<[Vec2; 4]> {
+    let d = s.doc().unwrap();
+    let e = d.entity(h).unwrap();
+    match &e.kind {
+        EntityKind::Text(t) => Some(render::place_text_quad(d, t, &t.value)),
+        EntityKind::MText(t) => Some(render::layout_mtext_entity(d, t).quad),
+        EntityKind::AttDef(a) => Some(render::place_text_quad(d, &a.text, &a.tag)),
+        _ => None,
+    }
 }
 
 /// Where picking `h` disagrees with what it draws: on-stroke clicks that miss it, and clicks in
@@ -119,7 +141,7 @@ fn audit(s: &Session, h: Handle) -> Vec<String> {
                 .iter()
                 .chain(&dr.masks)
                 .any(|t| in_triangle(p, t[0], t[1], t[2]) || (0..3).any(|k| dist_to_segment(p, t[k], t[(k + 1) % 3]) < 4.0 * AP));
-            let worded = dr.words.is_some_and(|w| w.expand(4.0 * AP).contains(p));
+            let worded = dr.words.iter().any(|q| point_in_polygon(q, p) || (0..4).any(|k| dist_to_segment(p, q[k], q[(k + 1) % 4]) < 4.0 * AP));
             if !near && !filled && !worded && pick(d, &Space::Model, p, AP) == Some(h) {
                 bad.push(format!("found in empty space at ({:.2}, {:.2})", p.x, p.y));
             }

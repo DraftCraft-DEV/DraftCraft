@@ -136,6 +136,7 @@ fn remove_scale(d: &mut Drawing, h: Handle, name: &str) -> Removed {
             return;
         }
         e.common.anno_scales.retain(|s| !s.name.eq_ignore_ascii_case(name));
+        e.common.anno_contexts.retain(|c| !c.scale.eq_ignore_ascii_case(name));
         r = Removed::Yes;
     });
     r

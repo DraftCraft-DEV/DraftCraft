@@ -11,6 +11,10 @@ pub struct Raster {
     height: u32,
     rgba: Vec<u8>,
     opaque: bool,
+    /// When set, the pixels cover this rectangle of the parent image, in the same units as an
+    /// underlay's [`crate::Image::size`] (PDF points): `x`, `y` from the lower-left, y up, then
+    /// width and height. `None` means the whole image.
+    source: Option<(f64, f64, f64, f64)>,
 }
 
 impl Raster {
@@ -21,7 +25,7 @@ impl Raster {
             return None;
         }
         let opaque = rgba.as_chunks::<4>().0.iter().all(|[_, _, _, alpha]| *alpha == u8::MAX);
-        Some(Raster { width, height, rgba, opaque })
+        Some(Raster { width, height, rgba, opaque, source: None })
     }
     pub fn width(&self) -> u32 {
         self.width
@@ -36,6 +40,17 @@ impl Raster {
     /// No pixel is transparent.
     pub fn opaque(&self) -> bool {
         self.opaque
+    }
+    /// The rectangle of the parent image these pixels cover, if not the whole image.
+    pub fn source(&self) -> Option<(f64, f64, f64, f64)> {
+        self.source
+    }
+    /// Record that these pixels cover `x, y, w, h` of the parent image (y up from the lower-left).
+    pub fn with_source(mut self, x: f64, y: f64, w: f64, h: f64) -> Self {
+        if [x, y, w, h].iter().all(|v| v.is_finite()) && w > 0.0 && h > 0.0 {
+            self.source = Some((x, y, w, h));
+        }
+        self
     }
     /// The pixel in column `x` of row `y` (from the top): red, green, blue, alpha.
     pub fn pixel(&self, x: u32, y: u32) -> Option<[u8; 4]> {

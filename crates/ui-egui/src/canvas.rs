@@ -142,6 +142,11 @@ pub struct CanvasState {
     vp_hover: VpHighlight,
     /// Model space seen through the active MSPACE viewport (see [`VpContent`]).
     vp: VpContent,
+    /// The underlay view last seen (hash of zoom and window) and when it last changed: a
+    /// visible-region re-render waits until the view has settled.
+    underlay_seen: Option<(u64, std::time::Instant)>,
+    /// The underlay view last sent with a `view` rectangle to `pdfunderlay.refresh`.
+    underlay_done: Option<u64>,
     /// What a running command shows in place of the drawing (see [`OnlyList`]).
     only: OnlyList,
     /// Indices of infinite-line primitives in `list` (drawn on the CPU in GPU mode).
@@ -265,6 +270,7 @@ struct PointerInput {
     scroll: egui::Vec2,
     mods: egui::Modifiers,
     middle_down: bool,
+    pressed_middle: bool,
     pressed_primary: bool,
     pressed_secondary: bool,
     dbl_middle: bool,
@@ -351,6 +357,7 @@ fn handle_button_navigation(app: &mut CadApp, nav: &Navigation<'_>, inside: bool
     let middle_pressed = nav.response.ctx.input(|i| i.pointer.button_pressed(egui::PointerButton::Middle));
     let focused = nav.response.ctx.input(|i| i.focused);
     if p.middle_down
+        && app.session.settings.mbuttonpan
         && focused
         && (app.canvas.pan_last.is_some() || (middle_pressed && inside))
         && let Some(at) = p.hover_pos
@@ -723,7 +730,12 @@ pub(crate) fn previewed_objects(hover: Option<Handle>, window: &[Handle], sel: &
 /// drawing or the settings that say what it previews have changed since the last time (a
 /// window over many objects isn't worked out again every frame the cursor rests).
 fn update_window_preview(app: &mut CadApp, inside: bool, raw_world: Option<Vec2>) {
-    let (Some(pw), Some(w), true) = (app.session.pending_window, raw_world, inside) else {
+    let Some(w) = raw_world.filter(|_| inside) else {
+        app.canvas.window_preview.clear();
+        app.canvas.window_preview_key = None;
+        return;
+    };
+    let Some((corner, crossing)) = app.session.open_selection_window(w) else {
         app.canvas.window_preview.clear();
         app.canvas.window_preview_key = None;
         return;
@@ -732,8 +744,8 @@ fn update_window_preview(app: &mut CadApp, inside: bool, raw_world: Option<Vec2>
         use std::hash::{Hash, Hasher};
         let mut h = std::collections::hash_map::DefaultHasher::new();
         let s = &app.session.settings;
-        [w.x, w.y, pw.corner.x, pw.corner.y].map(f64::to_bits).hash(&mut h);
-        (pw.during_command, s.selectionpreview, s.previewfilter, s.pickstyle).hash(&mut h);
+        [w.x, w.y, corner.x, corner.y].map(f64::to_bits).hash(&mut h);
+        (crossing, s.selectionpreview, s.previewfilter, s.pickstyle).hash(&mut h);
         if let Ok(st) = app.session.state() {
             (st.uid, st.revision, std::sync::Arc::as_ptr(&st.doc) as usize, st.view().twist.to_bits()).hash(&mut h);
         }
@@ -796,6 +808,7 @@ fn collect_prompt_clicks(app: &mut CadApp, ui: &egui::Ui, context: PromptClickCo
     let point_prompt = app.session.current_prompt().is_some_and(|p| draftcraft_engine::pointmod::accepts(&p))
         && app.session.pending_window.is_none()
         && !app.session.realtime_zoom_active();
+    let selecting = app.session.current_prompt().is_some_and(|p| p.picks_objects());
     let pressed_primary = context.primary_clicked || (point_prompt && context.response.drag_stopped_by(egui::PointerButton::Primary));
     if point_prompt && context.inside && pressed_primary && !context.middle_down && app.cmd.options.is_none() && app.cmd.buffer.is_empty() {
         let releases: Vec<egui::Pos2> = ui.input(|i| {
@@ -810,10 +823,16 @@ fn collect_prompt_clicks(app: &mut CadApp, ui: &egui::Ui, context: PromptClickCo
         // The last one is placed below, at the cursor, like any click.
         if let Some((_, earlier)) = releases.split_last() {
             for pos in earlier.iter().filter(|p| context.rect.contains(**p)) {
-                let w = effective_point(app, context.xf.to_world(*pos), &context.xf, ui.ctx());
-                let result = match app.canvas.snap {
-                    Some(hit) => app.session.input_snapped(hit),
-                    None => app.session.input(Input::Point(w)),
+                // Selection prompts must ignore snaps/ortho/polar: use the raw world point.
+                let raw_w = context.xf.to_world(*pos);
+                let w = if selecting { raw_w } else { effective_point(app, raw_w, &context.xf, ui.ctx()) };
+                let result = if selecting {
+                    app.session.input(Input::Point(w))
+                } else {
+                    match app.canvas.snap {
+                        Some(hit) => app.session.input_snapped(hit),
+                        None => app.session.input(Input::Point(w)),
+                    }
                 };
                 if let Err(e) = result {
                     app.session.echo(e.to_string());
@@ -865,6 +884,7 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui) {
         scroll: i.smooth_scroll_delta,
         mods: i.modifiers,
         middle_down: i.pointer.middle_down(),
+        pressed_middle: i.pointer.button_clicked(egui::PointerButton::Middle),
         pressed_primary: i.pointer.primary_clicked(),
         pressed_secondary: i.pointer.secondary_clicked(),
         dbl_middle: i.pointer.button_double_clicked(egui::PointerButton::Middle),
@@ -872,7 +892,7 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui) {
     });
     let navigation = Navigation { rect, tiles: &tiles, response: &resp, xf, pointer };
     let Some((inside, on_menu)) = navigate_canvas(app, ui, &navigation) else { return };
-    let PointerInput { hover_pos, mods, middle_down, pressed_primary, pressed_secondary, dbl_primary, .. } = pointer;
+    let PointerInput { hover_pos, mods, middle_down, pressed_middle, pressed_primary, pressed_secondary, dbl_primary, .. } = pointer;
     // Re-read the view after navigation.
     let view = app.session.state().map(|s| s.view()).unwrap_or(view);
     let scale = f64::from(rect.height()) / view.height.max(1e-12);
@@ -953,6 +973,8 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui) {
         && let Some(p) = app.canvas.cursor
     {
         if app.session.prompting() {
+            // Selection prompts: ignore snaps/ortho/polar and use the raw cursor.
+            let selecting = app.session.current_prompt().is_some_and(|pr| pr.picks_objects());
             // Ctrl held while picking the point of a grip edit makes copies (the Copy option).
             if mods.ctrl && app.session.running.as_ref().is_some_and(|r| r.id == "grip") {
                 let _ = app.session.input(Input::Keyword("Copy".into()));
@@ -964,9 +986,15 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui) {
                 app.cmd.buffer.clear();
             }
             // Preserve a snap's viewport origin for DIST, and its deferred curve where needed.
-            let result = match app.canvas.snap {
-                Some(hit) => app.session.input_snapped(hit),
-                None => app.session.input(Input::Point(p)),
+            let result = if selecting {
+                // raw_world is computed above by update_canvas_cursor
+                let world = raw_world.unwrap_or(p);
+                app.session.input(Input::Point(world))
+            } else {
+                match app.canvas.snap {
+                    Some(hit) => app.session.input_snapped(hit),
+                    None => app.session.input(Input::Point(p)),
+                }
             };
             if let Err(e) = result {
                 app.session.echo(e.to_string());
@@ -1002,11 +1030,17 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui) {
     }
     if app.canvas.drag_window && resp.drag_stopped_by(egui::PointerButton::Primary) {
         app.canvas.drag_window = false;
-        if app.session.pending_window.is_some()
+        if let Some(pw) = app.session.pending_window
             && let Some(end) = ui.input(|i| i.pointer.interact_pos())
         {
             let end = xf.to_world(end);
-            let done = if app.session.prompting() { app.session.input(Input::Point(end)) } else { app.session.idle_click(end, mods.shift) };
+            let done = if app.session.prompting() {
+                // Feed both corners to commands that own their window prompts (e.g. STRETCH).
+                let _ = app.session.input(Input::Point(pw.corner));
+                app.session.input(Input::Point(end))
+            } else {
+                app.session.idle_click(end, mods.shift)
+            };
             if let Err(e) = done {
                 app.session.echo(e.to_string());
             }
@@ -1027,10 +1061,16 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui) {
         app.canvas.grip_menu = grip_at(app, &xf, hover_pos).filter(|g| !grip_options(app, *g).is_empty());
     }
     crate::dyngrips::menu(app, ui.ctx(), &xf);
-    if idle && !app.canvas.snap_menu && app.canvas.grip_menu.is_some() {
+    // MBUTTONPAN off: a middle click opens the object snap menu at the cursor, instead of panning.
+    let open_snap_from_middle = inside && pressed_middle && !app.session.settings.mbuttonpan;
+    let prev_snap_menu = app.canvas.snap_menu;
+    let want_snap_menu = prev_snap_menu || open_snap_from_middle;
+    if idle && !want_snap_menu && app.canvas.grip_menu.is_some() {
         grip_menu(app, &resp);
-    } else if idle || app.canvas.snap_menu {
-        crate::context_menu::show(app, &resp);
+    } else if idle || want_snap_menu {
+        app.canvas.snap_menu = want_snap_menu;
+        crate::context_menu::show(app, &resp, open_snap_from_middle);
+        app.canvas.snap_menu = prev_snap_menu;
     }
 
     update_hover(app, ui, inside, hover_pos, raw_world, scale);
@@ -1121,8 +1161,9 @@ fn paint_canvas(frame: CanvasPaint<'_>) {
         Some(sh) => {
             // Paper space: grey surround, the sheet with a shadow, the printable area dashed.
             painter.rect_filled(rect, 0.0, surround);
-            let a = xf_paper.to_screen(Vec2::new(0.0, sh.size.y));
-            let b = xf_paper.to_screen(Vec2::new(sh.size.x, 0.0));
+            let bds = sh.bounds();
+            let a = xf_paper.to_screen(Vec2::new(bds.min.x, bds.max.y));
+            let b = xf_paper.to_screen(Vec2::new(bds.max.x, bds.min.y));
             let paper = Rect::from_two_pos(a, b);
             painter.rect_filled(paper.translate(vec2(5.0, 5.0)), 0.0, Color32::from_black_alpha(110));
             painter.rect_filled(paper, 0.0, t.paper);
@@ -1282,11 +1323,14 @@ fn paint_canvas(frame: CanvasPaint<'_>) {
             }
         }
     }
-    // Pending selection window.
-    if let (Some(pw), Some(c)) = (app.session.pending_window, raw_world) {
+    // Pending selection window (press-and-drag, or STRETCH's first corner).
+    // Fill and stroke follow WINDOWAREACOLOR (left-to-right, blue by default) and
+    // CROSSINGAREACOLOR (right-to-left, green by default).
+    if let Some(c) = raw_world
+        && let Some((corner, crossing)) = app.session.open_selection_window(c)
+    {
         // The world box it selects (turned in a twisted view).
-        let corners = [pw.corner, Vec2::new(c.x, pw.corner.y), c, Vec2::new(pw.corner.x, c.y)].map(|q| xf.to_screen(q));
-        let crossing = app.session.window_is_crossing(pw.corner, c);
+        let corners = [corner, Vec2::new(c.x, corner.y), c, Vec2::new(corner.x, c.y)].map(|q| xf.to_screen(q));
         if let Some(fill) = selection_area_fill(&app.session.settings, crossing) {
             painter.add(Shape::convex_polygon(corners.to_vec(), fill, Stroke::NONE));
         }

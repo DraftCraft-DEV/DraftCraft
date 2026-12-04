@@ -198,6 +198,7 @@ menu	Modify	Edita
 	Create Block	Crea blocco
 	Creates a user parameter	Crea un parametro utente
 	Ctrl+Enter to finish	Ctrl+Invio per terminare
+	Middle button pans	Il pulsante centrale sposta la vista
 	Current layer	Layer corrente
 	Current selection	Selezione corrente
 	Current: {color}	Corrente: {color}
@@ -339,6 +340,7 @@ menu	Modify	Edita
 	Evaluate	Calcola
 	Exclude from new selection set	Escludi dal nuovo gruppo di selezione
 	Explode	Esplodi
+	Explode Text	Esplodi testo
 	Explode Attributes to Text	Esplodi attributi in testo
 	Export	Esporta
 	Export Table	Esporta tabella
@@ -404,6 +406,7 @@ menu	Modify	Edita
 	Group Options	Opzioni gruppo
 	Group Selection	Selezione gruppo
 	Hatch	Tratteggio
+	Hatch Creation	Creazione tratteggio
 	Hatch Edit	Edita tratteggio
 	Hatch Patterns	Modelli di tratteggio
 	Hatch...	Tratteggio...
@@ -722,6 +725,16 @@ menu	Modify	Edita
 	Raster Image	Immagine raster
 	Ray	Semiretta
 	Read-only	Sola lettura
+	Current Drawing	Disegno corrente
+	Libraries	Librerie
+	Filter blocks	Filtra blocchi
+	No drawing open.	Nessun disegno aperto.
+	No recent blocks.	Nessun blocco recente.
+	Open a drawing to see its blocks.	Apri un disegno per vedere i suoi blocchi.
+	Insertion point	Punto di inserimento
+	Specify on screen	Specifica sullo schermo
+	Uniform	Uniforme
+	Repeat Placement	Ripeti posizionamento
 	Real name	Nome reale
 	Realtime	Tempo reale
 	Reassociate Dimensions	Riassocia quote
@@ -1212,6 +1225,8 @@ menu	Modify	Edita
 	Batch Publish...	Pubblicazione batch...
 	Scale List...	Elenco scale...
 	Annotative Object Scale	Scala oggetto annotativo
+	Annotation Object Scale List	Elenco scale oggetto annotativo
+	Object Scale List	Elenco scale oggetto
 	Add Current Scale	Aggiungi scala corrente
 	Delete Current Scale	Elimina scala corrente
 	Add/Delete Scales...	Aggiungi/Elimina scale...
@@ -1220,6 +1235,13 @@ menu	Modify	Edita
 	Show Annotative Objects	Mostra oggetti annotativi
 	Current Scale Only	Solo scala corrente
 	All Scales	Tutte le scale
+	Annotative scale	Scala annotativa
+	Paper text height	Altezza testo su carta
+	Model text height	Altezza testo in modello
+	Add Scales to Object	Aggiungi scale all'oggetto
+	List all scales for selected objects	Elenca tutte le scale per gli oggetti selezionati
+	List scales common to all selected objects only	Elenca solo scale comuni a tutti gli oggetti selezionati
+	Add or delete annotation scales of the selected objects	Aggiungi o elimina le scale annotative degli oggetti selezionati
 	Drawing Recovery Manager...	Gestore ripristino disegni...
 	Tolerance...	Tolleranza...
 	Add Vertex	Aggiungi vertice
@@ -1600,6 +1622,8 @@ menu	Modify	Edita
 	Close Tool Palettes	Chiudi tavolozze strumenti
 	Close DesignCenter	Chiudi DesignCenter
 	Close Sheet Set Manager	Chiudi gestione gruppo di fogli
+	Close Blocks Palette	Chiudi tavolozza Blocchi
+	Close QuickCalc	Chiudi CalcRapida
 	Manage Tool Palettes	Gestisci tavolozze strumenti
 menu	Palettes	Tavolozze
 	Changes apply at once; Save Current As keeps them in a workspace.	Le modifiche si applicano subito; Salva corrente con nome le conserva in un'area di lavoro.

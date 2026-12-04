@@ -24,22 +24,27 @@ pub fn route(app: &mut CadApp, id: &str) -> Result<Value, String> {
             Ok(Value::Null)
         }
         "attach" | "imageattach" | "iat" | "pdfattach" | "pdfat" | "pdfimport" => {
-            let (label, exts, cmd): (&str, &[&str], &str) = match id {
-                "imageattach" | "iat" => ("Images (PNG, JPEG, BMP, TIFF)", &["png", "jpg", "jpeg", "bmp", "tif", "tiff"], "imageattach"),
-                "pdfattach" | "pdfat" => ("PDF files", &["pdf"], "pdfattach"),
-                "pdfimport" => ("PDF files", &["pdf"], "pdfimport"),
-                _ => ("Images and PDF files", &["pdf", "png", "jpg", "jpeg", "bmp", "tif", "tiff"], "attach"),
+            let cmd = match id {
+                "imageattach" | "iat" => "imageattach",
+                "pdfattach" | "pdfat" => "pdfattach",
+                "pdfimport" => "pdfimport",
+                _ => "attach",
             };
             if cmd == "pdfimport"
                 && let Some(h) = selected_underlay(app)
             {
                 return app.run("pdfimport", json!({ "handle": h }));
             }
-            let Some(pick) = app.services.pick_file.as_ref() else { return no_picker(app, &cmd.to_ascii_uppercase(), r#"{"path": "plan.pdf"}"#) };
-            match pick(label, exts) {
-                Some(path) => app.run(cmd, json!({ "path": path })),
-                None => Ok(Value::Null),
-            }
+            // Open purpose-built attach dialogs instead of a bare file picker.
+            app.ui.dialog = Some(
+                match cmd {
+                    "imageattach" => "attach.image",
+                    "pdfattach" | "pdfimport" => "attach.pdf",
+                    _ => "attach.image", // default to image; PDF can be attached from its own dialog
+                }
+                .into(),
+            );
+            Ok(Value::Null)
         }
         "pointcloudattach" | "pcattach" | "pointcloud" => {
             let Some(pick) = app.services.pick_file.as_ref() else { return no_picker(app, "POINTCLOUDATTACH", r#"{"path": "scan.las"}"#) };
@@ -227,7 +232,7 @@ mod tests {
     }
 
     #[test]
-    fn attach_and_pdf_commands_pick_a_file_of_their_kind() {
+    fn attach_and_pdf_commands_open_their_attach_dialog() {
         let asked = Rc::new(RefCell::new(Vec::new()));
         let a = asked.clone();
         let services = Services {
@@ -238,19 +243,15 @@ mod tests {
             ..Services::default()
         };
         let mut app = CadApp::new(Session::new(), services);
-        app.start("pdfattach");
-        app.cmdline("PDFIMPORT");
-        app.start("imageattach");
-        app.start("attach");
-        let asked = asked.borrow();
-        assert_eq!(asked.len(), 4, "{asked:?}");
-        assert_eq!((asked[0].as_str(), asked[1].as_str()), ("PDF files: pdf", "PDF files: pdf"));
-        assert!(asked[2].starts_with("Images (") && !asked[2].contains("pdf"), "{}", asked[2]);
-        assert!(asked[3].contains("pdf") && asked[3].contains("png"), "{}", asked[3]);
-        // A cancelled pick changes nothing, and a JSON call never asks.
+        for (cmd, dialog) in [("pdfattach", "attach.pdf"), ("pdfimport", "attach.pdf"), ("imageattach", "attach.image"), ("attach", "attach.image")] {
+            app.ui.dialog = None;
+            app.start(cmd);
+            assert_eq!(app.ui.dialog.as_deref(), Some(dialog), "{cmd}");
+        }
+        // The dialog's Browse… asks for the file; opening it does not, and nothing is added.
+        assert!(asked.borrow().is_empty());
         assert!(app.session.doc().is_ok_and(|d| d.model.is_empty()));
         assert!(app.run("pdfattach", json!({ "path": "missing.pdf" })).is_err());
-        assert_eq!(asked.len(), 4);
     }
 
     #[test]

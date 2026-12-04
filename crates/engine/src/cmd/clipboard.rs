@@ -8,13 +8,19 @@
 //! taken gets a fresh one. Pasted objects get new handles.
 //!
 //! The clipboard can also travel as DXF text ([`system_text`], [`load_system_text`]), so a front
-//! end can put it on the system clipboard and paste it into another DraftCraft window.
+//! end can paste it into another DraftCraft window. Hosts that publish to the OS pasteboard
+//! should put genuine words ([`system_plain_text`]) on the plain-text type, not that DXF:
+//! AutoCAD LT pastes ASCII text as MText.
+//!
+//! Additionally, hosts may install a reader for the system clipboard (DWG/DXF payloads or plain
+//! text) via [`set_system_paste`]. When present, paste commands call [`prepare_system_paste`] to
+//! load a foreign offer into the session clipboard before pasting.
 
 use std::collections::{BTreeMap, HashSet};
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
-use draftcraft_doc::{Block, Drawing, Entity, EntityKind, HVal, Handle};
-use draftcraft_geom::{Mat3, Vec2};
+use draftcraft_doc::{Block, Drawing, Entity, EntityKind, HVal, Handle, MText};
+use draftcraft_geom::{Mat3, Vec2, Vec3};
 
 use super::{bad, has_doc};
 use crate::{Result, Session};
@@ -51,10 +57,11 @@ fn set(s: &mut Session, ents: Vec<Entity>, base: Vec2, defs: Drawing, uid: Optio
     s.clipboard_source = Some(ClipSource { uid, defs: Arc::new(defs), serial });
 }
 
-/// Enabled check of PASTECLIP and PASTEBLOCK: something to paste.
+/// Enabled check of PASTECLIP and PASTEBLOCK: something to paste (session clipboard not empty)
+/// or a foreign offer available on the system clipboard through the host hook.
 pub(crate) fn has_clip(s: &Session) -> std::result::Result<(), String> {
     has_doc(s)?;
-    if s.clipboard.is_empty() { Err("the clipboard is empty".into()) } else { Ok(()) }
+    if s.clipboard.is_empty() && !system_paste_available() { Err("the clipboard is empty".into()) } else { Ok(()) }
 }
 
 /// Enabled check of PASTEORIG: as in AutoCAD, it pastes objects copied from another drawing.
@@ -85,6 +92,7 @@ pub(crate) fn paste(s: &mut Session, m: &Mat3) -> Result<Vec<Handle>> {
         let mut e = adopt(d, e, &renames);
         e.kind.transform(m);
         d.ensure_layer(&e.common.layer);
+        add_scales(d, &e);
         out.push(e.handle);
         if let Some(st) = d.space_mut(&space) {
             st.push(e);
@@ -115,6 +123,7 @@ pub(crate) fn paste_block(s: &mut Session, at: Vec2) -> Result<Handle> {
     for e in &ents {
         let e = adopt(d, e, &renames);
         d.ensure_layer(&e.common.layer);
+        add_scales(d, &e);
         b.entities.push(e);
     }
     d.blocks.insert(name.clone(), Arc::new(b));
@@ -130,6 +139,13 @@ pub fn system_text(s: &Session) -> Option<String> {
         return None;
     }
     let hooks = super::file::io()?;
+    let d = system_drawing_impl(s);
+    let bytes = (hooks.write)(&d, "clipboard.dxf").ok()?;
+    String::from_utf8(bytes).ok()
+}
+
+/// A minimal Drawing holding the clipboard entities and required definitions, with $INSBASE set.
+fn system_drawing_impl(s: &Session) -> Drawing {
     let mut d = Drawing::new_imperial();
     let renames = match &s.clipboard_source {
         Some(c) => {
@@ -144,8 +160,97 @@ pub fn system_text(s: &Session) -> Option<String> {
         d.ensure_layer(&e.common.layer);
         d.model.push(e);
     }
-    let bytes = (hooks.write)(&d, "clipboard.dxf").ok()?;
-    String::from_utf8(bytes).ok()
+    d
+}
+
+/// The clipboard Drawing built the same way as [`system_text`], for host payload writers.
+pub fn system_drawing(s: &Session) -> Option<Drawing> {
+    if s.clipboard.is_empty() || s.clipboard.len() > MAX_SYSTEM_OBJECTS {
+        return None;
+    }
+    Some(system_drawing_impl(s))
+}
+
+/// Visible TEXT/MTEXT contents from the clipboard, for the OS pasteboard's plain-text type.
+///
+/// `None` when the clipboard has no text objects (or is empty / too large). Never DXF or a file
+/// path: putting drawing text on `public.utf8-plain-text` makes AutoCAD LT paste it as MText.
+pub fn system_plain_text(s: &Session) -> Option<String> {
+    if s.clipboard.is_empty() || s.clipboard.len() > MAX_SYSTEM_OBJECTS {
+        return None;
+    }
+    let mut parts = Vec::new();
+    for e in &s.clipboard {
+        match &e.kind {
+            EntityKind::Text(tx) => {
+                if !tx.value.trim().is_empty() {
+                    parts.push(tx.value.clone());
+                }
+            }
+            EntityKind::MText(tx) => {
+                let v = mtext_plain(&tx.contents);
+                if !v.trim().is_empty() {
+                    parts.push(v);
+                }
+            }
+            _ => {}
+        }
+    }
+    if parts.is_empty() { None } else { Some(parts.join("\n")) }
+}
+
+/// Reduce MTEXT contents to readable words: paragraphs become newlines, stacked fractions
+/// become "a/b", and formatting codes are dropped.
+fn mtext_plain(s: &str) -> String {
+    let chars: Vec<char> = s.chars().collect();
+    let mut out = String::with_capacity(s.len());
+    let mut i = 0;
+    while i < chars.len() {
+        if chars[i] == '\\' && i + 1 < chars.len() {
+            match chars[i + 1] {
+                'P' | 'p' | 'X' => {
+                    out.push('\n');
+                    i += 2;
+                }
+                '~' => {
+                    out.push(' ');
+                    i += 2;
+                }
+                '\\' | '{' | '}' => {
+                    out.push(chars[i + 1]);
+                    i += 2;
+                }
+                'S' => {
+                    i += 2;
+                    while i < chars.len() && chars[i] != ';' {
+                        out.push(if matches!(chars[i], '#' | '^') { '/' } else { chars[i] });
+                        i += 1;
+                    }
+                    if i < chars.len() {
+                        i += 1;
+                    }
+                }
+                c if c.is_ascii_alphabetic() => {
+                    i += 2;
+                    while i < chars.len() && chars[i] != ';' {
+                        i += 1;
+                    }
+                    if i < chars.len() {
+                        i += 1;
+                    }
+                }
+                _ => i += 1,
+            }
+            continue;
+        }
+        if chars[i] == '{' || chars[i] == '}' {
+            i += 1;
+            continue;
+        }
+        out.push(chars[i]);
+        i += 1;
+    }
+    out
 }
 
 /// Make DXF text (from the system clipboard) the clipboard: its model space objects with what
@@ -158,13 +263,141 @@ pub fn load_system_text(s: &mut Session, text: &str) -> bool {
     }
     let Some(hooks) = super::file::io() else { return false };
     let Ok(src) = (hooks.read)(text.as_bytes(), "clipboard.dxf") else { return false };
-    if src.model.is_empty() || src.model.len() > MAX_SYSTEM_OBJECTS {
+    take_from_drawing(s, src)
+}
+
+/// A foreign offer on the system clipboard that the desktop host found and reports.
+#[derive(Clone, Debug)]
+pub enum SystemPaste {
+    /// A DWG or DXF payload; `name` is `clipboard.dwg` or `clipboard.dxf`.
+    Drawing { bytes: Vec<u8>, name: String },
+    /// Plain text, or RTF already reduced to visible text.
+    Text(String),
+}
+
+static SYSTEM_PASTE: OnceLock<fn() -> Option<SystemPaste>> = OnceLock::new();
+
+/// Install the host's system-clipboard reader (e.g. macOS pasteboard). A second call is ignored.
+pub fn set_system_paste(f: fn() -> Option<SystemPaste>) {
+    let _ = SYSTEM_PASTE.set(f);
+}
+
+static SYSTEM_OWNS: OnceLock<fn() -> bool> = OnceLock::new();
+
+/// Install the host's check for whether the system clipboard still holds what this app last put
+/// there (the macOS pasteboard's change count). With it, a copy made in another app after ours is
+/// pasted instead of our older in-app copy.
+pub fn set_system_owns(f: fn() -> bool) {
+    let _ = SYSTEM_OWNS.set(f);
+}
+
+/// Whether the system clipboard still holds this app's own last copy (`false` without a host check).
+pub fn system_clipboard_is_ours() -> bool {
+    SYSTEM_OWNS.get().is_some_and(|f| f())
+}
+
+/// Whether the host currently sees a drawing or text on the system clipboard.
+pub fn system_paste_available() -> bool {
+    SYSTEM_PASTE.get().and_then(|f| f()).is_some()
+}
+
+fn same_text(a: &str, b: &str) -> bool {
+    a.replace("\r\n", "\n") == b.replace("\r\n", "\n")
+}
+
+/// Load a foreign drawing or text from the system clipboard into the session clipboard, when it
+/// is not the copy we last put there ourselves. Returns true when something was loaded.
+pub fn prepare_system_paste(s: &mut Session) -> bool {
+    let Some(f) = SYSTEM_PASTE.get() else { return false };
+    let ours = s.clipboard_source.as_ref().is_some_and(|c| c.uid.is_some()) && !s.clipboard.is_empty();
+    // Prefer the in-app clipboard while the system clipboard still holds the copy we published
+    // (the host's check), or always when the host can't tell. Once another app (AutoCAD LT) has
+    // copied since, its offer replaces the in-app copy.
+    if ours && SYSTEM_OWNS.get().is_none_or(|owns| owns()) {
         return false;
     }
-    let ents: Vec<Entity> = src.model.iter().map(|e| (**e).clone()).collect();
+    let Some(offer) = f() else { return false };
+    let our_text = if ours { system_text(s) } else { None };
+    match offer {
+        SystemPaste::Drawing { bytes, name } => load_system_bytes(s, &bytes, &name),
+        SystemPaste::Text(text) => {
+            if let Some(t) = &our_text
+                && same_text(t, &text)
+            {
+                return false;
+            }
+            if load_system_text(s, &text) { true } else { load_plain_mtext(s, &text) }
+        }
+    }
+}
+
+/// Make a DWG or DXF payload (from the system clipboard) the session clipboard: model-space
+/// objects, or the first paper space with any, with the base point from `$INSBASE`.
+pub fn load_system_bytes(s: &mut Session, bytes: &[u8], name: &str) -> bool {
+    if bytes.is_empty() || bytes.len() > 256 << 20 {
+        return false;
+    }
+    let Some(hooks) = super::file::io() else { return false };
+    let Ok(src) = (hooks.read)(bytes, name) else { return false };
+    take_from_drawing(s, src)
+}
+
+fn paste_entities(src: &Drawing) -> Vec<Entity> {
+    if !src.model.is_empty() {
+        return src.model.iter().map(|e| (**e).clone()).collect();
+    }
+    for layout in &src.layouts {
+        if !layout.entities.is_empty() {
+            return layout.entities.iter().map(|e| (**e).clone()).collect();
+        }
+    }
+    Vec::new()
+}
+
+fn take_from_drawing(s: &mut Session, src: Drawing) -> bool {
+    let ents = paste_entities(&src);
+    if ents.is_empty() || ents.len() > MAX_SYSTEM_OBJECTS {
+        return false;
+    }
     let base = src.header.point("INSBASE").map(|p| p.xy()).filter(|p| p.is_finite()).unwrap_or(Vec2::ZERO);
     let defs = defs_for(&src, &ents);
     set(s, ents, base, defs, None);
+    true
+}
+
+/// Put `text` on the clipboard as a single MTEXT (plain text, or RTF already reduced to words).
+/// Newlines become `\P`; braces and backslashes are escaped. Height 2.5 in current units.
+pub fn load_plain_mtext(s: &mut Session, text: &str) -> bool {
+    let contents = text.replace('\r', "");
+    if contents.trim().is_empty() || contents.len() > 256 << 20 {
+        return false;
+    }
+    let mut escaped = String::new();
+    for c in contents.chars() {
+        match c {
+            '\\' => escaped.push_str("\\\\"),
+            '{' => escaped.push_str("\\{"),
+            '}' => escaped.push_str("\\}"),
+            '\n' => escaped.push_str("\\P"),
+            c => escaped.push(c),
+        }
+    }
+    let mut d = Drawing::new_imperial();
+    let m = MText {
+        insert: Vec3::ZERO,
+        height: 2.5,
+        width: 0.0,
+        attach: 1,
+        rotation: 0.0,
+        style: "Standard".into(),
+        contents: escaped,
+        line_spacing: 1.0,
+        line_spacing_exact: false,
+        columns: None,
+    };
+    let ents = vec![Entity::new(d.new_handle(), EntityKind::MText(m))];
+    let defs = defs_for(&d, &ents);
+    set(s, ents, Vec2::ZERO, defs, None);
     true
 }
 
@@ -302,6 +535,16 @@ fn merge(d: &mut Drawing, defs: &Drawing) -> BTreeMap<String, String> {
     renames
 }
 
+/// As AutoCAD does when pasting annotative objects: the annotation scales `e` supports join the
+/// drawing's scale list when it has no scale of that name.
+fn add_scales(d: &mut Drawing, e: &Entity) {
+    for sc in &e.common.anno_scales {
+        if sc.is_valid() && d.anno_scale(&sc.name).is_none() && d.scales.len() < draftcraft_doc::MAX_SCALES {
+            d.scales.push(sc.clone());
+        }
+    }
+}
+
 /// A copy of a clipboard object for `d`: a fresh handle, block references renamed, and links to
 /// objects of the source drawing (associative dimension points) dropped.
 fn adopt(d: &mut Drawing, e: &Entity, renames: &BTreeMap<String, String>) -> Entity {
@@ -322,4 +565,72 @@ fn adopt(d: &mut Drawing, e: &Entity, renames: &BTreeMap<String, String>) -> Ent
         _ => {}
     }
     e
+}
+
+#[cfg(test)]
+mod import_tests {
+    use super::*;
+    use crate::Session;
+    use draftcraft_doc::{Common, Drawing, EntityKind, Line, LwPolyline, MText, Space};
+    use draftcraft_geom::{PolyVertex, Vec2, Vec3};
+    use serde_json::json;
+
+    fn notes_and_lines() -> Drawing {
+        let mut d = Drawing::new_metric();
+        d.add(&Space::Model, Common::default(), EntityKind::Line(Line { a: Vec3::new(10.0, 20.0, 0.0), b: Vec3::new(30.0, 20.0, 0.0) })).unwrap();
+        d.add(
+            &Space::Model,
+            Common::default(),
+            EntityKind::LwPolyline(LwPolyline {
+                vertices: vec![
+                    PolyVertex { p: Vec2::new(0.0, 0.0), ..Default::default() },
+                    PolyVertex { p: Vec2::new(40.0, 0.0), ..Default::default() },
+                    PolyVertex { p: Vec2::new(40.0, 10.0), ..Default::default() },
+                    PolyVertex { p: Vec2::new(0.0, 10.0), ..Default::default() },
+                ],
+                closed: true,
+                const_width: 0.0,
+                elevation: 0.0,
+                plinegen: false,
+            }),
+        )
+        .unwrap();
+        d.add(
+            &Space::Model,
+            Common::default(),
+            EntityKind::MText(MText {
+                insert: Vec3::new(2.0, 2.0, 0.0),
+                height: 2.5,
+                width: 20.0,
+                attach: 1,
+                rotation: 0.0,
+                style: "Standard".into(),
+                contents: "NOTE".into(),
+                line_spacing: 1.0,
+                line_spacing_exact: false,
+                columns: None,
+            }),
+        )
+        .unwrap();
+        d.header.set("INSBASE", draftcraft_doc::HVal::Point(Vec3::new(0.0, 0.0, 0.0)));
+        d
+    }
+
+    /// A COPYCLIP-style drawing (lines, a framed box, notes) must put the lines on the session
+    /// clipboard and into the target drawing, not only the MTEXT.
+    #[test]
+    fn importing_a_clipboard_drawing_keeps_lines_and_notes() {
+        let mut s = Session::empty();
+        s.open_drawing(Drawing::new_metric(), "A", None);
+        assert!(take_from_drawing(&mut s, notes_and_lines()));
+        assert_eq!(s.clipboard.len(), 3);
+        assert!(s.clipboard.iter().any(|e| matches!(e.kind, EntityKind::Line(_))), "lines must not be dropped on import");
+        assert!(s.clipboard.iter().any(|e| matches!(e.kind, EntityKind::MText(_))));
+        assert!(s.clipboard.iter().any(|e| matches!(e.kind, EntityKind::LwPolyline(_))));
+        s.execute("pasteclip", &json!({ "at": [0, 0] })).unwrap();
+        let d = s.doc().unwrap();
+        assert!(d.model.iter().any(|e| matches!(e.kind, EntityKind::Line(_))), "lines must appear after PASTECLIP");
+        assert!(d.model.iter().any(|e| matches!(e.kind, EntityKind::MText(_))));
+        assert!(d.model.iter().any(|e| matches!(e.kind, EntityKind::LwPolyline(_))));
+    }
 }

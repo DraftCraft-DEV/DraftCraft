@@ -1,8 +1,9 @@
 //! A dimension's text height, arrow size, overall scale and precision set from Properties
 //! (`properties.set`) are per-dimension overrides, as in AutoCAD's Properties palette (#1259).
 
+use draftcraft_doc::is_annotative;
 use draftcraft_engine::Session;
-use draftcraft_engine::doc::{Dimension, EntityKind};
+use draftcraft_engine::doc::{Dimension, EntityKind, Handle};
 use draftcraft_engine::render::DimGeometry;
 use serde_json::json;
 
@@ -50,4 +51,27 @@ fn bad_values_change_nothing() {
         assert!(s.execute("properties.set", &p).is_err(), "{p}");
     }
     assert!(dims(&s)[0].1.overrides.is_empty());
+}
+
+#[test]
+fn changing_dim_style_in_properties_takes_the_styles_annotative_flag() {
+    let mut s = Session::new();
+    s.execute("setvar", &json!({ "name": "CANNOSCALE", "value": "1:100" })).unwrap();
+    s.execute("dimstyle", &json!({ "name": "Standard", "current": true, "DIMTXT": 0.18, "annotative": true })).unwrap();
+    s.execute("dimstyle", &json!({ "name": "Det 100", "DIMTXT": 180.0, "annotative": false, "current": false })).unwrap();
+    s.script("dimlinear 0,0 1000,0 500,200\n").unwrap();
+    let (h, _, _) = &dims(&s)[0];
+    let h = Handle::parse_hex(h).unwrap();
+    let e = s.doc().unwrap().entity(h).unwrap();
+    assert!(is_annotative(e), "the Standard dim should start annotative");
+
+    s.execute("properties.set", &json!({ "handles": [h.hex()], "dimStyle": "Det 100" })).unwrap();
+
+    let d = s.doc().unwrap();
+    let e = d.entity(h).unwrap();
+    assert!(!is_annotative(e), "Annotative should follow the non-annotative style");
+    let EntityKind::Dimension(dm) = &e.kind else { panic!("not a dimension") };
+    assert!(dm.style.eq_ignore_ascii_case("Det 100"), "{}", dm.style);
+    let g = draftcraft_engine::render::dimension_in(d, dm);
+    assert!((g.text_height - 180.0).abs() < 1e-6, "expected rendered text 180, got {}", g.text_height);
 }

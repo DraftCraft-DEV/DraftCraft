@@ -851,8 +851,7 @@ fn parse_path(d: &str) -> Result<Vec<Subpath>> {
             Tok::Cmd(c) => {
                 if c.eq_ignore_ascii_case(&b'z') {
                     if !segs.is_empty() {
-                        out.push(Subpath { start, segs, closed: true });
-                        segs = Vec::new();
+                        out.push(Subpath { start, segs: std::mem::take(&mut segs), closed: true });
                     }
                     cur = start;
                     cmd = 0;
@@ -897,8 +896,7 @@ fn parse_path(d: &str) -> Result<Vec<Subpath>> {
         match abs {
             b'M' => {
                 if !segs.is_empty() {
-                    out.push(Subpath { start, segs, closed: false });
-                    segs = Vec::new();
+                    out.push(Subpath { start, segs: std::mem::take(&mut segs), closed: false });
                 }
                 cur = point(args[0], args[1]);
                 start = cur;

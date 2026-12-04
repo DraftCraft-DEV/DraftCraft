@@ -1,11 +1,13 @@
 //! Contextual ribbon tabs: a tab of its own appears after the others, in the accent colour, while
-//! its context holds, and is selected when the context begins, as on Windows: Text Editor while
-//! MTEXT's editor is open, Block Editor in the Block Editor, and Hatch Editor, Array, Image or
-//! PDF Underlay while the selection is only hatches, one associative array, raster images or PDF
-//! underlays. When the context ends the ribbon goes back to the tab it was on.
+//! its context holds, and is selected when the context begins, as on Windows: Hatch Creation while
+//! HATCH or GRADIENT is running, Text Editor while MTEXT's editor is open, Block Editor in the
+//! Block Editor, and Hatch Editor, Array, Image or PDF Underlay while the selection is only
+//! hatches, one associative array, raster images or PDF underlays. When the context ends the
+//! ribbon goes back to the tab it was on.
 //!
 //! The Text Editor tab's buttons are UI commands (`ui.mtext.*`) the editor applies to its
-//! selection on the next frame ([`crate::mtext_editor`]); the other tabs start ordinary commands.
+//! selection on the next frame ([`crate::mtext_editor`]); Hatch Creation's buttons are
+//! `ui.hatch.*`; the other tabs start ordinary commands.
 
 use draftcraft_engine::doc::EntityKind;
 use serde_json::Value;
@@ -17,6 +19,7 @@ use crate::icons::Icon;
 
 pub(crate) const TEXT_EDITOR: &str = "Text Editor";
 pub(crate) const BLOCK_EDITOR: &str = "Block Editor";
+pub(crate) const HATCH_CREATION: &str = "Hatch Creation";
 pub(crate) const HATCH_EDITOR: &str = "Hatch Editor";
 pub(crate) const ARRAY: &str = "Array";
 pub(crate) const IMAGE: &str = "Image";
@@ -28,6 +31,27 @@ pub(crate) const LAYOUT: &str = "Layout";
 const CLOSE_SELECTION: super::Btn = b(Icon::CloseTab, "ui.context.close", "Close");
 
 pub(crate) const CONTEXT_TABS: &[RibbonTab] = &[
+    RibbonTab {
+        name: HATCH_CREATION,
+        panels: &[
+            RibbonPanel {
+                title: "Boundaries",
+                cols: &[Small(&[
+                    b(Icon::Hatch, "ui.hatch.pick", "Pick Points"),
+                    b(Icon::SelectObjects, "ui.hatch.select", "Select"),
+                    b(Icon::Boundary, "ui.hatch.remove", "Remove"),
+                ])],
+            },
+            RibbonPanel { title: "Pattern", cols: &[Large(b(Icon::Hatch, "ui.hatch.library", "Hatch Library"))] },
+            RibbonPanel { title: "Properties", cols: &[Small(&[b(Icon::Properties, "ui.hatch.dialog", "Hatch and Gradient dialog…")])] },
+            RibbonPanel { title: "Origin", cols: &[Large(b(Icon::Hatch, "ui.hatch.origin", "Origin"))] },
+            RibbonPanel {
+                title: "Options",
+                cols: &[Small(&[b(Icon::MatchProp, "ui.hatch.match", "Match Properties"), b(Icon::Properties, "ui.hatch.annotative", "Annotative")])],
+            },
+            RibbonPanel { title: "Close", cols: &[Large(b(Icon::CloseTab, "ui.hatch.close", "Close Hatch Creation"))] },
+        ],
+    },
     RibbonTab {
         name: TEXT_EDITOR,
         panels: &[
@@ -194,6 +218,9 @@ pub(crate) fn is_contextual(name: &str) -> bool {
 
 /// The contextual tab the app's state calls for now.
 pub(crate) fn current(app: &CadApp) -> Option<&'static RibbonTab> {
+    if crate::hatchbar::shown(app) {
+        return tab(HATCH_CREATION);
+    }
     if crate::mtext_editor::is_open(app) {
         return tab(TEXT_EDITOR);
     }
@@ -260,6 +287,34 @@ pub(crate) fn update(app: &mut CadApp) {
 pub(crate) fn route(app: &mut CadApp, id: &str, _params: &Value) -> Option<Result<Value, String>> {
     if id == "ui.context.close" {
         app.session.set_selection(Vec::new());
+        return Some(Ok(Value::Null));
+    }
+    if let Some(action) = id.strip_prefix("ui.hatch.") {
+        if !crate::hatchbar::shown(app) {
+            return Some(Err("Hatch Creation is not open.".into()));
+        }
+        use crate::hatchbar::Action;
+        let a = match action {
+            "pick" => Action::Mode(false),
+            "select" => Action::Mode(true),
+            "remove" => Action::Remove,
+            "match" => Action::MatchProp,
+            "close" => Action::Done,
+            "cancel" => Action::Cancel,
+            "dialog" | "library" => Action::Dialog,
+            "annotative" => {
+                let on = crate::hatchbar::values(app).annotative;
+                Action::Set("HPANNOTATIVE", serde_json::json!(i64::from(!on)))
+            }
+            "origin" => {
+                if let Err(e) = app.session.input(draftcraft_engine::Input::Keyword("Origin".into())) {
+                    app.session.echo(e.to_string());
+                }
+                return Some(Ok(Value::Null));
+            }
+            _ => return Some(Err(format!("Unknown Hatch Creation action {action}."))),
+        };
+        crate::hatchbar::apply(app, a);
         return Some(Ok(Value::Null));
     }
     // The Layout tab's Lock: MVIEW's Lock option, which then asks On or Off and the viewports.
@@ -422,5 +477,42 @@ mod tests {
         assert!(text.contains("|b1") && text.contains("°"), "{text}");
         update(&mut app);
         assert_ne!(app.ui.ribbon_tab, TEXT_EDITOR);
+    }
+
+    #[test]
+    fn hatch_brings_the_creation_tab_and_close_goes_back() {
+        use draftcraft_engine::doc::Drawing;
+        let mut s = Session::new();
+        s.open_drawing(Drawing::new_metric(), "Hatch", None);
+        s.execute("rectang", &json!({ "p1": [0, 0], "p2": [10, 10] })).unwrap();
+        let mut app = CadApp::new(s, Services::default());
+        app.ui.ribbon_tab = "Home".into();
+        update(&mut app);
+        assert_eq!(app.ui.ribbon_tab, "Home");
+        app.start("hatch");
+        update(&mut app);
+        assert_eq!(app.ui.ribbon_tab, HATCH_CREATION);
+        assert!(crate::hatchbar::shown(&app));
+        assert!(!crate::hatchbar::floating(&app), "the ribbon is on, so the window is not");
+        app.start("ui.hatch.close");
+        update(&mut app);
+        assert!(app.session.running.is_none());
+        assert_ne!(app.ui.ribbon_tab, HATCH_CREATION);
+        assert_eq!(app.ui.ribbon_tab, "Home");
+    }
+
+    #[test]
+    fn without_a_ribbon_hatch_keeps_the_floating_window() {
+        use draftcraft_engine::doc::Drawing;
+        let mut s = Session::new();
+        s.open_drawing(Drawing::new_metric(), "Hatch", None);
+        let mut app = CadApp::new(s, Services::default());
+        app.ui.show_toolbar = false;
+        app.start("hatch");
+        update(&mut app);
+        assert!(crate::hatchbar::shown(&app));
+        assert!(crate::hatchbar::floating(&app));
+        // No ribbon, so the tab is not forced on (the ribbon itself is hidden).
+        assert!(current(&app).is_some_and(|t| t.name == HATCH_CREATION));
     }
 }

@@ -9,7 +9,11 @@ impl Session {
     /// command running, or a command asking for objects. Returns whether a window was opened.
     pub fn begin_window(&mut self, corner: Vec2) -> bool {
         let during_command = self.running.is_some();
-        if !self.settings.pickdrag || !corner.is_finite() || (during_command && !self.current_prompt().is_some_and(|p| p.accept.select)) {
+        // Allow press-and-drag selection windows during STRETCH even though its prompt accepts
+        // points (it owns its window prompts), to feed its crossing/window selection properly.
+        let stretch_ok = self.running.as_ref().is_some_and(|r| r.id == "stretch");
+        let can_select = self.current_prompt().is_some_and(|p| p.accept.select) || stretch_ok;
+        if !self.settings.pickdrag || !corner.is_finite() || (during_command && !can_select) {
             return false;
         }
         self.pending_window = Some(PendingWindow { corner, during_command });
@@ -27,6 +31,29 @@ impl Session {
     /// than it tells, so none is shown (the click still selects them all).
     pub const WINDOW_PREVIEW_LIMIT: usize = 10_000;
 
+    /// The open selection window's first corner, the cursor `p`, and whether it is a crossing
+    /// window: a press-and-drag (`pending_window`), or a command's first corner (STRETCH's
+    /// click-click window, whose prompt carries the corner as its base).
+    pub fn open_selection_window(&self, p: Vec2) -> Option<(Vec2, bool)> {
+        if !p.is_finite() {
+            return None;
+        }
+        if let Some(pw) = self.pending_window {
+            return Some((pw.corner, self.window_is_crossing(pw.corner, p)));
+        }
+        // STRETCH (and any other selecting command) asks for the opposite corner with `Prompt::corner`.
+        let prompt = self.current_prompt()?;
+        if !prompt.corner {
+            return None;
+        }
+        let base = prompt.base.filter(|b| b.is_finite())?;
+        let selecting = self.running.as_ref().is_some_and(|r| r.id == "stretch") || self.picking_objects();
+        if !selecting {
+            return None;
+        }
+        Some((base, self.window_is_crossing(base, p)))
+    }
+
     /// The objects the open selection window would select if it closed at `p` (a window takes
     /// what is entirely inside, a crossing window also what it touches): what the canvas
     /// highlights while the box is dragged. Empty with no window open, when SELECTIONPREVIEW is
@@ -34,15 +61,15 @@ impl Session {
     /// or past [`Self::WINDOW_PREVIEW_LIMIT`] objects. PREVIEWFILTER keeps its objects out, as it
     /// does for the object under the cursor.
     pub fn window_preview(&self, p: Vec2) -> Vec<Handle> {
-        let Some(pw) = self.pending_window else { return Vec::new() };
-        let bit = if pw.during_command { 2 } else { 1 };
-        if self.settings.selectionpreview & bit == 0 || !p.is_finite() {
+        let Some((corner, crossing)) = self.open_selection_window(p) else { return Vec::new() };
+        let during_command = self.pending_window.is_some_and(|pw| pw.during_command) || self.running.is_some();
+        let bit = if during_command { 2 } else { 1 };
+        if self.settings.selectionpreview & bit == 0 {
             return Vec::new();
         }
         let Ok(d) = self.doc() else { return Vec::new() };
-        let crossing = self.window_is_crossing(pw.corner, p);
         // The same test the closing click runs (`idle_click`, the "Select objects" input).
-        let hs = select::select_window(d, &self.space(), Bounds2::new(pw.corner, p), crossing);
+        let hs = select::select_window(d, &self.space(), Bounds2::new(corner, p), crossing);
         let mut hs = cmd::groups::expand(self, hs);
         if hs.len() > Self::WINDOW_PREVIEW_LIMIT {
             return Vec::new();

@@ -55,10 +55,10 @@ fn swatch(c: PatternChoice) -> Swatch {
     Swatch { runs: draftcraft_engine::render::pattern_swatch(&c.lines, 1.0), name: c.name, description: c.description, solid }
 }
 
-/// Draw one swatch in `r` (the square and the name under it).
-fn paint(p: &egui::Painter, r: Rect, s: &Swatch, selected: bool, hovered: bool) {
+/// Draw one swatch in `r` (the square and, when `named`, the name under it).
+fn paint_cell(p: &egui::Painter, r: Rect, s: &Swatch, selected: bool, hovered: bool, cell: f32, named: bool) {
     let t = Tokens::get();
-    let square = Rect::from_min_size(r.min, vec2(CELL, CELL));
+    let square = Rect::from_min_size(r.min, vec2(cell, cell));
     p.rect_filled(square, 3.0, t.field);
     let inner = square.shrink(3.0);
     if s.solid {
@@ -84,9 +84,16 @@ fn paint(p: &egui::Painter, r: Rect, s: &Swatch, selected: bool, hovered: bool) 
         _ => Stroke::new(1.0, t.border),
     };
     p.rect_stroke(square, 3.0, border, egui::StrokeKind::Inside);
-    let label = Rect::from_min_max(pos2(r.min.x, square.max.y), r.max);
-    let color = if selected { t.accent } else { t.text_dim };
-    p.with_clip_rect(label).text(label.center_top() + vec2(0.0, 2.0), Align2::CENTER_TOP, &s.name, crate::theme::small(), color);
+    if named {
+        let label = Rect::from_min_max(pos2(r.min.x, square.max.y), r.max);
+        let color = if selected { t.accent } else { t.text_dim };
+        p.with_clip_rect(label).text(label.center_top() + vec2(0.0, 2.0), Align2::CENTER_TOP, &s.name, crate::theme::small(), color);
+    }
+}
+
+/// Draw one swatch in `r` (the square and the name under it).
+fn paint(p: &egui::Painter, r: Rect, s: &Swatch, selected: bool, hovered: bool) {
+    paint_cell(p, r, s, selected, hovered, CELL, true);
 }
 
 /// The swatches whose name or description holds `filter`, `current` marked; returns the
@@ -113,6 +120,27 @@ pub fn grid(ui: &mut egui::Ui, current: &str, filter: &str) -> Option<String> {
     chosen
 }
 
+/// A compact horizontal strip of swatches for the Hatch Creation ribbon; returns the pattern clicked.
+pub fn strip(ui: &mut egui::Ui, current: &str, cell: f32) -> Option<String> {
+    let mut chosen = None;
+    egui::ScrollArea::horizontal().id_salt("hatch_creation_strip").show(ui, |ui| {
+        ui.spacing_mut().item_spacing = vec2(4.0, 0.0);
+        ui.horizontal(|ui| {
+            for s in swatches().iter() {
+                let (r, resp) = ui.allocate_exact_size(vec2(cell, cell), Sense::click());
+                if ui.is_rect_visible(r) {
+                    paint_cell(ui.painter(), r, s, s.name.eq_ignore_ascii_case(current), resp.hovered(), cell, false);
+                }
+                let tip = if s.description.is_empty() { s.name.clone() } else { format!("{}\n{}", s.name, s.description) };
+                if resp.on_hover_text(tip).clicked() {
+                    chosen = Some(s.name.clone());
+                }
+            }
+        });
+    });
+    chosen
+}
+
 /// The Properties palette's pattern menu: the swatch grid, scrolling; returns the pattern
 /// clicked.
 pub fn menu(ui: &mut egui::Ui, current: &str) -> Option<String> {
@@ -124,6 +152,10 @@ pub fn menu(ui: &mut egui::Ui, current: &str) -> Option<String> {
 /// HATCHEDIT's pattern prompt): a click enters the pattern's name at the prompt.
 pub fn prompt_picker(app: &mut CadApp, ctx: &egui::Context) {
     let Some(Picker::HatchPattern(current)) = app.session.current_prompt().and_then(|p| p.picker) else { return };
+    // While HATCH picks boundaries the Hatch Creation window shows this grid with the settings.
+    if crate::hatchbar::shown(app) {
+        return;
+    }
     let filter_id = egui::Id::unique("hatch_pattern_filter");
     let mut filter: String = ctx.data_mut(|d| d.get_temp(filter_id)).unwrap_or_default();
     let mut chosen = None;

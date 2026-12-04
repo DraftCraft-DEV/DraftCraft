@@ -89,6 +89,8 @@ struct Rx {
     layers: HashMap<String, String>,
     /// UCS record handle (upper case) → UCS name (a layout's named UCS, group 345).
     ucss: HashMap<String, String>,
+    /// Annotative entities' (xdictionary handle, AcadAnnotative flag) for resolving context data.
+    anno_links: HashMap<Handle, (Option<String>, Option<bool>)>,
 }
 
 /// Read a DXF file into a drawing.
