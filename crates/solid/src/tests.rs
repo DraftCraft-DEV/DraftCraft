@@ -258,3 +258,61 @@ fn tilted_cylinder_and_inertia() {
     let ix = std::f64::consts::PI * 4.0 / 2.0;
     assert!(close(m.moments.x, ix, 1e-4), "{m:?}");
 }
+
+/// A profile with holes is extruded and its holes cut (circles as cylinders, others as prisms):
+/// holes that overlap are both cut, on a tilted plane whose axes are not unit length, either way
+/// along the normal.
+#[test]
+fn extrude_cuts_holes_including_overlapping_ones() {
+    let circ = |c: Vec2, r: f64| {
+        vec![
+            Seg::Arc { center: c, radius: r, start: 0.0, sweep: std::f64::consts::PI },
+            Seg::Arc { center: c, radius: r, start: std::f64::consts::PI, sweep: std::f64::consts::PI },
+        ]
+    };
+    let sq = [Vec2::new(60.0, 10.0), Vec2::new(60.0, 30.0), Vec2::new(80.0, 30.0), Vec2::new(80.0, 10.0)];
+    let mut p = rect(100.0, 40.0);
+    p.holes = vec![
+        circ(Vec2::new(20.0, 20.0), 5.0),
+        circ(Vec2::new(21.0, 20.0), 5.0),
+        (0..4).map(|i| Seg::Line { a: sq[i], b: sq[(i + 1) % 4] }).collect(),
+    ];
+    // Two circles of radius 5 one apart: their union's area.
+    let (r, d) = (5.0f64, 1.0f64);
+    let lens = 2.0 * r * r * (d / (2.0 * r)).acos() - d / 2.0 * (4.0 * r * r - d * d).sqrt();
+    let union = 2.0 * std::f64::consts::PI * r * r - lens;
+    let want = (4000.0 - union - 400.0) * 3.0;
+    let tilted = Frame { origin: Vec3::new(5.0, -2.0, 7.0), x: Vec3::new(2.0, 0.0, 0.0), y: Vec3::new(0.0, 0.0, 3.0) };
+    for (frame, h) in [(Frame::xy(0.0), 3.0), (Frame::xy(1.0), -3.0), (tilted, 3.0)] {
+        let b = extrude(&frame, &p, h, 0.0).unwrap().pop().unwrap();
+        let v = b.mass().unwrap().volume;
+        assert!(close(v, want, 1e-6), "{v} vs {want}");
+    }
+}
+
+/// Many holes (more than two, joined into one cutter before the cut), two of them overlapping
+/// and one square: the same volume as the holes taken away one by one.
+#[test]
+fn extrude_cuts_many_holes_at_once() {
+    let circ = |c: Vec2, r: f64| {
+        vec![
+            Seg::Arc { center: c, radius: r, start: 0.0, sweep: std::f64::consts::PI },
+            Seg::Arc { center: c, radius: r, start: std::f64::consts::PI, sweep: std::f64::consts::PI },
+        ]
+    };
+    let mut p = rect(300.0, 40.0);
+    let r = 4.0f64;
+    let mut holes: Vec<Vec<Seg>> = (0..20).map(|i| circ(Vec2::new(10.0 + 12.0 * f64::from(i), 12.0), r)).collect();
+    // One overlapping the first, one apart along the plate.
+    holes.push(circ(Vec2::new(11.0, 12.0), r));
+    let sq = [Vec2::new(100.0, 25.0), Vec2::new(100.0, 35.0), Vec2::new(110.0, 35.0), Vec2::new(110.0, 25.0)];
+    holes.push((0..4).map(|i| Seg::Line { a: sq[i], b: sq[(i + 1) % 4] }).collect());
+    p.holes = holes;
+    let d = 1.0f64;
+    let lens = 2.0 * r * r * (d / (2.0 * r)).acos() - d / 2.0 * (4.0 * r * r - d * d).sqrt();
+    let circles = 21.0 * std::f64::consts::PI * r * r - lens;
+    let want = (300.0 * 40.0 - circles - 100.0) * 5.0;
+    let b = extrude(&Frame::xy(0.0), &p, 5.0, 0.0).unwrap().pop().unwrap();
+    let v = b.mass().unwrap().volume;
+    assert!(close(v, want, 1e-6), "{v} vs {want}");
+}

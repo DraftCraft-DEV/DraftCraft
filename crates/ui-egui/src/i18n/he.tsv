@@ -1885,3 +1885,45 @@
 	World	עולמי
 	Z	Z
 	Unnamed	ללא שם
+	Presspull	דחיפה/משיכה
+	3D Object Snap	הצמדה לאובייקט תלת-ממדי
+	3D Object Snap (F4)	הצמדה לאובייקט תלת-ממדי (F4)
+	Vertex	קודקוד
+	Midpoint on edge	אמצע מקצוע
+	Center of face	מרכז פאה
+	Knot	קשר
+	Nearest to face	הקרוב ביותר לפאה
+	Alignment	יישור
+	Twist	פיתול
+	Guides	מובילים
+	Path	מסלול
+	Cross sections only	חתכי רוחב בלבד
+	Ruled	ישרה
+	Smooth fit	התאמה חלקה
+	Enter value	הזן ערך
+	Specify the point	ציין את הנקודה
+	Select objects to sweep	בחר אובייקטים לסחיפה
+	Select sweep path or	בחר מסלול סחיפה או
+	Specify extrusion height	ציין גובה שיחול
+	Select object or bounded area	בחר אובייקט או אזור תחום
+	Surface fit between cross sections	התאמת משטח בין חתכי רוחב
+	Align sweep object perpendicular to path before sweep	ליישר את האובייקט בניצב למסלול לפני הסחיפה
+	Select cross sections in lofting order or	בחר חתכי רוחב לפי סדר הלופט או
+	No solid face or closed area there.	אין שם פאה של גוף מוצק או אזור סגור.
+	Export NC1 Plate (DSTV)...	ייצוא לוח NC1 (DSTV)...
+	NC1 Plate	לוח NC1
+	DSTV steel part (NC1)	חלק פלדה DSTV (NC1)
+	DSTV steel parts (NC1, NC)	חלקי פלדה DSTV (NC1, NC)
+	Enter NC1 file name	הזן שם קובץ NC1
+	Specify plate thickness	ציין את עובי הלוח
+	Select the plate outline <largest closed polyline>	בחר את קו המתאר של הלוח <קו מרובה סגור הגדול ביותר>
+	Apply to Selected Dimensions	החל על המידות שנבחרו
+	The selected dimensions take this style and show its units	המידות שנבחרו מקבלות סגנון זה ומציגות את יחידותיו
+	Select dimensions in the drawing first	בחר תחילה מידות בשרטוט
+	Unit suffix	סיומת יחידה
+	Sample	דוגמה
+	Enter a dimension style option	הזן אפשרות של סגנון מידות
+	Enter name for new dimension style	הזן שם לסגנון המידות החדש
+	That name is already in use, redefine it?	השם כבר בשימוש. להגדיר אותו מחדש?
+	Enter a dimension style name	הזן שם של סגנון מידות
+	Select dimension	בחר מידה

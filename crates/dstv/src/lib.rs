@@ -1,127 +1,42 @@
-//! A reader for DSTV NC files (`.nc`, `.nc1`): the steel detailing exchange format that carries one
-//! plate or one rolled profile (beam, channel, angle, tube, flat) with its holes, contours and markings.
+// Copyright (c) 2026 DraftCraft Engineering Ventures {D.E.V.} and contributors.
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
+//! DSTV NC files (`.nc`, `.nc1`): the steel detailing exchange format that carries one plate or one
+//! rolled profile (beam, channel, angle, tube, flat) with its holes, contours and markings.
 //!
-//! The reader is tolerant by design. A file is cut into blocks (`ST`, `BO`, `AK`, `IK`, `SI`, `EN`,
-//! and the others the standard names); the blocks DraftCraft models become typed values and every
-//! other block is kept as its text, so nothing in a file is lost and nothing unknown stops the read.
-//! A number may carry letters after it (the standard uses them for references and flags); the letters
-//! are kept in [`Num::suffix`] and the value is read from the digits in front of them.
+//! - [`nc1`]: the reader and the writer, text to values and back. A part read and written reads
+//!   again as the same part. The same code as D.E.V.'s NC1 plugins for SolidCraft.
+//! - [`plate`]: a plate worked out from a part: outline, cut-outs, slots, holes, thickness, and
+//!   what could not be carried over ([`plate::Loss`]).
+//! - [`member`]: a whole member, a plate or a rolled profile built as the plates of its faces.
 //!
-//! Input is hostile: the size of the text, its line count and every list are capped, and no value read
-//! from a file indexes or allocates anything unchecked.
+//! Nothing here makes a solid: `draftcraft-io` turns a [`member::Member`] into a drawing (2D) or
+//! a 3D solid (with the `solids` feature). Input is hostile: sizes, line counts and lists are
+//! capped, and nothing read from a file indexes or allocates unchecked.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 #![forbid(unsafe_code)]
 
-mod parse;
-#[cfg(test)]
-mod tests;
+pub mod member;
+pub mod nc1;
+pub mod plate;
 
-pub use parse::{parse, parse_bytes};
+pub use member::{FacePlate, Member, Section, member};
+pub use nc1::{MAX_NC1_BYTES, Nc1Face, Nc1Part, read_nc1, read_nc1_bytes, write_nc1};
+pub use plate::{Corner, Loss, Plate, Severity};
 
-/// The most text one file may hold.
-pub const MAX_BYTES: usize = 64 * 1024 * 1024;
-/// The most lines one file may hold.
-pub const MAX_LINES: usize = 2_000_000;
-/// The most holes, contour points or markings one part may hold, each.
-pub const MAX_ITEMS: usize = 500_000;
-
-/// Why a file could not be read.
-#[derive(Debug, Clone, PartialEq, thiserror::Error)]
-pub enum Error {
-    #[error("the file is larger than {MAX_BYTES} bytes")]
-    TooLarge,
-    #[error("the file has more than {MAX_LINES} lines")]
-    TooManyLines,
-    #[error("the file has no ST block, so it is not a DSTV NC file")]
-    NoStart,
+/// Whether a file name is a DSTV NC file's (`.nc1`, or `.nc` holding an `ST` block).
+pub fn is_nc1_name(name: &str) -> bool {
+    let ext = std::path::Path::new(name).extension().map(|e| e.to_string_lossy().to_ascii_lowercase()).unwrap_or_default();
+    ext == "nc1"
 }
 
-/// A number as written in the file: its value and the letters after it, if any.
-#[derive(Debug, Clone, PartialEq, Default)]
-pub struct Num {
-    pub value: f64,
-    /// The letters that followed the digits (a reference or a flag), exactly as written.
-    pub suffix: String,
-}
-
-/// The face of a profile a hole, contour or marking is on: `v` front (web, seen from the front), `u` under
-/// (bottom flange), `o` over (top flange), `h` behind (web, seen from behind). Plates use `v` and `h`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Face {
-    Front,
-    Under,
-    Over,
-    Behind,
-}
-
-/// The header block: what the part is and its section.
-#[derive(Debug, Clone, PartialEq, Default)]
-pub struct Header {
-    pub order: String,
-    pub drawing: String,
-    pub phase: String,
-    pub piece: String,
-    pub steel_grade: String,
-    pub quantity: Option<Num>,
-    pub profile: String,
-    /// The profile code (`I`, `U`, `L`, `B` plate, `RU` round tube, `RO` rectangular tube, `M`, `SO`, `T`, `C`, ...).
-    pub code: String,
-    pub length: Option<Num>,
-    pub height: Option<Num>,
-    pub flange_width: Option<Num>,
-    pub flange_thickness: Option<Num>,
-    pub web_thickness: Option<Num>,
-    pub radius: Option<Num>,
-    /// Every field after the radius, in order, as written (weights, painting surface, end cuts).
-    pub rest: Vec<String>,
-}
-
-/// A hole: where, how big, and the flags the file gave it.
-#[derive(Debug, Clone, PartialEq)]
-pub struct Hole {
-    pub face: Option<Face>,
-    pub x: Num,
-    pub y: Num,
-    pub diameter: Num,
-    /// Every field after the diameter (depth, slot width and angle, ...), as written.
-    pub rest: Vec<Num>,
-}
-
-/// One point of a contour: a corner, with the radius of the arc that leaves it when it has one.
-#[derive(Debug, Clone, PartialEq)]
-pub struct Point {
-    pub face: Option<Face>,
-    pub x: Num,
-    pub y: Num,
-    /// The arc radius to the next point (0 or absent for a straight segment).
-    pub radius: Option<Num>,
-    pub rest: Vec<Num>,
-}
-
-/// A contour: the outline (`AK`) or a cut-out (`IK`), as its points in order.
-#[derive(Debug, Clone, PartialEq, Default)]
-pub struct Contour {
-    pub points: Vec<Point>,
-}
-
-/// A block the reader keeps as text (`SI` markings, `PU`/`KO`/`KA`, `SC`, `TO`, `UE`, `PR`, `KL`, `EX` and others).
-#[derive(Debug, Clone, PartialEq)]
-pub struct RawBlock {
-    pub code: String,
-    pub lines: Vec<String>,
-}
-
-/// One part, as the file describes it.
-#[derive(Debug, Clone, PartialEq, Default)]
-pub struct Part {
-    pub header: Header,
-    pub holes: Vec<Hole>,
-    /// Outlines (`AK`), each its own block.
-    pub outlines: Vec<Contour>,
-    /// Cut-outs (`IK`), each its own block.
-    pub cutouts: Vec<Contour>,
-    /// Every other block, in file order.
-    pub other: Vec<RawBlock>,
-    /// Things the reader noticed and did not stop for (a line it could not place, a list that hit its cap).
-    pub notes: Vec<String>,
+/// Whether bytes look like a DSTV NC file: comments (`**`) and blank lines, then an `ST` block.
+pub fn looks_like_nc1(bytes: &[u8]) -> bool {
+    let head = bytes.get(..bytes.len().min(4096)).unwrap_or_default();
+    let text = String::from_utf8_lossy(head);
+    text.trim_start_matches('\u{feff}')
+        .lines()
+        .map(str::trim)
+        .find(|l| !l.is_empty() && !l.starts_with("**"))
+        .is_some_and(|l| l == "ST" || l.starts_with("ST ") || l.starts_with("ST\t"))
 }

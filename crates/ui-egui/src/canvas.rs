@@ -21,6 +21,8 @@ mod grips;
 mod list;
 mod pick;
 #[cfg(feature = "solids")]
+mod snap3d;
+#[cfg(feature = "solids")]
 mod view3d;
 #[cfg(feature = "solids")]
 mod view3d_overlay;

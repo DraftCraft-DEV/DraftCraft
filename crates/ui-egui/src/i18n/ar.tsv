@@ -1685,3 +1685,52 @@ menu	View	عرض
 	World	عالمي
 	Z	Z
 	Unnamed	بلا اسم
+	Presspull	ضغط/سحب
+	3D Object Snap	الالتقاط بالكائن ثلاثي الأبعاد
+	3D Object Snap (F4)	الالتقاط بالكائن ثلاثي الأبعاد (F4)
+	Vertex	رأس
+	Midpoint on edge	منتصف الحافة
+	Center of face	مركز الوجه
+	Knot	عقدة
+	Nearest to face	الأقرب إلى الوجه
+	Alignment	المحاذاة
+	Twist	الالتواء
+	Guides	الأدلة
+	Path	المسار
+	Cross sections only	المقاطع العرضية فقط
+	Ruled	مسطّر
+	Smooth fit	ملاءمة ناعمة
+	Enter value	أدخل القيمة
+	Specify the point	حدد النقطة
+	Select objects to sweep	حدد الكائنات المراد كنسها
+	Select sweep path or	حدد مسار الكنس أو
+	Specify extrusion height	حدد ارتفاع البثق
+	Select object or bounded area	حدد كائنًا أو منطقة محصورة
+	Surface fit between cross sections	ملاءمة السطح بين المقاطع العرضية
+	Align sweep object perpendicular to path before sweep	محاذاة كائن الكنس عموديًا على المسار قبل الكنس
+	Select cross sections in lofting order or	حدد المقاطع العرضية بترتيب الرفع أو
+	No solid face or closed area there.	لا يوجد وجه صلب أو منطقة مغلقة هناك.
+	Export NC1 Plate (DSTV)...	تصدير لوح NC1 (DSTV)...
+	NC1 Plate	لوح NC1
+	DSTV steel part (NC1)	قطعة فولاذية DSTV (NC1)
+	DSTV steel parts (NC1, NC)	قطع فولاذية DSTV (NC1, NC)
+	Enter NC1 file name	أدخل اسم ملف NC1
+	Specify plate thickness	حدد سماكة اللوح
+	Select the plate outline <largest closed polyline>	حدد محيط اللوح <أكبر خط متعدد مغلق>
+	Apply to Selected Dimensions	تطبيق على الأبعاد المحددة
+	The selected dimensions take this style and show its units	تأخذ الأبعاد المحددة هذا النمط وتعرض وحداته
+	Select dimensions in the drawing first	حدد الأبعاد في الرسم أولاً
+	Precision	الدقة
+	Unit suffix	لاحقة الوحدة
+	Inches	بوصات
+	Feet	أقدام
+	Millimeters	مليمترات
+	Centimeters	سنتيمترات
+	Meters	أمتار
+	Custom	مخصص
+	Sample	نموذج
+	Enter a dimension style option	أدخل خيار نمط الأبعاد
+	Enter name for new dimension style	أدخل اسم نمط الأبعاد الجديد
+	That name is already in use, redefine it?	هذا الاسم مستخدم بالفعل، هل تريد إعادة تعريفه؟
+	Enter a dimension style name	أدخل اسم نمط الأبعاد
+	Select dimension	حدد بُعداً

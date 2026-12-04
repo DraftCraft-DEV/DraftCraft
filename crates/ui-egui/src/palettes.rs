@@ -340,8 +340,8 @@ pub const MODELING: &[(&str, &[Tool], &[Tool])] = &[
     ),
     (
         "Solid",
-        &[(Icon::Extend, "extrude", "Extrude"), (Icon::Rotate, "revolve", "Revolve")],
-        &[(Icon::Spline, "sweep", "Sweep"), (Icon::Offset, "loft", "Loft")],
+        &[(Icon::Extrude, "extrude", "Extrude"), (Icon::Revolve, "revolve", "Revolve")],
+        &[(Icon::Sweep, "sweep", "Sweep"), (Icon::Loft, "loft", "Loft"), (Icon::PressPull, "presspull", "Presspull")],
     ),
     ("Boolean", &[(Icon::Join, "union", "Union"), (Icon::Trim, "subtract", "Subtract"), (Icon::Region, "intersect", "Intersect")], &[]),
     ("View", &[(Icon::Orbit, "3dorbit", "Orbit"), (Icon::ZoomExtents, "zoom.extents", "Zoom Extents")], &[]),

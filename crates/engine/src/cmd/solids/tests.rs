@@ -437,3 +437,157 @@ fn interactive_orbit_starts_a_3d_view_and_vpoint_takes_typed_points() {
     s.cmdline("conceptual").unwrap();
     assert_eq!(s.view3d().unwrap().style, crate::view3d::VisualStyle::Conceptual);
 }
+
+fn last(s: &Session) -> String {
+    s.doc().unwrap().model.last().unwrap().handle.hex()
+}
+
+#[test]
+fn sweep_a_circle_along_paths() {
+    use std::f64::consts::PI;
+    let mut s = Session::new();
+    // Along a straight 3D polyline up Z: a cylinder, the profile turned square to the path.
+    let c = s.execute("circle", &json!({"center": [50, 0], "radius": 2})).unwrap();
+    let p = s.execute("3dpoly", &json!({"points": [[0, 0, 0], [0, 0, 30]]})).unwrap();
+    let r = s.execute("sweep", &json!({"handles": [h(&c)], "path": h(&p)})).unwrap();
+    let so = solid(&s, r["handles"][0].as_str().unwrap());
+    assert!(near(so.volume, PI * 4.0 * 30.0, 1e-6), "{}", so.volume);
+    // The profile went to the path: the solid stands on the origin, up to Z 30.
+    let zs: Vec<f64> = so.world_wires().flatten().map(|p| p.z).collect();
+    assert!(zs.iter().all(|z| (-1e-6..=30.0 + 1e-6).contains(z)), "{zs:?}");
+    // The profile and the path are erased (DELOBJ).
+    assert_eq!(count(&s, "Circle"), 0);
+    assert_eq!(count(&s, "3D Polyline"), 0);
+
+    // Along an L-shaped polyline with a round corner: lines and an arc, exact.
+    let c = s.execute("circle", &json!({"center": [0, 0], "radius": 1})).unwrap();
+    let pl = s.execute("pline", &json!({"vertices": [[0, 0], {"p": [20, 0], "bulge": (PI / 8.0).tan()}, [30, 10], [30, 30]]})).unwrap();
+    let r = s.execute("sweep", &json!({"handles": [h(&c)], "path": h(&pl), "keepProfiles": true})).unwrap();
+    let so = solid(&s, r["handles"][0].as_str().unwrap());
+    let len = 20.0 + PI / 2.0 * 10.0 + 20.0;
+    assert!(near(so.volume, PI * len, 1e-4), "{} want {}", so.volume, PI * len);
+    assert_eq!(count(&s, "Circle"), 1);
+
+    // Along a helix: a spring, about the profile's area times the helix's length.
+    let c = s.execute("circle", &json!({"center": [0, 0], "radius": 0.5})).unwrap();
+    let hx = s.execute("helix", &json!({"center": [100, 0], "baseRadius": 10, "height": 20, "turns": 2})).unwrap();
+    let r = s.execute("sweep", &json!({"handles": [h(&c)], "path": h(&hx)})).unwrap();
+    let so = solid(&s, r["handles"][0].as_str().unwrap());
+    let len = ((2.0 * PI * 10.0 * 2.0_f64).powi(2) + 400.0).sqrt();
+    assert!(near(so.volume, PI * 0.25 * len, 2e-2), "{} want {}", so.volume, PI * 0.25 * len);
+}
+
+#[test]
+fn sweep_at_the_command_line_and_its_errors() {
+    let mut s = Session::new();
+    s.execute("rectang", &json!({"p1": [-1, -1], "p2": [1, 1]})).unwrap();
+    let prof = last(&s);
+    s.execute("line", &json!({"points": [[0, 0], [0, 10]]})).unwrap();
+    let path = last(&s);
+    s.start("sweep").unwrap();
+    s.input(crate::Input::Pick(vec![draftcraft_doc::Handle::parse_hex(&prof).unwrap()])).unwrap();
+    s.input(crate::Input::Enter).unwrap();
+    // Scale and Twist are not there yet: said, not crashed.
+    s.input(crate::Input::Keyword("Twist".into())).unwrap();
+    s.input(crate::Input::Pick(vec![draftcraft_doc::Handle::parse_hex(&path).unwrap()])).unwrap();
+    assert_eq!(count(&s, "3D Solid"), 1);
+    let d = s.doc().unwrap();
+    let EntityKind::Solid3d(so) = &d.model.last().unwrap().kind else { panic!() };
+    assert!(near(so.volume, 40.0, 1e-6), "{}", so.volume);
+
+    // Errors, the drawing untouched.
+    let c = s.execute("circle", &json!({"center": [0, 0], "radius": 1})).unwrap();
+    let before = s.doc().unwrap().model.len();
+    assert!(s.execute("sweep", &json!({"handles": [h(&c)]})).is_err(), "no path");
+    assert!(s.execute("sweep", &json!({"handles": [h(&c)], "path": h(&c)})).is_err(), "the profile is not its own path");
+    assert!(s.execute("sweep", &json!({"handles": [h(&c)], "path": "FFFFFF"})).is_err(), "no such path");
+    assert!(s.execute("sweep", &json!({"handles": [h(&c)], "path": h(&c), "basePoint": ["x"]})).is_err());
+    // A profile too big for a tight bend.
+    let big = s.execute("circle", &json!({"center": [0, 0], "radius": 50})).unwrap();
+    let tight = s.execute("pline", &json!({"vertices": [[0, 0], {"p": [10, 0], "bulge": 1.0}, [10, 2], [0, 2]]})).unwrap();
+    assert!(s.execute("sweep", &json!({"handles": [h(&big)], "path": h(&tight)})).is_err());
+    assert_eq!(s.doc().unwrap().model.len(), before + 2, "a failed sweep changes nothing");
+}
+
+#[test]
+fn loft_through_sections() {
+    use std::f64::consts::PI;
+    let mut s = Session::new();
+    // Two equal squares 10 apart, ruled: a box.
+    let a = s.execute("rectang", &json!({"p1": [0, 0], "p2": [4, 4]})).unwrap();
+    let b = s.execute("rectang", &json!({"p1": [0, 0], "p2": [4, 4]})).unwrap();
+    s.execute("3dmove", &json!({"handles": [h(&b)], "from": [0, 0, 0], "to": [0, 0, 10]})).unwrap();
+    let r = s.execute("loft", &json!({"handles": [h(&a), h(&b)], "ruled": true})).unwrap();
+    assert!(near(solid(&s, &h(&r)).volume, 160.0, 1e-6), "{}", solid(&s, &h(&r)).volume);
+    assert_eq!(count(&s, "Polyline"), 0);
+
+    // A circle lofted to a point above it: a cone.
+    let c = s.execute("circle", &json!({"center": [20, 0], "radius": 3})).unwrap();
+    let r = s.execute("loft", &json!({"handles": [h(&c)], "point": [20, 0, 9]})).unwrap();
+    assert!(near(solid(&s, &h(&r)).volume, PI * 9.0 * 9.0 / 3.0, 1e-6), "{}", solid(&s, &h(&r)).volume);
+
+    // Smooth through three circles at the command line.
+    let mut hs = Vec::new();
+    for (z, r) in [(0.0, 5.0), (10.0, 3.0), (20.0, 5.0)] {
+        let c = s.execute("circle", &json!({"center": [50, 0], "radius": r})).unwrap();
+        s.execute("3dmove", &json!({"handles": [h(&c)], "from": [0, 0, 0], "to": [0, 0, z]})).unwrap();
+        hs.push(draftcraft_doc::Handle::parse_hex(&h(&c)).unwrap());
+    }
+    s.start("loft").unwrap();
+    for x in &hs {
+        s.input(crate::Input::Pick(vec![*x])).unwrap();
+    }
+    s.input(crate::Input::Enter).unwrap();
+    s.input(crate::Input::Enter).unwrap();
+    let d = s.doc().unwrap();
+    let EntityKind::Solid3d(so) = &d.model.last().unwrap().kind else { panic!("{:?}", d.model.last().unwrap().kind) };
+    assert!(so.volume > PI * 9.0 * 20.0 && so.volume < PI * 25.0 * 20.0, "{}", so.volume);
+
+    // Errors.
+    let c = s.execute("circle", &json!({"center": [0, 0], "radius": 1})).unwrap();
+    assert!(s.execute("loft", &json!({"handles": [h(&c)]})).is_err(), "one section");
+    assert!(s.execute("loft", &json!({"handles": [h(&c)], "point": [0, 0, 0]})).is_err(), "a point on the section's plane");
+    assert!(s.execute("loft", &json!({"handles": []})).is_err());
+}
+
+#[test]
+fn presspull_areas_and_faces() {
+    let mut s = Session::new();
+    // A rectangle pulled up: a new box.
+    let r = s.execute("rectang", &json!({"p1": [0, 0], "p2": [10, 10]})).unwrap();
+    let out = s.execute("presspull", &json!({"handle": h(&r), "height": 5})).unwrap();
+    let bx = h(&out);
+    assert!(near(solid(&s, &bx).volume, 500.0, 1e-9));
+    // Its top face pulled up 3 more.
+    s.execute("presspull", &json!({"handle": bx, "facePoint": [5, 5, 5], "height": 3})).unwrap();
+    assert!(near(solid(&s, &bx).volume, 800.0, 1e-6), "{}", solid(&s, &bx).volume);
+    // A circle drawn on the top face, pushed in: a pocket in the same solid.
+    let c = s.execute("circle", &json!({"center": [5, 5], "radius": 2})).unwrap();
+    s.execute("3dmove", &json!({"handles": [h(&c)], "from": [0, 0, 0], "to": [0, 0, 8]})).unwrap();
+    let out = s.execute("presspull", &json!({"handle": h(&c), "height": -4})).unwrap();
+    assert_eq!(h(&out), bx, "the pocket is cut in the solid the circle was on");
+    let want = 800.0 - std::f64::consts::PI * 4.0 * 4.0;
+    assert!(near(solid(&s, &bx).volume, want, 1e-4), "{} want {want}", solid(&s, &bx).volume);
+    // A circle on the top beside the pocket, pulled out: a boss added to the same solid.
+    let c = s.execute("circle", &json!({"center": [8, 8], "radius": 1})).unwrap();
+    s.execute("3dmove", &json!({"handles": [h(&c)], "from": [0, 0, 0], "to": [0, 0, 8]})).unwrap();
+    s.execute("presspull", &json!({"handle": h(&c), "height": 2})).unwrap();
+    let want = want + std::f64::consts::PI * 2.0;
+    assert!(near(solid(&s, &bx).volume, want, 1e-4), "{} want {want}", solid(&s, &bx).volume);
+    assert_eq!(count(&s, "3D Solid"), 1);
+
+    // At the command line: a click in the rectangle seen from above, then the height.
+    s.execute("rectang", &json!({"p1": [20, 0], "p2": [24, 2]})).unwrap();
+    s.start("presspull").unwrap();
+    s.input(crate::Input::Point(draftcraft_geom::Vec2::new(22.0, 1.0))).unwrap();
+    s.input(crate::Input::Text("3".into())).unwrap();
+    s.input(crate::Input::Enter).unwrap();
+    assert_eq!(count(&s, "3D Solid"), 2);
+
+    // Errors.
+    assert!(s.execute("presspull", &json!({"handle": bx, "height": 1})).is_err(), "a solid needs a face point");
+    assert!(s.execute("presspull", &json!({"handle": bx, "facePoint": [5, 5, 8], "height": 0})).is_err());
+    assert!(s.execute("presspull", &json!({"handle": bx, "facePoint": [5, 5, 8], "height": -1e9})).is_err());
+    s.execute("line", &json!({"points": [[0, 0], [1, 1]]})).unwrap();
+    assert!(s.execute("presspull", &json!({"handle": last(&s), "height": 1})).is_err(), "an open line");
+}

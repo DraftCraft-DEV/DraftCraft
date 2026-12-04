@@ -58,7 +58,7 @@ echo "==> DraftCraft $VERSION for macOS ($ARCH), identity: $IDENTITY, notarize: 
 if [[ "$SKIP_BUILD" = 0 ]]; then
   args=()
   for t in "${TARGETS[@]}"; do args+=(--target "$t"); done
-  (cd "$ROOT" && cargo build --release --locked -p draftcraft -p draftcraft-cli "${args[@]}")
+  (cd "$ROOT" && cargo build --release --locked -p draftcraft -p draftcraft-cli --features draftcraft/solids,draftcraft-cli/solids "${args[@]}")
 fi
 
 rm -rf "$WORK"

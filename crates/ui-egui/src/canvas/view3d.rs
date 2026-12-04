@@ -72,6 +72,8 @@ pub(crate) struct Scene {
     /// Mesh edges inside one face of a solid, with the two triangles beside them: drawn as a
     /// silhouette when one triangle faces the viewer and the other does not.
     smooth: Vec<(Vec3, Vec3, u32, u32)>,
+    /// Where the 3D object snaps can land (3DOSNAP).
+    snaps: Vec<super::snap3d::Snap3>,
 }
 
 fn rgb(c: Color32) -> Rgb {
@@ -194,7 +196,8 @@ impl Scene {
         for p in &list.prims {
             colors.entry(p.handle).or_insert((p.color, p.aci7));
         }
-        let mut scene = Scene { key, segs: Vec::new(), fills: Vec::new(), tris: Vec::new(), solids: Vec::new(), smooth: Vec::new() };
+        let mut scene =
+            Scene { key, segs: Vec::new(), fills: Vec::new(), tris: Vec::new(), solids: Vec::new(), smooth: Vec::new(), snaps: Vec::new() };
         let mut solid_handles = std::collections::HashSet::new();
         let mut placed: Vec<(Handle, Solid3d)> = Vec::new();
         if let Some(st) = d.space(&Space::Model) {
@@ -222,6 +225,7 @@ impl Scene {
                 // Weld corners by position, so triangles of one face find their neighbours even
                 // when the mesh repeats corners.
                 let mut edges: HashMap<([i64; 3], [i64; 3]), (u32, u32)> = HashMap::new();
+                let mut snap_faces: Vec<([Vec3; 3], u32)> = Vec::new();
                 let quant = |p: Vec3| {
                     let q = |v: f64| (v * 1e7).round() as i64;
                     [q(p.x), q(p.y), q(p.z)]
@@ -236,6 +240,7 @@ impl Scene {
                     let n = (p[1] - p[0]).cross(p[2] - p[0]).normalized();
                     let Ok(ti) = u32::try_from(scene.tris.len()) else { break };
                     scene.tris.push(Tri { p, n, solid: index });
+                    snap_faces.push((p, *face));
                     for (i, j) in [(0, 1), (1, 2), (2, 0)] {
                         let (a, b) = (quant(p[i]), quant(p[j]));
                         let k = if a < b { (a, b) } else { (b, a) };
@@ -245,6 +250,8 @@ impl Scene {
                         }
                     }
                 }
+                let wires: Vec<Vec<Vec3>> = so.look.wires.iter().map(|w| w.iter().map(|q| so.world(*q)).collect()).collect();
+                super::snap3d::solid_snaps(&wires, &snap_faces, &mut scene.snaps);
             }
         }
         // Objects off the XY plane: lifted to their height, or drawn from their own edges and
@@ -266,6 +273,7 @@ impl Scene {
                         spatial.insert(e.handle);
                         let (color, aci7) = colors.get(&e.handle).copied().unwrap_or((Rgb(255, 255, 255), true));
                         scene.add_wire(e.handle, &w, color, aci7);
+                        scene.add_wire_snaps(e, &w);
                     }
                 }
             }
@@ -305,6 +313,40 @@ impl Scene {
 }
 
 impl Scene {
+    /// The 3D snap points of an object drawn in space: the ends of its lines, every corner of
+    /// a 3D polyline, and the corners of its faces.
+    fn add_wire_snaps(&mut self, e: &draftcraft_doc::Entity, w: &Wire3d) {
+        use draftcraft_engine::snap::mode3d;
+        let mut push = |p: Vec3, kind: u32| {
+            if self.snaps.len() < super::snap3d::MAX_SNAPS && p.is_finite() {
+                self.snaps.push(super::snap3d::Snap3 { p, kind });
+            }
+        };
+        if let EntityKind::Polyline3d(pl) = &e.kind {
+            for p in &pl.points {
+                push(*p, mode3d::VERTEX);
+            }
+            for s in pl.points.windows(2) {
+                push((s[0] + s[1]) * 0.5, mode3d::MIDPOINT);
+            }
+            return;
+        }
+        for l in &w.lines {
+            if let (Some(a), Some(b)) = (l.first(), l.last()) {
+                push(*a, mode3d::VERTEX);
+                push(*b, mode3d::VERTEX);
+                if l.len() == 2 {
+                    push((*a + *b) * 0.5, mode3d::MIDPOINT);
+                }
+            }
+        }
+        for f in &w.faces {
+            for p in f {
+                push(*p, mode3d::VERTEX);
+            }
+        }
+    }
+
     /// An object drawn from its own edges and faces. With faces it draws like a solid (shaded,
     /// hiding what is behind it); edges alone draw like 2D objects.
     fn add_wire(&mut self, handle: Handle, w: &Wire3d, color: Rgb, aci7: bool) {
@@ -634,15 +676,64 @@ pub(super) fn show(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, resp: &egui:
     draw_axes(&painter, &pr, rect, t.text);
     super::view3d_overlay::show(app, ui, rect, &v, ORBIT_PER_POINT);
 
+    // ---- 3D object snaps ----
+    let wants_point = app.session.current_prompt().is_some_and(|p| p.accept.point && !p.accept.select);
+    let snapped = match hover {
+        Some(at) if inside && wants_point && !orbiting_cmd => snap_at(app, &scene, painted.occ.as_deref(), &pr, at),
+        _ => None,
+    };
+    if let Some(s) = snapped {
+        let q = pr.screen(s.p);
+        let color = Color32::from_rgb(0xff, 0xc4, 0x00);
+        super::snap3d::marker(&painter, q, s.kind, color);
+        painter.text(
+            q + egui::vec2(10.0, 10.0),
+            egui::Align2::LEFT_TOP,
+            crate::i18n::t(super::snap3d::label(s.kind)),
+            egui::FontId::proportional(12.0),
+            color,
+        );
+    }
+
     // ---- clicks ----
     if inside
         && resp.clicked()
         && !orbiting_cmd
         && let Some(at) = hover
     {
-        click(app, &scene, painted.occ.as_deref(), &pr, &v, at);
+        match snapped {
+            // A point in space: its height goes with it, as a typed x,y,z does.
+            Some(s) => {
+                app.session.point_z = Some(s.p.z);
+                let r = app.session.input(Input::Point(s.p.xy()));
+                app.session.point_z = None;
+                if let Err(e) = r {
+                    app.session.echo(e.to_string());
+                }
+            }
+            None => click(app, &scene, painted.occ.as_deref(), &pr, &v, at),
+        }
     }
     true
+}
+
+/// The 3D object snap under the cursor at `at`, if 3D snaps are on.
+fn snap_at(app: &CadApp, scene: &Scene, occ: Option<&Occluders>, pr: &Proj, at: Pos2) -> Option<super::snap3d::Snap3> {
+    let osmode3d = app.session.settings.osmode3d;
+    let face_under = || {
+        let (_, i) = occ?.nearest(at)?;
+        let t = scene.tris.get(i as usize)?;
+        let s = t.p.map(|p| pr.screen(p));
+        let (a, b, c) = (s[0], s[1], s[2]);
+        let den = (b - a).x * (c - a).y - (b - a).y * (c - a).x;
+        if den.abs() < 1e-12 {
+            return None;
+        }
+        let u = ((at - a).x * (c - a).y - (at - a).y * (c - a).x) / den;
+        let w = ((b - a).x * (at - a).y - (b - a).y * (at - a).x) / den;
+        Some(t.p[0] + (t.p[1] - t.p[0]) * f64::from(u) + (t.p[2] - t.p[0]) * f64::from(w))
+    };
+    super::snap3d::pick(&scene.snaps, osmode3d, at, 10.0, |p| (pr.screen(p), pr.depth(p)), |q, z| occ.is_some_and(|o| o.hidden(q, z)), face_under)
 }
 
 /// What a repaint of the 3D view draws, kept until the drawing, the view, the canvas or the
@@ -691,6 +782,39 @@ fn painted(
     p
 }
 
+/// Most extra pieces the faces are cut into for painting, over the whole view.
+const MAX_PIECES: usize = 200_000;
+/// A face triangle with an edge longer than this on screen (points) is cut in two for painting.
+const PIECE: f32 = 48.0;
+
+/// Triangle `t` cut across its longest edge, again and again, until no piece is longer on
+/// screen than [`PIECE`] (or `budget` cuts are spent).
+fn pieces(t: [Vec3; 3], pr: &Proj, budget: &mut usize, out: &mut Vec<[Vec3; 3]>) {
+    let mut stack = vec![(t, 0u8)];
+    while let Some((t, depth)) = stack.pop() {
+        let [a, b, c] = t;
+        let [sa, sb, sc] = t.map(|q| pr.screen(q));
+        let (ab, bc, ca) = (sa.distance(sb), sb.distance(sc), sc.distance(sa));
+        let longest = ab.max(bc).max(ca);
+        if !longest.is_finite() || longest <= PIECE || depth >= 16 || *budget == 0 {
+            out.push(t);
+            continue;
+        }
+        *budget -= 1;
+        // The longest edge first: (p, q) cut at its middle, r the corner across.
+        let (p, q, r) = if ab >= bc && ab >= ca {
+            (a, b, c)
+        } else if bc >= ca {
+            (b, c, a)
+        } else {
+            (c, a, b)
+        };
+        let m = (p + q) * 0.5;
+        stack.push(([p, m, r], depth + 1));
+        stack.push(([m, q, r], depth + 1));
+    }
+}
+
 /// The shapes of the 3D view `v` of `scene`, and the faces binned for hidden lines and picking
 /// (styles with faces).
 fn paint(
@@ -716,23 +840,30 @@ fn paint(
     out.push(Shape::mesh(mesh));
 
     if v.style.fills() {
-        // Faces back to front.
-        let mut order: Vec<(f64, usize)> = scene
-            .tris
-            .iter()
-            .enumerate()
-            .filter(|(_, t)| v.style == VisualStyle::XRay || t.n.dot(pr.dir) < 0.0)
-            .map(|(i, t)| (-(pr.depth(t.p[0]) + pr.depth(t.p[1]) + pr.depth(t.p[2])), i))
-            .collect();
+        // Faces back to front, long ones in pieces so the order comes out right where a long
+        // thin face (a beam's web) lies beside others.
+        let mut budget = MAX_PIECES;
+        let mut cut = Vec::new();
+        let mut order: Vec<(f64, usize, [Vec3; 3])> = Vec::new();
+        for (i, t) in scene.tris.iter().enumerate() {
+            if !(v.style == VisualStyle::XRay || t.n.dot(pr.dir) < 0.0) {
+                continue;
+            }
+            cut.clear();
+            pieces(t.p, pr, &mut budget, &mut cut);
+            for q in &cut {
+                order.push((-(pr.depth(q[0]) + pr.depth(q[1]) + pr.depth(q[2])), i, *q));
+            }
+        }
         order.sort_by(|a, b| a.0.total_cmp(&b.0));
         let mut mesh = Mesh::default();
-        for (_, i) in order {
+        for (_, i, q) in order {
             let Some(tri) = scene.tris.get(i) else { continue };
             let info = scene.solids.get(tri.solid as usize);
             let base = info.map_or(Rgb(200, 200, 200), |s| display(s.color, s.aci7, bg));
             let base = if v.style.shades() { base } else { bg };
             let col = if v.style.shades() { shade(v.style, base, tri.n, pr) } else { Color32::from_rgb(bg.0, bg.1, bg.2) };
-            add_tri(&mut mesh, tri.p.map(|q| pr.screen(q)), col);
+            add_tri(&mut mesh, q.map(|p| pr.screen(p)), col);
             if mesh.vertices.len() > 60_000 {
                 out.push(Shape::mesh(std::mem::take(&mut mesh)));
             }
@@ -1093,5 +1224,117 @@ mod tests {
         let key2 = PaintKey { view: v.orbited(10.0, 0.0).unwrap(), ..key };
         let c = painted(&ctx, &scene, &key2, &pr, &none, Color32::WHITE);
         assert!(!Arc::ptr_eq(&a.shapes, &c.shapes));
+    }
+
+    #[test]
+    fn a_visible_corner_and_face_centre_of_a_solid_snap_in_a_shaded_view() {
+        use draftcraft_engine::snap::mode3d;
+        let mut s = draftcraft_engine::Session::new();
+        s.execute("box", &serde_json::json!({"corner1": [0, 0], "corner2": [10, 10], "height": 10})).unwrap();
+        let st = s.state().unwrap();
+        let scene = Scene::build(&st.doc, (st.uid, st.revision));
+        assert!(scene.snaps.iter().any(|p| p.kind == mode3d::VERTEX), "{:?}", scene.snaps.len());
+        let rect = Rect::from_min_size(pos2(0.0, 206.0), egui::vec2(1476.0, 691.0));
+        let v = View3d::new(Vec3::new(1.0, 1.0, -1.0), Vec2::new(0.0, 0.0), 40.0, VisualStyle::ShadedWithEdges).unwrap();
+        let v = v.fitted(&st.doc, 1476.0 / 691.0);
+        let pr = Proj::new(&v, rect);
+        let none = std::collections::HashSet::new();
+        let key = PaintKey { scene: scene.key, view: v, rect, selection: selection_key(&none), bg: Color32::BLACK };
+        let ctx = egui::Context::default();
+        let painted = painted(&ctx, &scene, &key, &pr, &none, Color32::WHITE);
+        let occ = painted.occ.as_deref();
+        let on = mode3d::DEFAULT & !mode3d::OFF;
+        let at = |p: Vec3, mode: u32| {
+            let q = pr.screen(p) + egui::vec2(2.0, 1.0);
+            super::super::snap3d::pick(
+                &scene.snaps,
+                mode,
+                q,
+                10.0,
+                |p| (pr.screen(p), pr.depth(p)),
+                |q, z| occ.is_some_and(|o| o.hidden(q, z)),
+                || None,
+            )
+        };
+        // The viewer is south-west of the box and above: the corner (0, 0, 10) is in sight.
+        let corner = at(Vec3::new(0.0, 0.0, 10.0), on).expect("the corner snaps");
+        assert_eq!(corner.kind, mode3d::VERTEX);
+        assert!((corner.p - Vec3::new(0.0, 0.0, 10.0)).len() < 1e-9);
+        let top = at(Vec3::new(5.0, 5.0, 10.0), on).expect("the top face's centre snaps");
+        assert!((top.p - Vec3::new(5.0, 5.0, 10.0)).len() < 1e-9, "{:?}", top.p);
+        // The far bottom corner is exactly behind the near top one: the one in front is taken.
+        let behind = at(Vec3::new(10.0, 10.0, 0.0), mode3d::VERTEX).expect("the corner in front");
+        assert!((behind.p - Vec3::new(0.0, 0.0, 10.0)).len() < 1e-9, "{:?}", behind.p);
+    }
+
+    /// Several solids, curved ones among them (the smoke test's drawing): the box's corner and
+    /// the boss's top face centre still snap.
+    #[test]
+    fn snaps_among_several_curved_solids() {
+        use draftcraft_engine::snap::mode3d;
+        use serde_json::json;
+        let mut s = draftcraft_engine::Session::new();
+        let h = |v: serde_json::Value| v["handle"].clone();
+        let r = h(s.execute("rectang", &json!({"p1": [0, 0], "p2": [100, 60]})).unwrap());
+        let b = h(s.execute("presspull", &json!({"handle": r, "height": 20})).unwrap());
+        let c = h(s.execute("circle", &json!({"center": [75, 30], "radius": 8})).unwrap());
+        s.execute("3dmove", &json!({"handles": [c], "from": [0, 0, 0], "to": [0, 0, 20]})).unwrap();
+        assert_eq!(h(s.execute("presspull", &json!({"handle": c, "height": 15})).unwrap()), b);
+        let a = h(s.execute("arc", &json!({"p1": [150, 0], "p2": [200, 50], "p3": [250, 0]})).unwrap());
+        let p = h(s.execute("circle", &json!({"center": [150, 0], "radius": 5})).unwrap());
+        s.execute("sweep", &json!({"handles": [p], "path": a})).unwrap();
+        let st = s.state().unwrap();
+        let scene = Scene::build(&st.doc, (st.uid, st.revision));
+        let rect = Rect::from_min_size(pos2(0.0, 206.0), egui::vec2(1476.0, 691.0));
+        let v = View3d::new(Vec3::new(1.0, 1.0, -1.0), Vec2::new(0.0, 0.0), 40.0, VisualStyle::ShadedWithEdges).unwrap();
+        let v = v.fitted(&st.doc, 1476.0 / 691.0);
+        let pr = Proj::new(&v, rect);
+        let none = std::collections::HashSet::new();
+        let key = PaintKey { scene: scene.key, view: v, rect, selection: selection_key(&none), bg: Color32::BLACK };
+        let painted = painted(&egui::Context::default(), &scene, &key, &pr, &none, Color32::WHITE);
+        let occ = painted.occ.as_deref();
+        let on = mode3d::DEFAULT & !mode3d::OFF;
+        let at = |p: Vec3| {
+            let q = pr.screen(p) + egui::vec2(2.0, 1.0);
+            super::super::snap3d::pick(
+                &scene.snaps,
+                on,
+                q,
+                10.0,
+                |p| (pr.screen(p), pr.depth(p)),
+                |q, z| occ.is_some_and(|o| o.hidden(q, z)),
+                || None,
+            )
+        };
+        let n = scene.snaps.len();
+        let corner = at(Vec3::new(0.0, 60.0, 20.0)).unwrap_or_else(|| panic!("the box's corner, of {n} snaps"));
+        assert!((corner.p - Vec3::new(0.0, 60.0, 20.0)).len() < 1e-6, "{:?}", corner.p);
+        let top = at(Vec3::new(75.0, 30.0, 35.0)).unwrap_or_else(|| panic!("the boss's top, of {n} snaps"));
+        assert!((top.p - Vec3::new(75.0, 30.0, 35.0)).len() < 1e-6, "{:?}", top.p);
+    }
+
+    #[test]
+    fn long_faces_are_painted_in_pieces_within_a_budget() {
+        let rect = Rect::from_min_size(pos2(0.0, 0.0), egui::vec2(800.0, 600.0));
+        let v = View3d::new(Vec3::new(1.0, 1.0, -1.0), Vec2::new(0.0, 0.0), 1.0, VisualStyle::Shaded).unwrap();
+        let pr = Proj::new(&v, rect);
+        let t = [Vec3::new(0.0, 0.0, 0.0), Vec3::new(2000.0, 0.0, 0.0), Vec3::new(0.0, 10.0, 0.0)];
+        let mut out = Vec::new();
+        let mut budget = MAX_PIECES;
+        pieces(t, &pr, &mut budget, &mut out);
+        assert!(out.len() > 1);
+        // The pieces cover the triangle: their areas add up to its own.
+        let area = |t: &[Vec3; 3]| (t[1] - t[0]).cross(t[2] - t[0]).len() / 2.0;
+        let sum: f64 = out.iter().map(area).sum();
+        assert!((sum - area(&t)).abs() < 1e-6 * area(&t), "{sum}");
+        // No budget left: the triangle as it is.
+        let (mut none, mut one) = (0, Vec::new());
+        pieces(t, &pr, &mut none, &mut one);
+        assert_eq!(one.len(), 1);
+        // A hostile triangle: no endless cutting.
+        let mut b = 10;
+        let mut out = Vec::new();
+        pieces([Vec3::new(f64::NAN, 0.0, 0.0), Vec3::new(1e300, 0.0, 0.0), Vec3::new(0.0, 1e300, 0.0)], &pr, &mut b, &mut out);
+        assert!(out.len() <= 11);
     }
 }

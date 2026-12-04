@@ -16,10 +16,14 @@ mod body;
 #[cfg(feature = "kernel")]
 pub mod step;
 #[cfg(feature = "kernel")]
+mod sweep3;
+#[cfg(feature = "kernel")]
 mod views;
 
 #[cfg(feature = "kernel")]
 pub use body::*;
+#[cfg(feature = "kernel")]
+pub use sweep3::*;
 #[cfg(feature = "kernel")]
 pub use views::{MAX_VIEW_BODIES, Seen, View, ViewPiece, project, section};
 

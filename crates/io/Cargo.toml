@@ -14,6 +14,7 @@ draftcraft-color = { workspace = true }
 draftcraft-doc = { workspace = true }
 draftcraft-dxf = { workspace = true }
 draftcraft-dwg = { workspace = true }
+draftcraft-dstv = { workspace = true }
 draftcraft-render = { workspace = true }
 draftcraft-fonts = { workspace = true }
 draftcraft-solid = { workspace = true, optional = true }

@@ -126,6 +126,10 @@ pub fn read(bytes: &[u8], name: impl AsRef<Path>) -> Result<Drawing> {
     if step::is_step_name(&name.to_string_lossy()) || (Format::from_path(name).is_none() && step::looks_like_step(bytes)) {
         return step::read(bytes);
     }
+    // DSTV NC files (steel parts): a `.nc1`, or a `.nc` that starts with an `ST` block.
+    if nc1::is_nc1(&name.to_string_lossy(), bytes) {
+        return nc1::read(bytes);
+    }
     match (Format::from_path(name), ext(name).as_str()) {
         (Some(Format::Svg | Format::Svgz), _) => svg_read::read(bytes),
         (Some(Format::Dxf), _) => dxf_read::read(bytes),
@@ -347,6 +351,8 @@ pub fn write_dxf(d: &Drawing) -> String {
 
 /// Regions, written as closed polylines.
 mod dxf_region;
+/// DSTV NC files (`.nc1`): steel plates and profiles opened, and a plate written.
+pub mod nc1;
 #[cfg(feature = "solids")]
 mod solid_acis;
 mod solid_file;

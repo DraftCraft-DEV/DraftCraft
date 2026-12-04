@@ -14,7 +14,9 @@ use super::CommandSpec;
 use crate::{EngineError, Result, Session};
 
 mod edit;
+mod loftsweep;
 pub(crate) mod look;
+mod presspull;
 mod prims;
 mod sweep;
 #[cfg(test)]
@@ -35,6 +37,8 @@ pub(crate) fn saves_as_acis(so: &Solid3d) -> bool {
 pub fn specs() -> Vec<CommandSpec> {
     let mut v = prims::specs();
     v.extend(sweep::specs());
+    v.extend(loftsweep::specs());
+    v.extend(presspull::specs());
     v.extend(edit::specs());
     v.extend(views::specs());
     v.extend(look::specs());
