@@ -140,6 +140,55 @@ mod tests {
     }
 
     #[test]
+    fn the_application_menu_opens_runs_an_item_and_dismisses() {
+        let mut a = app();
+        let layout = a.layout();
+        let (x, y, w, h) = layout.app_menu;
+        a.pointer(1, (x + w / 2) as f64, (y + h / 2) as f64, 1);
+        assert!(a.chrome.menu_open, "the application menu opens");
+        let open = a.layout();
+        assert_eq!(open.menu.len(), draftcraft_ribbon::APP_MENU.len());
+        // one entry per command, each hit-testing to its own id
+        for (_, cmd, _, r) in open.menu.iter().copied() {
+            assert_eq!(open.hit((r.0 + r.2 / 2) as f64, (r.1 + r.3 / 2) as f64), Action::Tool(cmd));
+        }
+        // clicking the first entry closes the menu and runs its command
+        let (_, _, _, r) = open.menu[0];
+        a.pointer(1, (r.0 + r.2 / 2) as f64, (r.1 + r.3 / 2) as f64, 1);
+        assert!(!a.chrome.menu_open, "an entry closes the menu");
+        assert!(a.chrome.dirty, "the entry's command ran");
+    }
+
+    #[test]
+    fn a_click_outside_the_open_menu_only_dismisses_it() {
+        let mut a = app();
+        let layout = a.layout();
+        let (x, y, w, h) = layout.app_menu;
+        a.pointer(1, (x + w / 2) as f64, (y + h / 2) as f64, 1);
+        assert!(a.chrome.menu_open);
+        let (cx, cy, cw, ch) = layout.canvas;
+        a.pointer(1, (cx + cw / 2) as f64, (cy + ch / 2) as f64, 1);
+        assert!(!a.chrome.menu_open, "the click outside closed the menu");
+        assert!(!a.session.prompting(), "and the click did not reach the canvas");
+    }
+
+    #[test]
+    fn the_open_menu_is_drawn_over_the_canvas() {
+        let mut a = app();
+        let layout = a.layout();
+        let (x, y, w, h) = layout.app_menu;
+        a.pointer(1, (x + w / 2) as f64, (y + h / 2) as f64, 1);
+        let (pw, ph) = (1000usize, 700usize);
+        let mut px = vec![0u32; pw * ph];
+        a.paint_frame(&mut px, pw, ph);
+        let open = a.layout();
+        let (mx, my, mw, _) = open.menu_rect.expect("the menu is open");
+        // the popup's right-hand padding is its face colour, not the canvas behind it
+        let p = px[(my as usize + 2) * pw + (mx as usize + mw as usize - 3)];
+        assert_eq!(p, 0xFF3C3C3C, "the dropdown paints over the drawing");
+    }
+
+    #[test]
     fn the_rubber_band_follows_the_cursor() {
         let mut a = app();
         let (w, h) = (1000usize, 700usize);
@@ -186,7 +235,7 @@ mod tests {
     #[test]
     fn the_measured_ribbon_fits_the_window() {
         let m = Metrics::default();
-        let layout = chrome::layout(1024, 768, 0, &m);
+        let layout = chrome::layout(1024, 768, 0, false, &m);
         for (_, r) in layout.tools.iter().copied() {
             assert!(r.0 + r.2 <= 1024, "a button past the right edge: {r:?}");
             assert!(r.1 + r.3 <= layout.ribbon.1 + layout.ribbon.3, "a button below the ribbon: {r:?}");

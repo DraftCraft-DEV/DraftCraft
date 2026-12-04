@@ -8,7 +8,7 @@
 //! [`Layout::hit`] read those rectangles. A test that recomputed the arithmetic would pass while the drawn button sat
 //! somewhere else (that bug was in the CadCraft port twice).
 
-use draftcraft_ribbon::{Btn, Col, Icon, RibbonPanel, RibbonTab, TABS};
+use draftcraft_ribbon::{APP_MENU, Btn, Col, Icon, RibbonPanel, RibbonTab, TABS};
 
 use crate::Theme;
 
@@ -88,6 +88,9 @@ pub struct Layout {
     pub tools: Vec<(&'static str, Rect)>,
     /// the status strip's toggles, right to left as drawn
     pub toggles: Vec<(&'static str, Rect)>,
+    /// the application menu's popup, when it is open: its rectangle, and one entry per `APP_MENU` item
+    pub menu_rect: Option<Rect>,
+    pub menu: Vec<(Icon, &'static str, &'static str, Rect)>,
     /// the ribbon panels that fit in the window: title and rectangle, in draw order
     pub panels: Vec<(&'static str, Rect)>,
 }
@@ -158,7 +161,7 @@ fn col_width(c: &Col, m: &Metrics) -> i64 {
 
 /// Lay the window out for the active tab. Pure: no state, no drawing, so a test can ask for a click's answer without a
 /// frame.
-pub fn layout(width: i64, height: i64, tab: usize, m: &Metrics) -> Layout {
+pub fn layout(width: i64, height: i64, tab: usize, menu_open: bool, m: &Metrics) -> Layout {
     let width = width.max(320);
     let height = height.max(240);
     let app_bar = (0, 0, width, m.app_bar);
@@ -260,7 +263,21 @@ pub fn layout(width: i64, height: i64, tab: usize, m: &Metrics) -> Layout {
     }
     toggles.reverse();
 
-    Layout { width, height, app_bar, tab_row, ribbon, canvas, cmdline, status, app_menu, qat, tabs, tools, toggles, panels }
+    // the application menu drops down from its button, over the canvas
+    let (mut menu_rect, mut menu) = (None, Vec::new());
+    if menu_open {
+        let item_h = 26;
+        let w = 300;
+        let x = app_menu.0;
+        let y = app_menu.1 + app_menu.3;
+        let h = 8 + APP_MENU.len() as i64 * item_h;
+        menu_rect = Some((x, y, w, h));
+        for (i, (icon, cmd, label)) in APP_MENU.iter().copied().enumerate() {
+            menu.push((icon, cmd, label, (x + 4, y + 4 + i as i64 * item_h, w - 8, item_h)));
+        }
+    }
+
+    Layout { width, height, app_bar, tab_row, ribbon, canvas, cmdline, status, app_menu, qat, tabs, tools, toggles, panels, menu_rect, menu }
 }
 
 /// A panel's width: its columns plus the padding and the title.
@@ -280,6 +297,17 @@ impl Layout {
     pub fn hit(&self, x: f64, y: f64) -> Action {
         let (x, y) = (x.round() as i64, y.round() as i64);
         let inside = |r: Rect| x >= r.0 && y >= r.1 && x < r.0 + r.2 && y < r.1 + r.3;
+        // an open application menu takes the click before anything under it
+        if let Some(rect) = self.menu_rect {
+            for (_, cmd, _, r) in self.menu.iter().copied() {
+                if inside(r) {
+                    return Action::Tool(cmd);
+                }
+            }
+            if inside(rect) {
+                return Action::None;
+            }
+        }
         if inside(self.app_menu) {
             return Action::AppMenu;
         }
@@ -326,6 +354,8 @@ pub struct Chrome {
     pub title: String,
     /// a drawing is modified and unsaved
     pub dirty: bool,
+    /// the application menu is dropped down
+    pub menu_open: bool,
 }
 
 impl Default for Chrome {
@@ -338,6 +368,7 @@ impl Default for Chrome {
             on: vec!["osnap", "otrack"],
             title: "DraftCraft".into(),
             dirty: false,
+            menu_open: false,
         }
     }
 }
@@ -503,6 +534,25 @@ impl Chrome {
             frame.stroke_rect(x, y, w, h, if on { t.accent } else { t.shadow });
             let tw = crate::text::width(label, 11.0, false);
             frame.text_at(fx(x) + (fx(w) - tw) / 2.0, fx(y + 3), label, if on { 0xFF101010 } else { t.dim }, 11.0, false);
+        }
+    }
+}
+
+/// The application menu's dropdown, drawn after the canvas so it sits above the drawing.
+impl Chrome {
+    pub fn draw_menu(&self, frame: &mut crate::Frame<'_>, layout: &Layout) {
+        let Some((x, y, w, h)) = layout.menu_rect else {
+            return;
+        };
+        let t = frame.theme();
+        frame.fill_rect(x, y, w, h, t.face);
+        frame.stroke_rect(x, y, w, h, t.light);
+        for (i, (icon, _cmd, label, r)) in layout.menu.iter().copied().enumerate() {
+            if i > 0 {
+                frame.put_run(r.0 + 4, r.1, r.2 - 8, t.shadow);
+            }
+            crate::icons::paint(frame, fx(r.0 + 6), fx(r.1 + 5), 16.0, icon, t.ink, t.accent);
+            frame.text_at(fx(r.0 + 28), fx(r.1 + 7), label, t.ink, 12.0, false);
         }
     }
 }

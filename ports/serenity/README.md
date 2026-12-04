@@ -14,6 +14,7 @@ as a native application on [SerenityOS](https://serenityos.org), with one `LibGU
 | Core crates for `x86_64-unknown-serenity` | `geom`, `color`, `doc`, `fonts`, `render`, `dxf`, `dwg`, `io`, `engine` all compile and link |
 | Window | one `LibGUI` window, the drawing painted by Rust into a pixel buffer, the OS font for the chrome's text |
 | Ribbon | the **same** `TABS`, `QAT` and `APP_MENU` tables the egui frontend uses (moved to `crates/ribbon`), with all 183 icons drawn in code |
+| Application menu | the same entries, dropped over the drawing; an entry runs its command, Escape or a click outside dismisses |
 | Drawing | the real renderer: display list from `draftcraft-render`, tiny-skia raster, dimensions, hatches, text, title block |
 | Commands | typed at the command line (`LINE`, `CIRCLE`, `ERASE`, …), plus every ribbon button |
 | Mouse | click places points / picks objects, drag pans, wheel zooms, `F` fits, `Tab` cycles the ribbon; the rubber band follows the cursor while a command runs |
@@ -86,8 +87,8 @@ Stated plainly, because a port that hides its gaps is a mockup:
 
 * **Object snaps, ortho and polar** are not applied to clicks; the status toggles show their state but the point is
   taken raw. `draftcraft-engine::snap::osnap` is ready to wire in.
-* **Panels besides the ribbon**: layer properties, properties, tool palettes, the application menu's dropdown, dialogs.
-  The ribbon itself is complete (all ten tabs of the shared table); the panels those tabs open are not.
+* **Panels besides the ribbon**: layer properties, properties, tool palettes, dialogs. The ribbon and the application
+  menu are complete; the panels those tabs open are not.
 * **The OS font inside the drawing**: the chrome's text is drawn by LibGUI with Katica; text that belongs to the
   drawing goes through the renderer's own font path, which is what the desktop build does too.
 * **Threads**: `rayon` builds for the target, but SerenityOS's kernel is single-core today, so parallel display-list

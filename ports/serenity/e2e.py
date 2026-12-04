@@ -278,8 +278,23 @@ def main():
             print(f"e2e: serial: {serial}", file=sys.stderr)
             return 1
 
+        # the application menu drops down over the drawing
+        print("e2e: opening the application menu")
+        abs_click(f, 17, 17)
+        time.sleep(1.0)
+        menu_shot = os.path.join(tmp, "menu.ppm")
+        screenshot(f, menu_shot)
+        wm, hm, pxm = read_ppm(menu_shot)
+        face = count(pxm, wm, hm, (60, 60, 60))
+        print(f"e2e: {face} dropdown-face pixels with the application menu open")
+        if face < 200:
+            print("e2e: FAIL - the application menu did not drop down", file=sys.stderr)
+            return 1
+        key(f, "esc")
+        time.sleep(0.5)
+
         subprocess.run(["cp", after, args.shot], check=False)
-        print(f"e2e: PASS - ribbon, drawing and input all work -> {args.shot}")
+        print(f"e2e: PASS - ribbon, drawing, input and the application menu work -> {args.shot}")
         return 0
     finally:
         if not args.keep:

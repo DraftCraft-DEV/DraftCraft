@@ -56,7 +56,7 @@ impl App {
 
     /// The window's bands and clickable rectangles for the active tab.
     pub fn layout(&self) -> Layout {
-        chrome::layout(self.width as i64, self.height as i64, self.chrome.tab, &Metrics::default())
+        chrome::layout(self.width as i64, self.height as i64, self.chrome.tab, self.chrome.menu_open, &Metrics::default())
     }
 
     /// World point under a window pixel, for the canvas the layout describes.
@@ -137,6 +137,8 @@ impl App {
         let mut frame = Frame::new(pixels, width, height).with_theme(self.theme);
         self.chrome.draw(&mut frame, &layout);
         self.paint_drawing(&mut frame, &layout);
+        // the application menu is drawn last: it drops over the drawing
+        self.chrome.draw_menu(&mut frame, &layout);
         self.last_paint_ms = started.elapsed().as_secs_f64() * 1000.0;
         self.frames += 1;
     }
@@ -214,36 +216,53 @@ impl WindowApp for App {
     fn pointer(&mut self, kind: i32, x: f64, y: f64, buttons: i32) {
         let layout = self.layout();
         match kind {
-            1 => match layout.hit(x, y) {
-                Action::Tool(cmd) => {
-                    self.start(cmd);
-                }
-                Action::Tab(i) => {
-                    self.chrome.tab = i;
-                }
-                Action::Toggle(cmd) => {
-                    let on = !self.chrome.toggle_on(cmd);
-                    self.chrome.set_toggle(cmd, on);
-                }
-                Action::Canvas => {
-                    let world = self.to_world(&layout, x, y);
-                    let result = if self.session.prompting() {
-                        let selecting = self.session.current_prompt().is_some_and(|p| p.picks_objects());
-                        let _ = selecting;
-                        self.session.input(Input::Point(world))
-                    } else {
-                        self.session.idle_click(world, false)
-                    };
-                    if let Err(e) = result {
-                        self.session.echo(e.to_string());
+            1 => {
+                // An open application menu sees the click first: an item runs, anything else (inside its padding
+                // or anywhere on the window) only dismisses it, as a menu should.
+                if self.chrome.menu_open {
+                    let action = layout.hit(x, y);
+                    self.chrome.menu_open = false;
+                    if let Action::Tool(cmd) = action {
+                        self.start(cmd);
                     }
-                    self.after_change();
-                    if (buttons & 1) != 0 {
-                        self.drag = Some((x, y));
-                    }
+                    ffi::invalidate();
+                    return;
                 }
-                _ => {}
-            },
+                match layout.hit(x, y) {
+                    Action::AppMenu => {
+                        self.chrome.menu_open = true;
+                        ffi::invalidate();
+                    }
+                    Action::Tool(cmd) => {
+                        self.start(cmd);
+                    }
+                    Action::Tab(i) => {
+                        self.chrome.tab = i;
+                    }
+                    Action::Toggle(cmd) => {
+                        let on = !self.chrome.toggle_on(cmd);
+                        self.chrome.set_toggle(cmd, on);
+                    }
+                    Action::Canvas => {
+                        let world = self.to_world(&layout, x, y);
+                        let result = if self.session.prompting() {
+                            let selecting = self.session.current_prompt().is_some_and(|p| p.picks_objects());
+                            let _ = selecting;
+                            self.session.input(Input::Point(world))
+                        } else {
+                            self.session.idle_click(world, false)
+                        };
+                        if let Err(e) = result {
+                            self.session.echo(e.to_string());
+                        }
+                        self.after_change();
+                        if (buttons & 1) != 0 {
+                            self.drag = Some((x, y));
+                        }
+                    }
+                    _ => {}
+                }
+            }
             0 if self.drag.is_some() => {
                 if let Some((lx, ly)) = self.drag {
                     self.pan(x - lx, y - ly);
@@ -268,6 +287,12 @@ impl WindowApp for App {
 
     fn key(&mut self, key: i32, mods: i32) {
         // printable ASCII goes to the command line; the control keys the shim maps are handled first
+        // an open menu takes Escape first: it closes and the drawing keeps the command line
+        if self.chrome.menu_open && key == 0x1b {
+            self.chrome.menu_open = false;
+            ffi::invalidate();
+            return;
+        }
         match key {
             10 => self.submit(),
             0x1b => {
