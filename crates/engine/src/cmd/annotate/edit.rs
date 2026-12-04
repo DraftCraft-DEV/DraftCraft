@@ -4,21 +4,30 @@ use super::{
     point_param, str_param, targets, v3,
 };
 
+/// DIMSTYLE Apply (the ribbon's Update): the dimensions take a style, the current one with its
+/// overrides (the DIM* variables set apart from it) unless `name` names another, and lose their
+/// own overrides; each is redrawn from it.
 pub(super) fn run_update(s: &mut Session, p: &Value) -> Result<Value> {
     let hs = targets(s, p)?;
-    let st = style(s);
+    let current = style(s);
     let d = s.doc_mut()?;
+    let st = match str_param(p, "name").map(str::trim).filter(|n| !n.is_empty()) {
+        Some(n) => d.dim_style(n).map(|st| st.name.clone()).ok_or_else(|| bad("dimstyle.update", format!("no dimension style `{n}`")))?,
+        None => d.dim_style(&current).map_or(current, |st| st.name.clone()),
+    };
+    let overrides = if st.eq_ignore_ascii_case(&d.header.str("DIMSTYLE", "Standard")) { d.dim_overrides() } else { serde_json::Map::new() };
     let mut n = 0;
     for h in hs {
         let _ = d.modify_entity(h, |e| {
             if let EntityKind::Dimension(dm) = &mut e.kind {
-                dm.style = st.clone();
+                dm.style.clone_from(&st);
+                dm.overrides.clone_from(&overrides);
                 dm.block = None;
                 n += 1;
             }
         });
     }
-    Ok(json!({ "updated": n }))
+    Ok(json!({ "updated": n, "style": st, "message": format!("{n} dimension(s) now use {st}.") }))
 }
 
 /// DIMOVERRIDE: per-dimension style overrides (`clear` removes them); `text` sets the text.

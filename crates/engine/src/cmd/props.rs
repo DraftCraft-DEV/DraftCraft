@@ -3,6 +3,7 @@
 
 mod change;
 mod chprop;
+mod dash_dimstyle;
 mod dash_units;
 mod matchprop;
 mod rename;
@@ -68,6 +69,9 @@ pub fn specs() -> Vec<CommandSpec> {
         CommandSpec::new("dimstyle.rename", "Rename Dimension Style", run_dimstyle_rename).params("{from, to}"),
         CommandSpec::new("dimstyle.delete", "Delete Dimension Style", run_dimstyle_delete).params("{name} (not Standard, the current style or one in use)"),
         CommandSpec::new("dimstyle.current", "Set Current Dimension Style", run_dimstyle_current).params("{name}"),
+        CommandSpec::new("-dimstyle", "Dimension Style", dash_dimstyle::run)
+            .params("{option: save|restore|status|apply|list (default restore), name? (save, restore), handles? (apply; default the selection)}")
+            .interactive(|_| Ok(Box::new(dash_dimstyle::DashDimStyle::default()))),
         CommandSpec::new("dimstyle.override", "Dimension Style Override", dim_override)
             .params("{handles?, <style fields or DIM* variables: values>, clear?: bool} (per-dimension overrides)"),
         CommandSpec::new("tablestyle", "Table Style...", run_tablestyle)
@@ -1055,10 +1059,18 @@ fn run_dimstyle(s: &mut Session, p: &Value) -> Result<Value> {
         }
     };
     let mut rejected = Vec::new();
+    let before = d.dim_styles.get(idx).cloned();
     if let (Some(st), Some(src)) = (d.dim_styles.get_mut(idx), p.as_object()) {
         let fields: serde_json::Map<String, Value> =
             src.iter().filter(|(k, _)| !matches!(k.as_str(), "name" | "current")).map(|(k, v)| (k.clone(), v.clone())).collect();
         rejected = st.apply_fields(&fields);
+    }
+    // The style's dimensions show the change, those read from a file included.
+    if let Some(st) = d.dim_styles.get(idx)
+        && before.as_ref() != Some(st)
+    {
+        let name = st.name.clone();
+        d.regenerate_dims(&[name]);
     }
     if bool_or(p, "current", true) {
         d.header.set_str("DIMSTYLE", &name);

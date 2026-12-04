@@ -1630,3 +1630,20 @@
 	World	Мировая
 	Z	Z
 	Unnamed	Без имени
+	Apply to Selected Dimensions	Применить к выбранным размерам
+	The selected dimensions take this style and show its units	Выбранные размеры получают этот стиль и показывают его единицы
+	Select dimensions in the drawing first	Сначала выберите размеры на чертеже
+	Precision	Точность
+	Unit suffix	Обозначение единиц
+	Inches	Дюймы
+	Feet	Футы
+	Millimeters	Миллиметры
+	Centimeters	Сантиметры
+	Meters	Метры
+	Custom	Пользовательский
+	Sample	Образец
+	Enter a dimension style option	Введите параметр размерного стиля
+	Enter name for new dimension style	Введите имя нового размерного стиля
+	That name is already in use, redefine it?	Это имя уже используется. Переопределить?
+	Enter a dimension style name	Введите имя размерного стиля
+	Select dimension	Выберите размер

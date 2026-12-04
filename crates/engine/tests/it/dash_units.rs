@@ -189,9 +189,10 @@ fn units_carry_into_the_dimension_styles_that_followed_them() {
     // Standard showed decimal with 4 places, as the drawing did: it follows all of it.
     let st = style(&s, "Standard");
     assert_eq!((st.linear_unit, st.decimals, st.angular_unit, st.angular_decimals), (4, 3, 1, 2));
-    // Metric kept its own 2 places but showed the drawing's format.
+    // Metric showed the drawing's decimal format, so it is architectural now; its 2 decimal
+    // places would read as quarter inches there, so it takes the drawing's precision (1/8).
     let m = style(&s, "Metric");
-    assert_eq!((m.linear_unit, m.decimals), (4, 2));
+    assert_eq!((m.linear_unit, m.decimals), (4, 3));
     // Survey's engineering format was its own.
     assert_eq!(style(&s, "Survey").linear_unit, 3);
     assert!(r["dimStyles"].as_array().unwrap().iter().any(|n| n == "Standard"), "{r}");
