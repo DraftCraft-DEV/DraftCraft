@@ -458,27 +458,45 @@ impl DrawingUnits {
 /// After the drawing's units changed from `before`, carry the change into the dimension styles
 /// that showed the old units: a style whose format (DIMLUNIT, DIMAUNIT) or precision (DIMDEC,
 /// DIMADEC) was the drawing's own takes the new one, so the dimensions read the way the drawing
-/// now does; a style set to something else on purpose keeps it. Returns the styles changed.
+/// now does; a style set to something else on purpose keeps it. The dimensions of the styles
+/// that changed are redrawn. Returns the styles changed.
 pub fn dim_styles_follow_units(d: &mut draftcraft_doc::Drawing, before: DrawingUnits) -> Vec<String> {
     let now = DrawingUnits::of(d);
     if now == before {
         return Vec::new();
     }
     let byte = |v: i64| u8::try_from(v).ok();
+    // Architectural and fractional formats read the precision as a denominator (1/2^n), the
+    // others as decimal places.
+    let fractional = |u: i64| matches!(u, 4 | 5);
+    // The header's DIM* variables that differ from the current style are overrides the user
+    // set; the others are the style's own values and follow it below.
+    let current = d.header.str("DIMSTYLE", "Standard");
+    let overrides = d.dim_overrides();
+    let kept: Vec<(&str, draftcraft_doc::HVal)> = draftcraft_doc::DIMVARS
+        .iter()
+        .filter(|(_, field)| overrides.contains_key(*field))
+        .filter_map(|(var, _)| d.header.get(var).cloned().map(|h| (*var, h)))
+        .collect();
     let mut changed = Vec::new();
     for st in &mut d.dim_styles {
         let mut touched = false;
+        let mut reads_precision_otherwise = false;
         // DIMLUNIT 1..5 are LUNITS 1..5.
         if now.lunits != before.lunits
             && i64::from(st.linear_unit) == before.lunits
             && let Some(v) = byte(now.lunits).filter(|v| (1..=5).contains(v))
         {
+            reads_precision_otherwise = fractional(before.lunits) != fractional(now.lunits);
             st.linear_unit = v;
             touched = true;
         }
-        if now.luprec != before.luprec
-            && i64::from(st.decimals) == before.luprec
+        // A style that moves between decimal and fractional formats takes the drawing's
+        // precision too: its own would now mean something else (ISO-25's 2 decimal places are
+        // quarter inches in fractional units, so 10 7/16 would read 10 1/2).
+        if (reads_precision_otherwise || (now.luprec != before.luprec && i64::from(st.decimals) == before.luprec))
             && let Some(v) = byte(now.luprec).filter(|v| *v <= 8)
+            && st.decimals != v
         {
             st.decimals = v;
             touched = true;
@@ -502,6 +520,16 @@ pub fn dim_styles_follow_units(d: &mut draftcraft_doc::Drawing, before: DrawingU
             changed.push(st.name.clone());
         }
     }
+    // New dimensions take the current style through the header's DIM* variables: when that
+    // style followed, so do they (a DWG or DXF header holds them all, and left behind they
+    // would read as overrides and keep the old format). The user's own overrides stay.
+    if changed.iter().any(|n| n.eq_ignore_ascii_case(&current)) {
+        d.sync_dim_vars();
+        for (k, h) in kept {
+            d.header.set(k, h);
+        }
+    }
+    d.regenerate_dims(&changed);
     changed
 }
 

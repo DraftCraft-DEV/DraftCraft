@@ -406,6 +406,42 @@ impl Drawing {
             }
         }
     }
+    /// Redraw from their style the dimensions that use one of `styles`. A dimension keeps the
+    /// geometry it was drawn or read with (`block`, a DWG or DXF `*D` block) until something
+    /// regenerates it, so without this a dimension from a file keeps its old text and units
+    /// after its style changes. AutoCAD redraws a style's dimensions when the style is modified.
+    /// Dimensions inside xrefs stay as their own drawing has them. Returns how many changed.
+    pub fn regenerate_dims(&mut self, styles: &[String]) -> usize {
+        if styles.is_empty() {
+            return 0;
+        }
+        let stale = |e: &Entity| matches!(&e.kind, EntityKind::Dimension(dm) if dm.block.is_some() && styles.iter().any(|n| n.eq_ignore_ascii_case(&dm.style)));
+        let clear = |e: &mut Entity| {
+            if let EntityKind::Dimension(dm) = &mut e.kind {
+                dm.block = None;
+            }
+        };
+        let handles = |store: &EntityStore| store.iter().filter(|e| stale(e)).map(|e| e.handle).collect::<Vec<_>>();
+        let mut n = 0;
+        let spaces: Vec<Space> = std::iter::once(Space::Model).chain(self.layouts.iter().map(|l| Space::Paper(l.name.clone()))).collect();
+        for space in &spaces {
+            let hs = self.space(space).map(handles).unwrap_or_default();
+            if let Some(store) = self.space_mut(space) {
+                n += hs.into_iter().filter(|h| store.modify(*h, clear)).count();
+            }
+        }
+        let blocks: Vec<String> =
+            self.blocks.iter().filter(|(_, b)| b.xref_path.is_none() && b.entities.iter().any(|e| stale(e))).map(|(k, _)| k.clone()).collect();
+        for name in blocks {
+            if let Some(b) = self.blocks.get_mut(&name) {
+                let b = std::sync::Arc::make_mut(b);
+                let hs = handles(&b.entities);
+                n += hs.into_iter().filter(|h| b.entities.modify(*h, clear)).count();
+            }
+        }
+        n
+    }
+
     /// The block named exactly `name`, else the first by name order named `name` without case.
     pub fn block(&self, name: &str) -> Option<&std::sync::Arc<Block>> {
         self.blocks.by_name(name)

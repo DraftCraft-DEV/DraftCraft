@@ -1664,3 +1664,20 @@
 	Enter NC1 file name	Entrez le nom du fichier NC1
 	Specify plate thickness	Spécifiez l'épaisseur de la tôle
 	Select the plate outline <largest closed polyline>	Sélectionnez le contour de la tôle <plus grande polyligne fermée>
+	Apply to Selected Dimensions	Appliquer aux cotes sélectionnées
+	The selected dimensions take this style and show its units	Les cotes sélectionnées prennent ce style et affichent ses unités
+	Select dimensions in the drawing first	Sélectionnez d'abord des cotes dans le dessin
+	Precision	Précision
+	Unit suffix	Suffixe d'unité
+	Inches	Pouces
+	Feet	Pieds
+	Millimeters	Millimètres
+	Centimeters	Centimètres
+	Meters	Mètres
+	Custom	Personnalisé
+	Sample	Exemple
+	Enter a dimension style option	Entrez une option de style de cote
+	Enter name for new dimension style	Entrez le nom du nouveau style de cote
+	That name is already in use, redefine it?	Ce nom est déjà utilisé, le redéfinir ?
+	Enter a dimension style name	Entrez un nom de style de cote
+	Select dimension	Sélectionnez une cote

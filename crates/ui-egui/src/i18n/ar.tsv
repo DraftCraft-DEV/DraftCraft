@@ -1717,3 +1717,20 @@ menu	View	عرض
 	Enter NC1 file name	أدخل اسم ملف NC1
 	Specify plate thickness	حدد سماكة اللوح
 	Select the plate outline <largest closed polyline>	حدد محيط اللوح <أكبر خط متعدد مغلق>
+	Apply to Selected Dimensions	تطبيق على الأبعاد المحددة
+	The selected dimensions take this style and show its units	تأخذ الأبعاد المحددة هذا النمط وتعرض وحداته
+	Select dimensions in the drawing first	حدد الأبعاد في الرسم أولاً
+	Precision	الدقة
+	Unit suffix	لاحقة الوحدة
+	Inches	بوصات
+	Feet	أقدام
+	Millimeters	مليمترات
+	Centimeters	سنتيمترات
+	Meters	أمتار
+	Custom	مخصص
+	Sample	نموذج
+	Enter a dimension style option	أدخل خيار نمط الأبعاد
+	Enter name for new dimension style	أدخل اسم نمط الأبعاد الجديد
+	That name is already in use, redefine it?	هذا الاسم مستخدم بالفعل، هل تريد إعادة تعريفه؟
+	Enter a dimension style name	أدخل اسم نمط الأبعاد
+	Select dimension	حدد بُعداً

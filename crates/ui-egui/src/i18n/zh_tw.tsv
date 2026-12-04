@@ -1878,3 +1878,13 @@ menu	CAD Standards	CAD 標準
 	Enter NC1 file name	輸入 NC1 檔案名稱
 	Specify plate thickness	指定板厚
 	Select the plate outline <largest closed polyline>	選取板的輪廓 <最大的封閉聚合線>
+	Apply to Selected Dimensions	套用至選取的標註
+	The selected dimensions take this style and show its units	選取的標註使用此型式並顯示其單位
+	Select dimensions in the drawing first	請先在圖面中選擇標註
+	Unit suffix	單位字尾
+	Sample	範例
+	Enter a dimension style option	輸入標註型式選項
+	Enter name for new dimension style	輸入新標註型式的名稱
+	That name is already in use, redefine it?	該名稱已在使用中，要重新定義嗎？
+	Enter a dimension style name	輸入標註型式名稱
+	Select dimension	選擇標註

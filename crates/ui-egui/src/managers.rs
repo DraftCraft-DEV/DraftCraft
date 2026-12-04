@@ -18,6 +18,7 @@ use crate::theme::Tokens;
 
 /// The Block Attribute Manager (BATTMAN).
 mod battman;
+mod dimtabs;
 /// Layer Translator, Layer Walk and Geographic Location.
 mod layertools;
 /// Named Viewports (View > Viewports > Named Viewports...).
@@ -595,6 +596,18 @@ fn dim_style(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
     let mut tab: usize = temp::<usize>(ctx, tab_key).unwrap_or(0);
     let mut staged: Option<DimEdit> = temp::<DimEdit>(ctx, edit_key);
     let mut action: Action = None;
+    let lists = dimtabs::Lists {
+        linetypes: std::iter::once("ByLayer".to_string()).chain(d.linetypes.iter().map(|l| l.name.clone())).collect(),
+        text_styles: d.text_styles.iter().map(|s| s.name.clone()).collect(),
+    };
+    // The selected dimensions, which "Apply to Selected Dimensions" gives the style.
+    let picked: Vec<String> = app
+        .session
+        .selection()
+        .into_iter()
+        .filter(|h| d.entity(*h).is_some_and(|e| matches!(e.kind, draftcraft_doc::EntityKind::Dimension(_))))
+        .map(|h| h.hex())
+        .collect();
 
     // Build UI
     egui::Window::new("Dimension Style").open(open).default_size(vec2(720.0, 480.0)).resizable(true).show(ctx, |ui| {
@@ -624,6 +637,14 @@ fn dim_style(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
                     action = Some(("dimstyle.delete", json!({ "name": sel })));
                 }
             });
+            // Assign the style: the selected dimensions take it and are redrawn from it.
+            let apply = left
+                .add_enabled(!picked.is_empty(), egui::Button::new(crate::tl!("Apply to Selected Dimensions")))
+                .on_hover_text(crate::tl!("The selected dimensions take this style and show its units"))
+                .on_disabled_hover_text(crate::tl!("Select dimensions in the drawing first"));
+            if apply.clicked() {
+                action = Some(("dimstyle.update", json!({ "name": sel, "handles": picked })));
+            }
             left.horizontal(|ui| {
                 // New (buffered from selected style)
                 ui.add(egui::TextEdit::singleline(&mut new_name).hint_text("New style name").desired_width(150.0)).on_hover_text("New style name");
@@ -678,540 +699,19 @@ fn dim_style(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
             });
             right.separator();
             let Some(cur) = styles.iter().find(|s| s.name == sel).cloned() else { return };
-            let mut pending: Vec<(String, Value)> = Vec::new();
-            let mut edit = |ui: &mut egui::Ui, key: &str, label: &str, v: f64, min_ok: bool| {
-                let id = ui.label(label).id;
-                if let Some(n) = num_field(ui, ("dimstyle", &sel, key), v, Some(id)).filter(|x| x.is_finite() && (min_ok || *x >= 0.0)) {
-                    pending.push((key.to_string(), json!(n)));
-                }
-            };
             match tab {
-                // Lines
-                0 => {
-                    egui::Grid::new(("dimstyle", "lines")).num_columns(2).spacing(vec2(10.0, 6.0)).show(right, |ui| {
-                        edit(ui, "extOffset", "Extension line offset (DIMEXO)", cur.ext_offset, true);
-                        ui.end_row();
-                        edit(ui, "extExtend", "Extension beyond dim line (DIMEXE)", cur.ext_extend, true);
-                        ui.end_row();
-                        edit(ui, "dimLineExtend", "Dim line extension (DIMDLE)", cur.dim_line_extend, true);
-                        ui.end_row();
-                        // Suppress halves of the dimension line
-                        let mut sd1 = cur.suppress_dim1;
-                        ui.label("");
-                        if ui.checkbox(&mut sd1, "Suppress dimension line 1 (DIMSD1)").changed() {
-                            action = Some(("dimstyle", json!({ "name": sel, "suppressDim1": sd1, "current": false })));
-                        }
-                        ui.end_row();
-                        let mut sd2 = cur.suppress_dim2;
-                        ui.label("");
-                        if ui.checkbox(&mut sd2, "Suppress dimension line 2 (DIMSD2)").changed() {
-                            action = Some(("dimstyle", json!({ "name": sel, "suppressDim2": sd2, "current": false })));
-                        }
-                        ui.end_row();
-                        // Colours
-                        if let Some(c) = color_picker(ui, "Dim line color (DIMCLRD)", &cur.dim_line_color) {
-                            let v = serde_json::to_value(c).unwrap_or(json!("ByBlock"));
-                            action = Some(("dimstyle", json!({ "name": sel, "dimLineColor": v, "current": false })));
-                        }
-                        ui.end_row();
-                        if let Some(c) = color_picker(ui, "Ext line color (DIMCLRE)", &cur.ext_line_color) {
-                            let v = serde_json::to_value(c).unwrap_or(json!("ByBlock"));
-                            action = Some(("dimstyle", json!({ "name": sel, "extLineColor": v, "current": false })));
-                        }
-                        ui.end_row();
-                        if let Some(c) = color_picker(ui, "Text color (DIMCLRT)", &cur.text_color) {
-                            let v = serde_json::to_value(c).unwrap_or(json!("ByBlock"));
-                            action = Some(("dimstyle", json!({ "name": sel, "textColor": v, "current": false })));
-                        }
-                        ui.end_row();
-                        // Linetypes
-                        let lt_names: Vec<String> =
-                            std::iter::once("ByLayer".to_string()).chain(d.linetypes.iter().map(|l| l.name.clone())).collect();
-                        if let Some(n) = linetype_picker(ui, ("dimstyle", "lt_dim"), "Dim linetype (DIMLTYPE)", &cur.dim_linetype, &lt_names) {
-                            action = Some(("dimstyle", json!({ "name": sel, "dimLinetype": n, "current": false })));
-                        }
-                        ui.end_row();
-                        if let Some(n) = linetype_picker(ui, ("dimstyle", "lt_ex1"), "Ext linetype 1 (DIMLTEX1)", &cur.ext_linetype1, &lt_names) {
-                            action = Some(("dimstyle", json!({ "name": sel, "extLinetype1": n, "current": false })));
-                        }
-                        ui.end_row();
-                        if let Some(n) = linetype_picker(ui, ("dimstyle", "lt_ex2"), "Ext linetype 2 (DIMLTEX2)", &cur.ext_linetype2, &lt_names) {
-                            action = Some(("dimstyle", json!({ "name": sel, "extLinetype2": n, "current": false })));
-                        }
-                        ui.end_row();
-                        let mut se1 = cur.suppress_ext1;
-                        ui.label("");
-                        if ui.checkbox(&mut se1, "Suppress extension line 1 (DIMSE1)").changed() {
-                            action = Some(("dimstyle", json!({ "name": sel, "suppressExt1": se1, "current": false })));
-                        }
-                        ui.end_row();
-                        let mut se2 = cur.suppress_ext2;
-                        ui.label("");
-                        if ui.checkbox(&mut se2, "Suppress extension line 2 (DIMSE2)").changed() {
-                            action = Some(("dimstyle", json!({ "name": sel, "suppressExt2": se2, "current": false })));
-                        }
-                        ui.end_row();
-                        // Lineweights
-                        ui.label("Dim lineweight");
-                        let mut picked_dl = None;
-                        craft_ui::ComboBox::from_id_salt(("dimstyle", "dlw")).selected_text(lweight_name(cur.dim_lineweight as i64)).show_ui(
-                            ui,
-                            |ui| {
-                                for code in LWEIGHTS {
-                                    if ui.selectable_label(*code == cur.dim_lineweight as i64, crate::i18n::t(&lweight_name(*code))).clicked() {
-                                        picked_dl = Some(*code);
-                                    }
-                                }
-                            },
-                        );
-                        if let Some(code) = picked_dl {
-                            action = Some(("dimstyle", json!({ "name": sel, "dimLineweight": code, "current": false })));
-                        }
-                        ui.end_row();
-                        ui.label("Ext lineweight");
-                        let mut picked_el = None;
-                        craft_ui::ComboBox::from_id_salt(("dimstyle", "elw")).selected_text(lweight_name(cur.ext_lineweight as i64)).show_ui(
-                            ui,
-                            |ui| {
-                                for code in LWEIGHTS {
-                                    if ui.selectable_label(*code == cur.ext_lineweight as i64, crate::i18n::t(&lweight_name(*code))).clicked() {
-                                        picked_el = Some(*code);
-                                    }
-                                }
-                            },
-                        );
-                        if let Some(code) = picked_el {
-                            action = Some(("dimstyle", json!({ "name": sel, "extLineweight": code, "current": false })));
-                        }
-                        ui.end_row();
-                        edit(ui, "baselineSpacing", "Baseline spacing (DIMDLI)", cur.baseline_spacing, true);
-                        ui.end_row();
+                // Lines, Symbols & Arrows, Text, Fit, Primary Units, Alternate Units, Tolerances:
+                // edited on a copy, and what changed goes to the style.
+                0..dimtabs::EDIT_TABS => {
+                    let mut w = cur.clone();
+                    egui::ScrollArea::vertical().id_salt(("dimstyle", "tab")).max_height(360.0).auto_shrink([false, true]).show(right, |ui| {
+                        dimtabs::tab(ui, tab, &mut w, "dimstyle", &lists);
                     });
-                    if let Some((k, v)) = pending.pop() {
-                        action = Some(("dimstyle", json!({ "name": sel, k: v, "current": false })));
-                        pending.clear();
-                    }
-                }
-                // Symbols & Arrows
-                1 => {
-                    egui::Grid::new(("dimstyle", "arrows")).num_columns(2).spacing(vec2(10.0, 6.0)).show(right, |ui| {
-                        edit(ui, "arrowSize", "Arrow size (DIMASZ)", cur.arrow_size, true);
-                        ui.end_row();
-                        edit(ui, "tickSize", "Tick size (DIMTSZ)", cur.tick_size, true);
-                        ui.end_row();
-                        let choices = arrow_choices();
-                        let mut picked = None;
-                        ui.label("Arrow (DIMBLK)");
-                        craft_ui::ComboBox::from_id_salt(("dimstyle", "blk"))
-                            .selected_text(if cur.arrow_block.is_empty() { "closedfilled" } else { cur.arrow_block.as_str() })
-                            .show_ui(ui, |ui| {
-                                for c in &choices {
-                                    let on = if cur.arrow_block.is_empty() { *c == "closedfilled" } else { *c == cur.arrow_block };
-                                    if ui.selectable_label(on, *c).clicked() {
-                                        picked = Some((*c).to_string());
-                                    }
-                                }
-                            });
-                        if let Some(v) = picked {
-                            let val = if v == "closedfilled" { "" } else { v.as_str() };
-                            action = Some(("dimstyle", json!({ "name": sel, "arrowBlock": val, "current": false })));
-                        }
-                        ui.end_row();
-                        // Leader arrow (DIMLDRBLK)
-                        let mut ldr = None;
-                        ui.label("Leader arrow (DIMLDRBLK)");
-                        craft_ui::ComboBox::from_id_salt(("dimstyle", "ldr"))
-                            .selected_text(if cur.leader_arrow_block.is_empty() { "closedfilled" } else { cur.leader_arrow_block.as_str() })
-                            .show_ui(ui, |ui| {
-                                for c in &choices {
-                                    let on = if cur.leader_arrow_block.is_empty() { *c == "closedfilled" } else { *c == cur.leader_arrow_block };
-                                    if ui.selectable_label(on, *c).clicked() {
-                                        ldr = Some((*c).to_string());
-                                    }
-                                }
-                            });
-                        if let Some(v) = ldr {
-                            let val = if v == "closedfilled" { "" } else { v.as_str() };
-                            action = Some(("dimstyle", json!({ "name": sel, "leaderArrowBlock": val, "current": false })));
-                        }
-                        ui.end_row();
-                        let mut picked1 = None;
-                        ui.label("First arrow (DIMBLK1)");
-                        craft_ui::ComboBox::from_id_salt(("dimstyle", "blk1"))
-                            .selected_text(if cur.arrow_block1.is_empty() { "(same as DIMBLK)" } else { cur.arrow_block1.as_str() })
-                            .show_ui(ui, |ui| {
-                                if ui.selectable_label(cur.arrow_block1.is_empty(), "(same as DIMBLK)").clicked() {
-                                    picked1 = Some(String::new());
-                                }
-                                for c in &choices {
-                                    if ui.selectable_label(*c == cur.arrow_block1, *c).clicked() {
-                                        picked1 = Some((*c).to_string());
-                                    }
-                                }
-                            });
-                        if let Some(v) = picked1 {
-                            let val = if v == "closedfilled" { "" } else { v.as_str() };
-                            action = Some(("dimstyle", json!({ "name": sel, "arrowBlock1": val, "current": false })));
-                        }
-                        ui.end_row();
-                        let mut picked2 = None;
-                        ui.label("Second arrow (DIMBLK2)");
-                        craft_ui::ComboBox::from_id_salt(("dimstyle", "blk2"))
-                            .selected_text(if cur.arrow_block2.is_empty() { "(same as DIMBLK)" } else { cur.arrow_block2.as_str() })
-                            .show_ui(ui, |ui| {
-                                if ui.selectable_label(cur.arrow_block2.is_empty(), "(same as DIMBLK)").clicked() {
-                                    picked2 = Some(String::new());
-                                }
-                                for c in &choices {
-                                    if ui.selectable_label(*c == cur.arrow_block2, *c).clicked() {
-                                        picked2 = Some((*c).to_string());
-                                    }
-                                }
-                            });
-                        if let Some(v) = picked2 {
-                            let val = if v == "closedfilled" { "" } else { v.as_str() };
-                            action = Some(("dimstyle", json!({ "name": sel, "arrowBlock2": val, "current": false })));
-                        }
-                        ui.end_row();
-                    });
-                    if let Some((k, v)) = pending.pop() {
-                        action = Some(("dimstyle", json!({ "name": sel, k: v, "current": false })));
-                        pending.clear();
-                    }
-                }
-                // Text
-                2 => {
-                    let text_styles: Vec<String> = d.text_styles.iter().map(|s| s.name.clone()).collect();
-                    egui::Grid::new(("dimstyle", "text")).num_columns(2).spacing(vec2(10.0, 6.0)).show(right, |ui| {
-                        edit(ui, "textHeight", "Text height (DIMTXT)", cur.text_height, false);
-                        ui.end_row();
-                        edit(ui, "textGap", "Text gap (DIMGAP)", cur.text_gap, true);
-                        ui.end_row();
-                        // Background fill
-                        ui.label("Text background (DIMTFILL)");
-                        let mut fill = cur.text_fill;
-                        craft_ui::ComboBox::from_id_salt(("dimstyle", "tf"))
-                            .selected_text(match fill {
-                                0 => "None",
-                                1 => "Background",
-                                _ => "Color",
-                            })
-                            .show_ui(ui, |ui| {
-                                for (label, v) in [("None", 0_u8), ("Background", 1), ("Color", 2)] {
-                                    if ui.selectable_label(fill == v, label).clicked() {
-                                        fill = v;
-                                    }
-                                }
-                            });
-                        if fill != cur.text_fill {
-                            action = Some(("dimstyle", json!({ "name": sel, "textFill": fill, "current": false })));
-                        }
-                        ui.end_row();
-                        if fill == 2 {
-                            if let Some(c) = color_picker(ui, "Text fill color (DIMTFILLCLR)", &cur.text_fill_color) {
-                                let v = serde_json::to_value(c).unwrap_or(json!("ByBlock"));
-                                action = Some(("dimstyle", json!({ "name": sel, "textFillColor": v, "current": false })));
-                            }
-                            ui.end_row();
-                        }
-                        ui.label("Text style (DIMTXSTY)");
-                        let mut picked = None;
-                        craft_ui::ComboBox::from_id_salt(("dimstyle", "txsty")).selected_text(cur.text_style.as_str()).show_ui(ui, |ui| {
-                            for s in &text_styles {
-                                if ui.selectable_label(*s == cur.text_style, s).clicked() {
-                                    picked = Some(s.clone());
-                                }
-                            }
-                        });
-                        if let Some(name) = picked {
-                            action = Some(("dimstyle", json!({ "name": sel, "textStyle": name, "current": false })));
-                        }
-                        ui.end_row();
-                        // Placement
-                        let mut tadh = cur.text_above;
-                        ui.label("Text vertical placement (DIMTAD)");
-                        craft_ui::ComboBox::from_id_salt(("dimstyle", "tad"))
-                            .selected_text(match tadh {
-                                0 => "Centered",
-                                1 => "Above",
-                                2 => "Outside",
-                                4 => "JIS",
-                                _ => "Centered",
-                            })
-                            .show_ui(ui, |ui| {
-                                let opts = [("Centered", 0_u8), ("Above", 1), ("Outside", 2), ("JIS", 4)];
-                                for (label, v) in opts {
-                                    if ui.selectable_label(tadh == v, label).clicked() {
-                                        tadh = v;
-                                    }
-                                }
-                            });
-                        if tadh != cur.text_above {
-                            action = Some(("dimstyle", json!({ "name": sel, "textAbove": tadh, "current": false })));
-                        }
-                        ui.end_row();
-                        edit(ui, "decimals", "Precision (DIMDEC)", cur.decimals as f64, true);
-                        ui.end_row();
-                        ui.label("Prefix/suffix (DIMPOST)");
-                        let eid = ui.make_persistent_id(("dimstyle", "post"));
-                        if let Some(txt) = expr_field(ui, eid, &cur.post, None)
-                            && txt != cur.post
-                        {
-                            action = Some(("dimstyle", json!({ "name": sel, "post": txt, "current": false })));
-                        }
-                        ui.end_row();
-                    });
-                    if let Some((k, v)) = pending.pop() {
-                        action = Some(("dimstyle", json!({ "name": sel, k: v, "current": false })));
-                        pending.clear();
-                    }
-                }
-                // Fit
-                3 => {
-                    egui::Grid::new(("dimstyle", "fit")).num_columns(2).spacing(vec2(10.0, 6.0)).show(right, |ui| {
-                        edit(ui, "scale", "Overall scale (DIMSCALE)", cur.scale, true);
-                        ui.end_row();
-                        let mut ann = cur.annotative;
-                        ui.label("");
-                        if ui.checkbox(&mut ann, "Annotative").changed() {
-                            action = Some(("dimstyle", json!({ "name": sel, "annotative": ann, "current": false })));
-                        }
-                        ui.end_row();
-                        ui.label("Fit strategy (DIMATFIT)");
-                        let mut fit = cur.fit;
-                        craft_ui::ComboBox::from_id_salt(("dimstyle", "fit"))
-                            .selected_text(match fit {
-                                0 => "Both",
-                                1 => "Arrows",
-                                2 => "Text",
-                                _ => "Best",
-                            })
-                            .show_ui(ui, |ui| {
-                                for (label, v) in [("Both", 0_u8), ("Arrows", 1), ("Text", 2), ("Best", 3)] {
-                                    if ui.selectable_label(fit == v, label).clicked() {
-                                        fit = v;
-                                    }
-                                }
-                            });
-                        if fit != cur.fit {
-                            action = Some(("dimstyle", json!({ "name": sel, "fit": fit, "current": false })));
-                        }
-                        ui.end_row();
-                        let mut inside = cur.text_inside;
-                        ui.label("");
-                        if ui.checkbox(&mut inside, "Text always inside (DIMTIX)").changed() {
-                            action = Some(("dimstyle", json!({ "name": sel, "textInside": inside, "current": false })));
-                        }
-                        ui.end_row();
-                        let mut sox = cur.suppress_outside_arrows;
-                        ui.label("");
-                        if ui.checkbox(&mut sox, "Suppress outside arrows (DIMSOXD)").changed() {
-                            action = Some(("dimstyle", json!({ "name": sel, "suppressOutsideArrows": sox, "current": false })));
-                        }
-                        ui.end_row();
-                    });
-                    if let Some((k, v)) = pending.pop() {
-                        action = Some(("dimstyle", json!({ "name": sel, k: v, "current": false })));
-                        pending.clear();
-                    }
-                }
-                // Primary Units
-                4 => {
-                    egui::Grid::new(("dimstyle", "units")).num_columns(2).spacing(vec2(10.0, 6.0)).show(right, |ui| {
-                        ui.label("Unit format (DIMLUNIT)");
-                        let mut lu = cur.linear_unit;
-                        craft_ui::ComboBox::from_id_salt(("dimstyle", "lunit"))
-                            .selected_text(match lu {
-                                1 => "Scientific",
-                                2 => "Decimal",
-                                3 => "Engineering",
-                                4 => "Architectural",
-                                5 => "Fractional",
-                                6 => "Windows",
-                                _ => "Decimal",
-                            })
-                            .show_ui(ui, |ui| {
-                                for (label, v) in [
-                                    ("Scientific", 1_u8),
-                                    ("Decimal", 2),
-                                    ("Engineering", 3),
-                                    ("Architectural", 4),
-                                    ("Fractional", 5),
-                                    ("Windows", 6),
-                                ] {
-                                    if ui.selectable_label(lu == v, label).clicked() {
-                                        lu = v;
-                                    }
-                                }
-                            });
-                        if lu != cur.linear_unit {
-                            action = Some(("dimstyle", json!({ "name": sel, "linearUnit": lu, "current": false })));
-                        }
-                        ui.end_row();
-                        edit(ui, "round", "Rounding (DIMRND)", cur.round, true);
-                        ui.end_row();
-                        edit(ui, "linearFactor", "Scale factor (DIMLFAC)", cur.linear_factor, true);
-                        ui.end_row();
-                        // Friendly zero suppression
-                        ui.label("Zero suppression (DIMZIN)");
-                        let mut leading = cur.zero_suppression & 1 != 0;
-                        let mut trailing = cur.zero_suppression & 2 != 0;
-                        let mut feet = cur.zero_suppression & 4 != 0;
-                        let mut inches = cur.zero_suppression & 8 != 0;
-                        ui.horizontal(|ui| {
-                            ui.checkbox(&mut leading, "Leading");
-                            ui.checkbox(&mut trailing, "Trailing");
-                            ui.checkbox(&mut feet, "Zero feet");
-                            ui.checkbox(&mut inches, "Zero inches");
-                        });
-                        let new_z = u8::from(leading) | (u8::from(trailing) * 2) | (u8::from(feet) * 4) | (u8::from(inches) * 8);
-                        if new_z != cur.zero_suppression {
-                            action = Some(("dimstyle", json!({ "name": sel, "zeroSuppression": new_z, "current": false })));
-                        }
-                        ui.end_row();
-                        // Fraction format
-                        ui.label("Fraction format (DIMFRAC)");
-                        let mut frac = cur.fraction_format;
-                        craft_ui::ComboBox::from_id_salt(("dimstyle", "frac"))
-                            .selected_text(match frac {
-                                0 => "Horizontal",
-                                1 => "Diagonal",
-                                _ => "Not stacked",
-                            })
-                            .show_ui(ui, |ui| {
-                                for (label, v) in [("Horizontal", 0_u8), ("Diagonal", 1), ("Not stacked", 2)] {
-                                    if ui.selectable_label(frac == v, label).clicked() {
-                                        frac = v;
-                                    }
-                                }
-                            });
-                        if frac != cur.fraction_format {
-                            action = Some(("dimstyle", json!({ "name": sel, "fractionFormat": frac, "current": false })));
-                        }
-                        ui.end_row();
-                        ui.label("Decimal separator (DIMDSEP)");
-                        let eid = ui.make_persistent_id(("dimstyle", "dsep"));
-                        if let Some(txt) = expr_field(ui, eid, &cur.decimal_separator, None)
-                            && txt != cur.decimal_separator
-                        {
-                            action = Some(("dimstyle", json!({ "name": sel, "decimalSeparator": txt, "current": false })));
-                        }
-                        ui.end_row();
-                    });
-                    if let Some((k, v)) = pending.pop() {
-                        action = Some(("dimstyle", json!({ "name": sel, k: v, "current": false })));
-                        pending.clear();
-                    }
-                }
-                // Alternate Units
-                5 => {
-                    egui::Grid::new(("dimstyle", "alt")).num_columns(2).spacing(vec2(10.0, 6.0)).show(right, |ui| {
-                        let mut on = cur.alt;
-                        ui.label("");
-                        if ui.checkbox(&mut on, "Enable alternate units (DIMALT)").changed() {
-                            action = Some(("dimstyle", json!({ "name": sel, "alt": on, "current": false })));
-                        }
-                        ui.end_row();
-                        edit(ui, "altFactor", "Multiplier (DIMALTF)", cur.alt_factor, true);
-                        ui.end_row();
-                        edit(ui, "altRound", "Rounding (DIMALTRND)", cur.alt_round, true);
-                        ui.end_row();
-                        ui.label("Unit (DIMALTU)");
-                        let mut au = cur.alt_unit;
-                        craft_ui::ComboBox::from_id_salt(("dimstyle", "altu"))
-                            .selected_text(match au {
-                                1 => "Scientific",
-                                2 => "Decimal",
-                                3 => "Engineering",
-                                4 => "Architectural (stacked)",
-                                5 => "Fractional (stacked)",
-                                6 => "Architectural",
-                                7 => "Fractional",
-                                8 => "Windows",
-                                _ => "Decimal",
-                            })
-                            .show_ui(ui, |ui| {
-                                for (label, v) in [
-                                    ("Scientific", 1_u8),
-                                    ("Decimal", 2),
-                                    ("Engineering", 3),
-                                    ("Architectural (stacked)", 4),
-                                    ("Fractional (stacked)", 5),
-                                    ("Architectural", 6),
-                                    ("Fractional", 7),
-                                    ("Windows", 8),
-                                ] {
-                                    if ui.selectable_label(au == v, label).clicked() {
-                                        au = v;
-                                    }
-                                }
-                            });
-                        if au != cur.alt_unit {
-                            action = Some(("dimstyle", json!({ "name": sel, "altUnit": au, "current": false })));
-                        }
-                        ui.end_row();
-                        // Friendly alternate zero-suppression
-                        ui.label("Alt zero suppression (DIMALTZ)");
-                        let mut leading = cur.alt_zero_suppression & 1 != 0;
-                        let mut trailing = cur.alt_zero_suppression & 2 != 0;
-                        let mut feet = cur.alt_zero_suppression & 4 != 0;
-                        let mut inches = cur.alt_zero_suppression & 8 != 0;
-                        ui.horizontal(|ui| {
-                            ui.checkbox(&mut leading, "Leading");
-                            ui.checkbox(&mut trailing, "Trailing");
-                            ui.checkbox(&mut feet, "Zero feet");
-                            ui.checkbox(&mut inches, "Zero inches");
-                        });
-                        let new_az = u8::from(leading) | (u8::from(trailing) * 2) | (u8::from(feet) * 4) | (u8::from(inches) * 8);
-                        if new_az != cur.alt_zero_suppression {
-                            action = Some(("dimstyle", json!({ "name": sel, "altZeroSuppression": new_az, "current": false })));
-                        }
-                        ui.end_row();
-                    });
-                    if let Some((k, v)) = pending.pop() {
-                        action = Some(("dimstyle", json!({ "name": sel, k: v, "current": false })));
-                        pending.clear();
-                    }
-                }
-                // Tolerances
-                6 => {
-                    egui::Grid::new(("dimstyle", "tol")).num_columns(2).spacing(vec2(10.0, 6.0)).show(right, |ui| {
-                        let mut tol = cur.tolerance;
-                        ui.label("");
-                        if ui.checkbox(&mut tol, "Show tolerances (DIMTOL/DIMLIM)").changed() {
-                            action = Some(("dimstyle", json!({ "name": sel, "tolerance": tol, "current": false })));
-                        }
-                        ui.end_row();
-                        edit(ui, "tolPlus", "Upper value (DIMTP)", cur.tol_plus, true);
-                        ui.end_row();
-                        edit(ui, "tolMinus", "Lower value (DIMTM)", cur.tol_minus, true);
-                        ui.end_row();
-                        edit(ui, "tolScale", "Text scale (DIMTFAC)", cur.tol_scale, true);
-                        ui.end_row();
-                        ui.label("Justification (DIMTOLJ)");
-                        let mut tj = cur.tol_just;
-                        craft_ui::ComboBox::from_id_salt(("dimstyle", "tolj"))
-                            .selected_text(match tj {
-                                0 => "Bottom",
-                                1 => "Middle",
-                                2 => "Top",
-                                _ => "Middle",
-                            })
-                            .show_ui(ui, |ui| {
-                                for (label, v) in [("Bottom", 0_u8), ("Middle", 1), ("Top", 2)] {
-                                    if ui.selectable_label(tj == v, label).clicked() {
-                                        tj = v;
-                                    }
-                                }
-                            });
-                        if tj != cur.tol_just {
-                            action = Some(("dimstyle", json!({ "name": sel, "tolJust": tj, "current": false })));
-                        }
-                        ui.end_row();
-                    });
-                    if let Some((k, v)) = pending.pop() {
-                        action = Some(("dimstyle", json!({ "name": sel, k: v, "current": false })));
-                        pending.clear();
+                    let mut body = dimtabs::changes(&cur, &w);
+                    if !body.is_empty() {
+                        body.insert("name".into(), json!(sel));
+                        body.insert("current".into(), json!(false));
+                        action = Some(("dimstyle", Value::Object(body)));
                     }
                 }
                 // Compare
@@ -1302,37 +802,12 @@ fn dim_style(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
                 }
             });
             ui.separator();
-            match ed.tab {
-                0 => {
-                    egui::Grid::new(("dimstyle_edit", "lines")).num_columns(2).spacing(vec2(10.0, 6.0)).show(ui, |ui| {
-                        let id = ui.label("Extension line offset (DIMEXO)").id;
-                        if let Some(v) = num_field(ui, ("edit", "DIMEXO"), ed.working.ext_offset, Some(id)) {
-                            ed.working.ext_offset = v;
-                        }
-                        ui.end_row();
-                        let id = ui.label("Extension beyond dim line (DIMEXE)").id;
-                        if let Some(v) = num_field(ui, ("edit", "DIMEXE"), ed.working.ext_extend, Some(id)) {
-                            ed.working.ext_extend = v;
-                        }
-                        ui.end_row();
-                        let mut sd1 = ed.working.suppress_dim1;
-                        ui.label("");
-                        if ui.checkbox(&mut sd1, "Suppress dimension line 1 (DIMSD1)").changed() {
-                            ed.working.suppress_dim1 = sd1;
-                        }
-                        ui.end_row();
-                        let mut sd2 = ed.working.suppress_dim2;
-                        ui.label("");
-                        if ui.checkbox(&mut sd2, "Suppress dimension line 2 (DIMSD2)").changed() {
-                            ed.working.suppress_dim2 = sd2;
-                        }
-                        ui.end_row();
-                    });
-                }
-                7 => dimstyle_preview(ui, &ed.working),
-                _ => {
-                    ui.label("Edit staged values on other tabs as needed.");
-                }
+            if ed.tab < dimtabs::EDIT_TABS {
+                egui::ScrollArea::vertical().id_salt(("dimstyle_edit", "tab")).max_height(420.0).auto_shrink([false, true]).show(ui, |ui| {
+                    dimtabs::tab(ui, ed.tab, &mut ed.working, "dimstyle_edit", &lists);
+                });
+            } else {
+                dimstyle_preview(ui, &ed.working);
             }
             ui.separator();
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {

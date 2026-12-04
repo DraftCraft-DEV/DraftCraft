@@ -171,6 +171,7 @@ pub enum Icon {
     ZoomFit,
     TextStyle,
     DimStyle,
+    DimUpdate,
     Bold,
     Italic,
     Underline,
@@ -1417,6 +1418,17 @@ fn paint_navigation_controls(pen: &Pen<'_>, icon: Icon, b: Color32, a: Color32, 
             }
             pen.p.add(egui::Shape::line(outline, Stroke::new(pen.w, a)));
             pen.c(17.5, 17.5, 1.5, a);
+        }
+        DimUpdate => {
+            // A dimension, and a circling arrow: its style applied again.
+            pen.l(2.0, 4.0, 2.0, 12.0);
+            pen.l(15.0, 4.0, 15.0, 12.0);
+            pen.l(2.0, 8.0, 15.0, 8.0);
+            pen.arrow_tip(2.0, 8.0, -1.0, 0.0, b);
+            pen.arrow_tip(15.0, 8.0, 1.0, 0.0, b);
+            pen.arc(17.0, 17.5, 4.5, 30.0, 300.0, a);
+            let end = 300.0_f32.to_radians();
+            pen.arrow_tip(17.0 + 4.5 * end.cos(), 17.5 - 4.5 * end.sin(), -end.sin(), -end.cos(), a);
         }
         Close => {
             pen.l(6.0, 6.0, 18.0, 18.0);

@@ -10,7 +10,11 @@ How to write it (see AGENTS.md):
 - Before a release, `cargo xtask version set X.Y.Z` moves the `## Unreleased` lines into `## X.Y.Z`.
 
 ## Unreleased
+
 ### New
+- 3D solids on macOS, Windows and Linux: BOX, WEDGE, CYLINDER, CONE, SPHERE, TORUS, EXTRUDE and REVOLVE make them; UNION, SUBTRACT, INTERSECT, SLICE, FILLETEDGE, CHAMFEREDGE and SOLIDEDIT Shell change them; SECTION, FLATSHOT, INTERFERE and MASSPROP measure and draw them. They sit on the 3D Modeling workspace's ribbon, and VPOINT, 3DORBIT, PLAN, the ViewCube and the visual styles (VSCURRENT: Wireframe, Hidden, Realistic, Conceptual, Shaded, Shaded with edges, Shades of Gray, X-ray) show them in 3D. The web version stays 2D for now.
+- AutoCAD's 3D solids in DWG and DXF files open as solids you can edit, and are saved back as 3DSOLIDs; a solid you didn't change keeps AutoCAD's own description of it.
+- STEP files (.step, .stp) open, import and export as 3D solids, with their parts' placements and colours.
 - DSTV NC files (.nc1) open and import: steel plates, beams, channels, angles, tubes, tees and round bars become 3D solids with their holes, slots, copes and cut-outs, and what the drawing can't show the way the file did is listed. Without 3D, each face is drawn flat.
 - NC1OUT (File ▸ Export NC1 Plate (DSTV), and Output ▸ NC1 Plate on the ribbon) writes a plate drawn as a closed polyline, with the circles and closed polylines inside it as holes and cut-outs, as a DSTV NC file for a cutting machine.
 - SWEEP carries a circle, closed polyline or region along a line, arc, polyline, 3D polyline, spline or helix to make a 3D solid, with Alignment and Base point.
@@ -19,16 +23,39 @@ How to write it (see AGENTS.md):
 - 3D object snaps (3DOSNAP, F4, and the 3D Object Snap button on the status bar) snap to vertices, edge midpoints, face centres and the nearest point on a face in the 3D view, and enter the point with its height.
 - 3DMOVE, 3DROTATE, ROTATE3D, 3DSCALE, MIRROR3D, 3DALIGN and 3DARRAY move, turn, scale, mirror, align and array objects in space, under Modify ▸ 3D Operations, with AutoCAD's prompts and aliases (3M, 3R, 3AL, 3A).
 - LINE takes points in space: type x,y,z or @dx,dy,dz and the line keeps its height.
+
+### Improved
+- A point typed with a height (`x,y,z`) now sets the height of a CIRCLE, ARC or PLINE, and COPY and MOVE carry the height difference between their two points. They used to drop it.
+- In the web version, the workspace menus show 3D Modeling greyed out, with a note that 3D solids are not available there yet.
+
+### Fixed
+- NEW typed at the command line, or a drawing opened by a script or an agent, now shows the drawing instead of leaving the Start page in front of it.
+- Long thin faces of 3D solids, such as a beam's web, are no longer drawn in streaks in the shaded visual styles.
+- MASSPROP gives a region's exact centroid and moments of inertia when it has arcs, the same as AutoCAD (they were measured on a fine polygon before).
+
+## 2.2.5
+
+### New
+- -DIMSTYLE at the command line: Save the current settings as a style, Restore a style (by name or from a dimension), STatus, ? to list the styles, and Apply the current style to dimensions.
+- An Update button on the Annotate tab (Dimensions panel) and "Apply to Selected Dimensions" in the Dimension Style Manager give dimensions a style.
 - TXTEXP (Express Tools): explode TEXT and MTEXT into polylines that follow the glyph outlines, keeping the text's layer and properties. Alias: TXTEXPLODE.
 - User coordinate systems: UCS and UCSICON set, save, restore, rename and delete named UCSs (Origin, 3 Point, Z, View, Object, World, Previous), and points you type, angles, ortho, polar and tracking, snap and grid, DIST, ID, DIMLINEAR, LISP points and `trans`, the status-bar coordinates, the UCS icon and the ViewCube label all follow the current UCS. Frames tilted out of the drawing plane are kept and saved but drawing stays in the World UCS until 3D arrives.
 - The UCS, its saved UCSs and the UCS icon settings are read from and written to DXF files, for model space and for each layout.
 - The menu bar, Quick Access Toolbar, file tabs, status bar and docked palettes are mirrored too in right-to-left languages: File is the rightmost menu, the palettes dock at the left, Undo's arrow points right, and the command line's history lines up on the right.
 - The ribbon runs right to left in Arabic, Hebrew, Persian, Urdu, Pashto and Dhivehi: Home is the rightmost tab, panels and buttons start from the right, and a button's icon sits to the right of its label.
 - Arabic, Hebrew, Persian, Urdu, Pashto and Dhivehi lay the interface out right to left: menus open to the left, window close buttons and scroll bars move to the left, and dialogs line up on the right. The drawing, numbers and what you type at the command line stay left to right.
+- Help panel: press F1, type HELP or a natural question at the command line (e.g. “how do I draw a line”), use Help ▸ DraftCraft Help, or click the toolbar Help button to open a searchable, plain‑English Help. Results show the tool’s icon, a summary, numbered steps, where to find it (command, menu, Tool Sets, ribbon, shortcut), tips, related topics, and a Start button that runs it. The old Command Reference remains available, and HELP is listed there.
+- Blocks palette: browse blocks in the current drawing, a recent list, and other drawings; filter by name, see thumbnails, and insert with explode and on‑screen placement.
+- DIMSTYLE (also D, DST and Format ▸ Dimension Style) opens the Dimension Style Manager: set current, new, modify, override and compare styles, with a live preview and the Lines, Symbols and Arrows, Text, Fit, Primary Units and Tolerances tabs.
+- HATCH opens a Hatch Creation ribbon tab: boundaries, a pattern gallery with live preview, color, background color, transparency, angle, scale, origin, annotative and Match Properties. With the ribbon off, a Hatch Creation window gives the same settings.
+- OBJECTSCALE opens the Annotation Object Scale list to add or delete an object's scales, and Properties shows Annotative, the annotative scale, and the paper and model text heights of annotative text, dimensions and multileaders.
+- Copy and paste work both ways between DraftCraft and AutoCAD LT for Mac, and pasting plain text creates an MTEXT.
+- CETRANSPARENCY sets the transparency of new objects (ByLayer, ByBlock or 0–90), is saved in the drawing and shows in Properties when nothing is selected; the command line also suggests system variables as you type.
+- MBUTTONPAN: with 1 (the default) dragging with the middle button pans; with 0 a middle click opens the object snap menu. Options has a checkbox for it.
 
 ### Improved
-- A point typed with a height (`x,y,z`) now sets the height of a CIRCLE, ARC or PLINE, and COPY and MOVE carry the height difference between their two points. They used to drop it.
-- The workspace menus show 3D Modeling greyed out, with a note that 3D solids are not available in this build yet.
+- The Dimension Style Manager's Primary Units tab now holds Precision (shown as 0.0000 or 1/16 to match the format), a Unit suffix list (inches, feet, mm, cm, m) next to the prefix/suffix field, and a sample of how a length will read.
+- The New, Modify and Override dialogs of the Dimension Style Manager can now change every tab, not only Lines.
 - Binary DXF files from AutoCAD R12 and earlier now open.
 - Opening large DXF files uses much less memory and is faster.
 - The web version downloads the font for your language when you choose it, so Arabic, Hebrew, Persian, Urdu, Pashto, Hindi, Marathi, Nepali, Bengali, Telugu, Tamil, Thai, Lao, Georgian, Japanese and Korean now work in the browser; other languages download nothing, and each font downloads once.
@@ -36,15 +63,26 @@ How to write it (see AGENTS.md):
 - Saving a large drawing as DWG is much faster, because the preview picture stored in the file is no longer drawn at full detail; a text of millions of characters no longer runs out of memory when it is saved as DWG, exported or shown.
 - The ribbon is now fully translated in Persian, Urdu, Pashto and Dhivehi, along with the other labels those languages still showed in English.
 - The ribbon's tab names, panel titles and buttons are now translated in Arabic, Hebrew, French, Russian, Latin American Spanish and Chinese.
+- STRETCH works as in AutoCAD: an arc keeps its bulge, hatch boundaries and leader points inside the crossing window move with the lines, a press-and-drag crossing window starts it directly, and the window is tinted like AutoCAD's.
+- Selection windows follow the cursor exactly, ignoring snaps, grid and ortho; with PICKFIRST off, a selection is cleared when a command starts; and a click anywhere inside a text's box selects it.
+- PDF underlays stay sharp when you zoom in and in plots: the visible part is drawn again at screen or plot resolution.
+- HATCH's Pick Points works on large plans: it looks for the boundary near the click first, so it no longer fails on drawings with thousands of lines.
 
 ### Fixed
-- NEW typed at the command line, or a drawing opened by a script or an agent, now shows the drawing instead of leaving the Start page in front of it.
-- Long thin faces of 3D solids, such as a beam's web, are no longer drawn in streaks in the shaded visual styles.
-- MASSPROP gives a region's exact centroid and moments of inertia when it has arcs, the same as AutoCAD (they were measured on a fine polygon before).
+- Changing a dimension style or the drawing's units now updates the dimensions already in the drawing, including dimensions in DWG and DXF files, which kept their old numbers and units before.
+- In a drawing opened from a DWG or DXF file, new dimensions now follow a change of units (such as Decimal to Fractional on the status bar); they kept the old format before.
+- Switching a drawing to fractional inches no longer rounds dimensions to quarter inches in drawings started as metric: the dimension style takes the drawing's precision (1/16 by default).
+- UPDATE (-DIMSTYLE Apply) now gives dimensions the current style together with its overrides and drops their own overrides, as in AutoCAD.
 - TRIM, EXTEND, FILLET and CHAMFER now work on rays and xlines, as in AutoCAD: trimming an xline leaves a ray (or two), trimming a ray leaves a line or a ray, EXTEND runs a ray's start back to the boundary, and a ray used as a cutting edge only cuts ahead of its start. Before, TRIM did nothing on them.
 - A spline stored by its fit points only, as other programs save one, now opens with the same shape AutoCAD gives it (up to 2 units different before), and a spline you draw through points has that shape too, so it looks the same in AutoCAD after a DWG save.
 - Closed splines drawn through points are built as AutoCAD builds them and keep their shape where they close when a drawing is saved as DXF and opened again.
 - A DXF file whose last section has no ENDSEC no longer gets an extra unknown object from its end-of-file marker, and sections whose SECTION or ENDSEC lines end in spaces are no longer lost.
+- HATCH spline-edge boundaries are preserved through DXF and DWG load/save and render correctly (no conversion to straight segments).
+- Annotative objects keep their authored scale: text, dimensions and multileaders now record and apply the base annotation scale so sizes match on load, display and save.
+- Plot's Apply to Layout keeps everything chosen in the dialog (printer, plot style table, scale and options), so the next plot no longer goes back to the defaults.
+- Tool Sets you hide stay hidden after DraftCraft restarts.
+- Layouts whose paper origin is not 0,0 are no longer drawn and plotted shifted: title blocks line up on screen and in 1:1 plots.
+- Dimensions whose style overrides were saved with a trailing NUL character, as some programs write them, keep their overrides (decimals, arrows, text) when opened.
 
 ## 2.2.4
 
@@ -90,16 +128,6 @@ How to write it (see AGENTS.md):
 
 ### Fixed
 - DraftCraft and CADCraft can be installed side by side on Windows: installing one no longer removes the other or fails with an error. Updating DraftCraft still replaces an earlier DraftCraft.
-
-### Fixed
-- HATCH spline-edge boundaries are preserved through DXF and DWG load/save and render correctly (no conversion to straight segments).
-- Annotative objects keep their authored scale: text, dimensions and multileaders now record and apply the base annotation scale so sizes match on load, display and save.
-
-### New
-- Blocks palette: browse blocks in the current drawing, a recent list, and other drawings; filter by name, see thumbnails, and insert with explode and on‑screen placement.
-
-### New
-- Help panel: press F1, type HELP or a natural question at the command line (e.g. “how do I draw a line”), use Help ▸ DraftCraft Help, or click the toolbar Help button to open a searchable, plain‑English Help. Results show the tool’s icon, a summary, numbered steps, where to find it (command, menu, Tool Sets, ribbon, shortcut), tips, related topics, and a Start button that runs it. The old Command Reference remains available, and HELP is listed there.
 
 ## 2.2.2
 
