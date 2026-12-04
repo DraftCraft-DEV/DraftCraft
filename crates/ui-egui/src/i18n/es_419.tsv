@@ -1883,3 +1883,13 @@
 	World	Universal
 	Z	Z
 	Unnamed	Sin nombre
+	Apply to Selected Dimensions	Aplicar a las cotas seleccionadas
+	The selected dimensions take this style and show its units	Las cotas seleccionadas toman este estilo y muestran sus unidades
+	Select dimensions in the drawing first	Seleccione primero cotas en el dibujo
+	Unit suffix	Sufijo de unidad
+	Sample	Muestra
+	Enter a dimension style option	Ingrese una opción de estilo de cota
+	Enter name for new dimension style	Ingrese el nombre del nuevo estilo de cota
+	That name is already in use, redefine it?	Ese nombre ya está en uso. ¿Redefinirlo?
+	Enter a dimension style name	Ingrese un nombre de estilo de cota
+	Select dimension	Seleccione una cota

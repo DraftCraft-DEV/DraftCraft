@@ -1868,3 +1868,13 @@ menu	CAD Standards	CAD 标准
 	Hatch Library	填充图案库
 	Hatch and Gradient dialog…	填充和渐变对话框…
 	Pick Points	拾取点
+	Apply to Selected Dimensions	应用到选定标注
+	The selected dimensions take this style and show its units	选定的标注使用此样式并显示其单位
+	Select dimensions in the drawing first	请先在图形中选择标注
+	Unit suffix	单位后缀
+	Sample	示例
+	Enter a dimension style option	输入标注样式选项
+	Enter name for new dimension style	输入新标注样式名
+	That name is already in use, redefine it?	该名称已在使用，是否重新定义？
+	Enter a dimension style name	输入标注样式名
+	Select dimension	选择标注

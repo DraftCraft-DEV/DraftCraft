@@ -1883,3 +1883,13 @@
 	World	עולמי
 	Z	Z
 	Unnamed	ללא שם
+	Apply to Selected Dimensions	החל על המידות שנבחרו
+	The selected dimensions take this style and show its units	המידות שנבחרו מקבלות סגנון זה ומציגות את יחידותיו
+	Select dimensions in the drawing first	בחר תחילה מידות בשרטוט
+	Unit suffix	סיומת יחידה
+	Sample	דוגמה
+	Enter a dimension style option	הזן אפשרות של סגנון מידות
+	Enter name for new dimension style	הזן שם לסגנון המידות החדש
+	That name is already in use, redefine it?	השם כבר בשימוש. להגדיר אותו מחדש?
+	Enter a dimension style name	הזן שם של סגנון מידות
+	Select dimension	בחר מידה
