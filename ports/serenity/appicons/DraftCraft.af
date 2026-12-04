@@ -1,0 +1,8 @@
+[App]
+Name=DraftCraft
+Executable=/bin/draftcraft-serenity
+Arguments=--sample
+Description=Open-source 2D drafting with the ribbon you know
+Category=Gra&phics
+WorkingDirectory=/home/anon
+IconPath=/res/icons/32x32/app-draftcraft.png

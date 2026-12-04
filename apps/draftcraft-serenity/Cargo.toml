@@ -1,0 +1,28 @@
+[package]
+name = "draftcraft-serenity"
+description = "DraftCraft on SerenityOS: one LibGUI window showing a drawing, rasterised on the CPU"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version = "1.95"
+publish = false
+
+[package.metadata.layer]
+layer = 6
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "draftcraft-serenity"
+path = "src/main.rs"
+
+[dependencies]
+draftcraft-serenity-gui = { workspace = true }
+draftcraft-ribbon = { workspace = true }
+draftcraft-render = { workspace = true }
+draftcraft-doc = { workspace = true }
+draftcraft-geom = { workspace = true }
+draftcraft-io = { workspace = true }
+draftcraft-engine = { workspace = true }
+draftcraft-color = { workspace = true }

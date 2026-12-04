@@ -20,6 +20,8 @@ draftcraft-doc = { path = "crates/doc" }
 draftcraft-constraints = { path = "crates/constraints" }
 draftcraft-fonts = { path = "crates/fonts" }
 draftcraft-render = { path = "crates/render" }
+draftcraft-ribbon = { path = "crates/ribbon" }
+draftcraft-serenity-gui = { path = "crates/serenity-gui" }
 draftcraft-io = { path = "crates/io" }
 draftcraft-engine = { path = "crates/engine" }
 draftcraft-ui-egui = { path = "crates/ui-egui" }
@@ -79,6 +81,8 @@ arboard = { version = "3.6", default-features = false }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
+# `target_os = "serenity"` is not a value rustc knows on a host build; without this every gate warns.
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("serenity"))'] }
 
 [workspace.lints.clippy]
 cognitive_complexity = "deny"
@@ -105,6 +109,13 @@ debug = 0
 # PDF backends for craft-pdf: pinned to the same reviewed craft-libs revision as craft-pdf itself
 # (Cargo ignores dependency-local patches).
 [patch.crates-io]
+# SerenityOS port (ports/serenity/RUST-STD.md): `std` needs libc declarations that no crates.io
+# release has (rust-lang/libc#5681 is unmerged), so the port resolves `libc` to the 0.2-API fork
+# with `src/unix/serenity/`. `ports/serenity/setup.sh` places it next to this checkout.
+libc = { path = "../cadcraft-port/libc-serenity" }
+# getrandom 0.4 (pulled in by `zip`) has no SerenityOS backend; the vendored copy adds the
+# `getentropy(2)` one (ports/serenity/vendor/getrandom/src/backends/serenity.rs).
+getrandom = { path = "ports/serenity/vendor/getrandom" }
 krilla = { version = "=0.8.2", git = "https://github.com/storytold/craft-libs", rev = "92d392cff132eaf53e13afff77f38b5c11b73aa0" }
 hayro-syntax = { git = "https://github.com/storytold/craft-libs", rev = "92d392cff132eaf53e13afff77f38b5c11b73aa0" }
 hayro-jbig2 = { git = "https://github.com/storytold/craft-libs", rev = "92d392cff132eaf53e13afff77f38b5c11b73aa0" }

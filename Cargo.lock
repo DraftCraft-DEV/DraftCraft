@@ -1385,6 +1385,31 @@ dependencies = [
 ]
 
 [[package]]
+name = "draftcraft-ribbon"
+version = "2.2.4"
+
+[[package]]
+name = "draftcraft-serenity"
+version = "2.2.4"
+dependencies = [
+ "draftcraft-color",
+ "draftcraft-doc",
+ "draftcraft-engine",
+ "draftcraft-geom",
+ "draftcraft-io",
+ "draftcraft-render",
+ "draftcraft-ribbon",
+ "draftcraft-serenity-gui",
+]
+
+[[package]]
+name = "draftcraft-serenity-gui"
+version = "2.2.4"
+dependencies = [
+ "draftcraft-ribbon",
+]
+
+[[package]]
 name = "draftcraft-setup"
 version = "2.2.4"
 dependencies = [
@@ -1406,6 +1431,7 @@ dependencies = [
  "draftcraft-fonts",
  "draftcraft-geom",
  "draftcraft-render",
+ "draftcraft-ribbon",
  "egui",
  "egui-wgpu",
  "egui_extras",
@@ -2037,8 +2063,6 @@ dependencies = [
 [[package]]
 name = "getrandom"
 version = "0.4.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "300e883d756b2e4ec94e02791f39b04b522276138852cfc41d9fb7e904106099"
 dependencies = [
  "cfg-if",
  "js-sys",
@@ -2911,8 +2935,6 @@ checksum = "20870f649af7073d53e38067b2a84312175d56ea15217e1b15bc83506ec50afb"
 [[package]]
 name = "libc"
 version = "0.2.191"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
 
 [[package]]
 name = "libloading"

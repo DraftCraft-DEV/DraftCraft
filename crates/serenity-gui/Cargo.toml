@@ -1,0 +1,20 @@
+[package]
+name = "draftcraft-serenity-gui"
+description = "DraftCraft's SerenityOS frontend support: one LibGUI window over a Rust-painted frame"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version = "1.95"
+
+# Not `workspace = true`: the workspace forbids `unsafe`, and the C ABI to the LibGUI shim is the one
+# deliberate exception (as `serenity-sys` was in the CadCraft port). Everything else in the crate is safe.
+[lints.rust]
+unsafe_code = "allow"
+# `target_os = "serenity"` is not a value rustc knows on a host build; without this every gate warns.
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("serenity"))'] }
+
+[dependencies]
+draftcraft-ribbon = { workspace = true }
+
+[target.'cfg(target_os = "serenity")'.dependencies]
+# nothing extra: the C ABI is declared in ffi.rs and the shim is linked by build.rs
