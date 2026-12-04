@@ -1370,7 +1370,7 @@ dependencies = [
 
 [[package]]
 name = "draftcraft-dstv"
-version = "2.2.4"
+version = "2.2.5"
 
 [[package]]
 name = "draftcraft-dwg"
@@ -1497,7 +1497,7 @@ dependencies = [
 
 [[package]]
 name = "draftcraft-solid"
-version = "2.2.4"
+version = "2.2.5"
 dependencies = [
  "cadmpeg-asm",
  "cadmpeg-core",
