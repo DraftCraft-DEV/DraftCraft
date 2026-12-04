@@ -1699,8 +1699,8 @@ menu	Workspaces	Aree di lavoro
 	Shell	Guscio
 	Fillet Edge	Raccorda spigolo
 	Fillet Edges	Raccorda spigoli
-	Chamfer Edge	Cima spigolo
-	Chamfer Edges	Cima spigoli
+	Chamfer Edge	Smussa spigolo
+	Chamfer Edges	Smussa spigoli
 	Flatshot	Vista piatta
 	Viewpoint	Punto di vista
 	Visual Styles	Stili di visualizzazione

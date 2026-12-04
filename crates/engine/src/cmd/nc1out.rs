@@ -66,7 +66,7 @@ pub fn write_plate(d: &Drawing, outline: Option<Handle>, thickness: f64, info: &
             .max_by(|a, b| area(a).abs().total_cmp(&area(b).abs()))
             .ok_or_else(|| "NC1: draw the plate's outline as a closed polyline".to_string())?,
     };
-    let poly: Vec<Vec2> = outer.iter().map(|v| v.p).collect();
+    let poly: Vec<Vec2> = split_major_arcs(&outer).iter().map(|v| v.p).collect();
     let (min, max) = poly.iter().fold((Vec2::new(f64::MAX, f64::MAX), Vec2::new(f64::MIN, f64::MIN)), |(lo, hi), p| {
         (Vec2::new(lo.x.min(p.x), lo.y.min(p.y)), Vec2::new(hi.x.max(p.x), hi.y.max(p.y)))
     });
@@ -76,7 +76,7 @@ pub fn write_plate(d: &Drawing, outline: Option<Handle>, thickness: f64, info: &
     let contour = |vs: &[PolyVertex], ccw: bool| -> Nc1Contour {
         // The files run an outline counter-clockwise and say each arc by its radius (positive
         // counter-clockwise) on the corner it leaves.
-        let mut vs: Vec<PolyVertex> = vs.to_vec();
+        let mut vs: Vec<PolyVertex> = split_major_arcs(vs);
         let a = area(&vs);
         if (a < 0.0) == ccw {
             vs.reverse();
@@ -261,6 +261,29 @@ impl crate::Interactive for Nc1OutM {
             _ => Ok(Step::Continue),
         }
     }
+}
+
+/// The contour with each arc of more than a half turn cut in two at its middle. The files give an
+/// arc by its radius alone, which a reader takes the shorter way round, so only arcs up to a half
+/// turn can be written as they are.
+fn split_major_arcs(vs: &[PolyVertex]) -> Vec<PolyVertex> {
+    let n = vs.len();
+    let mut out = Vec::with_capacity(n * 2);
+    for (i, v) in vs.iter().enumerate() {
+        let Some(next) = vs.get((i + 1) % n) else { continue };
+        if v.bulge.is_finite() && v.bulge.abs() > 1.0 + 1e-9 {
+            // The arc's middle lies off the chord's middle by half the bulge times the chord,
+            // to the right of the chord for a counter-clockwise arc.
+            let (d, m) = (next.p - v.p, Vec2::new((v.p.x + next.p.x) / 2.0, (v.p.y + next.p.y) / 2.0));
+            let mid = Vec2::new(m.x + v.bulge / 2.0 * d.y, m.y - v.bulge / 2.0 * d.x);
+            let half = (v.bulge.atan() / 2.0).tan();
+            out.push(PolyVertex { bulge: half, ..*v });
+            out.push(PolyVertex { p: mid, bulge: half, start_width: v.end_width, end_width: v.end_width });
+        } else {
+            out.push(*v);
+        }
+    }
+    out
 }
 
 #[cfg(test)]

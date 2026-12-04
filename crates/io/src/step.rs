@@ -47,6 +47,17 @@ pub fn mm_per_unit(d: &Drawing) -> f64 {
         12 => 1e-6,
         13 => 1e-3,
         14 => 100.0,
+        15 => 10_000.0,
+        16 => 100_000.0,
+        17 => 1e12,
+        18 => 1.495_978_707e14,
+        19 => 9.460_730_472_580_8e18,
+        20 => 3.085_677_581_491_367e19,
+        // The US survey units: a foot is 1200/3937 m.
+        21 => 1_200_000.0 / 3937.0,
+        22 => 100_000.0 / 3937.0,
+        23 => 3_600_000.0 / 3937.0,
+        24 => 6_336_000_000.0 / 3937.0,
         _ if d.header.i64("MEASUREMENT", 0) == 1 => 1.0,
         _ => 25.4,
     }
@@ -272,6 +283,23 @@ mod tests {
 
     fn solids(d: &Drawing) -> Vec<&Solid3d> {
         d.model.iter().filter_map(|e| if let EntityKind::Solid3d(s) = &e.kind { Some(s) } else { None }).collect()
+    }
+
+    /// Every insertion unit AutoCAD has, US survey feet among them, has its size; only an
+    /// unknown one falls back to the drawing's measurement system.
+    #[test]
+    fn every_insertion_unit_has_its_size() {
+        let mm = |u: i64| {
+            let mut d = Drawing::new_metric();
+            d.header.set_i64("INSUNITS", u);
+            mm_per_unit(&d)
+        };
+        assert!((mm(21) - 304.800_609_6).abs() < 1e-6, "{}", mm(21));
+        assert!((mm(15) - 10_000.0).abs() < 1e-9);
+        for u in 1..=24 {
+            assert!(mm(u).is_finite() && mm(u) > 0.0, "{u}");
+        }
+        assert!(mm(4) != mm(21) && mm(2) != mm(21));
     }
 
     #[test]

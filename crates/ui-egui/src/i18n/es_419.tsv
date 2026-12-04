@@ -1927,3 +1927,55 @@
 	That name is already in use, redefine it?	Ese nombre ya está en uso. ¿Redefinirlo?
 	Enter a dimension style name	Ingrese un nombre de estilo de cota
 	Select dimension	Seleccione una cota
+# 3D Modeling (ribbon, ViewCube, visual styles, 3D commands): WithShalom (Shalom) with Claude Code (AI-assisted), 2026-12-04; not yet reviewed by a native speaker.
+	3D solids are not available in this build.	Los sólidos 3D no están disponibles en esta versión.
+	3D Modeling	Modelado 3D
+	3D Solid	Sólido 3D
+	Section	Sección
+	Wedge	Cuña
+	Interference Checking	Comprobación de interferencias
+	Slice	Cortar
+	Shell	Vaciado
+	Fillet Edge	Empalmar arista
+	Fillet Edges	Empalmar aristas
+	Chamfer Edge	Chaflanar arista
+	Chamfer Edges	Chaflanar aristas
+	Flatshot	Proyección plana
+	Viewpoint	Punto de vista
+	Visual Styles	Estilos visuales
+	Plan View	Vista en planta
+	3D Views	Vistas 3D
+	Constrained Orbit	Órbita restringida
+	Wireframe	Estructura alámbrica
+	Hidden	Oculto
+	Realistic	Realista
+	Conceptual	Conceptual
+	Shaded	Sombreado
+	Shaded with edges	Sombreado con aristas
+	Shades of Gray	Tonos de gris
+	X-Ray	Rayos X
+	Back	Posterior
+	Bottom	Inferior
+	Front	Frontal
+	NE Isometric	Isométrica NE
+	NW Isometric	Isométrica NO
+	SE Isometric	Isométrica SE
+	SW Isometric	Isométrica SO
+	Custom View	Vista personalizada
+	Hide ViewCube	Ocultar ViewCube
+	Click to view from here; drag to orbit	Haga clic para ver desde aquí; arrastre para orbitar
+	BOTTOM	INFERIOR
+	FRONT	FRONTAL
+	BACK	POSTERIOR
+	LEFT	IZQUIERDA
+	RIGHT	DERECHA
+	Visualize	Visualizar
+	Primitive	Primitivas
+	Views	Vistas
+	3D Move	Mover en 3D
+	3D Rotate	Rotar en 3D
+	Rotate 3D	Rotación 3D
+	3D Scale	Escala 3D
+	3D Mirror	Simetría 3D
+	3D Align	Alinear en 3D
+	3D Array	Matriz 3D

@@ -140,6 +140,8 @@ enum Kind {
 struct PrimM {
     kind: Kind,
     first: Option<Vec2>,
+    /// The height of the first point, when it was typed `x,y,z` (or snapped in 3D).
+    z: f64,
     /// The second corner (BOX, WEDGE) or the radius (the others).
     second: Option<(Vec2, f64)>,
     /// The cone's top radius, when given.
@@ -150,16 +152,16 @@ struct PrimM {
 
 impl PrimM {
     fn new(kind: Kind) -> Self {
-        PrimM { kind, first: None, second: None, top: None, asking_top: false, diameter: false }
+        PrimM { kind, first: None, z: 0.0, second: None, top: None, asking_top: false, diameter: false }
     }
     fn corners(&self) -> bool {
         matches!(self.kind, Kind::Box | Kind::Wedge)
     }
     fn finish(&self, s: &mut Session, third: f64) -> Result<Step> {
         let (Some(a), Some((b, r))) = (self.first, self.second) else { return Ok(Step::Cancel) };
-        let a3 = a.to3(0.0);
+        let a3 = a.to3(self.z);
         let kind = match self.kind {
-            Kind::Box => box_kind(a3, b.to3(third))?,
+            Kind::Box => box_kind(a3, b.to3(self.z + third))?,
             Kind::Wedge => wedge_kind(a3, b, third)?,
             Kind::Cylinder => cylinder_kind(a3, r, third)?,
             Kind::Cone => cone_kind(a3, r, self.top.unwrap_or(0.0), third)?,
@@ -241,6 +243,7 @@ impl Interactive for PrimM {
             (None, _) => {
                 if let Input::Point(p) = i {
                     self.first = Some(p);
+                    self.z = s.point_z.filter(|z| z.is_finite()).unwrap_or(0.0);
                 }
                 Ok(Step::Continue)
             }
@@ -258,7 +261,7 @@ impl Interactive for PrimM {
                 self.diameter = false;
                 self.second = Some((a, v));
                 if self.kind == Kind::Sphere {
-                    s.add_entity(sphere_kind(a.to3(0.0), v)?)?;
+                    s.add_entity(sphere_kind(a.to3(self.z), v)?)?;
                     return Ok(Step::Done);
                 }
                 Ok(Step::Continue)

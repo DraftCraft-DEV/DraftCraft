@@ -1004,11 +1004,13 @@ fn mesh_solid_count(s: &Session) -> usize {
     let Ok(st) = s.state() else { return 0 };
     let d = st.drawing();
     let stores = std::iter::once(&d.model).chain(d.layouts.iter().map(|l| &l.entities)).chain(d.blocks.values().map(|b| &b.entities));
+    // A solid still as it was read from AutoCAD is saved back with AutoCAD's own description.
+    let as_read = |e: &draftcraft_doc::Entity| d.foreign.acis.get(&e.handle).is_some_and(|src| src.read == e.kind);
     let as_mesh = |e: &draftcraft_doc::Entity| match &e.kind {
         #[cfg(feature = "solids")]
-        draftcraft_doc::EntityKind::Solid3d(so) => !super::solids::saves_as_acis(so),
+        draftcraft_doc::EntityKind::Solid3d(so) => !as_read(e) && !super::solids::saves_as_acis(so),
         #[cfg(not(feature = "solids"))]
-        draftcraft_doc::EntityKind::Solid3d(_) => true,
+        draftcraft_doc::EntityKind::Solid3d(_) => !as_read(e),
         _ => false,
     };
     stores.map(|st| st.iter().filter(|e| as_mesh(e)).count()).sum()

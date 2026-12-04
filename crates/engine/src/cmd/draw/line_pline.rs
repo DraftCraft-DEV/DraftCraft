@@ -459,4 +459,17 @@ mod tests_3d {
         s.execute("line", &json!({"points": ["0,0", "@10<0", "5,5,9"]})).unwrap();
         assert_eq!(lines(&s), vec![(Vec3::new(0.0, 0.0, 0.0), Vec3::new(10.0, 0.0, 0.0)), (Vec3::new(10.0, 0.0, 0.0), Vec3::new(5.0, 5.0, 9.0))]);
     }
+
+    /// `@dx,dy,dz` counts from the last point's height, not from the last point typed with one:
+    /// a plan point between them sets it back to 0.
+    #[test]
+    fn a_relative_height_counts_from_the_last_point() {
+        let mut s = Session::new();
+        s.cmdline("line 0,0,10 5,0,10").unwrap();
+        s.cmdline("").unwrap();
+        s.cmdline("line 20,0 @5,0,0").unwrap();
+        s.cmdline("").unwrap();
+        let last = lines(&s).last().copied();
+        assert_eq!(last, Some((Vec3::new(20.0, 0.0, 0.0), Vec3::new(25.0, 0.0, 0.0))));
+    }
 }

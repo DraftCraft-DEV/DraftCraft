@@ -1888,3 +1888,55 @@ menu	CAD Standards	CAD 標準
 	That name is already in use, redefine it?	該名稱已在使用中，要重新定義嗎？
 	Enter a dimension style name	輸入標註型式名稱
 	Select dimension	選擇標註
+# 3D Modeling (ribbon, ViewCube, visual styles, 3D commands): WithShalom (Shalom) with Claude Code (AI-assisted), 2026-12-04; not yet reviewed by a native speaker.
+	3D solids are not available in this build.	此版本不提供三維實體。
+	3D Modeling	三維建模
+	3D Solid	三維實體
+	Section	截面
+	Wedge	楔體
+	Interference Checking	干涉檢查
+	Slice	剖切
+	Shell	抽殼
+	Fillet Edge	圓角邊
+	Fillet Edges	圓角邊
+	Chamfer Edge	倒角邊
+	Chamfer Edges	倒角邊
+	Flatshot	平面攝影
+	Viewpoint	視點
+	Visual Styles	視覺樣式
+	Plan View	平面視圖
+	3D Views	三維視圖
+	Constrained Orbit	受約束的動態觀察
+	Wireframe	線框
+	Hidden	隱藏
+	Realistic	真實
+	Conceptual	概念
+	Shaded	著色
+	Shaded with edges	帶邊緣著色
+	Shades of Gray	灰度
+	X-Ray	X 光
+	Back	後視
+	Bottom	仰視
+	Front	前視
+	NE Isometric	東北等軸測
+	NW Isometric	西北等軸測
+	SE Isometric	東南等軸測
+	SW Isometric	西南等軸測
+	Custom View	自訂視圖
+	Hide ViewCube	隱藏 ViewCube
+	Click to view from here; drag to orbit	按一下從此處檢視；拖曳以動態觀察
+	BOTTOM	仰視
+	FRONT	前視
+	BACK	後視
+	LEFT	左視
+	RIGHT	右視
+	Visualize	視覺化
+	Primitive	圖元
+	Views	視圖
+	3D Move	三維移動
+	3D Rotate	三維旋轉
+	Rotate 3D	三維旋轉（舊）
+	3D Scale	三維縮放
+	3D Mirror	三維鏡像
+	3D Align	三維對齊
+	3D Array	三維陣列
