@@ -262,6 +262,7 @@ const SOLID_TABS: &[RibbonTab] = &[
                     Large(d(Icon::Box3d, "box", "Box", PRIMITIVE_MORE)),
                     Large(d(Icon::Extrude, "extrude", "Extrude", SWEEP_MORE)),
                     Icons(&[b(Icon::Revolve, "revolve", "Revolve"), b(Icon::Cylinder, "cylinder", "Cylinder"), b(Icon::Sphere, "sphere", "Sphere")]),
+                    Large(b(Icon::PressPull, "presspull", "Presspull")),
                 ],
             },
             RibbonPanel {
@@ -307,7 +308,14 @@ const SOLID_TABS: &[RibbonTab] = &[
                     Icons(&[b(Icon::Wedge, "wedge", "Wedge"), b(Icon::Torus, "torus", "Torus")]),
                 ],
             },
-            RibbonPanel { title: "Solid", cols: &[Large(b(Icon::Extrude, "extrude", "Extrude")), Large(b(Icon::Revolve, "revolve", "Revolve"))] },
+            RibbonPanel {
+                title: "Solid",
+                cols: &[
+                    Large(b(Icon::Extrude, "extrude", "Extrude")),
+                    Large(b(Icon::Loft, "loft", "Loft")),
+                    Icons(&[b(Icon::Revolve, "revolve", "Revolve"), b(Icon::Sweep, "sweep", "Sweep"), b(Icon::PressPull, "presspull", "Presspull")]),
+                ],
+            },
             RibbonPanel {
                 title: "Boolean",
                 cols: &[
@@ -407,7 +415,8 @@ const PRIMITIVE_MORE: &[Tool] = &[
     (Icon::Torus, "torus", "Torus"),
 ];
 #[cfg(feature = "solids")]
-const SWEEP_MORE: &[Tool] = &[(Icon::Extrude, "extrude", "Extrude"), (Icon::Revolve, "revolve", "Revolve")];
+const SWEEP_MORE: &[Tool] =
+    &[(Icon::Extrude, "extrude", "Extrude"), (Icon::Loft, "loft", "Loft"), (Icon::Revolve, "revolve", "Revolve"), (Icon::Sweep, "sweep", "Sweep")];
 #[cfg(feature = "solids")]
 const BOOLEAN_MORE: &[Tool] =
     &[(Icon::Union, "union", "Union"), (Icon::Subtract, "subtract", "Subtract"), (Icon::Intersect, "intersect", "Intersect")];
@@ -840,7 +849,11 @@ const TABS: &[RibbonTab] = &[
                 title: "Export to DWF/PDF",
                 cols: &[
                     Large(b(Icon::Export, "exportpdf", "Export PDF")),
-                    Small(&[b(Icon::Export, "export", "Export"), b(Icon::Publish, "publish", "Batch Plot")]),
+                    Small(&[
+                        b(Icon::Export, "export", "Export"),
+                        b(Icon::Publish, "publish", "Batch Plot"),
+                        b(Icon::Nc1Plate, "nc1out", "NC1 Plate"),
+                    ]),
                 ],
             },
         ],

@@ -32,6 +32,7 @@ mod mleader_content;
 mod mleader_edit;
 mod modify;
 mod modify3d;
+mod nc1out;
 mod pointcloud;
 mod ucs;
 pub mod underlay;
@@ -217,6 +218,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
         v.extend(layer::specs());
         v.extend(layout::specs());
         v.extend(exchange::specs());
+        v.extend(nc1out::specs());
         v.extend(image::specs());
         v.extend(underlay::specs());
         v.extend(imageops::specs());

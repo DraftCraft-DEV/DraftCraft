@@ -206,6 +206,14 @@ pub enum Icon {
     Torus,
     Extrude,
     Revolve,
+    /// SWEEP, LOFT and PRESSPULL.
+    Sweep,
+    Loft,
+    PressPull,
+    /// 3DOSNAP: 3D object snaps.
+    Osnap3d,
+    /// NC1OUT: a steel plate written for a cutting machine.
+    Nc1Plate,
     Union,
     Subtract,
     Intersect,
@@ -432,6 +440,42 @@ fn paint_solid_tools(pen: &Pen<'_>, icon: Icon, b: Color32, a: Color32) {
             pen.poly(&[(9.0, 16.0), (14.0, 16.0), (14.0, 8.0), (9.0, 8.0)], true, b);
             pen.arc(6.0, 12.0, 13.0, -40.0, 40.0, a);
             pen.arrow_tip(15.9, 3.6, -0.6, -0.8, a);
+        }
+        Sweep => {
+            // A circle carried along a curved path.
+            pen.c(6.0, 17.0, 3.0, a);
+            pen.arc(14.0, 17.0, 8.0, 0.0, 90.0, b);
+            pen.arc(14.0, 17.0, 11.0, 20.0, 80.0, b.gamma_multiply(0.6));
+            pen.c(14.0, 6.5, 3.0, a);
+            pen.arrow_tip(19.0, 7.5, 0.7, 0.7, a);
+        }
+        Loft => {
+            // Three sections, small to large, joined by their sides.
+            pen.poly(&[(9.0, 4.0), (15.0, 4.0), (16.5, 6.0), (10.5, 6.0)], true, a);
+            pen.poly(&[(6.0, 11.0), (17.0, 11.0), (19.0, 13.5), (8.0, 13.5)], true, a);
+            pen.poly(&[(3.0, 18.0), (18.0, 18.0), (21.0, 21.0), (6.0, 21.0)], true, a);
+            pen.poly(&[(9.0, 4.0), (6.0, 11.0), (3.0, 18.0)], false, b);
+            pen.poly(&[(16.5, 6.0), (19.0, 13.5), (21.0, 21.0)], false, b);
+        }
+        PressPull => {
+            // A face of a box pulled up, with the arrow it moves along.
+            iso_box(pen, 10.0, 21.0, 8.0, 5.0, 6.0, b);
+            pen.poly(&[(2.0, 10.0), (10.0, 10.0), (18.0, 7.0), (10.0, 7.0)], true, a);
+            pen.la(10.0, 9.0, 10.0, 2.5);
+            pen.arrow_tip(10.0, 1.5, 0.0, -1.0, a);
+        }
+        Nc1Plate => {
+            // A plate with two holes, and the arrow out to the machine.
+            pen.poly(&[(3.0, 9.0), (15.0, 9.0), (15.0, 21.0), (3.0, 21.0)], true, b);
+            pen.c(7.0, 13.0, 1.6, a);
+            pen.c(11.0, 17.0, 1.6, a);
+            pen.la(14.0, 5.0, 21.0, 5.0);
+            pen.arrow_tip(22.0, 5.0, 1.0, 0.0, a);
+        }
+        Osnap3d => {
+            // A vertex marker on the corner of a box.
+            iso_box(pen, 12.0, 21.0, 8.0, 5.0, 8.0, b);
+            pen.rect(9.0, 5.0, 6.0, 6.0, a);
         }
         Union | Subtract | Intersect => {
             let (c1, c2) = match icon {

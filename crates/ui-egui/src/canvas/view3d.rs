@@ -72,6 +72,8 @@ pub(crate) struct Scene {
     /// Mesh edges inside one face of a solid, with the two triangles beside them: drawn as a
     /// silhouette when one triangle faces the viewer and the other does not.
     smooth: Vec<(Vec3, Vec3, u32, u32)>,
+    /// Where the 3D object snaps can land (3DOSNAP).
+    snaps: Vec<super::snap3d::Snap3>,
 }
 
 fn rgb(c: Color32) -> Rgb {
@@ -194,7 +196,8 @@ impl Scene {
         for p in &list.prims {
             colors.entry(p.handle).or_insert((p.color, p.aci7));
         }
-        let mut scene = Scene { key, segs: Vec::new(), fills: Vec::new(), tris: Vec::new(), solids: Vec::new(), smooth: Vec::new() };
+        let mut scene =
+            Scene { key, segs: Vec::new(), fills: Vec::new(), tris: Vec::new(), solids: Vec::new(), smooth: Vec::new(), snaps: Vec::new() };
         let mut solid_handles = std::collections::HashSet::new();
         let mut placed: Vec<(Handle, Solid3d)> = Vec::new();
         if let Some(st) = d.space(&Space::Model) {
@@ -222,6 +225,7 @@ impl Scene {
                 // Weld corners by position, so triangles of one face find their neighbours even
                 // when the mesh repeats corners.
                 let mut edges: HashMap<([i64; 3], [i64; 3]), (u32, u32)> = HashMap::new();
+                let mut snap_faces: Vec<([Vec3; 3], u32)> = Vec::new();
                 let quant = |p: Vec3| {
                     let q = |v: f64| (v * 1e7).round() as i64;
                     [q(p.x), q(p.y), q(p.z)]
@@ -236,6 +240,7 @@ impl Scene {
                     let n = (p[1] - p[0]).cross(p[2] - p[0]).normalized();
                     let Ok(ti) = u32::try_from(scene.tris.len()) else { break };
                     scene.tris.push(Tri { p, n, solid: index });
+                    snap_faces.push((p, *face));
                     for (i, j) in [(0, 1), (1, 2), (2, 0)] {
                         let (a, b) = (quant(p[i]), quant(p[j]));
                         let k = if a < b { (a, b) } else { (b, a) };
@@ -245,6 +250,8 @@ impl Scene {
                         }
                     }
                 }
+                let wires: Vec<Vec<Vec3>> = so.look.wires.iter().map(|w| w.iter().map(|q| so.world(*q)).collect()).collect();
+                super::snap3d::solid_snaps(&wires, &snap_faces, &mut scene.snaps);
             }
         }
         // Objects off the XY plane: lifted to their height, or drawn from their own edges and
@@ -266,6 +273,7 @@ impl Scene {
                         spatial.insert(e.handle);
                         let (color, aci7) = colors.get(&e.handle).copied().unwrap_or((Rgb(255, 255, 255), true));
                         scene.add_wire(e.handle, &w, color, aci7);
+                        scene.add_wire_snaps(e, &w);
                     }
                 }
             }
@@ -305,6 +313,40 @@ impl Scene {
 }
 
 impl Scene {
+    /// The 3D snap points of an object drawn in space: the ends of its lines, every corner of
+    /// a 3D polyline, and the corners of its faces.
+    fn add_wire_snaps(&mut self, e: &draftcraft_doc::Entity, w: &Wire3d) {
+        use draftcraft_engine::snap::mode3d;
+        let mut push = |p: Vec3, kind: u32| {
+            if self.snaps.len() < super::snap3d::MAX_SNAPS && p.is_finite() {
+                self.snaps.push(super::snap3d::Snap3 { p, kind });
+            }
+        };
+        if let EntityKind::Polyline3d(pl) = &e.kind {
+            for p in &pl.points {
+                push(*p, mode3d::VERTEX);
+            }
+            for s in pl.points.windows(2) {
+                push((s[0] + s[1]) * 0.5, mode3d::MIDPOINT);
+            }
+            return;
+        }
+        for l in &w.lines {
+            if let (Some(a), Some(b)) = (l.first(), l.last()) {
+                push(*a, mode3d::VERTEX);
+                push(*b, mode3d::VERTEX);
+                if l.len() == 2 {
+                    push((*a + *b) * 0.5, mode3d::MIDPOINT);
+                }
+            }
+        }
+        for f in &w.faces {
+            for p in f {
+                push(*p, mode3d::VERTEX);
+            }
+        }
+    }
+
     /// An object drawn from its own edges and faces. With faces it draws like a solid (shaded,
     /// hiding what is behind it); edges alone draw like 2D objects.
     fn add_wire(&mut self, handle: Handle, w: &Wire3d, color: Rgb, aci7: bool) {
@@ -634,15 +676,64 @@ pub(super) fn show(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, resp: &egui:
     draw_axes(&painter, &pr, rect, t.text);
     super::view3d_overlay::show(app, ui, rect, &v, ORBIT_PER_POINT);
 
+    // ---- 3D object snaps ----
+    let wants_point = app.session.current_prompt().is_some_and(|p| p.accept.point && !p.accept.select);
+    let snapped = match hover {
+        Some(at) if inside && wants_point && !orbiting_cmd => snap_at(app, &scene, painted.occ.as_deref(), &pr, at),
+        _ => None,
+    };
+    if let Some(s) = snapped {
+        let q = pr.screen(s.p);
+        let color = Color32::from_rgb(0xff, 0xc4, 0x00);
+        super::snap3d::marker(&painter, q, s.kind, color);
+        painter.text(
+            q + egui::vec2(10.0, 10.0),
+            egui::Align2::LEFT_TOP,
+            crate::i18n::t(super::snap3d::label(s.kind)),
+            egui::FontId::proportional(12.0),
+            color,
+        );
+    }
+
     // ---- clicks ----
     if inside
         && resp.clicked()
         && !orbiting_cmd
         && let Some(at) = hover
     {
-        click(app, &scene, painted.occ.as_deref(), &pr, &v, at);
+        match snapped {
+            // A point in space: its height goes with it, as a typed x,y,z does.
+            Some(s) => {
+                app.session.point_z = Some(s.p.z);
+                let r = app.session.input(Input::Point(s.p.xy()));
+                app.session.point_z = None;
+                if let Err(e) = r {
+                    app.session.echo(e.to_string());
+                }
+            }
+            None => click(app, &scene, painted.occ.as_deref(), &pr, &v, at),
+        }
     }
     true
+}
+
+/// The 3D object snap under the cursor at `at`, if 3D snaps are on.
+fn snap_at(app: &CadApp, scene: &Scene, occ: Option<&Occluders>, pr: &Proj, at: Pos2) -> Option<super::snap3d::Snap3> {
+    let osmode3d = app.session.settings.osmode3d;
+    let face_under = || {
+        let (_, i) = occ?.nearest(at)?;
+        let t = scene.tris.get(i as usize)?;
+        let s = t.p.map(|p| pr.screen(p));
+        let (a, b, c) = (s[0], s[1], s[2]);
+        let den = (b - a).x * (c - a).y - (b - a).y * (c - a).x;
+        if den.abs() < 1e-12 {
+            return None;
+        }
+        let u = ((at - a).x * (c - a).y - (at - a).y * (c - a).x) / den;
+        let w = ((b - a).x * (at - a).y - (b - a).y * (at - a).x) / den;
+        Some(t.p[0] + (t.p[1] - t.p[0]) * f64::from(u) + (t.p[2] - t.p[0]) * f64::from(w))
+    };
+    super::snap3d::pick(&scene.snaps, osmode3d, at, 10.0, |p| (pr.screen(p), pr.depth(p)), |q, z| occ.is_some_and(|o| o.hidden(q, z)), face_under)
 }
 
 /// What a repaint of the 3D view draws, kept until the drawing, the view, the canvas or the

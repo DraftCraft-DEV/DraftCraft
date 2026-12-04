@@ -1883,3 +1883,35 @@ menu	Workspaces	Aree di lavoro
 	World	Globale
 	Z	Z
 	Unnamed	Senza nome
+	Presspull	Premi/Trascina
+	3D Object Snap	Snap ad oggetto 3D
+	3D Object Snap (F4)	Snap ad oggetto 3D (F4)
+	Vertex	Vertice
+	Midpoint on edge	Punto medio sullo spigolo
+	Center of face	Centro della faccia
+	Knot	Nodo
+	Nearest to face	Vicino alla faccia
+	Alignment	Allineamento
+	Twist	Torsione
+	Guides	Guide
+	Path	Percorso
+	Cross sections only	Solo sezioni trasversali
+	Ruled	Rigata
+	Smooth fit	Adattamento uniforme
+	Enter value	Immettere un valore
+	Specify the point	Specificare il punto
+	Select objects to sweep	Selezionare gli oggetti da sottoporre a sweep
+	Select sweep path or	Selezionare il percorso di sweep o
+	Specify extrusion height	Specificare l'altezza di estrusione
+	Select object or bounded area	Selezionare un oggetto o un'area delimitata
+	Surface fit between cross sections	Adattamento della superficie tra le sezioni
+	Align sweep object perpendicular to path before sweep	Allineare l'oggetto perpendicolarmente al percorso prima dello sweep
+	Select cross sections in lofting order or	Selezionare le sezioni trasversali nell'ordine del loft o
+	No solid face or closed area there.	Nessuna faccia di solido o area chiusa in quel punto.
+	Export NC1 Plate (DSTV)...	Esporta piastra NC1 (DSTV)...
+	NC1 Plate	Piastra NC1
+	DSTV steel part (NC1)	Pezzo in acciaio DSTV (NC1)
+	DSTV steel parts (NC1, NC)	Pezzi in acciaio DSTV (NC1, NC)
+	Enter NC1 file name	Immettere il nome del file NC1
+	Specify plate thickness	Specificare lo spessore della piastra
+	Select the plate outline <largest closed polyline>	Selezionare il contorno della piastra <polilinea chiusa più grande>

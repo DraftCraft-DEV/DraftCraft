@@ -6,6 +6,11 @@ use super::{Deserialize, Serialize, Vec2, snap};
 #[serde(default, rename_all = "camelCase")]
 pub struct Settings {
     pub osmode: u32,
+    /// 3DOSMODE: the 3D object snaps ([`crate::snap::mode3d`]): bit 1 turns them all off
+    /// (F4), then Vertex, Midpoint on edge, Center of face, Knot, Perpendicular and Nearest to
+    /// face. AutoCAD's default, 11: off, with Vertex and Center of face chosen.
+    #[serde(rename = "osmode3d")]
+    pub osmode3d: u32,
     pub orthomode: bool,
     pub polarmode: bool,
     /// POLARANG (radians).
@@ -153,6 +158,7 @@ impl Default for Settings {
     fn default() -> Self {
         Settings {
             osmode: 4133,
+            osmode3d: crate::snap::mode3d::DEFAULT,
             orthomode: false,
             polarmode: true,
             polarang: std::f64::consts::FRAC_PI_2,

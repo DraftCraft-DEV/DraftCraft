@@ -33,6 +33,9 @@ rstar = { version = "0.13", default-features = false }
 # reads the browser's clock in the web build.
 chrono = { workspace = true, features = ["clock", "wasmbind"] }
 
+# DSTV NC files: NC1OUT writes plates with the reader/writer the NC1 plugins share (L0).
+draftcraft-dstv = { workspace = true }
+
 [features]
 # 3D solids: BOX, EXTRUDE, UNION of solids, FLATSHOT and the rest (docs/solids.md). Off, the
 # engine is exactly as without solids.

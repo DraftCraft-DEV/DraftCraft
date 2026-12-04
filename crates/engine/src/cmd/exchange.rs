@@ -40,7 +40,7 @@ pub fn specs() -> Vec<CommandSpec> {
         CommandSpec::new("import", "Import...", run_import)
             .menu(&["File", "Import..."])
             .alias(&["imp"])
-            .params("{path | data: base64, name?: \"x.dwg\"} (DXF or DWG; with 3D solids also STEP, .step or .stp, whose solids come in at the drawing's units), at?: [x,y] (default 0,0), scale?: (default 1) → {imported, handles, layers, styles, blocks, notes}"),
+            .params("{path | data: base64, name?: \"x.dwg\"} (DXF or DWG; DSTV NC files, .nc1, a steel plate or profile in millimetres brought to the drawing's units; with 3D solids also STEP, .step or .stp, whose solids come in at the drawing's units), at?: [x,y] (default 0,0), scale?: (default 1) → {imported, handles, layers, styles, blocks, notes}"),
         CommandSpec::new("export", "Export...", run_export)
             .menu(&["File", "Export..."])
             .alias(&["exp"])
@@ -90,7 +90,7 @@ fn extension(path: &str) -> String {
 }
 
 /// Write `bytes` to `path` through a temporary file, so a failed write keeps the old file.
-fn write_file(cmd: &str, path: &str, bytes: &[u8]) -> Result<()> {
+pub(super) fn write_file(cmd: &str, path: &str, bytes: &[u8]) -> Result<()> {
     #[cfg(not(target_arch = "wasm32"))]
     {
         // Exclusively create a fresh temporary file and rename it into place so a planted
@@ -182,6 +182,23 @@ fn run_import(s: &mut Session, p: &Value) -> Result<Value> {
     } else {
         scale
     };
+    // A DSTV NC file's part is in millimetres too: its solid scaled in 3D, or its faces drawn
+    // flat scaled in plan, to the drawing's units.
+    let scale = if is_nc1_name(&name) {
+        let mm = |d: &Drawing| 25.4 / super::underlay::units_per_inch(d);
+        let k = scale * mm(&src) / mm(s.doc()?);
+        #[cfg(feature = "solids")]
+        if src.model.iter().any(|e| matches!(e.kind, EntityKind::Solid3d(_))) {
+            solids_scaled(&mut src, k);
+            1.0
+        } else {
+            k
+        }
+        #[cfg(not(feature = "solids"))]
+        k
+    } else {
+        scale
+    };
     let notes = src.read_notes.clone();
     let mut r = import_drawing(s, &src, at, scale, &file)?;
     if !notes.is_empty()
@@ -190,6 +207,11 @@ fn run_import(s: &mut Session, p: &Value) -> Result<Value> {
         o.insert("notes".into(), json!(notes));
     }
     Ok(r)
+}
+
+/// Whether a file name is a DSTV NC file's (`.nc1`, `.nc`).
+fn is_nc1_name(name: &str) -> bool {
+    matches!(extension(name).as_str(), "nc1" | "nc")
 }
 
 /// Whether a file name is a STEP file's (`.step`, `.stp`).

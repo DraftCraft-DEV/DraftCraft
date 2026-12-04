@@ -176,6 +176,9 @@ impl Seg {
             Seg::Arc { center, radius, start, sweep } => Seg::Arc { center, radius, start: start + sweep, sweep: -sweep },
         }
     }
+    pub(crate) fn to_rec_pub(self) -> Result<rec::Seg2> {
+        self.to_rec()
+    }
     fn to_rec(self) -> Result<rec::Seg2> {
         Ok(match self {
             Seg::Line { a, b } => rec::Seg2::Line { a: v2(a, "a profile point")?, b: v2(b, "a profile point")? },
@@ -338,8 +341,17 @@ pub fn extrude(frame: &Frame, profile: &Profile, height: f64, taper: f64) -> Res
         return Err(err("the taper angle must be between -90 and 90 degrees"));
     }
     if taper == 0.0 {
-        let region = profile.to_region()?;
         let (a, b) = if height > 0.0 { (0.0, height) } else { (height, 0.0) };
+        // With holes: the outer loop extruded alone and each hole cut away. The kernel proves a
+        // prism valid by its volume, which takes long for many curved walls; a cut needs no
+        // proof, so a plate with 24 holes takes a seventh of the time. Holes that overlap or
+        // touch are fine this way too. Where a cut fails, the profile is extruded whole.
+        if !profile.holes.is_empty() {
+            if let Ok(body) = extrude_then_cut(frame, &plane, profile, a, b) {
+                return Ok(vec![body]);
+            }
+        }
+        let region = profile.to_region()?;
         return Ok(vec![Body(ops::prism::extrude_planar_regions(&plane, &[region], a, b)?)]);
     }
     // Drafted: the outer loop leans in (the kernel's positive draft), each hole the other way
@@ -355,6 +367,44 @@ pub fn extrude(frame: &Frame, profile: &Profile, height: f64, taper: f64) -> Res
         body = ops::boolean::boolean(body, cut, ops::BooleanOp::Subtract)?.ok_or_else(|| err("the holes leave no solid"))?;
     }
     Ok(vec![Body(body)])
+}
+
+/// A full circle drawn as one or two arcs: its centre and radius.
+fn full_circle(segs: &[Seg]) -> Option<(Vec2, f64)> {
+    let mut first: Option<(Vec2, f64)> = None;
+    let mut turned = 0.0;
+    for s in segs {
+        let Seg::Arc { center, radius, sweep, .. } = *s else { return None };
+        match first {
+            None => first = Some((center, radius)),
+            Some((c, r)) if c.dist(center) <= 1e-9 * (1.0 + r) && (r - radius).abs() <= 1e-9 * (1.0 + r) => {}
+            Some(_) => return None,
+        }
+        turned += sweep;
+    }
+    first.filter(|_| (turned.abs() - std::f64::consts::TAU).abs() <= 1e-9)
+}
+
+/// The profile's outer loop extruded from `a` to `b`, then each hole cut through it (a circle
+/// as a cylinder, any other hole as its own prism), the cutters running past both caps.
+fn extrude_then_cut(frame: &Frame, plane: &rec::Plane, profile: &Profile, a: f64, b: f64) -> Result<Body> {
+    let outer = Profile { outer: profile.outer.clone(), holes: Vec::new() }.to_region()?;
+    let mut body = Body(ops::prism::extrude_planar_regions(plane, &[outer], a, b)?);
+    let over = (b - a) * 0.25 + 1e-3;
+    // The plane's own unit axes: the profile's coordinates are measured along them.
+    let (x, y) = (unit(frame.x).ok_or_else(|| err("the plane needs axes"))?, unit(frame.y).ok_or_else(|| err("the plane needs axes"))?);
+    let n = x.cross(y);
+    for hole in &profile.holes {
+        let cutter = match full_circle(hole) {
+            Some((c, r)) => cylinder(frame.origin + x * c.x + y * c.y + n * (a - over), n, r, b - a + 2.0 * over)?,
+            None => {
+                let region = Profile { outer: hole.clone(), holes: Vec::new() }.to_region()?;
+                Body(ops::prism::extrude_planar_regions(plane, &[region], a - over, b + over)?)
+            }
+        };
+        body = boolean(&body, &cutter, BoolOp::Subtract)?.ok_or_else(|| err("the holes leave no solid"))?;
+    }
+    Ok(body)
 }
 
 /// Revolve a region about the axis through `axis_origin` along `axis_dir` (both in the plane's
@@ -507,6 +557,28 @@ pub fn shell(body: &Body, open: &[Vec3], thickness: f64) -> Result<Body> {
     Ok(Body(work))
 }
 
+/// The faces of `body` nearest the points `at` moved `distance` along their outward normals
+/// (negative: into the solid), the faces around them stretched or trimmed to meet (PRESSPULL on
+/// a face, SOLIDEDIT Face Offset).
+pub fn offset_faces(body: &Body, at: &[Vec3], distance: f64) -> Result<Body> {
+    let pts = at.iter().map(|p| point(*p, "a face point")).collect::<Result<Vec<_>>>()?;
+    let distance = finite(distance, "the distance")?;
+    if pts.is_empty() {
+        return Err(err("pick a face"));
+    }
+    if distance.abs() <= 1e-9 {
+        return Err(err("the distance must not be 0"));
+    }
+    let work = body.0.copy()?;
+    let (_, order) = work.to_record()?;
+    let faces = nearest_faces(&work, &order, &pts)?;
+    match ops::offset_faces(&work, &order, &faces, distance) {
+        Ok(()) => Ok(Body(work)),
+        Err(ops::Error::NoRoom) => Err(err("the face can't go that far in: there is not enough solid behind it")),
+        Err(e) => Err(e.into()),
+    }
+}
+
 // ---- reading a body ----
 
 /// What [`Body::encode`] writes first: the format and its version, then solidcore's binary
@@ -646,6 +718,11 @@ impl Body {
     /// Whether `p` is inside the body (on its boundary counts as inside).
     pub fn contains(&self, p: Vec3) -> bool {
         matches!(self.0.classify_point(arr(p)), Ok(ops::PointClass::Inside | ops::PointClass::OnBoundary))
+    }
+
+    /// Whether `p` is inside the solid and not on its boundary (within the kernel's tolerance).
+    pub fn strictly_contains(&self, p: Vec3) -> bool {
+        matches!(self.0.classify_point(arr(p)), Ok(ops::PointClass::Inside))
     }
 }
 

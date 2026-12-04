@@ -1885,3 +1885,35 @@
 	World	Universal
 	Z	Z
 	Unnamed	Sin nombre
+	Presspull	Presionar/Tirar
+	3D Object Snap	Referencia a objetos 3D
+	3D Object Snap (F4)	Referencia a objetos 3D (F4)
+	Vertex	Vértice
+	Midpoint on edge	Punto medio de arista
+	Center of face	Centro de cara
+	Knot	Nudo
+	Nearest to face	Cercano a cara
+	Alignment	Alineación
+	Twist	Torsión
+	Guides	Guías
+	Path	Trayectoria
+	Cross sections only	Solo secciones transversales
+	Ruled	Reglada
+	Smooth fit	Ajuste suave
+	Enter value	Ingrese un valor
+	Specify the point	Especifique el punto
+	Select objects to sweep	Seleccione los objetos para barrer
+	Select sweep path or	Seleccione la trayectoria de barrido o
+	Specify extrusion height	Especifique la altura de extrusión
+	Select object or bounded area	Seleccione un objeto o un área delimitada
+	Surface fit between cross sections	Ajuste de superficie entre secciones transversales
+	Align sweep object perpendicular to path before sweep	Alinear el objeto perpendicular a la trayectoria antes del barrido
+	Select cross sections in lofting order or	Seleccione las secciones transversales en orden de solevación o
+	No solid face or closed area there.	No hay una cara de sólido ni un área cerrada ahí.
+	Export NC1 Plate (DSTV)...	Exportar placa NC1 (DSTV)...
+	NC1 Plate	Placa NC1
+	DSTV steel part (NC1)	Pieza de acero DSTV (NC1)
+	DSTV steel parts (NC1, NC)	Piezas de acero DSTV (NC1, NC)
+	Enter NC1 file name	Ingrese el nombre del archivo NC1
+	Specify plate thickness	Especifique el espesor de la placa
+	Select the plate outline <largest closed polyline>	Seleccione el contorno de la placa <polilínea cerrada más grande>

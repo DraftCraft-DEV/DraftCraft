@@ -92,6 +92,12 @@ pub fn specs() -> Vec<CommandSpec> {
             .enabled(always)
             .noundo()
             .transparent(),
+        CommandSpec::new("3dosnap", "3D Object Snap", run_3dosnap)
+            .key("F4")
+            .params("{on?: bool, modes?: [\"zvertex\",\"zmidpoint\",\"zcenter\",\"zknot\",\"zperpendicular\",\"znear\"] | osmode3d?: n} → {on, osmode3d, modes}")
+            .enabled(always)
+            .noundo()
+            .transparent(),
         CommandSpec::new("dsettings", "Drafting Settings...", run_dsettings)
             .menu(&["Tools", "Drafting Settings..."])
             .alias(&["ds", "se"])
@@ -149,6 +155,45 @@ fn run_osnap(s: &mut Session, p: &Value) -> Result<Value> {
     let on = s.settings.osmode & mode::OFF == 0;
     let active: Vec<&str> = mode::ALL.iter().filter(|(b, _)| s.settings.osmode & b != 0).map(|(_, n)| *n).collect();
     Ok(json!({ "on": on, "osmode": s.settings.osmode, "modes": active, "message": format!("<Osnap {}>", if on { "on" } else { "off" }) }))
+}
+
+/// 3DOSNAP: choose the 3D object snaps, or turn them on and off (F4, the status bar).
+fn run_3dosnap(s: &mut Session, p: &Value) -> Result<Value> {
+    use crate::snap::mode3d;
+    if let Some(n) = p.get("osmode3d") {
+        let n = n.as_u64().filter(|n| *n <= u64::from(mode3d::MASK)).ok_or_else(|| bad("3dosnap", "`osmode3d` must be 0 to 127"))?;
+        s.settings.osmode3d = n as u32;
+    }
+    if let Some(ms) = p.get("modes") {
+        let ms = ms.as_array().ok_or_else(|| bad("3dosnap", "`modes` must be a list of names"))?;
+        let mut bits = 0u32;
+        for m in ms {
+            let name = m.as_str().unwrap_or("").to_ascii_lowercase();
+            let b =
+                mode3d::ALL.iter().find(|(_, n)| name.len() >= 4 && n.starts_with(name.as_str())).map(|(b, _)| *b).ok_or_else(|| {
+                    bad("3dosnap", format!("{m} is not a 3D object snap (zvertex, zmidpoint, zcenter, zknot, zperpendicular, znear)"))
+                })?;
+            bits |= b;
+        }
+        // Choosing snaps turns them on, as in AutoCAD's 3D Object Snap tab.
+        s.settings.osmode3d = bits;
+    }
+    if p.get("osmode3d").is_none() && p.get("modes").is_none() {
+        let on = p.get("on").and_then(Value::as_bool).unwrap_or(s.settings.osmode3d & mode3d::OFF != 0);
+        if on {
+            s.settings.osmode3d &= !mode3d::OFF;
+            // On with no snap chosen: AutoCAD's defaults.
+            if s.settings.osmode3d == 0 {
+                s.settings.osmode3d = mode3d::DEFAULT & !mode3d::OFF;
+            }
+        } else {
+            s.settings.osmode3d |= mode3d::OFF;
+        }
+    }
+    s.touch();
+    let on = s.settings.osmode3d & mode3d::OFF == 0;
+    let active: Vec<&str> = mode3d::ALL.iter().filter(|(b, _)| s.settings.osmode3d & b != 0).map(|(_, n)| *n).collect();
+    Ok(json!({ "on": on, "osmode3d": s.settings.osmode3d, "modes": active, "message": format!("<3D Osnap {}>", if on { "on" } else { "off" }) }))
 }
 
 fn run_dsettings(s: &mut Session, p: &Value) -> Result<Value> {

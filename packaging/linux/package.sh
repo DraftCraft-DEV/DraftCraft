@@ -60,13 +60,13 @@ echo "==> DraftCraft $VERSION for Linux $ARCH ($FORMATS)"
 # unified into them.
 if [[ "$SKIP_BUILD" = 0 ]]; then
   if [[ -n "${CROSS_TARGET:-}" ]]; then
-    (cd "$ROOT" && cargo build --release --locked -p draftcraft -p draftcraft-cli --target "$CROSS_TARGET")
-    (cd "$ROOT" && cargo build --release --locked -p draftcraft-cli --example man-and-completions --target "$CROSS_TARGET")
+    (cd "$ROOT" && cargo build --release --locked -p draftcraft -p draftcraft-cli --features draftcraft/solids,draftcraft-cli/solids --target "$CROSS_TARGET")
+    (cd "$ROOT" && cargo build --release --locked -p draftcraft-cli --features solids --example man-and-completions --target "$CROSS_TARGET")
   else
     target=()
     [[ -n "$NATIVE_TARGET" ]] && target=(--target "$NATIVE_TARGET")
-    (cd "$ROOT" && cargo build --release --locked -p draftcraft -p draftcraft-cli ${target[@]+"${target[@]}"})
-    (cd "$ROOT" && cargo build --release --locked -p draftcraft-cli --example man-and-completions ${target[@]+"${target[@]}"})
+    (cd "$ROOT" && cargo build --release --locked -p draftcraft -p draftcraft-cli --features draftcraft/solids,draftcraft-cli/solids ${target[@]+"${target[@]}"})
+    (cd "$ROOT" && cargo build --release --locked -p draftcraft-cli --features solids --example man-and-completions ${target[@]+"${target[@]}"})
   fi
 fi
 TRIPLE="${CROSS_TARGET:-$NATIVE_TARGET}"

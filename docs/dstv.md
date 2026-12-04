@@ -1,68 +1,75 @@
-# DSTV NC files (steel detailing): plan and status
+# DSTV NC files (NC1)
 
-Started 2026-12-03. Status: **a reader for the file's blocks exists (`crates/dstv`); nothing is wired
-into OPEN, IMPORT or the 3D kernel yet.** The block layouts below are what the reader assumes; they are
-checked against real drawings before anything builds on them (see "Open until files arrive").
+DSTV NC files (`.nc1`, and `.nc` files that start with an `ST` block) describe one steel part for a
+cutting or drilling machine: a plate, or a rolled profile (beam, channel, angle, tube, tee, round bar),
+with its holes, slots, contours and markings. DraftCraft opens and imports them, and writes plates.
 
-## What the format is
+The code is in three places:
 
-A DSTV NC file (`.nc`, `.nc1`) describes **one part**: a plate or a rolled profile (I, channel, angle,
-tube, flat) with its length and section, its holes, its outline and cut-outs, its markings and its end
-cuts. It is an exchange format between steel detailing software and CNC beam lines and plate cutters.
-Blocks start with a two-letter code at column 1: `ST` (the part's header), `BO` (holes), `AK` (outline),
-`IK` (cut-outs), `SI` (markings), `EN` (end), and others the reader keeps as text (`PU`, `KO`, `KA`,
-`SC`, `TO`, `UE`, `PR`, `KL`, `EX`). Lines starting `**` are comments.
+- `crates/dstv` (L0, standalone): the reader and writer (`nc1`), the same code as D.E.V.'s NC1 plugins
+  for SolidCraft; a plate worked out from a part (`plate`: outline, cut-outs, slots, holes, thickness and
+  what can't be carried over); and a whole member (`member`), a rolled profile built as the plates of
+  its faces.
+- `crates/io/src/nc1.rs`: OPEN and IMPORT (one 3D solid with the `solids` feature, else each face drawn
+  flat), and `write_plate` for NC1OUT.
+- `crates/engine/src/cmd/exchange.rs`: NC1OUT, and IMPORT bringing a part's millimetres to the drawing's
+  units.
 
-## Architecture
+## How a member is built
 
-```
-NC1 text ──▶ draftcraft-dstv (parse, no kernel, L0 standalone, like draftcraft-dxf)
-                │
-                ├──▶ 2D drawing: the part drawn as a flat pattern and views: outline, holes, markings
-                │               as ordinary entities. Needs no solid kernel.
-                └──▶ 3D solid: the part as a solid. draftcraft-solid builds it with the kernel
-                                       directly: extrude the section along the length, subtract the
-                                       holes and cut-outs. Then it is a `Solid3d`, and the existing
-                                       ACIS writer saves it as a 3DSOLID in DWG and DXF.
-```
+Each face the file describes carries its own outline (`AK`), cut-outs (`IK`) and holes (`BO`) in its
+own coordinates: `x` along the member, `y` across the face. Each face is worked out as a plate of that
+face's thickness, placed where the section puts it, and the face plates are joined. Copes, end cuts,
+slots and holes come from the faces as the file gives them.
 
-- **NC1 does not have to go through a STEP file.** solidcore reads STEP into bodies and writes bodies
-  as STEP, and DraftCraft's ACIS writer already turns a kernel body into ACIS through STEP *entities*.
-  But an NC1 part is built from a section, a length, holes and cuts: that is `extrude` and `boolean`
-  on the kernel, with no file in between. A STEP file is an optional output, not a step on the way.
-- **solidcore does not read or write ACIS.** ACIS is DraftCraft's own translator (`crates/solid/src/acis`).
-  For NC1 parts (planar and cylindrical faces) the ACIS writer works and is checked in AutoCAD;
-  the known AutoCAD failure is for NURBS faces only (handoff A1).
-- **Where it goes:** all of it, the parser, the 2D drawing of a part and the solid builder, goes to the
-  `3D` branch and ships with 3D (owner's decision, 2026-12-03). The parser needs no kernel, but it is
-  released together with the rest.
-- **SolidCraft and SteelCraft:** a plug-in or fork for SolidCraft would reuse `draftcraft-dstv` as it
-  is (it has no dependency on DraftCraft's crates), and the builder written against solidcore's
-  `extrude` and `boolean` carries over. SolidCraft's plug-in architecture is not read yet.
+The member's coordinates are millimetres: `X` along it from its start, `Y` across it from the front
+(the `v` side) to the back, `Z` up from its underside. The way the faces are measured was checked on
+real parts (an angle's holes are gauged from its heel, a web's from its underside); no part from a
+customer's file is kept in the repository.
 
-## What the reader does
+| code | section | faces |
+|---|---|---|
+| `B`, `BL`, `PL`, `FL` | plate, lying flat | `v` (and `h`): the plate |
+| `I` | I or H beam, web in the middle | `v`/`h` web, `o` top flange, `u` bottom flange |
+| `U` | channel, web at the front | `v`/`h` web, `o` and `u` flanges reaching back |
+| `L` | angle, heel at the front underside | `v` the upright leg, `u` the lying leg |
+| `M` | rectangular or square tube | `v` front, `h` back, `o` top, `u` bottom walls |
+| `T` | tee, stem down | `v`/`h` stem, `o` flange |
+| `RU`, `RO` | round bar, round tube | the length only |
 
-`draftcraft_dstv::parse(text)` returns a `Part`: the header, holes, outlines, cut-outs, every other
-block as text, and notes about lines it could not place. Numbers keep the letters that follow them
-(`Num::suffix`). It never stops for an unknown block, caps size, lines and list lengths, and has
-tests for hostile input.
+## What is not carried over (read notes)
 
-## Open until files arrive
+- Edge bevels (weld preparation) are cut square.
+- Root fillets and tube corner radii are built square.
+- A round bar's or tube's holes and contours are not cut yet.
+- Markings (`SI`), scribing (`KO`, `PU`, `KA`) and other blocks are listed as read notes, not drawn.
+- Holes of diameter 0 (punch marks) are listed, not drawn.
+- Profile codes other than those above (`C`, `SO`, ...) are refused with a reason.
 
-These are assumptions from the standard's general layout. A real drawing from each program that writes
-NC1 settles each one:
-1. The order and count of the `ST` fields, and which are optional.
-2. The reference letters after coordinates (from start, from end, flange or web, etc.).
-3. Hole flags: diameter suffixes, slots, countersinks, depth, tolerance.
-4. Contour points: how an arc is given (radius on the next point, or a point-and-angle form), and
-   weld preparation fields.
-5. The face letters for each profile code, and the coordinate frame of each face.
-6. Markings (`SI`), the other blocks, and files with several parts.
-7. Text encoding (the reader accepts UTF-8 and falls back to one byte per character).
+## NC1OUT
 
-## Next
+`nc1out {thickness, path?, outline?, piece?, order?, drawing?, phase?, grade?, quantity?}` writes the
+largest closed polyline in model space (or the one given) as the plate's outline, the closed polylines
+inside it as cut-outs and the circles inside it as holes, in millimetres, moved so the plate's lower left
+corner is at 0,0. From the ribbon it asks for the file, then the thickness and the outline at the command
+line.
 
-1. Run the reader on the files; fix the assumptions above; keep a few as test drawings
-   (each with its `ATTRIBUTION.md` row).
-2. The 2D drawing of a part (command `IMPORT` for `.nc1`, behind the same dialog as STEP).
-3. On `3D`: the solid builder in `draftcraft-solid`, then a command.
+## Decisions (owner, 2026-12-03)
+
+- All of it (the reader, the flat drawing and the solid builder) goes to the `3D` branch and ships
+  with 3D.
+- An NC1 part does not go through a STEP file: it is built with the kernel's `extrude` and `boolean`
+  directly, and saved like any solid (DraftCraft's ACIS writer, a 3DSOLID in DWG and DXF). STEP is an
+  optional output (EXPORT).
+
+The questions the first plan left open until real files arrived are settled by the files: the `ST`
+fields are read as the plugins read them (a plate's width and thickness may sit in different fields;
+the thinnest that fits is the thickness); a slot is a `BO` line with `l` after its depth, its run and an
+angle; an arc is the radius on the corner it leaves, positive counter-clockwise; bevel fields follow
+the radius in pairs; each face's coordinates are as in the table above.
+
+## Testing on real files
+
+`crates/io/examples/nc1_corpus.rs` and `step_corpus.rs` open every NC1 or STEP file under a folder and
+print one JSON line per file. Run them on a local folder; the files themselves stay out of the
+repository.

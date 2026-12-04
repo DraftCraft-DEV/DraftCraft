@@ -28,10 +28,10 @@ pub fn specs() -> Vec<CommandSpec> {
 }
 
 /// Most profile vertices read from one object.
-const MAX_VERTICES: usize = 100_000;
+pub(super) const MAX_VERTICES: usize = 100_000;
 
 /// A closed boundary of bulged vertices as segments, relative to `o`.
-fn loop_segs(vs: &[PolyVertex], o: Vec2) -> Result<Vec<Seg>> {
+pub(super) fn loop_segs(vs: &[PolyVertex], o: Vec2) -> Result<Vec<Seg>> {
     if vs.len() < 2 || vs.len() > MAX_VERTICES {
         return Err(other("A profile needs 2 to 100000 vertices."));
     }
@@ -67,7 +67,7 @@ struct Source {
 }
 
 /// The regions of a region entity: each outer loop with the holes inside it.
-fn region_profiles(loops: &[HatchLoop], o: Vec2) -> Result<Vec<Profile>> {
+pub(super) fn region_profiles(loops: &[HatchLoop], o: Vec2) -> Result<Vec<Profile>> {
     let outers: Vec<&HatchLoop> = loops.iter().filter(|l| l.outer).collect();
     let holes: Vec<&HatchLoop> = loops.iter().filter(|l| !l.outer).collect();
     let mut out = Vec::new();

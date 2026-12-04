@@ -1632,3 +1632,35 @@
 	World	Monde
 	Z	Z
 	Unnamed	Sans nom
+	Presspull	Appuyer/Tirer
+	3D Object Snap	Accrochage aux objets 3D
+	3D Object Snap (F4)	Accrochage aux objets 3D (F4)
+	Vertex	Sommet
+	Midpoint on edge	Milieu de l'arête
+	Center of face	Centre de la face
+	Knot	Nœud
+	Nearest to face	Proche de la face
+	Alignment	Alignement
+	Twist	Torsion
+	Guides	Guides
+	Path	Trajectoire
+	Cross sections only	Sections uniquement
+	Ruled	Réglée
+	Smooth fit	Ajustement lisse
+	Enter value	Entrez une valeur
+	Specify the point	Spécifiez le point
+	Select objects to sweep	Sélectionnez les objets à balayer
+	Select sweep path or	Sélectionnez la trajectoire de balayage ou
+	Specify extrusion height	Spécifiez la hauteur d'extrusion
+	Select object or bounded area	Sélectionnez un objet ou une zone délimitée
+	Surface fit between cross sections	Ajustement de surface entre les sections
+	Align sweep object perpendicular to path before sweep	Aligner l'objet perpendiculairement à la trajectoire avant le balayage
+	Select cross sections in lofting order or	Sélectionnez les sections dans l'ordre du lissage ou
+	No solid face or closed area there.	Aucune face de solide ni zone fermée à cet endroit.
+	Export NC1 Plate (DSTV)...	Exporter une tôle NC1 (DSTV)...
+	NC1 Plate	Tôle NC1
+	DSTV steel part (NC1)	Pièce acier DSTV (NC1)
+	DSTV steel parts (NC1, NC)	Pièces acier DSTV (NC1, NC)
+	Enter NC1 file name	Entrez le nom du fichier NC1
+	Specify plate thickness	Spécifiez l'épaisseur de la tôle
+	Select the plate outline <largest closed polyline>	Sélectionnez le contour de la tôle <plus grande polyligne fermée>

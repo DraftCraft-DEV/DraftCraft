@@ -223,7 +223,8 @@ pub fn status_bar(app: &mut CadApp, ui: &mut egui::Ui) {
         let s = app.session.settings.clone();
         let anno_all = app.session.doc().is_ok_and(|d| d.anno_all_visible());
         use draftcraft_engine::snap::mode;
-        let toggles: Vec<(Icon, bool, &str, &str)> = vec![
+        #[cfg_attr(not(feature = "solids"), allow(unused_mut))]
+        let mut toggles: Vec<(Icon, bool, &str, &str)> = vec![
             (Icon::Grid, s.gridmode, "grid", "Grid (F7)"),
             (Icon::Snap, s.snapmode, "snap", "Snap Mode (F9)"),
             (Icon::Ortho, s.orthomode, "ortho", "Ortho Mode (F8)"),
@@ -239,6 +240,12 @@ pub fn status_bar(app: &mut CadApp, ui: &mut egui::Ui) {
             (Icon::Workspace, false, WORKSPACE_MENU, "Workspace Switching"),
             (Icon::Gear, false, "ui.dialog.dsettings", "Drafting Settings"),
         ];
+        // 3D Object Snap (F4), beside Object Snap, when the app has 3D solids.
+        #[cfg(feature = "solids")]
+        if let Some(i) = toggles.iter().position(|t| t.2 == "osnap") {
+            let on = draftcraft_engine::snap::mode3d::active(s.osmode3d);
+            toggles.insert(i + 1, (Icon::Osnap3d, on, "3dosnap", "3D Object Snap (F4)"));
+        }
         let size = 20.0;
         let rx = r.right() - 8.0 - toggles.len() as f32 * (size + 4.0);
         // Coordinates, in the current UCS.

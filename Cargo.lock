@@ -1371,9 +1371,6 @@ dependencies = [
 [[package]]
 name = "draftcraft-dstv"
 version = "2.2.4"
-dependencies = [
- "thiserror 2.0.21",
-]
 
 [[package]]
 name = "draftcraft-dwg"
@@ -1400,6 +1397,7 @@ dependencies = [
  "draftcraft-color",
  "draftcraft-constraints",
  "draftcraft-doc",
+ "draftcraft-dstv",
  "draftcraft-dxf",
  "draftcraft-fonts",
  "draftcraft-geom",
@@ -1444,6 +1442,7 @@ dependencies = [
  "craft-pdf",
  "draftcraft-color",
  "draftcraft-doc",
+ "draftcraft-dstv",
  "draftcraft-dwg",
  "draftcraft-dxf",
  "draftcraft-fonts",

@@ -44,6 +44,9 @@ Bodies are kept near their own origin. A solid is made around its base point and
 | BOX, WEDGE, CYLINDER, CONE, SPHERE, TORUS | JSON and interactive prompts. |
 | EXTRUDE, REVOLVE | Profiles can be circles, closed polylines (with bulges) or regions. The profiles are erased unless `keepProfiles` is set. EXTRUDE takes a taper angle. |
 | UNION, SUBTRACT, INTERSECT | These are the existing region commands. When solids are selected, they use the kernel. |
+| SWEEP | Carries closed profiles (circles, closed polylines with bulges, regions; holes swept and cut) along a path: a line, an arc, a circle, a polyline, a 3D polyline, a clamped spline or a helix. Alignment (default on) turns the profile square to the path's start; the base point defaults to the profile's centre. The path runs from the end nearer the profile. Scale and Twist say "not available yet". |
+| LOFT | Through two or more closed cross sections in the order picked, smooth (degree up to 3) or Ruled (Settings), or one section to a point (POint). Sections with holes are refused. Guides and Path say "not available yet". |
+| PRESSPULL | Click a solid's face and give a distance: the face moves along its normal (`ops::offset_faces`). Click inside a closed object (the smallest one around the click, in any plane): it is extruded along its normal; drawn on a solid's face, pulling out adds to that solid and pushing in cuts it, elsewhere it makes a new solid. It repeats until Enter, as AutoCAD's does. |
 | SLICE | Cuts by a plane given as origin and normal, two points, or XY/YZ/ZX. Keeps both sides or the side with a given point. A point typed as `x,y,z` (or `@dx,dy,dz`) keeps its Z: the XY plane goes at that height, and the side point can be above or below it; a picked point is in the XY plane. A side point on the plane is refused. |
 | FILLETEDGE, CHAMFEREDGE | Edges are picked by a point near them, along the current view: in plan the top edge of a box, seen from below the bottom one. |
 | SOLIDEDIT | Only the Shell operation; it can remove faces, picked as the face nearest the viewer along the current view. Other operations report "not available yet". |
@@ -56,7 +59,9 @@ Bodies are kept near their own origin. A solid is made around its base point and
 
 A command that works through several objects (EXTRUDE of several profiles, SLICE of several solids, FLATSHOT, UNION/SUBTRACT/INTERSECT of solids and regions) changes all of them or, when it fails, none (`Session::all_or_nothing`).
 
-All of them are `CommandSpec`s with tests (`crates/engine/src/cmd/solids/tests.rs`). They are reachable from the command line, scripts, the CLI, the control channel and MCP. They sit on the ribbon's *3D Modeling* tab, which has four panels: Modeling, Solid Editing, Section and View. Their labels are translated into Italian and Chinese.
+All of them are `CommandSpec`s with tests (`crates/engine/src/cmd/solids/tests.rs`). They are reachable from the command line, scripts, the CLI, the control channel and MCP. 3D object snaps (3DOSNAP, F4 and the status bar's 3D Object Snap button; 3DOSMODE, default 11 = off with Vertex and Center of face chosen) work in the 3D view at any point prompt: Vertex, Midpoint on edge and Center of face (flat faces) on solids, the corners and middles of 3D polylines and other objects in space, and Nearest to face. A snap hidden behind a face is not taken. Clicking a snapped point enters it with its height (`Session::point_z`), so a command gets a point in space. Knot and Perpendicular can be chosen but find nothing yet (`crates/ui-egui/src/canvas/snap3d.rs`).
+
+They sit on the ribbon's *3D Modeling* tab, which has four panels: Modeling, Solid Editing, Section and View. Their labels are translated into Italian and Chinese.
 
 ### The ACIS translator (S5 and S7)
 

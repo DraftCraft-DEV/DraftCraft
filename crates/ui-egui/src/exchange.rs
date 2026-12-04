@@ -67,6 +67,21 @@ pub fn route(app: &mut CadApp, id: &str) -> Result<Value, String> {
                 None => Ok(Value::Null),
             }
         }
+        // NC1OUT: the file first, then the thickness and the outline at the command line.
+        "nc1out" => {
+            let Some(pick) = app.services.pick_save.as_ref() else {
+                app.start("nc1out");
+                return Ok(Value::Null);
+            };
+            match pick(&format!("{stem}.nc1")) {
+                Some(path) => {
+                    app.start("nc1out");
+                    let _ = app.session.input(draftcraft_engine::Input::Text(path));
+                    Ok(Value::Null)
+                }
+                None => Ok(Value::Null),
+            }
+        }
         "publish" => {
             let Some(pick) = app.services.pick_save.as_ref() else { return no_picker(app, "PUBLISH", "publish {}") };
             match pick(&format!("{stem}.pdf")) {
