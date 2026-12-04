@@ -55,7 +55,11 @@ pub(crate) fn fillet_curves(s: &mut Session, h1: Handle, p1: Vec2, h2: Handle, p
     if [&e1, &e2].iter().any(|e| matches!(e.kind, EntityKind::Ellipse(_) | EntityKind::Spline(_))) {
         return curve_edits::fillet_curvy(s, h1, p1, h2, p2, r, &e1, &e2);
     }
-    let unsupported = || other("Fillet works on lines, arcs, circles, elliptical arcs and splines (and polylines with the Polyline option).");
+    let unsupported = || {
+        other(
+            "Fillet works on lines, arcs, circles, elliptical arcs and splines (and polylines with the Polyline option); rays and xlines only with lines, rays and xlines.",
+        )
+    };
     let o1 = TanObj::from_kind(&e1.kind, p1).filter(|_| matches!(e1.kind, EntityKind::Line(_) | EntityKind::Arc(_) | EntityKind::Circle(_)));
     let o2 = TanObj::from_kind(&e2.kind, p2).filter(|_| matches!(e2.kind, EntityKind::Line(_) | EntityKind::Arc(_) | EntityKind::Circle(_)));
     let (Some(o1), Some(o2)) = (o1, o2) else { return Err(unsupported()) };

@@ -78,7 +78,9 @@ fn prim_to_segments(p: &Prim) -> Vec<Segment> {
     match p {
         Prim::Seg(s) => vec![*s],
         Prim::Circle(c) => vec![Segment::Arc { arc: Arc { center: c.center, radius: c.radius, start: 0.0, end: TAU - 1e-12 }, ccw: true }],
-        Prim::Infinite { base, dir, .. } => vec![Segment::Line(Line::new(*base - *dir * 1e8, *base + *dir * 1e8))],
+        // An xline runs both ways; a ray only forward from its base, so it does not cut (or bound)
+        // anything behind it.
+        Prim::Infinite { base, dir, ray } => vec![Segment::Line(Line::new(if *ray { *base } else { *base - *dir * 1e8 }, *base + *dir * 1e8))],
         Prim::Ellipse(e) => {
             let mut pts = Vec::new();
             e.tessellate(e.major.len() * 1e-4, &mut pts);
@@ -294,7 +296,7 @@ const MAX_SELF_CROSSINGS: usize = 1 << 16;
 /// How near a cut a pick is on it, along the object: AutoCAD 2024 trims nothing for a pick within
 /// 5e-7 of a cut on an open polyline and trims for one 5.1e-7 away, from 1e-3 to 1e9 long (around
 /// a closed rectangle it reached a little further, to 1e-6).
-const ON_CUT: f64 = 5e-7;
+pub(crate) const ON_CUT: f64 = 5e-7;
 
 /// AutoCAD 2024's refusal to trim a closed polyline cut at one point only.
 pub(crate) const CUT_ONCE: &str = "Curve must intersect cutting edges at least twice.";
