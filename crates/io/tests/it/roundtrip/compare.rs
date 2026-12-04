@@ -208,8 +208,9 @@ fn region(expected: &draftcraft_doc::Region, actual: &draftcraft_doc::Region, co
     equal(&loops.len(), &actual.loops.len(), context, "region.loops");
     for (i, (e, a)) in loops.iter().zip(&actual.loops).enumerate() {
         let path = format!("{context}.region.loop[{i}]");
-        let draftcraft_doc::HatchLoop { vertices, outer, sources } = e;
+        let draftcraft_doc::HatchLoop { vertices, outer, sources, edges } = e;
         equal(outer, &a.outer, &path, "outer");
+        equal(edges, &a.edges, &path, "edges");
         equal(sources, &a.sources, &path, "sources");
         equal(&vertices.len(), &a.vertices.len(), &path, "vertices");
         for (j, (ev, av)) in vertices.iter().zip(&a.vertices).enumerate() {

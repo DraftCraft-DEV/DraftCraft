@@ -182,7 +182,8 @@ fn acis_data<'a>(u: &Unknown, sab: Option<&'a Vec<u8>>) -> Result<Cow<'a, [u8]>,
 /// The region an AutoCAD REGION describes: its loops, outer and island as they nest.
 fn region_of(u: &Unknown, sab: Option<&Vec<u8>>) -> Result<Region, String> {
     let loops = acis::read_region(&acis_data(u, sab)?).map_err(|e| e.0)?;
-    let mut r = Region { loops: loops.into_iter().map(|vertices| HatchLoop { vertices, outer: true, sources: Vec::new() }).collect() };
+    let mut r =
+        Region { loops: loops.into_iter().map(|vertices| HatchLoop { vertices, outer: true, sources: Vec::new(), edges: Vec::new() }).collect() };
     if !r.renest() {
         return Err("too many loops".into());
     }

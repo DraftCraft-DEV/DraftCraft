@@ -388,7 +388,7 @@ fn regions_drawing() -> (Drawing, Vec<f64>) {
     use draftcraft_doc::{HatchLoop, Region};
     use draftcraft_geom::{PolyVertex, Vec2};
     let p = |x: f64, y: f64, b: f64| PolyVertex::with_bulge(Vec2::new(x, y), b);
-    let lp = |v: Vec<PolyVertex>, outer: bool| HatchLoop { vertices: v, outer, sources: Vec::new() };
+    let lp = |v: Vec<PolyVertex>, outer: bool| HatchLoop { vertices: v, outer, sources: Vec::new(), edges: Vec::new() };
     let mut d = Drawing::new_metric();
     let plate = Region {
         loops: vec![

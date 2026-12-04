@@ -250,12 +250,12 @@ fn regions_from(chains: &[Vec<Seg>], at: Vec2) -> Vec<Region> {
         if depths.get(i).is_none_or(|d| d % 2 == 1) {
             continue;
         }
-        let mut r = Region { loops: vec![HatchLoop { vertices: l.clone(), outer: true, sources: Vec::new() }] };
+        let mut r = Region { loops: vec![HatchLoop { vertices: l.clone(), outer: true, sources: Vec::new(), edges: Vec::new() }] };
         let outer = polys.get(i).cloned().unwrap_or_default();
         for (j, h) in loops.iter().enumerate() {
             let inside = polys.get(j).and_then(|q| q.first()).is_some_and(|p| point_in_polygon(&outer, *p));
             if j != i && inside && depths.get(j) == depths.get(i).map(|d| d + 1).as_ref() {
-                r.loops.push(HatchLoop { vertices: h.clone(), outer: false, sources: Vec::new() });
+                r.loops.push(HatchLoop { vertices: h.clone(), outer: false, sources: Vec::new(), edges: Vec::new() });
             }
         }
         out.push(r);
