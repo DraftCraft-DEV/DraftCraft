@@ -89,26 +89,26 @@ impl App {
     /// says so; with several, a property they disagree on reads "(varies)".
     pub fn properties(&self) -> Vec<PropertyRow> {
         let Ok(doc) = self.session.doc() else {
-            return vec![PropertyRow { label: "Selection", value: "no drawing".into() }];
+            return vec![PropertyRow { label: "Selection", value: "no drawing".into(), editable: false }];
         };
         let sel = self.session.selection();
         let entities: Vec<&draftcraft_doc::Entity> = sel.iter().filter_map(|h| doc.entity(*h)).map(|e| &**e).collect();
         if entities.is_empty() {
             return vec![
-                PropertyRow { label: "Selection", value: "nothing selected".into() },
-                PropertyRow { label: "Layer", value: doc.header.str("CLAYER", "0") },
+                PropertyRow { label: "Selection", value: "nothing selected".into(), editable: false },
+                PropertyRow { label: "Layer", value: doc.header.str("CLAYER", "0"), editable: true },
             ];
         }
         if entities.len() == 1 {
             let e = entities[0];
             let c = &e.common;
             return vec![
-                PropertyRow { label: "Type", value: e.kind.type_name().to_string() },
-                PropertyRow { label: "Layer", value: c.layer.clone() },
-                PropertyRow { label: "Color", value: color_text(c.color) },
-                PropertyRow { label: "Linetype", value: c.linetype.clone() },
-                PropertyRow { label: "Lineweight", value: lineweight_text(c.lineweight) },
-                PropertyRow { label: "Handle", value: e.handle.hex() },
+                PropertyRow { label: "Type", value: e.kind.type_name().to_string(), editable: false },
+                PropertyRow { label: "Layer", value: c.layer.clone(), editable: true },
+                PropertyRow { label: "Color", value: color_text(c.color), editable: false },
+                PropertyRow { label: "Linetype", value: c.linetype.clone(), editable: false },
+                PropertyRow { label: "Lineweight", value: lineweight_text(c.lineweight), editable: false },
+                PropertyRow { label: "Handle", value: e.handle.hex(), editable: false },
             ];
         }
         let first = entities[0];
@@ -117,12 +117,28 @@ impl App {
             if entities.iter().all(|e| f(e) == v) { v } else { "(varies)".into() }
         };
         vec![
-            PropertyRow { label: "Selection", value: format!("{} objects", entities.len()) },
-            PropertyRow { label: "Layer", value: shared(&|e| e.common.layer.clone()) },
-            PropertyRow { label: "Color", value: shared(&|e| color_text(e.common.color)) },
-            PropertyRow { label: "Linetype", value: shared(&|e| e.common.linetype.clone()) },
-            PropertyRow { label: "Lineweight", value: shared(&|e| lineweight_text(e.common.lineweight)) },
+            PropertyRow { label: "Selection", value: format!("{} objects", entities.len()), editable: false },
+            PropertyRow { label: "Layer", value: shared(&|e| e.common.layer.clone()), editable: true },
+            PropertyRow { label: "Color", value: shared(&|e| color_text(e.common.color)), editable: false },
+            PropertyRow { label: "Linetype", value: shared(&|e| e.common.linetype.clone()), editable: false },
+            PropertyRow { label: "Lineweight", value: shared(&|e| lineweight_text(e.common.lineweight)), editable: false },
         ]
+    }
+
+    /// Apply a layer picked in the inspector: the drawing's current layer when nothing is selected, else the
+    /// selection's, through `layer.current` / `properties.set` so undo records it like any other edit.
+    fn set_layer(&mut self, name: &str) {
+        let selection = self.session.selection();
+        let result = if selection.is_empty() {
+            self.session.execute("layer.current", &serde_json::json!({ "name": name }))
+        } else {
+            let handles: Vec<String> = selection.iter().map(|h| h.hex()).collect();
+            self.session.execute("properties.set", &serde_json::json!({ "handles": handles, "layer": name }))
+        };
+        if let Err(e) = result {
+            self.session.echo(e.to_string());
+        }
+        self.after_change();
     }
 
     /// One layers-palette click: a row's name makes it current, its marks toggle on/freeze/lock through the engine's
@@ -235,7 +251,11 @@ impl App {
             }
             Some(Dock::Properties) => {
                 let rows = self.properties();
-                self.chrome.draw_properties(&mut frame, &layout, &rows);
+                let names: Vec<String> = self.layers().iter().map(|r| r.name.clone()).collect();
+                let current = rows.iter().find(|r| r.label == "Layer").map(|r| r.value.to_ascii_uppercase());
+                let selected = current.and_then(|v| names.iter().position(|n| n.to_ascii_uppercase() == v)).unwrap_or(0);
+                let pick = self.chrome.pick_row.map(|_| (names.as_slice(), selected));
+                self.chrome.draw_properties(&mut frame, &layout, &rows, pick);
             }
             None => {}
         }
@@ -357,10 +377,26 @@ impl WindowApp for App {
                     && x < (dock.0 + dock.2) as f64
                     && y < (dock.1 + dock.3) as f64
                 {
-                    if kind == Dock::Layers
-                        && let (Some(row), Some(zone)) = (chrome::layer_row_at(dock, y.round() as i64), chrome::layer_zone(dock, x.round() as i64))
-                    {
-                        self.click_layer(row, zone);
+                    let yi = y.round() as i64;
+                    if kind == Dock::Layers {
+                        if let (Some(row), Some(zone)) = (chrome::layer_row_at(dock, yi), chrome::layer_zone(dock, x.round() as i64)) {
+                            self.click_layer(row, zone);
+                        }
+                    } else if kind == Dock::Properties {
+                        let rows = self.properties();
+                        let names: Vec<String> = self.layers().iter().map(|r| r.name.clone()).collect();
+                        if self.chrome.pick_row.is_some() {
+                            if let Some(i) = chrome::pick_item_at(dock, yi, rows.len(), names.len()) {
+                                let name = names[i].clone();
+                                self.set_layer(&name);
+                            }
+                            self.chrome.pick_row = None;
+                        } else if let Some(row) = chrome::property_row_at(dock, yi, rows.len())
+                            && rows[row].editable
+                        {
+                            self.chrome.pick_row = Some(row);
+                        }
+                        ffi::invalidate();
                     }
                     return;
                 }
@@ -423,7 +459,13 @@ impl WindowApp for App {
 
     fn key(&mut self, key: i32, mods: i32) {
         // printable ASCII goes to the command line; the control keys the shim maps are handled first
-        // an open menu takes Escape first: it closes and the drawing keeps the command line
+        // an open pick list takes Escape before anything else
+        if self.chrome.pick_row.is_some() && key == 0x1b {
+            self.chrome.pick_row = None;
+            ffi::invalidate();
+            return;
+        }
+        // an open menu takes Escape next: it closes and the drawing keeps the command line
         if self.chrome.menu_open && key == 0x1b {
             self.chrome.menu_open = false;
             ffi::invalidate();

@@ -27,6 +27,8 @@ pub enum Dock {
 pub struct PropertyRow {
     pub label: &'static str,
     pub value: String,
+    /// clicking the row opens a pick list (only the layer is editable so far)
+    pub editable: bool,
 }
 
 /// The width of the right-hand dock.
@@ -365,6 +367,31 @@ pub fn layers_first_row(dock: Rect) -> i64 {
     dock.1 + LAYERS_TITLE + LAYERS_HEADER
 }
 
+/// The y of the inspector's first property row (it has no column header).
+pub fn properties_first_row(dock: Rect) -> i64 {
+    dock.1 + LAYERS_TITLE
+}
+
+/// The property row under `y`, or `None` outside the rows.
+pub fn property_row_at(dock: Rect, y: i64, count: usize) -> Option<usize> {
+    let top = properties_first_row(dock);
+    if y < top {
+        return None;
+    }
+    let i = ((y - top) / LAYERS_ROW) as usize;
+    (i < count).then_some(i)
+}
+
+/// The pick-list item under `y`, when a list of `items` rows is drawn after `rows` property rows.
+pub fn pick_item_at(dock: Rect, y: i64, rows: usize, items: usize) -> Option<usize> {
+    let top = properties_first_row(dock) + rows as i64 * LAYERS_ROW;
+    if y < top {
+        return None;
+    }
+    let i = ((y - top) / LAYERS_ROW) as usize;
+    (i < items).then_some(i)
+}
+
 /// The layer row under `y`, or `None` in the palette's header/footer.
 pub fn layer_row_at(dock: Rect, y: i64) -> Option<usize> {
     if y < layers_first_row(dock) || y >= dock.1 + dock.3 {
@@ -455,6 +482,8 @@ pub struct Chrome {
     pub menu_open: bool,
     /// the docked palette that is open, if any
     pub dock: Option<Dock>,
+    /// the inspector row whose pick list is open
+    pub pick_row: Option<usize>,
 }
 
 impl Default for Chrome {
@@ -469,6 +498,7 @@ impl Default for Chrome {
             dirty: false,
             menu_open: false,
             dock: None,
+            pick_row: None,
         }
     }
 }
@@ -688,7 +718,7 @@ impl Chrome {
 impl Chrome {
     /// The docked properties inspector: a title and one `label  value` row per property. Read-only for now; the
     /// editable fields (a layer dropdown) are the next step.
-    pub fn draw_properties(&self, frame: &mut crate::Frame<'_>, layout: &Layout, rows: &[PropertyRow]) {
+    pub fn draw_properties(&self, frame: &mut crate::Frame<'_>, layout: &Layout, rows: &[PropertyRow], pick: Option<(&[String], usize)>) {
         let Some((Dock::Properties, dock)) = layout.dock else {
             return;
         };
@@ -709,8 +739,33 @@ impl Chrome {
             }
             let label = fit(row.label, 86.0, 11.0);
             frame.text_at(fx(x + 8), fx(ry + 5), &label, t.dim, 11.0, false);
-            let value = fit(&row.value, fx(w - 104), 10.0);
+            let value = fit(&row.value, fx(w - 116), 10.0);
             frame.text_at(fx(x + 98), fx(ry + 6), &value, t.ink, 10.0, false);
+            if row.editable {
+                // a chevron marks a field with a pick list
+                frame.line(fx(x + w - 16), fx(ry + 8), fx(x + w - 12), fx(ry + 12), t.dim);
+                frame.line(fx(x + w - 12), fx(ry + 12), fx(x + w - 8), fx(ry + 8), t.dim);
+            }
+        }
+        // the pick list, under the rows
+        if let Some((items, selected)) = pick {
+            let top = properties_first_row(dock) + rows.len() as i64 * LAYERS_ROW;
+            let h = (items.len() as i64 * LAYERS_ROW).min(y + h - top - 2);
+            if h <= 0 {
+                return;
+            }
+            frame.fill_rect(x + 1, top, w - 2, h, t.field);
+            frame.stroke_rect(x + 1, top, w - 2, h, t.accent);
+            for (i, item) in items.iter().enumerate() {
+                let iy = top + i as i64 * LAYERS_ROW;
+                if iy + LAYERS_ROW > top + h {
+                    break;
+                }
+                if i == selected {
+                    frame.fill_rect(x + 2, iy, w - 4, LAYERS_ROW - 1, t.face);
+                }
+                frame.text_at(fx(x + 8), fx(iy + 5), &fit(item, fx(w - 16), 11.0), t.ink, 11.0, false);
+            }
         }
     }
 }

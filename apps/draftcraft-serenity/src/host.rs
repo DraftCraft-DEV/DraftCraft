@@ -221,6 +221,50 @@ mod tests {
         assert!(rows.iter().any(|r| r.label == "Layer" && r.value == "(varies)"), "{rows:?}");
     }
 
+    /// Open the inspector's Layer pick list and return (dock, rows, items' top y).
+    fn open_layer_list(a: &mut App) -> ((i64, i64, i64, i64), usize, i64) {
+        let dock = a.layout().dock.expect("docked").1;
+        let rows = a.properties();
+        let layer_row = rows.iter().position(|r| r.label == "Layer").expect("a Layer row") as i64;
+        let y = chrome::properties_first_row(dock) + layer_row * 22 + 10;
+        a.pointer(1, (dock.0 + 40) as f64, y as f64, 1);
+        assert!(a.chrome.pick_row.is_some(), "the Layer row opens a pick list");
+        let top = chrome::properties_first_row(dock) + rows.len() as i64 * 22;
+        (dock, rows.len(), top)
+    }
+
+    #[test]
+    fn the_inspector_edits_the_selection_layer() {
+        let mut a = app();
+        a.resize(1000, 700);
+        let r = a.session.execute("line", &serde_json::json!({ "points": [[0.0, 0.0], [10.0, 0.0]] })).unwrap_or_else(|e| panic!("{e}"));
+        let hex = r.get("handles").and_then(|v| v.get(0)).and_then(|v| v.as_str()).expect("a handle");
+        let handle = draftcraft_doc::Handle::parse_hex(hex).expect("a handle");
+        a.session.set_selection(vec![handle]);
+        a.start("ui.panel.properties");
+        let (dock, _rows, top) = open_layer_list(&mut a);
+        let names: Vec<String> = a.layers().iter().map(|r| r.name.clone()).collect();
+        let idx = names.iter().position(|n| n.eq_ignore_ascii_case("OUTLINE")).expect("the sample has OUTLINE");
+        a.pointer(1, (dock.0 + 40) as f64, (top + idx as i64 * 22 + 10) as f64, 1);
+        assert!(a.chrome.pick_row.is_none(), "picking closes the list");
+        let layer = a.session.doc().ok().and_then(|d| d.entity(handle).map(|e| e.common.layer.clone())).unwrap_or_default();
+        assert_eq!(layer.to_ascii_uppercase(), "OUTLINE");
+    }
+
+    #[test]
+    fn with_nothing_selected_the_inspector_sets_the_current_layer() {
+        let mut a = app();
+        a.resize(1000, 700);
+        a.session.set_selection(Vec::new());
+        a.start("ui.panel.properties");
+        let (dock, _rows, top) = open_layer_list(&mut a);
+        let names: Vec<String> = a.layers().iter().map(|r| r.name.clone()).collect();
+        let idx = names.iter().position(|n| n.eq_ignore_ascii_case("CENTER")).expect("the sample has CENTER");
+        a.pointer(1, (dock.0 + 40) as f64, (top + idx as i64 * 22 + 10) as f64, 1);
+        let current = a.session.doc().map(|d| d.header.str("CLAYER", "0")).unwrap_or_default();
+        assert_eq!(current.to_ascii_uppercase(), "CENTER");
+    }
+
     #[test]
     fn the_properties_inspector_paints() {
         let mut a = app();
