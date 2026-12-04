@@ -23,7 +23,7 @@ pub(crate) mod groups;
 pub(crate) mod hatch;
 mod image;
 mod imageops;
-mod inquiry;
+pub(crate) mod inquiry;
 mod layer;
 mod layout;
 mod lisp;
@@ -31,6 +31,8 @@ mod merge;
 mod mleader_content;
 mod mleader_edit;
 mod modify;
+mod modify3d;
+mod nc1out;
 mod pointcloud;
 mod ucs;
 pub mod underlay;
@@ -51,6 +53,8 @@ mod qselect;
 mod selecttools;
 mod settings;
 pub mod sheetset;
+#[cfg(feature = "solids")]
+pub(crate) mod solids;
 mod spline_opts;
 mod table;
 mod tolerance;
@@ -204,6 +208,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
         v.extend(overkill::specs());
         v.extend(blocks::specs());
         v.extend(modify::specs());
+        v.extend(modify3d::specs());
         v.extend(draworder::specs());
         v.extend(array::specs());
         v.extend(modify2::specs());
@@ -213,6 +218,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
         v.extend(layer::specs());
         v.extend(layout::specs());
         v.extend(exchange::specs());
+        v.extend(nc1out::specs());
         v.extend(image::specs());
         v.extend(underlay::specs());
         v.extend(imageops::specs());
@@ -233,6 +239,8 @@ pub fn command_specs() -> &'static [CommandSpec] {
         v.extend(txtexp::specs());
         v.extend(constraints::specs());
         v.extend(lisp::specs());
+        #[cfg(feature = "solids")]
+        v.extend(solids::specs());
         v
     })
 }

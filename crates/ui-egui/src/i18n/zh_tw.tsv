@@ -205,6 +205,8 @@
 	Drawing Limits	圖形界限
 	Drawing Utilities	圖形實用工具
 	Drawings (DWG, DXF)	圖形 (DWG, DXF)
+	STEP models (STEP, STP)	STEP 模型 (STEP, STP)
+	STEP model (STEP)	STEP 模型 (STEP)
 	Dynamic Dimensions	動態標註
 	Dynamic Input	動態輸入
 	Dynamic Input (F12)	動態輸入 (F12)
@@ -1844,6 +1846,38 @@ menu	CAD Standards	CAD 標準
 	World	世界
 	Z	Z
 	Unnamed	未命名
+	Presspull	按壓/拉伸
+	3D Object Snap	3D 物件鎖點
+	3D Object Snap (F4)	3D 物件鎖點 (F4)
+	Vertex	頂點
+	Midpoint on edge	邊中點
+	Center of face	面中心
+	Knot	節點
+	Nearest to face	最靠近面
+	Alignment	對齊
+	Twist	扭轉
+	Guides	導引
+	Path	路徑
+	Cross sections only	僅橫斷面
+	Ruled	直紋
+	Smooth fit	平滑擬合
+	Enter value	輸入值
+	Specify the point	指定點
+	Select objects to sweep	選取要掃掠的物件
+	Select sweep path or	選取掃掠路徑或
+	Specify extrusion height	指定拉伸高度
+	Select object or bounded area	選取物件或邊界區域
+	Surface fit between cross sections	橫斷面之間的曲面擬合
+	Align sweep object perpendicular to path before sweep	掃掠前將掃掠物件垂直對齊路徑
+	Select cross sections in lofting order or	依放樣順序選取橫斷面或
+	No solid face or closed area there.	該處沒有實體面或封閉區域。
+	Export NC1 Plate (DSTV)...	輸出 NC1 板 (DSTV)...
+	NC1 Plate	NC1 板
+	DSTV steel part (NC1)	DSTV 鋼構件 (NC1)
+	DSTV steel parts (NC1, NC)	DSTV 鋼構件 (NC1, NC)
+	Enter NC1 file name	輸入 NC1 檔案名稱
+	Specify plate thickness	指定板厚
+	Select the plate outline <largest closed polyline>	選取板的輪廓 <最大的封閉聚合線>
 	Apply to Selected Dimensions	套用至選取的標註
 	The selected dimensions take this style and show its units	選取的標註使用此型式並顯示其單位
 	Select dimensions in the drawing first	請先在圖面中選擇標註
@@ -1854,3 +1888,55 @@ menu	CAD Standards	CAD 標準
 	That name is already in use, redefine it?	該名稱已在使用中，要重新定義嗎？
 	Enter a dimension style name	輸入標註型式名稱
 	Select dimension	選擇標註
+# 3D Modeling (ribbon, ViewCube, visual styles, 3D commands): WithShalom (Shalom) with Claude Code (AI-assisted), 2026-12-04; not yet reviewed by a native speaker.
+	3D solids are not available in this build.	此版本不提供三維實體。
+	3D Modeling	三維建模
+	3D Solid	三維實體
+	Section	截面
+	Wedge	楔體
+	Interference Checking	干涉檢查
+	Slice	剖切
+	Shell	抽殼
+	Fillet Edge	圓角邊
+	Fillet Edges	圓角邊
+	Chamfer Edge	倒角邊
+	Chamfer Edges	倒角邊
+	Flatshot	平面攝影
+	Viewpoint	視點
+	Visual Styles	視覺樣式
+	Plan View	平面視圖
+	3D Views	三維視圖
+	Constrained Orbit	受約束的動態觀察
+	Wireframe	線框
+	Hidden	隱藏
+	Realistic	真實
+	Conceptual	概念
+	Shaded	著色
+	Shaded with edges	帶邊緣著色
+	Shades of Gray	灰度
+	X-Ray	X 光
+	Back	後視
+	Bottom	仰視
+	Front	前視
+	NE Isometric	東北等軸測
+	NW Isometric	西北等軸測
+	SE Isometric	東南等軸測
+	SW Isometric	西南等軸測
+	Custom View	自訂視圖
+	Hide ViewCube	隱藏 ViewCube
+	Click to view from here; drag to orbit	按一下從此處檢視；拖曳以動態觀察
+	BOTTOM	仰視
+	FRONT	前視
+	BACK	後視
+	LEFT	左視
+	RIGHT	右視
+	Visualize	視覺化
+	Primitive	圖元
+	Views	視圖
+	3D Move	三維移動
+	3D Rotate	三維旋轉
+	Rotate 3D	三維旋轉（舊）
+	3D Scale	三維縮放
+	3D Mirror	三維鏡像
+	3D Align	三維對齊
+	3D Array	三維陣列

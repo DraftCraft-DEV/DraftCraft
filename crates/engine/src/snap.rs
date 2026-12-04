@@ -197,6 +197,41 @@ fn prim_segments(p: &Prim) -> Vec<Segment> {
     }
 }
 
+/// The 3D object snaps (3DOSMODE): points on solids and 3D objects, picked in a 3D view.
+pub mod mode3d {
+    /// All 3D object snaps off (F4 toggles this bit; the choice of snaps is kept).
+    pub const OFF: u32 = 1;
+    /// A vertex of a solid, or a corner of a 3D object (ZVERtex).
+    pub const VERTEX: u32 = 2;
+    /// The middle of a solid's edge (ZMIDpoint).
+    pub const MIDPOINT: u32 = 4;
+    /// The centre of a flat face of a solid (ZCENter).
+    pub const FACE_CENTER: u32 = 8;
+    /// A knot of a spline (ZKNOt).
+    pub const KNOT: u32 = 16;
+    /// The foot of the perpendicular on a face (ZPERpendicular).
+    pub const PERPENDICULAR: u32 = 32;
+    /// The point of a face under the cursor (ZNEAr).
+    pub const NEAREST: u32 = 64;
+    /// Every bit 3DOSMODE can hold.
+    pub const MASK: u32 = 127;
+    /// AutoCAD's default: off, with Vertex and Center of face chosen.
+    pub const DEFAULT: u32 = OFF | VERTEX | FACE_CENTER;
+    /// The snaps by name, as 3DOSNAP and the status bar menu list them.
+    pub const ALL: &[(u32, &str)] = &[
+        (VERTEX, "zvertex"),
+        (MIDPOINT, "zmidpoint"),
+        (FACE_CENTER, "zcenter"),
+        (KNOT, "zknot"),
+        (PERPENDICULAR, "zperpendicular"),
+        (NEAREST, "znear"),
+    ];
+    /// Whether 3D object snaps are on with any snap chosen.
+    pub fn active(osmode3d: u32) -> bool {
+        osmode3d & OFF == 0 && osmode3d & (MASK & !OFF) != 0
+    }
+}
+
 /// Find the best object snap near `cursor` within `aperture` (world units).
 ///
 /// Tangent and perpendicular snaps need the base point (the other end of the line). With no

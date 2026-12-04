@@ -31,6 +31,7 @@ pub const PROFILE_VARS: &[&str] = &[
     "DYNDIGRIP",
     "DYNDIVIS",
     "OSNAPHATCH",
+    "3DOSMODE",
     "LWDISPLAY",
     "QPMODE",
     "SELECTIONEFFECT",
@@ -126,6 +127,7 @@ pub fn reset(s: &mut Session) {
     let d = Settings::default();
     let st = &mut s.settings;
     st.osmode = d.osmode;
+    st.osmode3d = d.osmode3d;
     st.polarmode = d.polarmode;
     st.otrack = d.otrack;
     st.polar_flags = d.polar_flags;

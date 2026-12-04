@@ -316,3 +316,29 @@ fn within_the_tolerance_does_not_chain() {
     let d = s.doc().unwrap();
     assert!(d.entity(first).is_none() && d.entity(third).is_some() && d.entity(followed).is_some());
 }
+
+/// Solids read from a file keep their position in the body and have the identity placement:
+/// solids of the same size and counts at different places are not duplicates; the same body
+/// twice is.
+#[test]
+fn solids_are_duplicates_only_with_the_same_body() {
+    use draftcraft_engine::doc::{Common, Solid3d, Space};
+    use std::sync::Arc;
+    let solid = |body: Vec<u8>| Solid3d {
+        body: Arc::new(body),
+        placement: draftcraft_engine::geom::Mat4::IDENTITY,
+        look: Arc::default(),
+        faces: 6,
+        edges: 12,
+        volume: 1.0,
+        body_entity: false,
+    };
+    let mut s = Session::new();
+    let d = s.doc_mut().unwrap();
+    for body in [vec![1u8, 2, 3], vec![4u8, 5, 6], vec![1u8, 2, 3]] {
+        d.add(&Space::Model, Common::default(), EntityKind::Solid3d(solid(body))).unwrap();
+    }
+    let r = ok(&mut s, json!({}));
+    assert_eq!(r["duplicates"], 1, "{r}");
+    assert_eq!(count(&s), 2);
+}

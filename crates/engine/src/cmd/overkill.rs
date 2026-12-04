@@ -282,7 +282,16 @@ fn duplicates(cands: &[Cand], o: &Opts, gone: &mut [bool], rep: &mut Report) {
         split_numbers(&mut v, &mut nums);
         let (sum, weights) = weighted_sum(&nums);
         let cell = cell_of(sum, o.q() * weights.max(1.0));
-        let cells = seen.entry((c.prop, v.to_string())).or_default();
+        let mut shape = v.to_string();
+        // A solid's shape is its body, which its JSON leaves out: only solids with the same body
+        // (and placements within the tolerance) are equal.
+        if let EntityKind::Solid3d(so) = &c.e.kind {
+            use std::hash::{Hash, Hasher};
+            let mut h = std::collections::hash_map::DefaultHasher::new();
+            so.body.hash(&mut h);
+            shape.push_str(&format!("#{:016x}#{}", h.finish(), so.body.len()));
+        }
+        let cells = seen.entry((c.prop, shape)).or_default();
         let found = [cell.saturating_sub(1), cell, cell.saturating_add(1)]
             .into_iter()
             .any(|k| cells.get(&k).is_some_and(|keepers| keepers.iter().any(|n| within(n, &nums, o.tol))));

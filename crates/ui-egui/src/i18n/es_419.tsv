@@ -279,6 +279,8 @@
 	Drawing Utilities	Utilidades de dibujo
 	Drawing as bytes	Dibujo como bytes
 	Drawings (DWG, DXF)	Dibujos (DWG, DXF)
+	STEP models (STEP, STP)	Modelos STEP (STEP, STP)
+	STEP model (STEP)	Modelo STEP (STEP)
 	Drawings with no file yet are saved in the default version. 0 minutes turns automatic save off.	Los dibujos que aún no tienen archivo se guardan en la versión predeterminada. Con 0 minutos se desactiva el guardado automático.
 	Dynamic	Dinámico
 	Dynamic Dimensions	Cotas dinámicas
@@ -1883,6 +1885,38 @@
 	World	Universal
 	Z	Z
 	Unnamed	Sin nombre
+	Presspull	Presionar/Tirar
+	3D Object Snap	Referencia a objetos 3D
+	3D Object Snap (F4)	Referencia a objetos 3D (F4)
+	Vertex	Vértice
+	Midpoint on edge	Punto medio de arista
+	Center of face	Centro de cara
+	Knot	Nudo
+	Nearest to face	Cercano a cara
+	Alignment	Alineación
+	Twist	Torsión
+	Guides	Guías
+	Path	Trayectoria
+	Cross sections only	Solo secciones transversales
+	Ruled	Reglada
+	Smooth fit	Ajuste suave
+	Enter value	Ingrese un valor
+	Specify the point	Especifique el punto
+	Select objects to sweep	Seleccione los objetos para barrer
+	Select sweep path or	Seleccione la trayectoria de barrido o
+	Specify extrusion height	Especifique la altura de extrusión
+	Select object or bounded area	Seleccione un objeto o un área delimitada
+	Surface fit between cross sections	Ajuste de superficie entre secciones transversales
+	Align sweep object perpendicular to path before sweep	Alinear el objeto perpendicular a la trayectoria antes del barrido
+	Select cross sections in lofting order or	Seleccione las secciones transversales en orden de solevación o
+	No solid face or closed area there.	No hay una cara de sólido ni un área cerrada ahí.
+	Export NC1 Plate (DSTV)...	Exportar placa NC1 (DSTV)...
+	NC1 Plate	Placa NC1
+	DSTV steel part (NC1)	Pieza de acero DSTV (NC1)
+	DSTV steel parts (NC1, NC)	Piezas de acero DSTV (NC1, NC)
+	Enter NC1 file name	Ingrese el nombre del archivo NC1
+	Specify plate thickness	Especifique el espesor de la placa
+	Select the plate outline <largest closed polyline>	Seleccione el contorno de la placa <polilínea cerrada más grande>
 	Apply to Selected Dimensions	Aplicar a las cotas seleccionadas
 	The selected dimensions take this style and show its units	Las cotas seleccionadas toman este estilo y muestran sus unidades
 	Select dimensions in the drawing first	Seleccione primero cotas en el dibujo
@@ -1893,3 +1927,55 @@
 	That name is already in use, redefine it?	Ese nombre ya está en uso. ¿Redefinirlo?
 	Enter a dimension style name	Ingrese un nombre de estilo de cota
 	Select dimension	Seleccione una cota
+# 3D Modeling (ribbon, ViewCube, visual styles, 3D commands): WithShalom (Shalom) with Claude Code (AI-assisted), 2026-12-04; not yet reviewed by a native speaker.
+	3D solids are not available in this build.	Los sólidos 3D no están disponibles en esta versión.
+	3D Modeling	Modelado 3D
+	3D Solid	Sólido 3D
+	Section	Sección
+	Wedge	Cuña
+	Interference Checking	Comprobación de interferencias
+	Slice	Cortar
+	Shell	Vaciado
+	Fillet Edge	Empalmar arista
+	Fillet Edges	Empalmar aristas
+	Chamfer Edge	Chaflanar arista
+	Chamfer Edges	Chaflanar aristas
+	Flatshot	Proyección plana
+	Viewpoint	Punto de vista
+	Visual Styles	Estilos visuales
+	Plan View	Vista en planta
+	3D Views	Vistas 3D
+	Constrained Orbit	Órbita restringida
+	Wireframe	Estructura alámbrica
+	Hidden	Oculto
+	Realistic	Realista
+	Conceptual	Conceptual
+	Shaded	Sombreado
+	Shaded with edges	Sombreado con aristas
+	Shades of Gray	Tonos de gris
+	X-Ray	Rayos X
+	Back	Posterior
+	Bottom	Inferior
+	Front	Frontal
+	NE Isometric	Isométrica NE
+	NW Isometric	Isométrica NO
+	SE Isometric	Isométrica SE
+	SW Isometric	Isométrica SO
+	Custom View	Vista personalizada
+	Hide ViewCube	Ocultar ViewCube
+	Click to view from here; drag to orbit	Haga clic para ver desde aquí; arrastre para orbitar
+	BOTTOM	INFERIOR
+	FRONT	FRONTAL
+	BACK	POSTERIOR
+	LEFT	IZQUIERDA
+	RIGHT	DERECHA
+	Visualize	Visualizar
+	Primitive	Primitivas
+	Views	Vistas
+	3D Move	Mover en 3D
+	3D Rotate	Rotar en 3D
+	Rotate 3D	Rotación 3D
+	3D Scale	Escala 3D
+	3D Mirror	Simetría 3D
+	3D Align	Alinear en 3D
+	3D Array	Matriz 3D

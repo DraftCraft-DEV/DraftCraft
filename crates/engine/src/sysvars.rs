@@ -12,6 +12,7 @@ const SESSION_VARS: &[&str] = &[
     "AUDITCTL",
     "ATTREQ",
     "OSMODE",
+    "3DOSMODE",
     "OSNAPHATCH",
     "ANNOAUTOSCALE",
     "ORTHOMODE",
@@ -146,6 +147,7 @@ pub fn get(s: &Session, name: &str) -> Option<Value> {
     let st = &s.settings;
     let v = match n.as_str() {
         "OSMODE" => json!(st.osmode),
+        "3DOSMODE" => json!(st.osmode3d),
         "OSNAPHATCH" => json!(i32::from(st.osnaphatch)),
         // AutoCAD's values: positive on, negative off (4 = every annotative object).
         "ANNOAUTOSCALE" => json!(if st.annoautoscale { 4 } else { -4 }),
@@ -407,6 +409,13 @@ pub fn set(s: &mut Session, name: &str, v: &Value) -> Result<()> {
     let bad = || EngineError::BadParams { cmd: "setvar".into(), msg: format!("invalid value for {n}") };
     let st = &mut s.settings;
     match n.as_str() {
+        "3DOSMODE" => {
+            st.osmode3d = v
+                .as_u64()
+                .or_else(|| v.as_str().and_then(|s| s.trim().parse().ok()))
+                .filter(|x| *x <= u64::from(crate::snap::mode3d::MASK))
+                .ok_or_else(bad)? as u32
+        }
         "OSMODE" => {
             st.osmode = v.as_u64().or_else(|| v.as_str().and_then(|s| s.trim().parse().ok())).filter(|x| *x <= 0x7fff).ok_or_else(bad)? as u32
         }

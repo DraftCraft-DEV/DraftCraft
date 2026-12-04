@@ -174,12 +174,13 @@ pub fn install_io() {
 fn services() -> Services {
     Services {
         pick_open: Some(Box::new(|| {
-            rfd::FileDialog::new()
+            let dialog = rfd::FileDialog::new()
                 .add_filter(i18n::t("Drawings (DWG, DXF)"), &["dwg", "dxf", "dwt"])
                 .add_filter(i18n::t("SVG drawings (SVG, SVGZ)"), &["svg", "svgz"])
-                .add_filter(i18n::t("All files"), &["*"])
-                .pick_file()
-                .map(|p| p.to_string_lossy().to_string())
+                .add_filter(i18n::t("DSTV steel parts (NC1, NC)"), &["nc1", "nc"]);
+            // STEP solid models open and import with 3D solids.
+            let dialog = if cfg!(feature = "solids") { dialog.add_filter(i18n::t("STEP models (STEP, STP)"), &["step", "stp"]) } else { dialog };
+            dialog.add_filter(i18n::t("All files"), &["*"]).pick_file().map(|p| p.to_string_lossy().to_string())
         })),
         pick_save: Some(Box::new(|name: &str| {
             filters_for_save(name)
@@ -211,8 +212,8 @@ fn services() -> Services {
 /// filter's extension, and macOS accepts only listed extensions, replacing any other with the
 /// first one. DWG must be listed for a `.dwg` name to survive, and a drawing opened from DWG
 /// then defaults to DWG; other names keep DXF first.
-fn filters_for_save(name: &str) -> [(&'static str, &'static str); 10] {
-    let mut filters = [
+fn filters_for_save(name: &str) -> Vec<(&'static str, &'static str)> {
+    let mut filters = vec![
         ("Drawing (DXF)", "dxf"),
         ("Drawing (DWG)", "dwg"),
         ("Drawing Template (DWT)", "dwt"),
@@ -225,7 +226,13 @@ fn filters_for_save(name: &str) -> [(&'static str, &'static str); 10] {
         ("Text, tab-delimited (TXT)", "txt"),
         // CONFIGEXPORT's settings file.
         ("DraftCraft settings (TOML)", "toml"),
+        // NC1OUT's steel plate.
+        ("DSTV steel part (NC1)", "nc1"),
     ];
+    // EXPORT's STEP file of the drawing's 3D solids.
+    if cfg!(feature = "solids") {
+        filters.push(("STEP model (STEP)", "step"));
+    }
     let lower = name.to_ascii_lowercase();
     filters.sort_by_key(|(_, ext)| !lower.ends_with(&format!(".{ext}")));
     filters
@@ -540,6 +547,11 @@ mod tests {
         assert_eq!(first("Project.dcss"), "dcss");
         assert_eq!(first("Floorplan.txt"), "txt");
         assert_eq!(first("draftcraft-settings.toml"), "toml");
+        assert_eq!(first("plate.nc1"), "nc1");
+        // EXPORT to STEP, with 3D solids.
+        if cfg!(feature = "solids") {
+            assert_eq!(first("bracket.step"), "step");
+        }
         for name in ["a.dwg", "b.dxf", "c"] {
             let exts: Vec<_> = filters_for_save(name).iter().map(|(_, e)| *e).collect();
             assert!(exts.contains(&"dwg") && exts.contains(&"dxf"), "{name}");

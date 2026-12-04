@@ -368,7 +368,7 @@ fn runs(tool: &str, command: &str) -> bool {
 
 /// Ribbon location for a command: (tab, panel) if found.
 fn ribbon_location(command: &str) -> Option<(&'static str, &'static str)> {
-    for tab in crate::ribbon::TABS {
+    for tab in crate::ribbon::tabs() {
         for panel in tab.panels {
             if crate::ribbon::all_tools(panel).into_iter().any(|(_, c, _)| c.eq_ignore_ascii_case(command)) {
                 return Some((tab.name, panel.title));

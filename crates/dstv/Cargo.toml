@@ -1,0 +1,11 @@
+[package]
+name = "draftcraft-dstv"
+description = "DSTV NC files (.nc1): reader, writer, and the plates and rolled profiles (beams, channels, angles, tubes, tees, round bars) they describe"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]

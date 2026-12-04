@@ -11,6 +11,28 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+### New
+- 3D solids on macOS, Windows and Linux: BOX, WEDGE, CYLINDER, CONE, SPHERE, TORUS, EXTRUDE and REVOLVE make them; UNION, SUBTRACT, INTERSECT, SLICE, FILLETEDGE, CHAMFEREDGE and SOLIDEDIT Shell change them; SECTION, FLATSHOT, INTERFERE and MASSPROP measure and draw them. They sit on the 3D Modeling workspace's ribbon, and VPOINT, 3DORBIT, PLAN, the ViewCube and the visual styles (VSCURRENT: Wireframe, Hidden, Realistic, Conceptual, Shaded, Shaded with edges, Shades of Gray, X-ray) show them in 3D. The web version stays 2D for now.
+- AutoCAD's 3D solids in DWG and DXF files open as solids you can edit, and are saved back as 3DSOLIDs; a solid you didn't change keeps AutoCAD's own description of it.
+- STEP files (.step, .stp) open, import and export as 3D solids, with their parts' placements and colours.
+- DSTV NC files (.nc1) open and import: steel plates, beams, channels, angles, tubes, tees and round bars become 3D solids with their holes, slots, copes and cut-outs, and what the drawing can't show the way the file did is listed. Without 3D, each face is drawn flat.
+- NC1OUT (File ▸ Export NC1 Plate (DSTV), and Output ▸ NC1 Plate on the ribbon) writes a plate drawn as a closed polyline, with the circles and closed polylines inside it as holes and cut-outs, as a DSTV NC file for a cutting machine.
+- SWEEP carries a circle, closed polyline or region along a line, arc, polyline, 3D polyline, spline or helix to make a 3D solid, with Alignment and Base point.
+- LOFT makes a 3D solid through cross sections in the order you pick them, smooth or ruled, or from one section to a point.
+- PRESSPULL pushes or pulls a face of a 3D solid, or pulls a closed area into a solid: drawn on a solid's face it adds to the solid or cuts a pocket or hole.
+- 3D object snaps (3DOSNAP, F4, and the 3D Object Snap button on the status bar) snap to vertices, edge midpoints, face centres and the nearest point on a face in the 3D view, and enter the point with its height.
+- 3DMOVE, 3DROTATE, ROTATE3D, 3DSCALE, MIRROR3D, 3DALIGN and 3DARRAY move, turn, scale, mirror, align and array objects in space, under Modify ▸ 3D Operations, with AutoCAD's prompts and aliases (3M, 3R, 3AL, 3A).
+- LINE takes points in space: type x,y,z or @dx,dy,dz and the line keeps its height.
+
+### Improved
+- A point typed with a height (`x,y,z`) now sets the height of a CIRCLE, ARC or PLINE, and COPY and MOVE carry the height difference between their two points. They used to drop it.
+- In the web version, the workspace menus show 3D Modeling greyed out, with a note that 3D solids are not available there yet.
+
+### Fixed
+- NEW typed at the command line, or a drawing opened by a script or an agent, now shows the drawing instead of leaving the Start page in front of it.
+- Long thin faces of 3D solids, such as a beam's web, are no longer drawn in streaks in the shaded visual styles.
+- MASSPROP gives a region's exact centroid and moments of inertia when it has arcs, the same as AutoCAD (they were measured on a fine polygon before).
+
 ## 2.2.5
 
 ### New

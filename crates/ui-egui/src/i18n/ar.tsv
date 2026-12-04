@@ -278,6 +278,8 @@
 	Drawing Utilities	أدوات مساعدة للرسم
 	Drawing as bytes	الرسم كبايتات
 	Drawings (DWG, DXF)	رسومات (DWG, DXF)
+	STEP models (STEP, STP)	نماذج STEP (STEP, STP)
+	STEP model (STEP)	نموذج STEP (STEP)
 	Drawings with no file yet are saved in the default version. 0 minutes turns automatic save off.	تُحفظ الرسومات التي لا ملف لها بعد بالإصدار الافتراضي. 0 دقيقة تُوقف الحفظ التلقائي.
 	Dynamic	ديناميكي
 	Dynamic Dimensions	تأشيرات ديناميكية
@@ -1683,6 +1685,38 @@ menu	View	عرض
 	World	عالمي
 	Z	Z
 	Unnamed	بلا اسم
+	Presspull	ضغط/سحب
+	3D Object Snap	الالتقاط بالكائن ثلاثي الأبعاد
+	3D Object Snap (F4)	الالتقاط بالكائن ثلاثي الأبعاد (F4)
+	Vertex	رأس
+	Midpoint on edge	منتصف الحافة
+	Center of face	مركز الوجه
+	Knot	عقدة
+	Nearest to face	الأقرب إلى الوجه
+	Alignment	المحاذاة
+	Twist	الالتواء
+	Guides	الأدلة
+	Path	المسار
+	Cross sections only	المقاطع العرضية فقط
+	Ruled	مسطّر
+	Smooth fit	ملاءمة ناعمة
+	Enter value	أدخل القيمة
+	Specify the point	حدد النقطة
+	Select objects to sweep	حدد الكائنات المراد كنسها
+	Select sweep path or	حدد مسار الكنس أو
+	Specify extrusion height	حدد ارتفاع البثق
+	Select object or bounded area	حدد كائنًا أو منطقة محصورة
+	Surface fit between cross sections	ملاءمة السطح بين المقاطع العرضية
+	Align sweep object perpendicular to path before sweep	محاذاة كائن الكنس عموديًا على المسار قبل الكنس
+	Select cross sections in lofting order or	حدد المقاطع العرضية بترتيب الرفع أو
+	No solid face or closed area there.	لا يوجد وجه صلب أو منطقة مغلقة هناك.
+	Export NC1 Plate (DSTV)...	تصدير لوح NC1 (DSTV)...
+	NC1 Plate	لوح NC1
+	DSTV steel part (NC1)	قطعة فولاذية DSTV (NC1)
+	DSTV steel parts (NC1, NC)	قطع فولاذية DSTV (NC1, NC)
+	Enter NC1 file name	أدخل اسم ملف NC1
+	Specify plate thickness	حدد سماكة اللوح
+	Select the plate outline <largest closed polyline>	حدد محيط اللوح <أكبر خط متعدد مغلق>
 	Apply to Selected Dimensions	تطبيق على الأبعاد المحددة
 	The selected dimensions take this style and show its units	تأخذ الأبعاد المحددة هذا النمط وتعرض وحداته
 	Select dimensions in the drawing first	حدد الأبعاد في الرسم أولاً
@@ -1700,3 +1734,55 @@ menu	View	عرض
 	That name is already in use, redefine it?	هذا الاسم مستخدم بالفعل، هل تريد إعادة تعريفه؟
 	Enter a dimension style name	أدخل اسم نمط الأبعاد
 	Select dimension	حدد بُعداً
+# 3D Modeling (ribbon, ViewCube, visual styles, 3D commands): WithShalom (Shalom) with Claude Code (AI-assisted), 2026-12-04; not yet reviewed by a native speaker.
+	3D solids are not available in this build.	المجسمات ثلاثية الأبعاد غير متوفرة في هذا الإصدار.
+	3D Modeling	النمذجة ثلاثية الأبعاد
+	3D Solid	مجسم ثلاثي الأبعاد
+	Section	مقطع
+	Wedge	إسفين
+	Interference Checking	فحص التداخل
+	Slice	تقطيع
+	Shell	قشرة
+	Fillet Edge	تدوير زاوية الحافة
+	Fillet Edges	تدوير زوايا الحواف
+	Chamfer Edge	شطف الحافة
+	Chamfer Edges	شطف الحواف
+	Flatshot	لقطة مسطحة
+	Viewpoint	نقطة الرؤية
+	Visual Styles	أنماط العرض
+	Plan View	عرض المسقط
+	3D Views	طرق عرض ثلاثية الأبعاد
+	Constrained Orbit	تدوير مداري مقيد
+	Wireframe	إطار سلكي
+	Hidden	مخفي
+	Realistic	واقعي
+	Conceptual	تصوري
+	Shaded	مظلل
+	Shaded with edges	مظلل مع الحواف
+	Shades of Gray	درجات الرمادي
+	X-Ray	أشعة سينية
+	Back	خلف
+	Bottom	أسفل
+	Front	أمام
+	NE Isometric	متساوي القياس شمال شرق
+	NW Isometric	متساوي القياس شمال غرب
+	SE Isometric	متساوي القياس جنوب شرق
+	SW Isometric	متساوي القياس جنوب غرب
+	Custom View	عرض مخصص
+	Hide ViewCube	إخفاء ViewCube
+	Click to view from here; drag to orbit	انقر للعرض من هنا؛ اسحب للتدوير المداري
+	BOTTOM	أسفل
+	FRONT	أمام
+	BACK	خلف
+	LEFT	يسار
+	RIGHT	يمين
+	Visualize	التصور
+	Primitive	الأشكال الأساسية
+	Views	طرق العرض
+	3D Move	نقل ثلاثي الأبعاد
+	3D Rotate	تدوير ثلاثي الأبعاد
+	Rotate 3D	تدوير ثلاثي الأبعاد (قديم)
+	3D Scale	تحجيم ثلاثي الأبعاد
+	3D Mirror	مرآة ثلاثية الأبعاد
+	3D Align	محاذاة ثلاثية الأبعاد
+	3D Array	صفيفة ثلاثية الأبعاد
