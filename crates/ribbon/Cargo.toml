@@ -1,0 +1,15 @@
+[package]
+name = "draftcraft-ribbon"
+description = "DraftCraft ribbon arrangement as data: tabs, panels, buttons and their commands"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+# The 3D Modeling workspace's tabs (the engine's `solids` feature builds the commands they start).
+solids = []
+
+[dependencies]
