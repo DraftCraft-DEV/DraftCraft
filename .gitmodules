@@ -1,0 +1,4 @@
+[submodule "ports/serenity/vendor/libc"]
+	path = ports/serenity/vendor/libc
+	url = https://github.com/erkinalp/rust-libc.git
+	branch = draftcraft-serenity

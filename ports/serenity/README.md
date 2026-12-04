@@ -41,6 +41,7 @@ ports/serenity/
   targets/x86_64-unknown-serenity.json   the target spec (rust-lang/rust#164483 is still in review)
   bin/x86_64-serenity-gcc                the linker driver the spec names
   gui-shim/dcgui.{h,cpp}                 the one C++ file: LibGUI window, pixel buffer, input, OS font
+  vendor/libc/                           the libc fork `std` needs (git submodule; see vendor/README.md)
   vendor/getrandom/                      getrandom 0.4 with a SerenityOS getentropy(2) backend
   make-image.sh                          Base + Root + the binary -> ext2 image, unprivileged
   boot.sh                                QEMU/KVM, kernel in -kernel, image as NVMe, QMP screenshots
@@ -50,6 +51,10 @@ crates/serenity-gui/                     the Rust half of the window: frame, tex
 apps/draftcraft-serenity/                the app: engine session, canvas, input, `--shot`
 ```
 
+The `libc` patch is temporary: ADKaster (SerenityOS core) is upstreaming the SerenityOS declarations in
+[rust-lang/libc#5681](https://github.com/rust-lang/libc/pull/5681), and when a crates.io release carries them the
+vendored fork and the patch both go away (ports/serenity/vendor/README.md).
+
 What this port took from the CadCraft port, unchanged in shape: the target spec and linker wrapper, the `std`-for-the-
 target build (`-Zbuild-std=std,panic_abort` against a patched `libc`), the LibGUI C ABI (window creation, the
 0xAARRGGBB → RGBA8888 blit, the recorded text runs drawn with the OS font, the file pickers), the image writer and the
@@ -58,10 +63,12 @@ QEMU harness. The CAD-specific half is new: DraftCraft's ribbon data, its render
 ### Building
 
 Once, on the host (the CadCraft port's `OS-BUILD.md` has the detail — a SerenityOS checkout built with clang 21, its
-`Root/`, `libcxxrt.so` and a clang that can target the triple):
+`Root/`, `libcxxrt.so` and a clang that can target the triple). The libc fork the target's `std` needs is a git submodule at
+`ports/serenity/vendor/libc` (pinned by commit, so `git submodule update --init` is the only setup), and a CI job that
+builds the branch must check out submodules:
 
 ```sh
-git clone -b serenity-on-main https://github.com/ADKaster/rust-libc ../cadcraft-port/libc-serenity   # the libc fork
+git submodule update --init         # the libc fork (ports/serenity/vendor/libc)
 ports/serenity/build.sh            # cross-builds the workspace's core crates
 ports/serenity/build-gui.sh        # the window binary (shim + LibGUI + libcxxrt)
 ports/serenity/make-image.sh      # Base + Root + bin/draftcraft-serenity -> disk-draftcraft.ext2

@@ -109,10 +109,11 @@ debug = 0
 # PDF backends for craft-pdf: pinned to the same reviewed craft-libs revision as craft-pdf itself
 # (Cargo ignores dependency-local patches).
 [patch.crates-io]
-# SerenityOS port (ports/serenity/RUST-STD.md): `std` needs libc declarations that no crates.io
+# SerenityOS port (ports/serenity/README.md): `std` needs libc declarations that no crates.io
 # release has (rust-lang/libc#5681 is unmerged), so the port resolves `libc` to the 0.2-API fork
-# with `src/unix/serenity/`. `ports/serenity/setup.sh` places it next to this checkout.
-libc = { path = "../cadcraft-port/libc-serenity" }
+# with `src/unix/serenity/`, vendored at the revision named in ports/serenity/vendor/README.md.
+# The fork is API-compatible with libc 0.2.191 and also serves the host builds.
+libc = { path = "ports/serenity/vendor/libc" }
 # getrandom 0.4 (pulled in by `zip`) has no SerenityOS backend; the vendored copy adds the
 # `getentropy(2)` one (ports/serenity/vendor/getrandom/src/backends/serenity.rs).
 getrandom = { path = "ports/serenity/vendor/getrandom" }
