@@ -52,6 +52,8 @@ pub(super) struct CircleM {
     mode: u8, // 0 center-radius, 1 = 3P, 2 = 2P, 3 = TTR
     pts: Vec<Vec2>,
     diameter: bool,
+    /// The Z of the first point typed (`x,y,z`): the circle lies in the plane at that height.
+    z: f64,
     /// The `Ttr` option hands over to the tangent-circle machine.
     delegate: Option<Box<dyn Interactive>>,
 }
@@ -113,6 +115,9 @@ impl Interactive for CircleM {
                 if self.mode == 0 && self.pts.first().is_some_and(|c| c.near(p, 1e-12)) {
                     return Err(crate::EngineError::Other("Value must be positive and nonzero.".into()));
                 }
+                if self.pts.is_empty() {
+                    self.z = s.point_z.unwrap_or(0.0);
+                }
                 self.pts.push(p);
                 let done = match self.mode {
                     0 if self.pts.len() == 2 => {
@@ -125,7 +130,7 @@ impl Interactive for CircleM {
                     _ => None,
                 };
                 if let Some(c) = done {
-                    finish_circle(s, c)?;
+                    finish_circle(s, c, self.z)?;
                     return Ok(Step::Done);
                 }
                 Ok(Step::Continue)
@@ -136,13 +141,13 @@ impl Interactive for CircleM {
                 if r <= 0.0 {
                     return Err(crate::EngineError::Other("Value must be positive and nonzero.".into()));
                 }
-                finish_circle(s, Circle::new(self.pts[0], r))?;
+                finish_circle(s, Circle::new(self.pts[0], r), self.z)?;
                 Ok(Step::Done)
             }
             Input::Enter if self.mode == 0 && self.pts.len() == 1 => {
                 let r = s.doc()?.header.f64("CIRCLERAD", 0.0);
                 if r > 0.0 {
-                    finish_circle(s, Circle::new(self.pts[0], r))?;
+                    finish_circle(s, Circle::new(self.pts[0], r), self.z)?;
                     Ok(Step::Done)
                 } else {
                     Ok(Step::Continue)
@@ -174,8 +179,12 @@ impl Interactive for CircleM {
     }
 }
 
-fn finish_circle(s: &mut Session, c: Circle) -> Result<()> {
-    s.add_entity(circle(c.center, c.radius))?;
+fn finish_circle(s: &mut Session, c: Circle, z: f64) -> Result<()> {
+    let mut k = circle(c.center, c.radius);
+    if let EntityKind::Circle(ci) = &mut k {
+        ci.center.z = z;
+    }
+    s.add_entity(k)?;
     s.doc_mut()?.header.set_f64("CIRCLERAD", c.radius);
     Ok(())
 }

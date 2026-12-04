@@ -66,13 +66,13 @@ echo "==> DraftCraft $VERSION for FreeBSD $ARCH"
 CARGO_BUILD_FLAGS=(--release --locked ${CARGO_BUILD_TARGET:+--target "$CARGO_BUILD_TARGET"})
 if [[ "$DRY_RUN" = 1 ]]; then
   echo "dry run: archive $DIST/$BASENAME.tar.gz"
-  echo "dry run: (cd $ROOT && cargo build ${CARGO_BUILD_FLAGS[*]} -p draftcraft -p draftcraft-cli)"
-  echo "dry run: (cd $ROOT && env -u CARGO_BUILD_TARGET cargo build --release --locked -p draftcraft-cli --example man-and-completions)"
+  echo "dry run: (cd $ROOT && cargo build ${CARGO_BUILD_FLAGS[*]} -p draftcraft -p draftcraft-cli --features draftcraft/solids,draftcraft-cli/solids)"
+  echo "dry run: (cd $ROOT && env -u CARGO_BUILD_TARGET cargo build --release --locked -p draftcraft-cli --features solids --example man-and-completions)"
   exit 0
 fi
 if [[ "$SKIP_BUILD" = 0 ]]; then
-  (cd "$ROOT" && cargo build "${CARGO_BUILD_FLAGS[@]}" -p draftcraft -p draftcraft-cli)
-  (cd "$ROOT" && env -u CARGO_BUILD_TARGET cargo build --release --locked -p draftcraft-cli --example man-and-completions)
+  (cd "$ROOT" && cargo build "${CARGO_BUILD_FLAGS[@]}" -p draftcraft -p draftcraft-cli --features draftcraft/solids,draftcraft-cli/solids)
+  (cd "$ROOT" && env -u CARGO_BUILD_TARGET cargo build --release --locked -p draftcraft-cli --features solids --example man-and-completions)
 fi
 # Cargo puts a cross build under target/<triple>/release.
 BIN="$CARGO_TARGET_DIR/${CARGO_BUILD_TARGET:+$CARGO_BUILD_TARGET/}release"

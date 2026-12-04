@@ -91,7 +91,7 @@ fn missing_commands_menus_tools_and_snap_labels(language: &str) -> Vec<String> {
     }
     sources.extend(draftcraft_engine::snap::mode::ALL.iter().map(|(_, name)| *name));
     // The ribbon: tab names, panel titles and every button and drop-down label.
-    for tab in crate::ribbon::TABS.iter().chain(crate::ribbon::context::CONTEXT_TABS) {
+    for tab in crate::ribbon::tabs().chain(crate::ribbon::context::CONTEXT_TABS) {
         sources.insert(tab.name);
         for panel in tab.panels {
             sources.insert(panel.title);

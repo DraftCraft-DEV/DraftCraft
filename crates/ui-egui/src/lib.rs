@@ -320,6 +320,10 @@ pub struct CadApp {
     /// Admitted `ui.screenshot` requests, including completed-but-undrained ones.
     pub(crate) shots: capture::Shots,
     pub synthetic: Vec<egui::Event>,
+    /// The number of open drawings and the current one at the last frame: a drawing opened or
+    /// made by any route (NEW typed at the command line, the control channel, a script) brings
+    /// the drawing area back from the Start page.
+    seen_docs: (usize, usize),
     /// Keys, text and clipboard events a floating panel's own OS window left over, with the
     /// modifiers held there, for the main window's next input ([`Self::forward_native_input`]).
     forwarded: Vec<egui::Event>,
@@ -432,6 +436,7 @@ impl CadApp {
             capture_identity_epoch: 0,
             shots: capture::Shots::default(),
             synthetic: Vec::new(),
+            seen_docs: (0, 0),
             forwarded: Vec::new(),
             forwarded_modifiers: None,
             restore_modifiers: None,
@@ -1120,6 +1125,13 @@ impl CadApp {
         }
         if self.ui.show_file_tabs {
             chrome::file_tabs(self, ui);
+        }
+        let docs = (self.session.docs.len(), self.session.active);
+        if docs != self.seen_docs {
+            if docs.0 > self.seen_docs.0 || (docs.0 > 0 && docs.0 == self.seen_docs.0 && docs.1 != self.seen_docs.1) {
+                self.ui.start_tab = false;
+            }
+            self.seen_docs = docs;
         }
         let has_doc = !self.session.docs.is_empty() && !self.ui.start_tab;
         egui::CentralPanel::default().frame(egui::Frame::NONE.fill(t.canvas)).show(ui, |ui| {

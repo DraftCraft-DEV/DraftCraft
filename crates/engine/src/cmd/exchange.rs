@@ -23,7 +23,11 @@ use super::{CommandSpec, bad, point_value, str_param};
 use crate::{EngineError, Result, Session};
 
 /// Formats EXPORT writes (the io layer picks the writer from the extension).
+#[cfg(not(feature = "solids"))]
 pub const EXPORT_FORMATS: &[&str] = &["dxf", "dwg", "svg", "png", "pdf"];
+/// Formats EXPORT writes (the io layer picks the writer from the extension); with 3D solids, STEP too.
+#[cfg(feature = "solids")]
+pub const EXPORT_FORMATS: &[&str] = &["dxf", "dwg", "svg", "png", "pdf", "step", "stp"];
 /// Default and largest plot preview width, in pixels.
 const PREVIEW_PX: u64 = 1200;
 const MAX_PREVIEW_PX: u64 = 4096;
@@ -31,15 +35,16 @@ const MAX_PREVIEW_PX: u64 = 4096;
 const MAX_SHEETS: usize = 256;
 
 pub fn specs() -> Vec<CommandSpec> {
-    vec![
+    #[cfg_attr(feature = "solids", allow(unused_mut))]
+    let mut v = vec![
         CommandSpec::new("import", "Import...", run_import)
             .menu(&["File", "Import..."])
             .alias(&["imp"])
-            .params("{path | data: base64, name?: \"x.dwg\"} (DXF or DWG), at?: [x,y] (default 0,0), scale?: (default 1) → {imported, handles, layers, styles, blocks}"),
+            .params("{path | data: base64, name?: \"x.dwg\"} (DXF or DWG; DSTV NC files, .nc1, a steel plate or profile in millimetres brought to the drawing's units; with 3D solids also STEP, .step or .stp, whose solids come in at the drawing's units), at?: [x,y] (default 0,0), scale?: (default 1) → {imported, handles, layers, styles, blocks, notes}"),
         CommandSpec::new("export", "Export...", run_export)
             .menu(&["File", "Export..."])
             .alias(&["exp"])
-            .params("{path? (else returns base64 `data`), format?: dxf|dwg|svg|png|pdf (default: the path's extension)} → {format, bytes, path? | data}")
+            .params("{path? (else returns base64 `data`), format?: dxf|dwg|svg|png|pdf (with 3D solids also step|stp: the solids as an AP242 file in millimetres) (default: the path's extension)} → {format, bytes, path? | data}")
             .noundo(),
         CommandSpec::new("preview", "Plot Preview", run_preview)
             .menu(&["File", "Plot Preview"])
@@ -66,11 +71,18 @@ pub fn specs() -> Vec<CommandSpec> {
         })
         .params("not available yet")
         .noundo(),
-        CommandSpec::new("3dorbit", "Orbit", |_, _| Err(EngineError::Other("3DORBIT is not available yet: DraftCraft draws in 2D (plan view) only".into())))
-            .alias(&["3do", "orbit"])
-            .params("not available yet")
-            .noundo(),
-    ]
+    ];
+    // With 3D solids, 3DORBIT is the real command (cmd/solids/look.rs).
+    #[cfg(not(feature = "solids"))]
+    v.push(
+        CommandSpec::new("3dorbit", "Orbit", |_, _| {
+            Err(EngineError::Other("3DORBIT is not available yet: DraftCraft draws in 2D (plan view) only".into()))
+        })
+        .alias(&["3do", "orbit"])
+        .params("not available yet")
+        .noundo(),
+    );
+    v
 }
 
 fn extension(path: &str) -> String {
@@ -78,7 +90,7 @@ fn extension(path: &str) -> String {
 }
 
 /// Write `bytes` to `path` through a temporary file, so a failed write keeps the old file.
-fn write_file(cmd: &str, path: &str, bytes: &[u8]) -> Result<()> {
+pub(super) fn write_file(cmd: &str, path: &str, bytes: &[u8]) -> Result<()> {
     #[cfg(not(target_arch = "wasm32"))]
     {
         // Exclusively create a fresh temporary file and rename it into place so a planted
@@ -118,7 +130,7 @@ fn run_export(s: &mut Session, p: &Value) -> Result<Value> {
         None => path.map(extension).unwrap_or_default(),
     };
     if !EXPORT_FORMATS.contains(&format.as_str()) {
-        return Err(bad("export", "`format` must be dxf, dwg, svg, png or pdf (or give a `path` with one of those extensions)"));
+        return Err(bad("export", format!("`format` must be one of {} (or give a `path` with one of those extensions)", EXPORT_FORMATS.join(", "))));
     }
     let file = format!("export.{format}");
     let bytes = (hooks.write)(s.doc()?, &file).map_err(|e| bad("export", e))?;
@@ -156,9 +168,74 @@ fn run_import(s: &mut Session, p: &Value) -> Result<Value> {
         let data = str_param(p, "data").ok_or_else(|| bad("import", "`path` or `data` (base64) is required"))?;
         (base64_decode(data).ok_or_else(|| bad("import", "invalid base64"))?, str_param(p, "name").unwrap_or("import.dxf").to_string())
     };
-    let src = (hooks.read)(&bytes, &name).map_err(|e| bad("import", e))?;
+    #[cfg_attr(not(feature = "solids"), allow(unused_mut))]
+    let mut src = (hooks.read)(&bytes, &name).map_err(|e| bad("import", e))?;
     let file = std::path::Path::new(&name).file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
-    import_drawing(s, &src, at, scale, &file)
+    // A STEP file's solids are in millimetres: they come in at the drawing's units (and `scale`),
+    // scaled in 3D (the import's own scale is a plan scale, which would flatten them).
+    #[cfg(feature = "solids")]
+    let scale = if is_step_name(&name) {
+        let mm = |d: &Drawing| 25.4 / super::underlay::units_per_inch(d);
+        let k = scale * mm(&src) / mm(s.doc()?);
+        solids_scaled(&mut src, k);
+        1.0
+    } else {
+        scale
+    };
+    // A DSTV NC file's part is in millimetres too: its solid scaled in 3D, or its faces drawn
+    // flat scaled in plan, to the drawing's units.
+    let scale = if is_nc1_name(&name) {
+        let mm = |d: &Drawing| 25.4 / super::underlay::units_per_inch(d);
+        let k = scale * mm(&src) / mm(s.doc()?);
+        #[cfg(feature = "solids")]
+        if src.model.iter().any(|e| matches!(e.kind, EntityKind::Solid3d(_))) {
+            solids_scaled(&mut src, k);
+            1.0
+        } else {
+            k
+        }
+        #[cfg(not(feature = "solids"))]
+        k
+    } else {
+        scale
+    };
+    let notes = src.read_notes.clone();
+    let mut r = import_drawing(s, &src, at, scale, &file)?;
+    if !notes.is_empty()
+        && let Some(o) = r.as_object_mut()
+    {
+        o.insert("notes".into(), json!(notes));
+    }
+    Ok(r)
+}
+
+/// Whether a file name is a DSTV NC file's (`.nc1`, `.nc`).
+fn is_nc1_name(name: &str) -> bool {
+    matches!(extension(name).as_str(), "nc1" | "nc")
+}
+
+/// Whether a file name is a STEP file's (`.step`, `.stp`).
+#[cfg(feature = "solids")]
+fn is_step_name(name: &str) -> bool {
+    matches!(extension(name).as_str(), "step" | "stp")
+}
+
+/// Scale the model's 3D solids by `k` about the origin, in each solid's placement (the shared
+/// body is left as it is, so copies stay shared).
+#[cfg(feature = "solids")]
+fn solids_scaled(d: &mut Drawing, k: f64) {
+    if !(k.is_finite() && k > 0.0) || (k - 1.0).abs() < 1e-15 {
+        return;
+    }
+    let m = draftcraft_geom::Mat4::scale_about(draftcraft_geom::Vec3::new(0.0, 0.0, 0.0), k);
+    for h in d.model.handles() {
+        d.model.modify(h, |e| {
+            if let EntityKind::Solid3d(so) = &mut e.kind {
+                so.placement = m.mul(&so.placement);
+                so.volume *= k.powi(3);
+            }
+        });
+    }
 }
 
 /// Copy `src`'s model space into the current space (scaled about the origin, then moved to
@@ -934,7 +1011,11 @@ mod tests {
     #[test]
     fn attach_share_and_orbit_say_they_are_not_available_yet() {
         let mut s = session();
-        for c in ["attach", "share", "3dorbit", "orbit"] {
+        let mut names = vec!["attach", "share"];
+        if cfg!(not(feature = "solids")) {
+            names.extend(["3dorbit", "orbit"]);
+        }
+        for c in names {
             let e = s.execute(&resolve_alias(c), &Value::Null).unwrap_err().to_string();
             assert!(e.contains("not available yet"), "{c}: {e}");
         }

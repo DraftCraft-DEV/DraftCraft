@@ -164,7 +164,7 @@ impl ArcV {
 }
 
 pub(super) fn seq(v: ArcV) -> Box<dyn Interactive> {
-    Box::new(SeqM { v, vals: Vec::new(), cont: None })
+    Box::new(SeqM { v, vals: Vec::new(), cont: None, z: 0.0 })
 }
 
 /// The full ARC prompt sequence (all options; Enter at the first prompt continues the last
@@ -178,6 +178,8 @@ struct SeqM {
     vals: Vec<Val>,
     /// ARC continuation: start point and tangent.
     cont: Option<(Vec2, Vec2)>,
+    /// The Z of the first point typed (`x,y,z`): the arc or circle lies in the plane at that height.
+    z: f64,
 }
 
 impl SeqM {
@@ -256,6 +258,9 @@ impl Interactive for SeqM {
             return Ok(Step::Continue);
         }
         let Some((_, ask)) = self.ask() else { return Ok(Step::Done) };
+        if self.vals.is_empty() && matches!(i, Input::Point(_)) {
+            self.z = s.point_z.unwrap_or(0.0);
+        }
         let val = match (&i, ask) {
             (Input::Point(q), _) => self.value_from_point(ask, *q, s.ctrl_down),
             (Input::Text(t), Ask::Angle(_) | Ask::Sweep(..)) => {
@@ -276,7 +281,12 @@ impl Interactive for SeqM {
             return Ok(Step::Continue);
         }
         match self.v.build(&self.vals, s.ctrl_down) {
-            Some(k) => {
+            Some(mut k) => {
+                match &mut k {
+                    EntityKind::Circle(c) => c.center.z = self.z,
+                    EntityKind::Arc(a) => a.center.z = self.z,
+                    _ => {}
+                }
                 if let EntityKind::Circle(c) = &k {
                     let r = c.radius;
                     s.add_entity(k)?;

@@ -279,6 +279,8 @@
 	Drawing Utilities	כלי שרטוט
 	Drawing as bytes	השרטוט כבתים
 	Drawings (DWG, DXF)	שרטוטים (DWG, DXF)
+	STEP models (STEP, STP)	מודלי STEP (STEP, STP)
+	STEP model (STEP)	מודל STEP (STEP)
 	Drawings with no file yet are saved in the default version. 0 minutes turns automatic save off.	שרטוטים שעדיין אין להם קובץ נשמרים בגרסת ברירת המחדל. 0 דקות מכבה את השמירה האוטומטית.
 	Dynamic	דינמי
 	Dynamic Dimensions	מידות דינמיות
@@ -1883,6 +1885,38 @@
 	World	עולמי
 	Z	Z
 	Unnamed	ללא שם
+	Presspull	דחיפה/משיכה
+	3D Object Snap	הצמדה לאובייקט תלת-ממדי
+	3D Object Snap (F4)	הצמדה לאובייקט תלת-ממדי (F4)
+	Vertex	קודקוד
+	Midpoint on edge	אמצע מקצוע
+	Center of face	מרכז פאה
+	Knot	קשר
+	Nearest to face	הקרוב ביותר לפאה
+	Alignment	יישור
+	Twist	פיתול
+	Guides	מובילים
+	Path	מסלול
+	Cross sections only	חתכי רוחב בלבד
+	Ruled	ישרה
+	Smooth fit	התאמה חלקה
+	Enter value	הזן ערך
+	Specify the point	ציין את הנקודה
+	Select objects to sweep	בחר אובייקטים לסחיפה
+	Select sweep path or	בחר מסלול סחיפה או
+	Specify extrusion height	ציין גובה שיחול
+	Select object or bounded area	בחר אובייקט או אזור תחום
+	Surface fit between cross sections	התאמת משטח בין חתכי רוחב
+	Align sweep object perpendicular to path before sweep	ליישר את האובייקט בניצב למסלול לפני הסחיפה
+	Select cross sections in lofting order or	בחר חתכי רוחב לפי סדר הלופט או
+	No solid face or closed area there.	אין שם פאה של גוף מוצק או אזור סגור.
+	Export NC1 Plate (DSTV)...	ייצוא לוח NC1 (DSTV)...
+	NC1 Plate	לוח NC1
+	DSTV steel part (NC1)	חלק פלדה DSTV (NC1)
+	DSTV steel parts (NC1, NC)	חלקי פלדה DSTV (NC1, NC)
+	Enter NC1 file name	הזן שם קובץ NC1
+	Specify plate thickness	ציין את עובי הלוח
+	Select the plate outline <largest closed polyline>	בחר את קו המתאר של הלוח <קו מרובה סגור הגדול ביותר>
 	Apply to Selected Dimensions	החל על המידות שנבחרו
 	The selected dimensions take this style and show its units	המידות שנבחרו מקבלות סגנון זה ומציגות את יחידותיו
 	Select dimensions in the drawing first	בחר תחילה מידות בשרטוט
@@ -1893,3 +1927,55 @@
 	That name is already in use, redefine it?	השם כבר בשימוש. להגדיר אותו מחדש?
 	Enter a dimension style name	הזן שם של סגנון מידות
 	Select dimension	בחר מידה
+# 3D Modeling (ribbon, ViewCube, visual styles, 3D commands): WithShalom (Shalom) with Claude Code (AI-assisted), 2026-12-04; not yet reviewed by a native speaker.
+	3D solids are not available in this build.	גופים תלת-ממדיים אינם זמינים בגרסה זו.
+	3D Modeling	מידול תלת-ממדי
+	3D Solid	גוף תלת-ממדי
+	Section	חתך
+	Wedge	טריז
+	Interference Checking	בדיקת התנגשויות
+	Slice	חיתוך
+	Shell	קליפה
+	Fillet Edge	עיגול פינת קצה
+	Fillet Edges	עיגול פינות קצוות
+	Chamfer Edge	שיפוע קצה
+	Chamfer Edges	שיפוע קצוות
+	Flatshot	צילום שטוח
+	Viewpoint	נקודת מבט
+	Visual Styles	סגנונות תצוגה
+	Plan View	מבט תוכנית
+	3D Views	תצוגות תלת-ממדיות
+	Constrained Orbit	סיבוב מסלולי מוגבל
+	Wireframe	מסגרת תיל
+	Hidden	קווים נסתרים
+	Realistic	מציאותי
+	Conceptual	קונספטואלי
+	Shaded	מוצלל
+	Shaded with edges	מוצלל עם קצוות
+	Shades of Gray	גוני אפור
+	X-Ray	רנטגן
+	Back	אחורי
+	Bottom	תחתון
+	Front	קדמי
+	NE Isometric	איזומטרי צפון-מזרח
+	NW Isometric	איזומטרי צפון-מערב
+	SE Isometric	איזומטרי דרום-מזרח
+	SW Isometric	איזומטרי דרום-מערב
+	Custom View	תצוגה מותאמת
+	Hide ViewCube	הסתר ViewCube
+	Click to view from here; drag to orbit	לחצו כדי להביט מכאן; גררו לסיבוב מסלולי
+	BOTTOM	תחתון
+	FRONT	קדמי
+	BACK	אחורי
+	LEFT	שמאל
+	RIGHT	ימין
+	Visualize	הדמיה
+	Primitive	צורות בסיס
+	Views	תצוגות
+	3D Move	הזזה תלת-ממדית
+	3D Rotate	סיבוב תלת-ממדי
+	Rotate 3D	סיבוב תלת-ממדי (ישן)
+	3D Scale	קנה מידה תלת-ממדי
+	3D Mirror	שיקוף תלת-ממדי
+	3D Align	יישור תלת-ממדי
+	3D Array	מערך תלת-ממדי

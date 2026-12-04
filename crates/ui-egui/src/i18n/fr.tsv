@@ -200,6 +200,8 @@
 	Drawing Limits	Limites du dessin
 	Drawing Utilities	Utilitaires de dessin
 	Drawings (DWG, DXF)	Dessins (DWG, DXF)
+	STEP models (STEP, STP)	Modèles STEP (STEP, STP)
+	STEP model (STEP)	Modèle STEP (STEP)
 	Dynamic Dimensions	Cotations dynamiques
 	Dynamic Input	Saisie dynamique
 	Dynamic Input (F12)	Saisie dynamique (F12)
@@ -1630,6 +1632,38 @@
 	World	Monde
 	Z	Z
 	Unnamed	Sans nom
+	Presspull	Appuyer/Tirer
+	3D Object Snap	Accrochage aux objets 3D
+	3D Object Snap (F4)	Accrochage aux objets 3D (F4)
+	Vertex	Sommet
+	Midpoint on edge	Milieu de l'arête
+	Center of face	Centre de la face
+	Knot	Nœud
+	Nearest to face	Proche de la face
+	Alignment	Alignement
+	Twist	Torsion
+	Guides	Guides
+	Path	Trajectoire
+	Cross sections only	Sections uniquement
+	Ruled	Réglée
+	Smooth fit	Ajustement lisse
+	Enter value	Entrez une valeur
+	Specify the point	Spécifiez le point
+	Select objects to sweep	Sélectionnez les objets à balayer
+	Select sweep path or	Sélectionnez la trajectoire de balayage ou
+	Specify extrusion height	Spécifiez la hauteur d'extrusion
+	Select object or bounded area	Sélectionnez un objet ou une zone délimitée
+	Surface fit between cross sections	Ajustement de surface entre les sections
+	Align sweep object perpendicular to path before sweep	Aligner l'objet perpendiculairement à la trajectoire avant le balayage
+	Select cross sections in lofting order or	Sélectionnez les sections dans l'ordre du lissage ou
+	No solid face or closed area there.	Aucune face de solide ni zone fermée à cet endroit.
+	Export NC1 Plate (DSTV)...	Exporter une tôle NC1 (DSTV)...
+	NC1 Plate	Tôle NC1
+	DSTV steel part (NC1)	Pièce acier DSTV (NC1)
+	DSTV steel parts (NC1, NC)	Pièces acier DSTV (NC1, NC)
+	Enter NC1 file name	Entrez le nom du fichier NC1
+	Specify plate thickness	Spécifiez l'épaisseur de la tôle
+	Select the plate outline <largest closed polyline>	Sélectionnez le contour de la tôle <plus grande polyligne fermée>
 	Apply to Selected Dimensions	Appliquer aux cotes sélectionnées
 	The selected dimensions take this style and show its units	Les cotes sélectionnées prennent ce style et affichent ses unités
 	Select dimensions in the drawing first	Sélectionnez d'abord des cotes dans le dessin
@@ -1647,3 +1681,55 @@
 	That name is already in use, redefine it?	Ce nom est déjà utilisé, le redéfinir ?
 	Enter a dimension style name	Entrez un nom de style de cote
 	Select dimension	Sélectionnez une cote
+# 3D Modeling (ribbon, ViewCube, visual styles, 3D commands): WithShalom (Shalom) with Claude Code (AI-assisted), 2026-12-04; not yet reviewed by a native speaker.
+	3D solids are not available in this build.	Les solides 3D ne sont pas disponibles dans cette version.
+	3D Modeling	Modélisation 3D
+	3D Solid	Solide 3D
+	Section	Section
+	Wedge	Biseau
+	Interference Checking	Vérification des interférences
+	Slice	Trancher
+	Shell	Coque
+	Fillet Edge	Raccorder l'arête
+	Fillet Edges	Raccorder les arêtes
+	Chamfer Edge	Chanfreiner l'arête
+	Chamfer Edges	Chanfreiner les arêtes
+	Flatshot	Projection à plat
+	Viewpoint	Point de vue
+	Visual Styles	Styles visuels
+	Plan View	Vue en plan
+	3D Views	Vues 3D
+	Constrained Orbit	Orbite contrainte
+	Wireframe	Filaire
+	Hidden	Lignes cachées
+	Realistic	Réaliste
+	Conceptual	Conceptuel
+	Shaded	Ombré
+	Shaded with edges	Ombré avec arêtes
+	Shades of Gray	Nuances de gris
+	X-Ray	Rayons X
+	Back	Arrière
+	Bottom	Bas
+	Front	Avant
+	NE Isometric	Isométrique NE
+	NW Isometric	Isométrique NO
+	SE Isometric	Isométrique SE
+	SW Isometric	Isométrique SO
+	Custom View	Vue personnalisée
+	Hide ViewCube	Masquer le ViewCube
+	Click to view from here; drag to orbit	Cliquez pour regarder d'ici ; faites glisser pour orbiter
+	BOTTOM	BAS
+	FRONT	AVANT
+	BACK	ARRIÈRE
+	LEFT	GAUCHE
+	RIGHT	DROITE
+	Visualize	Visualiser
+	Primitive	Primitives
+	Views	Vues
+	3D Move	Déplacer en 3D
+	3D Rotate	Pivoter en 3D
+	Rotate 3D	Rotation 3D
+	3D Scale	Échelle 3D
+	3D Mirror	Miroir 3D
+	3D Align	Aligner en 3D
+	3D Array	Réseau 3D

@@ -200,6 +200,8 @@
 	Drawing Limits	Лимиты чертежа
 	Drawing Utilities	Утилиты чертежа
 	Drawings (DWG, DXF)	Чертежи (DWG, DXF)
+	STEP models (STEP, STP)	Модели STEP (STEP, STP)
+	STEP model (STEP)	Модель STEP (STEP)
 	Dynamic Dimensions	Динамические размеры
 	Dynamic Input	Динамический ввод
 	Dynamic Input (F12)	Динамический ввод (F12)
@@ -1630,6 +1632,38 @@
 	World	Мировая
 	Z	Z
 	Unnamed	Без имени
+	Presspull	Нажать/Вытянуть
+	3D Object Snap	3D-привязка
+	3D Object Snap (F4)	3D-привязка (F4)
+	Vertex	Вершина
+	Midpoint on edge	Середина ребра
+	Center of face	Центр грани
+	Knot	Узел
+	Nearest to face	Ближайшая к грани
+	Alignment	Выравнивание
+	Twist	Закрутка
+	Guides	Направляющие
+	Path	Траектория
+	Cross sections only	Только сечения
+	Ruled	Линейчатая
+	Smooth fit	Гладкая подгонка
+	Enter value	Введите значение
+	Specify the point	Укажите точку
+	Select objects to sweep	Выберите объекты для сдвига
+	Select sweep path or	Выберите траекторию сдвига или
+	Specify extrusion height	Укажите высоту выдавливания
+	Select object or bounded area	Выберите объект или замкнутую область
+	Surface fit between cross sections	Подгонка поверхности между сечениями
+	Align sweep object perpendicular to path before sweep	Выровнять объект перпендикулярно траектории перед сдвигом
+	Select cross sections in lofting order or	Выберите сечения в порядке лофтинга или
+	No solid face or closed area there.	Здесь нет грани тела или замкнутой области.
+	Export NC1 Plate (DSTV)...	Экспорт пластины NC1 (DSTV)...
+	NC1 Plate	Пластина NC1
+	DSTV steel part (NC1)	Стальная деталь DSTV (NC1)
+	DSTV steel parts (NC1, NC)	Стальные детали DSTV (NC1, NC)
+	Enter NC1 file name	Введите имя файла NC1
+	Specify plate thickness	Укажите толщину пластины
+	Select the plate outline <largest closed polyline>	Выберите контур пластины <наибольшая замкнутая полилиния>
 	Apply to Selected Dimensions	Применить к выбранным размерам
 	The selected dimensions take this style and show its units	Выбранные размеры получают этот стиль и показывают его единицы
 	Select dimensions in the drawing first	Сначала выберите размеры на чертеже
@@ -1647,3 +1681,55 @@
 	That name is already in use, redefine it?	Это имя уже используется. Переопределить?
 	Enter a dimension style name	Введите имя размерного стиля
 	Select dimension	Выберите размер
+# 3D Modeling (ribbon, ViewCube, visual styles, 3D commands): WithShalom (Shalom) with Claude Code (AI-assisted), 2026-12-04; not yet reviewed by a native speaker.
+	3D solids are not available in this build.	3D-тела недоступны в этой версии.
+	3D Modeling	3D-моделирование
+	3D Solid	3D-тело
+	Section	Сечение
+	Wedge	Клин
+	Interference Checking	Проверка пересечений
+	Slice	Разрезать
+	Shell	Оболочка
+	Fillet Edge	Сопряжение ребра
+	Fillet Edges	Сопряжение рёбер
+	Chamfer Edge	Фаска ребра
+	Chamfer Edges	Фаски рёбер
+	Flatshot	Плоский снимок
+	Viewpoint	Точка зрения
+	Visual Styles	Визуальные стили
+	Plan View	Вид в плане
+	3D Views	3D-виды
+	Constrained Orbit	Зависимая орбита
+	Wireframe	Каркас
+	Hidden	Скрытые линии
+	Realistic	Реалистичный
+	Conceptual	Концептуальный
+	Shaded	Тонированный
+	Shaded with edges	Тонированный с рёбрами
+	Shades of Gray	Оттенки серого
+	X-Ray	Рентген
+	Back	Сзади
+	Bottom	Снизу
+	Front	Спереди
+	NE Isometric	СВ изометрия
+	NW Isometric	СЗ изометрия
+	SE Isometric	ЮВ изометрия
+	SW Isometric	ЮЗ изометрия
+	Custom View	Пользовательский вид
+	Hide ViewCube	Скрыть ViewCube
+	Click to view from here; drag to orbit	Щёлкните, чтобы смотреть отсюда; перетащите, чтобы вращать
+	BOTTOM	СНИЗУ
+	FRONT	СПЕРЕДИ
+	BACK	СЗАДИ
+	LEFT	СЛЕВА
+	RIGHT	СПРАВА
+	Visualize	Визуализация
+	Primitive	Примитивы
+	Views	Виды
+	3D Move	3D-перенос
+	3D Rotate	3D-поворот
+	Rotate 3D	Поворот 3D
+	3D Scale	3D-масштаб
+	3D Mirror	3D-зеркало
+	3D Align	3D-выравнивание
+	3D Array	3D-массив

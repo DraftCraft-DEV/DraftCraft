@@ -206,6 +206,8 @@
 	Drawing Limits	图形界限
 	Drawing Utilities	图形实用工具
 	Drawings (DWG, DXF)	图形 (DWG, DXF)
+	STEP models (STEP, STP)	STEP 模型 (STEP, STP)
+	STEP model (STEP)	STEP 模型 (STEP)
 	Dynamic Dimensions	动态标注
 	Dynamic Input	动态输入
 	Dynamic Input (F12)	动态输入 (F12)
@@ -1651,12 +1653,65 @@ menu	CAD Standards	CAD 标准
 	Text, tab-delimited (TXT)	制表符分隔的文本 (TXT)
 	Enter output file name	输入要写入的文件名
 	Enter input file name	输入要读取的文件名
+# 3D solids (docs/solids.md).
+	3D solids are not available in this build.	此版本不提供三维实体。
+	3D Modeling	三维建模
+	3D Solid	三维实体
+	Section	截面
+	Wedge	楔体
+	Interference Checking	干涉检查
+	Slice	剖切
+	Shell	抽壳
+	Fillet Edge	圆角边
+	Fillet Edges	圆角边
+	Chamfer Edge	倒角边
+	Chamfer Edges	倒角边
+	Flatshot	平面摄影
+	Viewpoint	视点
+	Visual Styles	视觉样式
+	Plan View	平面视图
+	3D Views	三维视图
+	Constrained Orbit	受约束的动态观察
+	Wireframe	线框
+	Hidden	隐藏
+	Realistic	真实
+	Conceptual	概念
+	Shaded	着色
+	Shaded with edges	带边缘着色
+	Shades of Gray	灰度
+	X-Ray	X 射线
+	Back	后视
+	Bottom	仰视
+	Front	前视
+	NE Isometric	东北等轴测
+	NW Isometric	西北等轴测
+	SE Isometric	东南等轴测
+	SW Isometric	西南等轴测
+	Custom View	自定义视图
+	Hide ViewCube	隐藏 ViewCube
+	Click to view from here; drag to orbit	单击从此处查看；拖动以动态观察
+	BOTTOM	仰视
+	FRONT	前视
+	BACK	后视
+	LEFT	左视
+	RIGHT	右视
+	Visualize	可视化
+	Primitive	图元
+	Views	视图
 # Portable settings file (CONFIGIMPORT, CONFIGEXPORT).
 	Import Settings	导入设置
 	Export Settings	导出设置
 	Import Settings...	导入设置...
 	Export Settings...	导出设置...
 	DraftCraft settings (TOML)	DraftCraft 设置 (TOML)
+# 3D modify (3DMOVE, 3DROTATE, 3DSCALE, MIRROR3D, 3DALIGN, 3DARRAY).
+	3D Move	三维移动
+	3D Rotate	三维旋转
+	Rotate 3D	三维旋转（旧）
+	3D Scale	三维缩放
+	3D Mirror	三维镜像
+	3D Align	三维对齐
+	3D Array	三维阵列
 	Total Area and Length	总面积和长度
 	Total Area	总面积
 	Specify point to place the totals as text	指定将合计放置为文字的点
@@ -1868,6 +1923,38 @@ menu	CAD Standards	CAD 标准
 	Hatch Library	填充图案库
 	Hatch and Gradient dialog…	填充和渐变对话框…
 	Pick Points	拾取点
+	Presspull	按住并拖动
+	3D Object Snap	三维对象捕捉
+	3D Object Snap (F4)	三维对象捕捉 (F4)
+	Vertex	顶点
+	Midpoint on edge	边中点
+	Center of face	面中心
+	Knot	节点
+	Nearest to face	最靠近面
+	Alignment	对齐
+	Twist	扭曲
+	Guides	导向
+	Path	路径
+	Cross sections only	仅横截面
+	Ruled	直纹
+	Smooth fit	平滑拟合
+	Enter value	输入值
+	Specify the point	指定点
+	Select objects to sweep	选择要扫掠的对象
+	Select sweep path or	选择扫掠路径或
+	Specify extrusion height	指定拉伸高度
+	Select object or bounded area	选择对象或边界区域
+	Surface fit between cross sections	横截面之间的曲面拟合
+	Align sweep object perpendicular to path before sweep	扫掠前将扫掠对象垂直对齐到路径
+	Select cross sections in lofting order or	按放样次序选择横截面或
+	No solid face or closed area there.	该处没有实体面或封闭区域。
+	Export NC1 Plate (DSTV)...	输出 NC1 板 (DSTV)...
+	NC1 Plate	NC1 板
+	DSTV steel part (NC1)	DSTV 钢构件 (NC1)
+	DSTV steel parts (NC1, NC)	DSTV 钢构件 (NC1, NC)
+	Enter NC1 file name	输入 NC1 文件名
+	Specify plate thickness	指定板厚
+	Select the plate outline <largest closed polyline>	选择板的轮廓 <最大的闭合多段线>
 	Apply to Selected Dimensions	应用到选定标注
 	The selected dimensions take this style and show its units	选定的标注使用此样式并显示其单位
 	Select dimensions in the drawing first	请先在图形中选择标注
