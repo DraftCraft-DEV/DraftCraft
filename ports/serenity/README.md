@@ -16,6 +16,7 @@ as a native application on [SerenityOS](https://serenityos.org), with one `LibGU
 | Ribbon | the **same** `TABS`, `QAT` and `APP_MENU` tables the egui frontend uses (moved to `crates/ribbon`), with all 183 icons drawn in code |
 | Application menu | the same entries, dropped over the drawing; an entry runs its command, Escape or a click outside dismisses |
 | Layers palette | docked on the right, opened from the ribbon's Layer Properties: colour swatch, current layer, and On/Freeze/Lock marks that toggle through the engine's `layer.*` commands |
+| Properties inspector | docked like the palette, opened from `ui.panel.properties`: the selection's type, layer, colour, linetype, lineweight and handle, with "(varies)" across a mixed selection. Read-only in this round; editing (a layer dropdown feeding `properties.set`) is next |
 | Drawing | the real renderer: display list from `draftcraft-render`, tiny-skia raster, dimensions, hatches, text, title block |
 | Commands | typed at the command line (`LINE`, `CIRCLE`, `ERASE`, …), plus every ribbon button |
 | Mouse | click places points / picks objects, drag pans, wheel zooms, `F` fits, `Tab` cycles the ribbon; the rubber band follows the cursor while a command runs |
@@ -88,8 +89,8 @@ Stated plainly, because a port that hides its gaps is a mockup:
 
 * **Object snaps, ortho and polar** are not applied to clicks; the status toggles show their state but the point is
   taken raw. `draftcraft-engine::snap::osnap` is ready to wire in.
-* **Panels besides the ribbon**: properties, tool palettes, dialogs. The ribbon, the application menu and the layers
-  palette are complete; the other panels are not.
+* **Panels besides the ribbon**: tool palettes and dialogs. The ribbon, the application menu, the layers palette and
+  the properties inspector are there; the inspector does not edit yet, and the tool palettes are not built.
 
 ![The layers palette docked on the right, over the sample drawing](os-layers.png)
 * **The OS font inside the drawing**: the chrome's text is drawn by LibGUI with Katica; text that belongs to the

@@ -31,7 +31,7 @@ pub fn run(
     if let Some(name) = tab {
         app.chrome.tab = chrome::tab_index(name).ok_or_else(|| format!("no ribbon tab named {name}"))?;
     }
-    app.chrome.layers_open = layers;
+    app.chrome.dock = layers.then_some(draftcraft_serenity_gui::Dock::Layers);
     for c in commands {
         app.start(c);
     }
@@ -154,9 +154,9 @@ mod tests {
         a.session.execute("layer.new", &serde_json::json!({ "name": "PORT" })).unwrap_or_else(|e| panic!("{e}"));
         let before = a.layout();
         a.start("ui.dialog.layers");
-        assert!(a.chrome.layers_open, "the ribbon's Layer Properties opens the palette");
+        assert_eq!(a.chrome.dock, Some(draftcraft_serenity_gui::Dock::Layers), "the ribbon's Layer Properties opens the palette");
         let open = a.layout();
-        let dock = open.layers.expect("the palette is docked");
+        let dock = open.dock.expect("the palette is docked").1;
         assert!(open.canvas.2 < before.canvas.2, "the palette narrows the canvas");
         let rows = a.layers();
         let row = rows.iter().position(|r| r.name == "PORT").expect("the new layer is listed");
@@ -171,7 +171,7 @@ mod tests {
         a.resize(1000, 700);
         a.session.execute("layer.new", &serde_json::json!({ "name": "PORT" })).unwrap_or_else(|e| panic!("{e}"));
         a.start("ui.dialog.layers");
-        let dock = a.layout().layers.expect("docked");
+        let dock = a.layout().dock.expect("docked").1;
         let rows = a.layers();
         let row = rows.iter().position(|r| r.name == "PORT").expect("listed");
         let before = rows[row].clone();
@@ -184,11 +184,62 @@ mod tests {
     }
 
     #[test]
+    fn the_ribbon_opens_the_properties_inspector_on_the_selection() {
+        let mut a = app();
+        a.resize(1000, 700);
+        let r = a.session.execute("line", &serde_json::json!({ "points": [[0.0, 0.0], [10.0, 0.0]] })).unwrap_or_else(|e| panic!("{e}"));
+        let hex = r.get("handles").and_then(|v| v.get(0)).and_then(|v| v.as_str()).expect("a handle");
+        let handle = draftcraft_doc::Handle::parse_hex(hex).expect("a handle");
+        a.session.set_selection(vec![handle]);
+        let before = a.layout();
+        a.start("ui.panel.properties");
+        assert_eq!(a.chrome.dock, Some(draftcraft_serenity_gui::Dock::Properties));
+        let open = a.layout();
+        assert!(open.canvas.2 < before.canvas.2, "the inspector narrows the canvas");
+        let rows = a.properties();
+        assert!(rows.iter().any(|r| r.label == "Type" && r.value == "Line"), "{rows:?}");
+        let current = a.session.doc().map(|d| d.header.str("CLAYER", "0")).unwrap_or_default();
+        assert!(rows.iter().any(|r| r.label == "Layer" && r.value == current), "{rows:?}");
+    }
+
+    #[test]
+    fn the_inspector_says_when_a_property_varies() {
+        let mut a = app();
+        let mut handles = Vec::new();
+        for y in [0.0, 5.0] {
+            let r = a.session.execute("line", &serde_json::json!({ "points": [[0.0, y], [10.0, y]] })).unwrap_or_else(|e| panic!("{e}"));
+            let hex = r.get("handles").and_then(|v| v.get(0)).and_then(|v| v.as_str()).expect("a handle");
+            handles.push(draftcraft_doc::Handle::parse_hex(hex).expect("a handle"));
+        }
+        // move the second line to another layer
+        a.session
+            .execute("properties.set", &serde_json::json!({ "handles": [handles[1].hex()], "layer": "OUTLINE" }))
+            .unwrap_or_else(|e| panic!("{e}"));
+        a.session.set_selection(handles.clone());
+        let rows = a.properties();
+        assert!(rows.iter().any(|r| r.label == "Selection" && r.value == "2 objects"), "{rows:?}");
+        assert!(rows.iter().any(|r| r.label == "Layer" && r.value == "(varies)"), "{rows:?}");
+    }
+
+    #[test]
+    fn the_properties_inspector_paints() {
+        let mut a = app();
+        a.resize(1000, 700);
+        a.start("ui.panel.properties");
+        let (_, dock) = a.layout().dock.expect("docked");
+        let (pw, ph) = (1000usize, 700usize);
+        let mut px = vec![0u32; pw * ph];
+        a.paint_frame(&mut px, pw, ph);
+        // the title band uses the application-bar colour
+        assert_eq!(px[(dock.1 as usize + 6) * pw + (dock.0 as usize + 6)], 0xFF2B2B2B);
+    }
+
+    #[test]
     fn the_layers_palette_paints_its_rows() {
         let mut a = app();
         a.resize(1000, 700);
         a.start("ui.dialog.layers");
-        let dock = a.layout().layers.expect("docked");
+        let dock = a.layout().dock.expect("docked").1;
         let rows = a.layers();
         let (pw, ph) = (1000usize, 700usize);
         let mut px = vec![0u32; pw * ph];
@@ -295,7 +346,7 @@ mod tests {
     #[test]
     fn the_measured_ribbon_fits_the_window() {
         let m = Metrics::default();
-        let layout = chrome::layout(1024, 768, 0, false, false, &m);
+        let layout = chrome::layout(1024, 768, 0, false, None, &m);
         for (_, r) in layout.tools.iter().copied() {
             assert!(r.0 + r.2 <= 1024, "a button past the right edge: {r:?}");
             assert!(r.1 + r.3 <= layout.ribbon.1 + layout.ribbon.3, "a button below the ribbon: {r:?}");

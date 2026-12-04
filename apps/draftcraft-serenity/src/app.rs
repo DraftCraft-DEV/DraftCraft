@@ -9,7 +9,7 @@ use draftcraft_color::Rgb;
 use draftcraft_engine::{Input, Session, View, geom::Vec2, sample};
 use draftcraft_geom::Bounds2;
 use draftcraft_render::{Options, build, build_entities, raster};
-use draftcraft_serenity_gui::{Action, App as WindowApp, Chrome, Frame, LayerRow, LayerZone, Layout, Metrics, Theme, chrome, ffi};
+use draftcraft_serenity_gui::{Action, App as WindowApp, Chrome, Dock, Frame, LayerRow, LayerZone, Layout, Metrics, PropertyRow, Theme, chrome, ffi};
 
 use std::path::Path;
 
@@ -56,7 +56,7 @@ impl App {
 
     /// The window's bands and clickable rectangles for the active tab.
     pub fn layout(&self) -> Layout {
-        chrome::layout(self.width as i64, self.height as i64, self.chrome.tab, self.chrome.menu_open, self.chrome.layers_open, &Metrics::default())
+        chrome::layout(self.width as i64, self.height as i64, self.chrome.tab, self.chrome.menu_open, self.chrome.dock, &Metrics::default())
     }
 
     /// The docked layers palette's rows, from the drawing: name, resolved colour, current/on/frozen/locked.
@@ -83,6 +83,46 @@ impl App {
                 }
             })
             .collect()
+    }
+
+    /// The properties inspector's rows: what the selection shares, one row per property. With nothing selected it
+    /// says so; with several, a property they disagree on reads "(varies)".
+    pub fn properties(&self) -> Vec<PropertyRow> {
+        let Ok(doc) = self.session.doc() else {
+            return vec![PropertyRow { label: "Selection", value: "no drawing".into() }];
+        };
+        let sel = self.session.selection();
+        let entities: Vec<&draftcraft_doc::Entity> = sel.iter().filter_map(|h| doc.entity(*h)).map(|e| &**e).collect();
+        if entities.is_empty() {
+            return vec![
+                PropertyRow { label: "Selection", value: "nothing selected".into() },
+                PropertyRow { label: "Layer", value: doc.header.str("CLAYER", "0") },
+            ];
+        }
+        if entities.len() == 1 {
+            let e = entities[0];
+            let c = &e.common;
+            return vec![
+                PropertyRow { label: "Type", value: e.kind.type_name().to_string() },
+                PropertyRow { label: "Layer", value: c.layer.clone() },
+                PropertyRow { label: "Color", value: color_text(c.color) },
+                PropertyRow { label: "Linetype", value: c.linetype.clone() },
+                PropertyRow { label: "Lineweight", value: lineweight_text(c.lineweight) },
+                PropertyRow { label: "Handle", value: e.handle.hex() },
+            ];
+        }
+        let first = entities[0];
+        let shared = |f: &dyn Fn(&draftcraft_doc::Entity) -> String| {
+            let v = f(first);
+            if entities.iter().all(|e| f(e) == v) { v } else { "(varies)".into() }
+        };
+        vec![
+            PropertyRow { label: "Selection", value: format!("{} objects", entities.len()) },
+            PropertyRow { label: "Layer", value: shared(&|e| e.common.layer.clone()) },
+            PropertyRow { label: "Color", value: shared(&|e| color_text(e.common.color)) },
+            PropertyRow { label: "Linetype", value: shared(&|e| e.common.linetype.clone()) },
+            PropertyRow { label: "Lineweight", value: shared(&|e| lineweight_text(e.common.lineweight)) },
+        ]
     }
 
     /// One layers-palette click: a row's name makes it current, its marks toggle on/freeze/lock through the engine's
@@ -117,8 +157,9 @@ impl App {
     /// Run a command id the way the ribbon does: through the command line, so prompts behave as they do for typing.
     pub fn start(&mut self, cmd: &str) {
         // UI-only ids the ribbon carries: they open this frontend's own surfaces, as they open a dialog on the desktop
-        if cmd == "ui.dialog.layers" {
-            self.chrome.layers_open = !self.chrome.layers_open;
+        if cmd == "ui.dialog.layers" || cmd == "ui.panel.properties" {
+            let want = if cmd == "ui.dialog.layers" { Dock::Layers } else { Dock::Properties };
+            self.chrome.dock = (self.chrome.dock != Some(want)).then_some(want);
             ffi::invalidate();
             return;
         }
@@ -187,8 +228,17 @@ impl App {
         let mut frame = Frame::new(pixels, width, height).with_theme(self.theme);
         self.chrome.draw(&mut frame, &layout);
         self.paint_drawing(&mut frame, &layout);
-        let layers = self.layers();
-        self.chrome.draw_layers(&mut frame, &layout, &layers);
+        match self.chrome.dock {
+            Some(Dock::Layers) => {
+                let rows = self.layers();
+                self.chrome.draw_layers(&mut frame, &layout, &rows);
+            }
+            Some(Dock::Properties) => {
+                let rows = self.properties();
+                self.chrome.draw_properties(&mut frame, &layout, &rows);
+            }
+            None => {}
+        }
         // the application menu is drawn last: it drops over the drawing
         self.chrome.draw_menu(&mut frame, &layout);
         self.last_paint_ms = started.elapsed().as_secs_f64() * 1000.0;
@@ -260,6 +310,26 @@ impl App {
     }
 }
 
+/// A colour as the properties inspector names it, the way the ribbon's Colour list does.
+fn color_text(c: draftcraft_color::Color) -> String {
+    match c {
+        draftcraft_color::Color::ByLayer => "ByLayer".into(),
+        draftcraft_color::Color::ByBlock => "ByBlock".into(),
+        draftcraft_color::Color::Index(i) => format!("Colour {i}"),
+        draftcraft_color::Color::True(rgb) => format!("#{:02X}{:02X}{:02X}", rgb.0, rgb.1, rgb.2),
+    }
+}
+
+/// A lineweight as the inspector names it.
+fn lineweight_text(lw: draftcraft_doc::Lineweight) -> String {
+    match lw {
+        draftcraft_doc::Lineweight::ByLayer => "ByLayer".into(),
+        draftcraft_doc::Lineweight::ByBlock => "ByBlock".into(),
+        draftcraft_doc::Lineweight::Default => "Default".into(),
+        draftcraft_doc::Lineweight::Mm100(v) => format!("{:.2} mm", f64::from(v) / 100.0),
+    }
+}
+
 impl WindowApp for App {
     fn paint(&mut self, pixels: &mut [u32], width: usize, height: usize) {
         self.paint_frame(pixels, width, height);
@@ -281,13 +351,15 @@ impl WindowApp for App {
                     return;
                 }
                 // the docked palette takes clicks over its band, before the canvas mapping
-                if let Some(dock) = layout.layers
+                if let Some((kind, dock)) = layout.dock
                     && x >= dock.0 as f64
                     && y >= dock.1 as f64
                     && x < (dock.0 + dock.2) as f64
                     && y < (dock.1 + dock.3) as f64
                 {
-                    if let (Some(row), Some(zone)) = (chrome::layer_row_at(dock, y.round() as i64), chrome::layer_zone(dock, x.round() as i64)) {
+                    if kind == Dock::Layers
+                        && let (Some(row), Some(zone)) = (chrome::layer_row_at(dock, y.round() as i64), chrome::layer_zone(dock, x.round() as i64))
+                    {
                         self.click_layer(row, zone);
                     }
                     return;
