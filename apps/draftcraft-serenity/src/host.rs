@@ -78,6 +78,7 @@ fn write_ppm(path: &str, pixels: &[u32], width: usize, height: usize) -> Result<
 #[cfg(test)]
 mod tests {
     use super::*;
+    use draftcraft_serenity_gui::App as _;
     use draftcraft_serenity_gui::{Action, Metrics};
 
     fn app() -> App {
@@ -136,6 +137,34 @@ mod tests {
         assert!(distinct.len() > 3, "the sample drawing painted {} colours", distinct.len());
         // the status strip exists below the command line
         assert_eq!(px[(layout.status.1 as usize + 2) * w + 5], 0xFF262626);
+    }
+
+    #[test]
+    fn the_rubber_band_follows_the_cursor() {
+        let mut a = app();
+        let (w, h) = (1000usize, 700usize);
+        // LINE, first point, release; the frame before the pointer moves
+        a.start("line");
+        a.pointer(1, 300.0, 400.0, 1);
+        a.pointer(2, 300.0, 400.0, 0);
+        let mut before = vec![0u32; w * h];
+        a.paint_frame(&mut before, w, h);
+        // the engine answers a preview for this cursor, and the frame shows it
+        a.pointer(0, 600.0, 500.0, 0);
+        let cursor = a.cursor.unwrap_or_default();
+        assert!(!a.session.preview(cursor).is_empty(), "LINE previews its second point");
+        let mut after = vec![0u32; w * h];
+        a.paint_frame(&mut after, w, h);
+        let (cx, cy, cw, ch) = a.layout().canvas;
+        let mut band = 0;
+        for y in cy as usize..(cy + ch) as usize {
+            for x in cx as usize..(cx + cw) as usize {
+                if before[y * w + x] != after[y * w + x] {
+                    band += 1;
+                }
+            }
+        }
+        assert!(band > 20, "the rubber band changed {band} canvas pixels");
     }
 
     #[test]

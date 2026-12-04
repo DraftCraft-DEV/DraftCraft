@@ -8,7 +8,7 @@
 use draftcraft_color::Rgb;
 use draftcraft_engine::{Input, Session, View, geom::Vec2, sample};
 use draftcraft_geom::Bounds2;
-use draftcraft_render::{Options, build, raster};
+use draftcraft_render::{Options, build, build_entities, raster};
 use draftcraft_serenity_gui::{Action, App as WindowApp, Chrome, Frame, Layout, Metrics, Theme, chrome, ffi};
 
 use std::path::Path;
@@ -165,7 +165,17 @@ impl App {
         let list = build(doc, &space, &opts);
         let rview = raster::View { center: view.center, scale, width: cw as u32, height: ch as u32 };
         let ropts = raster::RasterOptions { background: Rgb(30, 30, 30), hairline: 1.0, px_per_mm: 0.0, antialias: true };
-        if let Some(pixmap) = raster::render(&list, &rview, &ropts) {
+        let mut pixmap = raster::render(&list, &rview, &ropts);
+        // The command's rubber band, over the drawing: `session.preview` answers the entities the cursor is dragging
+        // (accent-coloured by the engine), and the raster draws them without refilling the background.
+        let preview = self.cursor.map(|cursor| self.session.preview(cursor)).filter(|v| !v.is_empty());
+        if let Some(preview) = preview
+            && let Some(pm) = pixmap.take()
+        {
+            let overlay = build_entities(doc, preview.iter(), &opts);
+            pixmap = raster::render_over(pm, &overlay, &rview, &ropts);
+        }
+        if let Some(pixmap) = pixmap {
             frame.blit_rgba(cx, cy, cw as usize, ch as usize, pixmap.data());
         }
         frame.clear_clip();

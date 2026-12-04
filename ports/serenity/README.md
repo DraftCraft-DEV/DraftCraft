@@ -16,7 +16,7 @@ as a native application on [SerenityOS](https://serenityos.org), with one `LibGU
 | Ribbon | the **same** `TABS`, `QAT` and `APP_MENU` tables the egui frontend uses (moved to `crates/ribbon`), with all 183 icons drawn in code |
 | Drawing | the real renderer: display list from `draftcraft-render`, tiny-skia raster, dimensions, hatches, text, title block |
 | Commands | typed at the command line (`LINE`, `CIRCLE`, `ERASE`, …), plus every ribbon button |
-| Mouse | click places points / picks objects, drag pans, wheel zooms, `F` fits, `Tab` cycles the ribbon |
+| Mouse | click places points / picks objects, drag pans, wheel zooms, `F` fits, `Tab` cycles the ribbon; the rubber band follows the cursor while a command runs |
 | Files | opens `.dxf`, `.dwg` and `.json`; Ctrl+S saves through `draftcraft-io` |
 
 Evidence, not description:
@@ -84,8 +84,6 @@ tested in CI.
 
 Stated plainly, because a port that hides its gaps is a mockup:
 
-* **Rubber-band preview** while a command runs (the engine answers `session.preview`, the canvas does not draw it yet).
-  The line you are dragging appears only when you place the second point.
 * **Object snaps, ortho and polar** are not applied to clicks; the status toggles show their state but the point is
   taken raw. `draftcraft-engine::snap::osnap` is ready to wire in.
 * **Panels besides the ribbon**: layer properties, properties, tool palettes, the application menu's dropdown, dialogs.

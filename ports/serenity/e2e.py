@@ -104,6 +104,16 @@ def abs_click(f, px, py, width=1024, height=768):
     qmp_cmd(f, {"execute": "input-send-event", "arguments": {"events": [{"type": "btn", "data": {"down": False, "button": "left"}}]}})
 
 
+def abs_move(f, px, py, width=1024, height=768):
+    """Move the absolute pointer without pressing a button (the rubber band follows it)."""
+    ax = int(px * 0x7FFF / max(width - 1, 1))
+    ay = int(py * 0x7FFF / max(height - 1, 1))
+    qmp_cmd(f, {"execute": "input-send-event", "arguments": {"events": [
+        {"type": "abs", "data": {"axis": "x", "value": ax}},
+        {"type": "abs", "data": {"axis": "y", "value": ay}},
+    ]}})
+
+
 def screenshot(f, path):
     qmp_cmd(f, {"execute": "screendump", "arguments": {"filename": path}})
 
@@ -223,6 +233,22 @@ def main():
         time.sleep(0.5)
         abs_click(f, *P1)
         time.sleep(0.5)
+        # between the clicks the rubber band follows the pointer: capture it, then place the second point
+        abs_move(f, *P2)
+        time.sleep(0.8)
+        band = os.path.join(tmp, "band.ppm")
+        screenshot(f, band)
+        wb, hb, pxb = read_ppm(band)
+        band_pixels = 0
+        for t in range(0, 101):
+            x = int(P1[0] + (P2[0] - P1[0]) * t / 100)
+            y = int(P1[1] + (P2[1] - P1[1]) * t / 100)
+            if 0 <= x < wb and 0 <= y < hb and pixel(pxb, wb, x, y) != CANVAS:
+                band_pixels += 1
+        print(f"e2e: {band_pixels}/101 samples along the dragged segment show the rubber band")
+        if band_pixels < 10:
+            print("e2e: FAIL - no rubber band while the command runs", file=sys.stderr)
+            return 1
         abs_click(f, *P2)
         time.sleep(0.5)
         key(f, "ret")
