@@ -1,0 +1,85 @@
+{
+  "about": "The identity every app of the DEV family has on a computer: the names the operating system uses to tell one installed app from another. Two apps must never share one (#35: DraftCraft inherited CADCraft's installer identity and each removed the other). `cargo xtask test` (xtask/src/packaging.rs) checks that no value appears twice here, that DraftCraft's values are the ones its packaging files use, and that no other app's value appears in them. A fork gets its own values (new GUIDs, new bundle id, new names) in the same change that renames it, and adds its row here and in its siblings' copies of this file. docs/app-identity.md has the checklist.",
+  "self": "draftcraft",
+  "copies": {
+    "draftcraft": "DraftCraft-DEV/DraftCraft",
+    "steelcraft": "DraftCraft-DEV/SteelCraft"
+  },
+  "apps": {
+    "draftcraft": {
+      "windowsUpgradeCodes": ["858EACB4-C563-429E-B90A-2E021E448E54"],
+      "windowsComponentGuids": ["DCAD88F2-B8DE-4F1A-A1A5-5CC2F3854C68", "75DCDD09-131E-42A5-AE8D-30F93B9A8531"],
+      "windowsRegistryKeys": ["Software\\DraftCraft", "Software\\Skryx Dev\\DraftCraft"],
+      "windowsProgIds": ["DraftCraft.Drawing"],
+      "windowsExe": ["draftcraft.exe"],
+      "macBundleIds": ["dev.skryx.draftcraft"],
+      "linuxAppIds": ["dev.skryx.draftcraft"],
+      "linuxPackages": ["draftcraft"],
+      "settingsFolders": ["DraftCraft", "draftcraft"],
+      "controlTokenPrefixes": ["draftcraft-control-"],
+      "urlSchemes": []
+    },
+    "cadcraft": {
+      "windowsUpgradeCodes": ["119D7D76-0167-4A9E-8F37-09DA0235F68E"],
+      "windowsComponentGuids": ["2AC18056-48DE-4079-AB79-4FDEF4FBB075", "76029CD7-EBDB-420F-AC34-FF0E82A99E32"],
+      "windowsRegistryKeys": ["Software\\CADCraft", "Software\\Learning Machines LLC\\CADCraft"],
+      "windowsProgIds": ["CADCraft.Drawing"],
+      "windowsExe": ["cadcraft.exe"],
+      "macBundleIds": ["ai.storyteller.cadcraft"],
+      "linuxAppIds": ["ai.storyteller.cadcraft"],
+      "linuxPackages": ["cadcraft"],
+      "settingsFolders": ["CADCraft", "cadcraft"],
+      "controlTokenPrefixes": ["cadcraft-control-"],
+      "urlSchemes": []
+    },
+    "solidcraft": {
+      "windowsUpgradeCodes": ["6A145FD6-D285-428D-AE84-A69570CDF4DB"],
+      "windowsComponentGuids": [
+        "A379D509-D776-4B34-A3A4-71FBF5724971",
+        "3E8C2B71-5D0A-4E9B-A6F4-71C9D2E58B03",
+        "9B47D6E2-0C3F-4A18-8E5D-26F1B9A7C4E6",
+        "6F0F3B0E-2D8B-4C47-9C3E-8B1B6E0B6A11",
+        "0C5B8E43-7A1D-4F06-B2E9-3D5A9C4F7E28",
+        "CDEDEE8D-4BE9-4872-A2EA-EE623A6C7E91"
+      ],
+      "windowsRegistryKeys": ["Software\\SolidCraft"],
+      "windowsProgIds": ["Solidcraft.Design", "Solidcraft.Model"],
+      "windowsExe": ["solidcraft.exe"],
+      "macBundleIds": ["io.tangencylabs.solidcraft"],
+      "linuxAppIds": ["io.tangencylabs.solidcraft", "ai.storyteller.solidcraft"],
+      "linuxPackages": ["solidcraft"],
+      "settingsFolders": ["SolidCraft", "solidcraft"],
+      "controlTokenPrefixes": [],
+      "urlSchemes": ["solidcraft"]
+    },
+    "steelcraft": {
+      "windowsUpgradeCodes": ["965CE1FA-A9E3-4922-8271-3AC3CC12253F"],
+      "windowsComponentGuids": [
+        "E69EB17A-FD51-4685-904C-A166D976079D",
+        "F7D8B99E-0E3E-46BA-B92A-F76DF908C91C",
+        "4870C6C1-BC8E-43DA-89CF-6CD2AA66083A",
+        "6FF1E175-6825-4F89-B9CB-E41C75C13F68",
+        "131FEA78-A977-4E10-A218-31D38C3DC8A8",
+        "913A84B3-6F0F-4F22-B778-FDF4890EBDD2"
+      ],
+      "windowsRegistryKeys": ["Software\\SteelCraft"],
+      "windowsProgIds": ["Steelcraft.Design", "Steelcraft.Model"],
+      "windowsExe": ["steelcraft.exe"],
+      "macBundleIds": ["dev.draftcraft.steelcraft"],
+      "linuxAppIds": ["dev.draftcraft.steelcraft"],
+      "linuxPackages": ["steelcraft"],
+      "settingsFolders": ["SteelCraft", "steelcraft"],
+      "controlTokenPrefixes": [],
+      "urlSchemes": []
+    }
+  },
+  "retired": [
+    {
+      "about": "DraftCraft 1.0.0 to 2.2.2 were built with CADCraft's upgrade code (#35). The current installer replaces them through one Upgrade row for exactly this range, which no CADCraft release (0.x) falls in.",
+      "app": "draftcraft",
+      "windowsUpgradeCode": "119D7D76-0167-4A9E-8F37-09DA0235F68E",
+      "minimum": "1.0.0",
+      "maximum": "2.2.2"
+    }
+  ]
+}

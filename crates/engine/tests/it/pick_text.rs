@@ -157,11 +157,11 @@ fn turned_text_is_picked_inside_its_turned_box_not_its_bounds() {
     }
 }
 
-/// Text is hit around its letters, not around an estimate of the full font height and a fixed
-/// width per character: above lower-case letters and past the end of the word is off the text
-/// (a line drawn there is what the cursor finds).
+/// TEXT is picked anywhere inside its typographic box (height and descent, turned with the
+/// text), as AutoCAD LT's text bounding box is: above lower-case letters is on the text. A
+/// click well above that box, or well past the end of the word, misses it.
 #[test]
-fn text_is_picked_around_its_letters_not_a_full_height_estimate() {
+fn text_is_picked_anywhere_in_its_typographic_box() {
     let mut s = Session::new();
     for rotation in [0.0, 40.0] {
         s.execute("text", &json!({"at": [0, 0], "height": 5, "text": "zoom e", "rotation": rotation})).unwrap();
@@ -169,12 +169,58 @@ fn text_is_picked_around_its_letters_not_a_full_height_estimate() {
         let text = d.model.iter().last().unwrap().handle;
         let a = f64::to_radians(rotation);
         let at = |u: f64, v: f64| Vec2::new(u, v).rotate(a);
-        // On the letters.
         assert_eq!(pick(d, &Space::Model, at(3.0, 1.5), 0.05), Some(text), "on 'z' at {rotation}°");
-        // Inside the old estimate (5 high), above the lower-case letters.
-        assert_eq!(pick(d, &Space::Model, at(8.0, 4.7), 0.05), None, "above the letters at {rotation}°");
+        // Just under the typographic height, above the lowercase letters.
+        assert_eq!(pick(d, &Space::Model, at(8.0, 4.7), 0.05), Some(text), "above the letters, in the typographic box, at {rotation}°");
+        assert_eq!(pick(d, &Space::Model, at(8.0, 8.0), 0.05), None, "well above the typographic box at {rotation}°");
         s.execute("erase", &json!({"handles": [text.0]})).unwrap();
     }
+}
+
+/// Multi-line MTEXT is picked with a single click anywhere in its typographic extents (defined
+/// wrap width and line heights), including the padding of a framed notes box — not only on the
+/// ink, and not only by a selection window. A click on the surrounding frame still selects the
+/// frame; a click well outside either object selects nothing.
+#[test]
+fn mtext_is_picked_with_a_click_anywhere_in_its_extents() {
+    let mut s = Session::new();
+    // Frame first, notes on top — the usual drawing order — with a clear margin around the
+    // typographic box so a click on the frame is not also inside the text.
+    s.execute("rectang", &json!({"p1": [8.0, 20.0], "p2": [52.0, 33.0]})).unwrap();
+    s.execute(
+        "mtext",
+        &json!({
+            "at": [10.0, 30.0],
+            "height": 2.5,
+            "width": 40.0,
+            "text": "LINE ONE\\PLINE TWO",
+            "justify": "TL",
+        }),
+    )
+    .unwrap();
+    let d = s.doc().unwrap();
+    let frame = d.model.iter().find(|e| !matches!(e.kind, EntityKind::MText(_))).unwrap().handle;
+    let mtext = d.model.iter().find(|e| matches!(e.kind, EntityKind::MText(_))).unwrap();
+    let h = mtext.handle;
+    let EntityKind::MText(t) = &mtext.kind else { unreachable!() };
+    let layout = render::layout_mtext_entity(d, t);
+    let q = layout.quad;
+    assert!(
+        layout.bounds.min.x > 8.5 && layout.bounds.max.x < 51.5 && layout.bounds.min.y > 20.5 && layout.bounds.max.y < 32.5,
+        "the typographic box should sit inside the frame, got {:?}",
+        layout.bounds
+    );
+    let mid = |a: Vec2, b: Vec2| (a + b) * 0.5;
+    let centre = mid(q[0], q[2]);
+    // Unused wrap width, to the right of the short lines; and the centre (between the lines).
+    let pad = centre.lerp(mid(q[1], q[2]), 0.6);
+    let ap = 0.05;
+    assert_eq!(pick(d, &Space::Model, pad, ap), Some(h), "click in the unused wrap width");
+    assert_eq!(pick(d, &Space::Model, centre, ap), Some(h), "click in the middle of the typographic box");
+    // On the frame: top edge and left edge.
+    assert_eq!(pick(d, &Space::Model, Vec2::new(30.0, 33.0), ap), Some(frame), "click on the frame's top edge");
+    assert_eq!(pick(d, &Space::Model, Vec2::new(8.0, 26.0), ap), Some(frame), "click on the frame's left edge");
+    assert_eq!(pick(d, &Space::Model, Vec2::new(70.0, 40.0), ap), None, "click well outside");
 }
 
 /// The case reported from the field: a dimension was found with the cursor well away from its

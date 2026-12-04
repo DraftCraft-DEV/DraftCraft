@@ -1,18 +1,98 @@
 use super::{
     Accept, Arc, EngineError, Entity, EntityKind, Handle, Input, Interactive, Line, PolyVertex, Prompt, Result, Session, Step, Value, Vec2, arc, bad,
-    bool_or, ccw_sweep, f64_or, json, line, line_line_infinite, number, point_param,
+    bool_or, ccw_sweep, f64_or, json, line, line_line_infinite, number, point_param, v3,
 };
 
 // ---------------- fillet / chamfer ----------------
 
 /// What CHAMFER takes (as in AutoCAD, not arcs, circles, ellipses or splines).
 const CHAMFER_LINES_ONLY: &str =
-    "CHAMFER works on lines (and polylines with the Polyline option); it cannot chamfer arcs, circles, ellipses or splines.";
+    "CHAMFER works on lines, rays and xlines (and polylines with the Polyline option); it cannot chamfer arcs, circles, ellipses or splines.";
 
-fn as_line(e: &Entity) -> Option<Line> {
-    match &e.kind {
-        EntityKind::Line(l) => Some(Line::new(l.a.xy(), l.b.xy())),
-        _ => None,
+/// What FILLET and CHAMFER cut back to a corner: a line, or a ray or xline, which run on without end.
+#[derive(Clone, Copy)]
+enum Operand {
+    Line(Line),
+    /// A ray: its base and unit direction.
+    Ray(Vec2, Vec2),
+    /// An xline: a point on it and its unit direction.
+    XLine(Vec2, Vec2),
+}
+
+/// What stays of an [`Operand`], seen from the corner: the side the user picked.
+#[derive(Clone, Copy)]
+enum Kept {
+    /// A line from this point to the corner.
+    End(Vec2),
+    /// A ray from the corner running on, along this unit vector, without end.
+    Unbounded(Vec2),
+}
+
+impl Operand {
+    /// `e` as an operand. A ray or xline whose base or direction is not usable (a DXF or DWG file
+    /// can hold anything) is none.
+    fn of(e: &Entity) -> Option<Self> {
+        match &e.kind {
+            EntityKind::Line(l) => Some(Operand::Line(Line::new(l.a.xy(), l.b.xy()))),
+            EntityKind::Ray(r) | EntityKind::XLine(r) => {
+                let (base, dir) = (r.base.xy(), r.dir.xy().normalized());
+                if !(base.is_finite() && dir.is_finite()) || dir.len2() <= 0.0 {
+                    return None;
+                }
+                Some(if matches!(e.kind, EntityKind::Ray(_)) { Operand::Ray(base, dir) } else { Operand::XLine(base, dir) })
+            }
+            _ => None,
+        }
+    }
+
+    /// Two points on the line it lies on.
+    fn through(&self) -> (Vec2, Vec2) {
+        match *self {
+            Operand::Line(l) => (l.a, l.b),
+            Operand::Ray(base, dir) | Operand::XLine(base, dir) => (base, base + dir),
+        }
+    }
+
+    /// What stays of it when the corner is at `x` and the user picked `p`: the side of the corner
+    /// `p` is on. A ray picked on its base's side ends at the base; picked on the other side, or
+    /// when the corner lies behind the base (it is run back to the corner), it runs on.
+    fn keep(&self, x: Vec2, p: Vec2) -> Kept {
+        let along = |dir: Vec2| (p - x).dot(dir);
+        match *self {
+            Operand::Line(l) => {
+                if (l.a - x).dot(p - x) >= (l.b - x).dot(p - x) {
+                    Kept::End(l.a)
+                } else {
+                    Kept::End(l.b)
+                }
+            }
+            Operand::XLine(_, dir) => Kept::Unbounded(if along(dir) >= 0.0 { dir } else { -dir }),
+            Operand::Ray(base, dir) => {
+                if along(dir) > 0.0 {
+                    Kept::Unbounded(dir)
+                } else {
+                    Kept::End(base)
+                }
+            }
+        }
+    }
+}
+
+impl Kept {
+    /// The unit vector from the corner `x` along what stays.
+    fn away_from(self, x: Vec2) -> Vec2 {
+        match self {
+            Kept::End(k) => (k - x).normalized(),
+            Kept::Unbounded(u) => u,
+        }
+    }
+
+    /// What the object becomes, its cut back end at `t`.
+    fn piece(self, t: Vec2) -> EntityKind {
+        match self {
+            Kept::End(k) => line(k, t),
+            Kept::Unbounded(u) => EntityKind::Ray(draftcraft_doc::RayLine { base: v3(t), dir: v3(u) }),
+        }
     }
 }
 
@@ -32,23 +112,19 @@ pub(crate) fn fillet_lines(
     let d = s.doc()?;
     let e1 = d.entity(h1).map(|e| (**e).clone()).ok_or_else(|| EngineError::Other("no such object".into()))?;
     let e2 = d.entity(h2).map(|e| (**e).clone()).ok_or_else(|| EngineError::Other("no such object".into()))?;
-    let (Some(l1), Some(l2)) = (as_line(&e1), as_line(&e2)) else {
+    let (Some(o1), Some(o2)) = (Operand::of(&e1), Operand::of(&e2)) else {
         if chamfer.is_none() {
             return crate::cmd::modify2::fillet_curves(s, h1, p1, h2, p2, radius);
         }
         return Err(EngineError::Other(CHAMFER_LINES_ONLY.into()));
     };
-    let (x, _, _) = line_line_infinite(l1.a, l1.b, l2.a, l2.b).ok_or_else(|| EngineError::Other("Lines are parallel.".into()))?;
-    // Keep the far end on the picked side of the corner.
-    let keep = |l: &Line, p: Vec2| -> Vec2 {
-        let ta = (l.a - x).dot(p - x);
-        let tb = (l.b - x).dot(p - x);
-        if ta >= tb { l.a } else { l.b }
-    };
-    let k1 = keep(&l1, p1);
-    let k2 = keep(&l2, p2);
-    let u1 = (k1 - x).normalized();
-    let u2 = (k2 - x).normalized();
+    let ((a1, b1), (a2, b2)) = (o1.through(), o2.through());
+    let (x, _, _) = line_line_infinite(a1, b1, a2, b2).ok_or_else(|| EngineError::Other("Lines are parallel.".into()))?;
+    // Keep the side of the corner that was picked.
+    let k1 = o1.keep(x, p1);
+    let k2 = o2.keep(x, p2);
+    let u1 = k1.away_from(x);
+    let u2 = k2.away_from(x);
     let mut new_arc = None;
     let (t1, t2) = if let Some((d1, d2)) = chamfer {
         (x + u1 * d1, x + u2 * d2)
@@ -72,8 +148,8 @@ pub(crate) fn fillet_lines(
     };
     let common = e1.common.clone();
     let doc = s.doc_mut()?;
-    doc.modify_entity(h1, |e| e.kind = line(k1, t1))?;
-    doc.modify_entity(h2, |e| e.kind = line(k2, t2))?;
+    doc.modify_entity(h1, |e| e.kind = k1.piece(t1))?;
+    doc.modify_entity(h2, |e| e.kind = k2.piece(t2))?;
     let space = s.space();
     let doc = s.doc_mut()?;
     let extra = match (chamfer, new_arc) {
@@ -489,12 +565,12 @@ fn fillet_corner(s: &mut Session, h1: Handle, p1: Vec2, h2: Handle, p2: Vec2, r:
     let chamfer = match cut {
         None => None,
         Some(c) => {
-            let l = |h| d.entity(h).and_then(|e| as_line(e)).ok_or_else(|| EngineError::Other(CHAMFER_LINES_ONLY.into()));
-            let (l1, l2) = (l(h1)?, l(h2)?);
-            let (x, _, _) = line_line_infinite(l1.a, l1.b, l2.a, l2.b).ok_or_else(|| EngineError::Other("Lines are parallel.".into()))?;
+            let o = |h| d.entity(h).and_then(|e| Operand::of(e)).ok_or_else(|| EngineError::Other(CHAMFER_LINES_ONLY.into()));
+            let (o1, o2) = (o(h1)?, o(h2)?);
+            let ((a1, b1), (a2, b2)) = (o1.through(), o2.through());
+            let (x, _, _) = line_line_infinite(a1, b1, a2, b2).ok_or_else(|| EngineError::Other("Lines are parallel.".into()))?;
             // The direction along each line towards its picked side.
-            let dir = |l: &Line, p: Vec2| if (l.a - x).dot(p - x) >= (l.b - x).dot(p - x) { (l.a - x).normalized() } else { (l.b - x).normalized() };
-            Some(c.distances(dir(&l1, p1), dir(&l2, p2))?)
+            Some(c.distances(o1.keep(x, p1).away_from(x), o2.keep(x, p2).away_from(x))?)
         }
     };
     let made = fillet_lines(s, h1, p1, h2, p2, r, chamfer)?;

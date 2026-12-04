@@ -49,6 +49,7 @@ fn install_io() {
     draftcraft_engine::cmd::file::set_pdf_hooks(draftcraft_engine::cmd::file::PdfHooks {
         pages: |b| draftcraft_io::pdf_read::pages(b).map_err(|e| e.to_string()),
         rasterize: |b, page, dpi| draftcraft_io::pdf_read::rasterize(b, page, dpi).map_err(|e| e.to_string()),
+        rasterize_region: |b, page, ppp, r| draftcraft_io::pdf_read::rasterize_region(b, page, ppp, r).map_err(|e| e.to_string()),
         import: draftcraft_io::pdf_read::import_flat,
     });
     draftcraft_engine::cmd::file::set_write_as(|d, name, o| {

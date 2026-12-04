@@ -59,6 +59,11 @@ const HEADER: &[(&str, Kind, Def)] = &[
     ("HPDLGMODE", Kind::Choice(&[0, 1]), Def::Int(1)),
     ("HPNAME", Kind::Pattern, Def::Str("ANSI31")),
     ("HPSCALE", Kind::Real { min: 0.0, strict: true }, Def::Real(1.0)),
+    // Current transparency for new objects: -1 ByLayer, -2 ByBlock, 0..90 percent.
+    // New hatches annotative when 1 (HPANNOTATIVE).
+    ("HPANNOTATIVE", Kind::Choice(&[0, 1]), Def::Int(0)),
+    // Hatch background ACI (0..256) or -1 (none).
+    ("HPBACKGROUNDCOLOR", Kind::Int(-1, 256), Def::Int(-1)),
     ("INSNAME", Kind::Name, Def::Str("")),
     ("LWDEFAULT", Kind::Choice(&LINEWEIGHTS), Def::Int(25)),
     // Negative: Through (OFFSET picks a point).
@@ -89,6 +94,7 @@ type Toggle = (&'static str, fn(&Settings) -> bool, fn(&mut Settings, bool));
 const SETTINGS: &[Toggle] = &[
     ("AUDITCTL", |s| s.auditctl, |s, v| s.auditctl = v),
     ("ATTREQ", |s| s.attreq, |s, v| s.attreq = v),
+    ("MBUTTONPAN", |s| s.mbuttonpan, |s, v| s.mbuttonpan = v),
     ("TRANSPARENCYDISPLAY", |s| s.transparency_display, |s, v| s.transparency_display = v),
 ];
 
@@ -98,6 +104,10 @@ fn header_var(name: &str) -> Option<&'static (&'static str, Kind, Def)> {
 
 fn toggle(name: &str) -> Option<&'static Toggle> {
     SETTINGS.iter().find(|(n, _, _)| *n == name)
+}
+
+pub(super) fn names() -> impl Iterator<Item = &'static str> {
+    HEADER.iter().map(|(n, _, _)| *n).chain(SETTINGS.iter().map(|(n, _, _)| *n))
 }
 
 /// Whether `name` (upper case) is a table variable SETVAR can't change.

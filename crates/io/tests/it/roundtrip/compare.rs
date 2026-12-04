@@ -208,8 +208,9 @@ fn region(expected: &draftcraft_doc::Region, actual: &draftcraft_doc::Region, co
     equal(&loops.len(), &actual.loops.len(), context, "region.loops");
     for (i, (e, a)) in loops.iter().zip(&actual.loops).enumerate() {
         let path = format!("{context}.region.loop[{i}]");
-        let draftcraft_doc::HatchLoop { vertices, outer, sources } = e;
+        let draftcraft_doc::HatchLoop { vertices, outer, sources, edges } = e;
         equal(outer, &a.outer, &path, "outer");
+        equal(edges, &a.edges, &path, "edges");
         equal(sources, &a.sources, &path, "sources");
         equal(&vertices.len(), &a.vertices.len(), &path, "vertices");
         for (j, (ev, av)) in vertices.iter().zip(&a.vertices).enumerate() {
@@ -223,8 +224,22 @@ fn region(expected: &draftcraft_doc::Region, actual: &draftcraft_doc::Region, co
 
 fn common(expected: &Common, actual: &Common, context: &str) {
     // No `..`: adding a field requires deciding its preservation contract here.
-    let Common { layer, color, linetype, lineweight, ltscale, transparency, visible, thickness, extrusion, plot_style, anno_scales, xdata } =
-        expected;
+    let Common {
+        layer,
+        color,
+        linetype,
+        lineweight,
+        ltscale,
+        transparency,
+        visible,
+        thickness,
+        extrusion,
+        plot_style,
+        anno_scales,
+        anno_authored,
+        anno_contexts,
+        xdata,
+    } = expected;
     equal(layer, &actual.layer, context, "layer");
     equal(color, &actual.color, context, "color");
     equal(linetype, &actual.linetype, context, "linetype");
@@ -236,6 +251,8 @@ fn common(expected: &Common, actual: &Common, context: &str) {
     equal(extrusion, &actual.extrusion, context, "extrusion");
     equal(plot_style, &actual.plot_style, context, "plot_style");
     equal(anno_scales, &actual.anno_scales, context, "anno_scales");
+    equal(anno_authored, &actual.anno_authored, context, "anno_authored");
+    equal(anno_contexts, &actual.anno_contexts, context, "anno_contexts");
     equal(xdata, &actual.xdata, context, "xdata");
 }
 

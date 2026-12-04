@@ -1,9 +1,11 @@
-//! The system clipboard: Cut/Copy/Paste key presses, and the drawing clipboard mirrored as DXF
-//! text so it can be pasted into another DraftCraft window.
+//! The system clipboard: Cut/Copy/Paste key presses, and a drawing clipboard mirrored for paste
+//! into another DraftCraft window.
 //!
 //! egui turns Cmd/Ctrl+C, X and V into `Copy`, `Cut` and `Paste(text)` events instead of key
-//! presses, so the clipboard shortcuts are read from those. A `Paste` arrives only when the system
-//! clipboard holds text; every copy therefore puts its DXF text there.
+//! presses, so the clipboard shortcuts are read from those. On platforms where the host does not
+//! own the OS pasteboard, a copy also puts DXF text there so `Paste` still fires. On macOS the
+//! host publishes a DWG (and genuine TEXT/MTEXT words, never DXF) itself; `copy_text` would
+//! replace those types and AutoCAD LT would paste the DXF as MText.
 
 use std::hash::{DefaultHasher, Hash, Hasher};
 
@@ -35,6 +37,9 @@ pub fn mirror(app: &CadApp, ctx: &egui::Context) {
     ctx.data_mut(|d| d.insert_temp(serial_id(), src.serial));
     if let Some(text) = clipboard::system_text(&app.session) {
         ctx.data_mut(|d| d.insert_temp(text_id(), hash(&text)));
+        // On macOS the host pasteboard already holds the DWG (and any genuine plain text).
+        // egui's copy_text replaces the general pasteboard with this DXF only.
+        #[cfg(not(target_os = "macos"))]
         ctx.copy_text(text);
     }
 }
@@ -54,7 +59,15 @@ pub fn shortcut_commands(app: &mut CadApp, ctx: &egui::Context) -> Vec<&'static 
             egui::Event::Cut => out.push("cutclip"),
             egui::Event::Paste(text) => {
                 let h = hash(&text);
-                if ctx.data(|d| d.get_temp::<u64>(text_id())) != Some(h) && clipboard::load_system_text(&mut app.session, &text) {
+                let ours = app.session.clipboard_source.as_ref().is_some_and(|c| c.uid.is_some()) && !app.session.clipboard.is_empty();
+                // Prefer the in-app copy, then a drawing offer on the host pasteboard, then DXF
+                // or plain text. Never let visible words replace a drawing payload with MText.
+                if !ours
+                    && ctx.data(|d| d.get_temp::<u64>(text_id())) != Some(h)
+                    && (clipboard::prepare_system_paste(&mut app.session)
+                        || clipboard::load_system_text(&mut app.session, &text)
+                        || clipboard::load_plain_mtext(&mut app.session, &text))
+                {
                     ctx.data_mut(|d| d.insert_temp(text_id(), h));
                 }
                 out.push(if shift { "pasteblock" } else { "pasteclip" });
