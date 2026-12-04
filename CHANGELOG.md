@@ -38,6 +38,8 @@ How to write it (see AGENTS.md):
 - The ribbon's tab names, panel titles and buttons are now translated in Arabic, Hebrew, French, Russian, Latin American Spanish and Chinese.
 
 ### Fixed
+- NEW typed at the command line, or a drawing opened by a script or an agent, now shows the drawing instead of leaving the Start page in front of it.
+- Long thin faces of 3D solids, such as a beam's web, are no longer drawn in streaks in the shaded visual styles.
 - MASSPROP gives a region's exact centroid and moments of inertia when it has arcs, the same as AutoCAD (they were measured on a fine polygon before).
 - TRIM, EXTEND, FILLET and CHAMFER now work on rays and xlines, as in AutoCAD: trimming an xline leaves a ray (or two), trimming a ray leaves a line or a ray, EXTEND runs a ray's start back to the boundary, and a ray used as a cutting edge only cuts ahead of its start. Before, TRIM did nothing on them.
 - A spline stored by its fit points only, as other programs save one, now opens with the same shape AutoCAD gives it (up to 2 units different before), and a spline you draw through points has that shape too, so it looks the same in AutoCAD after a DWG save.

@@ -289,3 +289,30 @@ fn extrude_cuts_holes_including_overlapping_ones() {
         assert!(close(v, want, 1e-6), "{v} vs {want}");
     }
 }
+
+/// Many holes (more than two, joined into one cutter before the cut), two of them overlapping
+/// and one square: the same volume as the holes taken away one by one.
+#[test]
+fn extrude_cuts_many_holes_at_once() {
+    let circ = |c: Vec2, r: f64| {
+        vec![
+            Seg::Arc { center: c, radius: r, start: 0.0, sweep: std::f64::consts::PI },
+            Seg::Arc { center: c, radius: r, start: std::f64::consts::PI, sweep: std::f64::consts::PI },
+        ]
+    };
+    let mut p = rect(300.0, 40.0);
+    let r = 4.0f64;
+    let mut holes: Vec<Vec<Seg>> = (0..20).map(|i| circ(Vec2::new(10.0 + 12.0 * f64::from(i), 12.0), r)).collect();
+    // One overlapping the first, one apart along the plate.
+    holes.push(circ(Vec2::new(11.0, 12.0), r));
+    let sq = [Vec2::new(100.0, 25.0), Vec2::new(100.0, 35.0), Vec2::new(110.0, 35.0), Vec2::new(110.0, 25.0)];
+    holes.push((0..4).map(|i| Seg::Line { a: sq[i], b: sq[(i + 1) % 4] }).collect());
+    p.holes = holes;
+    let d = 1.0f64;
+    let lens = 2.0 * r * r * (d / (2.0 * r)).acos() - d / 2.0 * (4.0 * r * r - d * d).sqrt();
+    let circles = 21.0 * std::f64::consts::PI * r * r - lens;
+    let want = (300.0 * 40.0 - circles - 100.0) * 5.0;
+    let b = extrude(&Frame::xy(0.0), &p, 5.0, 0.0).unwrap().pop().unwrap();
+    let v = b.mass().unwrap().volume;
+    assert!(close(v, want, 1e-6), "{v} vs {want}");
+}

@@ -782,6 +782,39 @@ fn painted(
     p
 }
 
+/// Most extra pieces the faces are cut into for painting, over the whole view.
+const MAX_PIECES: usize = 200_000;
+/// A face triangle with an edge longer than this on screen (points) is cut in two for painting.
+const PIECE: f32 = 48.0;
+
+/// Triangle `t` cut across its longest edge, again and again, until no piece is longer on
+/// screen than [`PIECE`] (or `budget` cuts are spent).
+fn pieces(t: [Vec3; 3], pr: &Proj, budget: &mut usize, out: &mut Vec<[Vec3; 3]>) {
+    let mut stack = vec![(t, 0u8)];
+    while let Some((t, depth)) = stack.pop() {
+        let [a, b, c] = t;
+        let [sa, sb, sc] = t.map(|q| pr.screen(q));
+        let (ab, bc, ca) = (sa.distance(sb), sb.distance(sc), sc.distance(sa));
+        let longest = ab.max(bc).max(ca);
+        if !longest.is_finite() || longest <= PIECE || depth >= 16 || *budget == 0 {
+            out.push(t);
+            continue;
+        }
+        *budget -= 1;
+        // The longest edge first: (p, q) cut at its middle, r the corner across.
+        let (p, q, r) = if ab >= bc && ab >= ca {
+            (a, b, c)
+        } else if bc >= ca {
+            (b, c, a)
+        } else {
+            (c, a, b)
+        };
+        let m = (p + q) * 0.5;
+        stack.push(([p, m, r], depth + 1));
+        stack.push(([m, q, r], depth + 1));
+    }
+}
+
 /// The shapes of the 3D view `v` of `scene`, and the faces binned for hidden lines and picking
 /// (styles with faces).
 fn paint(
@@ -807,23 +840,30 @@ fn paint(
     out.push(Shape::mesh(mesh));
 
     if v.style.fills() {
-        // Faces back to front.
-        let mut order: Vec<(f64, usize)> = scene
-            .tris
-            .iter()
-            .enumerate()
-            .filter(|(_, t)| v.style == VisualStyle::XRay || t.n.dot(pr.dir) < 0.0)
-            .map(|(i, t)| (-(pr.depth(t.p[0]) + pr.depth(t.p[1]) + pr.depth(t.p[2])), i))
-            .collect();
+        // Faces back to front, long ones in pieces so the order comes out right where a long
+        // thin face (a beam's web) lies beside others.
+        let mut budget = MAX_PIECES;
+        let mut cut = Vec::new();
+        let mut order: Vec<(f64, usize, [Vec3; 3])> = Vec::new();
+        for (i, t) in scene.tris.iter().enumerate() {
+            if !(v.style == VisualStyle::XRay || t.n.dot(pr.dir) < 0.0) {
+                continue;
+            }
+            cut.clear();
+            pieces(t.p, pr, &mut budget, &mut cut);
+            for q in &cut {
+                order.push((-(pr.depth(q[0]) + pr.depth(q[1]) + pr.depth(q[2])), i, *q));
+            }
+        }
         order.sort_by(|a, b| a.0.total_cmp(&b.0));
         let mut mesh = Mesh::default();
-        for (_, i) in order {
+        for (_, i, q) in order {
             let Some(tri) = scene.tris.get(i) else { continue };
             let info = scene.solids.get(tri.solid as usize);
             let base = info.map_or(Rgb(200, 200, 200), |s| display(s.color, s.aci7, bg));
             let base = if v.style.shades() { base } else { bg };
             let col = if v.style.shades() { shade(v.style, base, tri.n, pr) } else { Color32::from_rgb(bg.0, bg.1, bg.2) };
-            add_tri(&mut mesh, tri.p.map(|q| pr.screen(q)), col);
+            add_tri(&mut mesh, q.map(|p| pr.screen(p)), col);
             if mesh.vertices.len() > 60_000 {
                 out.push(Shape::mesh(std::mem::take(&mut mesh)));
             }
@@ -1184,5 +1224,117 @@ mod tests {
         let key2 = PaintKey { view: v.orbited(10.0, 0.0).unwrap(), ..key };
         let c = painted(&ctx, &scene, &key2, &pr, &none, Color32::WHITE);
         assert!(!Arc::ptr_eq(&a.shapes, &c.shapes));
+    }
+
+    #[test]
+    fn a_visible_corner_and_face_centre_of_a_solid_snap_in_a_shaded_view() {
+        use draftcraft_engine::snap::mode3d;
+        let mut s = draftcraft_engine::Session::new();
+        s.execute("box", &serde_json::json!({"corner1": [0, 0], "corner2": [10, 10], "height": 10})).unwrap();
+        let st = s.state().unwrap();
+        let scene = Scene::build(&st.doc, (st.uid, st.revision));
+        assert!(scene.snaps.iter().any(|p| p.kind == mode3d::VERTEX), "{:?}", scene.snaps.len());
+        let rect = Rect::from_min_size(pos2(0.0, 206.0), egui::vec2(1476.0, 691.0));
+        let v = View3d::new(Vec3::new(1.0, 1.0, -1.0), Vec2::new(0.0, 0.0), 40.0, VisualStyle::ShadedWithEdges).unwrap();
+        let v = v.fitted(&st.doc, 1476.0 / 691.0);
+        let pr = Proj::new(&v, rect);
+        let none = std::collections::HashSet::new();
+        let key = PaintKey { scene: scene.key, view: v, rect, selection: selection_key(&none), bg: Color32::BLACK };
+        let ctx = egui::Context::default();
+        let painted = painted(&ctx, &scene, &key, &pr, &none, Color32::WHITE);
+        let occ = painted.occ.as_deref();
+        let on = mode3d::DEFAULT & !mode3d::OFF;
+        let at = |p: Vec3, mode: u32| {
+            let q = pr.screen(p) + egui::vec2(2.0, 1.0);
+            super::super::snap3d::pick(
+                &scene.snaps,
+                mode,
+                q,
+                10.0,
+                |p| (pr.screen(p), pr.depth(p)),
+                |q, z| occ.is_some_and(|o| o.hidden(q, z)),
+                || None,
+            )
+        };
+        // The viewer is south-west of the box and above: the corner (0, 0, 10) is in sight.
+        let corner = at(Vec3::new(0.0, 0.0, 10.0), on).expect("the corner snaps");
+        assert_eq!(corner.kind, mode3d::VERTEX);
+        assert!((corner.p - Vec3::new(0.0, 0.0, 10.0)).len() < 1e-9);
+        let top = at(Vec3::new(5.0, 5.0, 10.0), on).expect("the top face's centre snaps");
+        assert!((top.p - Vec3::new(5.0, 5.0, 10.0)).len() < 1e-9, "{:?}", top.p);
+        // The far bottom corner is exactly behind the near top one: the one in front is taken.
+        let behind = at(Vec3::new(10.0, 10.0, 0.0), mode3d::VERTEX).expect("the corner in front");
+        assert!((behind.p - Vec3::new(0.0, 0.0, 10.0)).len() < 1e-9, "{:?}", behind.p);
+    }
+
+    /// Several solids, curved ones among them (the smoke test's drawing): the box's corner and
+    /// the boss's top face centre still snap.
+    #[test]
+    fn snaps_among_several_curved_solids() {
+        use draftcraft_engine::snap::mode3d;
+        use serde_json::json;
+        let mut s = draftcraft_engine::Session::new();
+        let h = |v: serde_json::Value| v["handle"].clone();
+        let r = h(s.execute("rectang", &json!({"p1": [0, 0], "p2": [100, 60]})).unwrap());
+        let b = h(s.execute("presspull", &json!({"handle": r, "height": 20})).unwrap());
+        let c = h(s.execute("circle", &json!({"center": [75, 30], "radius": 8})).unwrap());
+        s.execute("3dmove", &json!({"handles": [c], "from": [0, 0, 0], "to": [0, 0, 20]})).unwrap();
+        assert_eq!(h(s.execute("presspull", &json!({"handle": c, "height": 15})).unwrap()), b);
+        let a = h(s.execute("arc", &json!({"p1": [150, 0], "p2": [200, 50], "p3": [250, 0]})).unwrap());
+        let p = h(s.execute("circle", &json!({"center": [150, 0], "radius": 5})).unwrap());
+        s.execute("sweep", &json!({"handles": [p], "path": a})).unwrap();
+        let st = s.state().unwrap();
+        let scene = Scene::build(&st.doc, (st.uid, st.revision));
+        let rect = Rect::from_min_size(pos2(0.0, 206.0), egui::vec2(1476.0, 691.0));
+        let v = View3d::new(Vec3::new(1.0, 1.0, -1.0), Vec2::new(0.0, 0.0), 40.0, VisualStyle::ShadedWithEdges).unwrap();
+        let v = v.fitted(&st.doc, 1476.0 / 691.0);
+        let pr = Proj::new(&v, rect);
+        let none = std::collections::HashSet::new();
+        let key = PaintKey { scene: scene.key, view: v, rect, selection: selection_key(&none), bg: Color32::BLACK };
+        let painted = painted(&egui::Context::default(), &scene, &key, &pr, &none, Color32::WHITE);
+        let occ = painted.occ.as_deref();
+        let on = mode3d::DEFAULT & !mode3d::OFF;
+        let at = |p: Vec3| {
+            let q = pr.screen(p) + egui::vec2(2.0, 1.0);
+            super::super::snap3d::pick(
+                &scene.snaps,
+                on,
+                q,
+                10.0,
+                |p| (pr.screen(p), pr.depth(p)),
+                |q, z| occ.is_some_and(|o| o.hidden(q, z)),
+                || None,
+            )
+        };
+        let n = scene.snaps.len();
+        let corner = at(Vec3::new(0.0, 60.0, 20.0)).unwrap_or_else(|| panic!("the box's corner, of {n} snaps"));
+        assert!((corner.p - Vec3::new(0.0, 60.0, 20.0)).len() < 1e-6, "{:?}", corner.p);
+        let top = at(Vec3::new(75.0, 30.0, 35.0)).unwrap_or_else(|| panic!("the boss's top, of {n} snaps"));
+        assert!((top.p - Vec3::new(75.0, 30.0, 35.0)).len() < 1e-6, "{:?}", top.p);
+    }
+
+    #[test]
+    fn long_faces_are_painted_in_pieces_within_a_budget() {
+        let rect = Rect::from_min_size(pos2(0.0, 0.0), egui::vec2(800.0, 600.0));
+        let v = View3d::new(Vec3::new(1.0, 1.0, -1.0), Vec2::new(0.0, 0.0), 1.0, VisualStyle::Shaded).unwrap();
+        let pr = Proj::new(&v, rect);
+        let t = [Vec3::new(0.0, 0.0, 0.0), Vec3::new(2000.0, 0.0, 0.0), Vec3::new(0.0, 10.0, 0.0)];
+        let mut out = Vec::new();
+        let mut budget = MAX_PIECES;
+        pieces(t, &pr, &mut budget, &mut out);
+        assert!(out.len() > 1);
+        // The pieces cover the triangle: their areas add up to its own.
+        let area = |t: &[Vec3; 3]| (t[1] - t[0]).cross(t[2] - t[0]).len() / 2.0;
+        let sum: f64 = out.iter().map(area).sum();
+        assert!((sum - area(&t)).abs() < 1e-6 * area(&t), "{sum}");
+        // No budget left: the triangle as it is.
+        let (mut none, mut one) = (0, Vec::new());
+        pieces(t, &pr, &mut none, &mut one);
+        assert_eq!(one.len(), 1);
+        // A hostile triangle: no endless cutting.
+        let mut b = 10;
+        let mut out = Vec::new();
+        pieces([Vec3::new(f64::NAN, 0.0, 0.0), Vec3::new(1e300, 0.0, 0.0), Vec3::new(0.0, 1e300, 0.0)], &pr, &mut b, &mut out);
+        assert!(out.len() <= 11);
     }
 }

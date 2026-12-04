@@ -346,10 +346,10 @@ pub fn extrude(frame: &Frame, profile: &Profile, height: f64, taper: f64) -> Res
         // prism valid by its volume, which takes long for many curved walls; a cut needs no
         // proof, so a plate with 24 holes takes a seventh of the time. Holes that overlap or
         // touch are fine this way too. Where a cut fails, the profile is extruded whole.
-        if !profile.holes.is_empty() {
-            if let Ok(body) = extrude_then_cut(frame, &plane, profile, a, b) {
-                return Ok(vec![body]);
-            }
+        if !profile.holes.is_empty()
+            && let Ok(body) = extrude_then_cut(frame, &plane, profile, a, b)
+        {
+            return Ok(vec![body]);
         }
         let region = profile.to_region()?;
         return Ok(vec![Body(ops::prism::extrude_planar_regions(&plane, &[region], a, b)?)]);
@@ -394,17 +394,54 @@ fn extrude_then_cut(frame: &Frame, plane: &rec::Plane, profile: &Profile, a: f64
     // The plane's own unit axes: the profile's coordinates are measured along them.
     let (x, y) = (unit(frame.x).ok_or_else(|| err("the plane needs axes"))?, unit(frame.y).ok_or_else(|| err("the plane needs axes"))?);
     let n = x.cross(y);
+    let mut cutters = Vec::with_capacity(profile.holes.len());
     for hole in &profile.holes {
-        let cutter = match full_circle(hole) {
+        cutters.push(match full_circle(hole) {
             Some((c, r)) => cylinder(frame.origin + x * c.x + y * c.y + n * (a - over), n, r, b - a + 2.0 * over)?,
             None => {
                 let region = Profile { outer: hole.clone(), holes: Vec::new() }.to_region()?;
                 Body(ops::prism::extrude_planar_regions(plane, &[region], a - over, b + over)?)
             }
-        };
-        body = boolean(&body, &cutter, BoolOp::Subtract)?.ok_or_else(|| err("the holes leave no solid"))?;
+        });
+    }
+    // Many holes: joined two by two into one cutter and taken away at once. Cutting them one at
+    // a time makes each cut work on a body with every hole before it, which grows with the
+    // square of their number. Where that fails, they are cut one at a time.
+    if cutters.len() > 2
+        && let Ok(all) = join_all(&cutters)
+        && let Ok(Some(cut)) = boolean(&body, &all, BoolOp::Subtract)
+    {
+        return Ok(cut);
+    }
+    for cutter in &cutters {
+        body = boolean(&body, cutter, BoolOp::Subtract)?.ok_or_else(|| err("the holes leave no solid"))?;
     }
     Ok(body)
+}
+
+/// Bodies joined two by two, in rounds, into one (separate pieces stay pieces of one body).
+fn join_all(bodies: &[Body]) -> Result<Body> {
+    let union = |a: &Body, b: &Body| boolean(a, b, BoolOp::Union)?.ok_or_else(|| err("the holes don't join"));
+    let mut round = Vec::with_capacity(bodies.len().div_ceil(2));
+    for pair in bodies.chunks(2) {
+        match pair {
+            [a, b] => round.push(union(a, b)?),
+            [a] => round.push(Body(a.0.copy()?)),
+            _ => {}
+        }
+    }
+    while round.len() > 1 {
+        let mut next = Vec::with_capacity(round.len().div_ceil(2));
+        let mut it = round.into_iter();
+        while let Some(a) = it.next() {
+            match it.next() {
+                Some(b) => next.push(union(&a, &b)?),
+                None => next.push(a),
+            }
+        }
+        round = next;
+    }
+    round.pop().ok_or_else(|| err("no holes"))
 }
 
 /// Revolve a region about the axis through `axis_origin` along `axis_dir` (both in the plane's
