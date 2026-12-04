@@ -9,7 +9,7 @@ use draftcraft_color::Rgb;
 use draftcraft_engine::{Input, Session, View, geom::Vec2, sample};
 use draftcraft_geom::Bounds2;
 use draftcraft_render::{Options, build, build_entities, raster};
-use draftcraft_serenity_gui::{Action, App as WindowApp, Chrome, Frame, Layout, Metrics, Theme, chrome, ffi};
+use draftcraft_serenity_gui::{Action, App as WindowApp, Chrome, Frame, LayerRow, LayerZone, Layout, Metrics, Theme, chrome, ffi};
 
 use std::path::Path;
 
@@ -56,7 +56,51 @@ impl App {
 
     /// The window's bands and clickable rectangles for the active tab.
     pub fn layout(&self) -> Layout {
-        chrome::layout(self.width as i64, self.height as i64, self.chrome.tab, self.chrome.menu_open, &Metrics::default())
+        chrome::layout(self.width as i64, self.height as i64, self.chrome.tab, self.chrome.menu_open, self.chrome.layers_open, &Metrics::default())
+    }
+
+    /// The docked layers palette's rows, from the drawing: name, resolved colour, current/on/frozen/locked.
+    pub fn layers(&self) -> Vec<LayerRow> {
+        let Ok(doc) = self.session.doc() else {
+            return Vec::new();
+        };
+        let current = doc.header.str("CLAYER", "0");
+        doc.layers
+            .iter()
+            .map(|l| {
+                let rgb = match l.color {
+                    draftcraft_color::Color::Index(i) => draftcraft_color::aci_rgb(i),
+                    draftcraft_color::Color::True(c) => c,
+                    _ => draftcraft_color::Rgb(255, 255, 255),
+                };
+                LayerRow {
+                    name: l.name.clone(),
+                    rgb: (u32::from(rgb.0) << 16) | (u32::from(rgb.1) << 8) | u32::from(rgb.2),
+                    current: l.name.eq_ignore_ascii_case(&current),
+                    on: l.on,
+                    frozen: l.frozen,
+                    locked: l.locked,
+                }
+            })
+            .collect()
+    }
+
+    /// One layers-palette click: a row's name makes it current, its marks toggle on/freeze/lock through the engine's
+    /// own `layer.*` commands (so undo sees them like any other edit).
+    fn click_layer(&mut self, row: usize, zone: LayerZone) {
+        let Some(layer) = self.layers().get(row).cloned() else {
+            return;
+        };
+        let (cmd, params) = match zone {
+            LayerZone::Name => ("layer.current", serde_json::json!({ "name": layer.name })),
+            LayerZone::On => ("layer.set", serde_json::json!({ "name": layer.name, "on": !layer.on })),
+            LayerZone::Freeze => ("layer.set", serde_json::json!({ "name": layer.name, "frozen": !layer.frozen })),
+            LayerZone::Lock => ("layer.set", serde_json::json!({ "name": layer.name, "locked": !layer.locked })),
+        };
+        if let Err(e) = self.session.execute(cmd, &params) {
+            self.session.echo(e.to_string());
+        }
+        self.after_change();
     }
 
     /// World point under a window pixel, for the canvas the layout describes.
@@ -72,6 +116,12 @@ impl App {
 
     /// Run a command id the way the ribbon does: through the command line, so prompts behave as they do for typing.
     pub fn start(&mut self, cmd: &str) {
+        // UI-only ids the ribbon carries: they open this frontend's own surfaces, as they open a dialog on the desktop
+        if cmd == "ui.dialog.layers" {
+            self.chrome.layers_open = !self.chrome.layers_open;
+            ffi::invalidate();
+            return;
+        }
         if let Err(e) = self.session.cmdline(cmd) {
             self.session.echo(e.to_string());
         }
@@ -137,6 +187,8 @@ impl App {
         let mut frame = Frame::new(pixels, width, height).with_theme(self.theme);
         self.chrome.draw(&mut frame, &layout);
         self.paint_drawing(&mut frame, &layout);
+        let layers = self.layers();
+        self.chrome.draw_layers(&mut frame, &layout, &layers);
         // the application menu is drawn last: it drops over the drawing
         self.chrome.draw_menu(&mut frame, &layout);
         self.last_paint_ms = started.elapsed().as_secs_f64() * 1000.0;
@@ -226,6 +278,18 @@ impl WindowApp for App {
                         self.start(cmd);
                     }
                     ffi::invalidate();
+                    return;
+                }
+                // the docked palette takes clicks over its band, before the canvas mapping
+                if let Some(dock) = layout.layers
+                    && x >= dock.0 as f64
+                    && y >= dock.1 as f64
+                    && x < (dock.0 + dock.2) as f64
+                    && y < (dock.1 + dock.3) as f64
+                {
+                    if let (Some(row), Some(zone)) = (chrome::layer_row_at(dock, y.round() as i64), chrome::layer_zone(dock, x.round() as i64)) {
+                        self.click_layer(row, zone);
+                    }
                     return;
                 }
                 match layout.hit(x, y) {

@@ -27,6 +27,7 @@ fn main() -> ExitCode {
     let mut tab: Option<String> = None;
     let mut commands: Vec<String> = Vec::new();
     let mut timing = false;
+    let mut layers = false;
 
     let mut i = 0;
     while i < args.len() {
@@ -60,6 +61,7 @@ fn main() -> ExitCode {
                 }
             }
             "--timing" => timing = true,
+            "--layers" => layers = true,
             other if other.starts_with("--") => {
                 eprintln!("draftcraft-serenity: unknown option {other}");
                 return ExitCode::from(2);
@@ -69,7 +71,7 @@ fn main() -> ExitCode {
         i += 1;
     }
 
-    match host::run(file.as_deref(), sample, width, height, shot.as_deref(), tab.as_deref(), &commands, timing) {
+    match host::run(file.as_deref(), sample, width, height, shot.as_deref(), tab.as_deref(), &commands, timing, layers) {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
             eprintln!("draftcraft-serenity: {e}");

@@ -26,3 +26,4 @@ draftcraft-geom = { workspace = true }
 draftcraft-io = { workspace = true }
 draftcraft-engine = { workspace = true }
 draftcraft-color = { workspace = true }
+serde_json = { workspace = true }

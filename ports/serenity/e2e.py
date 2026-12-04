@@ -31,6 +31,8 @@ import time
 
 # the theme's colours (crates/serenity-gui/src/lib.rs): canvas 0xFF1E1E1E, application bar 0xFF2B2B2B
 CANVAS = (30, 30, 30)
+# the ribbon body / the docked palette's background (crates/serenity-gui/src/lib.rs Theme::ribbon)
+RIBBON = (51, 51, 51)
 BAR = (43, 43, 43)
 # the sample's canvas on a 1024x768 desktop, in guest pixels
 P1 = (300, 400)
@@ -206,7 +208,7 @@ def main():
         # the terminal already has the keyboard on a fresh session; one click makes sure
         abs_click(f, 320, 200)
         time.sleep(0.4)
-        type_text(f, "/bin/draftcraft-serenity --sample")
+        type_text(f, "/bin/draftcraft-serenity --sample --layers")
         time.sleep(args.settle)
 
         screenshot(f, before)
@@ -221,6 +223,11 @@ def main():
         if bar < 100:
             print("e2e: FAIL - the ribbon did not paint (no application-bar pixels)", file=sys.stderr)
             print(f"e2e: serial: {serial}", file=sys.stderr)
+            return 1
+        dock = count(px, w, h, RIBBON)
+        print(f"e2e: {dock} docked-palette pixels (--layers)")
+        if dock < 300:
+            print("e2e: FAIL - the layers palette did not dock", file=sys.stderr)
             return 1
 
         # draw a line: click the canvas once so the window owns the keyboard (a fresh window can open behind the

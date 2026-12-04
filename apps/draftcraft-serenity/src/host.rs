@@ -24,12 +24,14 @@ pub fn run(
     tab: Option<&str>,
     commands: &[String],
     timing: bool,
+    layers: bool,
 ) -> Result<(), String> {
     let (drawing, title, path) = initial_drawing(file, sample)?;
     let mut app = App::new(&title, drawing, path);
     if let Some(name) = tab {
         app.chrome.tab = chrome::tab_index(name).ok_or_else(|| format!("no ribbon tab named {name}"))?;
     }
+    app.chrome.layers_open = layers;
     for c in commands {
         app.start(c);
     }
@@ -80,6 +82,11 @@ mod tests {
     use super::*;
     use draftcraft_serenity_gui::App as _;
     use draftcraft_serenity_gui::{Action, Metrics};
+
+    /// The y of layer row `i` in the palette (the chrome owns the geometry; the tests use its helper).
+    fn serenity_gui_row(dock: (i64, i64, i64, i64), i: i64) -> i64 {
+        chrome::layers_first_row(dock) + i * 22
+    }
 
     fn app() -> App {
         let (d, t, p) = initial_drawing(None, true).unwrap_or_else(|e| panic!("{e}"));
@@ -137,6 +144,59 @@ mod tests {
         assert!(distinct.len() > 3, "the sample drawing painted {} colours", distinct.len());
         // the status strip exists below the command line
         assert_eq!(px[(layout.status.1 as usize + 2) * w + 5], 0xFF262626);
+    }
+
+    #[test]
+    fn the_ribbon_opens_the_layers_palette_and_a_row_makes_its_layer_current() {
+        let mut a = app();
+        a.resize(1000, 700);
+        // a plain layer to make current (layer 0 and DEFPOINTS are special)
+        a.session.execute("layer.new", &serde_json::json!({ "name": "PORT" })).unwrap_or_else(|e| panic!("{e}"));
+        let before = a.layout();
+        a.start("ui.dialog.layers");
+        assert!(a.chrome.layers_open, "the ribbon's Layer Properties opens the palette");
+        let open = a.layout();
+        let dock = open.layers.expect("the palette is docked");
+        assert!(open.canvas.2 < before.canvas.2, "the palette narrows the canvas");
+        let rows = a.layers();
+        let row = rows.iter().position(|r| r.name == "PORT").expect("the new layer is listed");
+        a.pointer(1, (dock.0 + 40) as f64, (serenity_gui_row(dock, row as i64) + 10) as f64, 1);
+        let current = a.session.doc().map(|d| d.header.str("CLAYER", "0")).unwrap_or_default();
+        assert_eq!(current.to_ascii_uppercase(), "PORT");
+    }
+
+    #[test]
+    fn a_layer_row_toggles_on_freeze_and_lock() {
+        let mut a = app();
+        a.resize(1000, 700);
+        a.session.execute("layer.new", &serde_json::json!({ "name": "PORT" })).unwrap_or_else(|e| panic!("{e}"));
+        a.start("ui.dialog.layers");
+        let dock = a.layout().layers.expect("docked");
+        let rows = a.layers();
+        let row = rows.iter().position(|r| r.name == "PORT").expect("listed");
+        let before = rows[row].clone();
+        // the On mark sits 55 px left of the dock's right edge
+        let on_x = (dock.0 + dock.2 - 55) as f64;
+        a.pointer(1, on_x, (serenity_gui_row(dock, row as i64) + 10) as f64, 1);
+        let after = a.layers()[row].clone();
+        assert_ne!(after.on, before.on, "the On mark toggles the layer");
+        assert_eq!(a.session.doc().ok().and_then(|d| d.layer(&after.name).map(|l| l.on)), Some(after.on));
+    }
+
+    #[test]
+    fn the_layers_palette_paints_its_rows() {
+        let mut a = app();
+        a.resize(1000, 700);
+        a.start("ui.dialog.layers");
+        let dock = a.layout().layers.expect("docked");
+        let rows = a.layers();
+        let (pw, ph) = (1000usize, 700usize);
+        let mut px = vec![0u32; pw * ph];
+        a.paint_frame(&mut px, pw, ph);
+        // the title band, and the first row's colour swatch
+        assert_eq!(px[(dock.1 as usize + 6) * pw + (dock.0 as usize + 6)], 0xFF2B2B2B);
+        let swatch = px[(serenity_gui_row(dock, 0) as usize + 11) * pw + (dock.0 as usize + 15)];
+        assert_eq!(swatch & 0x00FF_FFFF, rows[0].rgb & 0x00FF_FFFF);
     }
 
     #[test]
@@ -235,7 +295,7 @@ mod tests {
     #[test]
     fn the_measured_ribbon_fits_the_window() {
         let m = Metrics::default();
-        let layout = chrome::layout(1024, 768, 0, false, &m);
+        let layout = chrome::layout(1024, 768, 0, false, false, &m);
         for (_, r) in layout.tools.iter().copied() {
             assert!(r.0 + r.2 <= 1024, "a button past the right edge: {r:?}");
             assert!(r.1 + r.3 <= layout.ribbon.1 + layout.ribbon.3, "a button below the ribbon: {r:?}");

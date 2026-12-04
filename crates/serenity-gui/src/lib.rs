@@ -25,7 +25,7 @@ pub mod frame;
 pub mod icons;
 pub mod text;
 
-pub use chrome::{Action, Chrome, Layout, Metrics};
+pub use chrome::{Action, Chrome, LayerRow, LayerZone, Layout, Metrics};
 pub use frame::Frame;
 
 /// What the window asks an application for. The default window (a drawing viewer) implements this in

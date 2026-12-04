@@ -15,6 +15,37 @@ use crate::Theme;
 /// A rectangle in window pixels: `(x, y, width, height)`.
 pub type Rect = (i64, i64, i64, i64);
 
+/// The width of the docked layers palette.
+pub const LAYERS_W: i64 = 240;
+/// The layers palette's title band (above the column header).
+const LAYERS_TITLE: i64 = 26;
+/// The palette's column header ("Name / On / Freeze / Lock").
+const LAYERS_HEADER: i64 = 18;
+/// One layer row.
+const LAYERS_ROW: i64 = 22;
+
+/// One line of the layers palette: what the application hands the painter each frame.
+#[derive(Clone, Debug, PartialEq)]
+pub struct LayerRow {
+    pub name: String,
+    /// resolved to a true colour (index colours go through the palette)
+    pub rgb: u32,
+    pub current: bool,
+    pub on: bool,
+    pub frozen: bool,
+    pub locked: bool,
+}
+
+/// What part of a layer row a click landed on.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LayerZone {
+    /// the swatch or the name: make the layer current
+    Name,
+    On,
+    Freeze,
+    Lock,
+}
+
 /// An integer band coordinate as a float: the layout is in whole pixels, the frame draws in floats.
 fn fx(v: i64) -> f64 {
     v as f64
@@ -88,6 +119,8 @@ pub struct Layout {
     pub tools: Vec<(&'static str, Rect)>,
     /// the status strip's toggles, right to left as drawn
     pub toggles: Vec<(&'static str, Rect)>,
+    /// the docked layers palette, when it is open
+    pub layers: Option<Rect>,
     /// the application menu's popup, when it is open: its rectangle, and one entry per `APP_MENU` item
     pub menu_rect: Option<Rect>,
     pub menu: Vec<(Icon, &'static str, &'static str, Rect)>,
@@ -161,7 +194,7 @@ fn col_width(c: &Col, m: &Metrics) -> i64 {
 
 /// Lay the window out for the active tab. Pure: no state, no drawing, so a test can ask for a click's answer without a
 /// frame.
-pub fn layout(width: i64, height: i64, tab: usize, menu_open: bool, m: &Metrics) -> Layout {
+pub fn layout(width: i64, height: i64, tab: usize, menu_open: bool, layers_open: bool, m: &Metrics) -> Layout {
     let width = width.max(320);
     let height = height.max(240);
     let app_bar = (0, 0, width, m.app_bar);
@@ -170,7 +203,10 @@ pub fn layout(width: i64, height: i64, tab: usize, menu_open: bool, m: &Metrics)
     let cmdline_h = m.cmdline;
     let status_h = m.status;
     let canvas_h = (height - m.app_bar - m.tabs - m.ribbon - cmdline_h - status_h).max(40);
-    let canvas = (0, m.app_bar + m.tabs + m.ribbon, width, canvas_h);
+    // the layers palette docks on the right and takes its width from the canvas
+    let docked = if layers_open { LAYERS_W.min(width / 2) } else { 0 };
+    let canvas = (0, m.app_bar + m.tabs + m.ribbon, width - docked, canvas_h);
+    let layers = layers_open.then(|| (width - docked, canvas.1, docked, canvas.3));
     let cmdline = (0, canvas.1 + canvas.3, width, cmdline_h);
     let status = (0, cmdline.1 + cmdline.3, width, status_h);
 
@@ -277,7 +313,7 @@ pub fn layout(width: i64, height: i64, tab: usize, menu_open: bool, m: &Metrics)
         }
     }
 
-    Layout { width, height, app_bar, tab_row, ribbon, canvas, cmdline, status, app_menu, qat, tabs, tools, toggles, panels, menu_rect, menu }
+    Layout { width, height, app_bar, tab_row, ribbon, canvas, cmdline, status, app_menu, qat, tabs, tools, toggles, panels, layers, menu_rect, menu }
 }
 
 /// A panel's width: its columns plus the padding and the title.
@@ -290,6 +326,35 @@ pub fn panel_width(panel: &RibbonPanel, m: &Metrics) -> i64 {
     // title wider than its panel runs into the next one ("POINT CLOUDLOCATION", seen in a --shot strip)
     let title = crate::text::width(panel.title, 11.0, false).ceil() as i64 + 12;
     (w + 4).max(title)
+}
+
+/// The y of the first layer row inside the palette.
+pub fn layers_first_row(dock: Rect) -> i64 {
+    dock.1 + LAYERS_TITLE + LAYERS_HEADER
+}
+
+/// The layer row under `y`, or `None` in the palette's header/footer.
+pub fn layer_row_at(dock: Rect, y: i64) -> Option<usize> {
+    if y < layers_first_row(dock) || y >= dock.1 + dock.3 {
+        return None;
+    }
+    Some(((y - layers_first_row(dock)) / LAYERS_ROW) as usize)
+}
+
+/// Which cell of a row `x` is in: the name (with its swatch), or one of the three state marks at the right edge.
+pub fn layer_zone(dock: Rect, x: i64) -> Option<LayerZone> {
+    let right = dock.0 + dock.2 - 6;
+    if x >= right - 22 {
+        Some(LayerZone::Lock)
+    } else if x >= right - 44 {
+        Some(LayerZone::Freeze)
+    } else if x >= right - 66 {
+        Some(LayerZone::On)
+    } else if x >= dock.0 {
+        Some(LayerZone::Name)
+    } else {
+        None
+    }
 }
 
 impl Layout {
@@ -356,6 +421,8 @@ pub struct Chrome {
     pub dirty: bool,
     /// the application menu is dropped down
     pub menu_open: bool,
+    /// the docked layers palette is open
+    pub layers_open: bool,
 }
 
 impl Default for Chrome {
@@ -369,6 +436,7 @@ impl Default for Chrome {
             title: "DraftCraft".into(),
             dirty: false,
             menu_open: false,
+            layers_open: false,
         }
     }
 }
@@ -534,6 +602,53 @@ impl Chrome {
             frame.stroke_rect(x, y, w, h, if on { t.accent } else { t.shadow });
             let tw = crate::text::width(label, 11.0, false);
             frame.text_at(fx(x) + (fx(w) - tw) / 2.0, fx(y + 3), label, if on { 0xFF101010 } else { t.dim }, 11.0, false);
+        }
+    }
+}
+
+impl Chrome {
+    /// The docked layers palette. The caller has already narrowed the canvas, so this only paints the band and its
+    /// rows; `rows` comes from the drawing each frame, which is why it is not in [`Layout`].
+    pub fn draw_layers(&self, frame: &mut crate::Frame<'_>, layout: &Layout, rows: &[LayerRow]) {
+        let Some(dock) = layout.layers else {
+            return;
+        };
+        let t = frame.theme();
+        let (x, y, w, h) = dock;
+        frame.fill_rect(x, y, w, h, t.ribbon);
+        frame.put_run(x, y, 1, t.shadow);
+        frame.fill_rect(x, y, w, LAYERS_TITLE, t.bar);
+        frame.text_at(fx(x + 8), fx(y + 7), "Layers", t.ink, 12.0, true);
+        // the column header
+        let hy = y + LAYERS_TITLE;
+        frame.put_run(x + 1, hy + LAYERS_HEADER - 1, w - 1, t.shadow);
+        // only the name column gets a heading: three 10 px column labels over 22 px marks collide into "ONFRZLC"
+        frame.text_at(fx(x + 8), fx(hy + 3), "Name", t.dim, 10.0, false);
+        let top = layers_first_row(dock);
+        for (i, row) in rows.iter().enumerate() {
+            let ry = top + i as i64 * LAYERS_ROW;
+            if ry + LAYERS_ROW > y + h {
+                break;
+            }
+            if row.current {
+                frame.fill_rect(x + 1, ry, w - 1, LAYERS_ROW - 1, t.face);
+                frame.fill_rect(x + 1, ry, 3, LAYERS_ROW - 1, t.accent);
+            }
+            // the colour swatch
+            frame.fill_rect(x + 10, ry + 6, 10, 10, row.rgb);
+            frame.stroke_rect(x + 10, ry + 6, 10, 10, t.shadow);
+            let name = fit(&row.name, fx(w - 100), 11.0);
+            frame.text_at(fx(x + 26), fx(ry + 5), &name, t.ink, 11.0, row.current);
+            // the three state marks, dim when the state is the default
+            let marks = [
+                (if row.on { Icon::Bulb } else { Icon::BulbOff }, row.on),
+                (Icon::Snowflake, row.frozen),
+                (if row.locked { Icon::Lock } else { Icon::Unlock }, row.locked),
+            ];
+            for (k, (icon, on)) in marks.into_iter().enumerate() {
+                let mx = x + w - 6 - 22 * (2 - k as i64) - 14;
+                crate::icons::paint(frame, fx(mx), fx(ry + 4), 14.0, icon, if on { t.ink } else { t.dim }, t.accent);
+            }
         }
     }
 }
