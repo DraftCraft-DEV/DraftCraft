@@ -28,6 +28,7 @@ How to write it (see AGENTS.md):
 - The ribbon's tab names, panel titles and buttons are now translated in Arabic, Hebrew, French, Russian, Latin American Spanish and Chinese.
 
 ### Fixed
+- TRIM, EXTEND, FILLET and CHAMFER now work on rays and xlines, as in AutoCAD: trimming an xline leaves a ray (or two), trimming a ray leaves a line or a ray, EXTEND runs a ray's start back to the boundary, and a ray used as a cutting edge only cuts ahead of its start. Before, TRIM did nothing on them.
 - A spline stored by its fit points only, as other programs save one, now opens with the same shape AutoCAD gives it (up to 2 units different before), and a spline you draw through points has that shape too, so it looks the same in AutoCAD after a DWG save.
 - Closed splines drawn through points are built as AutoCAD builds them and keep their shape where they close when a drawing is saved as DXF and opened again.
 - A DXF file whose last section has no ENDSEC no longer gets an extra unknown object from its end-of-file marker, and sections whose SECTION or ENDSEC lines end in spaces are no longer lost.

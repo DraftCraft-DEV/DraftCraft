@@ -1,7 +1,10 @@
+use draftcraft_geom::{Circle, line_circle, line_line_infinite};
+
 use super::{Ellipse, EntityKind, Line, Result, Segment, TAU, Vec2, ccw_sweep, curve_edits, curves, intersect_ext, norm_angle, other, v3};
+use crate::cmd::modify::ON_CUT;
 
 // =====================================================================================
-// TRIM / EXTEND for ellipses and splines
+// TRIM / EXTEND for ellipses, splines, rays and xlines
 // =====================================================================================
 
 pub(super) fn ellipse_of(e: &draftcraft_doc::Ellipse) -> Ellipse {
@@ -63,7 +66,53 @@ fn ellipse_samples(ge: &Ellipse) -> Vec<f64> {
     (0..=n).map(|i| ge.start + sw * i as f64 / n as f64).collect()
 }
 
-/// Trim objects that modify.rs does not handle itself (ellipses and splines).
+/// A ray or xline as the line it lies on: its base and its unit direction. Neither is trusted (a
+/// DXF or DWG file can hold anything): one that is not finite, or a direction of no length, gives
+/// no line to cut.
+fn axis(rl: &draftcraft_doc::RayLine) -> Result<(Vec2, Vec2)> {
+    let (base, dir) = (rl.base.xy(), rl.dir.xy().normalized());
+    if base.is_finite() && dir.is_finite() && dir.len2() > 0.0 { Ok((base, dir)) } else { Err(other("The ray or xline has no direction.")) }
+}
+
+/// Where the cutting edges cross the line through `base` along the unit vector `dir`, as distances
+/// from `base` along `dir` (negative: behind it), in order. Solved on the infinite line with
+/// everything measured from `base`, not on a long segment of it: a point 1e8 away puts the
+/// crossings ~1e-8 off, and far from the origin the line's own direction would be rounded.
+fn crossings_along(base: Vec2, dir: Vec2, cut: &[Segment]) -> Vec<f64> {
+    // As the segment tests of `intersect_ext`: a crossing at the very end of a segment counts.
+    const TOL: f64 = 1e-9;
+    let from_base = |p: Vec2| p - base;
+    let axis = Line::new(Vec2::ZERO, dir);
+    let mut out = Vec::new();
+    for c in cut {
+        match c {
+            Segment::Line(l) => {
+                if let Some((_, t, u)) = line_line_infinite(Vec2::ZERO, dir, from_base(l.a), from_base(l.b))
+                    && (-TOL..=1.0 + TOL).contains(&u)
+                {
+                    out.push(t);
+                }
+            }
+            Segment::Arc { arc, .. } => {
+                let centre = from_base(arc.center);
+                out.extend(
+                    line_circle(&axis, &Circle::new(centre, arc.radius))
+                        .into_iter()
+                        .filter(|(p, _)| arc.contains_angle(centre.angle_to(*p)))
+                        .map(|(_, t)| t),
+                );
+            }
+        }
+    }
+    out.retain(|t| t.is_finite());
+    out.sort_by(f64::total_cmp);
+    out
+}
+
+/// How near its base a crossing is the ray's own end, which no edge there cuts or extends.
+const AT_BASE: f64 = 1e-9;
+
+/// Trim objects that modify.rs does not handle itself (ellipses, splines, rays and xlines).
 pub(crate) fn trim_other(k: &EntityKind, cut: &[Segment], pick: Vec2) -> Result<Vec<EntityKind>> {
     let none = || other("Object does not intersect a cutting edge.");
     match k {
@@ -142,11 +191,41 @@ pub(crate) fn trim_other(k: &EntityKind, cut: &[Segment], pick: Vec2) -> Result<
             }
             Ok(v)
         }
+        EntityKind::Ray(rl) | EntityKind::XLine(rl) => {
+            // As in AutoCAD: of a ray, the piece with its base becomes a line and the piece that
+            // runs on stays a ray; of an xline, both pieces are rays.
+            let xline = matches!(k, EntityKind::XLine(_));
+            let (base, dir) = axis(rl)?;
+            let mut ts = crossings_along(base, dir, cut);
+            if !xline {
+                ts.retain(|t| *t > AT_BASE);
+            }
+            let tp = (pick - base).dot(dir);
+            if ts.iter().any(|t| (*t - tp).abs() <= ON_CUT) {
+                return Err(other("The pick is on the cut: nothing to trim."));
+            }
+            let (lo, hi) = (ts.iter().copied().rfind(|t| *t < tp), ts.iter().copied().find(|t| *t > tp));
+            if lo.is_none() && hi.is_none() {
+                return Err(none());
+            }
+            let at = |t: f64| (base + dir * t).to3(rl.base.z);
+            let ray = |t: f64, d: Vec2| EntityKind::Ray(draftcraft_doc::RayLine { base: at(t), dir: d.to3(0.0) });
+            let mut v = Vec::new();
+            match lo {
+                Some(t) if xline => v.push(ray(t, -dir)),
+                Some(t) => v.push(EntityKind::Line(draftcraft_doc::Line { a: rl.base, b: at(t) })),
+                None => {}
+            }
+            if let Some(t) = hi {
+                v.push(ray(t, dir));
+            }
+            Ok(v)
+        }
         _ => Err(other("Cannot trim that object.")),
     }
 }
 
-/// Extend objects that modify.rs does not handle itself (elliptical arcs and open splines).
+/// Extend objects that modify.rs does not handle itself (elliptical arcs, open splines and rays).
 pub(crate) fn extend_other(k: &EntityKind, cut: &[Segment], pick: Vec2) -> Result<EntityKind> {
     match k {
         EntityKind::Ellipse(e) => {
@@ -171,6 +250,14 @@ pub(crate) fn extend_other(k: &EntityKind, cut: &[Segment], pick: Vec2) -> Resul
             Ok(ellipse_kind(&if from_end { Ellipse { end: t, ..ge } } else { Ellipse { start: t, ..ge } }))
         }
         EntityKind::Spline(sp) => curve_edits::extend_spline(sp, cut, pick),
+        EntityKind::Ray(rl) => {
+            // A ray's one end is its base: EXTEND runs it back to the nearest boundary behind it.
+            let (base, dir) = axis(rl)?;
+            let t =
+                crossings_along(base, dir, cut).into_iter().rfind(|t| *t < -AT_BASE).ok_or_else(|| other("Object does not intersect an edge."))?;
+            Ok(EntityKind::Ray(draftcraft_doc::RayLine { base: (base + dir * t).to3(rl.base.z), dir: rl.dir }))
+        }
+        EntityKind::XLine(_) => Err(other("An xline has no end to extend.")),
         _ => Err(other("Cannot extend that object.")),
     }
 }
