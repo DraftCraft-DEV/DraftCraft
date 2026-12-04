@@ -1828,3 +1828,16 @@ menu	Workspaces	Aree di lavoro
 	World	Globale
 	Z	Z
 	Unnamed	Senza nome
+	Apply to Selected Dimensions	Applica alle quote selezionate
+	The selected dimensions take this style and show its units	Le quote selezionate prendono questo stile e ne mostrano le unità
+	Select dimensions in the drawing first	Selezionare prima le quote nel disegno
+	Precision	Precisione
+	Unit suffix	Suffisso dell'unità
+	Feet	Piedi
+	Meters	Metri
+	Sample	Esempio
+	Enter a dimension style option	Digitare un'opzione dello stile di quota
+	Enter name for new dimension style	Digitare il nome del nuovo stile di quota
+	That name is already in use, redefine it?	Il nome è già in uso. Ridefinirlo?
+	Enter a dimension style name	Digitare il nome di uno stile di quota
+	Select dimension	Selezionare una quota

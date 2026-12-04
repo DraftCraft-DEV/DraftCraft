@@ -11,6 +11,8 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 ### New
+- -DIMSTYLE at the command line: Save the current settings as a style, Restore a style (by name or from a dimension), STatus, ? to list the styles, and Apply the current style to dimensions.
+- An Update button on the Annotate tab (Dimensions panel) and "Apply to Selected Dimensions" in the Dimension Style Manager give dimensions a style.
 - TXTEXP (Express Tools): explode TEXT and MTEXT into polylines that follow the glyph outlines, keeping the text's layer and properties. Alias: TXTEXPLODE.
 - User coordinate systems: UCS and UCSICON set, save, restore, rename and delete named UCSs (Origin, 3 Point, Z, View, Object, World, Previous), and points you type, angles, ortho, polar and tracking, snap and grid, DIST, ID, DIMLINEAR, LISP points and `trans`, the status-bar coordinates, the UCS icon and the ViewCube label all follow the current UCS. Frames tilted out of the drawing plane are kept and saved but drawing stays in the World UCS until 3D arrives.
 - The UCS, its saved UCSs and the UCS icon settings are read from and written to DXF files, for model space and for each layout.
@@ -19,6 +21,8 @@ How to write it (see AGENTS.md):
 - Arabic, Hebrew, Persian, Urdu, Pashto and Dhivehi lay the interface out right to left: menus open to the left, window close buttons and scroll bars move to the left, and dialogs line up on the right. The drawing, numbers and what you type at the command line stay left to right.
 
 ### Improved
+- The Dimension Style Manager's Primary Units tab now holds Precision (shown as 0.0000 or 1/16 to match the format), a Unit suffix list (inches, feet, mm, cm, m) next to the prefix/suffix field, and a sample of how a length will read.
+- The New, Modify and Override dialogs of the Dimension Style Manager can now change every tab, not only Lines.
 - Binary DXF files from AutoCAD R12 and earlier now open.
 - Opening large DXF files uses much less memory and is faster.
 - The web version downloads the font for your language when you choose it, so Arabic, Hebrew, Persian, Urdu, Pashto, Hindi, Marathi, Nepali, Bengali, Telugu, Tamil, Thai, Lao, Georgian, Japanese and Korean now work in the browser; other languages download nothing, and each font downloads once.
@@ -28,6 +32,10 @@ How to write it (see AGENTS.md):
 - The ribbon's tab names, panel titles and buttons are now translated in Arabic, Hebrew, French, Russian, Latin American Spanish and Chinese.
 
 ### Fixed
+- Changing a dimension style or the drawing's units now updates the dimensions already in the drawing, including dimensions in DWG and DXF files, which kept their old numbers and units before.
+- In a drawing opened from a DWG or DXF file, new dimensions now follow a change of units (such as Decimal to Fractional on the status bar); they kept the old format before.
+- Switching a drawing to fractional inches no longer rounds dimensions to quarter inches in drawings started as metric: the dimension style takes the drawing's precision (1/16 by default).
+- UPDATE (-DIMSTYLE Apply) now gives dimensions the current style together with its overrides and drops their own overrides, as in AutoCAD.
 - TRIM, EXTEND, FILLET and CHAMFER now work on rays and xlines, as in AutoCAD: trimming an xline leaves a ray (or two), trimming a ray leaves a line or a ray, EXTEND runs a ray's start back to the boundary, and a ray used as a cutting edge only cuts ahead of its start. Before, TRIM did nothing on them.
 - A spline stored by its fit points only, as other programs save one, now opens with the same shape AutoCAD gives it (up to 2 units different before), and a spline you draw through points has that shape too, so it looks the same in AutoCAD after a DWG save.
 - Closed splines drawn through points are built as AutoCAD builds them and keep their shape where they close when a drawing is saved as DXF and opened again.

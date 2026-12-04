@@ -443,6 +443,7 @@ pub(crate) const TABS: &[RibbonTab] = &[
                         b(Icon::Text, "dimtedit", "Text Angle"),
                         b(Icon::Search, "diminspect", "Inspect"),
                     ]),
+                    Icons(&[b(Icon::DimUpdate, "dimstyle.update", "Update")]),
                 ],
             },
             RibbonPanel {
