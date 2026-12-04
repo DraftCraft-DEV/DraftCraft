@@ -31,7 +31,13 @@ rstar = { version = "0.13", default-features = false }
 # reads the browser's clock in the web build.
 chrono = { workspace = true, features = ["clock", "wasmbind"] }
 
-[target.'cfg(unix)'.dependencies]
+[target.'cfg(all(unix, target_os = "serenity"))'.dependencies]
+# The SerenityOS declarations live in a pinned libc fork until rust-lang/libc#5681 ships; the
+# `[patch.crates-io]` entry in the workspace manifest only matches this requirement, so host
+# builds keep using crates.io libc below.
+libc = "1.0.0-alpha.5"
+
+[target.'cfg(all(unix, not(target_os = "serenity")))'.dependencies]
 libc = "0.2"
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]

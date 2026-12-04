@@ -9,3 +9,9 @@
 *.swp
 /apps/draftcraft-web/dist/
 /.claude/worktrees/
+
+# the SerenityOS port's image staging (the binary is built, not committed)
+/ports/serenity/stage/
+
+# python bytecode from the port scripts
+__pycache__/

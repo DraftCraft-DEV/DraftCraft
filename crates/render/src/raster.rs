@@ -82,6 +82,18 @@ pub fn render(list: &DisplayList, view: &View, o: &RasterOptions) -> Option<Pixm
     }
     let mut pm = Pixmap::new(view.width, view.height)?;
     pm.fill(tiny_skia::Color::from_rgba8(o.background.0, o.background.1, o.background.2, 255));
+    render_into(pm, list, view, o)
+}
+
+/// Draw `list` over a pixmap that already holds a frame: the edit preview (the rubber band a command gives
+/// `Session::preview`) drawn on top of the drawing, without refilling the background. The colours resolve against the
+/// same `background`, so "ink" stays the same light grey it is on the drawing underneath.
+pub fn render_over(pm: Pixmap, list: &DisplayList, view: &View, o: &RasterOptions) -> Option<Pixmap> {
+    render_into(pm, list, view, o)
+}
+
+/// The shared body: one display list onto one pixmap, which the caller has already cleared if it wanted a background.
+fn render_into(mut pm: Pixmap, list: &DisplayList, view: &View, o: &RasterOptions) -> Option<Pixmap> {
     let vis = view.world_bounds();
     let mut hairlines = Hairlines::default();
     let mut screen: Vec<(f32, f32)> = Vec::new();

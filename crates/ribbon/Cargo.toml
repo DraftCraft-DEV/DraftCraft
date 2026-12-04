@@ -1,0 +1,11 @@
+[package]
+name = "draftcraft-ribbon"
+description = "DraftCraft ribbon arrangement as data: tabs, panels, buttons and their commands"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
