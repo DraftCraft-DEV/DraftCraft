@@ -1,0 +1,167 @@
+//! Where the app meets the platform: the LibGUI window on SerenityOS, a PPM frame everywhere else.
+//!
+//! The host path is not a toy: it runs the same [`App::paint_frame`] the window runs, with the same layout and the
+//! same rasteriser, so `--shot` is the port's evidence on a machine that cannot boot the OS. What it cannot prove is
+//! the parts that only exist on the target — the shim's window, the OS font for the recorded text runs, and the
+//! input translation — and those are checked by `ports/serenity/e2e.py` on a booted image.
+
+use std::io::Write;
+
+#[cfg(target_os = "serenity")]
+use draftcraft_serenity_gui::ffi;
+use draftcraft_serenity_gui::{chrome, text};
+
+use crate::app::{App, initial_drawing};
+
+/// Run the app: open the window on the target, or write `shot` and exit on any other host.
+#[allow(clippy::too_many_arguments)]
+pub fn run(
+    file: Option<&str>,
+    sample: bool,
+    width: usize,
+    height: usize,
+    shot: Option<&str>,
+    tab: Option<&str>,
+    commands: &[String],
+    timing: bool,
+) -> Result<(), String> {
+    let (drawing, title, path) = initial_drawing(file, sample)?;
+    let mut app = App::new(&title, drawing, path);
+    if let Some(name) = tab {
+        app.chrome.tab = chrome::tab_index(name).ok_or_else(|| format!("no ribbon tab named {name}"))?;
+    }
+    for c in commands {
+        app.start(c);
+    }
+
+    #[cfg(target_os = "serenity")]
+    {
+        let _ = (shot, timing);
+        // on the target the window's own painter draws the text runs; headless measurement is for the host
+        text::set_recording(true);
+        let code = ffi::run_app(app, &title, width as i32, height as i32);
+        if code == 0 { Ok(()) } else { Err(format!("the window exited with {code}")) }
+    }
+
+    #[cfg(not(target_os = "serenity"))]
+    {
+        text::set_recording(false);
+        let Some(out) = shot else {
+            return Err("there is no window on this host: pass --shot out.ppm".into());
+        };
+        let mut pixels = vec![0u32; width.saturating_mul(height)];
+        app.paint_frame(&mut pixels, width, height);
+        if timing {
+            println!("paint {:.1} ms ({}x{})", app.last_paint_ms, width, height);
+        }
+        write_ppm(out, &pixels, width, height)?;
+        println!("wrote {out} ({width}x{height}, {} frame)", app.frames);
+        Ok(())
+    }
+}
+
+/// A binary PPM (P6): the format QEMU's `screendump` writes, so the port's screenshots and these frames are compared
+/// with the same tools.
+fn write_ppm(path: &str, pixels: &[u32], width: usize, height: usize) -> Result<(), String> {
+    let mut file = std::fs::File::create(path).map_err(|e| format!("{path}: {e}"))?;
+    write!(file, "P6\n{width} {height}\n255\n").map_err(|e| format!("{path}: {e}"))?;
+    let mut rgb = Vec::with_capacity(width.saturating_mul(height).saturating_mul(3));
+    for p in pixels.iter().take(width.saturating_mul(height)) {
+        rgb.push(((p >> 16) & 0xFF) as u8);
+        rgb.push(((p >> 8) & 0xFF) as u8);
+        rgb.push((p & 0xFF) as u8);
+    }
+    file.write_all(&rgb).map_err(|e| format!("{path}: {e}"))?;
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use draftcraft_serenity_gui::{Action, Metrics};
+
+    fn app() -> App {
+        let (d, t, p) = initial_drawing(None, true).unwrap_or_else(|e| panic!("{e}"));
+        App::new(&t, d, p)
+    }
+
+    #[test]
+    fn a_ribbon_button_hit_runs_its_command() {
+        let a = app();
+        let layout = a.layout();
+        // every tool rectangle must round-trip through hit() to its own command
+        for (cmd, r) in layout.tools.iter().copied() {
+            let action = layout.hit((r.0 + r.2 / 2) as f64, (r.1 + r.3 / 2) as f64);
+            assert_eq!(action, Action::Tool(cmd), "{cmd} at {r:?}");
+        }
+    }
+
+    #[test]
+    fn every_tab_is_clickable_and_names_itself() {
+        let keep = chrome::tab(0).map(|t| t.name);
+        assert_eq!(keep, Some("Home"));
+        let a = app();
+        let layout = a.layout();
+        for (i, (name, r)) in layout.tabs.iter().copied().enumerate() {
+            assert_eq!(layout.hit((r.0 + 2) as f64, (r.1 + 2) as f64), Action::Tab(i), "{name}");
+        }
+    }
+
+    #[test]
+    fn the_canvas_and_the_command_line_are_reachable() {
+        let a = app();
+        let layout = a.layout();
+        let (cx, cy, cw, ch) = layout.canvas;
+        assert_eq!(layout.hit((cx + cw / 2) as f64, (cy + ch / 2) as f64), Action::Canvas);
+        assert_eq!(layout.hit(10.0, (layout.cmdline.1 + 5) as f64), Action::CmdLine);
+    }
+
+    #[test]
+    fn a_painted_frame_has_the_chrome_and_the_drawing() {
+        let mut a = app();
+        let (w, h) = (1000usize, 700usize);
+        let mut px = vec![0u32; w * h];
+        a.paint_frame(&mut px, w, h);
+        let layout = a.layout();
+        // the application bar is the bar colour, the canvas is the dark background with ink on it
+        let bar = px[3 * w + (w - 10)];
+        assert_eq!(bar, 0xFF2B2B2B, "application bar");
+        let (cx, cy, cw, ch) = layout.canvas;
+        let mut distinct = std::collections::HashSet::new();
+        for y in (cy..cy + ch).step_by(7) {
+            for x in (cx..cx + cw).step_by(7) {
+                distinct.insert(px[y as usize * w + x as usize]);
+            }
+        }
+        assert!(distinct.len() > 3, "the sample drawing painted {} colours", distinct.len());
+        // the status strip exists below the command line
+        assert_eq!(px[(layout.status.1 as usize + 2) * w + 5], 0xFF262626);
+    }
+
+    #[test]
+    fn typing_a_command_draws_a_line_through_the_engine() {
+        let mut a = app();
+        let before = a.session.doc().map(|d| d.entity_count()).unwrap_or(0);
+        a.start("line");
+        assert!(a.session.prompting(), "LINE asks for its first point");
+        let layout = a.layout();
+        let p1 = a.to_world(&layout, 300.0, 300.0);
+        let p2 = a.to_world(&layout, 500.0, 400.0);
+        a.session.input(draftcraft_engine::Input::Point(p1)).unwrap_or_else(|e| panic!("{e}"));
+        a.session.input(draftcraft_engine::Input::Point(p2)).unwrap_or_else(|e| panic!("{e}"));
+        a.session.input(draftcraft_engine::Input::Enter).unwrap_or_else(|e| panic!("{e}"));
+        let after = a.session.doc().map(|d| d.entity_count()).unwrap_or(0);
+        assert_eq!(after, before + 1, "LINE added one line");
+    }
+
+    #[test]
+    fn the_measured_ribbon_fits_the_window() {
+        let m = Metrics::default();
+        let layout = chrome::layout(1024, 768, 0, &m);
+        for (_, r) in layout.tools.iter().copied() {
+            assert!(r.0 + r.2 <= 1024, "a button past the right edge: {r:?}");
+            assert!(r.1 + r.3 <= layout.ribbon.1 + layout.ribbon.3, "a button below the ribbon: {r:?}");
+        }
+        assert!(layout.canvas.3 > 300, "the canvas keeps most of a 768 px window: {:?}", layout.canvas);
+    }
+}

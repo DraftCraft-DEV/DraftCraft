@@ -41,6 +41,11 @@ pub const TABLE: &[(&str, Class)] = &[
     ("constraints", Class::Layer(2)),
     ("fonts", Class::Layer(2)),
     ("render", Class::Layer(2)),
+    // The ribbon arrangement as data, so a non-egui frontend (SerenityOS) shows the same one.
+    ("ribbon", Class::Layer(0)),
+    // The SerenityOS frontend: the GUI crate draws a frame, the app wires the engine to it.
+    ("serenity-gui", Class::Layer(5)),
+    ("serenity", Class::Exempt),
     ("io", Class::Layer(3)),
     ("engine", Class::Layer(4)),
     ("ui-egui", Class::Layer(5)),

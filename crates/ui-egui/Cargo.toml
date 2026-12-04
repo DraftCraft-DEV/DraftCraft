@@ -15,6 +15,7 @@ draftcraft-geom = { workspace = true }
 draftcraft-color = { workspace = true }
 draftcraft-doc = { workspace = true }
 draftcraft-render = { workspace = true }
+draftcraft-ribbon = { workspace = true }
 draftcraft-engine = { workspace = true }
 draftcraft-fonts = { workspace = true }
 craft-window = { workspace = true }

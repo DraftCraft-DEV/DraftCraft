@@ -16,6 +16,7 @@ How to write it (see AGENTS.md):
 ### New
 - -DIMSTYLE at the command line: Save the current settings as a style, Restore a style (by name or from a dimension), STatus, ? to list the styles, and Apply the current style to dimensions.
 - An Update button on the Annotate tab (Dimensions panel) and "Apply to Selected Dimensions" in the Dimension Style Manager give dimensions a style.
+- DraftCraft runs on SerenityOS: the document model, DXF/DWG readers, command engine and renderer in one native window with the same ribbon as the desktop app (ports/serenity).
 - TXTEXP (Express Tools): explode TEXT and MTEXT into polylines that follow the glyph outlines, keeping the text's layer and properties. Alias: TXTEXPLODE.
 - User coordinate systems: UCS and UCSICON set, save, restore, rename and delete named UCSs (Origin, 3 Point, Z, View, Object, World, Previous), and points you type, angles, ortho, polar and tracking, snap and grid, DIST, ID, DIMLINEAR, LISP points and `trans`, the status-bar coordinates, the UCS icon and the ViewCube label all follow the current UCS. Frames tilted out of the drawing plane are kept and saved but drawing stays in the World UCS until 3D arrives.
 - The UCS, its saved UCSs and the UCS icon settings are read from and written to DXF files, for model space and for each layout.

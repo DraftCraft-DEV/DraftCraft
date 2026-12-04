@@ -1,0 +1,345 @@
+//! The application behind the window: one engine `Session`, the chrome's state, and the frame.
+//!
+//! The drawing is not re-implemented here. `draftcraft-render` turns the drawing into a display list and its CPU
+//! rasteriser (tiny-skia) turns that into pixels — the same pair the PNG export, the plot preview and the tests use.
+//! This file maps the window's pixels to world coordinates, feeds the engine the same inputs the desktop's command
+//! line and canvas feed it, and paints the chrome around the result.
+
+use draftcraft_color::Rgb;
+use draftcraft_engine::{Input, Session, View, geom::Vec2, sample};
+use draftcraft_geom::Bounds2;
+use draftcraft_render::{Options, build, raster};
+use draftcraft_serenity_gui::{Action, App as WindowApp, Chrome, Frame, Layout, Metrics, Theme, chrome, ffi};
+
+use std::path::Path;
+
+/// What the window is showing: the engine session plus the little state that is the chrome's.
+pub struct App {
+    pub session: Session,
+    pub chrome: Chrome,
+    pub theme: Theme,
+    /// the pointer in world coordinates, for previews and the status strip
+    pub cursor: Option<Vec2>,
+    /// the last pointer position in pixels while a pan is in progress
+    drag: Option<(f64, f64)>,
+    width: usize,
+    height: usize,
+    /// milliseconds spent in the last canvas render, for `--timing`
+    pub last_paint_ms: f64,
+    /// how many frames have been painted
+    pub frames: u64,
+}
+
+impl App {
+    /// A session showing `drawing`.
+    pub fn new(title: &str, drawing: draftcraft_doc::Drawing, path: Option<String>) -> App {
+        let mut session = Session::new();
+        session.open_drawing(drawing, title, path);
+        let chrome = Chrome { title: format!("{title} - DraftCraft"), prompt: session.prompt_text(), ..Chrome::default() };
+        App { session, chrome, theme: Theme::default(), cursor: None, drag: None, width: 1200, height: 800, last_paint_ms: 0.0, frames: 0 }
+    }
+
+    /// Open a file through `draftcraft-io` (DXF, DWG or the JSON drawing format), by extension.
+    pub fn open_file(session: &mut Session, path: &str) -> Result<(), String> {
+        let p = Path::new(path);
+        let bytes = std::fs::read(p).map_err(|e| format!("{path}: {e}"))?;
+        let drawing = draftcraft_io::read(&bytes, p).map_err(|e| format!("{path}: {e}"))?;
+        let title = p.file_name().and_then(|s| s.to_str()).unwrap_or("Drawing").to_string();
+        session.open_drawing(drawing, &title, Some(path.to_string()));
+        Ok(())
+    }
+
+    /// The current engine view.
+    pub fn view(&self) -> View {
+        self.session.state().map(|s| s.view()).unwrap_or_default()
+    }
+
+    /// The window's bands and clickable rectangles for the active tab.
+    pub fn layout(&self) -> Layout {
+        chrome::layout(self.width as i64, self.height as i64, self.chrome.tab, &Metrics::default())
+    }
+
+    /// World point under a window pixel, for the canvas the layout describes.
+    pub fn to_world(&self, layout: &Layout, x: f64, y: f64) -> Vec2 {
+        let view = self.view();
+        let (cx, cy, cw, ch) = layout.canvas;
+        let scale = f64::from(ch as u32) / view.height.max(1e-9);
+        Vec2::new(
+            view.center.x + (x - f64::from(cx as u32) - f64::from(cw as u32) / 2.0) / scale,
+            view.center.y - (y - f64::from(cy as u32) - f64::from(ch as u32) / 2.0) / scale,
+        )
+    }
+
+    /// Run a command id the way the ribbon does: through the command line, so prompts behave as they do for typing.
+    pub fn start(&mut self, cmd: &str) {
+        if let Err(e) = self.session.cmdline(cmd) {
+            self.session.echo(e.to_string());
+        }
+        self.after_change();
+    }
+
+    /// The command line's Enter.
+    pub fn submit(&mut self) {
+        let text = std::mem::take(&mut self.chrome.cmdline);
+        let result = if text.trim().is_empty() && self.session.prompting() { self.session.input(Input::Enter) } else { self.session.cmdline(&text) };
+        if let Err(e) = result {
+            self.session.echo(e.to_string());
+        }
+        self.after_change();
+    }
+
+    fn after_change(&mut self) {
+        self.chrome.prompt = self.session.prompt_text();
+        self.chrome.dirty = true;
+        ffi::invalidate();
+    }
+
+    /// Pan the view by a pixel delta.
+    pub fn pan(&mut self, dx: f64, dy: f64) {
+        let view = self.view();
+        let layout = self.layout();
+        let (_, _, _, ch) = layout.canvas;
+        let scale = f64::from(ch as u32) / view.height.max(1e-9);
+        let next = View { center: Vec2::new(view.center.x - dx / scale, view.center.y + dy / scale), height: view.height, twist: view.twist };
+        if let Ok(s) = self.session.state_mut() {
+            s.set_view_quiet(next);
+        }
+    }
+
+    /// Zoom about a window pixel.
+    pub fn zoom_at(&mut self, layout: &Layout, x: f64, y: f64, notches: f64) {
+        let before = self.to_world(layout, x, y);
+        let view = self.view();
+        let factor = (-notches * 0.18).exp().clamp(0.2, 5.0);
+        let height = (view.height * factor).clamp(1e-6, 1e12);
+        if let Ok(s) = self.session.state_mut() {
+            s.set_view_quiet(View { center: view.center, height, twist: view.twist });
+        }
+        let after = self.to_world(layout, x, y);
+        // keep the world point under the cursor fixed
+        let view2 = self.view();
+        if let Ok(s) = self.session.state_mut() {
+            s.set_view_quiet(View {
+                center: Vec2::new(view2.center.x + (before.x - after.x), view2.center.y + (before.y - after.y)),
+                height: view2.height,
+                twist: view2.twist,
+            });
+        }
+        ffi::invalidate();
+    }
+
+    /// Paint the whole window. Called by the shim on every paint.
+    pub fn paint_frame(&mut self, pixels: &mut [u32], width: usize, height: usize) {
+        self.width = width;
+        self.height = height;
+        let started = std::time::Instant::now();
+        let layout = self.layout();
+        let mut frame = Frame::new(pixels, width, height).with_theme(self.theme);
+        self.chrome.draw(&mut frame, &layout);
+        self.paint_drawing(&mut frame, &layout);
+        self.last_paint_ms = started.elapsed().as_secs_f64() * 1000.0;
+        self.frames += 1;
+    }
+
+    /// The drawing inside the canvas band: display list -> CPU raster -> frame.
+    fn paint_drawing(&mut self, frame: &mut Frame<'_>, layout: &Layout) {
+        let (cx, cy, cw, ch) = layout.canvas;
+        if cw <= 0 || ch <= 0 {
+            return;
+        }
+        frame.set_clip(cx, cy, cw, ch);
+        let view = self.view();
+        let (Ok(doc), space) = (self.session.doc(), self.session.layout_space()) else {
+            frame.clear_clip();
+            return;
+        };
+        let scale = f64::from(ch as u32) / view.height.max(1e-9);
+        let hw = f64::from(cw as u32) / 2.0 / scale.max(1e-12);
+        let hh = f64::from(ch as u32) / 2.0 / scale.max(1e-12);
+        let opts = Options {
+            view: Some(Bounds2::new(Vec2::new(view.center.x - hw, view.center.y - hh), Vec2::new(view.center.x + hw, view.center.y + hh))),
+            view_height: view.height,
+            lineweights: true,
+            ..Options::default()
+        };
+        let list = build(doc, &space, &opts);
+        let rview = raster::View { center: view.center, scale, width: cw as u32, height: ch as u32 };
+        let ropts = raster::RasterOptions { background: Rgb(30, 30, 30), hairline: 1.0, px_per_mm: 0.0, antialias: true };
+        if let Some(pixmap) = raster::render(&list, &rview, &ropts) {
+            frame.blit_rgba(cx, cy, cw as usize, ch as usize, pixmap.data());
+        }
+        frame.clear_clip();
+    }
+
+    /// The drawing's unsaved state, for the title bar.
+    pub fn mark_saved(&mut self) {
+        self.chrome.dirty = false;
+    }
+
+    /// Save the active drawing where it came from (Ctrl+S), or to `path` when given.
+    pub fn save(&mut self, path: Option<&str>) -> Result<String, String> {
+        let doc = self.session.doc().map_err(|e| e.to_string())?;
+        let target = match path {
+            Some(p) => p.to_string(),
+            None => self
+                .session
+                .state()
+                .ok()
+                .and_then(|s| s.path.clone())
+                .filter(|p| !p.is_empty())
+                .ok_or_else(|| "no file name: use Save As".to_string())?,
+        };
+        let bytes = draftcraft_io::write(doc, &target).map_err(|e| e.to_string())?;
+        std::fs::write(&target, &bytes).map_err(|e| format!("{target}: {e}"))?;
+        self.mark_saved();
+        Ok(format!("saved {target} ({} bytes)", bytes.len()))
+    }
+}
+
+impl WindowApp for App {
+    fn paint(&mut self, pixels: &mut [u32], width: usize, height: usize) {
+        self.paint_frame(pixels, width, height);
+    }
+
+    fn pointer(&mut self, kind: i32, x: f64, y: f64, buttons: i32) {
+        let layout = self.layout();
+        match kind {
+            1 => match layout.hit(x, y) {
+                Action::Tool(cmd) => {
+                    self.start(cmd);
+                }
+                Action::Tab(i) => {
+                    self.chrome.tab = i;
+                }
+                Action::Toggle(cmd) => {
+                    let on = !self.chrome.toggle_on(cmd);
+                    self.chrome.set_toggle(cmd, on);
+                }
+                Action::Canvas => {
+                    let world = self.to_world(&layout, x, y);
+                    let result = if self.session.prompting() {
+                        let selecting = self.session.current_prompt().is_some_and(|p| p.picks_objects());
+                        let _ = selecting;
+                        self.session.input(Input::Point(world))
+                    } else {
+                        self.session.idle_click(world, false)
+                    };
+                    if let Err(e) = result {
+                        self.session.echo(e.to_string());
+                    }
+                    self.after_change();
+                    if (buttons & 1) != 0 {
+                        self.drag = Some((x, y));
+                    }
+                }
+                _ => {}
+            },
+            0 if self.drag.is_some() => {
+                if let Some((lx, ly)) = self.drag {
+                    self.pan(x - lx, y - ly);
+                    self.cursor = Some(self.to_world(&layout, x, y));
+                    if (buttons & 1) == 0 {
+                        self.drag = None;
+                    }
+                }
+            }
+            2 => self.drag = None,
+            0 => {
+                self.cursor = Some(self.to_world(&layout, x, y));
+            }
+            _ => {}
+        }
+    }
+
+    fn wheel(&mut self, _dx: i32, dy: i32, x: f64, y: f64) {
+        let layout = self.layout();
+        self.zoom_at(&layout, x, y, f64::from(dy));
+    }
+
+    fn key(&mut self, key: i32, mods: i32) {
+        // printable ASCII goes to the command line; the control keys the shim maps are handled first
+        match key {
+            10 => self.submit(),
+            0x1b => {
+                self.session.cancel();
+                self.chrome.cmdline.clear();
+                self.after_change();
+            }
+            0x7f => {
+                self.chrome.cmdline.pop();
+            }
+            9 => {
+                self.chrome.tab = (self.chrome.tab + 1) % draftcraft_ribbon::TABS.len();
+            }
+            _ => {
+                let ctrl = (mods & 2) != 0;
+                if ctrl {
+                    match (key as u8).to_ascii_lowercase() {
+                        b'z' => {
+                            if let Err(e) = self.session.undo() {
+                                self.session.echo(e.to_string());
+                            }
+                            self.after_change();
+                        }
+                        b'y' => {
+                            if let Err(e) = self.session.redo() {
+                                self.session.echo(e.to_string());
+                            }
+                            self.after_change();
+                        }
+                        b'f' => {
+                            if let Err(e) = self.session.zoom_extents() {
+                                self.session.echo(e.to_string());
+                            }
+                            ffi::invalidate();
+                        }
+                        b's' => match self.save(None) {
+                            Ok(msg) => self.session.echo(msg),
+                            Err(e) => self.session.echo(e),
+                        },
+                        b'o' => {
+                            if let Some(path) = ffi::open_file_dialog("Open Drawing", "/home/anon", ".dxf,.dwg,.json") {
+                                if let Err(e) = App::open_file(&mut self.session, &path) {
+                                    self.session.echo(e);
+                                } else {
+                                    self.chrome.title = format!("{path} - DraftCraft");
+                                }
+                                self.after_change();
+                            }
+                        }
+                        _ => {}
+                    }
+                    return;
+                }
+                match key {
+                    32..=126 => self.chrome.cmdline.push(key as u8 as char),
+                    0x10 | 0x11 => {
+                        // the arrow keys the shim maps: history is not implemented yet, so they do nothing
+                    }
+                    _ => {}
+                }
+            }
+        }
+        ffi::invalidate();
+    }
+
+    fn resize(&mut self, width: usize, height: usize) {
+        self.width = width;
+        self.height = height;
+    }
+}
+
+/// The drawing a run starts with: the file it was given, the built-in sample, or an empty metric drawing.
+pub fn initial_drawing(file: Option<&str>, sample: bool) -> Result<(draftcraft_doc::Drawing, String, Option<String>), String> {
+    if let Some(path) = file {
+        let p = Path::new(path);
+        let bytes = std::fs::read(p).map_err(|e| format!("{path}: {e}"))?;
+        let drawing = draftcraft_io::read(&bytes, p).map_err(|e| format!("{path}: {e}"))?;
+        let title = p.file_name().and_then(|s| s.to_str()).unwrap_or("Drawing").to_string();
+        return Ok((drawing, title, Some(path.to_string())));
+    }
+    if sample {
+        return Ok((sample::default_sample(), "Sample".into(), None));
+    }
+    Ok((draftcraft_doc::Drawing::new_metric(), "Drawing1".into(), None))
+}
