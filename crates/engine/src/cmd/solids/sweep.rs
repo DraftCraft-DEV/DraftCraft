@@ -3,7 +3,7 @@
 //! DELOBJ at its default.
 
 use draftcraft_doc::{EntityKind, Handle, HatchLoop};
-use draftcraft_geom::{PolyVertex, TAU, Vec2, Vec3, bulge_to_arc, point_in_polygon};
+use draftcraft_geom::{PolyVertex, Polyline, TAU, Vec2, Vec3, bulge_to_arc, point_in_polygon};
 use draftcraft_solid::{self as solid, Frame, Profile, Seg};
 use serde_json::{Value, json};
 
@@ -66,20 +66,31 @@ struct Source {
     origin: Vec3,
 }
 
-/// The regions of a region entity: each outer loop with the holes inside it.
+/// The regions of a region entity: each outer loop with the holes inside it. A hole goes to the
+/// smallest outer loop around it (an island inside a hole has its own holes), and containment is
+/// tested on the loops with their arcs, so a round outer loop keeps its holes.
 pub(super) fn region_profiles(loops: &[HatchLoop], o: Vec2) -> Result<Vec<Profile>> {
-    let outers: Vec<&HatchLoop> = loops.iter().filter(|l| l.outer).collect();
-    let holes: Vec<&HatchLoop> = loops.iter().filter(|l| !l.outer).collect();
-    let mut out = Vec::new();
-    for ol in &outers {
-        let poly: Vec<Vec2> = ol.vertices.iter().map(|v| v.p).collect();
-        let mut p = Profile { outer: loop_segs(&ol.vertices, o)?, holes: Vec::new() };
-        for h in &holes {
-            if h.vertices.first().is_some_and(|v| point_in_polygon(&poly, v.p)) {
-                p.holes.push(loop_segs(&h.vertices, o)?);
+    let poly = |l: &HatchLoop| Polyline { vertices: l.vertices.clone(), closed: true };
+    let size = loops.iter().fold(draftcraft_geom::Bounds2::EMPTY, |b, l| b.union(&poly(l).bounds()));
+    let tol = if size.is_empty() { 1e-6 } else { ((size.width() + size.height()) * 1e-5).max(1e-12) };
+    // (loop, its points, its area) for each outer loop.
+    let outers: Vec<(&HatchLoop, Vec<Vec2>, f64)> =
+        loops.iter().filter(|l| l.outer).map(|l| (l, poly(l).tessellate(tol), poly(l).area().abs())).collect();
+    let mut out: Vec<Profile> =
+        outers.iter().map(|(l, ..)| Ok(Profile { outer: loop_segs(&l.vertices, o)?, holes: Vec::new() })).collect::<Result<_>>()?;
+    let mut budget = draftcraft_doc::MAX_RENEST_EDGE_VISITS;
+    for h in loops.iter().filter(|l| !l.outer) {
+        let Some(at) = h.vertices.first().map(|v| v.p) else { continue };
+        let mut best: Option<(usize, f64)> = None;
+        for (i, (_, pts, area)) in outers.iter().enumerate() {
+            budget = budget.checked_sub(pts.len()).ok_or_else(|| other("The region has too many loops to extrude."))?;
+            if point_in_polygon(pts, at) && best.is_none_or(|(_, a)| *area < a) {
+                best = Some((i, *area));
             }
         }
-        out.push(p);
+        if let Some(p) = best.and_then(|(i, _)| out.get_mut(i)) {
+            p.holes.push(loop_segs(&h.vertices, o)?);
+        }
     }
     Ok(out)
 }
@@ -235,7 +246,7 @@ impl Interactive for SweepM {
         }
         match self.mode {
             Mode::Extrude if self.asking_taper => Prompt::new("Specify angle of taper for extrusion", Accept::NUMBER).default("0"),
-            Mode::Extrude => Prompt::new("Specify height of extrusion", Accept::POINT_OR_NUMBER).kw(&["Taper angle"]),
+            Mode::Extrude => Prompt::new("Specify height of extrusion", Accept::NUMBER).kw(&["Taper angle"]),
             Mode::Revolve => match (self.axis_start, self.axis_end) {
                 (None, _) => Prompt::new("Specify axis start point or define axis by", Accept::POINT).kw(&["X", "Y"]),
                 (Some(a), None) => Prompt::new("Specify axis endpoint", Accept::POINT).base(a),
@@ -273,6 +284,7 @@ impl Interactive for SweepM {
                         let h = number(&t).ok_or_else(|| other("Requires a distance."))?;
                         self.finish(s, Make::Extrude { height: h, taper: self.taper })
                     }
+                    Input::Point(_) => Err(other("Type the height of the extrusion.")),
                     Input::Enter | Input::Cancel => Ok(Step::Cancel),
                     _ => Ok(Step::Continue),
                 }

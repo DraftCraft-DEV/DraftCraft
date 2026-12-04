@@ -73,3 +73,23 @@ fn an_nc1_file_imports_at_the_drawings_units() {
         assert!((e.max.x - e.min.x - 200.0 / 25.4).abs() < 1e-6, "{e:?}");
     }
 }
+
+/// An arc of more than a half turn (a 270° rounded end) is written in two halves: a reader takes
+/// a radius the shorter way round, so written whole it would come back as the other 90°.
+#[test]
+fn nc1out_keeps_an_arc_of_more_than_a_half_turn() {
+    let mut s = Session::new();
+    s.doc_mut().unwrap().header.set_i64("INSUNITS", 4);
+    let bulge = (270f64.to_radians() / 4.0).tan();
+    s.execute("pline", &json!({ "vertices": [[0, 0], [100, 0], [100, 100], { "p": [0, 100], "bulge": bulge }], "closed": true })).unwrap();
+    let r = s.execute("nc1out", &json!({ "thickness": 10 })).unwrap();
+    let part = draftcraft_dstv::read_nc1(r["text"].as_str().unwrap()).unwrap();
+    let plate = draftcraft_dstv::Plate::new(&part, None).unwrap();
+    let (length, width) = draftcraft_dstv::plate::plate_extent(&plate.outline);
+    // The arc's centre is 50 left of the edge, its radius 50√2: it reaches 120.71 left of it, and
+    // a full diameter from bottom to top. Written whole, the 90° arc would reach 20.71 out.
+    let r = 50.0 * 2f64.sqrt();
+    let want = 100.0 + 50.0 + r;
+    assert!((length - want).abs() < 0.05, "{length} vs {want}");
+    assert!((width - 2.0 * r).abs() < 0.05, "{width}");
+}

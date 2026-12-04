@@ -1681,3 +1681,55 @@
 	That name is already in use, redefine it?	Это имя уже используется. Переопределить?
 	Enter a dimension style name	Введите имя размерного стиля
 	Select dimension	Выберите размер
+# 3D Modeling (ribbon, ViewCube, visual styles, 3D commands): WithShalom (Shalom) with Claude Code (AI-assisted), 2026-12-04; not yet reviewed by a native speaker.
+	3D solids are not available in this build.	3D-тела недоступны в этой версии.
+	3D Modeling	3D-моделирование
+	3D Solid	3D-тело
+	Section	Сечение
+	Wedge	Клин
+	Interference Checking	Проверка пересечений
+	Slice	Разрезать
+	Shell	Оболочка
+	Fillet Edge	Сопряжение ребра
+	Fillet Edges	Сопряжение рёбер
+	Chamfer Edge	Фаска ребра
+	Chamfer Edges	Фаски рёбер
+	Flatshot	Плоский снимок
+	Viewpoint	Точка зрения
+	Visual Styles	Визуальные стили
+	Plan View	Вид в плане
+	3D Views	3D-виды
+	Constrained Orbit	Зависимая орбита
+	Wireframe	Каркас
+	Hidden	Скрытые линии
+	Realistic	Реалистичный
+	Conceptual	Концептуальный
+	Shaded	Тонированный
+	Shaded with edges	Тонированный с рёбрами
+	Shades of Gray	Оттенки серого
+	X-Ray	Рентген
+	Back	Сзади
+	Bottom	Снизу
+	Front	Спереди
+	NE Isometric	СВ изометрия
+	NW Isometric	СЗ изометрия
+	SE Isometric	ЮВ изометрия
+	SW Isometric	ЮЗ изометрия
+	Custom View	Пользовательский вид
+	Hide ViewCube	Скрыть ViewCube
+	Click to view from here; drag to orbit	Щёлкните, чтобы смотреть отсюда; перетащите, чтобы вращать
+	BOTTOM	СНИЗУ
+	FRONT	СПЕРЕДИ
+	BACK	СЗАДИ
+	LEFT	СЛЕВА
+	RIGHT	СПРАВА
+	Visualize	Визуализация
+	Primitive	Примитивы
+	Views	Виды
+	3D Move	3D-перенос
+	3D Rotate	3D-поворот
+	Rotate 3D	Поворот 3D
+	3D Scale	3D-масштаб
+	3D Mirror	3D-зеркало
+	3D Align	3D-выравнивание
+	3D Array	3D-массив

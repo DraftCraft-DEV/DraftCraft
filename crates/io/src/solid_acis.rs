@@ -216,7 +216,8 @@ pub(crate) fn adopt(d: &mut Drawing) {
         let hs: Vec<Handle> = st.iter().filter(|e| matches!(&e.kind, EntityKind::Unknown(u) if Modeler::of(u).is_some())).map(|e| e.handle).collect();
         for h in hs {
             if n >= MAX_SOLIDS {
-                return;
+                // Stop here, but still leave out the ones that failed in this store.
+                break;
             }
             n += 1;
             let Some(EntityKind::Unknown(u)) = st.get(h).map(|e| &e.kind) else { continue };

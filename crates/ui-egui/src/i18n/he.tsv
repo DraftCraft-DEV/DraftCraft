@@ -1927,3 +1927,55 @@
 	That name is already in use, redefine it?	השם כבר בשימוש. להגדיר אותו מחדש?
 	Enter a dimension style name	הזן שם של סגנון מידות
 	Select dimension	בחר מידה
+# 3D Modeling (ribbon, ViewCube, visual styles, 3D commands): WithShalom (Shalom) with Claude Code (AI-assisted), 2026-12-04; not yet reviewed by a native speaker.
+	3D solids are not available in this build.	גופים תלת-ממדיים אינם זמינים בגרסה זו.
+	3D Modeling	מידול תלת-ממדי
+	3D Solid	גוף תלת-ממדי
+	Section	חתך
+	Wedge	טריז
+	Interference Checking	בדיקת התנגשויות
+	Slice	חיתוך
+	Shell	קליפה
+	Fillet Edge	עיגול פינת קצה
+	Fillet Edges	עיגול פינות קצוות
+	Chamfer Edge	שיפוע קצה
+	Chamfer Edges	שיפוע קצוות
+	Flatshot	צילום שטוח
+	Viewpoint	נקודת מבט
+	Visual Styles	סגנונות תצוגה
+	Plan View	מבט תוכנית
+	3D Views	תצוגות תלת-ממדיות
+	Constrained Orbit	סיבוב מסלולי מוגבל
+	Wireframe	מסגרת תיל
+	Hidden	קווים נסתרים
+	Realistic	מציאותי
+	Conceptual	קונספטואלי
+	Shaded	מוצלל
+	Shaded with edges	מוצלל עם קצוות
+	Shades of Gray	גוני אפור
+	X-Ray	רנטגן
+	Back	אחורי
+	Bottom	תחתון
+	Front	קדמי
+	NE Isometric	איזומטרי צפון-מזרח
+	NW Isometric	איזומטרי צפון-מערב
+	SE Isometric	איזומטרי דרום-מזרח
+	SW Isometric	איזומטרי דרום-מערב
+	Custom View	תצוגה מותאמת
+	Hide ViewCube	הסתר ViewCube
+	Click to view from here; drag to orbit	לחצו כדי להביט מכאן; גררו לסיבוב מסלולי
+	BOTTOM	תחתון
+	FRONT	קדמי
+	BACK	אחורי
+	LEFT	שמאל
+	RIGHT	ימין
+	Visualize	הדמיה
+	Primitive	צורות בסיס
+	Views	תצוגות
+	3D Move	הזזה תלת-ממדית
+	3D Rotate	סיבוב תלת-ממדי
+	Rotate 3D	סיבוב תלת-ממדי (ישן)
+	3D Scale	קנה מידה תלת-ממדי
+	3D Mirror	שיקוף תלת-ממדי
+	3D Align	יישור תלת-ממדי
+	3D Array	מערך תלת-ממדי

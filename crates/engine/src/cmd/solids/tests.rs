@@ -72,6 +72,18 @@ fn box_at_the_command_line() {
         other => panic!("{other:?}"),
     };
     assert!(near(so.volume, 24.0, 1e-9));
+    // A first corner typed with a height puts the box there; so does a sphere's centre. (A
+    // primitive's body is made around that point and placed there.)
+    let last = |s: &Session| match s.doc().ok().and_then(|d| d.model.last()).map(|e| e.kind.clone()) {
+        Some(EntityKind::Solid3d(so)) => (so.world(Vec3::ZERO).z, so.volume),
+        _ => (f64::NAN, f64::NAN),
+    };
+    s.cmdline("box 0,0,10 5,5 3").unwrap();
+    let (z, v) = last(&s);
+    assert!(near(z, 10.0, 1e-9) && near(v, 75.0, 1e-9), "{z} {v}");
+    s.cmdline("sphere 0,0,20 2").unwrap();
+    let (z, _) = last(&s);
+    assert!(near(z, 20.0, 1e-9), "{z}");
 }
 
 #[test]
@@ -101,6 +113,30 @@ fn extrude_and_revolve_profiles() {
     s.execute("line", &json!({"points": [[0, 0], [1, 1]]})).unwrap();
     let l = s.doc().unwrap().model.last().unwrap().handle.hex();
     assert!(s.execute("extrude", &json!({"handles": [l], "height": 1})).is_err());
+}
+
+/// A region's holes: a round outer loop keeps its hole (a washer, not a disk), and with an island
+/// inside a hole, each hole goes to the loop just around it.
+#[test]
+fn regions_keep_their_holes_when_extruded() {
+    use draftcraft_doc::{Common, HatchLoop, Region, Space};
+    use draftcraft_geom::{PolyVertex, Vec2};
+    let v = |x: f64, y: f64, bulge: f64| PolyVertex { p: Vec2::new(x, y), bulge, start_width: 0.0, end_width: 0.0 };
+    let lp = |vertices: Vec<PolyVertex>, outer: bool| HatchLoop { vertices, edges: Vec::new(), outer, sources: Vec::new() };
+    let circle = |r: f64, outer: bool| lp(vec![v(r, 0.0, 1.0), v(-r, 0.0, 1.0)], outer);
+    let square = |a: f64, b: f64, outer: bool| lp(vec![v(a, a, 0.0), v(b, a, 0.0), v(b, b, 0.0), v(a, b, 0.0)], outer);
+    let mut s = Session::new();
+    let mut add =
+        |loops: Vec<HatchLoop>| s.doc_mut().unwrap().add(&Space::Model, Common::default(), EntityKind::Region(Region { loops })).unwrap().hex();
+    let washer = add(vec![circle(3.0, true), circle(1.0, false)]);
+    let nested = add(vec![square(0.0, 10.0, true), square(1.0, 9.0, false), square(2.0, 8.0, true), square(3.0, 7.0, false)]);
+    let r = s.execute("extrude", &json!({"handles": [washer], "height": 2})).unwrap();
+    let so = solid(&s, r["handles"][0].as_str().unwrap());
+    let want = std::f64::consts::PI * (9.0 - 1.0) * 2.0;
+    assert!(near(so.volume, want, 1e-6 * want), "{} vs {want}", so.volume);
+    let r = s.execute("extrude", &json!({"handles": [nested], "height": 1})).unwrap();
+    let total: f64 = r["handles"].as_array().unwrap().iter().map(|x| solid(&s, x.as_str().unwrap()).volume).sum();
+    assert!(near(total, 100.0 - 64.0 + 36.0 - 16.0, 1e-9), "{total}");
 }
 
 #[test]

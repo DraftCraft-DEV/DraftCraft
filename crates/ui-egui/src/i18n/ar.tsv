@@ -1734,3 +1734,55 @@ menu	View	عرض
 	That name is already in use, redefine it?	هذا الاسم مستخدم بالفعل، هل تريد إعادة تعريفه؟
 	Enter a dimension style name	أدخل اسم نمط الأبعاد
 	Select dimension	حدد بُعداً
+# 3D Modeling (ribbon, ViewCube, visual styles, 3D commands): WithShalom (Shalom) with Claude Code (AI-assisted), 2026-12-04; not yet reviewed by a native speaker.
+	3D solids are not available in this build.	المجسمات ثلاثية الأبعاد غير متوفرة في هذا الإصدار.
+	3D Modeling	النمذجة ثلاثية الأبعاد
+	3D Solid	مجسم ثلاثي الأبعاد
+	Section	مقطع
+	Wedge	إسفين
+	Interference Checking	فحص التداخل
+	Slice	تقطيع
+	Shell	قشرة
+	Fillet Edge	تدوير زاوية الحافة
+	Fillet Edges	تدوير زوايا الحواف
+	Chamfer Edge	شطف الحافة
+	Chamfer Edges	شطف الحواف
+	Flatshot	لقطة مسطحة
+	Viewpoint	نقطة الرؤية
+	Visual Styles	أنماط العرض
+	Plan View	عرض المسقط
+	3D Views	طرق عرض ثلاثية الأبعاد
+	Constrained Orbit	تدوير مداري مقيد
+	Wireframe	إطار سلكي
+	Hidden	مخفي
+	Realistic	واقعي
+	Conceptual	تصوري
+	Shaded	مظلل
+	Shaded with edges	مظلل مع الحواف
+	Shades of Gray	درجات الرمادي
+	X-Ray	أشعة سينية
+	Back	خلف
+	Bottom	أسفل
+	Front	أمام
+	NE Isometric	متساوي القياس شمال شرق
+	NW Isometric	متساوي القياس شمال غرب
+	SE Isometric	متساوي القياس جنوب شرق
+	SW Isometric	متساوي القياس جنوب غرب
+	Custom View	عرض مخصص
+	Hide ViewCube	إخفاء ViewCube
+	Click to view from here; drag to orbit	انقر للعرض من هنا؛ اسحب للتدوير المداري
+	BOTTOM	أسفل
+	FRONT	أمام
+	BACK	خلف
+	LEFT	يسار
+	RIGHT	يمين
+	Visualize	التصور
+	Primitive	الأشكال الأساسية
+	Views	طرق العرض
+	3D Move	نقل ثلاثي الأبعاد
+	3D Rotate	تدوير ثلاثي الأبعاد
+	Rotate 3D	تدوير ثلاثي الأبعاد (قديم)
+	3D Scale	تحجيم ثلاثي الأبعاد
+	3D Mirror	مرآة ثلاثية الأبعاد
+	3D Align	محاذاة ثلاثية الأبعاد
+	3D Array	صفيفة ثلاثية الأبعاد

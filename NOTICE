@@ -44,6 +44,10 @@ The same builds read ACIS data (AutoCAD's 3D solids) with cadmpeg (the crates ca
 cadmpeg-core and cadmpeg-ir 0.6.12 of https://github.com/cadmpeg/cadmpeg), used unmodified, under
 the Apache License, Version 2.0.
 
+The STEP product walk in crates/solid/src/step.rs is adapted from SolidCraft
+(https://github.com/tangency-labs/solidcraft, crates/kernel/src/step_in), copyright the SolidCraft
+contributors, used under the MIT License or the Apache License, Version 2.0, at our option.
+
 
 DraftCraft's icons, drafting font, hatch patterns and linetypes are drawn or defined in code.
 The UI also bundles the egui font inputs described below. The per-file list is in ATTRIBUTION.md.

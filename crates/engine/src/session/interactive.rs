@@ -313,6 +313,9 @@ impl Session {
             Some(i) => {
                 if let Input::Point(p) = &i {
                     self.last_point = *p;
+                    // `@dx,dy,dz` counts from this point's height: the typed or snapped Z, else
+                    // the plan (0), whatever an earlier command typed.
+                    self.last_z = self.point_z.filter(|z| z.is_finite()).unwrap_or(0.0);
                     if let Some(b) = base.filter(|b| b.is_finite() && p.is_finite() && b.dist(*p) > 1e-12) {
                         self.last_segment = Some((b, *p));
                     }

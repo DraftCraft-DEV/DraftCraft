@@ -87,27 +87,35 @@ pub(crate) fn fingerprint(m: &PolyfaceMesh) -> String {
     format!("{v} {f} {hash:016X} {} {} {} {} {} {}", lo.x, lo.y, lo.z, hi.x, hi.y, hi.z)
 }
 
-/// Whether a mesh still matches a fingerprint from a record: the same counts and faces, and the
-/// same box up to the digits a file keeps.
+/// What [`print_of`] works out for a mesh: vertices, faces, the faces' hash and the box.
+type Print = (usize, usize, u64, Vec3, Vec3);
+
+/// A record's fingerprint read back: counts, hash and the box's six numbers.
 #[cfg_attr(not(feature = "solids"), allow(dead_code))]
-pub(crate) fn matches(print: &str, m: &PolyfaceMesh) -> bool {
+fn parse_print(print: &str) -> Option<(usize, usize, u64, [f64; 6])> {
     let w: Vec<&str> = print.split_whitespace().collect();
     if w.len() != 9 {
-        return false;
+        return None;
     }
-    let (v, f, hash, lo, hi) = print_of(m);
     let num = |i: usize| w.get(i).and_then(|t| t.parse::<f64>().ok()).filter(|x| x.is_finite());
-    let same_ints = w.first().and_then(|t| t.parse::<usize>().ok()) == Some(v)
-        && w.get(1).and_then(|t| t.parse::<usize>().ok()) == Some(f)
-        && w.get(2).and_then(|t| u64::from_str_radix(t, 16).ok()) == Some(hash);
-    if !same_ints {
-        return false;
-    }
-    let got = [lo.x, lo.y, lo.z, hi.x, hi.y, hi.z];
-    got.iter().enumerate().all(|(i, g)| num(i + 3).is_some_and(|x| (x - g).abs() <= 1e-9 * (1.0 + x.abs().max(g.abs()))))
+    Some((
+        w.first()?.parse().ok()?,
+        w.get(1)?.parse().ok()?,
+        u64::from_str_radix(w.get(2)?, 16).ok()?,
+        [num(3)?, num(4)?, num(5)?, num(6)?, num(7)?, num(8)?],
+    ))
 }
 
-fn print_of(m: &PolyfaceMesh) -> (usize, usize, u64, Vec3, Vec3) {
+/// Whether a fingerprint read back is a mesh's: the same counts and faces, the same box up to the
+/// digits a file keeps.
+#[cfg_attr(not(feature = "solids"), allow(dead_code))]
+fn same(p: &(usize, usize, u64, [f64; 6]), m: &Print) -> bool {
+    let (v, f, hash, lo, hi) = m;
+    let got = [lo.x, lo.y, lo.z, hi.x, hi.y, hi.z];
+    p.0 == *v && p.1 == *f && p.2 == *hash && got.iter().zip(p.3).all(|(g, x)| (x - g).abs() <= 1e-9 * (1.0 + x.abs().max(g.abs())))
+}
+
+fn print_of(m: &PolyfaceMesh) -> Print {
     // FNV-1a over the kept faces' indices.
     let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
     let mut f = 0usize;
@@ -164,6 +172,7 @@ pub(crate) use recover::recover;
 
 #[cfg(feature = "solids")]
 mod recover {
+    use std::collections::{HashMap, HashSet};
     use std::sync::Arc;
 
     use draftcraft_doc::foreign::Foreign;
@@ -234,12 +243,12 @@ mod recover {
 
     /// The record an entity's extension dictionary holds under [`KEY`]: the dictionary's and the
     /// record's handles, and the record.
-    fn find(f: &Foreign, h: Handle) -> Option<(Handle, Handle, Record)> {
+    fn find(f: &Foreign, at: &HashMap<Handle, usize>, h: Handle) -> Option<(Handle, Handle, Record)> {
         let dh = f.entities.get(&h)?.xdict?;
-        let dict = f.objects.iter().find(|o| o.handle == dh)?;
-        let at = dict.tags.iter().position(|t| t.code == 3 && t.value.trim().eq_ignore_ascii_case(KEY))?;
-        let xh = dict.tags.get(at + 1).filter(|t| matches!(t.code, 350 | 360)).and_then(|t| Handle::parse_hex(t.value.trim()))?;
-        let rec = f.objects.iter().find(|o| o.handle == xh && o.kind.eq_ignore_ascii_case("XRECORD"))?;
+        let dict = f.objects.get(*at.get(&dh)?)?;
+        let k = dict.tags.iter().position(|t| t.code == 3 && t.value.trim().eq_ignore_ascii_case(KEY))?;
+        let xh = dict.tags.get(k + 1).filter(|t| matches!(t.code, 350 | 360)).and_then(|t| Handle::parse_hex(t.value.trim()))?;
+        let rec = f.objects.get(*at.get(&xh)?).filter(|o| o.kind.eq_ignore_ascii_case("XRECORD"))?;
         Some((dh, xh, parse(&rec.tags)?))
     }
 
@@ -319,38 +328,73 @@ mod recover {
         })
     }
 
-    fn recover_store(st: &mut EntityStore, f: &mut Foreign) {
+    /// Most mesh comparisons one drawing's recovery makes: a hostile file can't make opening it
+    /// take forever. Past it, the meshes left stay meshes.
+    const MAX_WORK: usize = 20_000_000;
+
+    /// The solids in one entity store: each mesh whose record still matches it, with the meshes
+    /// its record lists, becomes the solid again. Each mesh is fingerprinted once, and the meshes
+    /// a record lists are looked up by their fingerprints; `at` finds an object by its handle,
+    /// and the objects to remove go into `drop`.
+    fn recover_store(st: &mut EntityStore, f: &mut Foreign, at: &HashMap<Handle, usize>, drop: &mut HashSet<Handle>, work: &mut usize) {
         let order: Vec<Handle> = st.iter().map(|e| e.handle).collect();
-        let mut gone: Vec<Handle> = Vec::new();
-        for (i, h) in order.iter().enumerate() {
-            if gone.contains(h) {
-                continue;
+        let n = order.len();
+        let mut prints: HashMap<Handle, super::Print> = HashMap::new();
+        let mut records: HashMap<Handle, (Handle, Handle, Record)> = HashMap::new();
+        // The meshes without a record of their own (a solid's other meshes), by counts and hash,
+        // as their places in `order`.
+        let mut free: HashMap<(usize, usize, u64), Vec<usize>> = HashMap::new();
+        for (i, e) in st.iter().enumerate() {
+            let EntityKind::PolyfaceMesh(m) = &e.kind else { continue };
+            let p = super::print_of(m);
+            match find(f, at, e.handle) {
+                Some(r) => {
+                    records.insert(e.handle, r);
+                }
+                None => free.entry((p.0, p.1, p.2)).or_default().push(i),
             }
-            let Some(e) = st.get(*h) else { continue };
-            let EntityKind::PolyfaceMesh(first) = &e.kind else { continue };
-            let Some((dh, xh, rec)) = find(f, *h) else { continue };
+            prints.insert(e.handle, p);
+        }
+        if records.is_empty() {
+            return;
+        }
+        let mut taken: HashSet<usize> = HashSet::new();
+        for (i, h) in order.iter().enumerate() {
+            let Some((dh, xh, rec)) = records.remove(h) else { continue };
+            let Some(EntityKind::PolyfaceMesh(first)) = st.get(*h).map(|e| &e.kind) else { continue };
             let Some(inv) = inverse(&rec.placement) else { continue };
             // The mesh must still be the one written with the record: one edited, moved or copied
             // elsewhere stays a mesh.
-            if !rec.prints.first().is_some_and(|p| super::matches(p, first)) {
+            if !rec.prints.first().and_then(|p| super::parse_print(p)).zip(prints.get(h)).is_some_and(|(p, m)| super::same(&p, m)) {
                 continue;
             }
             // The other meshes of the solid: each the mesh that matches its fingerprint, looked
             // for after the first and then anywhere, never one that is a part already or a
             // solid's own first mesh.
-            let mut parts: Vec<Handle> = Vec::new();
+            let mut parts: Vec<usize> = Vec::new();
             let mut complete = true;
             for print in rec.prints.iter().skip(1) {
-                let after = order.iter().skip(i + 1).chain(order.iter().take(i));
-                let found = after.copied().find(|c| {
-                    c != h
-                        && !gone.contains(c)
-                        && !parts.contains(c)
-                        && find(f, *c).is_none()
-                        && matches!(st.get(*c).map(|e| &e.kind), Some(EntityKind::PolyfaceMesh(m)) if super::matches(print, m))
-                });
-                match found {
-                    Some(c) => parts.push(c),
+                let Some(pp) = super::parse_print(print) else {
+                    complete = false;
+                    break;
+                };
+                let mut best: Option<(usize, usize)> = None;
+                for &c in free.get(&(pp.0, pp.1, pp.2)).map(Vec::as_slice).unwrap_or(&[]) {
+                    let Some(left) = work.checked_sub(1) else { return };
+                    *work = left;
+                    if taken.contains(&c) || parts.contains(&c) {
+                        continue;
+                    }
+                    if !order.get(c).and_then(|ch| prints.get(ch)).is_some_and(|m| super::same(&pp, m)) {
+                        continue;
+                    }
+                    let after = (c + n - i - 1) % n.max(1);
+                    if best.is_none_or(|(d, _)| after < d) {
+                        best = Some((after, c));
+                    }
+                }
+                match best {
+                    Some((_, c)) => parts.push(c),
                     None => {
                         complete = false;
                         break;
@@ -365,7 +409,7 @@ mod recover {
                 None => {
                     let mut meshes: Vec<&PolyfaceMesh> = vec![first];
                     for p in &parts {
-                        if let Some(EntityKind::PolyfaceMesh(m)) = st.get(*p).map(|e| &e.kind) {
+                        if let Some(EntityKind::PolyfaceMesh(m)) = order.get(*p).and_then(|ph| st.get(*ph)).map(|e| &e.kind) {
                             meshes.push(m);
                         }
                     }
@@ -386,13 +430,15 @@ mod recover {
             }
             let _ = st.modify(*h, |e| e.kind = EntityKind::Solid3d(so));
             for p in parts {
-                st.remove(p);
-                gone.push(p);
+                if let Some(ph) = order.get(p) {
+                    st.remove(*ph);
+                }
+                taken.insert(p);
             }
             // The record is the solid now: drop it, and the dictionary when nothing else is in it.
-            f.objects.retain(|o| o.handle != xh);
+            drop.insert(xh);
             let mut empty = false;
-            if let Some(d) = f.objects.iter_mut().find(|o| o.handle == dh) {
+            if let Some(d) = at.get(&dh).and_then(|k| f.objects.get_mut(*k)) {
                 let mut tags = Vec::with_capacity(d.tags.len());
                 let mut it = d.tags.iter().peekable();
                 while let Some(t) = it.next() {
@@ -406,7 +452,7 @@ mod recover {
                 d.tags = tags;
             }
             if empty {
-                f.objects.retain(|o| o.handle != dh);
+                drop.insert(dh);
                 if let Some(x) = f.entities.get_mut(h) {
                     x.xdict = None;
                     if x.is_empty() {
@@ -424,14 +470,24 @@ mod recover {
             return;
         }
         let mut f = (*d.foreign).clone();
-        recover_store(&mut d.model, &mut f);
+        // Objects by handle (the first of a handle, as a search would find), found once for the
+        // whole drawing; the ones to remove are removed at the end, so the places stay right.
+        let mut at: HashMap<Handle, usize> = HashMap::with_capacity(f.objects.len());
+        for (i, o) in f.objects.iter().enumerate() {
+            at.entry(o.handle).or_insert(i);
+        }
+        let (mut drop, mut work) = (HashSet::new(), MAX_WORK);
+        recover_store(&mut d.model, &mut f, &at, &mut drop, &mut work);
         for l in &mut d.layouts {
-            recover_store(&mut l.entities, &mut f);
+            recover_store(&mut l.entities, &mut f, &at, &mut drop, &mut work);
         }
         for b in d.blocks.values_mut() {
             if b.entities.iter().any(|e| matches!(e.kind, EntityKind::PolyfaceMesh(_)) && f.entities.contains_key(&e.handle)) {
-                recover_store(&mut Arc::make_mut(b).entities, &mut f);
+                recover_store(&mut Arc::make_mut(b).entities, &mut f, &at, &mut drop, &mut work);
             }
+        }
+        if !drop.is_empty() {
+            f.objects.retain(|o| !drop.contains(&o.handle));
         }
         d.foreign = Arc::new(f);
     }
@@ -614,6 +670,27 @@ mod tests {
         let moved = moved.replacen("\n 40\n1000010.0\n", "\n 40\n1000000.0\n", 1);
         let back = crate::read(moved.as_bytes(), "moved.dxf").unwrap();
         assert!(matches!(&only_kind(&back)[0], EntityKind::PolyfaceMesh(_)));
+    }
+
+    /// Two copies of a solid of several meshes in the same place (every mesh the same as the
+    /// other copy's) and many small solids: each solid comes back, with its own meshes. The
+    /// meshes are looked up by their fingerprints, so a drawing of many solids opens in time.
+    #[cfg(feature = "solids")]
+    #[test]
+    fn many_solids_come_back_each_with_its_own_meshes() {
+        let mut d = drawing_with(large());
+        d.add(&draftcraft_doc::Space::Model, draftcraft_doc::Common::default(), EntityKind::Solid3d(large())).unwrap();
+        for i in 0..2000u32 {
+            let mut so = tetra(64);
+            so.placement = Mat4::translation(Vec3::new(f64::from(i) * 3.0, 50.0, 0.0));
+            d.add(&draftcraft_doc::Space::Model, draftcraft_doc::Common::default(), EntityKind::Solid3d(so)).unwrap();
+        }
+        let started = std::time::Instant::now();
+        let back = crate::read(&crate::write(&d, "many.dxf").unwrap(), "many.dxf").unwrap();
+        let kinds = only_kind(&back);
+        assert_eq!(kinds.len(), 2002);
+        assert!(kinds.iter().all(|k| matches!(k, EntityKind::Solid3d(_))));
+        assert!(started.elapsed().as_secs() < 60, "{:?}", started.elapsed());
     }
 
     #[cfg(feature = "solids")]

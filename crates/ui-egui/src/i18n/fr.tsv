@@ -1681,3 +1681,55 @@
 	That name is already in use, redefine it?	Ce nom est déjà utilisé, le redéfinir ?
 	Enter a dimension style name	Entrez un nom de style de cote
 	Select dimension	Sélectionnez une cote
+# 3D Modeling (ribbon, ViewCube, visual styles, 3D commands): WithShalom (Shalom) with Claude Code (AI-assisted), 2026-12-04; not yet reviewed by a native speaker.
+	3D solids are not available in this build.	Les solides 3D ne sont pas disponibles dans cette version.
+	3D Modeling	Modélisation 3D
+	3D Solid	Solide 3D
+	Section	Section
+	Wedge	Biseau
+	Interference Checking	Vérification des interférences
+	Slice	Trancher
+	Shell	Coque
+	Fillet Edge	Raccorder l'arête
+	Fillet Edges	Raccorder les arêtes
+	Chamfer Edge	Chanfreiner l'arête
+	Chamfer Edges	Chanfreiner les arêtes
+	Flatshot	Projection à plat
+	Viewpoint	Point de vue
+	Visual Styles	Styles visuels
+	Plan View	Vue en plan
+	3D Views	Vues 3D
+	Constrained Orbit	Orbite contrainte
+	Wireframe	Filaire
+	Hidden	Lignes cachées
+	Realistic	Réaliste
+	Conceptual	Conceptuel
+	Shaded	Ombré
+	Shaded with edges	Ombré avec arêtes
+	Shades of Gray	Nuances de gris
+	X-Ray	Rayons X
+	Back	Arrière
+	Bottom	Bas
+	Front	Avant
+	NE Isometric	Isométrique NE
+	NW Isometric	Isométrique NO
+	SE Isometric	Isométrique SE
+	SW Isometric	Isométrique SO
+	Custom View	Vue personnalisée
+	Hide ViewCube	Masquer le ViewCube
+	Click to view from here; drag to orbit	Cliquez pour regarder d'ici ; faites glisser pour orbiter
+	BOTTOM	BAS
+	FRONT	AVANT
+	BACK	ARRIÈRE
+	LEFT	GAUCHE
+	RIGHT	DROITE
+	Visualize	Visualiser
+	Primitive	Primitives
+	Views	Vues
+	3D Move	Déplacer en 3D
+	3D Rotate	Pivoter en 3D
+	Rotate 3D	Rotation 3D
+	3D Scale	Échelle 3D
+	3D Mirror	Miroir 3D
+	3D Align	Aligner en 3D
+	3D Array	Réseau 3D
