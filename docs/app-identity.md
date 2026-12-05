@@ -1,12 +1,14 @@
-# App identity: how DEV-family apps live side by side
+# App identity: how every app lives beside the others
 
-DraftCraft, CADCraft, SolidCraft and SteelCraft are separate programs that share an ancestry and are often
-installed on the same computer. The operating system tells installed apps apart by a handful of names. If two
+DraftCraft and SteelCraft are the DEV family, made by DraftCraft Engineering Ventures. CADCraft (ArtCraft) and
+SolidCraft (Tangency Labs) belong to other communities and are not DEV apps. The four programs share an ancestry
+and are often installed on the same computer. The operating system tells installed apps apart by a handful of names. If two
 apps use the same one, the second install replaces, blocks or breaks the first. This happened once: DraftCraft
 1.0.0 to 2.2.2 carried CADCraft's Windows installer identity, so installing either removed or refused the other
 (#35, fixed in 2.2.3).
 
-`packaging/dev-family.json` lists every identity value of every app in the family. `cargo xtask test`
+`packaging/dev-family.json` lists every identity value of every app, and says which apps are DEV apps (`devApps`) and which
+are not (`otherApps`). `cargo xtask test`
 (`xtask/src/packaging.rs`) fails when
 
 - two apps list the same value (any kind, case aside);
