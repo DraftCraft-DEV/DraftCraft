@@ -6,13 +6,14 @@
 </p>
 
 <p align="center">
-  <b>Open-source 2D drafting with the ribbon you know, built in pure Rust.</b>
+  <b>Open-source 2D drafting and 3D modeling with the ribbon you know, built in pure Rust.</b>
 </p>
 
 <p align="center">
   DWG and DXF drawings with the command line, object snaps, layers, dimensions, hatches, blocks and layouts
-  you already know, under a Windows-style ribbon. It runs natively on macOS, Windows and Linux, and agents
-  can drive it through MCP.
+  you already know, under a Windows-style ribbon, and since 3.0 real 3D solids: extrude, revolve, sweep and
+  loft, booleans, fillets and chamfers, 3DSOLID in DWG and DXF, STEP import and export. It runs natively on
+  macOS, Windows and Linux, and agents can drive it through MCP.
 </p>
 
 <p align="center">
@@ -38,6 +39,7 @@
   <a href="#screenshots">Screenshots</a> ·
   <a href="#downloads">Downloads</a> ·
   <a href="#why-draftcraft">Why DraftCraft™</a> ·
+  <a href="#3d-modeling">3D modeling</a> ·
   <a href="#conic-arcs">Conic arcs</a> ·
   <a href="#what-works-today">What works today</a> ·
   <a href="#quick-start">Quick start</a> ·
@@ -90,6 +92,9 @@
   bar sits in the title bar.
 - **Open files.** DWG and DXF are read and written by DraftCraft's own code at the version you choose
   (2000 to 2018), and the DWG files open in AutoCAD without recovery. Plot to PDF, export SVG and PNG.
+- **3D solids, new in 3.0.** Switch to the 3D Modeling workspace: BOX, CYLINDER and the other primitives,
+  EXTRUDE, REVOLVE, SWEEP, LOFT and PRESSPULL, UNION, SUBTRACT and INTERSECT, FILLETEDGE and CHAMFEREDGE,
+  SLICE and SECTION, visual styles and orbit. Solids are saved as 3DSOLID in DWG and DXF.
 - **Things other CAD tools don't do.** CONIC draws exact conic arcs, saved as rational splines every DWG
   and DXF program reads.
 - **Fast and native.** Pure Rust and egui, no Electron, no web view, drawing on the GPU.
@@ -97,6 +102,33 @@
   a person, call any command with JSON, inspect the drawing and render it — over MCP, a JSON control
   channel or the CLI.
 - **Free.** MIT OR Apache-2.0, with no account and no subscription.
+
+## 3D modeling
+
+<p align="center">
+  <img src="docs/screenshots/draftcraft-3d.png" width="100%" alt="The 3D Modeling workspace: a bracket with a bored boss, two ribs and four holes, shaded with edges in a south-east isometric view, under the Home tab with the Modeling, Solid Editing and Section panels">
+  <br><sub><b>3D Modeling</b>: a bracket made of a box, a cylinder and two ribs, joined with UNION, bored with SUBTRACT and finished with FILLETEDGE and CHAMFEREDGE.</sub>
+</p>
+
+DraftCraft 3.0 adds solid modeling. Choose **3D Modeling** in the workspace list of the Quick Access Toolbar
+and the ribbon gets the Solid and Visualize tabs.
+
+| Area | Commands |
+|---|---|
+| Primitives | BOX, CYLINDER, CONE, SPHERE, TORUS, WEDGE |
+| From profiles | EXTRUDE (with taper), REVOLVE, SWEEP, LOFT, PRESSPULL |
+| Booleans and edges | UNION, SUBTRACT, INTERSECT, FILLETEDGE, CHAMFEREDGE, INTERFERE |
+| Cutting and drawings | SLICE, SECTION, FLATSHOT |
+| Moving in 3D | 3DMOVE, 3DROTATE, 3DSCALE, MIRROR3D, 3DARRAY, 3DALIGN, LINE and other commands with z coordinates, 3D object snaps |
+| Views | ViewCube, 3DORBIT, VPOINT, Wireframe, Hidden, X-ray, Shades of Gray, Realistic, Conceptual and Shaded with edges |
+| Inquiry | MASSPROP (volume, centroid, moments of inertia) |
+| Files | 3DSOLID in DWG and DXF, read and written (AutoCAD's solids open too), STEP import and export, NC1 steel plates (NC1, NC1OUT) |
+
+```text
+box 0,0,0 100,60 10             a plate
+cylinder 50,30,0 18 40          a boss
+union                           then pick both
+```
 
 ## Conic arcs
 
@@ -149,6 +181,7 @@ DraftCraft is young and moving fast. [ROADMAP.md](ROADMAP.md) has what is missin
 | Hatches and blocks | Pattern, solid and gradient fills; blocks, attributes, ATTOUT and ATTIN, the Block Editor and dynamic blocks, in-place editing, external references |
 | Parametric | Geometric and dimensional constraints, AUTOCONSTRAIN, parameters with expressions |
 | Layouts and output | Paper-space layouts, viewports, page setups, plot styles, PLOT and EXPORTPDF (arcs, circles and splines kept as true curves), SVG and PNG export |
+| 3D | Solid primitives, EXTRUDE, REVOLVE, SWEEP, LOFT, PRESSPULL, booleans, FILLETEDGE, CHAMFEREDGE, SLICE, SECTION, FLATSHOT, 3D transforms and object snaps, visual styles, STEP import and export ([3D modeling](#3d-modeling)) |
 | Files | DWG (AutoCAD 2000 to 2018) and DXF reading and writing with DraftCraft's own code, at a chosen version; AUDIT and RECOVER; autosave and drawing recovery. Objects DraftCraft doesn't model yet can be lost on save |
 | Settings | Export Settings and Import Settings (CONFIGEXPORT, CONFIGIMPORT): your setup in one TOML file you can take to another computer |
 | Automation | MCP server, JSON control channel, `draftcraft-cli`, AutoLISP, scripts and alias files |
