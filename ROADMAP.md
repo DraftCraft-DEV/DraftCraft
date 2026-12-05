@@ -31,7 +31,7 @@ Something not listed here is broken, or missing something you need?
 
 - **3D** — solids only: no surfaces or meshes yet, and the web version stays 2D. A tilted UCS still
   draws in the World UCS. LOFT and SWEEP solids with curved faces that DraftCraft saves to DWG or DXF
-  don't open in AutoCAD yet. Some STEP files are refused (ellipse edges on rounded corners), and some
+  don't open in AutoCAD yet. Some STEP files are still refused, and some
   NC1 plates with complex outlines take several seconds to open.
 - **File round-trips** — some objects that DraftCraft doesn't model can be lost when a DWG or DXF is
   saved: from an AutoCAD DXF saved as DWG, subdivision meshes, surfaces and a solid's history. Keep a copy
