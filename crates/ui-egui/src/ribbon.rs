@@ -270,7 +270,8 @@ const SOLID_TABS: &[RibbonTab] = &[
                 cols: &[
                     Large(d(Icon::Box3d, "box", "Box", PRIMITIVE_MORE)),
                     Large(d(Icon::Extrude, "extrude", "Extrude", SWEEP_MORE)),
-                    Icons(&[b(Icon::Revolve, "revolve", "Revolve"), b(Icon::Cylinder, "cylinder", "Cylinder"), b(Icon::Sphere, "sphere", "Sphere")]),
+                    Icons(&[b(Icon::Revolve, "revolve", "Revolve"), b(Icon::Sweep, "sweep", "Sweep"), b(Icon::Loft, "loft", "Loft")]),
+                    Icons(&[b(Icon::Cylinder, "cylinder", "Cylinder"), b(Icon::Cone, "cone", "Cone"), b(Icon::Sphere, "sphere", "Sphere")]),
                     Large(b(Icon::PressPull, "presspull", "Presspull")),
                 ],
             },
@@ -278,12 +279,13 @@ const SOLID_TABS: &[RibbonTab] = &[
                 title: "Solid Editing",
                 cols: &[
                     Large(d(Icon::Union, "union", "Union", BOOLEAN_MORE)),
+                    Icons(&[b(Icon::Subtract, "subtract", "Subtract"), b(Icon::Intersect, "intersect", "Intersect"), b(Icon::Slice, "slice", "Slice")]),
                     Icons(&[
-                        b(Icon::Slice, "slice", "Slice"),
-                        b(Icon::Interfere, "interfere", "Interference Checking"),
+                        b(Icon::FilletEdge, "filletedge", "Fillet Edge"),
+                        b(Icon::ChamferEdge, "chamferedge", "Chamfer Edge"),
                         b(Icon::Shell, "solidedit", "Shell"),
                     ]),
-                    Icons(&[d(Icon::FilletEdge, "filletedge", "Fillet Edge", EDGE_MORE)]),
+                    Large(b(Icon::Interfere, "interfere", "Interference Checking")),
                 ],
             },
             HOME_DRAW,
