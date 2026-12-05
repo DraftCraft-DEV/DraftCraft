@@ -18,6 +18,7 @@ How to write it (see AGENTS.md):
 - In a 3D view, the object under the cursor lights up before you click it, so you can see what a click will select.
 - In a 3D view, drag a rectangle from empty space to select: left to right takes what is entirely inside (window), right to left takes what the rectangle touches (crossing); hold Shift to add to the selection. It works for selection prompts too.
 - In a 3D view, clicking a point on a solid's face (with no snap) gives the point on that face, at its height, instead of a point on the XY plane under it, so you can start a line or a box on top of a solid.
+- The 3D view's navigation bar has a Pan hand like the plan view's: press it, drag with the left button to pan, press it again (or Escape) to put it down.
 - LIST shows a 3D solid's faces, edges, volume and bounding box, and the Properties data carries its faces, edges and volume.
 
 ### Fixed

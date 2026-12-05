@@ -158,7 +158,8 @@ pub(super) fn plan_cube(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, v: &Vie
 }
 
 /// The navigation bar's buttons, top to bottom: (icon, what it does, tooltip).
-const NAV: [(Icon, Nav, &str); 4] = [
+const NAV: [(Icon, Nav, &str); 5] = [
+    (Icon::Pan, Nav::Pan, "Pan"),
     (Icon::ZoomExtents, Nav::Extents, "Zoom Extents"),
     (Icon::ZoomIn, Nav::In, "Zoom In"),
     (Icon::ZoomOut, Nav::Out, "Zoom Out"),
@@ -167,10 +168,20 @@ const NAV: [(Icon, Nav, &str); 4] = [
 
 #[derive(Clone, Copy)]
 enum Nav {
+    Pan,
     Extents,
     In,
     Out,
     Orbit,
+}
+
+/// Whether the navigation bar's Pan hand is on: left-drag pans the 3D view.
+pub(super) fn pan_tool(ctx: &egui::Context) -> bool {
+    ctx.data(|d| d.get_temp::<bool>(egui::Id::NULL.with("view3d_pan_tool"))).unwrap_or(false)
+}
+
+pub(super) fn set_pan_tool(ctx: &egui::Context, on: bool) {
+    ctx.data_mut(|d| d.insert_temp(egui::Id::NULL.with("view3d_pan_tool"), on));
 }
 
 /// Where the navigation bar is: on the right, under the ViewCube.
@@ -194,16 +205,19 @@ fn navigation_bar(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, v: &View3d) {
     for (i, (icon, nav, tip)) in NAV.iter().enumerate() {
         let br = Rect::from_min_size(pos2(bar.left(), bar.top() + 10.0 + i as f32 * size), vec2(size, size));
         let resp = ui.interact(br, ui.scope_id().with(("navbar3d", i)), Sense::click());
-        if resp.hovered() {
+        let on = matches!(nav, Nav::Pan) && pan_tool(ui.ctx());
+        if resp.hovered() || on {
             p.rect_filled(br.shrink(1.0), 2.0, Color32::from_rgb(0x5c, 0x67, 0x7c));
         }
-        crate::icons::paint(&p, br.shrink(5.0), *icon, false);
+        crate::icons::paint(&p, br.shrink(5.0), *icon, on);
         crate::icons::describe_control(ui, &resp, tip, None, false);
         if resp.on_hover_text(crate::i18n::t(tip)).clicked() {
             clicked = Some(*nav);
         }
     }
     match clicked {
+        // The hand: left-drag pans until it is pressed again (or Escape).
+        Some(Nav::Pan) => set_pan_tool(ui.ctx(), !pan_tool(ui.ctx())),
         // VPOINT from where the viewer stands frames the drawing.
         Some(Nav::Extents) => {
             let at = -v.dir;
