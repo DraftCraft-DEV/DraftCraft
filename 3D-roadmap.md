@@ -68,6 +68,7 @@ every 3D pull request**: add the PR to the log, move finished items out of "Left
 | next | 3D interface plan, step 2: Home tab shows Sweep, Loft, Cone, Subtract, Intersect, Chamfer Edge |
 | next | 3D interface plan, step 3: middle double-click fits the model in a 3D view |
 | next | 3D interface plan, step 4a: hover highlight in the 3D view |
+| next | 3D interface plan, step 11: UCS X, Y, ZAxis and Face tilt the UCS (E1 in part: drawing in a tilted UCS, DUCS and the UCS icon in 3D are still to do) |
 | next | 3D interface plan, step 10: orbit about the model's middle, not the drawing origin (E5 in part; the typed 3DORBIT angles and an orbit about the selection are still to do) |
 | next | 3D interface plan, step 9: a Pan hand on the 3D navigation bar |
 | next | 3D interface plan, step 8: LIST and properties describe a solid (D3, D5 in part; the palette's editable primitive sizes need A8) |
@@ -400,7 +401,7 @@ All need the checklist of section 2.
 
 ### E. Working in 3D (the drawing environment)
 
-- **E1. The UCS command does not exist** (only the named UCS table, `d.ucss`, is kept). AutoCAD's UCS:
+- **E1. The UCS command exists for flat UCSs, and X, Y, ZAxis and Face tilt it (step 11); points are still read in the World UCS while it is tilted.** AutoCAD's UCS:
   World, Previous, Origin, Face, Object, View, X/Y/Z rotation, Z axis, 3 points, Named (save, restore,
   delete), the UCS icon in 3D, UCSMAN, PLAN of the current UCS, the UCS grips on the icon. Every command
   must work in the current UCS (2D drawing commands draw in the UCS's XY plane; typed coordinates are UCS

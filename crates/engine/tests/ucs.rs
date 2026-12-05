@@ -257,13 +257,50 @@ fn ucs_view_and_the_tilted_options() {
     typed(&mut s, &["ucs v"]);
     let u = s.ucs();
     assert!(near3(u.origin, Vec3::new(100.0, 50.0, 0.0)) && near3(u.x, Vec3::new(1.0, 0.0, 0.0)), "square to the plan view, origin kept");
-    for k in ["x", "y", "za", "f"] {
-        s.cmdline(&format!("ucs {k}")).unwrap();
-        assert!(logged(&s, "not available yet"), "{k}");
-        assert!(s.running.is_some(), "{k}: still at the prompt");
-        s.cancel();
-        assert!(s.execute("ucs", &json!({"option": k})).unwrap_err().to_string().contains("not available yet"), "{k}");
+}
+
+/// UCS X, Y, ZAxis and Face tilt the UCS: by JSON and at the command line.
+#[test]
+fn ucs_tilts_about_x_and_y_and_by_z_axis_and_face() {
+    let mut s = session();
+    // X: the default angle is UCSAXISANG (90), Y follows.
+    s.execute("ucs", &json!({"option": "x"})).unwrap();
+    let u = s.ucs();
+    assert!(near3(u.x, Vec3::X) && near3(u.y, Vec3::Z) && near3(u.z(), Vec3::new(0.0, -1.0, 0.0)), "{u:?}");
+    assert!(!u.is_planar());
+    // The next tilt turns the current UCS, not the world: 90 about its own Y (world Z) takes its
+    // X (world X) to minus its Z, which is world +Y.
+    s.execute("ucs", &json!({"option": "y", "angle": 90})).unwrap();
+    assert!(near3(s.ucs().x, Vec3::Y) && near3(s.ucs().y, Vec3::Z), "{:?}", s.ucs());
+    s.execute("ucs", &json!({"option": "world"})).unwrap();
+    // ZAxis: origin and a point on the positive Z axis.
+    let r = s.execute("ucs", &json!({"option": "zaxis", "origin": [1, 2, 3], "zPoint": [1, 2, 8]})).unwrap();
+    assert_eq!(r["ucs"]["world"], false);
+    assert!(near3(s.ucs().origin, Vec3::new(1.0, 2.0, 3.0)) && near3(s.ucs().z(), Vec3::Z));
+    s.execute("ucs", &json!({"option": "zaxis", "zPoint": [1, 2, 3]})).unwrap_err();
+    // Face: a point and the face's normal.
+    s.execute("ucs", &json!({"option": "face", "point": [5, 5, 5], "normal": [0, 1, 0]})).unwrap();
+    assert!(near3(s.ucs().origin, Vec3::new(5.0, 5.0, 5.0)) && near3(s.ucs().z(), Vec3::Y));
+    // UCS Previous goes back through the tilts, and a tilted UCS can be saved and restored.
+    s.execute("ucs", &json!({"option": "named", "action": "save", "name": "WALL"})).unwrap();
+    s.execute("ucs", &json!({"option": "world"})).unwrap();
+    s.execute("ucs", &json!({"option": "named", "action": "restore", "name": "WALL"})).unwrap();
+    assert!(near3(s.ucs().z(), Vec3::Y));
+    // Hostile input is an error.
+    for p in [
+        json!({"option": "x", "angle": "ninety"}),
+        json!({"option": "zaxis", "zPoint": [f64::NAN, 0, 0]}),
+        json!({"option": "face", "point": [0, 0, 0], "normal": [0, 0, 0]}),
+        json!({"option": "face", "point": [0, 0, 0]}),
+    ] {
+        assert!(s.execute("ucs", &p).is_err(), "{p}");
     }
+    // At the command line: UCS X with a typed angle.
+    s.execute("ucs", &json!({"option": "world"})).unwrap();
+    typed(&mut s, &["ucs x 90"]);
+    assert!(near3(s.ucs().y, Vec3::Z), "{:?}", s.ucs());
+    typed(&mut s, &["ucs za 0,0,0 0,0,1"]);
+    assert!(near3(s.ucs().z(), Vec3::Z));
 }
 
 /// UCS View on a twisted view: X runs along the screen's horizontal, not the world's.
@@ -560,7 +597,7 @@ fn a_tilted_ucs_from_a_file_is_kept_and_input_stays_in_the_world_ucs() {
     assert_eq!(s.log.iter().filter(|l| l.contains("tilted out of the XY plane")).count(), n, "told once");
     // The UCS itself is untouched until the user sets another.
     assert!(near3(vec3(&var(&s, "UCSYDIR")), Vec3::new(0.0, 0.0, 1.0)));
-    // A tilted named UCS isn't restored.
+    // A tilted named UCS is restored (points are still read in the World UCS).
     s.doc_mut().unwrap().ucss.push(draftcraft_engine::doc::Ucs {
         name: "FRONT".into(),
         origin: Vec3::ZERO,
@@ -568,8 +605,9 @@ fn a_tilted_ucs_from_a_file_is_kept_and_input_stays_in_the_world_ucs() {
         y_axis: Vec3::new(0.0, 0.0, 1.0),
     });
     s.execute("ucs", &json!({"option": "world"})).unwrap();
-    assert!(s.execute("ucs", &json!({"option": "named", "action": "restore", "name": "FRONT"})).unwrap_err().to_string().contains("tilted"));
-    assert!(s.ucs().is_world());
+    s.execute("ucs", &json!({"option": "named", "action": "restore", "name": "FRONT"})).unwrap();
+    assert!(!s.ucs().is_planar());
+    assert_eq!(s.input_ucs(), UcsFrame::WORLD);
 }
 
 #[test]
@@ -818,7 +856,7 @@ fn a_non_numeric_z_is_refused() {
 }
 
 /// UCS Origin as JSON moves a tilted UCS read from a file, keeping its axes, as the interactive
-/// option does; new axes out of the XY plane are still refused.
+/// option does; new axes are allowed out of the XY plane too.
 #[test]
 fn ucs_origin_moves_a_tilted_ucs_and_keeps_its_axes() {
     let mut s = session();
@@ -831,8 +869,9 @@ fn ucs_origin_moves_a_tilted_ucs_and_keeps_its_axes() {
     s.execute("ucs.origin", &json!({"origin": [1, 2, 3]})).unwrap();
     let u = s.ucs();
     assert!(near3(u.origin, Vec3::new(1.0, 2.0, 3.0)) && near3(u.y, Vec3::new(0.0, 0.0, 1.0)), "{u:?}");
-    assert!(s.execute("ucs", &json!({"option": "origin", "origin": [0, 0], "xPoint": [1, 0]})).is_err());
-    assert!(near3(s.ucs().origin, Vec3::new(1.0, 2.0, 3.0)));
+    // A new X axis keeps the UCS's Z: the frame stays tilted, at the new origin.
+    s.execute("ucs", &json!({"option": "origin", "origin": [0, 0], "xPoint": [1, 0]})).unwrap();
+    assert!(near3(s.ucs().origin, Vec3::ZERO) && !s.ucs().is_planar(), "{:?}", s.ucs());
 }
 
 /// A UCS save refused (the name exists and isn't to be replaced) leaves the drawing unmodified.
