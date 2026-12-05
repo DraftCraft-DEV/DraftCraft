@@ -388,8 +388,6 @@ const SOLID_TABS: &[RibbonTab] = &[
 const SOLID_TABS: &[RibbonTab] = &[];
 
 #[cfg(feature = "solids")]
-const EDGE_MORE: &[Tool] = &[(Icon::FilletEdge, "filletedge", "Fillet Edge"), (Icon::ChamferEdge, "chamferedge", "Chamfer Edge")];
-#[cfg(feature = "solids")]
 const VIEW_MORE: &[Tool] = &[
     (Icon::ViewTop, "vpoint.top", "Top"),
     (Icon::ViewTop, "vpoint.bottom", "Bottom"),
