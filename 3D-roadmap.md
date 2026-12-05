@@ -65,6 +65,7 @@ every 3D pull request**: add the PR to the log, move finished items out of "Left
 | #107 | This roadmap; the older 3D handoffs folded into it and removed |
 | #112, #113, #115 | PRESSPULL height by click; ViewCube works from the plan view; 3.0.1 |
 | next | 3D interface plan, step 1: the Solid and Visualize tabs in 2D Drafting |
+| next | 3D interface plan, step 2: Home tab shows Sweep, Loft, Cone, Subtract, Intersect, Chamfer Edge |
 
 ## Left to build
 
