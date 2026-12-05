@@ -637,6 +637,11 @@ pub(super) fn show(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, resp: &egui:
         )
     });
     let inside = hover.is_some_and(|p| rect.contains(p) && !super::view3d_overlay::covers(app, rect, &v, p));
+    // The navigation bar's hand: left-drag pans; Escape puts it down.
+    if super::view3d_overlay::pan_tool(ui.ctx()) && ui.input(|i| i.key_pressed(egui::Key::Escape)) {
+        super::view3d_overlay::set_pan_tool(ui.ctx(), false);
+    }
+    let hand = super::view3d_overlay::pan_tool(ui.ctx());
     let orbiting_cmd = app.session.running.as_ref().is_some_and(|r| r.id == "3dorbit");
     let pr = Proj::new(&v, rect);
     if inside {
@@ -654,7 +659,9 @@ pub(super) fn show(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, resp: &egui:
                 if let Some(o) = v.orbited(-f64::from(drag.x) * ORBIT_PER_POINT, f64::from(drag.y) * ORBIT_PER_POINT) {
                     v = o;
                 }
-            } else if middle && let Some(p) = v.panned(Vec2::new(-f64::from(drag.x), f64::from(drag.y)) * (1.0 / pr.scale)) {
+            } else if (middle || (hand && primary_down && resp.dragged()))
+                && let Some(p) = v.panned(Vec2::new(-f64::from(drag.x), f64::from(drag.y)) * (1.0 / pr.scale))
+            {
                 v = p;
             }
         }
@@ -682,7 +689,7 @@ pub(super) fn show(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, resp: &egui:
     super::view3d_overlay::show(app, ui, rect, &v, ORBIT_PER_POINT);
 
     // ---- hover: the object a click would pick ----
-    let picks = app.session.current_prompt().is_none_or(|p| p.accept.select) && !orbiting_cmd;
+    let picks = app.session.current_prompt().is_none_or(|p| p.accept.select) && !orbiting_cmd && !hand;
     if picks
         && let Some(at) = hover
         && inside
@@ -762,6 +769,7 @@ pub(super) fn show(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, resp: &egui:
     if inside
         && resp.clicked()
         && !orbiting_cmd
+        && !hand
         && let Some(at) = hover
     {
         match snapped {
