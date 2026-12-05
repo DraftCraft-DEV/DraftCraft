@@ -11,6 +11,9 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+### Improved
+- NC1 plates and other solids with many holes open several times faster: a plate with 120 holes takes a fifth of the time it did.
+
 ## 3.0.0
 
 ### New
