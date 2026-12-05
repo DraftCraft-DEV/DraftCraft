@@ -11,6 +11,8 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+## 3.0.0
+
 ### New
 - 3D solids on macOS, Windows and Linux: BOX, WEDGE, CYLINDER, CONE, SPHERE, TORUS, EXTRUDE and REVOLVE make them; UNION, SUBTRACT, INTERSECT, SLICE, FILLETEDGE, CHAMFEREDGE and SOLIDEDIT Shell change them; SECTION, FLATSHOT, INTERFERE and MASSPROP measure and draw them. They sit on the 3D Modeling workspace's ribbon, and VPOINT, 3DORBIT, PLAN, the ViewCube and the visual styles (VSCURRENT: Wireframe, Hidden, Realistic, Conceptual, Shaded, Shaded with edges, Shades of Gray, X-ray) show them in 3D. The web version stays 2D for now.
 - AutoCAD's 3D solids in DWG and DXF files open as solids you can edit, and are saved back as 3DSOLIDs; a solid you didn't change keeps AutoCAD's own description of it.
