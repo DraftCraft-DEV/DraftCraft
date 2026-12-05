@@ -1,0 +1,40 @@
+# D.E.V. family trademarks
+
+This page is the public list of the marks claimed by **DraftCraft Engineering Ventures** ("D.E.V.",
+[DraftCraft-DEV](https://github.com/DraftCraft-DEV)), the organization behind the D.E.V. family of
+applications. The terms for using them are in [`docs/brand/BRAND-AGREEMENT.md`](docs/brand/BRAND-AGREEMENT.md).
+
+The ™ sign marks a **claimed** trademark. None of these marks is registered, and nothing on this page says
+otherwise.
+
+## The family's marks
+
+| Mark | Owner | Status | Where it lives |
+| --- | --- | --- | --- |
+| **DraftCraft™** (also written DRAFTCRAFT or Draftcraft), its logo and app icon | DraftCraft Engineering Ventures | claimed, not registered. Assigned to D.E.V. on 19 November 2026 ([record](docs/brand/trademark-assignment.md)) | this repository, [DraftCraft](https://github.com/DraftCraft-DEV/DraftCraft) |
+| **SteelCraft™** (also written STEELCRAFT or Steelcraft) | DraftCraft Engineering Ventures | claimed, not registered | in development; not yet published |
+| **KerfCraft™** (also written KERFCRAFT or Kerfcraft) | DraftCraft Engineering Ventures | claimed, not registered | in development; not yet published |
+
+- A logo or app icon for SteelCraft or KerfCraft is claimed from the day it is first published. None has
+  been published yet.
+- SteelCraft and KerfCraft are claimed here, in public, ahead of their release, so that the claim is
+  on record before the projects themselves are public. The claim date for both is **5 December 2026**.
+- DraftCraft's logo and app icon, and the origin of the DraftCraft mark, are described in
+  [`docs/brand/LICENSE-brand.txt`](docs/brand/LICENSE-brand.txt).
+
+## Marks that are not ours
+
+- **SolidCraft**, **CADCraft** and **ArtCraft** are the names of other projects and belong to their
+  maintainers. Some D.E.V. applications are built on their code and say so. We do not claim those names,
+  logos or icons.
+- **AutoCAD**, **DWG** (Autodesk), **Tekla** and other product and company names in `NOTICE` and
+  `ATTRIBUTION.md` belong to their owners. They are used only to say which files and programs ours work with.
+
+## Using the names
+
+You may say truthfully that your work is based on, or compatible with, a D.E.V. application. A fork or
+modified build must not be presented under one of these names, or with its logo or app icon, and must not
+suggest that DraftCraft Engineering Ventures made, endorsed or supports it, without written agreement.
+The source code stays under MIT OR Apache-2.0 either way.
+
+Questions or permission requests: https://github.com/DraftCraft-DEV/DraftCraft/issues
