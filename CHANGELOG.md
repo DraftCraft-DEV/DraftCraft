@@ -15,6 +15,8 @@ How to write it (see AGENTS.md):
 - PRESSPULL: after you click a face or a closed area, click where the new face should end (in a 3D view seen from the side) instead of typing the height; 3D snaps work for it, and typing a height still does.
 
 ### Fixed
+- Attach Image puts the picture where you can see it: it fills most of the view, centred, instead of being one drawing unit wide at 0,0 (a dot in a plan drawn in millimetres). Untick Fit to view to give its place and size yourself.
+- Attach PDF Underlay can fit the page to the view the same way; Fit to view is on by default.
 - The web version opens again: since 2.2.5 it showed only a blank page.
 - In the web version, hovering with HATCH no longer stops the page.
 

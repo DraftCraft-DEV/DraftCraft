@@ -106,6 +106,21 @@ fn attach_places_the_page_at_its_true_size() {
     assert!(s.execute("pdfattach", &json!({ "path": "x.pdf", "data": base64_encode(&pdf()), "page": 0 })).is_err());
 }
 
+/// `fit: true` (the Attach PDF Underlay dialog's default) sizes the page to most of the view and
+/// centres it there, however large the drawing is.
+#[test]
+fn a_fitted_page_fills_the_view() {
+    hooks();
+    let mut s = Session::new();
+    s.execute("view.set", &json!({ "center": [1000, 500], "height": 2000 })).unwrap();
+    let r = s.execute("pdfattach", &json!({ "path": "site.pdf", "data": base64_encode(&pdf()), "fit": true })).unwrap();
+    // US Letter (612 × 792 points) is held by the box's height: 0.6 of the view's.
+    let size: Vec<f64> = r["size"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();
+    assert!((size[1] - 1200.0).abs() < 1e-6 && (size[0] - 1200.0 * 612.0 / 792.0).abs() < 1e-6, "{size:?}");
+    let u = underlays(&s).pop().unwrap();
+    assert!((u.insert.x - (1000.0 - size[0] / 2.0)).abs() < 1e-6 && (u.insert.y - (500.0 - size[1] / 2.0)).abs() < 1e-6, "{:?}", u.insert);
+}
+
 #[test]
 fn an_underlay_survives_save_and_reopen_and_finds_its_page() {
     hooks();

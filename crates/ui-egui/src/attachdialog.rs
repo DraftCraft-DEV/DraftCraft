@@ -5,11 +5,11 @@ use crate::CadApp;
 
 /// Attach Image dialog: pick a raster image and set insertion, scale and rotation with a live preview.
 pub fn image_dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
-    // State: (path, at[x,y], scale, rotation, load error, preview texture)
+    // State: (path, at[x,y], scale, rotation, load error, preview texture, fit to view)
     let id = egui::Id::unique("attach_image_state");
     let mut v = ctx
-        .data_mut(|d| d.get_temp::<(String, [f64; 2], f64, f64, Option<String>, Option<TextureHandle>)>(id))
-        .unwrap_or_else(|| (String::new(), [0.0, 0.0], 1.0, 0.0, None, None));
+        .data_mut(|d| d.get_temp::<(String, [f64; 2], f64, f64, Option<String>, Option<TextureHandle>, bool)>(id))
+        .unwrap_or_else(|| (String::new(), [0.0, 0.0], 1.0, 0.0, None, None, true));
     let (mut apply, mut cancel) = (false, false);
     egui::Window::new(crate::tl!("Attach Image")).id(egui::Id::unique("attach_image")).open(open).resizable(false).show(ctx, |ui| {
         ui.horizontal(|ui| {
@@ -28,14 +28,19 @@ pub fn image_dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
                 v.5 = None;
             }
         });
-        ui.horizontal(|ui| {
-            let l = ui.label(crate::tl!("Insertion point (x, y)"));
-            ui.add(egui::DragValue::new(&mut v.1[0]).speed(0.1)).labelled_by(l.id);
-            ui.add(egui::DragValue::new(&mut v.1[1]).speed(0.1));
-        });
-        ui.horizontal(|ui| {
-            let l = ui.label(crate::tl!("Scale (width in drawing units)"));
-            ui.add(egui::DragValue::new(&mut v.2).speed(0.1).range(0.000001..=1e9)).labelled_by(l.id);
+        // Fitted, the image fills most of the view, centred: a size in drawing units means little
+        // before you know the drawing's (one unit is a dot in a plan drawn in millimetres).
+        ui.checkbox(&mut v.6, crate::tl!("Fit to view"));
+        ui.add_enabled_ui(!v.6, |ui| {
+            ui.horizontal(|ui| {
+                let l = ui.label(crate::tl!("Insertion point (x, y)"));
+                ui.add(egui::DragValue::new(&mut v.1[0]).speed(0.1)).labelled_by(l.id);
+                ui.add(egui::DragValue::new(&mut v.1[1]).speed(0.1));
+            });
+            ui.horizontal(|ui| {
+                let l = ui.label(crate::tl!("Scale (width in drawing units)"));
+                ui.add(egui::DragValue::new(&mut v.2).speed(0.1).range(0.000001..=1e9)).labelled_by(l.id);
+            });
         });
         ui.horizontal(|ui| {
             let l = ui.label(crate::tl!("Rotation (degrees)"));
@@ -76,10 +81,10 @@ pub fn image_dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
         });
     });
     if apply && !v.0.trim().is_empty() {
-        let _ = app.run("imageattach", json!({ "path": v.0, "at": v.1, "width": v.2, "rotation": v.3 }));
+        let _ = app.run("imageattach", image_params(&v.0, v.6, v.1, v.2, v.3));
     }
     if apply || cancel || !*open {
-        ctx.data_mut(|d| d.remove::<(String, [f64; 2], f64, f64, Option<String>, Option<TextureHandle>)>(id));
+        ctx.data_mut(|d| d.remove::<(String, [f64; 2], f64, f64, Option<String>, Option<TextureHandle>, bool)>(id));
         *open = false;
     } else {
         ctx.data_mut(|d| d.insert_temp(id, v));
@@ -89,10 +94,10 @@ pub fn image_dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
 /// Attach PDF Underlay dialog: pick a PDF, choose page, insertion, scale and rotation, with a page thumbnail.
 pub fn pdf_dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
     let id = egui::Id::unique("attach_pdf_state");
-    // (path, page (1-based), at[x,y], scale (units per inch), rotation, thumb texture, error)
+    // (path, page (1-based), at[x,y], scale (units per inch), rotation, thumb texture, error, fit to view)
     let mut v = ctx
-        .data_mut(|d| d.get_temp::<(String, i32, [f64; 2], f64, f64, Option<TextureHandle>, Option<String>)>(id))
-        .unwrap_or_else(|| (String::new(), 1, [0.0, 0.0], 25.4, 0.0, None, None));
+        .data_mut(|d| d.get_temp::<(String, i32, [f64; 2], f64, f64, Option<TextureHandle>, Option<String>, bool)>(id))
+        .unwrap_or_else(|| (String::new(), 1, [0.0, 0.0], 25.4, 0.0, None, None, true));
     let (mut apply, mut cancel) = (false, false);
     egui::Window::new(crate::tl!("Attach PDF Underlay"))
         .id(egui::Id::unique("attach_pdf"))
@@ -120,14 +125,17 @@ pub fn pdf_dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
                 let l = ui.label(crate::tl!("Page"));
                 ui.add(egui::DragValue::new(&mut v.1).range(1..=9999).speed(1.0)).labelled_by(l.id);
             });
-            ui.horizontal(|ui| {
-                let l = ui.label(crate::tl!("Insertion point (x, y)"));
-                ui.add(egui::DragValue::new(&mut v.2[0]).speed(0.1)).labelled_by(l.id);
-                ui.add(egui::DragValue::new(&mut v.2[1]).speed(0.1));
-            });
-            ui.horizontal(|ui| {
-                let l = ui.label(crate::tl!("Scale (drawing units per inch)"));
-                ui.add(egui::DragValue::new(&mut v.3).speed(0.1).range(0.000001..=1e9)).labelled_by(l.id);
+            ui.checkbox(&mut v.7, crate::tl!("Fit to view"));
+            ui.add_enabled_ui(!v.7, |ui| {
+                ui.horizontal(|ui| {
+                    let l = ui.label(crate::tl!("Insertion point (x, y)"));
+                    ui.add(egui::DragValue::new(&mut v.2[0]).speed(0.1)).labelled_by(l.id);
+                    ui.add(egui::DragValue::new(&mut v.2[1]).speed(0.1));
+                });
+                ui.horizontal(|ui| {
+                    let l = ui.label(crate::tl!("Scale (drawing units per inch)"));
+                    ui.add(egui::DragValue::new(&mut v.3).speed(0.1).range(0.000001..=1e9)).labelled_by(l.id);
+                });
             });
             ui.horizontal(|ui| {
                 let l = ui.label(crate::tl!("Rotation (degrees)"));
@@ -164,12 +172,43 @@ pub fn pdf_dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
             });
         });
     if apply && !v.0.trim().is_empty() {
-        let _ = app.run("pdfattach", json!({ "path": v.0, "page": v.1, "at": v.2, "scale": v.3, "rotation": v.4 }));
+        let _ = app.run("pdfattach", pdf_params(&v.0, v.1, v.7, v.2, v.3, v.4));
     }
     if apply || cancel || !*open {
-        ctx.data_mut(|d| d.remove::<(String, i32, [f64; 2], f64, f64, Option<TextureHandle>, Option<String>)>(id));
+        ctx.data_mut(|d| d.remove::<(String, i32, [f64; 2], f64, f64, Option<TextureHandle>, Option<String>, bool)>(id));
         *open = false;
     } else {
         ctx.data_mut(|d| d.insert_temp(id, v));
+    }
+}
+
+/// IMAGEATTACH's parameters from the Attach Image dialog: fitted to the view, or where and how wide
+/// the dialog says.
+fn image_params(path: &str, fit: bool, at: [f64; 2], width: f64, rotation: f64) -> serde_json::Value {
+    if fit {
+        json!({ "path": path, "fit": true, "rotation": rotation })
+    } else {
+        json!({ "path": path, "at": at, "width": width, "rotation": rotation })
+    }
+}
+
+/// PDFATTACH's parameters from the Attach PDF Underlay dialog (see [`image_params`]).
+fn pdf_params(path: &str, page: i32, fit: bool, at: [f64; 2], scale: f64, rotation: f64) -> serde_json::Value {
+    if fit {
+        json!({ "path": path, "page": page, "fit": true, "rotation": rotation })
+    } else {
+        json!({ "path": path, "page": page, "at": at, "scale": scale, "rotation": rotation })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_dialogs_fit_to_the_view_unless_told_otherwise() {
+        assert_eq!(image_params("a.png", true, [5.0, 6.0], 2.0, 0.0), json!({ "path": "a.png", "fit": true, "rotation": 0.0 }));
+        assert_eq!(image_params("a.png", false, [5.0, 6.0], 2.0, 0.0), json!({ "path": "a.png", "at": [5.0, 6.0], "width": 2.0, "rotation": 0.0 }));
+        assert_eq!(pdf_params("a.pdf", 2, true, [0.0, 0.0], 25.4, 0.0), json!({ "path": "a.pdf", "page": 2, "fit": true, "rotation": 0.0 }));
     }
 }

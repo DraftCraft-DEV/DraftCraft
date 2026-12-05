@@ -34,9 +34,10 @@ pub fn specs() -> Vec<CommandSpec> {
             .menu(&["Insert", "Raster Image Reference..."])
             .params(
                 "{path: PNG/JPEG/BMP/TIFF file (saved as given; a relative path is relative to this drawing's folder), data?: base64 file contents \
-             (instead of reading `path`), at?: [x,y] lower-left corner (default 0,0), scale?: number (default 1: the image is one drawing unit \
-             wide), width?: width in drawing units (instead of `scale`), rotation? (degrees), name? (default: the file name)} → {name, handle, \
-             path, pixels: [w, h], size: [w, h]}",
+             (instead of reading `path`), at?: [x,y] lower-left corner, scale?: number (1: the image is one drawing unit wide), width?: \
+             width in drawing units (instead of `scale`), fit?: true (the default when neither `scale` nor `width` is given: the image \
+             fills most of the current view, centred in it unless `at` is given), rotation? (degrees), name? (default: the file name)} \
+             → {name, handle, path, pixels: [w, h], size: [w, h]}",
             ),
         CommandSpec::new("image", "Raster Images", run_image)
             .alias(&["im"])
@@ -250,9 +251,9 @@ pub(crate) fn run_imageattach(s: &mut Session, p: &Value) -> Result<Value> {
     if path.len() > MAX_PATH {
         return Err(bad(ID, "`path` is too long"));
     }
-    let place = placement(p)?;
     let raster = pixels(s, p, &path)?;
     let (w, h) = (f64::from(raster.width()), f64::from(raster.height()));
+    let place = placement(s, p, w, h)?;
     // One pixel in drawing units, along the image's bottom edge (`u`) and its left edge (`v`).
     let pixel = place.width / w;
     let u = Vec2::from_angle(place.rotation) * pixel;
@@ -286,20 +287,67 @@ struct Placement {
     width: f64,
 }
 
-/// `at`, `rotation` and the width (`width`, else `scale`: an image is one unit wide at scale 1).
-fn placement(p: &Value) -> Result<Placement> {
-    let at = point_param(p, "at").unwrap_or(Vec2::ZERO);
-    if !(at.x.is_finite() && at.y.is_finite()) {
-        return Err(bad(ID, "`at` must be a point"));
+/// `at`, `rotation` and the width of a `w` × `h` image: `width`, else `scale` (an image is one unit
+/// wide at scale 1), else fitted to the current view ([`fit_in_view`]).
+fn placement(s: &Session, p: &Value, w: f64, h: f64) -> Result<Placement> {
+    let rotation = f64_or(p, "rotation", 0.0).to_radians();
+    if !rotation.is_finite() {
+        return Err(bad(ID, "`rotation` must be a number"));
     }
-    let width = match p.get("width") {
-        Some(v) => v.as_f64().filter(|w| w.is_finite()).ok_or_else(|| bad(ID, "`width` must be a number"))?,
-        None => f64_or(p, "scale", 1.0),
+    let at = match p.get("at") {
+        Some(_) => {
+            let at = point_param(p, "at").ok_or_else(|| bad(ID, "`at` must be a point"))?;
+            if !(at.x.is_finite() && at.y.is_finite()) {
+                return Err(bad(ID, "`at` must be a point"));
+            }
+            Some(at)
+        }
+        None => None,
     };
+    let given = match (p.get("width"), p.get("scale")) {
+        (Some(v), _) => Some(v.as_f64().filter(|w| w.is_finite()).ok_or_else(|| bad(ID, "`width` must be a number"))?),
+        (None, Some(v)) => Some(v.as_f64().filter(|w| w.is_finite()).ok_or_else(|| bad(ID, "`scale` must be a number"))?),
+        (None, None) => None,
+    };
+    let fit = p.get("fit").and_then(Value::as_bool).unwrap_or(given.is_none());
+    if fit {
+        let (centred, width) = fit_in_view(s, w, h, rotation).ok_or_else(|| bad(ID, "the image would be too small or too large to draw"))?;
+        return Ok(Placement { at: at.unwrap_or(centred), rotation, width });
+    }
+    let width = given.unwrap_or(1.0);
     if !(width.is_finite() && width > 0.0) {
         return Err(bad(ID, "`scale` and `width` must be greater than zero"));
     }
-    Ok(Placement { at, rotation: f64_or(p, "rotation", 0.0).to_radians(), width })
+    Ok(Placement { at: at.unwrap_or(Vec2::ZERO), rotation, width })
+}
+
+/// Share of the current view's height a fitted image or PDF page may fill: at most this high and
+/// [`FIT_WIDTH`] wide. The engine doesn't know the window's shape; any window wider than 4:3 shows
+/// that box whole.
+const FIT_HEIGHT: f64 = 0.6;
+/// See [`FIT_HEIGHT`].
+const FIT_WIDTH: f64 = 0.8;
+
+/// A `w` × `h` picture (any units) turned by `rotation` (radians) sized to fill most of the current
+/// view and centred in it: its lower-left corner and its width in drawing units. `None` when the
+/// size isn't a usable number.
+pub(crate) fn fit_in_view(s: &Session, w: f64, h: f64, rotation: f64) -> Option<(Vec2, f64)> {
+    if !(w.is_finite() && h.is_finite() && w > 0.0 && h > 0.0 && rotation.is_finite()) {
+        return None;
+    }
+    let view = s.state().ok()?.view();
+    // The picture's box on screen once turned (the view's own twist turns everything alike).
+    let (c, sn) = (rotation.cos().abs(), rotation.sin().abs());
+    let (bw, bh) = (w * c + h * sn, w * sn + h * c);
+    let k = (view.height * FIT_WIDTH / bw).min(view.height * FIT_HEIGHT / bh);
+    let width = w * k;
+    if !(k.is_normal() && width.is_normal() && (h * k).is_normal()) {
+        return None;
+    }
+    // The picture's centre, from its lower-left corner, in the drawing.
+    let half = Vec2::new(w * k / 2.0, h * k / 2.0).rotate(rotation);
+    let at = view.center - half;
+    (at.x.is_finite() && at.y.is_finite()).then_some((at, width))
 }
 
 /// The pixels of the image at `path`: decoded from `data` when the caller hands the file over,
