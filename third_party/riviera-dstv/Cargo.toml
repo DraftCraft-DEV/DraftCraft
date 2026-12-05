@@ -1,0 +1,21 @@
+# Reference copy of Riviera's `riviera-dstv` crate (MIT). See ../../docs/riviera-dstv.md.
+#
+# This manifest is DraftCraft's, not upstream's: upstream's inherits version, edition, lints and
+# rust-version from the Riviera workspace (GPL-3.0-or-later), so it is rewritten here to stand alone.
+# `src/lib.rs` and `LICENSE` are byte-for-byte the upstream files.
+#
+# The empty [workspace] table keeps this crate out of DraftCraft's workspace (crates/*, apps/*), so
+# it is not built, linted, layer-checked or shipped by `cargo xtask ci`.
+[package]
+name = "riviera-dstv"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+authors = ["Riviera contributors"]
+repository = "https://github.com/Rational-Boxes/BIM_Riviera"
+description = "DSTV NC1 writer and reader (reference copy from Riviera's clients/dstv, MIT)"
+publish = false
+
+[dependencies]
+
+[workspace]
