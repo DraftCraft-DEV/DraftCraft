@@ -268,9 +268,10 @@ fn ucs_tilts_about_x_and_y_and_by_z_axis_and_face() {
     let u = s.ucs();
     assert!(near3(u.x, Vec3::X) && near3(u.y, Vec3::Z) && near3(u.z(), Vec3::new(0.0, -1.0, 0.0)), "{u:?}");
     assert!(!u.is_planar());
-    // The next tilt turns the current UCS, not the world: Y by 90 about the new Y puts X on -Z.
+    // The next tilt turns the current UCS, not the world: 90 about its own Y (world Z) takes its
+    // X (world X) to minus its Z, which is world +Y.
     s.execute("ucs", &json!({"option": "y", "angle": 90})).unwrap();
-    assert!(near3(s.ucs().x, Vec3::new(0.0, 0.0, -1.0)), "{:?}", s.ucs());
+    assert!(near3(s.ucs().x, Vec3::Y) && near3(s.ucs().y, Vec3::Z), "{:?}", s.ucs());
     s.execute("ucs", &json!({"option": "world"})).unwrap();
     // ZAxis: origin and a point on the positive Z axis.
     let r = s.execute("ucs", &json!({"option": "zaxis", "origin": [1, 2, 3], "zPoint": [1, 2, 8]})).unwrap();
@@ -855,7 +856,7 @@ fn a_non_numeric_z_is_refused() {
 }
 
 /// UCS Origin as JSON moves a tilted UCS read from a file, keeping its axes, as the interactive
-/// option does; new axes out of the XY plane are still refused.
+/// option does; new axes are allowed out of the XY plane too.
 #[test]
 fn ucs_origin_moves_a_tilted_ucs_and_keeps_its_axes() {
     let mut s = session();
@@ -868,8 +869,9 @@ fn ucs_origin_moves_a_tilted_ucs_and_keeps_its_axes() {
     s.execute("ucs.origin", &json!({"origin": [1, 2, 3]})).unwrap();
     let u = s.ucs();
     assert!(near3(u.origin, Vec3::new(1.0, 2.0, 3.0)) && near3(u.y, Vec3::new(0.0, 0.0, 1.0)), "{u:?}");
-    assert!(s.execute("ucs", &json!({"option": "origin", "origin": [0, 0], "xPoint": [1, 0]})).is_err());
-    assert!(near3(s.ucs().origin, Vec3::new(1.0, 2.0, 3.0)));
+    // A new X axis keeps the UCS's Z: the frame stays tilted, at the new origin.
+    s.execute("ucs", &json!({"option": "origin", "origin": [0, 0], "xPoint": [1, 0]})).unwrap();
+    assert!(near3(s.ucs().origin, Vec3::ZERO) && !s.ucs().is_planar(), "{:?}", s.ucs());
 }
 
 /// A UCS save refused (the name exists and isn't to be replaced) leaves the drawing unmodified.
