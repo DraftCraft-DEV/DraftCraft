@@ -467,6 +467,42 @@ impl Xform3M {
             _ => None,
         })
     }
+    /// The angle (degrees) a click gives for a rotation about `axis` through `base`: the click's
+    /// line of sight (straight down in the plan view, along the 3D view otherwise) meets the plane
+    /// through `base` square to the axis, and the angle is that point's direction from `base`,
+    /// measured from Y for X, Z for Y and X for Z (X for any other axis's own first direction).
+    /// In the plan view about Z that is the angle of the click from the base point, as before.
+    /// `None` when the view looks along that plane, where a click cannot name a point on it.
+    fn angle_toward(s: &Session, base: Vec3, axis: Vec3, click: Vec2) -> Option<f64> {
+        let n = axis.normalized();
+        let at = Self::point(s, click);
+        // The 3D view exists only with solids built in; without them the view is the plan view.
+        #[cfg(feature = "solids")]
+        let dir = s.view3d().map_or(Vec3::new(0.0, 0.0, -1.0), |v| v.dir);
+        #[cfg(not(feature = "solids"))]
+        let dir = Vec3::new(0.0, 0.0, -1.0);
+        let denom = n.dot(dir);
+        if !denom.is_finite() || denom.abs() < 1e-6 {
+            return None;
+        }
+        let r = at + dir * (n.dot(base - at) / denom) - base;
+        if !r.len().is_finite() || r.len() < 1e-12 {
+            return None;
+        }
+        let (u, v) = if n.cross(Vec3::X).len() < 1e-9 {
+            (Vec3::Y, Vec3::Z)
+        } else if n.cross(Vec3::Y).len() < 1e-9 {
+            (Vec3::Z, Vec3::X)
+        } else if n.cross(Vec3::Z).len() < 1e-9 {
+            (Vec3::X, Vec3::Y)
+        } else {
+            let u = Vec3::Z.cross(n).normalized();
+            (u, n.cross(u))
+        };
+        // The basis is right-handed about the axis as typed, so a reversed axis turns the other way.
+        let sign = if n.dot(u.cross(v)) < 0.0 { -1.0 } else { 1.0 };
+        Some((sign * r.dot(v)).atan2(r.dot(u)).to_degrees())
+    }
     fn number(i: &Input) -> Option<f64> {
         match i {
             Input::Text(t) => number(t).filter(|v| v.is_finite()),
@@ -626,8 +662,18 @@ impl Interactive for Xform3M {
                     }
                 }
                 (1, _) => {
-                    let Some(a) = Self::angle(s, &i, self.last())? else { return Ok(Step::Continue) };
-                    let m = rotation("3drotate", self.pts[0], self.named.unwrap_or(Vec3::Z), a)?;
+                    let axis = self.named.unwrap_or(Vec3::Z);
+                    let a = if let Input::Point(p) = &i {
+                        let Some(a) = Self::angle_toward(s, self.pts[0], axis, *p) else {
+                            s.echo("The view looks along the rotation plane: orbit it, or type the angle.");
+                            return Ok(Step::Continue);
+                        };
+                        a
+                    } else {
+                        let Some(a) = Self::angle(s, &i, None)? else { return Ok(Step::Continue) };
+                        a
+                    };
+                    let m = rotation("3drotate", self.pts[0], axis, a)?;
                     return self.finish(s, &m, false);
                 }
                 _ => {}

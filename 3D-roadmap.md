@@ -357,7 +357,8 @@ All need the checklist of section 2.
 *3DMOVE, 3DROTATE, ROTATE3D, 3DSCALE, MIRROR3D, 3DALIGN and 3DARRAY exist (section 1).* Still open:
 - The **gizmos** (move/rotate/scale, drawn in code), axis/plane constraint, gizmo relocation, shown when
   a solid is selected in a 3D visual style (DEFAULTGIZMO). Today the commands take points, keywords and
-  numbers only.
+  numbers; 3DROTATE also takes its angle from a click about any axis (the click's line of sight meets the
+  plane square to the axis), which the rotate gizmo's rings will drive.
 - Options not there yet: MIRROR3D Object/Last/Zaxis/View, ROTATE3D Object/Last/View, 3DALIGN Copy is
   there but not the scale question, 3DARRAY polar uses the middle of the objects' extents (at Z 0) when
   items are not rotated.
