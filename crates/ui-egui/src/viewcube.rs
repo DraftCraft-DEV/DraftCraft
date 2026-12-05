@@ -552,7 +552,11 @@ mod tests {
         let l = Layout::new(canvas(&app));
         // With 3D solids built in, the plan view draws the bigger 3D cube and puts the pill under it.
         #[cfg(feature = "solids")]
-        let l = if app.session.plan_as_view3d().is_some() { l.moved(pos2(canvas(&app).right() - 150.0, canvas(&app).top() + 150.0) - l.center).pill_below(150.0) } else { l };
+        let l = if app.session.plan_as_view3d().is_some() {
+            l.moved(pos2(canvas(&app).right() - 150.0, canvas(&app).top() + 150.0) - l.center).pill_below(150.0)
+        } else {
+            l
+        };
         click(&mut app, &ctx, l.pill.center(), egui::PointerButton::Primary);
         assert!(menu_shown(&ctx), "WCS menu");
         assert!(app.session.pending_window.is_none());
