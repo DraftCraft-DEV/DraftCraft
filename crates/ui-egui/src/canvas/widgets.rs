@@ -83,7 +83,11 @@ pub(super) fn draw_viewcube(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect) {
     #[cfg(feature = "solids")]
     let cube3d = app.session.plan_as_view3d();
     #[cfg(feature = "solids")]
-    let l = if cube3d.is_some() { l.moved(egui::vec2(-8.0, 18.0)) } else { l };
+    let l = if cube3d.is_some() {
+        l.moved(super::view3d_overlay::cube_center(rect) - l.center).pill_below(super::view3d_overlay::PILL_BELOW)
+    } else {
+        l
+    };
     #[cfg(feature = "solids")]
     if let Some(v) = &cube3d {
         super::view3d_overlay::plan_cube(app, ui, rect, v, super::view3d::ORBIT_PER_POINT);

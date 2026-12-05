@@ -27,7 +27,16 @@ const STYLES: [(&str, &str, &str); 9] = [
 ];
 
 /// Half a cube edge on screen, in points.
-const HALF: f32 = 30.0;
+const HALF: f32 = 45.0;
+/// How far in from the canvas's top right corner the cube's middle is.
+const INSET: f32 = 150.0;
+/// How far under the cube's middle the UCS pill sits where the plan view shows this cube.
+pub(super) const PILL_BELOW: f32 = 150.0;
+
+/// Where the cube's middle is on a canvas.
+pub(super) fn cube_center(canvas: Rect) -> Pos2 {
+    pos2(canvas.right() - INSET, canvas.top() + INSET)
+}
 /// How far from a face's middle (in face units, its edges at ±1) an edge or corner spot starts.
 const SPOT: f64 = 0.55;
 
@@ -61,15 +70,15 @@ pub(crate) struct Spot {
 
 impl Cube {
     pub(crate) fn new(canvas: Rect, v: &View3d) -> Cube {
-        let center = pos2(canvas.right() - 100.0, canvas.top() + 100.0);
+        let center = cube_center(canvas);
         let (x, y) = v.axes();
         Cube {
             center,
             x,
             y,
             dir: v.dir,
-            home: Rect::from_center_size(center + vec2(-62.0, -66.0), vec2(20.0, 20.0)),
-            bounds: Rect::from_center_size(center, vec2(170.0, 170.0)),
+            home: Rect::from_center_size(center + vec2(-93.0, -99.0), vec2(28.0, 28.0)),
+            bounds: Rect::from_center_size(center, vec2(255.0, 255.0)),
         }
     }
 
@@ -176,7 +185,7 @@ enum Nav {
 /// Where the navigation bar is: on the right, under the ViewCube.
 fn nav_rect(rect: Rect) -> Rect {
     let size = 26.0;
-    Rect::from_min_size(pos2(rect.right() - size - 8.0, rect.top() + 196.0), vec2(size, 10.0 + NAV.len() as f32 * size))
+    Rect::from_min_size(pos2(rect.right() - size - 8.0, rect.top() + 290.0), vec2(size, 10.0 + NAV.len() as f32 * size))
 }
 
 /// The navigation bar on the right of the 3D view, as in the plan view: zoom to the extents, in
@@ -319,7 +328,7 @@ fn viewcube(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, v: &View3d, orbit_p
     {
         // A letter behind the cube stays hidden.
         if cube.spot_at(cube.screen(w)).is_none() {
-            p.text(cube.screen(w), egui::Align2::CENTER_CENTER, crate::i18n::t(l), egui::FontId::proportional(12.0), lc);
+            p.text(cube.screen(w), egui::Align2::CENTER_CENTER, crate::i18n::t(l), egui::FontId::proportional(16.0), lc);
         }
     }
 
@@ -338,7 +347,7 @@ fn viewcube(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, v: &View3d, orbit_p
                 cube.screen(*n),
                 egui::Align2::CENTER_CENTER,
                 crate::i18n::t(label),
-                egui::FontId::proportional(9.0),
+                egui::FontId::proportional(13.0),
                 Color32::from_rgb(0x40, 0x44, 0x4a),
             );
         }

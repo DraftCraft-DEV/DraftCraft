@@ -60,6 +60,12 @@ impl Layout {
         }
     }
 
+    /// The same layout with its UCS pill centred `gap` points under the cube's middle.
+    #[cfg(feature = "solids")]
+    pub fn pill_below(self, gap: f32) -> Layout {
+        Layout { pill: Rect::from_center_size(self.center + vec2(0.0, gap), self.pill.size()), ..self }
+    }
+
     /// The part of the cube at `p` (not the pill, which is its own widget).
     pub fn part_at(&self, p: Pos2) -> Option<Part> {
         if self.home.contains(p) {
@@ -441,8 +447,8 @@ mod tests {
         let (mut app, ctx) = app_and_ctx();
         let r = canvas(&app);
         // Where `view3d_overlay::Cube` puts the cube's middle, and its Home button.
-        let middle = pos2(r.right() - 100.0, r.top() + 100.0);
-        let home = middle + vec2(-62.0, -66.0);
+        let middle = pos2(r.right() - 150.0, r.top() + 150.0);
+        let home = middle + vec2(-93.0, -99.0);
         let fitted = view(&app);
         let _ = app.run("zoom.in", json!({}));
         assert_ne!(view(&app), fitted);
@@ -544,9 +550,9 @@ mod tests {
         assert!(menu_shown(&ctx), "UCS icon menu");
         assert!(app.session.pending_window.is_none(), "the click stayed on the icon");
         let l = Layout::new(canvas(&app));
-        // With 3D solids built in, the plan view moves the cube (and its pill) a little.
+        // With 3D solids built in, the plan view draws the bigger 3D cube and puts the pill under it.
         #[cfg(feature = "solids")]
-        let l = if app.session.plan_as_view3d().is_some() { l.moved(vec2(-8.0, 18.0)) } else { l };
+        let l = if app.session.plan_as_view3d().is_some() { l.moved(pos2(canvas(&app).right() - 150.0, canvas(&app).top() + 150.0) - l.center).pill_below(150.0) } else { l };
         click(&mut app, &ctx, l.pill.center(), egui::PointerButton::Primary);
         assert!(menu_shown(&ctx), "WCS menu");
         assert!(app.session.pending_window.is_none());
