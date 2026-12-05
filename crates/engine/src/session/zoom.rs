@@ -27,6 +27,14 @@ impl Session {
         let (center, bw, bh) = View::twisted_box(ext, twist);
         let height = bh.max(bw / aspect.max(1e-6)).max(1e-6) * 1.05;
         st.set_zoom_frame(View { center, height, twist });
+        // A 3D view of model space is framed on its own: fit it too, or it keeps the framing of
+        // its last view change (objects erased since stay counted).
+        #[cfg(feature = "solids")]
+        if let Some(v) = self.view3d() {
+            let aspect = if w.is_finite() && h.is_finite() && w > 0.0 && h > 0.0 { w / h } else { 4.0 / 3.0 };
+            let fitted = v.fitted(self.doc()?, aspect);
+            self.set_view3d(Some(fitted));
+        }
         Ok(())
     }
 
