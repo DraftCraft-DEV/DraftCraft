@@ -11,6 +11,9 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+### Improved
+- The 3D tools are on the ribbon in 2D Drafting too: the Solid and Visualize tabs sit right after Home, so you no longer have to switch to the 3D Modeling workspace to make a box or turn the view.
+
 ## 3.0.1
 
 ### Improved
