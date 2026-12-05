@@ -7,7 +7,7 @@
 //!   solid, and pushing it in cuts a hole or a pocket; elsewhere it is a new solid. The closed
 //!   object is erased, as EXTRUDE does.
 
-use draftcraft_doc::{EntityKind, Handle};
+use draftcraft_doc::{EntityKind, Handle, Line};
 use draftcraft_geom::{Vec2, Vec3, point_in_polygon};
 use draftcraft_solid::{self as solid, BoolOp, Frame, Profile, Seg};
 use serde_json::{Value, json};
@@ -16,7 +16,7 @@ use super::super::machines::number;
 use super::super::{CommandSpec, bad, bool_or, f64_req};
 use super::edit::world_body;
 use super::loftsweep::{add_solid, planar};
-use super::{other, pick_face, pick_face_hit, point3, replace, sight, solid_kind, solids, translation};
+use super::{face_outline, other, pick_face, pick_face_hit, point3, replace, sight, solid_kind, solids, translation};
 use crate::{Accept, Input, Interactive, Prompt, Result, Session, Step};
 
 pub fn specs() -> Vec<CommandSpec> {
@@ -283,6 +283,17 @@ struct PressPullM {
     target: Option<Target>,
     /// The line a click's height is measured along: its point and unit direction.
     line: Option<(Vec3, Vec3)>,
+    /// The picked face's outline and corners, for the preview of where it will be.
+    outline: Vec<(Vec3, Vec3)>,
+    corners: Vec<Vec3>,
+}
+
+/// The outline and corners of the face `target` is, seen from the click at `p` (none for an area).
+fn outline_of(s: &Session, target: Target, p: Vec2) -> Result<(Vec<(Vec3, Vec3)>, Vec<Vec3>)> {
+    let Target::Face { solid, .. } = target else { return Ok((Vec::new(), Vec::new())) };
+    let (at, dir) = sight(s, p);
+    let Some(EntityKind::Solid3d(so)) = s.doc()?.entity(solid).map(|e| &e.kind) else { return Ok((Vec::new(), Vec::new())) };
+    Ok(face_outline(so, at, dir.normalized()))
 }
 
 impl Interactive for PressPullM {
@@ -295,12 +306,26 @@ impl Interactive for PressPullM {
             Some(_) => Prompt::new("Specify extrusion height", Accept::POINT_OR_NUMBER),
         }
     }
+    /// Where the picked face would end up with the height the cursor gives: its outline and corner
+    /// edges moved along the normal, and the pull itself.
+    fn preview(&self, s: &Session, cursor: Vec2) -> Vec<EntityKind> {
+        let (Some(_), Some((q, n))) = (self.target, self.line) else { return Vec::new() };
+        let (at, dir) = sight(s, cursor);
+        let Some(h) = height_along(at, dir.normalized(), q, n) else { return Vec::new() };
+        let off = n * h;
+        let line = |a: Vec3, b: Vec3| EntityKind::Line(Line { a, b });
+        let mut out = vec![line(q, q + off)];
+        out.extend(self.outline.iter().map(|(a, b)| line(*a + off, *b + off)));
+        out.extend(self.corners.iter().map(|c| line(*c, *c + off)));
+        out
+    }
     fn input(&mut self, s: &mut Session, i: Input) -> Result<Step> {
         match (self.target, i) {
             (None, Input::Point(p)) => {
                 match target_at(s, p)? {
                     Some(t) => {
                         self.line = pull_line(s, t, p)?;
+                        (self.outline, self.corners) = outline_of(s, t, p)?;
                         self.target = Some(t);
                     }
                     None => s.echo("No solid face or closed area there."),
@@ -314,6 +339,8 @@ impl Interactive for PressPullM {
                         pull_target(s, t, h)?;
                         self.target = None;
                         self.line = None;
+                        self.outline.clear();
+                        self.corners.clear();
                     }
                     None => s.echo("Look at it from the side to set the height with a click, or type the height."),
                 }
@@ -325,6 +352,8 @@ impl Interactive for PressPullM {
                 // AutoCAD repeats PRESSPULL: pick the next area or face.
                 self.target = None;
                 self.line = None;
+                self.outline.clear();
+                self.corners.clear();
                 Ok(Step::Continue)
             }
             (_, Input::Enter | Input::Cancel) => Ok(Step::Done),
