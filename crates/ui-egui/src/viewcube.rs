@@ -372,19 +372,12 @@ mod tests {
         app.canvas.rect.unwrap_or(Rect::NOTHING)
     }
 
-    /// A menu pick that fails (a tilted named UCS) tells the user once, not twice.
+    /// A menu pick that fails (a named UCS that no longer exists) tells the user once, not twice.
     #[test]
     fn a_failed_menu_pick_is_reported_once() {
         let (mut app, _ctx) = app_and_ctx();
-        let tilted = draftcraft_engine::doc::Ucs {
-            name: "T".into(),
-            origin: draftcraft_engine::geom::Vec3::ZERO,
-            x_axis: draftcraft_engine::geom::Vec3::new(1.0, 0.0, 0.0),
-            y_axis: draftcraft_engine::geom::Vec3::new(0.0, 0.0, 1.0),
-        };
-        app.session.doc_mut().unwrap().ucss.push(tilted);
-        menu_action(&mut app, "ucs", json!({"option": "named", "action": "restore", "name": "T"}));
-        let told = app.session.log.iter().filter(|l| l.contains("tilted out of the XY plane")).count();
+        menu_action(&mut app, "ucs", json!({"option": "named", "action": "restore", "name": "Gone"}));
+        let told = app.session.log.iter().filter(|l| l.contains("Cannot find UCS")).count();
         assert_eq!(told, 1, "{:?}", app.session.log);
     }
 
