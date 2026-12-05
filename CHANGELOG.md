@@ -16,6 +16,7 @@ How to write it (see AGENTS.md):
 - The 3D Modeling Home tab shows Sweep, Loft, Cone, Subtract, Intersect and Chamfer Edge as buttons instead of hiding them in drop-downs.
 - In a 3D view, double-clicking the middle button (wheel) fits the model in the window.
 - In a 3D view, the object under the cursor lights up before you click it, so you can see what a click will select.
+- In a 3D view, drag a rectangle from empty space to select: left to right takes what is entirely inside (window), right to left takes what the rectangle touches (crossing); hold Shift to add to the selection. It works for selection prompts too.
 
 ## 3.0.1
 

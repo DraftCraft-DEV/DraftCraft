@@ -715,6 +715,49 @@ pub(super) fn show(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, resp: &egui:
         );
     }
 
+    // ---- window and crossing selection: drag from empty space ----
+    let win_id = ui.scope_id().with("win3d");
+    let mut win: Option<Pos2> = ui.data(|d| d.get_temp(win_id));
+    if win.is_none()
+        && picks
+        && resp.drag_started_by(egui::PointerButton::Primary)
+        && let Some(o) = ui.input(|i| i.pointer.press_origin())
+        && rect.contains(o)
+        && !super::view3d_overlay::covers(app, rect, &v, o)
+        && pick(&scene, painted.occ.as_deref(), &pr, o).is_none()
+    {
+        win = Some(o);
+        ui.data_mut(|d| d.insert_temp(win_id, o));
+    }
+    if let Some(o) = win {
+        let end = ui.input(|i| i.pointer.interact_pos()).unwrap_or(o);
+        let r = Rect::from_two_pos(o, end);
+        let crossing = end.x < o.x;
+        let stroke = if crossing { t.crossing_stroke } else { t.window_stroke };
+        painter.rect_filled(r, 0.0, Color32::from_rgba_unmultiplied(stroke.r(), stroke.g(), stroke.b(), 40));
+        painter.rect_stroke(r, 0.0, Stroke::new(1.0, stroke), egui::StrokeKind::Inside);
+        if resp.drag_stopped_by(egui::PointerButton::Primary) {
+            ui.data_mut(|d| d.remove::<Pos2>(win_id));
+            let hits = handles_in(&scene, &pr, r, crossing);
+            let result = if app.session.current_prompt().is_some() {
+                if hits.is_empty() { Ok(()) } else { app.session.input(Input::Pick(hits)) }
+            } else {
+                let mut sel = if mods.shift { app.session.state().map(|s| s.selection.clone()).unwrap_or_default() } else { Vec::new() };
+                for h in hits {
+                    if !sel.contains(&h) {
+                        sel.push(h);
+                    }
+                }
+                app.session.set_selection(sel);
+                Ok(())
+            };
+            if let Err(e) = result {
+                app.session.echo(e.to_string());
+            }
+        }
+        ui.ctx().request_repaint();
+    }
+
     // ---- clicks ----
     if inside
         && resp.clicked()
@@ -1080,6 +1123,50 @@ fn pick(scene: &Scene, occ: Option<&Occluders>, pr: &Proj, at: Pos2) -> Option<H
     best.map(|(_, h)| h)
 }
 
+/// Whether segment `a`–`b` touches `r` (Liang–Barsky clip).
+fn seg_hits_rect(a: Pos2, b: Pos2, r: Rect) -> bool {
+    let (mut t0, mut t1) = (0.0f32, 1.0f32);
+    let d = b - a;
+    for (p, q) in [(-d.x, a.x - r.left()), (d.x, r.right() - a.x), (-d.y, a.y - r.top()), (d.y, r.bottom() - a.y)] {
+        if p == 0.0 {
+            if q < 0.0 {
+                return false;
+            }
+        } else {
+            let t = q / p;
+            if p < 0.0 {
+                t0 = t0.max(t);
+            } else {
+                t1 = t1.min(t);
+            }
+            if t0 > t1 {
+                return false;
+            }
+        }
+    }
+    true
+}
+
+/// The objects a selection rectangle `r` (screen points) takes: a window takes those drawn
+/// entirely inside it, a crossing window those it touches. Parts hidden behind faces count
+/// (as in AutoCAD, selection ignores hidden lines).
+fn handles_in(scene: &Scene, pr: &Proj, r: Rect, crossing: bool) -> Vec<Handle> {
+    // Per object: all of its segments inside, any of them touched.
+    let mut seen: HashMap<Handle, (bool, bool)> = HashMap::new();
+    for s in &scene.segs {
+        let (a, b) = (pr.screen(s.a), pr.screen(s.b));
+        if !(a.x.is_finite() && a.y.is_finite() && b.x.is_finite() && b.y.is_finite()) {
+            continue;
+        }
+        let e = seen.entry(s.handle).or_insert((true, false));
+        e.0 &= r.contains(a) && r.contains(b);
+        e.1 |= seg_hits_rect(a, b, r);
+    }
+    let mut out: Vec<Handle> = seen.into_iter().filter(|(_, (all, any))| if crossing { *any } else { *all }).map(|(h, _)| h).collect();
+    out.sort();
+    out
+}
+
 fn dist_to_segment(p: Pos2, a: Pos2, b: Pos2) -> f32 {
     let ab = b - a;
     let l2 = ab.length_sq();
@@ -1134,6 +1221,38 @@ mod tests {
         let mid = pr.screen(Vec3::new(5.0, 5.0, 5.0));
         assert!(pick(&scene, Some(&occ), &pr, mid).is_some());
         assert!(pick(&scene, Some(&occ), &pr, pos2(1.0, 1.0)).is_none());
+    }
+
+    #[test]
+    fn a_window_takes_what_is_inside_and_a_crossing_what_it_touches() {
+        let mut s = draftcraft_engine::Session::new();
+        s.execute("box", &serde_json::json!({"corner1": [0, 0], "corner2": [10, 10], "height": 10})).unwrap();
+        s.execute("box", &serde_json::json!({"corner1": [100, 0], "corner2": [110, 10], "height": 10})).unwrap();
+        let st = s.state().unwrap();
+        let scene = Scene::build(&st.doc, (st.uid, st.revision));
+        let rect = Rect::from_min_size(pos2(0.0, 0.0), egui::vec2(800.0, 600.0));
+        let v = View3d::new(Vec3::new(-1.0, 1.0, -1.0), Vec2::new(0.0, 5.0), 40.0, VisualStyle::Hidden).unwrap().fitted(&st.doc, 800.0 / 600.0);
+        let pr = Proj::new(&v, rect);
+        let first = pr.screen(Vec3::new(5.0, 5.0, 5.0));
+        // A small rectangle on the first box's middle touches it but does not contain it.
+        let small = Rect::from_center_size(first, egui::vec2(6.0, 6.0));
+        assert_eq!(handles_in(&scene, &pr, small, true).len(), 1);
+        assert!(handles_in(&scene, &pr, small, false).is_empty());
+        // The whole view holds both boxes in a window.
+        assert_eq!(handles_in(&scene, &pr, rect, false).len(), 2);
+        // A rectangle away from both takes nothing.
+        let away = Rect::from_min_size(pos2(0.0, 0.0), egui::vec2(3.0, 3.0));
+        assert!(handles_in(&scene, &pr, away, true).is_empty());
+    }
+
+    #[test]
+    fn a_segment_crossing_a_rectangle_touches_it() {
+        let r = Rect::from_min_max(pos2(10.0, 10.0), pos2(20.0, 20.0));
+        assert!(seg_hits_rect(pos2(0.0, 15.0), pos2(30.0, 15.0), r));
+        assert!(seg_hits_rect(pos2(12.0, 12.0), pos2(14.0, 14.0), r));
+        assert!(!seg_hits_rect(pos2(0.0, 0.0), pos2(30.0, 5.0), r));
+        assert!(!seg_hits_rect(pos2(0.0, 25.0), pos2(9.0, 40.0), r));
+        assert!(!seg_hits_rect(pos2(25.0, 0.0), pos2(25.0, 40.0), r));
     }
 
     /// Every triangle of the scene faces away from `mid`.

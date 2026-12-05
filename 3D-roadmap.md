@@ -68,6 +68,7 @@ every 3D pull request**: add the PR to the log, move finished items out of "Left
 | next | 3D interface plan, step 2: Home tab shows Sweep, Loft, Cone, Subtract, Intersect, Chamfer Edge |
 | next | 3D interface plan, step 3: middle double-click fits the model in a 3D view |
 | next | 3D interface plan, step 4a: hover highlight in the 3D view |
+| next | 3D interface plan, step 5: window and crossing selection in the 3D view (E7 in part) |
 
 ## Left to build
 
@@ -97,7 +98,7 @@ In order of priority. Letters refer to Appendix B.
 
 **3. Working in 3D (C, D, E)**
 - UCS command and tilted UCS (deferred to 3.1; a tilted UCS still draws in the World UCS), Dynamic UCS.
-- Point input on faces in the 3D view; perspective; several 3D viewports; window/crossing selection in 3D.
+- Point input on faces in the 3D view; perspective; several 3D viewports; lasso selection in 3D (window and crossing rectangles are done).
 - Sub-object selection (Ctrl+click), grips and Properties for solids, gizmo editing, LIST in 3D.
 - Text, mtext and hatches in 3D transforms; arrays with levels.
 
