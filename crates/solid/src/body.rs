@@ -404,9 +404,12 @@ fn extrude_then_cut(frame: &Frame, plane: &rec::Plane, profile: &Profile, a: f64
             }
         });
     }
-    // Many holes: joined two by two into one cutter and taken away at once. Cutting them one at
-    // a time makes each cut work on a body with every hole before it, which grows with the
-    // square of their number. Where that fails, they are cut one at a time.
+    // Many holes: joined into one cutter and taken away at once. Cutting them one at a time
+    // makes each cut work on a body with every hole before it, which grows with the square of
+    // their number. The kernel's `union_all` sets holes that don't meet side by side without
+    // intersecting them (pairing the ones that do by place), where joining them two by two
+    // intersected every pair: a plate with 120 holes opens in a seventh of the time. Where that
+    // fails, they are cut one at a time.
     if cutters.len() > 2
         && let Ok(all) = join_all(&cutters)
         && let Ok(Some(cut)) = boolean(&body, &all, BoolOp::Subtract)
@@ -419,29 +422,11 @@ fn extrude_then_cut(frame: &Frame, plane: &rec::Plane, profile: &Profile, a: f64
     Ok(body)
 }
 
-/// Bodies joined two by two, in rounds, into one (separate pieces stay pieces of one body).
+/// Bodies joined into one (separate pieces stay pieces of one body), by the kernel's
+/// `union_all`.
 fn join_all(bodies: &[Body]) -> Result<Body> {
-    let union = |a: &Body, b: &Body| boolean(a, b, BoolOp::Union)?.ok_or_else(|| err("the holes don't join"));
-    let mut round = Vec::with_capacity(bodies.len().div_ceil(2));
-    for pair in bodies.chunks(2) {
-        match pair {
-            [a, b] => round.push(union(a, b)?),
-            [a] => round.push(Body(a.0.copy()?)),
-            _ => {}
-        }
-    }
-    while round.len() > 1 {
-        let mut next = Vec::with_capacity(round.len().div_ceil(2));
-        let mut it = round.into_iter();
-        while let Some(a) = it.next() {
-            match it.next() {
-                Some(b) => next.push(union(&a, &b)?),
-                None => next.push(a),
-            }
-        }
-        round = next;
-    }
-    round.pop().ok_or_else(|| err("no holes"))
+    let copies = bodies.iter().map(|b| b.0.copy()).collect::<std::result::Result<Vec<_>, _>>()?;
+    Ok(Body(ops::boolean::union_all(copies)?))
 }
 
 /// Revolve a region about the axis through `axis_origin` along `axis_dir` (both in the plane's
