@@ -1379,7 +1379,9 @@ fn traced(surface: &RecSurface, domain: [[f64; 2]; 2], curve: &RecCurve, interva
     // Points at parameters `ts`, each from the one before; a span is split while its middle,
     // lifted, misses the edge by more than half the tolerance.
     let mut pts: Vec<(f64, [f64; 2])> = vec![(t0, uv0)];
-    let mut todo: Vec<f64> = (1..=16).rev().map(|k| t0 + (t1 - t0) * f64::from(k) / 16.0).collect();
+    // The last point is the interval's end exactly: `t0 + (t1 - t0)` can round past `t1`, and its
+    // knot would then come after the closing one.
+    let mut todo: Vec<f64> = (1..=16).rev().map(|k| if k == 16 { t1 } else { (t0 + (t1 - t0) * f64::from(k) / 16.0).min(t1) }).collect();
     while let Some(t) = todo.pop() {
         let (tp, uvp) = *pts.last()?;
         let p = edge.point(t)?;
@@ -1488,6 +1490,19 @@ mod traced_tests {
             let gap = ((s[0] - e[0]).powi(2) + (s[1] - e[1]).powi(2) + (s[2] - e[2]).powi(2)).sqrt();
             assert!(gap < tol, "{t}: {gap}");
         }
+    }
+
+    #[test]
+    fn the_traced_knots_stay_in_order_where_the_end_rounds() {
+        // 0.06 + (0.57 - 0.06) rounds to just past 0.57: the last knot came before the one ahead
+        // of it, and the record refused the pcurve ("unordered knots").
+        let (a, b) = (0.06_f64, 0.57_f64);
+        assert!(a + (b - a) > b);
+        let c = traced(&patch(), [[0.0, 1.0], [0.0, 1.0]], &diagonal(1.0), [a, b], 1e-6).unwrap();
+        let Curve2::Spline { knots, .. } = &c else { panic!("{c:?}") };
+        assert!(knots.windows(2).all(|w| w[0] <= w[1]), "{knots:?}");
+        assert_eq!(c.interval(), Some([a, b]));
+        assert!(solidcore_record::brep::check_curve2(&c, &mut solidcore_record::brep::Budget::input()).is_ok());
     }
 
     #[test]

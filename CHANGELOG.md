@@ -11,6 +11,9 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+### Fixed
+- Some STEP files with curved spline faces open again instead of being refused with "unordered knots".
+
 ### Improved
 - More STEP files open: solids whose edges miss their corners by a few microns are healed instead of refused, and a file that can't be opened says why.
 - More STEP files open: solids with curved spline faces whose edges the file gives no surface curves for are no longer refused, and assemblies keep parts they used to leave out.
