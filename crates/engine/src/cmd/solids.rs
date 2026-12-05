@@ -253,11 +253,17 @@ pub(crate) fn pick_edge(s: &Session, at: Vec3, dir: Vec3, hs: &[Handle]) -> Resu
 /// The point where the line of sight through `at` along `dir` first meets solid `so`'s faces
 /// (the face nearest the viewer), in drawing coordinates.
 pub(crate) fn pick_face(so: &Solid3d, at: Vec3, dir: Vec3) -> Option<Vec3> {
+    pick_face_hit(so, at, dir).map(|(q, _)| q)
+}
+
+/// [`pick_face`], and the unit normal of the face there, turned toward the viewer (out of the
+/// solid for a face seen from outside).
+pub(crate) fn pick_face_hit(so: &Solid3d, at: Vec3, dir: Vec3) -> Option<(Vec3, Vec3)> {
     let dir = dir.normalized();
     let (x, y) = view_axes(dir);
     let on = |q: Vec3| Vec2::new(q.dot(x), q.dot(y));
     let p = on(at);
-    let mut best: Option<(f64, Vec3)> = None;
+    let mut best: Option<(f64, Vec3, Vec3)> = None;
     for t in &so.look.triangles {
         let Some(local) = so.look.triangle(t) else { continue };
         let [a, b, c] = local.map(|q| so.world(q));
@@ -273,9 +279,13 @@ pub(crate) fn pick_face(so: &Solid3d, at: Vec3, dir: Vec3) -> Option<Vec3> {
         }
         let q = a + (b - a) * u + (c - a) * v;
         let depth = q.dot(dir);
-        if depth.is_finite() && best.is_none_or(|(bz, _)| depth < bz) {
-            best = Some((depth, q));
+        if depth.is_finite() && best.is_none_or(|(bz, ..)| depth < bz) {
+            let n = (b - a).cross(c - a);
+            if n.len() > 1e-300 {
+                let n = n.normalized();
+                best = Some((depth, q, if n.dot(dir) > 0.0 { -n } else { n }));
+            }
         }
     }
-    best.map(|(_, q)| q)
+    best.map(|(_, q, n)| (q, n))
 }

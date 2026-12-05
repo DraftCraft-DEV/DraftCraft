@@ -1657,6 +1657,7 @@
 	Align sweep object perpendicular to path before sweep	Aligner l'objet perpendiculairement à la trajectoire avant le balayage
 	Select cross sections in lofting order or	Sélectionnez les sections dans l'ordre du lissage ou
 	No solid face or closed area there.	Aucune face de solide ni zone fermée à cet endroit.
+	Look at it from the side to set the height with a click, or type the height.	Regardez de côté pour définir la hauteur d'un clic, ou saisissez la hauteur.
 	Export NC1 Plate (DSTV)...	Exporter une tôle NC1 (DSTV)...
 	NC1 Plate	Tôle NC1
 	DSTV steel part (NC1)	Pièce acier DSTV (NC1)

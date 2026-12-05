@@ -16,7 +16,7 @@ use super::super::machines::number;
 use super::super::{CommandSpec, bad, bool_or, f64_req};
 use super::edit::world_body;
 use super::loftsweep::{add_solid, planar};
-use super::{other, pick_face, point3, replace, sight, solid_kind, solids, translation};
+use super::{other, pick_face_hit, point3, replace, sight, solid_kind, solids, translation};
 use crate::{Accept, Input, Interactive, Prompt, Result, Session, Step};
 
 pub fn specs() -> Vec<CommandSpec> {
@@ -228,10 +228,61 @@ fn target_at(s: &Session, p: Vec2) -> Result<Option<Target>> {
     Ok(best.map(|(_, h)| Target::Area(h)))
 }
 
-/// PRESSPULL at the command line: click a face or inside a closed object, then give the height.
+/// Where a click on `target` hangs the line to pull along: a point on the face (or inside the
+/// area) and the unit normal to pull along, positive out of the solid.
+fn pull_line(s: &Session, target: Target, p: Vec2) -> Result<Option<(Vec3, Vec3)>> {
+    let (at, dir) = sight(s, p);
+    let dir = dir.normalized();
+    let d = s.doc()?;
+    match target {
+        Target::Face { solid, at: q } => {
+            let Some(EntityKind::Solid3d(so)) = d.entity(solid).map(|e| &e.kind) else { return Ok(None) };
+            Ok(pick_face_hit(so, q, dir).map(|(_, n)| (q, n)))
+        }
+        Target::Area(a) => {
+            let Some(e) = d.entity(a) else { return Ok(None) };
+            let Some(Ok((_, frame))) = planar(&e.kind, &e.common) else { return Ok(None) };
+            let n = frame.normal();
+            let den = dir.dot(n);
+            if den.abs() < 1e-12 {
+                return Ok(None);
+            }
+            let t = (frame.origin - at).dot(n) / den;
+            Ok(Some((at + dir * t, n)))
+        }
+    }
+}
+
+/// The distance along the line through `q` with unit direction `n` that lies nearest the line of
+/// sight through `at` with unit direction `dir`: how far a click on screen pulls. `None` when
+/// the view looks along `n`, where a click cannot tell how far.
+pub(super) fn height_along(at: Vec3, dir: Vec3, q: Vec3, n: Vec3) -> Option<f64> {
+    let b = dir.dot(n);
+    let r = at - q;
+    let den = 1.0 - b * b;
+    if den < 1e-4 {
+        return None;
+    }
+    let h = (n.dot(r) - b * dir.dot(r)) / den;
+    h.is_finite().then_some(h)
+}
+
+/// Pull what was clicked by `height`.
+fn pull_target(s: &mut Session, t: Target, height: f64) -> Result<()> {
+    s.all_or_nothing(|s| match t {
+        Target::Face { solid, at } => pull_face(s, solid, at, height),
+        Target::Area(a) => pull_area(s, a, height, false),
+    })?;
+    Ok(())
+}
+
+/// PRESSPULL at the command line: click a face or inside a closed object, then give the height
+/// by typing it or by clicking where the pulled face should end (seen from the side).
 #[derive(Default)]
 struct PressPullM {
     target: Option<Target>,
+    /// The line a click's height is measured along: its point and unit direction.
+    line: Option<(Vec3, Vec3)>,
 }
 
 impl Interactive for PressPullM {
@@ -241,26 +292,39 @@ impl Interactive for PressPullM {
     fn prompt(&self, _s: &Session) -> Prompt {
         match self.target {
             None => Prompt::new("Select object or bounded area", Accept::POINT),
-            Some(_) => Prompt::new("Specify extrusion height", Accept::NUMBER),
+            Some(_) => Prompt::new("Specify extrusion height", Accept::POINT_OR_NUMBER),
         }
     }
     fn input(&mut self, s: &mut Session, i: Input) -> Result<Step> {
         match (self.target, i) {
             (None, Input::Point(p)) => {
                 match target_at(s, p)? {
-                    Some(t) => self.target = Some(t),
+                    Some(t) => {
+                        self.line = pull_line(s, t, p)?;
+                        self.target = Some(t);
+                    }
                     None => s.echo("No solid face or closed area there."),
+                }
+                Ok(Step::Continue)
+            }
+            (Some(t), Input::Point(p)) => {
+                let (at, dir) = sight(s, p);
+                match self.line.and_then(|(q, n)| height_along(at, dir.normalized(), q, n)).filter(|h| h.abs() > 1e-9) {
+                    Some(h) => {
+                        pull_target(s, t, h)?;
+                        self.target = None;
+                        self.line = None;
+                    }
+                    None => s.echo("Look at it from the side to set the height with a click, or type the height."),
                 }
                 Ok(Step::Continue)
             }
             (Some(t), Input::Text(text)) => {
                 let h = number(&text).filter(|h| h.is_finite() && h.abs() > 1e-9).ok_or_else(|| other("Requires a height other than 0."))?;
-                s.all_or_nothing(|s| match t {
-                    Target::Face { solid, at } => pull_face(s, solid, at, h),
-                    Target::Area(a) => pull_area(s, a, h, false),
-                })?;
+                pull_target(s, t, h)?;
                 // AutoCAD repeats PRESSPULL: pick the next area or face.
                 self.target = None;
+                self.line = None;
                 Ok(Step::Continue)
             }
             (_, Input::Enter | Input::Cancel) => Ok(Step::Done),
