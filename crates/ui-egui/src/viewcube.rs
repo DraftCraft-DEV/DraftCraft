@@ -47,6 +47,19 @@ impl Layout {
         }
     }
 
+    /// The same layout moved by `by` (the 3D cube sits a little lower and further left).
+    #[cfg(feature = "solids")]
+    pub fn moved(self, by: egui::Vec2) -> Layout {
+        Layout {
+            center: self.center + by,
+            ring: self.ring,
+            face: self.face.translate(by),
+            home: self.home.translate(by),
+            pill: self.pill.translate(by),
+            bounds: self.bounds.translate(by),
+        }
+    }
+
     /// The part of the cube at `p` (not the pill, which is its own widget).
     pub fn part_at(&self, p: Pos2) -> Option<Part> {
         if self.home.contains(p) {
@@ -131,8 +144,12 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui, l: &Layout) {
     if let Some((id, params)) = action {
         let _ = app.run(id, params);
     }
-    // The UCS pill (painted by the canvas, wide enough for a cut-short UCS name) opens the
-    // coordinate-system menu.
+    pill(app, ui, l);
+}
+
+/// The UCS pill (painted by the canvas, wide enough for a cut-short UCS name): it opens the
+/// coordinate-system menu. Apart from [`show`] so the 3D cube drawn in the plan view keeps it.
+pub(crate) fn pill(app: &mut CadApp, ui: &mut egui::Ui, l: &Layout) {
     let pill = ui.interact(l.pill, ui.scope_id().with("viewcube_wcs"), Sense::click_and_drag()).on_hover_cursor(CursorIcon::PointingHand);
     let pill = pill.on_hover_text("Coordinate system");
     ucs_menu(app, egui::Popup::menu(&pill));
@@ -387,6 +404,7 @@ mod tests {
         assert!(l.bounds.contains_rect(l.home) && l.bounds.contains_rect(l.face));
     }
 
+    #[cfg(not(feature = "solids"))]
     #[test]
     fn viewcube_clicks_reach_the_cube_not_the_drawing() {
         let (mut app, ctx) = app_and_ctx();
@@ -412,6 +430,30 @@ mod tests {
         let empty = canvas(&app).center() + vec2(0.0, -300.0);
         click(&mut app, &ctx, empty, egui::PointerButton::Primary);
         assert!(app.session.pending_window.is_some(), "an empty-space click starts a selection window");
+    }
+
+    /// With 3D solids built in, the plan view shows the 3D cube turned to the top
+    /// (`canvas::view3d_overlay::plan_cube`) in place of the 2D cube: the top face's middle still
+    /// zooms to the extents, and Home enters a 3D view.
+    #[cfg(feature = "solids")]
+    #[test]
+    fn the_plan_cube_zooms_from_its_top_and_enters_3d_from_home() {
+        let (mut app, ctx) = app_and_ctx();
+        let r = canvas(&app);
+        // Where `view3d_overlay::Cube` puts the cube's middle, and its Home button.
+        let middle = pos2(r.right() - 100.0, r.top() + 100.0);
+        let home = middle + vec2(-62.0, -66.0);
+        let fitted = view(&app);
+        let _ = app.run("zoom.in", json!({}));
+        assert_ne!(view(&app), fitted);
+        click(&mut app, &ctx, middle, egui::PointerButton::Primary);
+        assert_eq!(view(&app), fitted, "the top face's middle zooms to extents");
+        assert!(app.session.view3d().is_none(), "and stays in the plan view");
+        assert!(app.session.pending_window.is_none(), "the click didn't start a selection window");
+        assert!(app.session.selection().is_empty());
+        click(&mut app, &ctx, home, egui::PointerButton::Primary);
+        assert!(app.session.view3d().is_some(), "Home enters a 3D view");
+        assert!(app.session.pending_window.is_none());
     }
 
     #[test]
@@ -502,6 +544,9 @@ mod tests {
         assert!(menu_shown(&ctx), "UCS icon menu");
         assert!(app.session.pending_window.is_none(), "the click stayed on the icon");
         let l = Layout::new(canvas(&app));
+        // With 3D solids built in, the plan view moves the cube (and its pill) a little.
+        #[cfg(feature = "solids")]
+        let l = if app.session.plan_as_view3d().is_some() { l.moved(vec2(-8.0, 18.0)) } else { l };
         click(&mut app, &ctx, l.pill.center(), egui::PointerButton::Primary);
         assert!(menu_shown(&ctx), "WCS menu");
         assert!(app.session.pending_window.is_none());
