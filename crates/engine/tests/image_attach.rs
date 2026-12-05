@@ -85,8 +85,8 @@ fn a_file_is_found_next_to_the_drawing_and_loaded_again_on_open() {
     std::fs::write(&host, draftcraft_io::write(&Drawing::new_metric(), "host.dxf").unwrap()).unwrap();
     let mut s = Session::new();
     open(&mut s, &host);
-    let r = s.execute("imageattach", &json!({ "path": "map.png" })).unwrap();
-    assert_eq!(r["size"], json!([1.0, 0.5]), "one drawing unit wide by default");
+    let r = s.execute("imageattach", &json!({ "path": "map.png", "scale": 1 })).unwrap();
+    assert_eq!(r["size"], json!([1.0, 0.5]), "one drawing unit wide at scale 1");
     s.execute("qsave", &json!({})).unwrap();
 
     // Reopened: the pixels come back from the file.
@@ -116,6 +116,39 @@ fn a_file_is_found_next_to_the_drawing_and_loaded_again_on_open() {
     assert!(s.log.iter().any(|l| l.contains("map.png")), "{:?}", s.log);
     assert_eq!(listed(&mut s)[0]["status"], "Not loaded");
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// An image attached without a size fills most of the view and sits in its middle, whatever the
+/// drawing's scale: at one unit wide (the old default) it was a dot in a plan drawn in millimetres,
+/// and the Attach Image dialog seemed to do nothing (a user's report, 3.0.0).
+#[test]
+fn an_image_without_a_size_fits_the_view() {
+    hooks();
+    let mut s = Session::new();
+    s.new_drawing(true);
+    s.execute("view.set", &json!({ "center": [5000, 2000], "height": 3000 })).unwrap();
+    let data = base64_encode(&png());
+    let r = s.execute("imageattach", &json!({ "path": "a.png", "data": data })).unwrap();
+    // A 4 x 2 image: as wide as the fitted box allows (0.8 of the view's height), half as high.
+    assert_eq!(r["size"], json!([2400.0, 1200.0]));
+    let i = &images(&s)[0];
+    let (w, h) = (2400.0, 1200.0);
+    assert!((i.insert.x - (5000.0 - w / 2.0)).abs() < 1e-9 && (i.insert.y - (2000.0 - h / 2.0)).abs() < 1e-9, "{:?}", i.insert);
+
+    // Given a corner, it keeps it and still fits; `fit: true` fits even with a scale.
+    let r = s.execute("imageattach", &json!({ "path": "a.png", "at": [0, 0] })).unwrap();
+    assert_eq!(r["size"], json!([2400.0, 1200.0]));
+    assert_eq!(images(&s)[1].insert.x, 0.0);
+    let r = s.execute("imageattach", &json!({ "path": "a.png", "scale": 3, "fit": true })).unwrap();
+    assert_eq!(r["size"], json!([2400.0, 1200.0]));
+
+    // A tall image is held by the box's height (0.6 of the view's), turned or not.
+    let tall = draftcraft_io::raster::encode_png(&Raster::new(1, 3, vec![9; 12]).unwrap()).unwrap();
+    let r = s.execute("imageattach", &json!({ "path": "tall.png", "data": base64_encode(&tall) })).unwrap();
+    assert_eq!(r["size"], json!([600.0, 1800.0]));
+    let r = s.execute("imageattach", &json!({ "path": "tall.png", "rotation": 90 })).unwrap();
+    let size: Vec<f64> = r["size"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();
+    assert!((size[0] - 800.0).abs() < 1e-6 && (size[1] - 2400.0).abs() < 1e-6, "turned, its height lies along the view's width: {size:?}");
 }
 
 #[test]

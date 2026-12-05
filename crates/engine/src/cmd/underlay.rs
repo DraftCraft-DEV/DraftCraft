@@ -39,8 +39,9 @@ pub fn specs() -> Vec<CommandSpec> {
         CommandSpec::new("pdfattach", "PDF Underlay...", run_pdfattach).alias(&["pdfat"]).menu(&["Insert", "PDF Underlay..."]).params(
             "{path: PDF file (saved as given; a relative path is relative to this drawing's folder), data?: base64 file contents (instead of \
              reading `path`), page?: number from 1 (default 1), at?: [x,y] lower-left corner (default 0,0), scale?: drawing units per inch \
-             (default: the drawing's insertion units, 25.4 for millimetres), rotation? (degrees), name?} → {name, handle, path, page, pages, \
-             size: [w, h] in drawing units}",
+             (default: the drawing's insertion units, 25.4 for millimetres), fit?: true (instead of `scale`: the page fills most of the \
+             current view, centred in it unless `at` is given), rotation? (degrees), name?} → {name, handle, path, page, pages, size: [w, h] \
+             in drawing units}",
         ),
         CommandSpec::new("pdfimport", "PDF Import", run_pdfimport).menu(&["Insert", "PDF Import"]).params(
             "{handle?: hex of a PDF underlay (imports the page it shows, where it is; `keep?: false` also removes the underlay), \
@@ -172,6 +173,14 @@ pub(crate) fn run_pdfattach(s: &mut Session, p: &Value) -> Result<Value> {
     remember_pdf_bytes(s, &path, &bytes);
     let pages = (hooks.pages)(&bytes).map_err(|e| bad(ATTACH, format!("{path}: {e}")))?;
     let &(w, h) = pages.get(index).ok_or_else(|| bad(ATTACH, format!("{path} has {} page(s)", pages.len())))?;
+    let (at, scale) = if p.get("fit").and_then(Value::as_bool).unwrap_or(false) {
+        let (centred, width) =
+            super::image::fit_in_view(s, w, h, rotation).ok_or_else(|| bad(ATTACH, "the page would be too small or too large to draw"))?;
+        let at = if p.get("at").is_some() { at } else { centred };
+        (at, width / w * POINTS_PER_INCH)
+    } else {
+        (at, scale)
+    };
     let point = scale / POINTS_PER_INCH;
     let u = Vec2::from_angle(rotation) * point;
     if !(point.is_normal() && (point * w.max(h)).is_finite()) {
