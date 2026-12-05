@@ -6,7 +6,7 @@
 //! the edges and silhouettes a viewer sees, tested against the faces in front of them.
 //!
 //! Input here: the wheel zooms, the middle button pans, Shift + middle button orbits (and the
-//! left button while 3DORBIT runs). A click picks the front-most solid (or a 2D object) for a
+//! left button while 3DORBIT runs); a double click of the middle button fits the model. A click picks the front-most solid (or a 2D object) for a
 //! selection prompt or the selection, and a point on the XY plane for a point prompt.
 
 use std::collections::HashMap;
@@ -658,6 +658,11 @@ pub(super) fn show(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, resp: &egui:
                 v = p;
             }
         }
+    }
+    // A double click of the middle button fits the model in the view, as in the plan view.
+    if inside && ui.input(|i| i.pointer.button_double_clicked(egui::PointerButton::Middle)) {
+        let _ = app.run("zoom.extents", serde_json::json!({}));
+        v = app.session.view3d().unwrap_or(v);
     }
     if app.session.view3d() != Some(v) {
         app.session.set_view3d(Some(v));
