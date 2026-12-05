@@ -21,6 +21,7 @@ draftcraft-doc = { path = "crates/doc" }
 draftcraft-constraints = { path = "crates/constraints" }
 draftcraft-fonts = { path = "crates/fonts" }
 draftcraft-render = { path = "crates/render" }
+draftcraft-ribbon = { path = "crates/ribbon" }
 draftcraft-io = { path = "crates/io" }
 draftcraft-engine = { path = "crates/engine" }
 draftcraft-ui-egui = { path = "crates/ui-egui" }

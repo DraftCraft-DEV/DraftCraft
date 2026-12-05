@@ -1488,6 +1488,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "draftcraft-ribbon"
+version = "3.0.0"
+
+[[package]]
 name = "draftcraft-setup"
 version = "3.0.0"
 dependencies = [
@@ -1523,6 +1527,7 @@ dependencies = [
  "draftcraft-fonts",
  "draftcraft-geom",
  "draftcraft-render",
+ "draftcraft-ribbon",
  "egui",
  "egui-wgpu",
  "egui_extras",

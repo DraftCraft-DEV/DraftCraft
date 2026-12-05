@@ -15,6 +15,7 @@ draftcraft-geom = { workspace = true }
 draftcraft-color = { workspace = true }
 draftcraft-doc = { workspace = true }
 draftcraft-render = { workspace = true }
+draftcraft-ribbon = { workspace = true }
 draftcraft-engine = { workspace = true }
 draftcraft-fonts = { workspace = true }
 craft-window = { workspace = true }
@@ -31,7 +32,7 @@ web-time = { workspace = true }
 
 [features]
 # 3D solids (docs/solids.md): off by default; without it nothing changes.
-solids = ["draftcraft-engine/solids"]
+solids = ["draftcraft-engine/solids", "draftcraft-ribbon/solids"]
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 craft-update = { workspace = true }
