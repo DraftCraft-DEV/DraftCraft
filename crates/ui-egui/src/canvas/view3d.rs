@@ -40,6 +40,8 @@ struct Tri {
     /// Outward unit normal (zero for a degenerate triangle).
     n: Vec3,
     solid: u32,
+    /// Which face of its solid the triangle is part of (`u32::MAX`: not known).
+    face: u32,
 }
 
 /// What a solid draws in: its colour, whether colour 7 follows the background.
@@ -239,7 +241,7 @@ impl Scene {
                     let p = so.world_triangle(local);
                     let n = (p[1] - p[0]).cross(p[2] - p[0]).normalized();
                     let Ok(ti) = u32::try_from(scene.tris.len()) else { break };
-                    scene.tris.push(Tri { p, n, solid: index });
+                    scene.tris.push(Tri { p, n, solid: index, face: *face });
                     snap_faces.push((p, *face));
                     for (i, j) in [(0, 1), (1, 2), (2, 0)] {
                         let (a, b) = (quant(p[i]), quant(p[j]));
@@ -372,7 +374,7 @@ impl Scene {
                     break;
                 }
                 let n = (p[1] - p[0]).cross(p[2] - p[0]).normalized();
-                self.tris.push(Tri { p: *p, n, solid });
+                self.tris.push(Tri { p: *p, n, solid, face: u32::MAX });
             }
         }
     }
@@ -693,6 +695,46 @@ pub(super) fn show(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, resp: &egui:
             egui::FontId::proportional(12.0),
             color,
         );
+    }
+
+    // ---- what a click would do: the face PRESSPULL would pick, the rubber band of the command ----
+    let presspull = app.session.running.as_ref().is_some_and(|r| r.id == "presspull");
+    if presspull
+        && inside
+        && app.session.current_prompt().is_some_and(|p| p.accept.point && !p.accept.number)
+        && let (Some(at), Some(occ)) = (hover, painted.occ.as_deref())
+        && let Some((_, i)) = occ.nearest(at)
+        && let Some(hit) = scene.tris.get(i as usize)
+        && hit.face != u32::MAX
+    {
+        // Every triangle of the face under the cursor, over the faces drawn.
+        let mut mesh = Mesh::default();
+        for tri in scene.tris.iter().filter(|q| q.solid == hit.solid && q.face == hit.face) {
+            add_tri(&mut mesh, tri.p.map(|p| pr.screen(p)), Color32::from_rgba_unmultiplied(0x4d, 0xa3, 0xff, 110));
+        }
+        painter.add(Shape::mesh(mesh));
+    }
+    if wants_point
+        && inside
+        && !orbiting_cmd
+        && let Some(at) = hover
+    {
+        // The command's rubber band (the lines of it: PRESSPULL's ghost of the pulled face), for the
+        // point a click here would give, at the height of a snapped point.
+        let (xy, z) = match snapped {
+            Some(s) => (Some(s.p.xy()), Some(s.p.z)),
+            None => (v.on_xy(pr.plane(at)), None),
+        };
+        if let Some(xy) = xy {
+            app.session.point_z = z;
+            let ghost = app.session.preview(xy);
+            app.session.point_z = None;
+            for e in &ghost {
+                if let EntityKind::Line(l) = &e.kind {
+                    painter.line_segment([pr.screen(l.a), pr.screen(l.b)], Stroke::new(1.5, t.accent));
+                }
+            }
+        }
     }
 
     // ---- clicks ----

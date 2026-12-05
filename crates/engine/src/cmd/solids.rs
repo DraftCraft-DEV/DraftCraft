@@ -259,12 +259,17 @@ pub(crate) fn pick_face(so: &Solid3d, at: Vec3, dir: Vec3) -> Option<Vec3> {
 /// [`pick_face`], and the unit normal of the face there, turned toward the viewer (out of the
 /// solid for a face seen from outside).
 pub(crate) fn pick_face_hit(so: &Solid3d, at: Vec3, dir: Vec3) -> Option<(Vec3, Vec3)> {
+    pick_tri(so, at, dir).map(|(_, q, n)| (q, n))
+}
+
+/// [`pick_face_hit`], and which triangle of the solid's mesh was hit.
+fn pick_tri(so: &Solid3d, at: Vec3, dir: Vec3) -> Option<(usize, Vec3, Vec3)> {
     let dir = dir.normalized();
     let (x, y) = view_axes(dir);
     let on = |q: Vec3| Vec2::new(q.dot(x), q.dot(y));
     let p = on(at);
-    let mut best: Option<(f64, Vec3, Vec3)> = None;
-    for t in &so.look.triangles {
+    let mut best: Option<(f64, usize, Vec3, Vec3)> = None;
+    for (ti, t) in so.look.triangles.iter().enumerate() {
         let Some(local) = so.look.triangle(t) else { continue };
         let [a, b, c] = local.map(|q| so.world(q));
         let (a2, b2, c2) = (on(a), on(b), on(c));
@@ -283,9 +288,51 @@ pub(crate) fn pick_face_hit(so: &Solid3d, at: Vec3, dir: Vec3) -> Option<(Vec3, 
             let n = (b - a).cross(c - a);
             if n.len() > 1e-300 {
                 let n = n.normalized();
-                best = Some((depth, q, if n.dot(dir) > 0.0 { -n } else { n }));
+                best = Some((depth, ti, q, if n.dot(dir) > 0.0 { -n } else { n }));
             }
         }
     }
-    best.map(|(_, q, n)| (q, n))
+    best.map(|(_, ti, q, n)| (ti, q, n))
+}
+
+/// The outline of the face of `so` seen along the line of sight through `at`: the mesh edges that
+/// border it (one triangle of the face beside them) and the outline's distinct corners, in
+/// drawing coordinates, both capped. Empty where no face is seen.
+pub(crate) fn face_outline(so: &Solid3d, at: Vec3, dir: Vec3) -> (Vec<(Vec3, Vec3)>, Vec<Vec3>) {
+    const MAX_EDGES: usize = 400;
+    const MAX_CORNERS: usize = 64;
+    let Some((hit, ..)) = pick_tri(so, at, dir) else { return (Vec::new(), Vec::new()) };
+    let face = so.look.tri_face.get(hit).copied().filter(|f| *f != u32::MAX);
+    // Corners welded by position; `+ 0.0` turns -0.0 into 0.0 so both weld.
+    let key = |p: Vec3| [((p.x * 1e7).round() + 0.0).to_bits(), ((p.y * 1e7).round() + 0.0).to_bits(), ((p.z * 1e7).round() + 0.0).to_bits()];
+    let mut edges: std::collections::HashMap<([u64; 3], [u64; 3]), (Vec3, Vec3, u32)> = std::collections::HashMap::new();
+    for (i, t) in so.look.triangles.iter().enumerate() {
+        let same = match face {
+            Some(f) => so.look.tri_face.get(i) == Some(&f),
+            None => i == hit,
+        };
+        if !same {
+            continue;
+        }
+        let Some(local) = so.look.triangle(t) else { continue };
+        let p = local.map(|q| so.world(q));
+        for (a, b) in [(0, 1), (1, 2), (2, 0)] {
+            let (ka, kb) = (key(p[a]), key(p[b]));
+            let k = if ka < kb { (ka, kb) } else { (kb, ka) };
+            edges.entry(k).or_insert((p[a], p[b], 0)).2 += 1;
+        }
+    }
+    let outline: Vec<(Vec3, Vec3)> = edges.values().filter(|e| e.2 == 1).map(|e| (e.0, e.1)).take(MAX_EDGES).collect();
+    let mut seen = std::collections::HashSet::new();
+    let mut corners: Vec<Vec3> = Vec::new();
+    for (a, b) in &outline {
+        for p in [*a, *b] {
+            if seen.insert(key(p)) {
+                corners.push(p);
+            }
+        }
+    }
+    let step = corners.len() / MAX_CORNERS + 1;
+    let corners = corners.into_iter().step_by(step).collect();
+    (outline, corners)
 }

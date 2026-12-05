@@ -710,3 +710,31 @@ fn presspull_height_from_a_click() {
     s.input(crate::Input::Point(Vec2::new(5.0, 13.0))).unwrap(); // 3 above it
     assert!(near(solid(&s, &bx).volume, 800.0, 1e-6), "{}", solid(&s, &bx).volume);
 }
+
+#[test]
+fn presspull_previews_where_the_face_will_be() {
+    use draftcraft_geom::Vec2;
+    let dir = Vec3::new(0.0, 1.0, -1.0).normalized();
+    let mut s = Session::new();
+    let r = s.execute("rectang", &json!({"p1": [0, 0], "p2": [10, 10]})).unwrap();
+    s.execute("presspull", &json!({"handle": h(&r), "height": 5})).unwrap();
+    let v = crate::view3d::View3d::new(dir, Vec2::new(5.0, 5.0), 40.0, crate::view3d::VisualStyle::Wireframe).unwrap();
+    s.set_view3d(Some(v));
+    s.start("presspull").unwrap();
+    s.input(crate::Input::Point(Vec2::new(5.0, 10.0))).unwrap(); // the top face
+    // The cursor 3 above the face: the pull runs from (5, 5, 5) to (5, 5, 8), and the face's outline
+    // and corner edges come with it.
+    let lines: Vec<(Vec3, Vec3)> = s
+        .preview(Vec2::new(5.0, 13.0))
+        .iter()
+        .filter_map(|e| match &e.kind {
+            EntityKind::Line(l) => Some((l.a, l.b)),
+            _ => None,
+        })
+        .collect();
+    assert!(lines.len() >= 7, "{}", lines.len());
+    let near = |p: Vec3, q: Vec3| (p - q).len() < 1e-6;
+    let (from, to) = (Vec3::new(5.0, 5.0, 5.0), Vec3::new(5.0, 5.0, 8.0));
+    assert!(lines.iter().any(|(a, b)| near(*a, from) && near(*b, to)), "the pull: {lines:?}");
+    assert!(lines.iter().any(|(a, b)| (a.z - 8.0).abs() < 1e-6 && (b.z - 8.0).abs() < 1e-6), "the outline at the new height");
+}

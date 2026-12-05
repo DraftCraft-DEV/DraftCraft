@@ -12,9 +12,11 @@ How to write it (see AGENTS.md):
 ## Unreleased
 
 ### Improved
+- The ViewCube is half as big again, so its faces, edges and corners are easier to click and drag.
 - 3DROTATE: a click now gives the angle about any axis, not only Z: pick the axis, then click where the rotated side should point (in a 3D view, on the plane square to the axis).
 - The ViewCube now also works in the plan view: click a face, edge or corner to enter that 3D view, or drag it to orbit out of the plan. Its top face still zooms to the extents.
 - PRESSPULL: after you click a face or a closed area, click where the new face should end (in a 3D view seen from the side) instead of typing the height; 3D snaps work for it, and typing a height still does.
+- PRESSPULL in a 3D view: the face under the cursor lights up, and after you click it a ghost of the pulled face follows the cursor so you see the new height before you click.
 
 ### Fixed
 - The web version opens again: since 2.2.5 it showed only a blank page.
