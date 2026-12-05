@@ -9,7 +9,7 @@ every 3D pull request**: add the PR to the log, move finished items out of "Left
   works is `docs/solids.md`; the rules are `AGENTS.md` (they outrank both).
 - **Each pull request carries this file updated as if it were merged**, so every PR replaces the same
   document and the newest merged one is the record.
-- Last updated: 5 Dec 2026, with PR #107.
+- Last updated: 5 Dec 2026, with the PRESSPULL feedback PR.
 
 ## Where we are
 
@@ -328,7 +328,7 @@ All need the checklist of section 2.
   Kernel: `sweep_placed` / `sweep_controlled`, `screw_sweep` for helices.
 - **LOFT** (cross sections, Guides, Path, Cross sections only with ruled/smooth/normal/draft settings; open
   sections → surface). Kernel: `loft`, `loft_rails`, `loft_to_point`, `loft_blend`.
-- **PRESSPULL** (click inside a bounded area or on a face; extrude/cut by dragging or typing; multiple).
+- **PRESSPULL** (click inside a bounded area or on a face; extrude/cut by dragging or typing; multiple). In a 3D view the face under the cursor highlights and a ghost of the pulled face follows the cursor.
   Needs face picking (D1) and the "bounded area" detection that BOUNDARY/HATCH already do in 2D.
 - **THICKEN** (surface → solid). Kernel: `thicken`. Needs surfaces (A10).
 - **EXTRUDE** missing options: Direction, Path, Mode (solid/surface), extrude of faces; extrude of open
