@@ -88,7 +88,9 @@ and AP242). The plan and its reasons are in `STEP-SUPPORT.md` at the repository 
 
 - **Reading** (`draftcraft_solid::step::read_step`): solidcore's Part 21 parser and STEP topology reader make
   each solid, with the file's pcurves where it has them and the kernel's fit where not (the ACIS translator's
-  trims, `acis::file_trims`). The module then walks the product structure: product definitions, their shape
+  trims, `acis::file_trims`). Where the kernel has no fit (a spline edge on a spline surface), the edge is traced
+  on the surface (`traced` in `acis/read.rs`: its points found by Newton steps, more of them where the lifted
+  pcurve strays past half the tolerance) and the kernel is asked again; faces it could do itself are untouched. The module then walks the product structure: product definitions, their shape
   representations and the representations linked to them, component occurrences with their placements
   (`rep_1` is normally the component; crossed items are recognised by which representation lists them), mapped
   items, units (bodies come in millimetres) and colours (`STYLED_ITEM`, `COLOUR_RGB` and AP214's predefined

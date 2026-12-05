@@ -18,6 +18,7 @@ use serde_json::Value;
 use solidcore_ops as ops;
 use solidcore_ops::pcurve::{EdgeUse, TrimFace, Trims};
 use solidcore_record::brep::Curve2;
+use solidcore_record::brep::{Curve as RecCurve, Surface as RecSurface};
 use solidcore_step::geom::{BSplineCurve, BSplineSurface, Curve, CurveForm, KnotSpec, Logical, P3, Placement, Surface, SurfaceForm};
 use solidcore_step::p21::Param;
 use solidcore_step::write::{GeomWriter, Writer};
@@ -1266,8 +1267,144 @@ impl Trims for Kernel {
             }
             loops.push(uses);
         }
+        let first = solidcore_ops::pcurve::pcurves_within(surface, &loops, face.tolerance, Some(face.domain));
+        let Err(refused) = first else { return first.map_err(|e| e.to_string()) };
+        // The kernel has no exact pcurve of a spline edge on a spline surface. Where neither the
+        // file nor ACIS gives one, each such use gets one traced on the surface (`traced`), and
+        // the kernel is asked again; the faces it could do itself are never touched.
+        if !matches!(surface, RecSurface::Spline { .. } | RecSurface::RationalSpline { .. }) {
+            return Err(refused.to_string());
+        }
+        let mut traced_curves: Vec<Vec<Option<Curve2>>> = Vec::with_capacity(loops.len());
+        let mut any = false;
+        for l in &loops {
+            let mut row = Vec::with_capacity(l.len());
+            for u in l {
+                let spline_edge = matches!(u.curve, RecCurve::Spline { .. } | RecCurve::RationalSpline { .. });
+                let tc = if u.given.is_none() && spline_edge {
+                    traced(surface, face.domain, u.curve, u.interval, face.tolerance.max(u.tolerance))
+                } else {
+                    None
+                };
+                any |= tc.is_some();
+                row.push(tc);
+            }
+            traced_curves.push(row);
+        }
+        if !any {
+            return Err(refused.to_string());
+        }
+        let loops: Vec<Vec<EdgeUse<'_>>> = loops
+            .iter()
+            .zip(&traced_curves)
+            .map(|(l, t)| l.iter().zip(t).map(|(u, tc)| EdgeUse { given: u.given.or(tc.as_ref()), ..*u }).collect())
+            .collect();
         solidcore_ops::pcurve::pcurves_within(surface, &loops, face.tolerance, Some(face.domain)).map_err(|e| e.to_string())
     }
+}
+
+/// Most points of one traced pcurve.
+const MAX_TRACE_POINTS: usize = 4096;
+/// Newton steps for one point on the surface.
+const MAX_NEWTON_STEPS: usize = 40;
+
+/// The point of `surface` nearest `p`, from `guess`, within `domain`: Gauss-Newton on the
+/// surface's points, its derivatives by differences. `None` where it doesn't settle on the
+/// surface.
+fn on_surface(surface: &RecSurface, domain: [[f64; 2]; 2], p: P3, guess: [f64; 2]) -> Option<([f64; 2], f64)> {
+    let span = [domain[0][1] - domain[0][0], domain[1][1] - domain[1][0]];
+    if !(span[0] > 0.0 && span[1] > 0.0 && span.iter().all(|x| x.is_finite())) {
+        return None;
+    }
+    let clamp = |uv: [f64; 2]| [uv[0].clamp(domain[0][0], domain[0][1]), uv[1].clamp(domain[1][0], domain[1][1])];
+    let sub = |a: P3, b: P3| [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+    let dot = |a: P3, b: P3| a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    let mut uv = clamp(guess);
+    for _ in 0..MAX_NEWTON_STEPS {
+        let h = [span[0] * 1e-7, span[1] * 1e-7];
+        // Differences taken inward at the box's edges.
+        let du = if uv[0] + h[0] <= domain[0][1] { h[0] } else { -h[0] };
+        let dv = if uv[1] + h[1] <= domain[1][1] { h[1] } else { -h[1] };
+        let pts = solidcore_ops::pcurve::surface_points(surface, &[uv, [uv[0] + du, uv[1]], [uv[0], uv[1] + dv]])?;
+        let (s, su, sv) = (*pts.first()?, *pts.get(1)?, *pts.get(2)?);
+        let su = sub(su, s).map(|x| x / du);
+        let sv = sub(sv, s).map(|x| x / dv);
+        let r = sub(p, s);
+        let (a, b, c) = (dot(su, su), dot(su, sv), dot(sv, sv));
+        let (g0, g1) = (dot(su, r), dot(sv, r));
+        let det = a * c - b * b;
+        if !(det.is_finite() && det.abs() > 1e-300) {
+            return None;
+        }
+        let step = [(c * g0 - b * g1) / det, (a * g1 - b * g0) / det];
+        let next = clamp([uv[0] + step[0], uv[1] + step[1]]);
+        let moved = ((next[0] - uv[0]) / span[0]).abs().max(((next[1] - uv[1]) / span[1]).abs());
+        uv = next;
+        if moved < 1e-13 {
+            break;
+        }
+    }
+    let s = *solidcore_ops::pcurve::surface_points(surface, &[uv])?.first()?;
+    let r = sub(p, s);
+    (uv[0].is_finite() && uv[1].is_finite()).then_some((uv, dot(r, r).sqrt()))
+}
+
+/// The pcurve of a spline edge on a spline surface, traced: the edge's points found on the
+/// surface, more of them where the lifted pcurve strays, until it is within `tolerance` of the
+/// edge everywhere it is checked; a polyline in (u, v) on the edge's own parameter. `None`
+/// where a point isn't on the surface within the tolerance, or past `MAX_TRACE_POINTS`.
+fn traced(surface: &RecSurface, domain: [[f64; 2]; 2], curve: &RecCurve, interval: [f64; 2], tolerance: f64) -> Option<Curve2> {
+    let edge = solidcore_ops::pcurve::EdgePointEval::new(curve)?;
+    let [t0, t1] = interval;
+    if !(t0.is_finite() && t1.is_finite() && t1 > t0 && tolerance.is_finite() && tolerance > 0.0) {
+        return None;
+    }
+    // The first point: the best of a coarse grid, then Newton.
+    let p0 = edge.point(t0)?;
+    let n = 12usize;
+    let grid: Vec<[f64; 2]> = (0..=n)
+        .flat_map(|i| (0..=n).map(move |j| (i, j)))
+        .map(|(i, j)| {
+            let (fi, fj) = (i as f64 / n as f64, j as f64 / n as f64);
+            [domain[0][0] + fi * (domain[0][1] - domain[0][0]), domain[1][0] + fj * (domain[1][1] - domain[1][0])]
+        })
+        .collect();
+    let gp = solidcore_ops::pcurve::surface_points(surface, &grid)?;
+    let d2 = |a: P3, b: P3| (a[0] - b[0]).powi(2) + (a[1] - b[1]).powi(2) + (a[2] - b[2]).powi(2);
+    let seed = grid.iter().zip(&gp).min_by(|x, y| d2(*x.1, p0).total_cmp(&d2(*y.1, p0))).map(|(uv, _)| *uv)?;
+    let (uv0, gap) = on_surface(surface, domain, p0, seed)?;
+    if gap > tolerance {
+        return None;
+    }
+    // Points at parameters `ts`, each from the one before; a span is split while its middle,
+    // lifted, misses the edge by more than half the tolerance.
+    let mut pts: Vec<(f64, [f64; 2])> = vec![(t0, uv0)];
+    let mut todo: Vec<f64> = (1..=16).rev().map(|k| t0 + (t1 - t0) * f64::from(k) / 16.0).collect();
+    while let Some(t) = todo.pop() {
+        let (tp, uvp) = *pts.last()?;
+        let p = edge.point(t)?;
+        let (uv, gap) = on_surface(surface, domain, p, uvp)?;
+        if gap > tolerance {
+            return None;
+        }
+        let tm = 0.5 * (tp + t);
+        let mid = [0.5 * (uvp[0] + uv[0]), 0.5 * (uvp[1] + uv[1])];
+        let lifted = *solidcore_ops::pcurve::surface_points(surface, &[mid])?.first()?;
+        if d2(lifted, edge.point(tm)?).sqrt() > 0.5 * tolerance && t - tp > (t1 - t0) * 1e-9 {
+            todo.push(t);
+            todo.push(tm);
+        } else {
+            pts.push((t, uv));
+        }
+        if pts.len() + todo.len() > MAX_TRACE_POINTS {
+            return None;
+        }
+    }
+    let mut knots = Vec::with_capacity(pts.len() + 2);
+    knots.push(t0);
+    knots.extend(pts.iter().map(|(t, _)| *t));
+    knots.push(t1);
+    Some(Curve2::Spline { knots, points: pts.into_iter().map(|(_, uv)| uv).collect() })
 }
 
 /// Which body of the data a STEP solid (one lump) comes from, and the mirror its body's
@@ -1315,4 +1452,51 @@ fn to_bodies(v: &Value, mm: f64) -> Result<Vec<Body>> {
         return Err(err("the ACIS data holds no solid"));
     }
     Ok(out.into_iter().map(|(_, b)| b).collect())
+}
+
+#[cfg(test)]
+mod traced_tests {
+    use super::*;
+
+    /// The twisted patch z = u v over the unit square, as a bilinear spline.
+    fn patch() -> RecSurface {
+        RecSurface::Spline {
+            u_knots: vec![0.0, 0.0, 1.0, 1.0],
+            v_knots: vec![0.0, 0.0, 1.0, 1.0],
+            points: vec![vec![[0.0, 0.0, 0.0], [0.0, 1.0, 0.0]], vec![[1.0, 0.0, 0.0], [1.0, 1.0, 1.0]]],
+        }
+    }
+
+    /// Its diagonal, u = v = t: x = y = t, z = t², a quadratic spline on [0, 1].
+    fn diagonal(scale: f64) -> RecCurve {
+        RecCurve::Spline { knots: vec![0.0, 0.0, 0.0, scale, scale, scale], points: vec![[0.0, 0.0, 0.0], [0.5, 0.5, 0.0], [1.0, 1.0, 1.0]] }
+    }
+
+    #[test]
+    fn a_spline_edge_on_a_spline_surface_is_traced_on_its_own_parameter() {
+        let tol = 1e-6;
+        // On [0, 2] the edge's parameter is twice the surface's: the pcurve is (t/2, t/2).
+        let c = traced(&patch(), [[0.0, 1.0], [0.0, 1.0]], &diagonal(2.0), [0.0, 2.0], tol).unwrap();
+        assert_eq!(c.interval(), Some([0.0, 2.0]));
+        let edge = solidcore_ops::pcurve::EdgePointEval::new(&diagonal(2.0)).unwrap();
+        for k in 0..=200 {
+            let t = 2.0 * f64::from(k) / 200.0;
+            let uv = solidcore_ops::pcurve::eval(&c, t).unwrap();
+            assert!((uv[0] - t / 2.0).abs() < 1e-3 && (uv[1] - t / 2.0).abs() < 1e-3, "{t}: {uv:?}");
+            let s = solidcore_ops::pcurve::surface_points(&patch(), &[uv]).unwrap()[0];
+            let e = edge.point(t).unwrap();
+            let gap = ((s[0] - e[0]).powi(2) + (s[1] - e[1]).powi(2) + (s[2] - e[2]).powi(2)).sqrt();
+            assert!(gap < tol, "{t}: {gap}");
+        }
+    }
+
+    #[test]
+    fn an_edge_off_the_surface_is_not_traced() {
+        let off = RecCurve::Spline { knots: vec![0.0, 0.0, 1.0, 1.0], points: vec![[0.0, 0.0, 1.0], [1.0, 1.0, 2.0]] };
+        assert!(traced(&patch(), [[0.0, 1.0], [0.0, 1.0]], &off, [0.0, 1.0], 1e-6).is_none());
+        // Hostile input: no interval, no tolerance, no domain.
+        assert!(traced(&patch(), [[0.0, 1.0], [0.0, 1.0]], &diagonal(1.0), [1.0, 1.0], 1e-6).is_none());
+        assert!(traced(&patch(), [[0.0, 1.0], [0.0, 1.0]], &diagonal(1.0), [0.0, 1.0], f64::NAN).is_none());
+        assert!(traced(&patch(), [[0.0, 0.0], [0.0, 1.0]], &diagonal(1.0), [0.0, 1.0], 1e-6).is_none());
+    }
 }
