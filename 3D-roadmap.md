@@ -68,6 +68,7 @@ every 3D pull request**: add the PR to the log, move finished items out of "Left
 | next | 3D interface plan, step 2: Home tab shows Sweep, Loft, Cone, Subtract, Intersect, Chamfer Edge |
 | next | 3D interface plan, step 3: middle double-click fits the model in a 3D view |
 | next | 3D interface plan, step 4a: hover highlight in the 3D view |
+| next | 3D interface plan, step 10: orbit about the model's middle, not the drawing origin (E5 in part; the typed 3DORBIT angles and an orbit about the selection are still to do) |
 | next | 3D interface plan, step 9: a Pan hand on the 3D navigation bar |
 | next | 3D interface plan, step 8: LIST and properties describe a solid (D3, D5 in part; the palette's editable primitive sizes need A8) |
 | next | 3D interface plan, step 7: the right button works in the 3D view (Enter in a command, shortcut menu otherwise) |

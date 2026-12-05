@@ -382,7 +382,7 @@ fn viewcube(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, v: &View3d, orbit_p
     }
     if resp.dragged() {
         let d = resp.drag_delta();
-        if let Some(o) = v.orbited(-f64::from(d.x) * orbit_per_point, f64::from(d.y) * orbit_per_point) {
+        if let Some(o) = super::view3d::orbit(ui.ctx(), v, -f64::from(d.x) * orbit_per_point, f64::from(d.y) * orbit_per_point) {
             app.session.set_view3d(Some(o));
             ui.ctx().request_repaint();
         }

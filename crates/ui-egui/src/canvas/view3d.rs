@@ -656,7 +656,7 @@ pub(super) fn show(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, resp: &egui:
         let drag = egui::Vec2::new(delta.x, delta.y);
         if drag != egui::Vec2::ZERO {
             if (middle && mods.shift) || (orbiting_cmd && primary_down && resp.dragged()) {
-                if let Some(o) = v.orbited(-f64::from(drag.x) * ORBIT_PER_POINT, f64::from(drag.y) * ORBIT_PER_POINT) {
+                if let Some(o) = orbit(ui.ctx(), &v, -f64::from(drag.x) * ORBIT_PER_POINT, f64::from(drag.y) * ORBIT_PER_POINT) {
                     v = o;
                 }
             } else if (middle || (hand && primary_down && resp.dragged()))
@@ -680,6 +680,11 @@ pub(super) fn show(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, resp: &egui:
     // ---- paint ----
     painter.rect_filled(rect, 0.0, t.canvas);
     let Some(scene) = scene(app, ui.ctx()) else { return true };
+    if let Some(m) = scene.middle() {
+        ui.data_mut(|d| d.insert_temp(pivot_id(), m));
+    } else {
+        ui.data_mut(|d| d.remove::<Vec3>(pivot_id()));
+    }
     let selected: std::collections::HashSet<Handle> = app.session.state().map(|s| s.selection.iter().copied().collect()).unwrap_or_default();
     let highlight = Color32::from_rgb(0x4d, 0xa3, 0xff);
     let key = PaintKey { scene: scene.key, view: v, rect, selection: selection_key(&selected), bg: t.canvas };
@@ -1058,6 +1063,39 @@ fn visible_pieces(pr: &Proj, occ: Option<&Occluders>, a: Vec3, b: Vec3, stroke: 
     }
 }
 
+/// Where the orbit turns: the middle of what the 3D view shows, kept by [`show`] for the
+/// ViewCube too.
+fn pivot_id() -> egui::Id {
+    egui::Id::NULL.with("view3d_pivot")
+}
+
+/// `v` orbited by `azimuth` and `elevation` degrees about the middle of the model (or, with
+/// nothing to look at, the point of the XY plane at the middle of the view).
+pub(super) fn orbit(ctx: &egui::Context, v: &View3d, azimuth: f64, elevation: f64) -> Option<View3d> {
+    let kept: Option<Vec3> = ctx.data(|d| d.get_temp(pivot_id()));
+    match kept.or_else(|| v.on_xy(v.center).map(|p| p.to3(0.0))) {
+        Some(p) => v.orbited_about(azimuth, elevation, p),
+        None => v.orbited(azimuth, elevation),
+    }
+}
+
+impl Scene {
+    /// The middle of the scene's bounding box.
+    fn middle(&self) -> Option<Vec3> {
+        let mut b: Option<(Vec3, Vec3)> = None;
+        for p in self.segs.iter().flat_map(|s| [s.a, s.b]).chain(self.tris.iter().flat_map(|t| t.p)) {
+            if !p.is_finite() {
+                continue;
+            }
+            b = Some(match b {
+                None => (p, p),
+                Some((lo, hi)) => (Vec3::new(lo.x.min(p.x), lo.y.min(p.y), lo.z.min(p.z)), Vec3::new(hi.x.max(p.x), hi.y.max(p.y), hi.z.max(p.z))),
+            });
+        }
+        b.map(|(lo, hi)| (lo + hi) * 0.5)
+    }
+}
+
 /// The drawing's X, Y and Z axes in the lower left corner.
 fn draw_axes(p: &egui::Painter, pr: &Proj, rect: Rect, text: Color32) {
     let o = rect.left_bottom() + egui::vec2(36.0, -36.0);
@@ -1302,6 +1340,22 @@ mod tests {
         let q = face_point(&scene, Some(&occ), &pr, pr.screen(top)).unwrap();
         assert!((q - top).len() < 1e-3, "{q:?}");
         assert!(face_point(&scene, Some(&occ), &pr, pos2(1.0, 1.0)).is_none());
+    }
+
+    #[test]
+    fn orbiting_turns_a_model_far_from_the_origin_about_its_middle() {
+        let mut s = draftcraft_engine::Session::new();
+        s.execute("box", &serde_json::json!({"corner1": [5000, 3000], "corner2": [5010, 3010], "height": 10})).unwrap();
+        let st = s.state().unwrap();
+        let scene = Scene::build(&st.doc, (st.uid, st.revision));
+        let mid = scene.middle().unwrap();
+        assert!((mid - Vec3::new(5005.0, 3005.0, 5.0)).len() < 1e-3, "{mid:?}");
+        let v = View3d::new(Vec3::new(-1.0, 1.0, -1.0), Vec2::ZERO, 40.0, VisualStyle::Hidden).unwrap().fitted(&st.doc, 1.0);
+        let ctx = egui::Context::default();
+        ctx.data_mut(|d| d.insert_temp(pivot_id(), mid));
+        let o = orbit(&ctx, &v, 50.0, 10.0).unwrap();
+        let on_screen = |w: &View3d| w.to_plane(mid).0 - w.center;
+        assert!((on_screen(&v) - on_screen(&o)).len() < 1e-6);
     }
 
     /// Every triangle of the scene faces away from `mid`.

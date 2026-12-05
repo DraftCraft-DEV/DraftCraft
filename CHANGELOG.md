@@ -22,6 +22,7 @@ How to write it (see AGENTS.md):
 - LIST shows a 3D solid's faces, edges, volume and bounding box, and the Properties data carries its faces, edges and volume.
 
 ### Fixed
+- Orbiting in a 3D view turns the model about its own middle. Before, it turned about the drawing's origin, so a model far from 0,0 (survey coordinates) swung out of the window.
 - In a 3D view the right button works again: it ends the running command like Enter (hold it for the command menu), and with nothing running it opens the shortcut menu.
 
 ## 3.0.1
