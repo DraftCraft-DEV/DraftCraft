@@ -1940,3 +1940,15 @@ menu	CAD Standards	CAD 標準
 	3D Mirror	三維鏡像
 	3D Align	三維對齊
 	3D Array	三維陣列
+	Select objects to extrude	選取要擠出的物件
+	Select objects to revolve	選取要迴轉的物件
+	Closed profiles creation mode	封閉輪廓建立模式
+	Specify height of extrusion	指定擠出的高度
+	Specify angle of taper for extrusion	指定擠出的推拔角度
+	Specify start point of direction	指定方向的起點
+	Specify end point of direction	指定方向的終點
+	Select extrusion path	選取擠出路徑
+	Specify axis start point or define axis by	指定軸起點或依下列選項定義軸
+	Specify axis endpoint	指定軸終點
+	Specify angle of revolution	指定迴轉角度
+	Surface mode is not available yet: DraftCraft can't make surfaces. Solids are made from closed profiles.	曲面模式尚無法使用：DraftCraft 還無法建立曲面。實體由封閉輪廓建立。

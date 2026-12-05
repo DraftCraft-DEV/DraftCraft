@@ -1965,3 +1965,15 @@ menu	CAD Standards	CAD 标准
 	That name is already in use, redefine it?	该名称已在使用，是否重新定义？
 	Enter a dimension style name	输入标注样式名
 	Select dimension	选择标注
+	Select objects to extrude	选择要拉伸的对象
+	Select objects to revolve	选择要旋转的对象
+	Closed profiles creation mode	闭合轮廓创建模式
+	Specify height of extrusion	指定拉伸的高度
+	Specify angle of taper for extrusion	指定拉伸的倾斜角度
+	Specify start point of direction	指定方向的起点
+	Specify end point of direction	指定方向的端点
+	Select extrusion path	选择拉伸路径
+	Specify axis start point or define axis by	指定轴起点或根据以下选项之一定义轴
+	Specify axis endpoint	指定轴端点
+	Specify angle of revolution	指定旋转角度
+	Surface mode is not available yet: DraftCraft can't make surfaces. Solids are made from closed profiles.	曲面模式尚不可用：DraftCraft 还不能创建曲面。实体由闭合轮廓创建。

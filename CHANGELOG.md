@@ -11,6 +11,13 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+### New
+- EXTRUDE has its Direction option (extrude along two points, slanted) and its Path option (extrude along a line, arc, polyline, spline or helix, the profile staying where it is).
+- REVOLVE turns about a line or polyline segment (Object), the X or Y axis, from a start angle, and the other way round (Reverse).
+
+### Improved
+- EXTRUDE and REVOLVE say clearly that open profiles and the surface mode would make surfaces, which DraftCraft can't make yet.
+
 ### Fixed
 - Some STEP files with curved spline faces open again instead of being refused with "unordered knots".
 

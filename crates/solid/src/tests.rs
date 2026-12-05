@@ -316,3 +316,44 @@ fn extrude_cuts_many_holes_at_once() {
     let v = b.mass().unwrap().volume;
     assert!(close(v, want, 1e-6), "{v} vs {want}");
 }
+
+#[test]
+fn extrude_along_a_slanted_direction() {
+    // A 2 x 1 rectangle carried 3 up and 4 across: a slanted prism of base area times height.
+    let b = extrude_along(&Frame::xy(0.0), &rect(2.0, 1.0), Vec3::new(4.0, 0.0, 3.0)).unwrap();
+    assert!(close(b.mass().unwrap().volume, 6.0, 1e-9), "{}", b.mass().unwrap().volume);
+    let (lo, hi) = b.bounds().unwrap();
+    assert!(close(lo.x, 0.0, 1e-9) && close(hi.x, 6.0, 1e-9) && close(hi.z, 3.0, 1e-9), "{lo:?} {hi:?}");
+    // Downwards works too; along the plane, no length or not finite are refused.
+    assert!(close(extrude_along(&Frame::xy(0.0), &rect(2.0, 1.0), Vec3::new(0.0, 0.0, -2.0)).unwrap().mass().unwrap().volume, 4.0, 1e-9));
+    assert!(extrude_along(&Frame::xy(0.0), &rect(2.0, 1.0), Vec3::new(5.0, 1.0, 0.0)).is_err());
+    assert!(extrude_along(&Frame::xy(0.0), &rect(2.0, 1.0), Vec3::ZERO).is_err());
+    assert!(extrude_along(&Frame::xy(0.0), &rect(2.0, 1.0), Vec3::new(0.0, 0.0, f64::NAN)).is_err());
+}
+
+#[test]
+fn revolve_from_a_start_angle() {
+    // A unit square from x = 2 to 3 turned a quarter about the plane's y axis, from a quarter on.
+    let sq = Profile {
+        outer: vec![
+            Seg::Line { a: Vec2::new(2.0, 0.0), b: Vec2::new(3.0, 0.0) },
+            Seg::Line { a: Vec2::new(3.0, 0.0), b: Vec2::new(3.0, 1.0) },
+            Seg::Line { a: Vec2::new(3.0, 1.0), b: Vec2::new(2.0, 1.0) },
+            Seg::Line { a: Vec2::new(2.0, 1.0), b: Vec2::new(2.0, 0.0) },
+        ],
+        holes: Vec::new(),
+    };
+    let q = std::f64::consts::FRAC_PI_2;
+    let f = Frame::xy(0.0);
+    let plain = revolve_from(&f, &sq, Vec2::ZERO, Vec2::new(0.0, 1.0), 0.0, q).unwrap().pop().unwrap();
+    let late = revolve_from(&f, &sq, Vec2::ZERO, Vec2::new(0.0, 1.0), q, q).unwrap().pop().unwrap();
+    let want = q * 2.5;
+    assert!(close(late.mass().unwrap().volume, want, 1e-3));
+    // About +Y, the first quarter goes from +X towards -Z; starting a quarter on, it runs from
+    // -Z towards -X.
+    let (lo, hi) = plain.bounds().unwrap();
+    assert!(hi.x > 2.9 && lo.z < -2.9 && hi.z < 1e-6, "{lo:?} {hi:?}");
+    let (lo, hi) = late.bounds().unwrap();
+    assert!(lo.x < -2.9 && lo.z < -2.9 && hi.x < 1e-6 && hi.z < 1e-6, "{lo:?} {hi:?}");
+    assert!(revolve_from(&f, &sq, Vec2::ZERO, Vec2::new(0.0, 1.0), f64::INFINITY, q).is_err());
+}

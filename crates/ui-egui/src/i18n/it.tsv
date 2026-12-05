@@ -1928,3 +1928,15 @@ menu	Workspaces	Aree di lavoro
 	That name is already in use, redefine it?	Il nome è già in uso. Ridefinirlo?
 	Enter a dimension style name	Digitare il nome di uno stile di quota
 	Select dimension	Selezionare una quota
+	Select objects to extrude	Selezionare gli oggetti da estrudere
+	Select objects to revolve	Selezionare gli oggetti da rivoluzionare
+	Closed profiles creation mode	Modalità di creazione dei profili chiusi
+	Specify height of extrusion	Specificare l'altezza di estrusione
+	Specify angle of taper for extrusion	Specificare l'angolo di rastremazione dell'estrusione
+	Specify start point of direction	Specificare il punto iniziale della direzione
+	Specify end point of direction	Specificare il punto finale della direzione
+	Select extrusion path	Selezionare il percorso di estrusione
+	Specify axis start point or define axis by	Specificare il punto iniziale dell'asse o definire l'asse mediante
+	Specify axis endpoint	Specificare il punto finale dell'asse
+	Specify angle of revolution	Specificare l'angolo di rivoluzione
+	Surface mode is not available yet: DraftCraft can't make surfaces. Solids are made from closed profiles.	La modalità superficie non è ancora disponibile: DraftCraft non sa ancora creare superfici. I solidi si creano da profili chiusi.

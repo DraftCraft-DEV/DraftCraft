@@ -1733,3 +1733,15 @@
 	3D Mirror	3D-зеркало
 	3D Align	3D-выравнивание
 	3D Array	3D-массив
+	Select objects to extrude	Выберите объекты для выдавливания
+	Select objects to revolve	Выберите объекты для вращения
+	Closed profiles creation mode	Режим создания замкнутых профилей
+	Specify height of extrusion	Укажите высоту выдавливания
+	Specify angle of taper for extrusion	Укажите угол сужения для выдавливания
+	Specify start point of direction	Укажите начальную точку направления
+	Specify end point of direction	Укажите конечную точку направления
+	Select extrusion path	Выберите траекторию выдавливания
+	Specify axis start point or define axis by	Укажите начальную точку оси или задайте ось по
+	Specify axis endpoint	Укажите конечную точку оси
+	Specify angle of revolution	Укажите угол вращения
+	Surface mode is not available yet: DraftCraft can't make surfaces. Solids are made from closed profiles.	Режим поверхностей пока недоступен: DraftCraft ещё не умеет создавать поверхности. Тела создаются из замкнутых профилей.

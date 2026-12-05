@@ -452,6 +452,22 @@ pub fn revolve(frame: &Frame, profile: &Profile, axis_origin: Vec2, axis_dir: Ve
     Ok(vec![Body(body)])
 }
 
+/// [`revolve`] starting `start` radians round the axis (the profile turned that far first, by
+/// the right-hand rule about `axis_dir`): AutoCAD's REVOLVE Start angle.
+pub fn revolve_from(frame: &Frame, profile: &Profile, axis_origin: Vec2, axis_dir: Vec2, start: f64, angle: f64) -> Result<Vec<Body>> {
+    if !start.is_finite() {
+        return Err(err("the start angle must be finite"));
+    }
+    let bodies = revolve(frame, profile, axis_origin, axis_dir, angle)?;
+    if start.rem_euclid(std::f64::consts::TAU).abs() <= 1e-12 {
+        return Ok(bodies);
+    }
+    let origin = frame.to_world(axis_origin);
+    let axis = frame.x * axis_dir.x + frame.y * axis_dir.y;
+    let turn = Mat4::rotation_about(origin, axis, start).ok_or_else(|| err("the axis needs a direction"))?;
+    bodies.iter().map(|b| b.transformed(&turn)).collect()
+}
+
 /// `a` combined with `b`; `None` when nothing is left (an empty intersection or subtraction).
 pub fn boolean(a: &Body, b: &Body, op: BoolOp) -> Result<Option<Body>> {
     let op = match op {

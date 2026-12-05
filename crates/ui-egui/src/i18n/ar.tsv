@@ -1786,3 +1786,15 @@ menu	View	عرض
 	3D Mirror	مرآة ثلاثية الأبعاد
 	3D Align	محاذاة ثلاثية الأبعاد
 	3D Array	صفيفة ثلاثية الأبعاد
+	Select objects to extrude	حدد الكائنات المراد بثقها
+	Select objects to revolve	حدد الكائنات المراد تدويرها
+	Closed profiles creation mode	وضع إنشاء المقاطع المغلقة
+	Specify height of extrusion	حدد ارتفاع البثق
+	Specify angle of taper for extrusion	حدد زاوية الاستدقاق للبثق
+	Specify start point of direction	حدد نقطة بداية الاتجاه
+	Specify end point of direction	حدد نقطة نهاية الاتجاه
+	Select extrusion path	حدد مسار البثق
+	Specify axis start point or define axis by	حدد نقطة بداية المحور أو عرّف المحور بواسطة
+	Specify axis endpoint	حدد نقطة نهاية المحور
+	Specify angle of revolution	حدد زاوية الدوران
+	Surface mode is not available yet: DraftCraft can't make surfaces. Solids are made from closed profiles.	وضع الأسطح غير متاح بعد: لا يستطيع DraftCraft إنشاء أسطح. تُنشأ المجسمات من مقاطع مغلقة.

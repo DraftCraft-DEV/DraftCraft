@@ -1733,3 +1733,15 @@
 	3D Mirror	Miroir 3D
 	3D Align	Aligner en 3D
 	3D Array	Réseau 3D
+	Select objects to extrude	Sélectionnez les objets à extruder
+	Select objects to revolve	Sélectionnez les objets à faire pivoter
+	Closed profiles creation mode	Mode de création des profils fermés
+	Specify height of extrusion	Spécifiez la hauteur d'extrusion
+	Specify angle of taper for extrusion	Spécifiez l'angle de dépouille de l'extrusion
+	Specify start point of direction	Spécifiez le point de départ de la direction
+	Specify end point of direction	Spécifiez le point final de la direction
+	Select extrusion path	Sélectionnez la trajectoire d'extrusion
+	Specify axis start point or define axis by	Spécifiez le point de départ de l'axe ou définissez l'axe par
+	Specify axis endpoint	Spécifiez l'extrémité de l'axe
+	Specify angle of revolution	Spécifiez l'angle de révolution
+	Surface mode is not available yet: DraftCraft can't make surfaces. Solids are made from closed profiles.	Le mode surface n'est pas encore disponible : DraftCraft ne sait pas encore créer de surfaces. Les solides sont créés à partir de profils fermés.

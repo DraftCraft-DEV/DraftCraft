@@ -31,10 +31,11 @@ impl Accept {
 /// [Truecolor/COlorbook] <BYLAYER>:". A prompt asking for something else besides its keywords has
 /// it: "Enter block name or [?]:", "Specify insertion base point or [Basepoint/…]:". Read from
 /// AutoCAD's command line over measured runs, where no prompt was written both ways.
-const NO_OR: [&str; 29] = [
+const NO_OR: [&str; 31] = [
     "Bring to front",
     "Calculate rectangle dimensions based on",
     "Choose mode for selected object conversion",
+    "Closed profiles creation mode",
     "Create annotative block",
     "Enter a configuration option",
     "Enter a dimension style option",
@@ -59,6 +60,7 @@ const NO_OR: [&str; 29] = [
     "Orient relative to sheet in paper space viewports",
     "Select a content type",
     "Select a leader type",
+    "Specify axis start point or define axis by",
     "Use landing",
     "Viewport View Locking",
 ];

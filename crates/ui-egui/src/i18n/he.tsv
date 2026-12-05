@@ -1979,3 +1979,15 @@
 	3D Mirror	שיקוף תלת-ממדי
 	3D Align	יישור תלת-ממדי
 	3D Array	מערך תלת-ממדי
+	Select objects to extrude	בחר אובייקטים לשיחול
+	Select objects to revolve	בחר אובייקטים לסיבוב
+	Closed profiles creation mode	מצב יצירת פרופילים סגורים
+	Specify height of extrusion	ציין את גובה השיחול
+	Specify angle of taper for extrusion	ציין את זווית ההצרה של השיחול
+	Specify start point of direction	ציין את נקודת ההתחלה של הכיוון
+	Specify end point of direction	ציין את נקודת הסיום של הכיוון
+	Select extrusion path	בחר מסלול שיחול
+	Specify axis start point or define axis by	ציין את נקודת ההתחלה של הציר או הגדר את הציר לפי
+	Specify axis endpoint	ציין את נקודת הקצה של הציר
+	Specify angle of revolution	ציין את זווית הסיבוב
+	Surface mode is not available yet: DraftCraft can't make surfaces. Solids are made from closed profiles.	מצב משטח עדיין אינו זמין: DraftCraft עדיין אינו יכול ליצור משטחים. גופים מוצקים נוצרים מפרופילים סגורים.

@@ -60,6 +60,7 @@ every 3D pull request**: add the PR to the log, move finished items out of "Left
 | #102 | LOFT lines up its sections (no twist); ZOOM Extents fits a 3D view |
 | #103 | Version 3.0.0 |
 | #104 | NC1 plates with many holes open about five times faster (one `union_all` pass) |
+| #PR | EXTRUDE Direction and Path; REVOLVE Object, X/Y axis, Start angle, Reverse; open profiles and surface mode refused clearly |
 | #105 | STEP: pcurves traced for spline edges on spline faces (75 → 92 files open) |
 | #106 | STEP: solids healed when the kernel's healing build refuses them; errors say why (92 → 118) |
 | #107 | This roadmap; the older 3D handoffs folded into it and removed |
@@ -90,7 +91,7 @@ In order of priority. Letters refer to Appendix B.
 
 **2. Modelling commands (B)**
 - POLYSOLID, PYRAMID, THICKEN, HELIX as a SWEEP path.
-- Missing options: EXTRUDE (Direction, Path, Mode), REVOLVE (object axis, start angle, Mode), SLICE
+- Missing options: EXTRUDE and REVOLVE Mode surface (needs A10), SLICE
   (Surface, Object), FILLETEDGE/CHAMFEREDGE (Chain, Loop), SOLIDEDIT (everything but Shell), IMPRINT,
   OFFSETEDGE, CONVTOSOLID/SURFACE/MESH/NURBS, MASSPROP to `.mpr`.
 
@@ -335,9 +336,12 @@ All need the checklist of section 2.
 - **PRESSPULL** (click inside a bounded area or on a face; extrude/cut by dragging or typing; multiple).
   Needs face picking (D1) and the "bounded area" detection that BOUNDARY/HATCH already do in 2D.
 - **THICKEN** (surface → solid). Kernel: `thicken`. Needs surfaces (A10).
-- **EXTRUDE** missing options: Direction, Path, Mode (solid/surface), extrude of faces; extrude of open
-  profiles into surfaces.
-- **REVOLVE** missing options: object as axis, X/Y/Z axis, start angle, Reverse, Mode surface.
+- **EXTRUDE** missing options: Mode surface, extrude of faces, Expression, taper along a path;
+  extrude of open profiles into surfaces (refused with a clear message until A10). *Done:*
+  Direction, Path (#PR, `extrude_along` and SWEEP's kernel sweep).
+- **REVOLVE** missing options: Mode surface, Expression; open profiles (surfaces). *Done:* Object
+  (line or polyline segment), X / Y axis (Z refused: square to the XY profiles), Start angle,
+  Reverse (#PR, `revolve_from`).
 - **INTERSECT/UNION/SUBTRACT:** union of disjoint solids into one (A3); boolean with surfaces.
 - **SLICE** missing options: Surface (slice by a surface), Object (by a circle/arc/2D polyline plane),
   View, Zaxis, 3points as AutoCAD names them.

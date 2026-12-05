@@ -243,6 +243,22 @@ pub fn sweep(frame: &Frame, profile: &Profile, path: &[Curve3], carry: Carry) ->
     Ok(Body(body))
 }
 
+/// `profile`, lying on `frame`, extruded along `direction` (an oblique extrusion: AutoCAD's
+/// EXTRUDE Direction): the profile moves without turning, its sides parallel to `direction`.
+pub fn extrude_along(frame: &Frame, profile: &Profile, direction: Vec3) -> Result<Body> {
+    if !direction.is_finite() {
+        return Err(err("the direction must be finite"));
+    }
+    let n = unit(frame.normal()).ok_or_else(|| err("the plane needs a normal direction"))?;
+    let len = direction.len();
+    // Along the plane (or of no length) the profile would sweep no volume.
+    if len <= 1e-9 || direction.dot(n).abs() <= 1e-6 * len {
+        return Err(err("the direction must leave the profile's plane (it can't lie in the plane or have no length)"));
+    }
+    let at = frame.to_world(profile_center(profile));
+    sweep(frame, profile, &[Curve3::Line { a: at, b: at + direction }], Carry::Translate)
+}
+
 /// A loft cross section: one closed loop of curves, in order, end to end.
 pub type Section = Vec<Curve3>;
 

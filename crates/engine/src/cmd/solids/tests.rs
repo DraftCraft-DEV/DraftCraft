@@ -681,3 +681,201 @@ fn presspull_areas_and_faces() {
     s.execute("line", &json!({"points": [[0, 0], [1, 1]]})).unwrap();
     assert!(s.execute("presspull", &json!({"handle": last(&s), "height": 1})).is_err(), "an open line");
 }
+
+fn handle(hex: &str) -> draftcraft_doc::Handle {
+    draftcraft_doc::Handle::parse_hex(hex).unwrap()
+}
+
+fn bounds(s: &Session, hex: &str) -> (Vec3, Vec3) {
+    let so = solid(s, hex);
+    let pts: Vec<Vec3> = so.world_wires().flatten().collect();
+    let lo = pts.iter().fold(Vec3::new(f64::MAX, f64::MAX, f64::MAX), |a, p| Vec3::new(a.x.min(p.x), a.y.min(p.y), a.z.min(p.z)));
+    let hi = pts.iter().fold(Vec3::new(f64::MIN, f64::MIN, f64::MIN), |a, p| Vec3::new(a.x.max(p.x), a.y.max(p.y), a.z.max(p.z)));
+    (lo, hi)
+}
+
+#[test]
+fn extrude_along_a_direction_and_a_path() {
+    use std::f64::consts::PI;
+    let mut s = Session::new();
+    // Direction: a 2 x 1 rectangle carried 4 across and 3 up, a slanted prism of volume 2 · 3.
+    let pl = s.execute("rectang", &json!({"p1": [10, 0], "p2": [12, 1]})).unwrap();
+    let r = s.execute("extrude", &json!({"handles": [h(&pl)], "direction": [[0, 0, 0], [4, 0, 3]]})).unwrap();
+    let hx = r["handles"][0].as_str().unwrap().to_string();
+    assert!(near(solid(&s, &hx).volume, 6.0, 1e-9), "{}", solid(&s, &hx).volume);
+    let (lo, hi) = bounds(&s, &hx);
+    assert!(near(lo.x, 10.0, 1e-9) && near(hi.x, 16.0, 1e-9) && near(hi.z, 3.0, 1e-9), "{lo:?} {hi:?}");
+
+    // Path: a circle at the origin carried along an L-shaped polyline that starts elsewhere; the
+    // profile stays where it is and the path comes to it.
+    let c = s.execute("circle", &json!({"center": [0, 0], "radius": 1})).unwrap();
+    let path = s.execute("3dpoly", &json!({"points": [[50, 50, 0], [50, 50, 10]]})).unwrap();
+    let r = s.execute("extrude", &json!({"handles": [h(&c)], "path": h(&path)})).unwrap();
+    let hx = r["handles"][0].as_str().unwrap().to_string();
+    assert!(near(solid(&s, &hx).volume, PI * 10.0, 1e-6), "{}", solid(&s, &hx).volume);
+    let (lo, hi) = bounds(&s, &hx);
+    assert!(near(lo.x, -1.0, 1e-6) && near(hi.x, 1.0, 1e-6) && near(hi.z, 10.0, 1e-6), "{lo:?} {hi:?}");
+    assert_eq!(count(&s, "Circle"), 0);
+
+    // Refused, the drawing untouched: a direction in the plane, both direction and path, a taper
+    // on a path, a bad direction, no height, and the surface mode.
+    let c = s.execute("circle", &json!({"center": [0, 0], "radius": 1})).unwrap();
+    let l = s.execute("line", &json!({"points": [[0, 0], [0, 5]]})).unwrap();
+    let l = l["handle"].as_str().map(String::from).unwrap_or_else(|| last(&s));
+    let before = s.doc().unwrap().model.len();
+    let c = h(&c);
+    for bad in [
+        json!({"handles": [c], "direction": [[0, 0, 0], [5, 1, 0]]}),
+        json!({"handles": [c], "direction": [[0, 0, 0], [0, 0, 1]], "path": l}),
+        json!({"handles": [c], "path": l, "taper": 5}),
+        json!({"handles": [c], "direction": [[0, 0, 0]]}),
+        json!({"handles": [c], "direction": "up"}),
+        json!({"handles": [c], "direction": [["a"], [1, 2, 3]]}),
+        json!({"handles": [c]}),
+        json!({"handles": [c], "height": 2, "mode": "surface"}),
+        json!({"handles": [c], "height": 2, "mode": 7}),
+        json!({"handles": [c], "height": 2, "taper": 95}),
+        json!({"handles": [c], "path": [1, 2]}),
+        json!({"handles": [c], "path": "FFFFFF"}),
+        json!({"handles": [c], "direction": [[0, 0, 0], [1e308, 1e308, 1e308]]}),
+    ] {
+        assert!(s.execute("extrude", &bad).is_err(), "{bad}");
+    }
+    assert_eq!(s.doc().unwrap().model.len(), before, "a refused extrusion changes nothing");
+}
+
+#[test]
+fn open_profiles_are_refused_saying_why() {
+    let mut s = Session::new();
+    s.execute("line", &json!({"points": [[0, 0], [1, 1]]})).unwrap();
+    let l = last(&s);
+    let e = s.execute("extrude", &json!({"handles": [l.clone()], "height": 1})).unwrap_err().to_string();
+    assert!(e.contains("surfaces"), "{e}");
+    let e = s.execute("revolve", &json!({"handles": [l.clone()], "axis": "y"})).unwrap_err().to_string();
+    assert!(e.contains("surfaces"), "{e}");
+    let pl = s.execute("pline", &json!({"vertices": [[5, 0], [6, 0], [6, 1]]})).unwrap();
+    let e = s.execute("extrude", &json!({"handles": [h(&pl)], "height": 1})).unwrap_err().to_string();
+    assert!(e.contains("surfaces"), "{e}");
+    // With a closed profile beside them, the open ones are left out with a word.
+    let c = s.execute("circle", &json!({"center": [20, 0], "radius": 1})).unwrap();
+    let r = s.execute("extrude", &json!({"handles": [l, h(&c)], "height": 1})).unwrap();
+    assert_eq!(r["handles"].as_array().unwrap().len(), 1);
+    assert_eq!(count(&s, "Line"), 1);
+}
+
+#[test]
+fn revolve_about_axes_and_objects_from_a_start_angle() {
+    use std::f64::consts::{PI, TAU};
+    let mut s = Session::new();
+    let ring = TAU * 2.5;
+    // About the Y axis by name.
+    let sq = s.execute("rectang", &json!({"p1": [2, 0], "p2": [3, 1]})).unwrap();
+    let r = s.execute("revolve", &json!({"handles": [h(&sq)], "axis": "Y"})).unwrap();
+    assert!(near(solid(&s, r["handles"][0].as_str().unwrap()).volume, ring, 1e-3));
+    // About the X axis: a unit square 2 above it.
+    let sq = s.execute("rectang", &json!({"p1": [0, 2], "p2": [1, 3]})).unwrap();
+    let r = s.execute("revolve", &json!({"handles": [h(&sq)], "axis": "x"})).unwrap();
+    assert!(near(solid(&s, r["handles"][0].as_str().unwrap()).volume, ring, 1e-3));
+    // About a line, which stays; a half turn.
+    let sq = s.execute("rectang", &json!({"p1": [2, 0], "p2": [3, 1]})).unwrap();
+    s.execute("line", &json!({"points": [[0, -5], [0, 5]]})).unwrap();
+    let axis = last(&s);
+    let r = s.execute("revolve", &json!({"handles": [h(&sq), axis.clone()], "axisObject": axis, "angle": 180})).unwrap();
+    assert_eq!(r["handles"].as_array().unwrap().len(), 1);
+    assert!(near(solid(&s, r["handles"][0].as_str().unwrap()).volume, ring / 2.0, 1e-3));
+    assert_eq!(count(&s, "Line"), 1, "the axis object stays");
+    // About the polyline segment nearest the point: the vertical one at x = 10.
+    let sq = s.execute("rectang", &json!({"p1": [12, 0], "p2": [13, 1]})).unwrap();
+    let pl = s.execute("pline", &json!({"vertices": [[0, -20], [10, -20], [10, 20]]})).unwrap();
+    let r = s.execute("revolve", &json!({"handles": [h(&sq)], "axisObject": h(&pl), "axisPoint": [10, 3]})).unwrap();
+    assert!(near(solid(&s, r["handles"][0].as_str().unwrap()).volume, ring, 1e-3));
+    // A quarter from a quarter on, about +Y: from -Z round to -X. Reversed: from +Z to -X.
+    let sq = s.execute("rectang", &json!({"p1": [2, 0], "p2": [3, 1]})).unwrap();
+    let r = s.execute("revolve", &json!({"handles": [h(&sq)], "axis": "y", "angle": 90, "startAngle": 90})).unwrap();
+    let (lo, hi) = bounds(&s, r["handles"][0].as_str().unwrap());
+    assert!(lo.x < -2.9 && lo.z < -2.9 && hi.x < 1e-6 && hi.z < 1e-6, "{lo:?} {hi:?}");
+    let sq = s.execute("rectang", &json!({"p1": [2, 0], "p2": [3, 1]})).unwrap();
+    let r = s.execute("revolve", &json!({"handles": [h(&sq)], "axis": "y", "angle": 90, "reverse": true})).unwrap();
+    let (lo, hi) = bounds(&s, r["handles"][0].as_str().unwrap());
+    assert!(hi.x > 2.9 && hi.z > 2.9 && lo.z > -1e-6, "{lo:?} {hi:?}");
+    let _ = PI;
+
+    // Refused, nothing changed: the Z axis, an arc segment, a circle as axis, bad values, surfaces.
+    let sq = h(&s.execute("rectang", &json!({"p1": [2, 0], "p2": [3, 1]})).unwrap());
+    let arcy = s.execute("pline", &json!({"vertices": [{"p": [0, 0], "bulge": 1.0}, [0, 5]]})).unwrap();
+    let ci = s.execute("circle", &json!({"center": [0, 0], "radius": 9})).unwrap();
+    let before = s.doc().unwrap().model.len();
+    for bad in [
+        json!({"handles": [sq], "axis": "z"}),
+        json!({"handles": [sq], "axis": "w"}),
+        json!({"handles": [sq], "axis": 3}),
+        json!({"handles": [sq], "axisObject": h(&arcy)}),
+        json!({"handles": [sq], "axisObject": h(&ci)}),
+        json!({"handles": [sq], "axisObject": "FFFFFF"}),
+        json!({"handles": [sq], "axisObject": [1]}),
+        json!({"handles": [sq], "axis": "y", "mode": "surface"}),
+        json!({"handles": [sq]}),
+        json!({"handles": [sq], "axisStart": [0, 0], "axisEnd": [0, 0]}),
+    ] {
+        assert!(s.execute("revolve", &bad).is_err(), "{bad}");
+    }
+    assert_eq!(s.doc().unwrap().model.len(), before);
+}
+
+#[test]
+fn extrude_and_revolve_options_at_the_command_line() {
+    let mut s = Session::new();
+    // EXTRUDE Direction with typed 3D points.
+    s.execute("rectang", &json!({"p1": [0, 0], "p2": [2, 1]})).unwrap();
+    let prof = last(&s);
+    s.start("extrude").unwrap();
+    s.input(crate::Input::Pick(vec![handle(&prof)])).unwrap();
+    s.input(crate::Input::Enter).unwrap();
+    s.cmdline("d").unwrap();
+    s.cmdline("0,0,0").unwrap();
+    s.cmdline("0,0,5").unwrap();
+    assert_eq!(count(&s, "3D Solid"), 1);
+    assert!(near(solid(&s, &last(&s)).volume, 10.0, 1e-9));
+
+    // EXTRUDE Path, after MOde Surface is said not to be there.
+    let c = s.execute("circle", &json!({"center": [30, 0], "radius": 1})).unwrap();
+    s.execute("3dpoly", &json!({"points": [[0, 0, 0], [0, 0, 4]]})).unwrap();
+    let path = last(&s);
+    s.start("extrude").unwrap();
+    s.cmdline("mo").unwrap();
+    s.cmdline("su").unwrap();
+    s.input(crate::Input::Pick(vec![handle(&h(&c))])).unwrap();
+    s.input(crate::Input::Enter).unwrap();
+    s.cmdline("p").unwrap();
+    s.input(crate::Input::Pick(vec![handle(&path)])).unwrap();
+    assert_eq!(count(&s, "3D Solid"), 2);
+    assert!(near(solid(&s, &last(&s)).volume, std::f64::consts::PI * 4.0, 1e-6));
+
+    // REVOLVE about an object picked at a point, from a start angle, reversed, a quarter turn.
+    s.execute("rectang", &json!({"p1": [2, 0], "p2": [3, 1]})).unwrap();
+    let sq = last(&s);
+    s.execute("line", &json!({"points": [[0, -5], [0, 5]]})).unwrap();
+    s.start("revolve").unwrap();
+    s.input(crate::Input::Pick(vec![handle(&sq)])).unwrap();
+    s.input(crate::Input::Enter).unwrap();
+    s.cmdline("o").unwrap();
+    s.input(crate::Input::Point(draftcraft_geom::Vec2::new(0.0, 1.0))).unwrap();
+    s.cmdline("st").unwrap();
+    s.cmdline("90").unwrap();
+    s.cmdline("r").unwrap();
+    s.cmdline("90").unwrap();
+    assert_eq!(count(&s, "3D Solid"), 3);
+    assert!(near(solid(&s, &last(&s)).volume, std::f64::consts::TAU * 2.5 / 4.0, 1e-3));
+
+    // REVOLVE X, and Z said to be impossible without crashing.
+    s.execute("rectang", &json!({"p1": [0, 2], "p2": [1, 3]})).unwrap();
+    let sq = last(&s);
+    s.start("revolve").unwrap();
+    s.input(crate::Input::Pick(vec![handle(&sq)])).unwrap();
+    s.input(crate::Input::Enter).unwrap();
+    let _ = s.cmdline("z");
+    s.cmdline("x").unwrap();
+    s.input(crate::Input::Enter).unwrap();
+    assert_eq!(count(&s, "3D Solid"), 4);
+    assert!(near(solid(&s, &last(&s)).volume, std::f64::consts::TAU * 2.5, 1e-3));
+}

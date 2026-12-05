@@ -189,14 +189,17 @@ pub(super) fn add_solid(s: &mut Session, like: Handle, body: &solid::Body, origi
 // ---- SWEEP ----
 
 #[derive(Clone, Copy, Debug)]
-struct SweepHow {
+pub(super) struct SweepHow {
     /// The profile turned square to the path where it starts (AutoCAD's Alignment Yes).
-    align: bool,
+    pub align: bool,
     /// The point of the profile that goes onto the path; `None`: its centre.
-    base: Option<Vec3>,
+    pub base: Option<Vec3>,
+    /// The profile stays where it is and the path comes to it (EXTRUDE Path); otherwise the
+    /// profile goes to the path (SWEEP).
+    pub stay: bool,
 }
 
-fn sweep_all(s: &mut Session, profiles: &[Handle], path: Handle, how: SweepHow, keep: bool) -> Result<Value> {
+pub(super) fn sweep_all(s: &mut Session, profiles: &[Handle], path: Handle, how: SweepHow, keep: bool) -> Result<Value> {
     let (curves, work) = {
         let d = s.doc()?;
         let pe = d.entity(path).ok_or_else(|| other("The path is not in the drawing."))?;
@@ -249,7 +252,7 @@ fn sweep_all(s: &mut Session, profiles: &[Handle], path: Handle, how: SweepHow, 
                 holes: prof.holes.iter().map(|l| l.iter().map(|s| shift(*s, base)).collect()).collect(),
             };
             let body = solid::sweep(&laid, &rel, &moved, Carry::Follow).map_err(super::kernel)?;
-            made.push(add_solid(s, h, &body, at)?);
+            made.push(add_solid(s, h, &body, if how.stay { base3 } else { at })?);
         }
         if !keep {
             s.doc_mut()?.remove_entity(h);
@@ -269,7 +272,7 @@ fn shift(s: Seg, by: Vec2) -> Seg {
     }
 }
 
-fn handle_of(v: Option<&Value>) -> Option<Handle> {
+pub(super) fn handle_of(v: Option<&Value>) -> Option<Handle> {
     let v = v?;
     v.as_str().and_then(Handle::parse_hex).or_else(|| v.as_u64().map(Handle))
 }
@@ -281,7 +284,7 @@ fn run_sweep(s: &mut Session, p: &Value) -> Result<Value> {
         None | Some(Value::Null) => None,
         Some(v) => Some(point3(v).ok_or_else(|| bad("sweep", "`basePoint` must be [x, y] or [x, y, z]"))?),
     };
-    let how = SweepHow { align: bool_or(p, "alignment", true), base };
+    let how = SweepHow { align: bool_or(p, "alignment", true), base, stay: false };
     let keep = bool_or(p, "keepProfiles", false);
     s.all_or_nothing(|s| sweep_all(s, &hs, path, how, keep))
 }
@@ -297,7 +300,7 @@ struct SweepM {
 
 impl SweepM {
     fn new() -> Self {
-        SweepM { sel: SelectPhase::default(), picked: None, how: SweepHow { align: true, base: None }, asking: None }
+        SweepM { sel: SelectPhase::default(), picked: None, how: SweepHow { align: true, base: None, stay: false }, asking: None }
     }
 }
 
