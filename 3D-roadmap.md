@@ -68,6 +68,7 @@ every 3D pull request**: add the PR to the log, move finished items out of "Left
 | next | 3D interface plan, step 2: Home tab shows Sweep, Loft, Cone, Subtract, Intersect, Chamfer Edge |
 | next | 3D interface plan, step 3: middle double-click fits the model in a 3D view |
 | next | 3D interface plan, step 4a: hover highlight in the 3D view |
+| next | 3D interface plan, step 7: the right button works in the 3D view (Enter in a command, shortcut menu otherwise) |
 | next | 3D interface plan, step 6: a click on a face gives the point on the face (E4 in part; DUCS and the UCS command are still to do) |
 | next | 3D interface plan, step 5: window and crossing selection in the 3D view (E7 in part) |
 

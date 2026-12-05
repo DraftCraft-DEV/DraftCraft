@@ -777,6 +777,15 @@ pub(super) fn show(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, resp: &egui:
             None => click(app, &scene, painted.occ.as_deref(), &pr, &v, at),
         }
     }
+
+    // ---- the right button: Enter while a command runs, the shortcut menu otherwise ----
+    let right = ui.input(|i| i.pointer.secondary_clicked());
+    if crate::context_menu::in_command(app, ui, inside, right) {
+        let _ = app.session.input(Input::Enter);
+    }
+    if !app.session.prompting() {
+        crate::context_menu::show(app, resp, false);
+    }
     true
 }
 
