@@ -18,6 +18,7 @@ mod loftsweep;
 pub(crate) mod look;
 mod presspull;
 mod prims;
+mod solidedit;
 mod sweep;
 #[cfg(test)]
 mod tests;
@@ -40,6 +41,7 @@ pub fn specs() -> Vec<CommandSpec> {
     v.extend(loftsweep::specs());
     v.extend(presspull::specs());
     v.extend(edit::specs());
+    v.extend(solidedit::specs());
     v.extend(views::specs());
     v.extend(look::specs());
     v

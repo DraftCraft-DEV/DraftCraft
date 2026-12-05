@@ -681,3 +681,229 @@ fn presspull_areas_and_faces() {
     s.execute("line", &json!({"points": [[0, 0], [1, 1]]})).unwrap();
     assert!(s.execute("presspull", &json!({"handle": last(&s), "height": 1})).is_err(), "an open line");
 }
+
+// ---- SOLIDEDIT faces and body ----
+
+fn box10(s: &mut Session, x: f64) -> String {
+    h(&s.execute("box", &json!({"corner1": [x, 0], "corner2": [x + 10.0, 10], "height": 10})).unwrap())
+}
+
+#[test]
+fn solidedit_extrude_faces() {
+    let mut s = Session::new();
+    // The top face, picked from above, pulled up 5.
+    let a = box10(&mut s, 0.0);
+    s.execute("solidedit", &json!({"handle": a, "operation": "extrude", "points": [[5, 5]], "height": 5})).unwrap();
+    assert!(near(solid(&s, &a).volume, 1500.0, 1e-6), "{}", solid(&s, &a).volume);
+    // Into the solid: a cut.
+    let b = box10(&mut s, 20.0);
+    s.execute("solidedit.extrude", &json!({"handle": b, "points": [[25, 5, 10]], "height": -3})).unwrap();
+    assert!(near(solid(&s, &b).volume, 700.0, 1e-6), "{}", solid(&s, &b).volume);
+    // Tapered 10°: a frustum of a square pyramid on top, 10×10 shrinking to (10 − 2·5·tan 10°)².
+    let c = box10(&mut s, 40.0);
+    s.execute("solidedit.extrude", &json!({"handle": c, "points": [[45, 5, 10]], "height": 5, "taper": 10})).unwrap();
+    let top = 10.0 - 2.0 * 5.0 * 10f64.to_radians().tan();
+    let frustum = 5.0 / 3.0 * (100.0 + top * top + 10.0 * top);
+    assert!(near(solid(&s, &c).volume, 1000.0 + frustum, 1e-4), "{}", solid(&s, &c).volume);
+    // Any face of a box by its number: the box grows by 5 × 100.
+    let d = box10(&mut s, 60.0);
+    s.execute("solidedit.extrude", &json!({"handle": d, "faces": [0], "height": 5})).unwrap();
+    assert!(near(solid(&s, &d).volume, 1500.0, 1e-6), "{}", solid(&s, &d).volume);
+    // A cylinder's top (a face bounded by a circle).
+    let e = h(&s.execute("cylinder", &json!({"center": [100, 0], "radius": 2, "height": 4})).unwrap());
+    s.execute("solidedit.extrude", &json!({"handle": e, "points": [[100, 0, 4]], "height": 1})).unwrap();
+    assert!(near(solid(&s, &e).volume, std::f64::consts::PI * 4.0 * 5.0, 1e-3), "{}", solid(&s, &e).volume);
+}
+
+#[test]
+fn solidedit_move_offset_rotate_taper() {
+    let mut s = Session::new();
+    let a = box10(&mut s, 0.0);
+    s.execute("solidedit.move", &json!({"handle": a, "points": [[5, 5, 10]], "displacement": [0, 0, 3]})).unwrap();
+    assert!(near(solid(&s, &a).volume, 1300.0, 1e-6), "{}", solid(&s, &a).volume);
+    // Moving a face along itself changes nothing: refused, the solid kept.
+    assert!(s.execute("solidedit.move", &json!({"handle": a, "points": [[5, 5, 13]], "from": [0, 0, 0], "to": [2, 0, 0]})).is_err());
+    assert!(near(solid(&s, &a).volume, 1300.0, 1e-6));
+
+    let b = box10(&mut s, 20.0);
+    s.execute("solidedit.offset", &json!({"handle": b, "points": [[25, 5, 10]], "distance": 2})).unwrap();
+    assert!(near(solid(&s, &b).volume, 1200.0, 1e-6));
+    s.execute("solidedit", &json!({"handle": b, "operation": "offset", "points": [[25, 5, 12]], "distance": -4})).unwrap();
+    assert!(near(solid(&s, &b).volume, 800.0, 1e-6));
+
+    // The top turned 5° about the line x = 40, z = 10: a wedge of 10·10·tan 5°·10/2 more or less.
+    let c = box10(&mut s, 40.0);
+    s.execute("solidedit.rotate", &json!({"handle": c, "points": [[45, 5, 10]], "axis": [[40, 0, 10], [40, 10, 10]], "angle": 5})).unwrap();
+    let wedge = 0.5 * 10.0 * 10.0 * 5f64.to_radians().tan() * 10.0;
+    let v = solid(&s, &c).volume;
+    assert!(near((v - 1000.0).abs(), wedge, 1e-4), "{v}");
+
+    // The side x = 70 leaning in 10° going up from the base: 1000 − 10·(10·tan 10°)·10/2.
+    let d = box10(&mut s, 60.0);
+    s.execute("solidedit.taper", &json!({"handle": d, "points": [[70, 5, 5]], "base": [60, 0, 0], "along": [60, 0, 10], "angle": 10})).unwrap();
+    let cut = 0.5 * 10.0 * 10.0 * 10f64.to_radians().tan() * 10.0;
+    assert!(near(solid(&s, &d).volume, 1000.0 - cut, 1e-4), "{}", solid(&s, &d).volume);
+}
+
+#[test]
+fn solidedit_delete_faces() {
+    let mut s = Session::new();
+    // A round taken away gives the box back.
+    let a = box10(&mut s, 0.0);
+    s.execute("filletedge", &json!({"handle": a, "edges": [[10, 5, 10]], "radius": 1})).unwrap();
+    assert!(solid(&s, &a).volume < 1000.0);
+    let m = 9.0 + std::f64::consts::FRAC_1_SQRT_2;
+    s.execute("solidedit.delete", &json!({"handle": a, "points": [[m, 5, m]]})).unwrap();
+    assert!(near(solid(&s, &a).volume, 1000.0, 1e-6), "{}", solid(&s, &a).volume);
+    // A box's plain face can't be deleted: nothing closes the gap. The solid is kept.
+    let b = box10(&mut s, 20.0);
+    assert!(s.execute("solidedit.delete", &json!({"handle": b, "points": [[25, 5, 10]]})).is_err());
+    assert!(near(solid(&s, &b).volume, 1000.0, 1e-6));
+}
+
+#[test]
+fn solidedit_body_check_clean_separate() {
+    let mut s = Session::new();
+    let a = box10(&mut s, 0.0);
+    let r = s.execute("solidedit.check", &json!({"handle": a})).unwrap();
+    assert_eq!(r["valid"], true, "{r}");
+    s.execute("solidedit.clean", &json!({"handle": a})).unwrap();
+    assert!(near(solid(&s, &a).volume, 1000.0, 1e-6));
+    // One piece: separate leaves it alone.
+    let r = s.execute("solidedit.separate", &json!({"handle": a})).unwrap();
+    assert_eq!(r["handles"].as_array().unwrap().len(), 1);
+    // Two boxes apart, joined into one solid, separated again.
+    let b = h(&s.execute("box", &json!({"corner1": [20, 0], "corner2": [22, 2], "height": 2})).unwrap());
+    let c = h(&s.execute("box", &json!({"corner1": [30, 0], "corner2": [32, 2], "height": 2})).unwrap());
+    s.execute("union", &json!({"handles": [b, c]})).unwrap();
+    assert_eq!(count(&s, "3D Solid"), 2);
+    let r = s.execute("solidedit", &json!({"handle": b, "operation": "separate"})).unwrap();
+    let hs = r["handles"].as_array().unwrap();
+    assert_eq!(hs.len(), 2, "{r}");
+    assert_eq!(count(&s, "3D Solid"), 3);
+    for x in hs {
+        assert!(near(solid(&s, x.as_str().unwrap()).volume, 8.0, 1e-6));
+    }
+}
+
+#[test]
+fn solidedit_bad_input_is_an_error_not_a_crash() {
+    let mut s = Session::new();
+    let a = box10(&mut s, 0.0);
+    s.execute("line", &json!({"points": [[0, 0], [1, 1]]})).unwrap();
+    let line = s.doc().unwrap().model.iter().find(|e| e.kind.type_name() == "Line").unwrap().handle.hex();
+    let many: Vec<Value> = (0..10_001).map(|_| json!([5, 5, 10])).collect();
+    for p in [
+        json!({"operation": "extrude", "points": [[5, 5]], "height": 5}),
+        json!({"handle": line, "operation": "extrude", "points": [[5, 5]], "height": 5}),
+        json!({"handle": a, "operation": "color", "faces": [0]}),
+        json!({"handle": a, "operation": "extrude", "height": 5}),
+        json!({"handle": a, "operation": "extrude", "faces": [-1], "height": 5}),
+        json!({"handle": a, "operation": "extrude", "faces": ["a"], "height": 5}),
+        json!({"handle": a, "operation": "extrude", "faces": [1_000_000], "height": 5}),
+        json!({"handle": a, "operation": "extrude", "faces": 3, "height": 5}),
+        json!({"handle": a, "operation": "extrude", "points": [["x", 5]], "height": 5}),
+        json!({"handle": a, "operation": "extrude", "points": [[50, 50]], "height": 5}),
+        json!({"handle": a, "operation": "extrude", "points": many, "height": 5}),
+        json!({"handle": a, "operation": "extrude", "faces": [0], "height": 0}),
+        json!({"handle": a, "operation": "extrude", "faces": [0], "height": 1e300}),
+        json!({"handle": a, "operation": "extrude", "faces": [0], "height": 5, "taper": 90}),
+        json!({"handle": a, "operation": "extrude", "faces": [0], "height": 5, "taper": "steep"}),
+        json!({"handle": a, "operation": "move", "faces": [0], "displacement": [0, 0, 0]}),
+        json!({"handle": a, "operation": "move", "faces": [0], "displacement": [1e300, 0, 0]}),
+        json!({"handle": a, "operation": "move", "faces": [0]}),
+        json!({"handle": a, "operation": "rotate", "faces": [0], "axis": [[0, 0, 0], [0, 0, 0]], "angle": 5}),
+        json!({"handle": a, "operation": "rotate", "faces": [0], "axis": [[0, 0, 0]], "angle": 5}),
+        json!({"handle": a, "operation": "rotate", "faces": [0], "axis": [[0, 0, 0], [0, 0, 1]], "angle": 0}),
+        json!({"handle": a, "operation": "offset", "faces": [0], "distance": 0}),
+        json!({"handle": a, "operation": "offset", "points": [[5, 5, 10]], "distance": -20}),
+        json!({"handle": a, "operation": "taper", "faces": [0], "base": [0, 0, 0], "along": [0, 0, 0], "angle": 5}),
+        json!({"handle": a, "operation": "taper", "faces": [0], "base": [0, 0, 0], "along": [0, 0, 10], "angle": 95}),
+        json!({"handle": a, "operation": "delete", "faces": [0, 1, 2, 3, 4, 5]}),
+    ] {
+        assert!(s.execute("solidedit", &p).is_err(), "{p}");
+        assert!(near(solid(&s, &a).volume, 1000.0, 1e-6), "{p} changed the solid");
+    }
+}
+
+#[test]
+fn solidedit_interactive_face_and_body_options() {
+    let mut s = Session::new();
+    let a = box10(&mut s, 0.0);
+    s.set_selection(Vec::new());
+    // Face ▸ Extrude, picking the top by a point on it, then back out.
+    for t in ["solidedit", "face", "extrude", "5,5,10", "", "5", "", "x", "x"] {
+        s.cmdline(t).unwrap();
+    }
+    assert!(s.running.is_none());
+    assert!(near(solid(&s, &a).volume, 1500.0, 1e-6), "{}", solid(&s, &a).volume);
+    // The ribbon's Offset Faces: done once offset.
+    for t in ["solidedit.offset", "5,5,15", "", "-2"] {
+        s.cmdline(t).unwrap();
+    }
+    assert!(s.running.is_none());
+    assert!(near(solid(&s, &a).volume, 1300.0, 1e-6));
+    // Move Faces with a base point and a second point; Undo drops a face picked by mistake.
+    for t in ["solidedit.move", "5,5,13", "5,0,5", "u", "", "0,0,0", "0,0,2"] {
+        s.cmdline(t).unwrap();
+    }
+    assert!(near(solid(&s, &a).volume, 1500.0, 1e-6), "{}", solid(&s, &a).volume);
+    // Taper Faces: the side x = 10 leaning in 10° going up.
+    let b = box10(&mut s, 20.0);
+    for t in ["solidedit.taper", "30,5,5", "", "20,0,0", "20,0,10", "10"] {
+        s.cmdline(t).unwrap();
+    }
+    let cut = 0.5 * 10.0 * 10.0 * 10f64.to_radians().tan() * 10.0;
+    assert!(near(solid(&s, &b).volume, 1000.0 - cut, 1e-4), "{}", solid(&s, &b).volume);
+    // Rotate Faces about the Y axis through a point.
+    let c = box10(&mut s, 40.0);
+    for t in ["solidedit.rotate", "45,5,10", "", "y", "40,0,10", "5"] {
+        s.cmdline(t).unwrap();
+    }
+    assert!(!near(solid(&s, &c).volume, 1000.0, 1e-6));
+    // Body ▸ Check, then Shell, through the option prompts.
+    let d = box10(&mut s, 60.0);
+    for t in ["solidedit", "body", "check", "60,5", "shell", "60,5", "65,5", "", "1", "", ""] {
+        s.cmdline(t).unwrap();
+    }
+    assert!(s.running.is_none());
+    assert!(near(solid(&s, &d).volume, 1000.0 - 576.0, 1e-6), "{}", solid(&s, &d).volume);
+    // Colour: not available yet, said so; the command can carry on or end without a crash.
+    s.cmdline("solidedit").unwrap();
+    s.cmdline("face").unwrap();
+    let _ = s.cmdline("color");
+}
+
+#[test]
+fn solidedit_hostile_interactive_input_does_not_crash() {
+    let mut s = Session::new();
+    let _a = box10(&mut s, 0.0);
+    s.set_selection(Vec::new());
+    for t in ["solidedit.extrude", "1e308,1e308,1e308", "-5,-5,-5", "", "nonsense", "1e300", "", "x", ""] {
+        let _ = s.cmdline(t);
+    }
+    for t in ["solidedit.taper", "5,5,10", "", "0,0,0", "0,0,0", "45"] {
+        let _ = s.cmdline(t);
+    }
+    for t in ["solidedit", "q", "edge", "body", "imprint", "", "", ""] {
+        let _ = s.cmdline(t);
+    }
+}
+
+#[test]
+fn solidedit_delete_a_blind_hole_but_not_yet_a_through_hole() {
+    let mut s = Session::new();
+    // A pocket: its wall and floor deleted, the box is whole again.
+    let a = box10(&mut s, 0.0);
+    let c = h(&s.execute("cylinder", &json!({"center": [5, 5, 4], "radius": 2, "height": 10})).unwrap());
+    s.execute("subtract", &json!({"from": [a], "remove": [c]})).unwrap();
+    s.execute("solidedit.delete", &json!({"handle": a, "points": [[7, 5, 7], [5, 5, 4]]})).unwrap();
+    assert!(near(solid(&s, &a).volume, 1000.0, 1e-6), "{}", solid(&s, &a).volume);
+    // A hole through the solid: refused for now, the solid kept as it was.
+    let b = box10(&mut s, 20.0);
+    let c = h(&s.execute("cylinder", &json!({"center": [25, 5, -1], "radius": 2, "height": 12})).unwrap());
+    s.execute("subtract", &json!({"from": [b], "remove": [c]})).unwrap();
+    let before = solid(&s, &b).volume;
+    assert!(s.execute("solidedit.delete", &json!({"handle": b, "points": [[27, 5, 5]]})).is_err());
+    assert!(near(solid(&s, &b).volume, before, 1e-9));
+}

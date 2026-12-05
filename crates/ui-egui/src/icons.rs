@@ -221,6 +221,17 @@ pub enum Icon {
     Interfere,
     Slice,
     Shell,
+    /// SOLIDEDIT's face options: a box with the edited face picked out.
+    ExtrudeFaces,
+    MoveFaces,
+    RotateFaces,
+    OffsetFaces,
+    TaperFaces,
+    DeleteFaces,
+    /// SOLIDEDIT's body options.
+    SeparateSolids,
+    CleanSolid,
+    CheckSolid,
     FilletEdge,
     ChamferEdge,
     Move3d,
@@ -502,6 +513,71 @@ fn paint_solid_tools(pen: &Pen<'_>, icon: Icon, b: Color32, a: Color32) {
         Shell => {
             iso_box(pen, 11.0, 20.0, 9.0, 7.0, 8.0, a);
             iso_box(pen, 11.0, 17.5, 6.0, 4.5, 4.0, b);
+        }
+        ExtrudeFaces => {
+            // The top face pulled up into a prism standing on the box.
+            iso_box(pen, 11.0, 21.0, 9.0, 7.0, 6.0, b);
+            let top = [(11.0, 9.0), (18.8, 4.5), (12.7, 1.0), (4.9, 5.5)];
+            pen.poly(&top, true, a);
+            pen.la(11.0, 9.0, 11.0, 15.0);
+            pen.la(18.8, 4.5, 18.8, 10.5);
+            pen.la(4.9, 5.5, 4.9, 11.5);
+        }
+        MoveFaces => {
+            // The top face picked out, and the arrow it moves along.
+            iso_box(pen, 10.0, 21.0, 9.0, 7.0, 8.0, b);
+            pen.poly(&[(10.0, 13.0), (17.8, 8.5), (11.7, 5.0), (3.9, 9.5)], true, a);
+            pen.la(16.0, 6.0, 21.0, 3.0);
+            pen.arrow_tip(21.8, 2.5, 0.86, -0.5, a);
+        }
+        RotateFaces => {
+            // The top face tilted about one edge, with the turn's arrow.
+            iso_box(pen, 11.0, 21.0, 9.0, 7.0, 7.0, b);
+            pen.poly(&[(11.0, 14.0), (18.8, 9.5), (12.7, 3.0), (4.9, 7.5)], true, a);
+            pen.arc(19.0, 9.0, 5.0, -100.0, -30.0, a);
+            pen.arrow_tip(23.0, 6.5, 0.5, 0.86, a);
+        }
+        OffsetFaces => {
+            // The top face and its copy moved straight out, two arrows between.
+            iso_box(pen, 11.0, 22.0, 9.0, 7.0, 6.0, b);
+            pen.poly(&[(11.0, 9.0), (18.8, 4.5), (12.7, 1.0), (4.9, 5.5)], true, a);
+            pen.la(8.0, 13.0, 8.0, 9.5);
+            pen.arrow_tip(8.0, 8.5, 0.0, -1.0, a);
+            pen.la(15.0, 11.0, 15.0, 7.5);
+            pen.arrow_tip(15.0, 6.5, 0.0, -1.0, a);
+        }
+        TaperFaces => {
+            // A box whose right side leans in going up.
+            pen.poly(&[(4.0, 21.0), (14.0, 21.0), (14.0, 7.0), (4.0, 7.0)], true, b);
+            pen.poly(&[(14.0, 21.0), (21.0, 17.0), (18.0, 4.0), (14.0, 7.0)], true, a);
+            pen.poly(&[(4.0, 7.0), (10.0, 4.0), (18.0, 4.0)], false, b);
+        }
+        DeleteFaces => {
+            // The top face picked out and struck through.
+            iso_box(pen, 11.0, 21.0, 9.0, 7.0, 8.0, b);
+            pen.poly(&[(11.0, 13.0), (18.8, 8.5), (12.7, 5.0), (4.9, 9.5)], true, a);
+            pen.la(7.0, 6.0, 17.0, 12.0);
+            pen.la(7.0, 12.0, 17.0, 6.0);
+        }
+        SeparateSolids => {
+            // Two boxes drawn apart, arrows pushing them away from each other.
+            iso_box(pen, 6.0, 21.0, 4.0, 3.0, 6.0, b);
+            iso_box(pen, 18.0, 13.0, 4.0, 3.0, 6.0, b);
+            pen.la(10.0, 12.0, 6.0, 14.5);
+            pen.arrow_tip(5.2, 15.0, -0.86, 0.5, a);
+            pen.la(13.0, 10.0, 17.0, 7.5);
+            pen.arrow_tip(17.8, 7.0, 0.86, -0.5, a);
+        }
+        CleanSolid => {
+            // A box with a needless edge across its side being wiped away.
+            iso_box(pen, 11.0, 21.0, 9.0, 7.0, 8.0, b);
+            pen.la(11.0, 17.0, 18.8, 12.5);
+            pen.poly(&[(15.0, 7.0), (21.0, 3.0), (22.5, 5.0), (16.5, 9.0)], true, a);
+        }
+        CheckSolid => {
+            // A box with a check mark over it.
+            iso_box(pen, 10.0, 21.0, 8.0, 6.0, 8.0, b);
+            pen.poly(&[(9.0, 11.0), (13.0, 15.0), (22.0, 4.0)], false, a);
         }
         FilletEdge | ChamferEdge => {
             pen.poly(&[(4.0, 20.0), (4.0, 10.0)], false, b);

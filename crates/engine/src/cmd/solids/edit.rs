@@ -1,6 +1,5 @@
 //! Combining, cutting and editing solids: UNION, SUBTRACT and INTERSECT (through the region
-//! commands, which hand solids over here), SLICE, FILLETEDGE, CHAMFEREDGE, SOLIDEDIT (Body ▸
-//! Shell), INTERFERE and MASSPROP's solids part.
+//! commands, which hand solids over here), SLICE, FILLETEDGE, CHAMFEREDGE, INTERFERE and MASSPROP's solids part.
 
 use draftcraft_doc::{EntityKind, Handle, Solid3d};
 use draftcraft_geom::{Vec2, Vec3};
@@ -8,8 +7,8 @@ use draftcraft_solid::{self as solid, Body, BoolOp};
 use serde_json::{Value, json};
 
 use super::super::machines::{SelOutcome, SelectPhase, number};
-use super::super::{CommandSpec, bad, f64_req, point_value, str_param, targets};
-use super::{DOWN, add_like, body_in, other, pick_edge, pick_face, point3, point3_req, replace, sight, solid_kind, solids, translation};
+use super::super::{CommandSpec, bad, f64_req, point_value, targets};
+use super::{DOWN, add_like, body_in, other, pick_edge, point3, point3_req, replace, sight, solid_kind, solids, translation};
 use crate::{Accept, Input, Interactive, Prompt, Result, Session, Step};
 
 pub fn specs() -> Vec<CommandSpec> {
@@ -27,10 +26,6 @@ pub fn specs() -> Vec<CommandSpec> {
             .menu(&["Modify", "Solid Editing", "Chamfer Edges"])
             .params("{handle?, edges: [[x, y, z] | [x, y], …], distance} → {handle}")
             .interactive(|_| Ok(Box::new(EdgeM::new(false)))),
-        CommandSpec::new("solidedit", "Solid Editing", run_solidedit)
-            .menu(&["Modify", "Solid Editing", "Shell"])
-            .params("{handle, operation: \"shell\", thickness, remove?: [[x, y, z] | [x, y], …] (a point on each face to open)} → {handle}")
-            .interactive(|_| Ok(Box::new(ShellM::default()))),
         CommandSpec::new("interfere", "Interference Checking", run_interfere)
             .menu(&["Modify", "3D Operations", "Interference Checking"])
             .alias(&["inf"])
@@ -403,7 +398,7 @@ fn round_edges(s: &mut Session, h: Handle, pts: &[Vec3], size: f64, fillet: bool
     super::added(h)
 }
 
-fn handle_param(p: &Value) -> Option<Handle> {
+pub(crate) fn handle_param(p: &Value) -> Option<Handle> {
     p.get("handle").and_then(super::super::curves::handle_value)
 }
 
@@ -476,108 +471,6 @@ impl Interactive for EdgeM {
             }
             Input::Cancel => return Ok(Step::Cancel),
             _ => {}
-        }
-        Ok(Step::Continue)
-    }
-}
-
-// ---- SOLIDEDIT ▸ Body ▸ Shell -----------------------------------------------------------------
-
-/// `remove`: lines of sight (a point and a direction) through the faces to remove.
-fn shell(s: &mut Session, h: Handle, remove: &[(Vec3, Vec3)], thickness: f64) -> Result<Value> {
-    let so = solids(s, &[h])?.into_iter().next().map(|(_, so)| so).ok_or_else(|| other("That is not a 3D solid."))?;
-    let mut open = Vec::with_capacity(remove.len());
-    for (at, dir) in remove {
-        open.push(pick_face(&so, *at, *dir).ok_or_else(|| other("No face of the solid there."))?);
-    }
-    let (body, o) = world_body(&so)?;
-    let local: Vec<Vec3> = open.iter().map(|p| *p - o).collect();
-    let out = solid::shell(&body, &local, thickness).map_err(super::kernel)?;
-    replace(s, h, solid_kind(&out, translation(o))?)?;
-    super::added(h)
-}
-
-fn run_solidedit(s: &mut Session, p: &Value) -> Result<Value> {
-    let op = str_param(p, "operation").unwrap_or("shell");
-    if !op.eq_ignore_ascii_case("shell") {
-        return Err(other(format!("SOLIDEDIT {op} is not available yet.")));
-    }
-    let h = handle_param(p).ok_or_else(|| bad("solidedit", "`handle` is required"))?;
-    let thickness = f64_req("solidedit", p, "thickness")?;
-    // Points seen from above (plan view).
-    let remove: Vec<(Vec3, Vec3)> = match p.get("remove").and_then(Value::as_array) {
-        Some(a) if a.len() > 10_000 => return Err(bad("solidedit", "`remove` has too many points")),
-        Some(a) => a
-            .iter()
-            .map(|v| point_value(v).map(|q| (q.to3(0.0), DOWN)).ok_or_else(|| bad("solidedit", format!("`remove`: {v} is not a point"))))
-            .collect::<Result<_>>()?,
-        None => Vec::new(),
-    };
-    shell(s, h, &remove, thickness)
-}
-
-#[derive(Default)]
-struct ShellM {
-    /// 0 option, 1 body option, 2 select solid, 3 remove faces, 4 distance.
-    stage: u8,
-    solid: Option<Handle>,
-    remove: Vec<(Vec3, Vec3)>,
-}
-
-impl Interactive for ShellM {
-    fn name(&self) -> &'static str {
-        "SOLIDEDIT"
-    }
-    fn prompt(&self, _s: &Session) -> Prompt {
-        match self.stage {
-            0 => Prompt::new("Enter a solids editing option", Accept::TEXT).kw(&["Body", "eXit"]).default("Body"),
-            1 => Prompt::new("Enter a body editing option", Accept::TEXT).kw(&["Shell", "eXit"]).default("Shell"),
-            2 => Prompt::new("Select a 3D solid", Accept::SELECT),
-            3 => Prompt::new("Remove faces or press Enter", Accept::POINT),
-            _ => Prompt::new("Enter the shell offset distance", Accept::NUMBER),
-        }
-    }
-    fn input(&mut self, s: &mut Session, i: Input) -> Result<Step> {
-        if matches!(i, Input::Cancel) {
-            return Ok(Step::Cancel);
-        }
-        let word = match &i {
-            Input::Keyword(k) | Input::Text(k) => k.to_ascii_lowercase(),
-            _ => String::new(),
-        };
-        match self.stage {
-            0 | 1 => {
-                if word.starts_with('x') || word == "exit" {
-                    return Ok(Step::Done);
-                }
-                self.stage += 1;
-            }
-            2 => {
-                let picked = match i {
-                    Input::Pick(hs) => hs,
-                    Input::Point(p) => {
-                        let (at, dir) = sight(s, p);
-                        pick_edge(s, at, dir, &[])?.map(|(h, _)| vec![h]).unwrap_or_default()
-                    }
-                    _ => Vec::new(),
-                };
-                if let Some((h, _)) = solids(s, &picked)?.into_iter().next() {
-                    self.solid = Some(h);
-                    self.stage = 3;
-                }
-            }
-            3 => match i {
-                Input::Point(p) => self.remove.push(sight(s, p)),
-                Input::Enter => self.stage = 4,
-                _ => {}
-            },
-            _ => {
-                let Input::Text(t) = i else { return Ok(Step::Continue) };
-                let d = number(&t).ok_or_else(|| other("Requires a distance."))?;
-                let h = self.solid.ok_or_else(|| other("Select a 3D solid."))?;
-                shell(s, h, &self.remove, d)?;
-                return Ok(Step::Done);
-            }
         }
         Ok(Step::Continue)
     }

@@ -1940,3 +1940,12 @@ menu	CAD Standards	CAD 標準
 	3D Mirror	三維鏡像
 	3D Align	三維對齊
 	3D Array	三維陣列
+	Extrude Faces	擠出面
+	Move Faces	移動面
+	Rotate Faces	旋轉面
+	Offset Faces	偏移面
+	Taper Faces	推拔面
+	Delete Faces	刪除面
+	Separate	分離
+	Clean	清除
+	Check	檢查

@@ -14,6 +14,8 @@ pub mod acis;
 #[cfg(feature = "kernel")]
 mod body;
 #[cfg(feature = "kernel")]
+mod faces;
+#[cfg(feature = "kernel")]
 pub mod step;
 #[cfg(feature = "kernel")]
 mod sweep3;
@@ -22,6 +24,8 @@ mod views;
 
 #[cfg(feature = "kernel")]
 pub use body::*;
+#[cfg(feature = "kernel")]
+pub use faces::*;
 #[cfg(feature = "kernel")]
 pub use sweep3::*;
 #[cfg(feature = "kernel")]

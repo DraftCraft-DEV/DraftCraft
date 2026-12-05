@@ -1965,3 +1965,12 @@ menu	CAD Standards	CAD 标准
 	That name is already in use, redefine it?	该名称已在使用，是否重新定义？
 	Enter a dimension style name	输入标注样式名
 	Select dimension	选择标注
+	Extrude Faces	拉伸面
+	Move Faces	移动面
+	Rotate Faces	旋转面
+	Offset Faces	偏移面
+	Taper Faces	倾斜面
+	Delete Faces	删除面
+	Separate	分割
+	Clean	清除
+	Check	检查

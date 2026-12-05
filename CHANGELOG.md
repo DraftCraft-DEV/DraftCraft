@@ -11,6 +11,11 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+### New
+- SOLIDEDIT edits faces of 3D solids: Extrude (with a taper angle), Move, Rotate, Offset, Taper and Delete faces, picked with a click or a point on the face. Delete takes away rounds, pockets and blind holes.
+- SOLIDEDIT Body has Clean, Separate (a solid made of separate pieces becomes one solid per piece) and Check, beside Shell.
+- The Solid Editing panel of the Home and Solid tabs has Extrude Faces and its face options, and Shell with the body options.
+
 ### Fixed
 - Some STEP files with curved spline faces open again instead of being refused with "unordered knots".
 

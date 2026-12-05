@@ -33,7 +33,8 @@ every 3D pull request**: add the PR to the log, move finished items out of "Left
 **Commands** (`crates/engine/src/cmd/solids/*`, each with a JSON form, interactive prompts and tests)
 - Primitives: BOX, WEDGE, CYLINDER, CONE, SPHERE, TORUS.
 - From profiles: EXTRUDE (with taper), REVOLVE, SWEEP, LOFT, PRESSPULL.
-- Booleans and edits: UNION, SUBTRACT, INTERSECT, SLICE, FILLETEDGE, CHAMFEREDGE, SOLIDEDIT Shell.
+- Booleans and edits: UNION, SUBTRACT, INTERSECT, SLICE, FILLETEDGE, CHAMFEREDGE, SOLIDEDIT (Face Extrude,
+  Move, Rotate, Offset, Taper, Delete; Body Shell, Clean, Separate, Check).
 - Analysis and drawings: MASSPROP, INTERFERE, SECTION, FLATSHOT.
 - 3D transforms: 3DMOVE, 3DROTATE, 3DSCALE, MIRROR3D, 3DALIGN, 3DARRAY; 3D points in LINE, CIRCLE, ARC,
   PLINE, COPY, MOVE.
@@ -64,6 +65,7 @@ every 3D pull request**: add the PR to the log, move finished items out of "Left
 | #106 | STEP: solids healed when the kernel's healing build refuses them; errors say why (92 → 118) |
 | #107 | This roadmap; the older 3D handoffs folded into it and removed |
 | #108 | STEP: traced pcurves end exactly at their edge's end, so their knots stay in order (118 → 122) |
+| (this PR) | SOLIDEDIT Face Extrude/Move/Rotate/Offset/Taper/Delete, Body Clean/Separate/Check; ribbon face and body options |
 
 ## Left to build
 
@@ -91,7 +93,7 @@ In order of priority. Letters refer to Appendix B.
 **2. Modelling commands (B)**
 - POLYSOLID, PYRAMID, THICKEN, HELIX as a SWEEP path.
 - Missing options: EXTRUDE (Direction, Path, Mode), REVOLVE (object axis, start angle, Mode), SLICE
-  (Surface, Object), FILLETEDGE/CHAMFEREDGE (Chain, Loop), SOLIDEDIT (everything but Shell), IMPRINT,
+  (Surface, Object), FILLETEDGE/CHAMFEREDGE (Chain, Loop), SOLIDEDIT (Face Copy, coLor, mAterial, Extrude along a Path; Edge; Body Imprint; Undo), IMPRINT,
   OFFSETEDGE, CONVTOSOLID/SURFACE/MESH/NURBS, MASSPROP to `.mpr`.
 
 **3. Working in 3D (C, D, E)**
@@ -343,11 +345,13 @@ All need the checklist of section 2.
   View, Zaxis, 3points as AutoCAD names them.
 - **FILLETEDGE / CHAMFEREDGE** options: Chain, Loop, Radius/Distance by expression, multiple radii; the
   preview while choosing.
-- **SOLIDEDIT, everything except Shell** (only Shell exists; others say "not available yet"):
-  - Face: Extrude (`offset_faces`/`extrude`), Move, Rotate, Offset (`offset_faces`), Taper (`draft`),
-    Delete (`remove_faces`), Copy (to a region/body/surface), coLor.
+- **SOLIDEDIT, what is still missing** (Face Extrude/Move/Rotate/Offset/Taper/Delete and Body Shell/Clean/
+  Separate/Check exist; the rest say "not available yet"):
+  - Face: Copy (to a region/body/surface), coLor (needs face colours, A9), mAterial, Extrude along a Path,
+    Rotate by an object's axis or the View. Extrude takes faces bounded by lines and arcs only.
+  - Face Delete of a hole through the solid (two edge loops) is refused; rounds, pockets and blind holes work.
   - Edge: Copy (to lines/arcs/splines), coLor.
-  - Body: Imprint (`imprint`), seParate solids (A3), Shell (exists), cLean, Check (`check_solid`).
+  - Body: Imprint (`imprint`).
   - Undo inside the command.
 - **IMPRINT** (as its own command), **OFFSETEDGE** (offset a face's edges as a 2D object on that face),
   **XEDGES** (wireframe geometry from a solid's edges).

@@ -272,9 +272,12 @@ const SOLID_TABS: &[RibbonTab] = &[
                     Icons(&[
                         b(Icon::Slice, "slice", "Slice"),
                         b(Icon::Interfere, "interfere", "Interference Checking"),
-                        b(Icon::Shell, "solidedit", "Shell"),
+                        d(Icon::Shell, "solidedit.shell", "Shell", BODY_EDIT_MORE),
                     ]),
-                    Icons(&[d(Icon::FilletEdge, "filletedge", "Fillet Edge", EDGE_MORE)]),
+                    Icons(&[
+                        d(Icon::FilletEdge, "filletedge", "Fillet Edge", EDGE_MORE),
+                        d(Icon::ExtrudeFaces, "solidedit.extrude", "Extrude Faces", FACE_EDIT_MORE),
+                    ]),
                 ],
             },
             HOME_DRAW,
@@ -334,7 +337,12 @@ const SOLID_TABS: &[RibbonTab] = &[
                     Icons(&[
                         b(Icon::FilletEdge, "filletedge", "Fillet Edge"),
                         b(Icon::ChamferEdge, "chamferedge", "Chamfer Edge"),
-                        b(Icon::Shell, "solidedit", "Shell"),
+                        d(Icon::Shell, "solidedit.shell", "Shell", BODY_EDIT_MORE),
+                    ]),
+                    Icons(&[
+                        d(Icon::ExtrudeFaces, "solidedit.extrude", "Extrude Faces", FACE_EDIT_MORE),
+                        b(Icon::SeparateSolids, "solidedit.separate", "Separate"),
+                        b(Icon::CheckSolid, "solidedit.check", "Check"),
                     ]),
                 ],
             },
@@ -377,6 +385,22 @@ const SOLID_TABS: &[RibbonTab] = &[
 const SOLID_TABS: &[RibbonTab] = &[];
 
 #[cfg(feature = "solids")]
+/// SOLIDEDIT's face options (Home and Solid tabs, Solid Editing panel).
+const FACE_EDIT_MORE: &[Tool] = &[
+    (Icon::ExtrudeFaces, "solidedit.extrude", "Extrude Faces"),
+    (Icon::TaperFaces, "solidedit.taper", "Taper Faces"),
+    (Icon::DeleteFaces, "solidedit.delete", "Delete Faces"),
+    (Icon::MoveFaces, "solidedit.move", "Move Faces"),
+    (Icon::RotateFaces, "solidedit.rotate", "Rotate Faces"),
+    (Icon::OffsetFaces, "solidedit.offset", "Offset Faces"),
+];
+/// SOLIDEDIT's body options.
+const BODY_EDIT_MORE: &[Tool] = &[
+    (Icon::Shell, "solidedit.shell", "Shell"),
+    (Icon::SeparateSolids, "solidedit.separate", "Separate"),
+    (Icon::CleanSolid, "solidedit.clean", "Clean"),
+    (Icon::CheckSolid, "solidedit.check", "Check"),
+];
 const EDGE_MORE: &[Tool] = &[(Icon::FilletEdge, "filletedge", "Fillet Edge"), (Icon::ChamferEdge, "chamferedge", "Chamfer Edge")];
 #[cfg(feature = "solids")]
 const VIEW_MORE: &[Tool] = &[

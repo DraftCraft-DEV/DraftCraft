@@ -49,7 +49,7 @@ Bodies are kept near their own origin. A solid is made around its base point and
 | PRESSPULL | Click a solid's face and give a distance: the face moves along its normal (`ops::offset_faces`). Click inside a closed object (the smallest one around the click, in any plane): it is extruded along its normal; drawn on a solid's face, pulling out adds to that solid and pushing in cuts it, elsewhere it makes a new solid. It repeats until Enter, as AutoCAD's does. |
 | SLICE | Cuts by a plane given as origin and normal, two points, or XY/YZ/ZX. Keeps both sides or the side with a given point. A point typed as `x,y,z` (or `@dx,dy,dz`) keeps its Z: the XY plane goes at that height, and the side point can be above or below it; a picked point is in the XY plane. A side point on the plane is refused. |
 | FILLETEDGE, CHAMFEREDGE | Edges are picked by a point near them, along the current view: in plan the top edge of a box, seen from below the bottom one. |
-| SOLIDEDIT | Only the Shell operation; it can remove faces, picked as the face nearest the viewer along the current view. Other operations report "not available yet". |
+| SOLIDEDIT | Face: Extrude (height and taper; flat faces bounded by lines and arcs), Move, Rotate (2 points or the X, Y, Z axis through a point), Offset, Taper (base point, a point along the axis, angle), Delete (rounds, pockets, blind holes; not yet a hole through the solid). Body: Shell, Clean, Separate, Check. Faces are picked as the face nearest the viewer along the current view, or by a point typed with its Z on the face; the JSON form also takes face numbers (`faces`, 0-based in the solid's face list). Each operation is also its own command (`solidedit.extrude`, `solidedit.move`, …) for the ribbon. Face Copy, coLor (faces keep no colour of their own yet), mAterial, Edge, Body Imprint and Undo report "not available yet". |
 | INTERFERE | Reports whether solids interfere. It can create the interference solid. Solids whose boxes are apart are ruled out without the kernel; each body is read once; the interference is drawn only when it is created. |
 | MASSPROP | For solids: mass at density 1, volume, surface area, bounding box, centroid, moments and products of inertia about the origin, radii of gyration, and moments about the centroid. |
 | FLATSHOT | Hidden-line view as lines, arcs and circles (exact where the projection is a line or an arc). Hidden lines can be shown in the HIDDEN linetype. |
@@ -173,7 +173,7 @@ The drawing area paints the 3D view on the CPU with egui's painter:
 - **Clicks:**
   - At a selection prompt, a click picks the front-most solid, or a 2D object within 5 points.
   - With no command running, a click toggles the selection.
-  - At a point prompt, a click gives the point on the XY plane under the cursor. A view looking along that plane asks the user to type the point instead. Commands that pick an edge or a face (FILLETEDGE, CHAMFEREDGE, SOLIDEDIT Shell) take the line of sight through that point along the view, so they get what was clicked.
+  - At a point prompt, a click gives the point on the XY plane under the cursor. A view looking along that plane asks the user to type the point instead. Commands that pick an edge or a face (FILLETEDGE, CHAMFEREDGE, SOLIDEDIT) take the line of sight through that point along the view, so they get what was clicked.
 
 ### The 3D Modeling workspace
 
@@ -443,6 +443,12 @@ Sizes are relative: S, M, L, XL.
 | SLICE | `split_by_plane` |
 | FILLETEDGE, CHAMFEREDGE | `fillet`, `chamfer` |
 | SOLIDEDIT shell | `shell` |
+| SOLIDEDIT face extrude | `extrude` (prism of the face's outline) and `boolean` |
+| SOLIDEDIT face offset | `offset_faces` |
+| SOLIDEDIT face move, rotate | `offset::transform_face` |
+| SOLIDEDIT face taper | `draft` |
+| SOLIDEDIT face delete | `blend::delete_fillet_chain`, `trim::remove_round_junction`, `trim::remove_feature_with_crossing_patches` |
+| SOLIDEDIT body check, clean, separate | `Body::check_solid`, `stitch::merge_faces`, `trim::remove_faces` per shell |
 | MASSPROP, INTERFERE | `measure_mass`, `meets` |
 | Later: SWEEP, LOFT, THICKEN | `sweep`, `loft`, `thicken` |
 

@@ -39,7 +39,7 @@ impl From<ops::Error> for SolidError {
 
 pub type Result<T> = std::result::Result<T, SolidError>;
 
-fn err(m: impl Into<String>) -> SolidError {
+pub(crate) fn err(m: impl Into<String>) -> SolidError {
     SolidError(m.into())
 }
 
@@ -52,15 +52,15 @@ pub const MAX_SIZE: f64 = 1e7;
 const ACCURACY: f64 = 1e-7;
 
 /// A size the kernel can work with: finite and more than its tolerance.
-fn positive(v: f64) -> bool {
+pub(crate) fn positive(v: f64) -> bool {
     v.is_finite() && v > 1e-9
 }
 
-fn finite(v: f64, what: &str) -> Result<f64> {
+pub(crate) fn finite(v: f64, what: &str) -> Result<f64> {
     if v.is_finite() && v.abs() < MAX_SIZE { Ok(v) } else { Err(err(format!("{what} must be a finite number below {MAX_SIZE}"))) }
 }
 
-fn point(p: Vec3, what: &str) -> Result<Vec3> {
+pub(crate) fn point(p: Vec3, what: &str) -> Result<Vec3> {
     Ok(Vec3::new(finite(p.x, what)?, finite(p.y, what)?, finite(p.z, what)?))
 }
 
@@ -513,7 +513,7 @@ fn nearest_edges(body: &ops::Body, order: &ops::Order, points: &[Vec3]) -> Resul
 }
 
 /// The record face nearest each point (once each).
-fn nearest_faces(body: &ops::Body, order: &ops::Order, points: &[Vec3]) -> Result<Vec<usize>> {
+pub(crate) fn nearest_faces(body: &ops::Body, order: &ops::Order, points: &[Vec3]) -> Result<Vec<usize>> {
     let pts: Vec<[f64; 3]> = points.iter().map(|p| arr(*p)).collect();
     let mut best: Vec<Option<(usize, f64)>> = vec![None; pts.len()];
     for f in 0..order.faces.len() {
@@ -583,22 +583,11 @@ pub fn shell(body: &Body, open: &[Vec3], thickness: f64) -> Result<Body> {
 /// (negative: into the solid), the faces around them stretched or trimmed to meet (PRESSPULL on
 /// a face, SOLIDEDIT Face Offset).
 pub fn offset_faces(body: &Body, at: &[Vec3], distance: f64) -> Result<Body> {
-    let pts = at.iter().map(|p| point(*p, "a face point")).collect::<Result<Vec<_>>>()?;
-    let distance = finite(distance, "the distance")?;
-    if pts.is_empty() {
+    if at.is_empty() {
         return Err(err("pick a face"));
     }
-    if distance.abs() <= 1e-9 {
-        return Err(err("the distance must not be 0"));
-    }
-    let work = body.0.copy()?;
-    let (_, order) = work.to_record()?;
-    let faces = nearest_faces(&work, &order, &pts)?;
-    match ops::offset_faces(&work, &order, &faces, distance) {
-        Ok(()) => Ok(Body(work)),
-        Err(ops::Error::NoRoom) => Err(err("the face can't go that far in: there is not enough solid behind it")),
-        Err(e) => Err(e.into()),
-    }
+    let picks: Vec<crate::FacePick> = at.iter().map(|p| crate::FacePick::Near(*p)).collect();
+    crate::offset_picked(body, &picks, distance)
 }
 
 // ---- reading a body ----
