@@ -1910,6 +1910,7 @@
 	Align sweep object perpendicular to path before sweep	ליישר את האובייקט בניצב למסלול לפני הסחיפה
 	Select cross sections in lofting order or	בחר חתכי רוחב לפי סדר הלופט או
 	No solid face or closed area there.	אין שם פאה של גוף מוצק או אזור סגור.
+	Look at it from the side to set the height with a click, or type the height.	הביטו מהצד כדי לקבוע את הגובה בלחיצה, או הקלידו את הגובה.
 	Export NC1 Plate (DSTV)...	ייצוא לוח NC1 (DSTV)...
 	NC1 Plate	לוח NC1
 	DSTV steel part (NC1)	חלק פלדה DSTV (NC1)

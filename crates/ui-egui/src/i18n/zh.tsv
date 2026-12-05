@@ -1948,6 +1948,7 @@ menu	CAD Standards	CAD 标准
 	Align sweep object perpendicular to path before sweep	扫掠前将扫掠对象垂直对齐到路径
 	Select cross sections in lofting order or	按放样次序选择横截面或
 	No solid face or closed area there.	该处没有实体面或封闭区域。
+	Look at it from the side to set the height with a click, or type the height.	请从侧面观察，以单击指定高度，或直接输入高度。
 	Export NC1 Plate (DSTV)...	输出 NC1 板 (DSTV)...
 	NC1 Plate	NC1 板
 	DSTV steel part (NC1)	DSTV 钢构件 (NC1)

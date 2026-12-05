@@ -681,3 +681,32 @@ fn presspull_areas_and_faces() {
     s.execute("line", &json!({"points": [[0, 0], [1, 1]]})).unwrap();
     assert!(s.execute("presspull", &json!({"handle": last(&s), "height": 1})).is_err(), "an open line");
 }
+
+#[test]
+fn presspull_height_from_a_click() {
+    use super::presspull::height_along;
+    use draftcraft_geom::Vec2;
+    // Looking down and along +y at 45 degrees: a point 4 above (5, 5, 5) is seen where the line
+    // of sight through it meets the floor, 9 further along y.
+    let dir = Vec3::new(0.0, 1.0, -1.0).normalized();
+    let up = height_along(Vec3::new(5.0, 14.0, 0.0), dir, Vec3::new(5.0, 5.0, 5.0), Vec3::Z).unwrap();
+    assert!(near(up, 4.0, 1e-9), "{up}");
+    // Pushing the face in to z = 1 is negative: the line of sight meets the floor at y = 6.
+    let down = height_along(Vec3::new(5.0, 6.0, 0.0), dir, Vec3::new(5.0, 5.0, 5.0), Vec3::Z).unwrap();
+    assert!(near(down, -4.0, 1e-9), "{down}");
+    // Looking straight down the normal, a click cannot say how far.
+    assert!(height_along(Vec3::new(5.0, 5.0, 0.0), -Vec3::Z, Vec3::new(5.0, 5.0, 5.0), Vec3::Z).is_none());
+
+    // In a view from the front and above: click the top of a box, then click where its top
+    // should end up.
+    let mut s = Session::new();
+    let r = s.execute("rectang", &json!({"p1": [0, 0], "p2": [10, 10]})).unwrap();
+    let out = s.execute("presspull", &json!({"handle": h(&r), "height": 5})).unwrap();
+    let bx = h(&out);
+    let v = crate::view3d::View3d::new(dir, Vec2::new(5.0, 5.0), 40.0, crate::view3d::VisualStyle::Wireframe).unwrap();
+    s.set_view3d(Some(v));
+    s.start("presspull").unwrap();
+    s.input(crate::Input::Point(Vec2::new(5.0, 10.0))).unwrap(); // the top face's middle, seen from the front
+    s.input(crate::Input::Point(Vec2::new(5.0, 13.0))).unwrap(); // 3 above it
+    assert!(near(solid(&s, &bx).volume, 800.0, 1e-6), "{}", solid(&s, &bx).volume);
+}

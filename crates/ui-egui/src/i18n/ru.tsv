@@ -1657,6 +1657,7 @@
 	Align sweep object perpendicular to path before sweep	Выровнять объект перпендикулярно траектории перед сдвигом
 	Select cross sections in lofting order or	Выберите сечения в порядке лофтинга или
 	No solid face or closed area there.	Здесь нет грани тела или замкнутой области.
+	Look at it from the side to set the height with a click, or type the height.	Посмотрите сбоку, чтобы задать высоту щелчком, или введите высоту.
 	Export NC1 Plate (DSTV)...	Экспорт пластины NC1 (DSTV)...
 	NC1 Plate	Пластина NC1
 	DSTV steel part (NC1)	Стальная деталь DSTV (NC1)
