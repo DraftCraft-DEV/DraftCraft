@@ -164,6 +164,17 @@ impl View3d {
         View3d::new(-v, self.center, self.height, self.style)
     }
 
+    /// Like [`View3d::orbited`], but the drawing point `pivot` stays where it is on screen, so
+    /// the model turns about it instead of about the drawing's origin.
+    pub fn orbited_about(&self, azimuth: f64, elevation: f64, pivot: Vec3) -> Option<View3d> {
+        let o = self.orbited(azimuth, elevation)?;
+        if !pivot.is_finite() {
+            return Some(o);
+        }
+        let offset = self.to_plane(pivot).0 - self.center;
+        View3d::new(o.dir, o.to_plane(pivot).0 - offset, o.height, o.style)
+    }
+
     /// The view moved by `by` (view-plane units): panning.
     pub fn panned(&self, by: Vec2) -> Option<View3d> {
         View3d::new(self.dir, self.center + by, self.height, self.style)
@@ -250,6 +261,19 @@ mod tests {
 
     fn close(a: Vec2, b: Vec2) -> bool {
         (a - b).len() < 1e-9
+    }
+
+    #[test]
+    fn orbiting_about_a_point_keeps_it_where_it_is_on_screen() {
+        let v = View3d::new(Vec3::new(-1.0, 1.0, -1.0), Vec2::new(5000.0, 3000.0), 20.0, VisualStyle::Hidden).unwrap();
+        let pivot = Vec3::new(5000.0, 4000.0, 10.0);
+        let before = v.to_plane(pivot).0 - v.center;
+        let o = v.orbited_about(37.0, -12.0, pivot).unwrap();
+        let after = o.to_plane(pivot).0 - o.center;
+        assert!(close(before, after), "{before:?} {after:?}");
+        // The plain orbit swings a model far from the origin out of the view; this one does not.
+        assert!(o.dir != v.dir);
+        assert!(v.orbited_about(1.0, 1.0, Vec3::new(f64::NAN, 0.0, 0.0)).is_some());
     }
 
     #[test]
