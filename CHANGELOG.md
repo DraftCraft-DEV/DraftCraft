@@ -11,6 +11,9 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+### Improved
+- PRESSPULL: after you click a face or a closed area, click where the new face should end (in a 3D view seen from the side) instead of typing the height; 3D snaps work for it, and typing a height still does.
+
 ### Fixed
 - The web version opens again: since 2.2.5 it showed only a blank page.
 - In the web version, hovering with HATCH no longer stops the page.

@@ -1710,6 +1710,7 @@ menu	View	عرض
 	Align sweep object perpendicular to path before sweep	محاذاة كائن الكنس عموديًا على المسار قبل الكنس
 	Select cross sections in lofting order or	حدد المقاطع العرضية بترتيب الرفع أو
 	No solid face or closed area there.	لا يوجد وجه صلب أو منطقة مغلقة هناك.
+	Look at it from the side to set the height with a click, or type the height.	انظر إليه من الجانب لتحديد الارتفاع بالنقر، أو اكتب الارتفاع.
 	Export NC1 Plate (DSTV)...	تصدير لوح NC1 (DSTV)...
 	NC1 Plate	لوح NC1
 	DSTV steel part (NC1)	قطعة فولاذية DSTV (NC1)
