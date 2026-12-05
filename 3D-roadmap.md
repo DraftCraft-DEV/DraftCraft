@@ -38,7 +38,7 @@ every 3D pull request**: add the PR to the log, move finished items out of "Left
 - 3D transforms: 3DMOVE, 3DROTATE, 3DSCALE, MIRROR3D, 3DALIGN, 3DARRAY; 3D points in LINE, CIRCLE, ARC,
   PLINE, COPY, MOVE.
 - 3D view: VPOINT and presets, 3DORBIT, PLAN, the ViewCube, visual styles (VSCURRENT), 3D object snaps
-  (3DOSNAP, F4), ZOOM Extents fits a 3D view.
+  (3DOSNAP, F4), ZOOM Extents fits a 3D view. The ViewCube works from the plan view too: a click or drag on it enters a 3D view.
 
 **Files**
 - AutoCAD 3DSOLID and BODY in DWG and DXF: SAT read and written; SAB read (DWG 2004–2010 and 2013+);

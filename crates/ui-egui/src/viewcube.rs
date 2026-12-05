@@ -47,6 +47,19 @@ impl Layout {
         }
     }
 
+    /// The same layout moved by `by` (the 3D cube sits a little lower and further left).
+    #[cfg(feature = "solids")]
+    pub fn moved(self, by: egui::Vec2) -> Layout {
+        Layout {
+            center: self.center + by,
+            ring: self.ring,
+            face: self.face.translate(by),
+            home: self.home.translate(by),
+            pill: self.pill.translate(by),
+            bounds: self.bounds.translate(by),
+        }
+    }
+
     /// The part of the cube at `p` (not the pill, which is its own widget).
     pub fn part_at(&self, p: Pos2) -> Option<Part> {
         if self.home.contains(p) {
@@ -131,8 +144,12 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui, l: &Layout) {
     if let Some((id, params)) = action {
         let _ = app.run(id, params);
     }
-    // The UCS pill (painted by the canvas, wide enough for a cut-short UCS name) opens the
-    // coordinate-system menu.
+    pill(app, ui, l);
+}
+
+/// The UCS pill (painted by the canvas, wide enough for a cut-short UCS name): it opens the
+/// coordinate-system menu. Apart from [`show`] so the 3D cube drawn in the plan view keeps it.
+pub(crate) fn pill(app: &mut CadApp, ui: &mut egui::Ui, l: &Layout) {
     let pill = ui.interact(l.pill, ui.scope_id().with("viewcube_wcs"), Sense::click_and_drag()).on_hover_cursor(CursorIcon::PointingHand);
     let pill = pill.on_hover_text("Coordinate system");
     ucs_menu(app, egui::Popup::menu(&pill));

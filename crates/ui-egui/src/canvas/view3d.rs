@@ -31,7 +31,7 @@ const MAX_TRIANGLES: usize = 300_000;
 /// Screen grid cell for the visibility test, in points.
 const CELL: f32 = 24.0;
 /// Degrees of orbit per point of mouse movement.
-const ORBIT_PER_POINT: f64 = 0.4;
+pub(super) const ORBIT_PER_POINT: f64 = 0.4;
 
 /// A triangle of a solid, in the drawing.
 #[derive(Clone, Copy)]

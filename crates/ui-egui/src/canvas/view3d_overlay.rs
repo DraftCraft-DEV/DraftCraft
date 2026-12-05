@@ -144,9 +144,17 @@ impl Cube {
 pub(super) fn show(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, v: &View3d, orbit_per_point: f64) {
     viewport_controls(app, ui, rect, v);
     if app.ui.show_viewcube {
-        viewcube(app, ui, rect, v, orbit_per_point);
+        viewcube(app, ui, rect, v, orbit_per_point, false);
     }
     navigation_bar(app, ui, rect, v);
+}
+
+/// The ViewCube in the plan view: the 3D cube turned to a top view, so a click on a face, edge or
+/// corner enters that 3D view and a drag orbits out of the plan (`v` is the plan view seen as a
+/// top 3D view, `Session::plan_as_view3d`). The top face's middle keeps what the plan cube did:
+/// zoom to the extents.
+pub(super) fn plan_cube(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, v: &View3d, orbit_per_point: f64) {
+    viewcube(app, ui, rect, v, orbit_per_point, true);
 }
 
 /// The navigation bar's buttons, top to bottom: (icon, what it does, tooltip).
@@ -289,7 +297,7 @@ fn viewport_controls(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, v: &View3d
     }
 }
 
-fn viewcube(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, v: &View3d, orbit_per_point: f64) {
+fn viewcube(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, v: &View3d, orbit_per_point: f64, plan: bool) {
     let cube = Cube::new(rect, v);
     let resp = ui.interact(cube.bounds, ui.scope_id().with("viewcube3d"), Sense::click_and_drag());
     let hover = resp.hover_pos();
@@ -351,7 +359,11 @@ fn viewcube(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, v: &View3d, orbit_p
         if at.is_some_and(|q| cube.home.contains(q)) {
             action = Some(("vpoint.seiso", json!({})));
         } else if let Some(vp) = at.and_then(|q| cube.spot_at(q)).and_then(Cube::viewpoint) {
-            action = Some(("vpoint", json!({ "point": [vp.x, vp.y, vp.z] })));
+            if plan && (vp - Vec3::new(0.0, 0.0, 1.0)).len() < 1e-9 {
+                action = Some(("zoom.extents", json!({})));
+            } else {
+                action = Some(("vpoint", json!({ "point": [vp.x, vp.y, vp.z] })));
+            }
         }
     }
     if resp.dragged() {
@@ -408,6 +420,21 @@ mod tests {
         assert_eq!(Cube::viewpoint(edge), Some(Vec3::new(0.0, -1.0, 1.0)));
         // Far from the cube: nothing.
         assert!(cube.spot_at(pos2(10.0, 700.0)).is_none());
+    }
+
+    #[test]
+    fn the_cube_in_the_plan_view_shows_only_the_top_and_names_the_views_around_it() {
+        let canvas = Rect::from_min_size(pos2(0.0, 0.0), vec2(1000.0, 800.0));
+        let top = View3d::new(Vec3::new(0.0, 0.0, -1.0), Vec2::new(0.0, 0.0), 10.0, VisualStyle::Wireframe).unwrap();
+        let cube = Cube::new(canvas, &top);
+        let shown: Vec<&str> = cube.visible().map(|(_, f)| f.3).collect();
+        assert_eq!(shown, ["TOP"]);
+        let middle = cube.spot_at(cube.screen(Vec3::new(0.0, 0.0, 1.0))).unwrap();
+        assert_eq!(Cube::viewpoint(middle), Some(Vec3::new(0.0, 0.0, 1.0)));
+        let edge = cube.spot_at(cube.screen(Vec3::new(0.0, -0.9, 1.0))).unwrap();
+        assert_eq!(Cube::viewpoint(edge), Some(Vec3::new(0.0, -1.0, 1.0)));
+        let corner = cube.spot_at(cube.screen(Vec3::new(0.9, -0.9, 1.0))).unwrap();
+        assert_eq!(Cube::viewpoint(corner), Some(Vec3::new(1.0, -1.0, 1.0)));
     }
 
     #[test]
