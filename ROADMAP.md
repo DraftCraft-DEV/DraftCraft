@@ -31,8 +31,8 @@ Something not listed here is broken, or missing something you need?
 
 - **3D** — solids only: no surfaces or meshes yet, and the web version stays 2D. A tilted UCS still
   draws in the World UCS. LOFT and SWEEP solids with curved faces that DraftCraft saves to DWG or DXF
-  don't open in AutoCAD yet. Some STEP files are still refused, and some
-  NC1 plates with complex outlines take several seconds to open.
+  don't open in AutoCAD yet. Some STEP files are still refused. The detailed 3D plan and its progress
+  are in `3D-roadmap.md`.
 - **File round-trips** — some objects that DraftCraft doesn't model can be lost when a DWG or DXF is
   saved: from an AutoCAD DXF saved as DWG, subdivision meshes, surfaces and a solid's history. Keep a copy
   of drawings that come from other programs before saving over them.
@@ -42,8 +42,8 @@ Something not listed here is broken, or missing something you need?
 
 ## Next
 
-1. Close the 3D gaps above: LOFT and SWEEP solids AutoCAD opens, the STEP files refused today, faster
-   NC1 plates, drawing in a tilted UCS.
+1. Close the 3D gaps above: LOFT and SWEEP solids AutoCAD opens, the STEP files refused today, drawing
+   in a tilted UCS (`3D-roadmap.md`).
 2. Slide-out ribbon panels, so the ribbon behaves like Windows CAD in every state.
 3. Keep every object through a DWG/DXF save.
 4. Signed and notarized builds.

@@ -138,8 +138,7 @@ entities against CADCraft's 47.7 s. On this machine, open + save of the 1M file 
 through `annotation::entity` and is counted in `Unwritten`. The DWG reader has no decoder either
 (`more_shapes` in `crates/io/src/dwg/entities.rs`): AutoCAD's `mesh-2018.dwg` opens with the note "2 of
 137 object records couldn't be read … (MESH × 2)". The loss is reported, not silent: `not_saved_as`
-counts Unknown entities on a DWG save. It is already known and planned in `DWG-support-3d.md` on the
-`3D` branch, item 3, with the owner's decision that this codec work goes to `main`.
+counts Unknown entities on a DWG save. It is already known and planned in `3D-roadmap.md` (Appendix C), with the owner's decision that this codec work goes to `main`.
 
 **Recommendation 4: a medium PR to `main`.**
 - Decoder: `crates/io/src/dwg/entities.rs` (`more_shapes` → `Body::Unknown("MESH", groups)`, as
@@ -259,7 +258,7 @@ more than OPEN does.
   - write them back unchanged when saving to the same version family, and as proxies otherwise;
   - count what can't be carried.
 
-  This would also cover the ACSH_* and ACDBASSOC* records listed in `DWG-support-3d.md` until each gets
+  This would also cover the ACSH_* and ACDBASSOC* records listed in `3D-roadmap.md` (Appendix C) until each gets
   its own codec. Files: `crates/io/src/dwg/carry.rs`, `draftcraft_doc::foreign`,
   `crates/io/src/dwg/write/objects.rs`.
 - **Version of kept groups.** CADCraft found that objects carried over from a 2018 file and written as an
