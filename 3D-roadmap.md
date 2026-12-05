@@ -1,109 +1,122 @@
-# Handoff: finishing 3D in DraftCraft, everything still missing compared with AutoCAD
+# DraftCraft 3D roadmap
 
-Rewritten 2026-11-15 for the agent that takes the work over; updated 2026-11-17 after the
-`feat/solids-3d-finish` round (merged into `3D` on 2 Dec 2026; section 1 lists what it added, section 3 what is still open, and **A1 now
-has AutoCAD's verdict on the NURBS writer with the diagnosis and the fix**). This file is the to-do list: everything that
-DraftCraft's 3D still lacks compared with AutoCAD's 3D Modeling workspace, checked against the code at the
-tip of `feat/solids-3d` (commit `afccf044` and this file). The goal set by the owner is that DraftCraft's 3D works
-**like AutoCAD's and is perfectly compatible with AutoCAD**: what AutoCAD saves opens here as the same
-objects, and what DraftCraft saves opens in AutoCAD as AutoCAD's own objects.
+The record of DraftCraft's 3D work: what is built, what is left, and how to pick it up. **Update it with
+every 3D pull request**: add the PR to the log, move finished items out of "Left to build", and change
+"Where we are" if it moved.
 
-- **Branch:** `3D`. It holds the `feat/solids-3d` and `feat/solids-3d-finish` work and has `main` merged in (2 Dec 2026). Earlier notes naming `feat/solids-3d-finish` mean `3D` now. **Remote:** `origin` is now
-  `DraftCraft-DEV/DraftCraft`. Commit and push to this branch and its pull request; never to `main`, and
-  never merge the PR (the owner merges).
-- **Feature:** everything 3D is behind the cargo feature `solids`. Without it, the build, the tests and the
-  wasm build must stay exactly as they are.
-- **Read first:** `AGENTS.md` (the rules; they outrank this file), then `docs/solids.md` (how the 3D code
-  works; keep it current as you go), then this file.
+- This is the only 3D roadmap: it replaces `handoff.md`, `3D-dev-state.MD`, `STEP-SUPPORT.md` and
+  `DWG-support-3d.md`. The full list of what's missing compared with AutoCAD is Appendix B; how the 3D code
+  works is `docs/solids.md`; the rules are `AGENTS.md` (they outrank both).
+- **Each pull request carries this file updated as if it were merged**, so every PR replaces the same
+  document and the newest merged one is the record.
+- Last updated: 5 Dec 2026, with PR #107.
 
----
+## Where we are
 
-## 1. What already works (don't redo it)
+- **Released:** 3D shipped in **v3.0.0** (PR #103). Solids are on in the desktop builds (macOS, Windows,
+  Linux); the web build stays 2D.
+- **Branch model:** the `3D` branch came back to `main` in PR #100. 3D fixes now go to `main` through
+  draft pull requests, one per fix, merged by the owner in ascending number. Each new branch starts on top
+  of the previous open PR so they merge cleanly in order.
+- **Kernel:** solidcore, pinned at `ffcd96e` (`Cargo.toml`). Only `crates/solid` names it
+  (`cargo xtask layers`).
+- **Test sets** (customer files, kept outside the repository; only counts go in reports):
+  - DSTV NC1: 705 of 705 in one set; 13,555 of 13,575 in the large set.
+  - STEP: **118 of 159** open (75 before PR #105).
 
-Verified in the code and, where it says so, in AutoCAD 2027.
+## Finished
 
 **Kernel and document**
-- `crates/solid` (`draftcraft-solid`, L0) is the only crate that names the kernel (solidcore, pinned to
-  `tangency-labs/solidcore` `ffcd96e`) and the ACIS record reader (`cadmpeg-asm` 0.6.12).
-  `cargo xtask layers` enforces this.
-- `EntityKind::Solid3d` (`crates/doc/src/entity/solid3d.rs`): the exact body (solidcore `.smb`), a
-  placement matrix, a display look, face/edge counts, volume, and `body_entity` (saved back as BODY).
-  MOVE, ROTATE, SCALE and MIRROR change only the placement.
+- `crates/solid` wraps the kernel; `EntityKind::Solid3d` stores the exact body, a placement, a display look,
+  face/edge counts and volume. MOVE, ROTATE, SCALE and MIRROR change only the placement.
 
-**Commands** (`crates/engine/src/cmd/solids/*`, all `CommandSpec`s with JSON form, interactive prompts and tests)
-- BOX, WEDGE, CYLINDER, CONE, SPHERE, TORUS (`prims.rs`).
-- EXTRUDE (with taper), REVOLVE (`sweep.rs`; despite the file name there is no SWEEP command).
-- UNION, SUBTRACT, INTERSECT (the region commands, using the kernel when solids are selected).
-- SLICE, FILLETEDGE, CHAMFEREDGE, SOLIDEDIT (**Shell only**), INTERFERE (`edit.rs`).
-- MASSPROP for solids and regions (exact for regions with arcs).
-- FLATSHOT, SECTION (`views.rs`).
-- VPOINT (+ `vpoint.top` … `vpoint.nwiso`), 3DORBIT, PLAN, VSCURRENT (+ `vscurrent.*`) (`look.rs`).
-- Multi-object commands are all-or-nothing (`Session::all_or_nothing`).
+**Commands** (`crates/engine/src/cmd/solids/*`, each with a JSON form, interactive prompts and tests)
+- Primitives: BOX, WEDGE, CYLINDER, CONE, SPHERE, TORUS.
+- From profiles: EXTRUDE (with taper), REVOLVE, SWEEP, LOFT, PRESSPULL.
+- Booleans and edits: UNION, SUBTRACT, INTERSECT, SLICE, FILLETEDGE, CHAMFEREDGE, SOLIDEDIT Shell.
+- Analysis and drawings: MASSPROP, INTERFERE, SECTION, FLATSHOT.
+- 3D transforms: 3DMOVE, 3DROTATE, 3DSCALE, MIRROR3D, 3DALIGN, 3DARRAY; 3D points in LINE, CIRCLE, ARC,
+  PLINE, COPY, MOVE.
+- 3D view: VPOINT and presets, 3DORBIT, PLAN, the ViewCube, visual styles (VSCURRENT), 3D object snaps
+  (3DOSNAP, F4), ZOOM Extents fits a 3D view.
 
-**3D view** (`crates/engine/src/view3d.rs`, `crates/ui-egui/src/canvas/view3d.rs`, `view3d_overlay.rs`)
-- Orthographic only, painted on the CPU with egui's painter, one view per drawing (model space only).
-- Nine visual styles: 2D Wireframe, Wireframe, Hidden, Realistic, Conceptual, Shaded, Shaded with Edges,
-  Shades of Gray, X-Ray.
-- ViewCube (26 spots, drag to orbit, compass, Home, right-click menu), navigation bar (zoom extents/in/out,
-  orbit), viewport controls `[-][view][style]`.
-- Picking: a click picks the front-most solid; edge/face picks for FILLETEDGE, CHAMFEREDGE and Shell go
-  along the line of sight; a point prompt gives the point on the XY plane.
+**Files**
+- AutoCAD 3DSOLID and BODY in DWG and DXF: SAT read and written; SAB read (DWG 2004–2010 and 2013+);
+  a moved AutoCAD solid keeps AutoCAD's own geometry (only its transform changes).
+- STEP: OPEN, IMPORT and export with assemblies, colours and units; spline edges on spline faces traced;
+  solids whose edges miss their corners by a few microns healed instead of refused.
+- DSTV NC1 steel parts: open and insert as solids; plates with many holes built in one pass.
 
-**Interface**
-- *3D Modeling* workspace and ribbon (`SOLID_TABS` in `crates/ui-egui/src/ribbon.rs`): Home, Solid,
-  Visualize tabs, icons drawn in `icons.rs`, Italian and Chinese labels. Workspace switch in the QAT,
-  status bar and WSCURRENT.
+## Log of 3D pull requests
 
-**Files (ACIS translator, `crates/solid/src/acis/*`, `crates/io/src/solid_acis.rs`)**
-- AutoCAD's 3DSOLIDs open as editable solids from DXF 2000/2010/2018 and DWG 2000/2013/2018: SAT 400, ASM
-  text 21500, SAB in the 2013+ data store. Volume and centroid match AutoCAD's MASSPROP to four decimals
-  (tests in `crates/io/src/solid_acis/tests.rs`, drawings in `crates/io/tests/data/acad-solids/`).
-- AutoCAD's LOFT and SWEEP (also along a helix) open as solids (NURBS faces, ACIS pcurves, procedural
-  surfaces read from their caches).
-- DraftCraft's solids save as real 3DSOLIDs: SAT 400 for 2000–2010, SAB 700 in ACDSDATA for 2013+.
-  **Checked in AutoCAD 2027** for analytic solids (box, cylinder, cone, sphere, torus, frustum, box with a
-  hole, rotated box) in DWG and DXF 2000, 2010, 2013 and 2018: AUDIT clean, SOLIDEDIT Check valid,
-  MASSPROP equal.
-- REGION opens as a DraftCraft region and saves as an AutoCAD REGION in every version. **Checked in
-  AutoCAD 2027** both ways (MASSPROP, AUDIT, EXTRUDE).
-- BODY holding a solid opens as a solid and saves as a BODY again.
-- Solids the ACIS writer can't describe are saved in the *interim form* (a polyface mesh plus the exact body
-  in an XRECORD, `crates/io/src/solid_file.rs`), which DraftCraft reopens as the solid.
-- DXF no longer writes `$CTABLESTYLE` in the header; AutoCAD's variables dictionary is written and read.
-- **Checked in AutoCAD 2027 on 2026-11-17** (43 files, every version, report summarised under A1): solids
-  and regions written by DraftCraft, with colour, lineweight, linetype scale and transparency (except
-  transparency in DWG 2000, see A1b); AutoCAD's own solids and regions opened and saved back unedited
-  (kept byte for byte, `Foreign::acis`). The only failures are NURBS faces (A1) and A1b.
+| PR | What it did |
+|---|---|
+| #86 | DSTV NC1 reading |
+| #87 | A moved AutoCAD solid keeps AutoCAD's ACIS (SAT, then SAB) |
+| #93, #94, #95 | 3D commits brought up to date with main |
+| #99 | NC1 and STEP in DraftCraft 3D |
+| #101 | Review fixes for the 3D merge (findings, translations, attribution, nits) |
+| #100 | `3D` branch merged into main |
+| #102 | LOFT lines up its sections (no twist); ZOOM Extents fits a 3D view |
+| #103 | Version 3.0.0 |
+| #104 | NC1 plates with many holes open about five times faster (one `union_all` pass) |
+| #105 | STEP: pcurves traced for spline edges on spline faces (75 → 92 files open) |
+| #106 | STEP: solids healed when the kernel's healing build refuses them; errors say why (92 → 118) |
+| #107 | This roadmap; the older 3D handoffs folded into it and removed |
 
-**Added in the `feat/solids-3d-finish` round (2026-11-17)**
-- **A3 lumps:** an ACIS body of several lumps reads as one solid of several pieces
-  (`to_bodies` in `crates/solid/src/acis/read.rs` joins the lumps of one body; `body::join`). Test
-  `a_solid_of_separate_pieces_reads_as_one_body`. UNION of disjoint solids already gives one body with
-  `solid_count() == 2`, written as 2 lumps.
-- **A4 mirrors (reading):** a body transform with determinant < 0 is applied to the kernel body
-  (`placed()` in `read.rs` returns the mirror matrix; `Body::transform` mirrors). Regions still refuse
-  mirrored transforms (`transformed()`). No test against AutoCAD's drawing yet: `acad-solids/mirror-*`
-  (from the AutoCAD session) needs its MASSPROP values (README of that session) and a test.
-- **A12 legacy 3D in the 3D view:** `crates/render/src/wire3d.rs` gives each non-solid object its place in
-  space (`placement()`: flat, lifted to one height, or a 3D wire with faces): lines and points with Z,
-  3D polylines, 3DFACE, polyface meshes, helices, thickness (extruded with side faces), circles, arcs,
-  ellipses and polylines in any OCS, block references with Z, rotation and arrays (recursive, capped).
-  `view3d.rs` draws them; 3DFACE/meshes/thickness sides are filled and hide what is behind them. Test
-  `objects_off_the_xy_plane_are_drawn_where_they_are`.
-- **LINE takes 3D points** (`x,y,z`, `@dx,dy,dz`, JSON `[x,y,z]`): `Session.point_z` is kept per point.
-- **C 3D transforms** (not behind `solids`; `crates/engine/src/cmd/modify3d.rs` + tests):
-  3DMOVE (3M), 3DROTATE (3R), ROTATE3D, 3DSCALE, MIRROR3D, 3DALIGN (3AL), 3DARRAY (3A), each with JSON
-  form, AutoCAD's prompts and keywords, icons and a place in the 3D Modeling Home ▸ Modify panel, Italian
-  and Chinese labels. The geometry is `EntityKind::transform3` (`crates/doc/src/entity/transform3.rs`) on
-  `Mat4` helpers in `crates/geom/src/mat.rs` (`rotation_about`, `mirror_plane`, `apply_normal`…):
-  a transform that keeps XY level works on every kind (plan transform + heights); one that tilts XY moves
-  lines, points, 3D polylines, faces, meshes, leaders, rays, solids (2D SOLID/TRACE), circles, arcs,
-  ellipses and lightweight polylines into their new plane (extrusion + angles); the others are left as
-  they were and the command says how many (`NotIn3d`).
+## Left to build
+
+In order of priority. Letters refer to Appendix B.
+
+**1. File compatibility (the owner's first requirement)**
+- **A1: LOFT and SWEEP solids with NURBS faces don't open in AutoCAD** (error 75004). Diagnosis in
+  Appendix B, A1: put pcurves on the edge's parameter, write the real fit tolerance, remove C0 knots,
+  write the seam as an intcurve parcur and closed-edge pcurves as periodic, check the SAB tail. Needs an
+  AutoCAD check.
+- **STEP files still refused (41 of 159):**
+  - 27: the kernel's heal changes the topology and the gaps are wider than 0.01 mm, or the check fails.
+  - 12: a given pcurve's knots end up out of order inside the kernel (not caught by checking the file's
+    pcurve; the reorder happens in remapping or reversal).
+  - 2: other pcurve failures.
+  - Re-reading our own written copy works for only 4 of the 26 files #106 added.
+- A1b transparency in DWG 2000; A3 SOLIDEDIT on multi-lump solids; A4 writing mirrored transforms;
+  A5 ACIS geometry still refused (conical helix, some pcurves); A6 regions off the XY plane;
+  A7 BODY check in AutoCAD; A8 solid history; A9 face colours and materials; A10 surface entities;
+  A11 MESH; A12 text and hatches in the 3D view; A13 IGES and STL; A14 solids in the round-trip report.
+
+**2. Modelling commands (B)**
+- POLYSOLID, PYRAMID, THICKEN, HELIX as a SWEEP path.
+- Missing options: EXTRUDE (Direction, Path, Mode), REVOLVE (object axis, start angle, Mode), SLICE
+  (Surface, Object), FILLETEDGE/CHAMFEREDGE (Chain, Loop), SOLIDEDIT (everything but Shell), IMPRINT,
+  OFFSETEDGE, CONVTOSOLID/SURFACE/MESH/NURBS, MASSPROP to `.mpr`.
+
+**3. Working in 3D (C, D, E)**
+- UCS command and tilted UCS (deferred to 3.1; a tilted UCS still draws in the World UCS), Dynamic UCS.
+- Point input on faces in the 3D view; perspective; several 3D viewports; window/crossing selection in 3D.
+- Sub-object selection (Ctrl+click), grips and Properties for solids, gizmo editing, LIST in 3D.
+- Text, mtext and hatches in 3D transforms; arrays with levels.
+
+**4. Drawings from the model (F):** SECTIONPLANE, LIVESECTION, SOLVIEW/SOLDRAW/SOLPROF, VIEWBASE family,
+HIDE and shade plot.
+
+**5. Visualization (G):** visual style manager, materials, lights, RENDER, a GPU path for large models.
+
+**6. Surfaces and meshes (H):** surface and mesh commands, legacy surfaces, the Surface and Mesh ribbon tabs.
+
+**7. Platform (I):** solids in the browser build (needs panic-free kernel on wasm), fuzzing the ACIS reader.
+
+## How to pick this up
+
+- Worktree and build: any checkout of `main`; `cargo xtask ci --solids` before every commit (8 steps).
+- STEP and NC1 corpus runners: `cargo build -p draftcraft-io --features solids --example nc1_corpus
+  --example step_corpus`, then `target/debug/examples/step_corpus DIR` (one JSON line per file).
+- Every user-visible change: a CHANGELOG line under `## Unreleased`, translations for new strings, tests.
+- Draft PR into `main`; the owner merges. The PR includes this file, updated.
+- More detail on building, adding a command and checking in AutoCAD: Appendix A.
 
 ---
 
-## 2. How to work
+## Appendix A: how to work
 
 ### Build, run, test
 - Run: `cargo run --release -p draftcraft --features solids -- --sample --control PORT` (AGENTS.md explains
@@ -126,9 +139,9 @@ Verified in the code and, where it says so, in AutoCAD 2027.
    input, all-or-nothing on several objects, and a hostile-input test where input is a number or a file.
 4. A place on the ribbon (`SOLID_TABS` in `ribbon.rs`), in the panel where AutoCAD on Windows puts it, with
    an icon drawn in code in `icons.rs`.
-5. Italian label in `crates/ui-egui/src/i18n/it.tsv`; menu entries also in `zh.tsv`.
-6. `docs/solids.md` updated. CHANGELOG: solids are not in release builds yet, so solids-only features have
-   had no CHANGELOG lines; a change that users of release builds see (file reading/writing, 2D) gets one.
+5. Labels in every required language (`AGENTS.md`); menu entries in `zh.tsv` are checked by a test.
+6. `docs/solids.md` updated, a CHANGELOG line under `## Unreleased` (solids ship in the desktop builds since
+   3.0.0), translations of every new string in the required languages (`AGENTS.md`), and this file.
 
 ### Rules that bite in this work
 - **Never crash:** no `unwrap`/`expect`/`panic!`/`unreachable!`/indexing on input; checked arithmetic;
@@ -155,7 +168,11 @@ AutoCAD". Give them files and what to compare:
 
 ---
 
-## 3. Everything that is missing
+## Appendix B: everything still missing compared with AutoCAD
+
+Carried over from `handoff.md` section 3 (last checked against the code on 3 Dec 2026). Items marked
+*Done* keep their notes on what is still open around them. Since then: SWEEP, LOFT, PRESSPULL, 3D object
+snaps (E3), the 3D transform commands and solids in release builds (I2) were finished; see "Finished" above.
 
 Each item says what AutoCAD does, what DraftCraft has, what to build and what kernel support exists
 (solidcore-ops at `ffcd96e` has, among others: `extrude`, `revolve`, `sweep_placed`, `sweep_controlled`,
@@ -462,20 +479,117 @@ All need the checklist of section 2.
 
 ---
 
-## 4. Suggested order
+## Appendix C: 3D records in DWG (from `DWG-support-3d.md`)
 
-1. **A1** quick part (keep AutoCAD's ACIS under a body transform), then the NURBS writer fixes,
-   **A1b**, **A2** (DWG 2004–2010 SAB, drawings now exist), tests for **A3**/**A4** against the new
-   AutoCAD drawings: file compatibility first, as the owner asked.
-2. **E1–E4** (UCS, DUCS, 3D snaps, 3D point input in every command) and the rest of **C** (gizmos, the
-   kinds that can't tilt yet).
-3. **A5/A6/A9/A10/A11** with the new AutoCAD drawings (`procsurf`, `regions-ucs`, `facecolor`,
-   `surfaces`, `mesh`, `history`).
-4. **D1–D3** (sub-objects, grips, Properties) with **A8** (primitive history).
-5. **B**: PRESSPULL, SWEEP, LOFT, POLYSOLID, PYRAMID, the rest of SOLIDEDIT, then the remaining options.
-6. **A13** STEP/STL, **A5**/**A6**/**A9** remaining ACIS cases.
-7. **E5–E8** (perspective, cameras, viewports), **F** (section objects, drawing views), **G**
-   (visual style manager, materials, lights, render, GPU), **A10/A11/H** (surfaces, meshes), **I**.
+### Where things stood (18 Nov 2026)
 
-After each step: gates green, `docs/solids.md` updated, this file updated (move done items to section 1),
-commit and push to `3D`.
+`draftcraft-cli roundtrip` in strict mode (`DRAFTCRAFT_CORPUS_STRICT=1`) on AutoCAD 2027's test
+drawings (`crates/io/tests/data/acad-solids/`) reported 29 findings, all "lost on save, not written",
+all for DXF → DWG. MATERIAL (3 per file, in every file) was one of them. It is fixed on `main`
+([DraftCraft-DEV/DraftCraft#29](https://github.com/DraftCraft-DEV/DraftCraft/pull/29), a draft until the owner merges it). That leaves 22 findings, in these types:
+
+| Types | Where | Per file |
+|---|---|---|
+| `ACDBPERSSUBENTMANAGER`, `ACDBASSOCPERSSUBENTMANAGER` | every drawing with a solid, 2000 and 2018 DXF | 1 each |
+| `ACSH_HISTORY_CLASS` and the nodes `ACSH_BOX_CLASS`, `ACSH_CYLINDER_CLASS`, `ACSH_CONE_CLASS`, `ACSH_SPHERE_CLASS`, `ACSH_TORUS_CLASS`, `ACSH_WEDGE_CLASS`, `ACSH_BOOLEAN_CLASS`, `ACSH_LOFT_CLASS`, `ACSH_SWEEP_CLASS` | 2010 and 2018 DXF; AutoCAD's DXF 2000 declares their classes but leaves the objects out, while its DWG 2000 keeps them | 1 history per solid, 1 node per primitive or operation |
+| `MESH` | `mesh` | 2 |
+| `SURFACE` (2000), `NURBSURFACE` (2018), `PLANESURFACE`, `EXTRUDEDSURFACE`, `LOFTEDSURFACE`, `REVOLVEDSURFACE`, `SWEPTSURFACE` | `surfaces` | 1 each |
+| `ACDBASSOCNETWORK`, `ACDBASSOCACTION`, `ACDBASSOCDEPENDENCY`, `ACDBASSOCEDGEACTIONPARAM`, `ACDBASSOCPATHACTIONPARAM`, `ACDBASSOC*SURFACEACTIONBODY` | `surfaces` | 2, 4, 10, 6, 8, 1 of each body |
+
+Things to know before starting:
+
+- **None of these crash anything.** The writer counts each record it can't encode, leaves it out and
+  writes a valid file. `left_out` and `empty_extension_dictionaries` in `crates/io/src/dwg/write/mod.rs`
+  prune them first, and `cx.known` sets any reference to them to 0 (a 3DSOLID's history, group 350, for
+  example). Every saved file reopened in the strict run.
+- **DWG → DWG loses them too, on open rather than on save.** The DWG reader can't decode them, so
+  opening AutoCAD's DWG reports "N of M object records couldn't be read and were left out". For
+  example, `sab-2018.dwg` drops `ACSH_HISTORY_CLASS × 3`, `ACDBASSOCPERSSUBENTMANAGER`,
+  `ACDBPERSSUBENTMANAGER`, `ACSH_BOX_CLASS`, `ACSH_CYLINDER_CLASS` and `ACSH_SPHERE_CLASS`, and
+  `mesh-2018.dwg` drops `MESH × 2`. The roundtrip's DWG → DWG route shows no "lost on save" only because
+  these records never reach the writer. So each type needs both a decoder (DWG → groups) and an encoder
+  (groups → DWG).
+- **On `main` the 3DSOLIDs of `sab-2004.dwg`, `sab-2007.dwg` and `sab-2010.dwg` aren't read** either
+  (`3DSOLID × 3` in the same note). Check whether this branch already reads them.
+
+### Reproduce
+
+```bash
+DRAFTCRAFT_CORPUS_STRICT=1 cargo run -p draftcraft-cli -- roundtrip crates/io/tests/data/acad-solids --out <report dir>
+```
+
+Read `<report dir>/report.md`: the per-file notes on opening show what the reader left out, and each
+route shows what was lost, added or changed.
+
+### The method that worked for MATERIAL
+
+Each drawing's DWG and DXF were saved from the same AutoCAD session, so they keep the same handles: the
+DXF tells you what each DWG field means. Only AutoCAD's files, the public DXF Reference and the ODA's
+public DWG specification were used (clean-room, AGENTS.md).
+
+1. **Dump the record's bits.** Add a temporary `eprintln!` where the codec starts the type's own fields.
+   For style objects that's `crates/dwg/src/read/styles.rs` (`decode`); for other objects,
+   `crates/dwg/src/read/nongraphic.rs`; for entities, `crates/dwg/src/read/entities.rs`. Print the data
+   stream from there to its end (`s.dat.clone()`, `s.dat.end()`), then run
+   `draftcraft-cli info file.dwg`. Revert the print afterwards.
+2. **Account for every bit.** Write a scratch parser (outside the repo) using the bit codes (B, BS, BL,
+   BD, RC, TV, …) and work out the layout until every record of the type, in every version you have
+   (2000, 2004, 2007, 2010, 2013, 2018), parses with no bits left over. Strings sit in the text stream
+   from 2007 on and inline before that, so the 2000 and 2004 files show where the strings go.
+3. **Know AutoCAD 2027's DXF rule.** It writes a group only when its value differs from AutoCAD's
+   default. In MATERIAL, a map's source was 1 (an image file, the default, so no group 72), a matrix was
+   the identity (no group 43 at all), and the channels were 127 (no group 94). The older AutoCAD that
+   saved `mi201` wrote source 0, so its DXF has `72 0`; the codec only knew that form. When encoding,
+   supply the default for any group the DXF leaves out. When decoding, leave the defaults out, so the
+   output matches AutoCAD's DXF.
+4. **Encode only what you understand.** Write fixed defaults for the fields you don't model, and return
+   `Err` for any group or value you can't place: the record is then left out and counted, never guessed.
+   No panics: `get()`, checked conversions, capped counts.
+5. **Test it three ways, as `main`'s MATERIAL fix does.**
+   - A codec unit test with AutoCAD's exact bits as the expected output (`styles.rs`, `BYLAYER_2018`).
+   - AutoCAD's DWG reads to the groups its DXF of the same version gives.
+   - AutoCAD's DXF saved as a DWG of every version reads back the same.
+
+   Check that the new tests fail without the fix (`crates/io/tests/it/style_objects_dwg.rs`).
+
+### Suggested order
+
+1. **`ACDBPERSSUBENTMANAGER` and `ACDBASSOCPERSSUBENTMANAGER`.** One of each in every drawing with a
+   solid, and small (in `sab-2018.dxf`: groups 90 only, plus a 290). Both are owned by the named-object
+   dictionary (330 = C). This is the most value for the least work: with them, 9 of the 22 findings (every
+   2000 DXF but `surfaces`) go away.
+2. **Solid history: `ACSH_HISTORY_CLASS` and the `ACSH_*_CLASS` nodes.** A history (`AcDbShHistory`:
+   90, 91, 360 → its `ACAD_EVALUATION_GRAPH`, 92, 280, 281) belongs to a 3DSOLID. Each node
+   (`AcDbEvalExpr`, `AcDbShHistoryNode` with a 4×3 transform in 40–55, colour 62, material 347;
+   `AcDbShPrimitive`, then the primitive's own subclass, such as `AcDbShBox` 40/41/42 = length, width,
+   height) belongs to the graph. When they're left out, the solid keeps its shape but AutoCAD loses
+   its history and primitive grips. Write the graph and its nodes together. Check in AutoCAD that the
+   file opens without recovery, because a graph whose nodes are missing may not.
+3. **`MESH`** (`AcDbSubDMesh`). The DXF gives it whole: vertices, faces, edges, creases. It's an entity
+   with no ACIS data, so it's the most self-contained of the entities. Add it to
+   `crates/io/src/dwg/write/entities.rs` and to the reader.
+4. **The surfaces.** They're modeler entities like 3DSOLID: reuse `solid::modeler`
+   (`crates/io/src/dwg/write/solid.rs`) for the ACIS part (SAT text up to 2010, the data store from
+   2013), then add `AcDbSurface` (its isolines) and each type's own subclass (the extrusion, sweep,
+   revolution or loft parameters and transforms; the NURBS surface's data). `surfaces-2000.dxf` stores
+   the NURBS surface as a plain `SURFACE`, `surfaces-2018.dxf` as `NURBSURFACE`. `procsurf` has the
+   procedural surfaces' history (`ACSH_SWEEP_CLASS`).
+5. **The associative network (`ACDBASSOC*`).** The largest piece, found only in `surfaces`. Without it
+   the surfaces stay but lose their associativity, so do it last.
+
+### Related gaps on `main` (not 3D, found along the way)
+
+- **The DWG reader drops the extended data of the objects it keeps.** `object_tags` in
+  `crates/io/src/dwg/carry.rs` builds an object's DXF groups without its extended data. For example,
+  the Global material's `ACAD` data (`1070 -1, 3, 0, 1000 "", 1071 0, 1070 0`) is in AutoCAD's DWG,
+  and in DraftCraft's DWG of the same drawing, but not in the drawing either one opens to.
+- **Materials get new handles on DXF → DXF and DXF → DWG** (in the baseline too), so the header's
+  `$CMATERIAL` points at nothing and is lost.
+
+## Appendix D: STEP, what's still open (from `STEP-SUPPORT.md`)
+
+Phases 1–4 are done (OPEN, IMPORT, EXPORT with assemblies, units and colours; `docs/solids.md`, "STEP
+files"). Still open: product names on solids (needs DraftCraft's own registered application, or blocks
+that can tilt); per-face colours (A9); AP242 tessellated models (A11); STL; IGES; STEP in the browser (I1);
+phase 5's AutoCAD checks of STEP → DWG for spline-faced parts (depends on A1). Assemblies come in as placed
+solids sharing one stored body, not block references, until block references can tilt out of the XY plane.
