@@ -356,7 +356,7 @@ impl Geometry {
                 radius: self.len(num(g, "radius").ok_or_else(bad)?),
             },
             "ellipse" => Curve::Ellipse {
-                position: self.placement(g, "center", "axis", "ref_direction").ok_or_else(bad)?,
+                position: self.placement(g, "center", "axis", "major_direction").ok_or_else(bad)?,
                 semi_axis_1: self.len(num(g, "major_radius").ok_or_else(bad)?),
                 semi_axis_2: self.len(num(g, "minor_radius").ok_or_else(bad)?),
             },

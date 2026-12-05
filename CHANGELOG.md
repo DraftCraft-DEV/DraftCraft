@@ -16,6 +16,9 @@ How to write it (see AGENTS.md):
 - More STEP files open: solids with curved spline faces whose edges the file gives no surface curves for are no longer refused, and assemblies keep parts they used to leave out.
 - NC1 plates and other solids with many holes open several times faster: a plate with 120 holes takes a fifth of the time it did.
 
+### Fixed
+- 3D solids with an elliptical edge, such as a cylinder cut at a slant, now open from DWG and DXF files instead of being left as unreadable objects.
+
 ## 3.0.0
 
 ### New
