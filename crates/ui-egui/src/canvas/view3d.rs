@@ -780,22 +780,26 @@ pub(super) fn show(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, resp: &egui:
     true
 }
 
+/// The point on the front-most face under screen point `at`: the line of sight meets the face's
+/// plane there.
+fn face_point(scene: &Scene, occ: Option<&Occluders>, pr: &Proj, at: Pos2) -> Option<Vec3> {
+    let (_, i) = occ?.nearest(at)?;
+    let t = scene.tris.get(i as usize)?;
+    let s = t.p.map(|p| pr.screen(p));
+    let (a, b, c) = (s[0], s[1], s[2]);
+    let den = (b - a).x * (c - a).y - (b - a).y * (c - a).x;
+    if den.abs() < 1e-12 {
+        return None;
+    }
+    let u = ((at - a).x * (c - a).y - (at - a).y * (c - a).x) / den;
+    let w = ((b - a).x * (at - a).y - (b - a).y * (at - a).x) / den;
+    Some(t.p[0] + (t.p[1] - t.p[0]) * f64::from(u) + (t.p[2] - t.p[0]) * f64::from(w))
+}
+
 /// The 3D object snap under the cursor at `at`, if 3D snaps are on.
 fn snap_at(app: &CadApp, scene: &Scene, occ: Option<&Occluders>, pr: &Proj, at: Pos2) -> Option<super::snap3d::Snap3> {
     let osmode3d = app.session.settings.osmode3d;
-    let face_under = || {
-        let (_, i) = occ?.nearest(at)?;
-        let t = scene.tris.get(i as usize)?;
-        let s = t.p.map(|p| pr.screen(p));
-        let (a, b, c) = (s[0], s[1], s[2]);
-        let den = (b - a).x * (c - a).y - (b - a).y * (c - a).x;
-        if den.abs() < 1e-12 {
-            return None;
-        }
-        let u = ((at - a).x * (c - a).y - (at - a).y * (c - a).x) / den;
-        let w = ((b - a).x * (at - a).y - (b - a).y * (at - a).x) / den;
-        Some(t.p[0] + (t.p[1] - t.p[0]) * f64::from(u) + (t.p[2] - t.p[0]) * f64::from(w))
-    };
+    let face_under = || face_point(scene, occ, pr, at);
     super::snap3d::pick(&scene.snaps, osmode3d, at, 10.0, |p| (pr.screen(p), pr.depth(p)), |q, z| occ.is_some_and(|o| o.hidden(q, z)), face_under)
 }
 
@@ -1061,6 +1065,18 @@ fn click(app: &mut CadApp, scene: &Scene, occ: Option<&Occluders>, pr: &Proj, v:
             Some(h) => app.session.input(Input::Pick(vec![h])),
             None => Ok(()),
         },
+        // A point on a solid's face is taken on the face, with its height; elsewhere it is on
+        // the XY plane.
+        Some(p)
+            if p.accept.point
+                && !p.accept.select
+                && let Some(q) = face_point(scene, occ, pr, at) =>
+        {
+            app.session.point_z = Some(q.z);
+            let r = app.session.input(Input::Point(q.xy()));
+            app.session.point_z = None;
+            r
+        }
         Some(p) if p.accept.point => match v.on_xy(pr.plane(at)) {
             Some(w) => app.session.input(Input::Point(w)),
             None => {
@@ -1253,6 +1269,22 @@ mod tests {
         assert!(!seg_hits_rect(pos2(0.0, 0.0), pos2(30.0, 5.0), r));
         assert!(!seg_hits_rect(pos2(0.0, 25.0), pos2(9.0, 40.0), r));
         assert!(!seg_hits_rect(pos2(25.0, 0.0), pos2(25.0, 40.0), r));
+    }
+
+    #[test]
+    fn a_point_on_the_top_face_is_at_its_height() {
+        let mut s = draftcraft_engine::Session::new();
+        s.execute("box", &serde_json::json!({"corner1": [0, 0], "corner2": [10, 10], "height": 10})).unwrap();
+        let st = s.state().unwrap();
+        let scene = Scene::build(&st.doc, (st.uid, st.revision));
+        let rect = Rect::from_min_size(pos2(0.0, 0.0), egui::vec2(800.0, 600.0));
+        let v = View3d::new(Vec3::new(-1.0, 1.0, -1.0), Vec2::new(0.0, 5.0), 40.0, VisualStyle::Hidden).unwrap().fitted(&st.doc, 800.0 / 600.0);
+        let pr = Proj::new(&v, rect);
+        let occ = Occluders::new(&scene, &pr, rect, 1e-5);
+        let top = Vec3::new(3.0, 4.0, 10.0);
+        let q = face_point(&scene, Some(&occ), &pr, pr.screen(top)).unwrap();
+        assert!((q - top).len() < 1e-3, "{q:?}");
+        assert!(face_point(&scene, Some(&occ), &pr, pos2(1.0, 1.0)).is_none());
     }
 
     /// Every triangle of the scene faces away from `mid`.
