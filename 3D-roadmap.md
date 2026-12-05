@@ -37,7 +37,7 @@ every 3D pull request**: add the PR to the log, move finished items out of "Left
 - Analysis and drawings: MASSPROP, INTERFERE, SECTION, FLATSHOT.
 - 3D transforms: 3DMOVE, 3DROTATE, 3DSCALE, MIRROR3D, 3DALIGN, 3DARRAY; 3D points in LINE, CIRCLE, ARC,
   PLINE, COPY, MOVE.
-- 3D view: VPOINT and presets, 3DORBIT, PLAN, the ViewCube, visual styles (VSCURRENT), 3D object snaps
+- 3D view: the Solid and Visualize tabs show in 2D Drafting too (right after Home); VPOINT and presets, 3DORBIT, PLAN, the ViewCube, visual styles (VSCURRENT), 3D object snaps
   (3DOSNAP, F4), ZOOM Extents fits a 3D view. The ViewCube works from the plan view too: a click or drag on it enters a 3D view.
 
 **Files**
@@ -63,6 +63,8 @@ every 3D pull request**: add the PR to the log, move finished items out of "Left
 | #105 | STEP: pcurves traced for spline edges on spline faces (75 → 92 files open) |
 | #106 | STEP: solids healed when the kernel's healing build refuses them; errors say why (92 → 118) |
 | #107 | This roadmap; the older 3D handoffs folded into it and removed |
+| #112, #113, #115 | PRESSPULL height by click; ViewCube works from the plan view; 3.0.1 |
+| next | 3D interface plan, step 1: the Solid and Visualize tabs in 2D Drafting |
 
 ## Left to build
 

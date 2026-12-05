@@ -61,7 +61,7 @@ fn the_built_in_workspace_and_the_current_one_are_protected() {
 }
 
 /// The 3D Modeling workspace swaps in AutoCAD's 3D ribbon: Home (with the modeling panels),
-/// Solid and Visualize, then the shared tabs; 2D Drafting brings the 2D ribbon back.
+/// Solid and Visualize, then the shared tabs; 2D Drafting brings its own Home tab back, with Solid and Visualize after it.
 #[cfg(feature = "solids")]
 #[test]
 fn the_3d_modeling_workspace_shows_the_3d_ribbon() {
@@ -84,9 +84,11 @@ fn the_3d_modeling_workspace_shows_the_3d_ribbon() {
     assert!(h.query_all_by_label("Box").next().is_some(), "the Modeling panel is on Home");
     h.state_mut().run("wscurrent", json!({"name": "2D Drafting"})).unwrap();
     h.run_steps(4);
-    assert!(h.query_by_role_and_label(Role::Tab, "Solid").is_none());
-    assert!(h.query_by_role_and_label(Role::Tab, "Visualize").is_none());
+    // 2D Drafting keeps its own Home tab and offers the Solid and Visualize tabs after it.
+    assert!(h.query_by_role_and_label(Role::Tab, "Solid").is_some());
+    assert!(h.query_by_role_and_label(Role::Tab, "Visualize").is_some());
     assert!(h.query_by_role_and_label(Role::Tab, "Home").is_some());
+    assert!(h.query_all_by_label("Box").next().is_none(), "2D Drafting's Home tab has no Modeling panel");
 }
 
 #[test]
