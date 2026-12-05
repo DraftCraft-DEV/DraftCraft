@@ -87,17 +87,15 @@ We follow ArtCraft's rules on this (storytold/craft-contrib `standards/licences.
 ## Branches: main is always releasable
 - **Every change goes through a pull request the owner reviews.** Agents never merge and never commit
   directly to `main` or `3D`, unless the owner gives permission for that one change.
-- **3D work goes to the `3D` branch, not main, until it is finished:** 3D solids and the `solids`
-  feature, the solid kernel (`crates/solid`), the ACIS translator, 3D commands and views, and the
-  3D Modeling workspace. Pull requests for it target `3D`.
-- DWG and DXF work goes to main, ACIS data in DWG included, when it works without the `solids`
-  feature. A change that needs the solid kernel goes to `3D`.
-- Merge main into `3D` often (weekly at least) so it does not drift; `3D` comes back to main in one
-  pull request when it is finished.
+- **3D is on `main`** (the `3D` branch was merged in PR #100). 3D fixes and features go to `main` as draft
+  pull requests, one per fix, merged by the owner in ascending number; a new branch starts on top of the
+  previous open PR so they merge cleanly in order. Every 3D pull request carries `3D-roadmap.md` updated as
+  if it were merged.
+- DWG and DXF work goes to `main` too, ACIS data in DWG included.
 - Any other long piece of work that is not ready to ship gets its own branch the same way.
 
 ## Quality gates
-- Before every commit: `cargo xtask ci` (fmt, clippy -D warnings, tests, assets, layers, wasm).
+- Before every commit: `cargo xtask ci` (fmt, clippy -D warnings, tests, assets, layers, wasm). A change that touches solids also runs `cargo xtask ci --solids`.
 - Three tests fail only on macOS and pass on Linux CI: two need file names that APFS refuses
   (`read_file_refuses_a_name_that_is_not_unicode`, `usage::non_unicode_output_names`) and one needs an
   installed Thai font (`thai_marks_stack_in_an_installed_font`).
