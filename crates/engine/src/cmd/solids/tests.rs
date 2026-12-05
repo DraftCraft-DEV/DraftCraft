@@ -710,3 +710,19 @@ fn presspull_height_from_a_click() {
     s.input(crate::Input::Point(Vec2::new(5.0, 13.0))).unwrap(); // 3 above it
     assert!(near(solid(&s, &bx).volume, 800.0, 1e-6), "{}", solid(&s, &bx).volume);
 }
+
+#[test]
+fn list_and_properties_describe_a_solid() {
+    let mut s = Session::new();
+    let b = s.execute("box", &json!({"corner1": [10, 10], "corner2": [12, 13], "height": 4})).unwrap();
+    let handle = h(&b);
+    let l = s.execute("list", &json!({"handles": [handle.clone()]})).unwrap();
+    let text = l["message"].as_str().unwrap();
+    assert!(text.contains("3D solid") && text.contains("faces 6") && text.contains("edges 12"), "{text}");
+    assert!(text.contains("volume 24") && text.contains("bounding box"), "{text}");
+    let g = s.execute("properties", &json!({"handles": [handle]})).unwrap();
+    let o = &g["objects"][0];
+    assert_eq!(o["faces"], 6);
+    assert_eq!(o["edges"], 12);
+    assert!(near(o["volume"].as_f64().unwrap(), 24.0, 1e-9));
+}
