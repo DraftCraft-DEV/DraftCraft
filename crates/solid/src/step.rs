@@ -101,8 +101,8 @@ pub fn read_step(text: &str) -> Result<StepModel> {
     let mut repaired = 0usize;
     for s in &read.solids {
         repaired = repaired.saturating_add(s.notes.len());
-        match ops::Body::from_record(&s.brep, false) {
-            Ok((b, _)) => {
+        match from_file_record(&s.brep) {
+            Ok(b) => {
                 item_body.insert(s.item, bodies.len());
                 let name = if s.name.trim().is_empty() { s.product.clone().unwrap_or_default() } else { s.name.clone() };
                 bodies.push(StepBody { name: name.trim().to_string(), body: Body(b), colour: colours.get(&s.item).copied(), sheet: s.sheet });
@@ -114,7 +114,12 @@ pub fn read_step(text: &str) -> Result<StepModel> {
         notes.push(format!("{repaired} faces or edges were repaired as they were read (orientation or tolerance)"));
     }
     if bodies.is_empty() {
-        let why = read.failures.first().map(|f| format!(": {}", f.message)).unwrap_or_default();
+        let why = match (read.failures.first(), notes.kept.iter().rev().find(|n| n.contains("couldn't be made"))) {
+            (Some(f), _) => format!(": {}", f.message),
+            (None, Some(n)) => format!(": {n}"),
+            (None, None) if read.solids.is_empty() => ": no solid is placed in the file's shape representations".to_string(),
+            (None, None) => String::new(),
+        };
         return Err(err(format!("the file holds no solid that can be read{why}")));
     }
     let mut walk = Walk::new(&ex, &item_body, &mut notes);
@@ -164,6 +169,36 @@ impl Notes {
         self.kept
     }
 }
+
+/// A file's solid as a kernel body: healed as it is built, or, when that heal changes its
+/// topology (the kernel then can't say which face is which, and refuses), built as the file
+/// gives it, healed of its tolerance-scale defects and kept only if the kernel's check passes.
+fn from_file_record(brep: &solidcore_record::brep::Brep) -> std::result::Result<ops::Body, String> {
+    let first = match ops::Body::from_record(brep, false) {
+        Ok((b, _)) => return Ok(b),
+        Err(e) => e.to_string(),
+    };
+    if !first.contains("record order is not known") {
+        return Err(first);
+    }
+    let (mut body, mut order) = ops::Body::from_record(brep, true).map_err(|_| first.clone())?;
+    if let Ok((Some(h), _)) = ops::heal::repair_bad_gaps(&body, &order, MAX_HEALED_GAP) {
+        body = h.body;
+        order = body.to_record().map_err(|_| first.clone())?.1;
+    }
+    if let Ok((Some(h), _)) = ops::heal::heal_tolerance_defects(&body, &order) {
+        body = h.body;
+    }
+    // The topology must pass and no gap may be left; warnings about the shape of a trim curve
+    // (a near-cusp, repeated control points) are what the healing build accepts too.
+    let topology = body.check(ops::CheckLevel::Basic).map(|r| r.is_valid()).unwrap_or(false);
+    let gaps = body.check(ops::CheckLevel::Geometry).map(|r| r.text.contains("Bad Gap")).unwrap_or(true);
+    if topology && !gaps { Ok(body) } else { Err(first) }
+}
+
+/// The widest gap between a file's edges and vertices that is closed when its solid is healed
+/// (millimetres): a few times a modeller's usual tolerance, far below anything drawn.
+const MAX_HEALED_GAP: f64 = 0.01;
 
 // ------------------------------------------------------------------------------------- colours
 

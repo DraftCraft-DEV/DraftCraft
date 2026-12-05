@@ -188,3 +188,23 @@ fn predefined_colours() {
     assert_eq!(predefined(" white "), Some([1.0, 1.0, 1.0]));
     assert_eq!(predefined("chartreuse"), None);
 }
+
+#[test]
+fn a_solid_with_a_small_gap_is_healed_not_refused() {
+    let bx = box_solid(v(0.0, 0.0, 0.0), v(10.0, 20.0, 5.0)).unwrap();
+    let (mut rec, _) = bx.0.to_record().unwrap();
+    // One corner a few microns off its edges: wider than its tolerance, far below anything drawn.
+    let p = &mut rec.vertices[0].point;
+    p[0] += 0.004;
+    let b = from_file_record(&rec).unwrap();
+    assert!(near(Body(b).mass().unwrap().volume, 1000.0, 1e-4));
+}
+
+#[test]
+fn a_file_with_no_solid_says_why() {
+    let e = read_step(
+        "ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION((''),'2;1');\nFILE_NAME('a','',(''),(''),'','','');\nFILE_SCHEMA(('AUTOMOTIVE_DESIGN'));\nENDSEC;\nDATA;\n#1=CARTESIAN_POINT('',(0.,0.,0.));\nENDSEC;\nEND-ISO-10303-21;\n",
+    );
+    let msg = format!("{}", e.err().unwrap());
+    assert!(msg.contains("no solid is placed"), "{msg}");
+}
