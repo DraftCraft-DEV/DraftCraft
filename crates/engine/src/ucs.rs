@@ -134,6 +134,35 @@ impl UcsFrame {
         UcsFrame { origin: self.origin, x: self.x * c + self.y * s, y: self.y * c - self.x * s }
     }
 
+    /// Turned by `angle` radians about its own X axis (counterclockwise looking down X).
+    pub fn rotated_x(&self, angle: f64) -> UcsFrame {
+        let (s, c) = angle.sin_cos();
+        let z = self.z();
+        UcsFrame { origin: self.origin, x: self.x, y: self.y * c + z * s }
+    }
+
+    /// Turned by `angle` radians about its own Y axis (counterclockwise looking down Y).
+    pub fn rotated_y(&self, angle: f64) -> UcsFrame {
+        let (s, c) = angle.sin_cos();
+        let z = self.z();
+        UcsFrame { origin: self.origin, x: self.x * c - z * s, y: self.y }
+    }
+
+    /// The frame at `origin` whose Z axis points along `normal`. Its X axis is chosen as AutoCAD's
+    /// arbitrary axis algorithm does for an object's plane: the world Y crossed with the normal,
+    /// or the world Z crossed with it when the normal is near the Z axis. `None` for a normal with
+    /// no direction.
+    pub fn with_normal(origin: Vec3, normal: Vec3) -> Option<UcsFrame> {
+        let l = normal.len();
+        if !(origin.is_finite() && normal.is_finite() && l > TOL) {
+            return None;
+        }
+        let n = normal * (1.0 / l);
+        let ax = if n.x.abs() < 1.0 / 64.0 && n.y.abs() < 1.0 / 64.0 { Vec3::Y.cross(n) } else { Vec3::Z.cross(n) };
+        let x = ax.normalized();
+        UcsFrame::new(origin, x, n.cross(x))
+    }
+
     /// UCS from points (world coordinates): a new origin; with a point on the positive X axis,
     /// X points at it; with a point on the positive-Y half of the XY plane too, that fixes Y.
     /// Without the third point Y stays square to X and to this frame's Z. `None` when the
@@ -318,6 +347,24 @@ impl Session {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn tilted_frames_keep_right_handed_square_axes() {
+        let f = UcsFrame::WORLD.rotated_x(std::f64::consts::FRAC_PI_2);
+        assert!((f.x - Vec3::X).len() < 1e-12 && (f.y - Vec3::Z).len() < 1e-12, "{f:?}");
+        assert!((f.z() - Vec3::new(0.0, -1.0, 0.0)).len() < 1e-12);
+        let g = UcsFrame::WORLD.rotated_y(std::f64::consts::FRAC_PI_2);
+        assert!((g.x - Vec3::new(0.0, 0.0, -1.0)).len() < 1e-12 && (g.y - Vec3::Y).len() < 1e-12, "{g:?}");
+        assert!((g.z() - Vec3::X).len() < 1e-12);
+        // A normal gives that Z axis, with a right-handed pair of axes.
+        for n in [Vec3::new(1.0, 2.0, 3.0), Vec3::new(0.0, 0.0, -1.0), Vec3::new(0.0, 1.0, 0.0), Vec3::new(-3.0, 0.0, 0.001)] {
+            let f = UcsFrame::with_normal(Vec3::new(1.0, 1.0, 1.0), n).unwrap();
+            assert!((f.z() - n.normalized()).len() < 1e-9, "{n:?}");
+            assert!(f.x.dot(f.y).abs() < 1e-9 && (f.x.len() - 1.0).abs() < 1e-9);
+        }
+        assert!(UcsFrame::with_normal(Vec3::ZERO, Vec3::ZERO).is_none());
+        assert!(UcsFrame::with_normal(Vec3::ZERO, Vec3::new(f64::NAN, 0.0, 1.0)).is_none());
+    }
 
     fn near(a: Vec2, b: Vec2) -> bool {
         a.dist(b) < 1e-9

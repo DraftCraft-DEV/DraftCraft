@@ -3,8 +3,9 @@
 //! UCS sets the current UCS of the space commands act on: by an origin and points on the new X
 //! axis and XY plane (the default option), World, Previous, NAmed (Restore, Save, Delete, `?`),
 //! OBject (lined up with an object), View and Z (a turn about Z). X, Y, ZAxis and Face tilt the
-//! UCS out of the XY plane, which DraftCraft doesn't draw in yet; they say so. A UCS change is part
-//! of the command's undo step, as an edit is.
+//! UCS out of the XY plane; a tilted UCS is kept, saved and shown, while points are still read in
+//! the World UCS ([`Session::input_ucs`]). A UCS change is part of the command's undo step, as an
+//! edit is.
 
 use draftcraft_doc::{Drawing, EntityKind, Space, Ucs};
 use draftcraft_geom::{Vec2, Vec3};
@@ -37,7 +38,8 @@ pub fn specs() -> Vec<CommandSpec> {
                  the axes stay), angle? (z: degrees counterclockwise about Z, default UCSAXISANG), action?: restore|save|delete|list \
                  (named), name? (named; delete and list take wildcards and commas), replace?: bool (save over an existing name), \
                  handle?, at? (object: the object and the point it is picked at)} → {ucs: {name, origin, xAxis, yAxis}}. Points \
-                 are world coordinates. x, y, zaxis and face tilt the UCS out of the XY plane and are not available yet.",
+                 are world coordinates. x, y (angle? degrees about that axis, default UCSAXISANG), zaxis (origin?, zPoint: a point on \
+                 the new positive Z axis) and face (point, normal: a point on a face and its normal) tilt the UCS out of the XY plane.",
             )
             .interactive(|_| Ok(Box::new(UcsM::default()))),
         CommandSpec::new("ucs.world", "World", |s, p| run_ucs(s, &with_option(p, "world")))
@@ -142,7 +144,23 @@ fn run_ucs(s: &mut Session, p: &Value) -> Result<Value> {
                 other => return Err(bad("ucs", format!("unknown named action `{other}` (restore, save, delete or list)"))),
             }
         }
-        "x" | "y" | "zaxis" | "za" | "face" | "f" => return Err(bad("ucs", tilted_message(&option))),
+        "x" | "y" => {
+            let deg = match p.get("angle") {
+                None | Some(Value::Null) => axis_angle(s),
+                Some(v) => v.as_f64().filter(|a| a.is_finite()).ok_or_else(|| bad("ucs", "`angle` must be a finite number of degrees"))?,
+            };
+            tilt(s, option == "x", deg.to_radians())?;
+        }
+        "zaxis" | "za" => {
+            let origin = point3_param("ucs", p, "origin")?.unwrap_or_else(|| s.ucs().origin);
+            let z = point3_param("ucs", p, "zPoint")?.ok_or_else(|| bad("ucs", "`zPoint` (a point on the positive Z axis) is required"))?;
+            set_by_z_axis(s, origin, z)?;
+        }
+        "face" | "f" => {
+            let at = point3_param("ucs", p, "point")?.ok_or_else(|| bad("ucs", "`point` (a point on the face) is required"))?;
+            let n = point3_param("ucs", p, "normal")?.ok_or_else(|| bad("ucs", "`normal` (the face's normal) is required"))?;
+            set_by_normal(s, at, n)?;
+        }
         other => return Err(bad("ucs", format!("unknown option `{other}`"))),
     }
     Ok(json!({ "ucs": ucs_json(s) }))
@@ -154,14 +172,24 @@ fn ucs_json(s: &Session) -> Value {
     json!({ "name": name, "origin": p(u.origin), "xAxis": p(u.x), "yAxis": p(u.y), "world": u.is_world() })
 }
 
-fn tilted_message(option: &str) -> String {
-    let label = match option {
-        "x" => "UCS X",
-        "y" => "UCS Y",
-        "zaxis" | "za" => "UCS ZAxis",
-        _ => "UCS Face",
-    };
-    format!("{label} tilts the UCS out of the XY plane, which is not available yet.")
+/// UCS X or Y: the current UCS turned by `angle` radians about its X (`about_x`) or Y axis.
+fn tilt(s: &mut Session, about_x: bool, angle: f64) -> Result<()> {
+    let cur = s.ucs();
+    let f = if about_x { cur.rotated_x(angle) } else { cur.rotated_y(angle) };
+    s.set_ucs(f, "")
+}
+
+/// UCS ZAxis: the UCS at `origin` whose positive Z axis runs toward `z` (world points).
+fn set_by_z_axis(s: &mut Session, origin: Vec3, z: Vec3) -> Result<()> {
+    let f =
+        UcsFrame::with_normal(origin, z - origin).ok_or_else(|| EngineError::Other("The point on the Z axis must differ from the origin.".into()))?;
+    s.set_ucs(f, "")
+}
+
+/// UCS Face: the UCS on a face through `at` whose Z axis is the face's `normal`.
+fn set_by_normal(s: &mut Session, at: Vec3, normal: Vec3) -> Result<()> {
+    let f = UcsFrame::with_normal(at, normal).ok_or_else(|| EngineError::Other("That face has no direction to line the UCS up with.".into()))?;
+    s.set_ucs(f, "")
 }
 
 /// The UCSAXISANG default for Z, in degrees.
@@ -171,17 +199,12 @@ fn axis_angle(s: &Session) -> f64 {
 
 /// A 2D point of the current UCS's XY plane as a 3D world point.
 fn on_plane(s: &Session, p: Vec2) -> Vec3 {
-    p.to3(s.ucs().origin.z)
+    p.to3(s.point_z.unwrap_or(s.ucs().origin.z))
 }
 
 /// The UCS through `origin`, with points on its X axis and in its XY plane (world points).
 fn set_by_points(s: &mut Session, origin: Vec3, x: Option<Vec3>, xy: Option<Vec3>) -> Result<()> {
     let f = s.ucs().from_points(origin, x, xy).ok_or_else(|| EngineError::Other("Those points don't define a UCS: they lie on one line.".into()))?;
-    // Only new axes are refused out of the XY plane: a new origin alone keeps the axes the UCS
-    // has, tilted or not, as the interactive Origin option does.
-    if x.is_some() && !f.is_planar() {
-        return Err(EngineError::Other("That UCS is tilted out of the XY plane (or turned over), which is not available yet.".into()));
-    }
     s.set_ucs(f, "")
 }
 
@@ -290,10 +313,6 @@ fn check_name(name: &str) -> std::result::Result<String, String> {
 fn restore(s: &mut Session, name: &str) -> std::result::Result<(), String> {
     let d = s.doc().map_err(|e| e.to_string())?;
     let (f, n) = named(d, name).ok_or_else(|| format!("Cannot find UCS \"{}\".", name.trim()))?;
-    if !f.is_planar() {
-        // Kept and saved as read, but not current until tilted UCSs are available.
-        return Err(format!("UCS \"{n}\" is tilted out of the XY plane, which is not available yet."));
-    }
     s.set_ucs(f, &n).map_err(|e| e.to_string())
 }
 
@@ -445,6 +464,13 @@ enum Stage {
     List,
     Object,
     ZAngle,
+    /// UCS X (true) or Y: the angle about that axis.
+    Tilt(bool),
+    /// UCS ZAxis: the origin, then the point on the Z axis.
+    ZOrigin,
+    ZPoint(Vec3),
+    /// UCS Face: a click on a solid's face.
+    Face,
 }
 
 #[derive(Default)]
@@ -490,6 +516,14 @@ impl Interactive for UcsM {
             Stage::List => Prompt::new("Enter UCS name(s) to list", Accept::TEXT).default("*"),
             Stage::Object => Prompt::new("Select object to align UCS", Accept::POINT),
             Stage::ZAngle => Prompt::new("Specify rotation angle about Z axis", Accept::NUMBER).default(format!("{}", axis_angle(s))),
+            Stage::Tilt(x) => Prompt::new(format!("Specify rotation angle about {} axis", if *x { "X" } else { "Y" }), Accept::NUMBER)
+                .default(format!("{}", axis_angle(s))),
+            Stage::ZOrigin => {
+                let o = s.ucs().origin;
+                Prompt::new("Specify new origin point", Accept::POINT).default(format!("{},{},{}", num_text(o.x), num_text(o.y), num_text(o.z)))
+            }
+            Stage::ZPoint(o) => Prompt::new("Specify point on positive portion of Z-axis", Accept::POINT).base(o.xy()),
+            Stage::Face => Prompt::new("Select face of a solid object", Accept::POINT),
         }
     }
     fn input(&mut self, s: &mut Session, i: Input) -> Result<Step> {
@@ -529,8 +563,16 @@ impl Interactive for UcsM {
                     self.stage = Stage::ZAngle;
                     Ok(Step::Continue)
                 }
-                "X" | "Y" | "ZAxis" | "Face" => {
-                    s.echo(tilted_message(&k.to_ascii_lowercase()));
+                "X" | "Y" => {
+                    self.stage = Stage::Tilt(k == "X");
+                    Ok(Step::Continue)
+                }
+                "ZAxis" => {
+                    self.stage = Stage::ZOrigin;
+                    Ok(Step::Continue)
+                }
+                "Face" => {
+                    self.stage = Stage::Face;
                     Ok(Step::Continue)
                 }
                 _ => Ok(Step::Continue),
@@ -636,10 +678,49 @@ impl Interactive for UcsM {
                 rotate_z(s, a)?;
                 Ok(Step::Done)
             }
+            (Stage::Tilt(x), Input::Enter) => {
+                let a = axis_angle(s).to_radians();
+                tilt(s, x, a)?;
+                Ok(Step::Done)
+            }
+            (Stage::Tilt(x), Input::Text(t)) => {
+                let a = s.angle_settings().amount(&t).filter(|a| a.is_finite()).ok_or_else(|| other("Requires a valid angle."))?;
+                tilt(s, x, a)?;
+                Ok(Step::Done)
+            }
+            (Stage::ZOrigin, Input::Enter) => {
+                self.stage = Stage::ZPoint(s.ucs().origin);
+                Ok(Step::Continue)
+            }
+            (Stage::ZOrigin, Input::Point(p)) => {
+                self.stage = Stage::ZPoint(on_plane(s, p));
+                Ok(Step::Continue)
+            }
+            (Stage::ZPoint(o), Input::Point(p)) => {
+                set_by_z_axis(s, o, on_plane(s, p))?;
+                Ok(Step::Done)
+            }
+            (Stage::ZPoint(_) | Stage::Face, Input::Enter) => Ok(Step::Done),
+            (Stage::Face, Input::Point(p)) => {
+                face_ucs(s, p)?;
+                Ok(Step::Done)
+            }
             (Stage::Main, Input::Text(_)) => Err(other("Requires a point or an option keyword.")),
             _ => Err(other("Invalid input.")),
         }
     }
+}
+
+/// UCS Face from a click: the solid face seen at `p` in the current view.
+#[cfg(feature = "solids")]
+fn face_ucs(s: &mut Session, p: Vec2) -> Result<()> {
+    let (q, n) = super::solids::face_under(s, p)?.ok_or_else(|| other("No solid face found there; click a face of a solid."))?;
+    set_by_normal(s, q, n)
+}
+
+#[cfg(not(feature = "solids"))]
+fn face_ucs(_: &mut Session, _: Vec2) -> Result<()> {
+    Err(other("UCS Face needs 3D solids, which this build doesn't have."))
 }
 
 fn set_ucsicon(s: &mut Session, on: Option<bool>, origin: Option<bool>) -> Result<Value> {

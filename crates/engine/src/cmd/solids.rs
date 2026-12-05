@@ -198,6 +198,27 @@ pub(crate) fn sight(s: &Session, p: Vec2) -> (Vec3, Vec3) {
     (p.to3(s.point_z.unwrap_or(0.0)), dir)
 }
 
+/// The solid face seen at `p` in the current view: the point on it and its normal turned toward
+/// the viewer, in drawing coordinates (the front-most face of any solid on the line of sight).
+pub(crate) fn face_under(s: &Session, p: Vec2) -> Result<Option<(Vec3, Vec3)>> {
+    let (at, dir) = sight(s, p);
+    let dir = dir.normalized();
+    let d = s.doc()?;
+    let Some(store) = d.space(&s.space()) else { return Ok(None) };
+    let mut best: Option<(f64, Vec3, Vec3)> = None;
+    for e in store.iter() {
+        if let EntityKind::Solid3d(so) = &e.kind
+            && let Some((q, n)) = pick_face_hit(so, at, dir)
+        {
+            let depth = q.dot(dir);
+            if best.is_none_or(|(bz, ..)| depth < bz) {
+                best = Some((depth, q, n));
+            }
+        }
+    }
+    Ok(best.map(|(_, q, n)| (q, n)))
+}
+
 /// Screen right and up for a view along `dir` (as [`crate::view3d::View3d::axes`]).
 fn view_axes(dir: Vec3) -> (Vec3, Vec3) {
     let mut up = Vec3::Z - dir * dir.dot(Vec3::Z);
