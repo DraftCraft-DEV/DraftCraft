@@ -158,7 +158,16 @@ fn rotate_takes_its_angle_from_a_click() {
     s.input(Input::Point(Vec2::new(1.0, 1.0))).unwrap();
     let r = 4.0 * std::f64::consts::FRAC_1_SQRT_2;
     assert!(close(ends(&s, h).1, Vec3::new(r, r, 0.0)), "{:?}", ends(&s, h));
+}
 
+/// The same about X, in a 3D view (which exists only with solids built in).
+#[cfg(feature = "solids")]
+#[test]
+fn rotate_takes_its_angle_from_a_click_in_a_3d_view() {
+    use crate::Input;
+    use draftcraft_geom::Vec2;
+    let mut s = Session::new();
+    let r = 4.0 * std::f64::consts::FRAC_1_SQRT_2;
     // About X in a 3D view: aim at (0, 3, 3) of the plane square to X.
     let g = line(&mut s, [0.0, 0.0, 0.0], [0.0, 4.0, 0.0]);
     let v = crate::view3d::View3d::new(Vec3::new(-1.0, 1.0, -1.0), Vec2::new(0.0, 0.0), 40.0, crate::view3d::VisualStyle::Wireframe).unwrap();
