@@ -16,7 +16,7 @@ use super::super::machines::number;
 use super::super::{CommandSpec, bad, bool_or, f64_req};
 use super::edit::world_body;
 use super::loftsweep::{add_solid, planar};
-use super::{other, pick_face_hit, point3, replace, sight, solid_kind, solids, translation};
+use super::{other, pick_face, pick_face_hit, point3, replace, sight, solid_kind, solids, translation};
 use crate::{Accept, Input, Interactive, Prompt, Result, Session, Step};
 
 pub fn specs() -> Vec<CommandSpec> {
