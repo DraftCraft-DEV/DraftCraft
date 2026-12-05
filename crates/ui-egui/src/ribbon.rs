@@ -279,7 +279,11 @@ const SOLID_TABS: &[RibbonTab] = &[
                 title: "Solid Editing",
                 cols: &[
                     Large(d(Icon::Union, "union", "Union", BOOLEAN_MORE)),
-                    Icons(&[b(Icon::Subtract, "subtract", "Subtract"), b(Icon::Intersect, "intersect", "Intersect"), b(Icon::Slice, "slice", "Slice")]),
+                    Icons(&[
+                        b(Icon::Subtract, "subtract", "Subtract"),
+                        b(Icon::Intersect, "intersect", "Intersect"),
+                        b(Icon::Slice, "slice", "Slice"),
+                    ]),
                     Icons(&[
                         b(Icon::FilletEdge, "filletedge", "Fillet Edge"),
                         b(Icon::ChamferEdge, "chamferedge", "Chamfer Edge"),
