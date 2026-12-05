@@ -11,11 +11,6 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
-### Improved
-- More STEP files open: solids whose edges miss their corners by a few microns are healed instead of refused, and a file that can't be opened says why.
-- More STEP files open: solids with curved spline faces whose edges the file gives no surface curves for are no longer refused, and assemblies keep parts they used to leave out.
-- NC1 plates and other solids with many holes open several times faster: a plate with 120 holes takes a fifth of the time it did.
-
 ## 3.0.0
 
 ### New
@@ -34,11 +29,15 @@ How to write it (see AGENTS.md):
 ### Improved
 - A point typed with a height (`x,y,z`) now sets the height of a CIRCLE, ARC or PLINE, and COPY and MOVE carry the height difference between their two points. They used to drop it.
 - In the web version, the workspace menus show 3D Modeling greyed out, with a note that 3D solids are not available there yet.
+- More STEP files open: solids whose edges miss their corners by a few microns are healed instead of refused, and a file that can't be opened says why.
+- More STEP files open: solids with curved spline faces whose edges the file gives no surface curves for are no longer refused, and assemblies keep parts they used to leave out.
+- NC1 plates and other solids with many holes open several times faster: a plate with 120 holes takes a fifth of the time it did.
 
 ### Fixed
 - NEW typed at the command line, or a drawing opened by a script or an agent, now shows the drawing instead of leaving the Start page in front of it.
 - Long thin faces of 3D solids, such as a beam's web, are no longer drawn in streaks in the shaded visual styles.
 - MASSPROP gives a region's exact centroid and moments of inertia when it has arcs, the same as AutoCAD (they were measured on a fine polygon before).
+- 3D solids with an elliptical edge, such as a cylinder cut at a slant, now open from DWG and DXF files instead of being left as unreadable objects.
 
 ## 2.2.5
 

@@ -41,6 +41,17 @@ fn a_box_with_a_hole_round_trips_through_acis() {
 }
 
 #[test]
+/// A cylinder cut at a slant has an elliptical edge. The reader took the ellipse's major axis from
+/// `ref_direction`, which cadmpeg-asm names `major_direction`, and refused every such solid: our
+/// own and AutoCAD's stayed unread on open.
+fn a_slanted_cut_with_an_elliptical_edge_round_trips_through_acis() {
+    let c = cylinder(Vec3::new(0.0, 0.0, 0.0), Vec3::new(0.0, 0.0, 1.0), 10.0, 40.0).expect("cylinder");
+    let (below, _) = crate::body::slice(&c, Vec3::new(0.0, 0.0, 20.0), Vec3::new(1.0, 0.0, 1.0)).expect("slice");
+    let cut = below.expect("the part below the plane");
+    round_trip("cylinder cut at a slant", &cut);
+}
+
+#[test]
 /// SAT is save format 400, as AutoCAD writes it in DWG 2000: AutoCAD 2027 discards a 700 solid
 /// from a DWG 2000 to 2010 file (error 75003). Format 400 has no history fields after an entity's
 /// attribute, and no parameters or convexity on an edge; the header counts the records.

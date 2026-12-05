@@ -356,10 +356,10 @@ mod mac {
         for typ in types.iter() {
             let name = typ.to_string();
             let mut bytes = pb.dataForType(&typ).map(|d| d.to_vec()).unwrap_or_default();
-            if bytes.is_empty() {
-                if let Some(s) = pb.stringForType(&typ) {
-                    bytes = s.to_string().into_bytes();
-                }
+            if bytes.is_empty()
+                && let Some(s) = pb.stringForType(&typ)
+            {
+                bytes = s.to_string().into_bytes();
             }
             if let Some(more) = paths_from_filenames(pb, &typ, &name) {
                 bytes = more;
@@ -416,10 +416,10 @@ mod mac {
             let _ = std::fs::remove_file(&path);
             return None;
         }
-        if let Ok(mut guard) = TEMP_DWG.lock() {
-            if let Some(old) = guard.replace(path.clone()) {
-                let _ = std::fs::remove_file(old);
-            }
+        if let Ok(mut guard) = TEMP_DWG.lock()
+            && let Some(old) = guard.replace(path.clone())
+        {
+            let _ = std::fs::remove_file(old);
         }
         Some(path)
     }
