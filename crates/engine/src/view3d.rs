@@ -225,6 +225,17 @@ impl crate::Session {
         }
         st.view3d
     }
+    /// The plan view seen as a top 3D view with the same framing: what the ViewCube turns when
+    /// it is dragged in the plan view, and the view it starts from. `None` where no 3D view can
+    /// be shown (a layout, a layout viewport, the block editor), as VPOINT refuses there.
+    pub fn plan_as_view3d(&self) -> Option<View3d> {
+        let st = self.state().ok()?;
+        if st.space != Space::Model || st.mspace.is_some() || st.block_edit.is_some() {
+            return None;
+        }
+        let pv = st.view();
+        View3d::new(Vec3::new(0.0, 0.0, -1.0), pv.center, pv.height, VisualStyle::Wireframe)
+    }
     /// Show model space in `v` (`None`: back to the plan view). Navigation, not an edit: no undo.
     pub fn set_view3d(&mut self, v: Option<View3d>) {
         if let Ok(st) = self.state_mut() {
@@ -278,6 +289,18 @@ mod tests {
         assert!((over.angles().1 - 90.0).abs() < 1e-3);
         assert!(top.orbited(f64::NAN, 0.0).is_none());
         assert!(View3d::new(Vec3::ZERO, Vec2::ZERO, 1.0, VisualStyle::Hidden).is_none());
+    }
+
+    #[test]
+    fn the_plan_view_is_a_top_view_with_its_framing_and_a_drag_turns_it() {
+        let s = crate::Session::new();
+        let v = s.plan_as_view3d().unwrap();
+        let pv = s.state().unwrap().view();
+        assert!((v.dir - Vec3::new(0.0, 0.0, -1.0)).len() < 1e-12, "{:?}", v.dir);
+        assert!(close(v.center, pv.center) && (v.height - pv.height).abs() < 1e-12);
+        // Turned from the plan view (a ViewCube drag), the view tilts away from the top.
+        let tilted = v.orbited(0.0, -30.0).unwrap();
+        assert!((tilted.angles().1 - 60.0).abs() < 1e-6, "{:?}", tilted.angles());
     }
 
     #[test]

@@ -14,6 +14,7 @@ How to write it (see AGENTS.md):
 ## 3.0.1
 
 ### Improved
+- The ViewCube now also works in the plan view: click a face, edge or corner to enter that 3D view, or drag it to orbit out of the plan. Its top face still zooms to the extents.
 - PRESSPULL: after you click a face or a closed area, click where the new face should end (in a 3D view seen from the side) instead of typing the height; 3D snaps work for it, and typing a height still does.
 
 ### Fixed
