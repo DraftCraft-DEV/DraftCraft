@@ -14,6 +14,7 @@ How to write it (see AGENTS.md):
 ### Improved
 - More STEP files open: solids whose edges miss their corners by a few microns are healed instead of refused, and a file that can't be opened says why.
 - More STEP files open: solids with curved spline faces whose edges the file gives no surface curves for are no longer refused, and assemblies keep parts they used to leave out.
+- NC1 plates and other solids with many holes open several times faster: a plate with 120 holes takes a fifth of the time it did.
 
 ## 3.0.0
 
