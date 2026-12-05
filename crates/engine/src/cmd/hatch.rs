@@ -5,7 +5,7 @@ pub use patfile::{PatternChoice, pattern_choices};
 pub(super) use patfile::{lines_for, run_patterns};
 
 use std::cell::RefCell;
-use std::time::Instant;
+use web_time::Instant;
 
 use draftcraft_color::Color;
 use draftcraft_doc::{Drawing, Entity, EntityKind, Gradient, Handle, Hatch, HatchLoop, Space, entity_bounds};

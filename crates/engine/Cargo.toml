@@ -32,6 +32,8 @@ rstar = { version = "0.13", default-features = false }
 # Field dates (FIELD's Date, CreateDate, SaveDate) in the computer's own time zone; `wasmbind`
 # reads the browser's clock in the web build.
 chrono = { workspace = true, features = ["clock", "wasmbind"] }
+# The HATCH hover clock: `std::time::Instant::now` panics in the web build.
+web-time = { workspace = true }
 
 # DSTV NC files: NC1OUT writes plates with the reader/writer the NC1 plugins share (L0).
 draftcraft-dstv = { workspace = true }

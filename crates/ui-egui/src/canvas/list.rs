@@ -106,8 +106,8 @@ pub(super) fn ensure_list(app: &mut CadApp, xf: &Xf, views: &[(Bounds2, f64)], c
         }
         h.finish()
     };
-    let now = std::time::Instant::now();
-    let settle = std::time::Duration::from_millis(300);
+    let now = web_time::Instant::now();
+    let settle = web_time::Duration::from_millis(300);
     let changed = app.canvas.underlay_seen.as_ref().is_none_or(|(h, _)| *h != underlay_hash);
     if changed {
         app.canvas.underlay_seen = Some((underlay_hash, now));

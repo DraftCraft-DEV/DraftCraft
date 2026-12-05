@@ -11,6 +11,10 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+### Fixed
+- The web version opens again: since 2.2.5 it showed only a blank page.
+- In the web version, hovering with HATCH no longer stops the page.
+
 ## 3.0.0
 
 ### New
