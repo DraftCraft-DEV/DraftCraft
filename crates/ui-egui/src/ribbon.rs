@@ -247,7 +247,16 @@ pub const WORKSPACE_3D: &str = "3D Modeling";
 /// 2D Drafting's Home tab; every other workspace has 2D Drafting's tabs.
 pub(crate) fn workspace_tabs(app: &CadApp) -> Vec<&'static RibbonTab> {
     let in_3d = !SOLID_TABS.is_empty() && crate::workspaces::current(app) == WORKSPACE_3D;
-    if in_3d { SOLID_TABS.iter().chain(TABS.iter().skip(1)).collect() } else { TABS.iter().collect() }
+    if in_3d {
+        SOLID_TABS.iter().chain(TABS.iter().skip(1)).collect()
+    } else {
+        // 2D Drafting keeps its Home tab and puts the Solid and Visualize tabs right after it, so
+        // the 3D tools are one click away without changing workspace (hide them in CUI).
+        let mut tabs: Vec<&'static RibbonTab> = TABS.iter().take(1).collect();
+        tabs.extend(SOLID_TABS.iter().filter(|t| t.name != "Home"));
+        tabs.extend(TABS.iter().skip(1));
+        tabs
+    }
 }
 
 /// 3D solids (docs/solids.md): the tabs AutoCAD's 3D Modeling workspace puts first.
