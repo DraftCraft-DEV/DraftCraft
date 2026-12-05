@@ -1,8 +1,8 @@
 # DraftCraft roadmap
 
-DraftCraft **2.2.5** is the newest release, out for Windows (x64 and ARM64, installer or zip), macOS (Apple silicon and
+DraftCraft **3.0.0** is the newest release, out for Windows (x64 and ARM64, installer or zip), macOS (Apple silicon and
 Intel) and Linux (x86_64 and ARM64: AppImage, .deb, .rpm or Arch package), and in the browser. It is a young project: good
-for 2D drafting, dimensioning and plotting, with DWG and DXF read and written by its own code, and still
+for 2D drafting and 3D solid modelling, dimensioning and plotting, with DWG and DXF read and written by its own code, and still
 missing parts of what a full CAD suite does. This page says what works today, what is known to be
 missing and what comes next.
 
@@ -24,12 +24,15 @@ Something not listed here is broken, or missing something you need?
 | Layouts and output | Paper-space layouts, viewports, page setups, plot styles, PLOT and EXPORTPDF (arcs, circles and splines kept as true curves), SVG and PNG export |
 | Files | DWG (AutoCAD 2000 to 2018) and DXF reading and writing with DraftCraft's own code, at a chosen file version; AUDIT and RECOVER; autosave and drawing recovery; PDF underlays and PDFIMPORT (PDF vectors to lines, arcs, circles, polylines, splines, hatches and text) |
 | Settings | Export Settings and Import Settings (CONFIGEXPORT, CONFIGIMPORT): theme, Options, units, grid and snap, lineweights, plot style and aliases in one TOML file you can take to another computer |
+| 3D | Solids on the desktop builds: BOX, WEDGE, CYLINDER, CONE, SPHERE, TORUS, EXTRUDE, REVOLVE, SWEEP, LOFT, PRESSPULL; UNION, SUBTRACT, INTERSECT, SLICE, FILLETEDGE, CHAMFEREDGE, SOLIDEDIT Shell; SECTION, FLATSHOT, INTERFERE, MASSPROP; 3DMOVE, 3DROTATE, 3DSCALE, MIRROR3D, 3DALIGN, 3DARRAY; 3D object snaps; VPOINT, 3DORBIT, the ViewCube and visual styles; AutoCAD's 3DSOLIDs in DWG and DXF, STEP files and DSTV NC1 steel parts |
 | Automation | MCP server, JSON control channel, `draftcraft-cli`, AutoLISP, scripts and alias files |
 
 ## Known gaps
 
-- **3D** — there is no 3D modelling in 2.x (no EXTRUDE, REVOLVE, solids or surfaces). It is being built
-  on its own branch and will come with **DraftCraft 3.0**.
+- **3D** — solids only: no surfaces or meshes yet, and the web version stays 2D. A tilted UCS still
+  draws in the World UCS. LOFT and SWEEP solids with curved faces that DraftCraft saves to DWG or DXF
+  don't open in AutoCAD yet. Some STEP files are refused (ellipse edges on rounded corners), and some
+  NC1 plates with complex outlines take several seconds to open.
 - **File round-trips** — some objects that DraftCraft doesn't model can be lost when a DWG or DXF is
   saved: from an AutoCAD DXF saved as DWG, subdivision meshes, surfaces and a solid's history. Keep a copy
   of drawings that come from other programs before saving over them.
@@ -39,10 +42,12 @@ Something not listed here is broken, or missing something you need?
 
 ## Next
 
-1. Slide-out ribbon panels, so the ribbon behaves like Windows CAD in every state.
-2. Keep every object through a DWG/DXF save.
-3. Signed and notarized builds.
-4. **DraftCraft 3.0: 3D modelling** — solids, surfaces, 3D commands and views.
+1. Close the 3D gaps above: LOFT and SWEEP solids AutoCAD opens, the STEP files refused today, faster
+   NC1 plates, drawing in a tilted UCS.
+2. Slide-out ribbon panels, so the ribbon behaves like Windows CAD in every state.
+3. Keep every object through a DWG/DXF save.
+4. Signed and notarized builds.
+5. Surfaces and meshes.
 
 Want something higher on this list? Say so in an [issue](https://github.com/DraftCraft-DEV/DraftCraft/issues)
 or on [Discord](https://discord.gg/YgRK8Eww9x).
