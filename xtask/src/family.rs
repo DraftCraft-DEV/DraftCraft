@@ -13,7 +13,7 @@ use std::path::Path;
 use serde_json::Value;
 
 const FILE: &str = "packaging/dev-family.json";
-const COMPARED: [&str; 3] = ["apps", "retired", "copies"];
+const COMPARED: [&str; 5] = ["apps", "retired", "copies", "devApps", "otherApps"];
 
 pub fn run(root: &Path, args: &[&str]) -> Result<(), String> {
     let mine = read(&root.join(FILE))?;

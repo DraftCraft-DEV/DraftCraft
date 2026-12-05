@@ -22,7 +22,7 @@ mod tests {
         &tag[at..at + tag[at..].find('"').unwrap()]
     }
 
-    /// `packaging/dev-family.json`: the identity each app of the DEV family has on a computer.
+    /// `packaging/dev-family.json`: the identity each app has on a computer, and which apps are DEV apps.
     fn family() -> serde_json::Value {
         serde_json::from_str(&read("packaging/dev-family.json")).unwrap()
     }
@@ -74,7 +74,29 @@ mod tests {
             .collect()
     }
 
-    /// The first time two DEV-family apps shared an installer identity, each removed the other (#35).
+    /// Every app is listed once as a DEV app or as another community's, and only DEV apps have a copy
+    /// of this table.
+    #[test]
+    fn every_app_is_either_a_dev_app_or_another_apps() {
+        let family = family();
+        let apps = family["apps"].as_object().unwrap();
+        let dev: Vec<&str> = family["devApps"].as_array().unwrap().iter().map(|v| v.as_str().unwrap()).collect();
+        let other = family["otherApps"].as_object().unwrap();
+        for name in apps.keys() {
+            let is_dev = dev.contains(&name.as_str());
+            let is_other = other.contains_key(name);
+            assert!(is_dev != is_other, "`{name}` must be in exactly one of devApps and otherApps");
+        }
+        for name in dev.iter().copied().chain(other.keys().map(String::as_str)) {
+            assert!(apps.contains_key(name), "`{name}` is in devApps or otherApps but has no row in apps");
+        }
+        for name in family["copies"].as_object().unwrap().keys() {
+            assert!(dev.contains(&name.as_str()), "`{name}` has a copy of this table but is not a DEV app");
+        }
+        assert!(dev.contains(&family["self"].as_str().unwrap()), "this repository's app is a DEV app");
+    }
+
+    /// The first time two apps shared an installer identity, each removed the other (#35).
     /// No identity value may belong to two apps, whatever the kind: upgrade code, component GUID,
     /// registry key, ProgID, bundle id, Linux id, package, settings folder, token or URL scheme.
     #[test]
