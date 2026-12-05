@@ -681,6 +681,21 @@ pub(super) fn show(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, resp: &egui:
     draw_axes(&painter, &pr, rect, t.text);
     super::view3d_overlay::show(app, ui, rect, &v, ORBIT_PER_POINT);
 
+    // ---- hover: the object a click would pick ----
+    let picks = app.session.current_prompt().is_none_or(|p| p.accept.select) && !orbiting_cmd;
+    if picks
+        && let Some(at) = hover
+        && inside
+        && let Some(h) = pick(&scene, painted.occ.as_deref(), &pr, at)
+        && !selected.contains(&h)
+    {
+        let hot = Color32::from_rgb(0xff, 0xc8, 0x50);
+        for s in scene.segs.iter().filter(|s| s.handle == h) {
+            painter.line_segment([pr.screen(s.a), pr.screen(s.b)], Stroke::new(2.0, hot));
+        }
+        ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+    }
+
     // ---- 3D object snaps ----
     let wants_point = app.session.current_prompt().is_some_and(|p| p.accept.point && !p.accept.select);
     let snapped = match hover {
