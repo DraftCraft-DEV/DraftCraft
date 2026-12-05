@@ -710,4 +710,3 @@ fn presspull_height_from_a_click() {
     s.input(crate::Input::Point(Vec2::new(5.0, 13.0))).unwrap(); // 3 above it
     assert!(near(solid(&s, &bx).volume, 800.0, 1e-6), "{}", solid(&s, &bx).volume);
 }
-
