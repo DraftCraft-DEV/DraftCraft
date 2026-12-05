@@ -727,48 +727,13 @@ pub(super) fn show(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, resp: &egui:
         );
     }
 
+    // ---- the running command's rubber band and preview, at the point under the cursor ----
+    if wants_point && inside && !orbiting_cmd && !hand {
+        paint_preview(app, ui, &painter, &scene, painted.occ.as_deref(), &pr, &v, hover, snapped.map(|s| s.p));
+    }
+
     // ---- window and crossing selection: drag from empty space ----
-    let win_id = ui.scope_id().with("win3d");
-    let mut win: Option<Pos2> = ui.data(|d| d.get_temp(win_id));
-    if win.is_none()
-        && picks
-        && resp.drag_started_by(egui::PointerButton::Primary)
-        && let Some(o) = ui.input(|i| i.pointer.press_origin())
-        && rect.contains(o)
-        && !super::view3d_overlay::covers(app, rect, &v, o)
-        && pick(&scene, painted.occ.as_deref(), &pr, o).is_none()
-    {
-        win = Some(o);
-        ui.data_mut(|d| d.insert_temp(win_id, o));
-    }
-    if let Some(o) = win {
-        let end = ui.input(|i| i.pointer.interact_pos()).unwrap_or(o);
-        let r = Rect::from_two_pos(o, end);
-        let crossing = end.x < o.x;
-        let stroke = if crossing { t.crossing_stroke } else { t.window_stroke };
-        painter.rect_filled(r, 0.0, Color32::from_rgba_unmultiplied(stroke.r(), stroke.g(), stroke.b(), 40));
-        painter.rect_stroke(r, 0.0, Stroke::new(1.0, stroke), egui::StrokeKind::Inside);
-        if resp.drag_stopped_by(egui::PointerButton::Primary) {
-            ui.data_mut(|d| d.remove::<Pos2>(win_id));
-            let hits = handles_in(&scene, &pr, r, crossing);
-            let result = if app.session.current_prompt().is_some() {
-                if hits.is_empty() { Ok(()) } else { app.session.input(Input::Pick(hits)) }
-            } else {
-                let mut sel = if mods.shift { app.session.state().map(|s| s.selection.clone()).unwrap_or_default() } else { Vec::new() };
-                for h in hits {
-                    if !sel.contains(&h) {
-                        sel.push(h);
-                    }
-                }
-                app.session.set_selection(sel);
-                Ok(())
-            };
-            if let Err(e) = result {
-                app.session.echo(e.to_string());
-            }
-        }
-        ui.ctx().request_repaint();
-    }
+    window_select(app, ui, resp, &painter, &scene, painted.occ.as_deref(), &pr, &v, rect, mods.shift, picks);
 
     // ---- clicks ----
     if inside
@@ -1096,6 +1061,130 @@ impl Scene {
     }
 }
 
+/// The running command's rubber band and preview at the point under the cursor `hover`: the
+/// snap `snapped` if there is one, else the point on the face under it, else on the XY plane.
+#[allow(clippy::too_many_arguments)]
+fn paint_preview(
+    app: &mut CadApp,
+    ui: &egui::Ui,
+    painter: &egui::Painter,
+    scene: &Scene,
+    occ: Option<&Occluders>,
+    pr: &Proj,
+    v: &View3d,
+    hover: Option<Pos2>,
+    snapped: Option<Vec3>,
+) {
+    let Some(at) = hover else { return };
+    let p3 = snapped.or_else(|| face_point(scene, occ, pr, at)).or_else(|| v.on_xy(pr.plane(at)).map(|q| q.to3(0.0)));
+    let Some(p) = p3 else { return };
+    app.session.point_z = Some(p.z);
+    let ents = app.session.preview(p.xy());
+    app.session.point_z = None;
+    let t = Tokens::get();
+    if let Ok(st) = app.session.state() {
+        for (a, b) in preview_segments(&st.doc, &ents, pr.scale) {
+            painter.line_segment([pr.screen(a), pr.screen(b)], Stroke::new(1.0, t.canvas_ink));
+        }
+    }
+    painter.circle_stroke(pr.screen(p), 3.0, Stroke::new(1.0, t.accent));
+    ui.ctx().request_repaint();
+}
+
+/// Window and crossing selection: a drag from empty space draws a rectangle (left to right a
+/// window, right to left a crossing); its release selects, or answers a selection prompt.
+#[allow(clippy::too_many_arguments)]
+fn window_select(
+    app: &mut CadApp,
+    ui: &mut egui::Ui,
+    resp: &egui::Response,
+    painter: &egui::Painter,
+    scene: &Scene,
+    occ: Option<&Occluders>,
+    pr: &Proj,
+    v: &View3d,
+    rect: Rect,
+    shift: bool,
+    picks: bool,
+) {
+    let t = Tokens::get();
+    let win_id = ui.scope_id().with("win3d");
+    let mut win: Option<Pos2> = ui.data(|d| d.get_temp(win_id));
+    if win.is_none()
+        && picks
+        && resp.drag_started_by(egui::PointerButton::Primary)
+        && let Some(o) = ui.input(|i| i.pointer.press_origin())
+        && rect.contains(o)
+        && !super::view3d_overlay::covers(app, rect, v, o)
+        && pick(scene, occ, pr, o).is_none()
+    {
+        win = Some(o);
+        ui.data_mut(|d| d.insert_temp(win_id, o));
+    }
+    if let Some(o) = win {
+        let end = ui.input(|i| i.pointer.interact_pos()).unwrap_or(o);
+        let r = Rect::from_two_pos(o, end);
+        let crossing = end.x < o.x;
+        let stroke = if crossing { t.crossing_stroke } else { t.window_stroke };
+        painter.rect_filled(r, 0.0, Color32::from_rgba_unmultiplied(stroke.r(), stroke.g(), stroke.b(), 40));
+        painter.rect_stroke(r, 0.0, Stroke::new(1.0, stroke), egui::StrokeKind::Inside);
+        if resp.drag_stopped_by(egui::PointerButton::Primary) {
+            ui.data_mut(|d| d.remove::<Pos2>(win_id));
+            let hits = handles_in(scene, pr, r, crossing);
+            let result = if app.session.current_prompt().is_some() {
+                if hits.is_empty() { Ok(()) } else { app.session.input(Input::Pick(hits)) }
+            } else {
+                let mut sel = if shift { app.session.state().map(|s| s.selection.clone()).unwrap_or_default() } else { Vec::new() };
+                for h in hits {
+                    if !sel.contains(&h) {
+                        sel.push(h);
+                    }
+                }
+                app.session.set_selection(sel);
+                Ok(())
+            };
+            if let Err(e) = result {
+                app.session.echo(e.to_string());
+            }
+        }
+        ui.ctx().request_repaint();
+    }
+}
+
+/// The line segments of a command's preview objects (its rubber band, copies of the objects it
+/// moves), in drawing coordinates: objects in space by their own edges, the others from their plan
+/// drawing at their height.
+fn preview_segments(doc: &Drawing, ents: &[draftcraft_doc::Entity], scale: f64) -> Vec<(Vec3, Vec3)> {
+    let mut out: Vec<(Vec3, Vec3)> = Vec::new();
+    for e in ents {
+        if out.len() >= MAX_SEGMENTS {
+            break;
+        }
+        let z = match draftcraft_render::wire3d::placement(e) {
+            Placement::Spatial(w) => {
+                for line in &w.lines {
+                    out.extend(line.windows(2).filter_map(|p| Some((*p.first()?, *p.get(1)?))));
+                }
+                continue;
+            }
+            Placement::Lifted(z) => z,
+            Placement::Flat => 0.0,
+        };
+        let list = super::rebuilt_preview(doc, std::iter::once(e), scale);
+        for p in &list.prims {
+            if p.kind != Kind::Polyline {
+                continue;
+            }
+            let start = usize::try_from(p.start).unwrap_or(usize::MAX);
+            let end = start.saturating_add(usize::try_from(p.len).unwrap_or(0));
+            if let Some(pts) = list.verts.get(start..end) {
+                out.extend(pts.windows(2).filter_map(|w| Some((w.first()?.to3(z), w.get(1)?.to3(z)))));
+            }
+        }
+    }
+    out
+}
+
 /// The drawing's X, Y and Z axes in the lower left corner.
 fn draw_axes(p: &egui::Painter, pr: &Proj, rect: Rect, text: Color32) {
     let o = rect.left_bottom() + egui::vec2(36.0, -36.0);
@@ -1356,6 +1445,20 @@ mod tests {
         let o = orbit(&ctx, &v, 50.0, 10.0).unwrap();
         let on_screen = |w: &View3d| w.to_plane(mid).0 - w.center;
         assert!((on_screen(&v) - on_screen(&o)).len() < 1e-6);
+    }
+
+    #[test]
+    fn a_rubber_band_is_drawn_from_the_session_preview() {
+        let mut s = draftcraft_engine::Session::new();
+        s.cmdline("line").unwrap();
+        s.cmdline("0,0").unwrap();
+        let ents = s.preview(Vec2::new(10.0, 5.0));
+        let segs = preview_segments(&s.state().unwrap().doc, &ents, 1.0);
+        assert!(!segs.is_empty());
+        assert!(
+            segs.iter().any(|(a, b)| (a.x - 10.0).abs() < 1e-9 && (a.y - 5.0).abs() < 1e-9 || (b.x - 10.0).abs() < 1e-9 && (b.y - 5.0).abs() < 1e-9)
+        );
+        assert!(preview_segments(&s.state().unwrap().doc, &[], 1.0).is_empty());
     }
 
     /// Every triangle of the scene faces away from `mid`.
