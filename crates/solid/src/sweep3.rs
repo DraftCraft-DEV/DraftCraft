@@ -251,10 +251,106 @@ pub fn loft(sections: &[Section], ruled: bool) -> Result<Body> {
     if sections.len() < 2 || sections.len() > MAX_SECTIONS {
         return Err(err(format!("a loft needs 2 to {MAX_SECTIONS} cross sections")));
     }
+    let sections = lined_up(sections);
     let ks = sections.iter().map(|s| kernel_curves(s, "a cross section")).collect::<Result<Vec<_>>>()?;
     // Smooth: cubic across the sections where there are enough of them.
     let degree = if ruled { 1 } else { u32::try_from(sections.len().saturating_sub(1)).unwrap_or(3).clamp(1, 3) };
     Ok(Body(ops::sweep::loft(&ks, degree, true).map_err(swept_error)?))
+}
+
+/// `v` with its part along `n` (unit) taken away, as a unit vector.
+fn flat(v: Vec3, n: Vec3) -> Option<Vec3> {
+    unit(v - n * v.dot(n))
+}
+
+/// A section's centre and the normal of its plane: the mean and Newell's normal of its curves'
+/// starts, with the quarter points of arcs and the control points of splines.
+fn centre_and_normal(sec: &Section) -> Option<(Vec3, Vec3)> {
+    let mut pts = Vec::new();
+    for c in sec {
+        match c {
+            Curve3::Line { a, .. } => pts.push(*a),
+            Curve3::Arc { center, axis, reference, radius, start, end } => {
+                for k in 0..4 {
+                    let t = *start + (*end - *start) * f64::from(k) / 4.0;
+                    pts.push(arc_point(*center, *axis, *reference, *radius, t));
+                }
+            }
+            Curve3::Nurbs { points, .. } => pts.extend(points.iter().map(|p| p.0)),
+        }
+    }
+    let first = *pts.first()?;
+    let count = pts.len() as f64;
+    let centre = pts.iter().fold(Vec3::ZERO, |acc, p| acc + *p) * (1.0 / count);
+    let mut n = Vec3::ZERO;
+    for (p, q) in pts.iter().zip(pts.iter().skip(1).chain(std::iter::once(&first))) {
+        n = n + (*p - centre).cross(*q - centre);
+    }
+    Some((centre, unit(n)?))
+}
+
+/// One arc going the whole way round: a circle, which can start anywhere.
+fn whole_circle(sec: &Section) -> bool {
+    matches!(sec.as_slice(), [Curve3::Arc { start, end, .. }] if (end - start - std::f64::consts::TAU).abs() < 1e-9)
+}
+
+/// `sec` started as near as it can, in angle about its centre, to where `other` starts. A whole
+/// circle is cut into one arc for each of `other`'s curves, at the angles where they start, so
+/// each corner meets the circle at its own angle; any other section starts at the start of its
+/// curve nearest `other`'s start. `None` leaves it as it is.
+fn started_like(sec: &Section, other: &Section) -> Option<Section> {
+    let (oc, _) = centre_and_normal(other)?;
+    let (c, n) = centre_and_normal(sec)?;
+    let want = flat(other.first()?.start() - oc, n)?;
+    if let [Curve3::Arc { center, axis, reference, radius, .. }] = sec.as_slice()
+        && whole_circle(sec)
+    {
+        let ax = unit(*axis)?;
+        let x = flat(*reference, ax)?;
+        let y = ax.cross(x);
+        let angle = |v: Vec3| flat(v, ax).map(|w| w.dot(y).atan2(w.dot(x)));
+        let t0 = angle(want)?;
+        // The other section's starts as angles after `t0`, going round the circle's way.
+        let mut cuts = Vec::with_capacity(other.len());
+        for cv in other {
+            let t = angle(cv.start() - oc)?;
+            cuts.push(t0 + (t - t0).rem_euclid(std::f64::consts::TAU));
+        }
+        let rising = cuts.windows(2).all(|w| matches!(w, [a, b] if b - a > 1e-9));
+        if !rising || cuts.len() > MAX_CURVES {
+            // Running the other way round, or two starts at one angle: one arc from the start.
+            cuts = vec![t0];
+        }
+        cuts.push(t0 + std::f64::consts::TAU);
+        let arc = |w: &[f64]| match w {
+            [a, b] => Some(Curve3::Arc { center: *center, axis: *axis, reference: *reference, radius: *radius, start: *a, end: *b }),
+            _ => None,
+        };
+        return Some(cuts.windows(2).filter_map(arc).collect());
+    }
+    let best = sec.iter().enumerate().filter_map(|(i, cv)| Some((i, flat(cv.start() - c, n)?.dot(want)))).max_by(|a, b| a.1.total_cmp(&b.1))?.0;
+    let mut out = sec.clone();
+    out.rotate_left(best);
+    Some(out)
+}
+
+/// The sections started where they line up: the kernel joins their pieces in order, from each
+/// one's start, so starts far apart around the outlines twist the loft into a waist. A circle
+/// takes the start of its neighbour (the first takes the second's, when that is not a circle
+/// too); any other section starts at its curve nearest the start of the one before.
+fn lined_up(sections: &[Section]) -> Vec<Section> {
+    let mut out: Vec<Section> = Vec::with_capacity(sections.len());
+    for sec in sections {
+        let next = match out.last() {
+            Some(prev) => started_like(sec, prev),
+            None => match sections.get(1) {
+                Some(second) if whole_circle(sec) && !whole_circle(second) => started_like(sec, second),
+                _ => None,
+            },
+        };
+        out.push(next.unwrap_or_else(|| sec.clone()));
+    }
+    out
 }
 
 /// A solid from one cross section to a point off its plane (a pyramid or a cone).

@@ -545,6 +545,60 @@ fn sweep_at_the_command_line_and_its_errors() {
     assert_eq!(s.doc().unwrap().model.len(), before + 2, "a failed sweep changes nothing");
 }
 
+/// ZOOM Extents in a 3D view frames what is there now, not what was there at the last view
+/// change.
+#[test]
+fn zoom_extents_fits_a_3d_view() {
+    let mut s = Session::new();
+    s.viewport_px = (1600.0, 1000.0);
+    let big = s.execute("box", &json!({"corner1": [0, 0], "corner2": [2000, 300], "height": 300})).unwrap();
+    s.execute("box", &json!({"corner1": [0, 0], "corner2": [20, 20], "height": 20})).unwrap();
+    s.execute("vpoint", &json!({"view": "swiso"})).unwrap();
+    let before = s.view3d().unwrap();
+    s.execute("erase", &json!({"handles": [h(&big)]})).unwrap();
+    s.execute("zoom", &json!({"mode": "extents"})).unwrap();
+    let after = s.view3d().unwrap();
+    assert!(after.height < before.height / 20.0, "{} vs {}", after.height, before.height);
+    let fresh = after.fitted(s.doc().unwrap(), 1.6);
+    assert!((fresh.height - after.height).abs() < 1e-9 && (fresh.center - after.center).len() < 1e-9);
+}
+
+/// Sections that start at different places around their outlines are lined up before lofting:
+/// the kernel joins the sections' pieces in order, and starts far apart twist the solid into a
+/// waist.
+#[test]
+fn loft_lines_up_where_the_sections_start() {
+    use std::f64::consts::PI;
+    let mut s = Session::new();
+    let up = |s: &mut Session, r: &Value, z: f64| {
+        s.execute("3dmove", &json!({"handles": [h(r)], "from": [0, 0, 0], "to": [0, 0, z]})).unwrap();
+    };
+    // A circle, and a polyline circle above it starting on the far side: a cylinder.
+    let a = s.execute("circle", &json!({"center": [0, 0], "radius": 10})).unwrap();
+    let b = s.execute("pline", &json!({"vertices": [{"p": [-10, 0], "bulge": 1}, {"p": [10, 0], "bulge": 1}], "closed": true})).unwrap();
+    up(&mut s, &b, 20.0);
+    let r = s.execute("loft", &json!({"handles": [h(&a), h(&b)], "ruled": true})).unwrap();
+    let want = PI * 100.0 * 20.0;
+    assert!(near(solid(&s, &h(&r)).volume, want, 1e-3 * want), "{} vs {want}", solid(&s, &h(&r)).volume);
+
+    // A circle to a square: the same solid whichever corner the square starts at.
+    let mut vol = Vec::new();
+    for start in 0..4 {
+        let corners = [[15, -15], [15, 15], [-15, 15], [-15, -15]];
+        let vs: Vec<_> = (0..4).map(|i| corners[(start + i) % 4]).collect();
+        let c = s.execute("circle", &json!({"center": [0, 0], "radius": 25})).unwrap();
+        let q = s.execute("pline", &json!({"vertices": vs, "closed": true})).unwrap();
+        up(&mut s, &q, 30.0);
+        let r = s.execute("loft", &json!({"handles": [h(&c), h(&q)], "ruled": true})).unwrap();
+        vol.push(solid(&s, &h(&r)).volume);
+    }
+    // Each corner meets the circle at its own angle: the ruled solid computed by hand (42,140)
+    // to well within a percent; a quarter turn of twist leaves 28,635, half of that 19,085.
+    for v in &vol {
+        assert!(near(*v, vol[0], 1e-6 * vol[0]) && near(*v, 42_140.0, 300.0), "{vol:?}");
+    }
+}
+
 #[test]
 fn loft_through_sections() {
     use std::f64::consts::PI;
