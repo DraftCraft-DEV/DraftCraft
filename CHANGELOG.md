@@ -15,6 +15,7 @@ How to write it (see AGENTS.md):
 - The 3D tools are on the ribbon in 2D Drafting too: the Solid and Visualize tabs sit right after Home, so you no longer have to switch to the 3D Modeling workspace to make a box or turn the view.
 - The 3D Modeling Home tab shows Sweep, Loft, Cone, Subtract, Intersect and Chamfer Edge as buttons instead of hiding them in drop-downs.
 - In a 3D view, double-clicking the middle button (wheel) fits the model in the window.
+- In a 3D view, the object under the cursor lights up before you click it, so you can see what a click will select.
 
 ## 3.0.1
 
