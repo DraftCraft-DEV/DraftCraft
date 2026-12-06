@@ -745,10 +745,7 @@ pub(super) fn show(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, resp: &egui:
         match snapped {
             // A point in space: its height goes with it, as a typed x,y,z does.
             Some(s) => {
-                app.session.point_z = Some(s.p.z);
-                let r = app.session.input(Input::Point(s.p.xy()));
-                app.session.point_z = None;
-                if let Err(e) = r {
+                if let Err(e) = give_point(app, s.p) {
                     app.session.echo(e.to_string());
                 }
             }
@@ -1076,10 +1073,11 @@ fn paint_preview(
     snapped: Option<Vec3>,
 ) {
     let Some(at) = hover else { return };
-    let p3 = snapped.or_else(|| face_point(scene, occ, pr, at)).or_else(|| v.on_xy(pr.plane(at)).map(|q| q.to3(0.0)));
+    let p3 = snapped.or_else(|| face_point(scene, occ, pr, at)).or_else(|| world_point(app, pr, v, at));
     let Some(p) = p3 else { return };
-    app.session.point_z = Some(p.z);
-    let ents = app.session.preview(p.xy());
+    let (flat, z) = flat_point(app, p);
+    app.session.point_z = Some(z);
+    let ents = app.session.preview(flat);
     app.session.point_z = None;
     let t = Tokens::get();
     if let Ok(st) = app.session.state() {
@@ -1206,6 +1204,36 @@ fn draw_axes(p: &egui::Painter, pr: &Proj, rect: Rect, text: Color32, ucs: &draf
     }
 }
 
+/// The point of the drawing plane under screen point `at`: the XY plane, or the UCS plane while a
+/// command draws in a tilted UCS.
+fn world_point(app: &CadApp, pr: &Proj, v: &View3d, at: Pos2) -> Option<Vec3> {
+    match app.session.ucs_run_frame() {
+        Some(f) => v.on_plane(pr.plane(at), f.origin, f.z()),
+        None => v.on_xy(pr.plane(at)).map(|q| q.to3(0.0)),
+    }
+}
+
+/// A world point as the running command takes it: as it is, or in the UCS's own coordinates
+/// while the command draws in a tilted UCS. The plan point and its height.
+fn flat_point(app: &CadApp, p: Vec3) -> (Vec2, f64) {
+    match app.session.ucs_run_frame() {
+        Some(f) => {
+            let q = f.to_ucs3(p);
+            (q.xy(), q.z)
+        }
+        None => (p.xy(), p.z),
+    }
+}
+
+/// Give the running command the world point `p`, with its height.
+fn give_point(app: &mut CadApp, p: Vec3) -> draftcraft_engine::Result<()> {
+    let (flat, z) = flat_point(app, p);
+    app.session.point_z = Some(z);
+    let r = app.session.input(Input::Point(flat));
+    app.session.point_z = None;
+    r
+}
+
 /// A click at screen point `at`: a pick for a selection prompt or the selection, a point on the
 /// XY plane for a point prompt.
 fn click(app: &mut CadApp, scene: &Scene, occ: Option<&Occluders>, pr: &Proj, v: &View3d, at: Pos2) {
@@ -1223,13 +1251,10 @@ fn click(app: &mut CadApp, scene: &Scene, occ: Option<&Occluders>, pr: &Proj, v:
                 && !p.accept.select
                 && let Some(q) = face_point(scene, occ, pr, at) =>
         {
-            app.session.point_z = Some(q.z);
-            let r = app.session.input(Input::Point(q.xy()));
-            app.session.point_z = None;
-            r
+            give_point(app, q)
         }
-        Some(p) if p.accept.point => match v.on_xy(pr.plane(at)) {
-            Some(w) => app.session.input(Input::Point(w)),
+        Some(p) if p.accept.point => match world_point(app, pr, v, at) {
+            Some(w) => give_point(app, w),
             None => {
                 app.session.echo("This view looks along the XY plane: type the point, or pick it in a view from above (VPOINT, PLAN)".to_string());
                 Ok(())

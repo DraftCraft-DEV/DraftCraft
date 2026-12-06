@@ -90,6 +90,9 @@ impl Session {
                     self.set_selection(Vec::new());
                 }
                 self.running = Some(Running { id: spec.id.to_string(), machine, before, selection_before });
+                if !nested {
+                    self.ucs_run = (cmd::DRAW_ON_UCS.contains(&spec.id) && self.in_3d_view() && !self.ucs().is_planar()).then(|| self.ucs());
+                }
                 self.pending_window = None;
                 // Some commands complete immediately (e.g. ERASE with a pickfirst selection).
                 self.feed(None)?;
@@ -357,6 +360,7 @@ impl Session {
                 Ok(())
             }
             Err(EngineError::Internal(id, m)) => {
+                self.ucs_run = None;
                 // Restore and end the command.
                 if let Ok(st) = self.state_mut() {
                     st.doc = run.before.clone();
@@ -378,6 +382,9 @@ impl Session {
     /// (constraints, associativity, groups) can panic like the command itself; a panic restores
     /// the drawing as it was before the command, as a panic in its `input` does.
     fn finish(&mut self, run: Running, cancelled: bool) {
+        if self.suspended.is_none() {
+            self.ucs_run = None;
+        }
         let (id, before, selection) = (run.id.clone(), run.before.clone(), run.selection_before.clone());
         if let Err(p) = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| self.finish_guarded(run, cancelled))) {
             if let Ok(st) = self.state_mut() {
@@ -562,6 +569,16 @@ impl Session {
             common.color = draftcraft_doc::color::Color::True(draftcraft_doc::color::Rgb(0x2f, 0x6b, 0xff));
         }
         out.extend(kinds.into_iter().map(|k| Entity { handle: Handle(0), common: common.clone(), kind: k }));
+        // A command drawing in a tilted UCS previews on its plane; what can't go there is left out.
+        if self.ucs_run_frame().is_some() {
+            out = out
+                .into_iter()
+                .filter_map(|e| {
+                    let (common, kind) = self.to_ucs_plane(e.common, e.kind).ok()?;
+                    Some(Entity { handle: e.handle, common, kind })
+                })
+                .collect();
+        }
         out
     }
 

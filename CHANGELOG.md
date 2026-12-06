@@ -12,7 +12,7 @@ How to write it (see AGENTS.md):
 ## Unreleased
 
 ### Improved
-- UCS X, Y, ZAxis and Face tilt the UCS out of the XY plane (Face: click a solid's face). A tilted UCS can be saved, restored and moved with UCS Origin and 3 Point. Points are still typed and picked in the World UCS while the UCS is tilted; drawing on the tilted plane comes next.
+- UCS X, Y, ZAxis and Face tilt the UCS out of the XY plane (Face: click a solid's face). A tilted UCS can be saved, restored and moved with UCS Origin and 3 Point.
 - The 3D tools are on the ribbon in 2D Drafting too: the Solid and Visualize tabs sit right after Home, so you no longer have to switch to the 3D Modeling workspace to make a box or turn the view.
 - The 3D Modeling Home tab shows Sweep, Loft, Cone, Subtract, Intersect and Chamfer Edge as buttons instead of hiding them in drop-downs.
 - In a 3D view, double-clicking the middle button (wheel) fits the model in the window.
@@ -23,6 +23,7 @@ How to write it (see AGENTS.md):
 - In a 3D view, a running command's rubber band and preview (the line being drawn, the box being sized) now follow the cursor, as they do in the plan view.
 - In a 3D view, the axes in the corner follow the current UCS, so a tilted UCS shows which way its X, Y and Z point; a W marks the World UCS.
 - PLAN now looks at the current UCS: with a tilted or turned UCS it shows the drawing from the UCS's +Z with its Y up the screen (PLAN World goes back to the usual plan view).
+- In a 3D view with a tilted UCS, LINE, CIRCLE, ARC, ELLIPSE, POINT, RECTANG and POLYGON draw on the UCS plane: clicks land on that plane, typed points are in the UCS (a third number is the height above it), and the rubber band follows. In the plan view they draw as before.
 - LIST shows a 3D solid's faces, edges, volume and bounding box, and the Properties data carries its faces, edges and volume.
 
 ### Fixed
