@@ -78,8 +78,9 @@ every 3D pull request**: add the PR to the log, move finished items out of "Left
 | next | 3D interface plan, step 18: edge and face prompts (FILLETEDGE, CHAMFEREDGE, SOLIDEDIT faces, UCS Face, PRESSPULL) light up the part under the cursor in the 3D view |
 | next | 3D interface plan, step 19: free orbit (3DFORBIT, Shift+Ctrl+middle): the view turns over the poles, keeping its own up (`View3d::free_orbited`); perspective is still to do |
 | next | 3D interface plan, step 20: the roadmap says what the 3D interface still lacks (perspective, several 3D viewports, lasso, PLINE and modify commands on a tilted UCS, a GPU path) |
-| next | 3D interface plan, step 21: perspective (PERSPECTIVE, Visualize ▸ Views): the 3D view has an eye; a ray for each screen point, near-plane clipping and a 1/z depth buffer in the painter; orbit, pan, zoom, picking and Dynamic UCS follow it (E5 in part: the field of view is fixed) |
+| next | 3D interface plan, step 21: perspective (PERSPECTIVE, Visualize ▸ Views): the 3D view has an eye; a ray for each screen point, near-plane clipping and a 1/z depth buffer in the painter; orbit, pan, zoom, picking and Dynamic UCS follow it (E5) |
 | next | 3D interface plan, step 23: the ViewCube's shortcut menu chooses Parallel or Perspective Projection |
+| next | 3D interface plan, step 24: LENSLENGTH: a perspective view's lens in millimetres (35 mm camera, 50 mm default), `View3d::lens`; the eye stands lens / 24 heights from the focal plane |
 | next | ACIS files: ACISIN and ACISOUT, and OPEN, IMPORT and EXPORT of `.sat` and `.sab`, through the ACIS translator (several bodies a file, the header's unit) |
 | next | 3D interface plan, step 10: orbit about the model's middle, not the drawing origin (E5 in part; the typed 3DORBIT angles and an orbit about the selection are still to do) |
 | next | 3D interface plan, step 9: a Pan hand on the 3D navigation bar |
@@ -116,7 +117,7 @@ In order of priority. Letters refer to Appendix B.
 
 **3. Working in 3D (C, D, E)**
 - Done in the 3D interface plan (steps 1 to 19): UCS command with a tilted UCS, drawing on it (LINE, CIRCLE, ARC, ELLIPSE, POINT, RECTANG, POLYGON), Dynamic UCS, the UCS axes icon and PLAN of the UCS, points on faces, the rubber band and preview, pointing at a solid's height, lighting up the edge or face a prompt picks, window and crossing selection, free orbit.
-- Still to do in the 3D view: perspective's field of view (LENSLENGTH); **several 3D viewports** (the 3D view is one per drawing, `DocState::view3d`); lasso selection in 3D; PLINE and the modify commands on a tilted UCS (they edit what they added, so the move-on-add used by the draw commands does not fit); **a GPU path** (G5).
+- Still to do in the 3D view: **several 3D viewports** (the 3D view is one per drawing, `DocState::view3d`); lasso selection in 3D; PLINE and the modify commands on a tilted UCS (they edit what they added, so the move-on-add used by the draw commands does not fit); **a GPU path** (G5).
 - Sub-object selection (Ctrl+click), grips and Properties for solids, gizmo editing, LIST in 3D.
 - Text, mtext and hatches in 3D transforms; arrays with levels.
 

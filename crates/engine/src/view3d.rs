@@ -97,6 +97,9 @@ pub struct View3d {
     pub perspective: bool,
     /// The depth (along `dir`) of the focal plane, for a perspective view.
     pub focus: f64,
+    /// The lens of a perspective view, as a 35 mm camera's focal length in millimetres
+    /// (LENSLENGTH): a longer lens sees less and flattens depth, a shorter one sees more.
+    pub lens: f64,
 }
 
 /// A perspective view's eye: its place, its distance from the focal plane and its depth.
@@ -109,8 +112,15 @@ pub struct Camera {
     pub depth: f64,
 }
 
-/// The eye's distance from the focal plane, in heights of the view (a lens of about 28 degrees).
-pub const LENS: f64 = 2.0;
+/// The lens a view starts with, in millimetres (a 35 mm camera's standard lens, AutoCAD's
+/// LENSLENGTH default).
+pub const LENS: f64 = 50.0;
+/// The shortest and longest lens a view takes, in millimetres.
+pub const MIN_LENS: f64 = 4.0;
+pub const MAX_LENS: f64 = 2000.0;
+/// The height of a 35 mm camera's frame (36 × 24 mm): a lens of this length sees the focal
+/// plane's height from as far away as it is high.
+const FRAME: f64 = 24.0;
 /// What is nearer the eye than this fraction of its distance to the focal plane is not drawn.
 pub const NEAR: f64 = 0.05;
 
@@ -122,7 +132,7 @@ impl View3d {
     /// `self` with the way it is seen (up, perspective, focus) taken from `base`: for the views
     /// panning, zooming and framing make from one.
     pub fn like(self, base: &View3d) -> View3d {
-        View3d { perspective: base.perspective, focus: base.focus, ..self.with_up(base.up) }
+        View3d { perspective: base.perspective, focus: base.focus, lens: base.lens, ..self.with_up(base.up) }
     }
 
     /// The perspective eye, or `None` for a parallel view.
@@ -131,7 +141,7 @@ impl View3d {
             return None;
         }
         let (x, y) = self.axes();
-        let distance = self.height * LENS;
+        let distance = self.height * self.lens_or_default() / FRAME;
         let depth = self.focus - distance;
         Some(Camera { eye: x * self.center.x + y * self.center.y + self.dir * depth, distance, depth })
     }
@@ -157,6 +167,18 @@ impl View3d {
             Some(c) => (c.eye, (self.dir * c.distance + x * (q.x - self.center.x) + y * (q.y - self.center.y)).normalized()),
             None => (x * q.x + y * q.y, self.dir),
         }
+    }
+
+    /// The lens in millimetres, kept within what a view takes.
+    pub fn lens_or_default(&self) -> f64 {
+        if self.lens.is_finite() && self.lens > 0.0 { self.lens.clamp(MIN_LENS, MAX_LENS) } else { LENS }
+    }
+
+    /// The same view through a lens of `mm` millimetres (kept within [`MIN_LENS`] and
+    /// [`MAX_LENS`]); `None` for a length that is no length. The focal plane keeps what it
+    /// shows, so the model's middle stays the same size and what is nearer or farther changes.
+    pub fn with_lens(self, mm: f64) -> Option<View3d> {
+        (mm.is_finite() && mm > 0.0).then(|| View3d { lens: mm.clamp(MIN_LENS, MAX_LENS), ..self })
     }
 
     /// The same view in perspective (or parallel), focused on the middle of the drawing's
@@ -199,7 +221,7 @@ impl View3d {
     pub fn new(dir: Vec3, center: Vec2, height: f64, style: VisualStyle) -> Option<View3d> {
         let d = dir.normalized();
         let usable = d.is_finite() && d.len() > 0.5 && center.is_finite() && height.is_finite() && height > 1e-12;
-        usable.then_some(View3d { dir: d, center, height, style, up: Vec3::Z, perspective: false, focus: 0.0 })
+        usable.then_some(View3d { dir: d, center, height, style, up: Vec3::Z, perspective: false, focus: 0.0, lens: LENS })
     }
 
     /// The view plane's axes in the drawing: screen right and screen up. Up is the drawing's Z
@@ -270,7 +292,12 @@ impl View3d {
         // Keep the orbit's compass direction at the poles: a view straight down is seen from
         // that direction's side by `axes` only when it is not exactly vertical.
         let v = if el.cos() < 1e-9 { Vec3::new(1e-7 * az.cos(), 1e-7 * az.sin(), el.sin()) } else { v };
-        View3d::new(-v, self.center, self.height, self.style).map(|v| View3d { perspective: self.perspective, focus: self.focus, ..v })
+        View3d::new(-v, self.center, self.height, self.style).map(|v| View3d {
+            perspective: self.perspective,
+            focus: self.focus,
+            lens: self.lens,
+            ..v
+        })
     }
 
     /// This view turned freely (3DFORBIT): by `yaw` degrees about screen up and `pitch` degrees
@@ -288,7 +315,7 @@ impl View3d {
         let x = turn(x, y, yaw);
         let (d, u) = (turn(d, x, pitch), turn(u, x, pitch));
         let v = View3d::new(d, self.center, self.height, self.style)?.with_up(u);
-        Some(View3d { perspective: self.perspective, focus: self.focus, ..v })
+        Some(View3d { perspective: self.perspective, focus: self.focus, lens: self.lens, ..v })
     }
 
     /// [`View3d::free_orbited`] about the drawing point `pivot`, which stays where it is on screen.
@@ -312,6 +339,7 @@ impl View3d {
         View3d::new(o.dir, o.to_plane(pivot).0 - offset, o.height, o.style).map(|v| View3d {
             perspective: o.perspective,
             focus: o.dir.dot(pivot),
+            lens: o.lens,
             ..v
         })
     }
@@ -355,32 +383,62 @@ impl View3d {
             return View3d { focus: self.focus, ..framed };
         }
         // A perspective view is focused on the middle of what it frames, and what is nearer the
-        // eye than that looks bigger: widen the view until all of it is seen. Moving back
-        // shrinks the near parts, so a few rounds settle it.
+        // eye than that looks bigger: find the smallest view that holds all of it. Moving the eye
+        // back (a taller view) shrinks the near parts toward their parallel size, so whether a
+        // height fits only changes once: bisect for it, recentring on what is seen between rounds.
         let mut v = View3d { focus: self.model_depth(d).unwrap_or(self.focus), ..framed };
-        for _ in 0..12 {
+        // What the view sees of the model on its plane: the box round it, `None` when some of it
+        // is behind the eye or too near it.
+        let seen = |w: &View3d| -> Option<(Vec2, Vec2)> {
             let mut lo = Vec2::new(f64::INFINITY, f64::INFINITY);
             let mut hi = Vec2::new(f64::NEG_INFINITY, f64::NEG_INFINITY);
-            let mut behind = false;
-            each_model_point(d, &mut |p| match v.project(p) {
+            let mut all = true;
+            each_model_point(d, &mut |p| match w.project(p) {
                 Some((q, _)) if q.is_finite() => {
                     lo = Vec2::new(lo.x.min(q.x), lo.y.min(q.y));
                     hi = Vec2::new(hi.x.max(q.x), hi.y.max(q.y));
                 }
-                _ => behind = true,
+                _ => all = false,
             });
-            if behind || !(lo.x <= hi.x && lo.y <= hi.y) {
-                v.height *= 2.0;
-                continue;
+            (all && lo.x <= hi.x && lo.y <= hi.y).then_some((lo, hi))
+        };
+        let fits = |w: &View3d| {
+            seen(w).is_some_and(|(lo, hi)| {
+                let half = Vec2::new(w.height * aspect / 2.0, w.height / 2.0) * (1.0 / 1.1);
+                (lo.x - w.center.x).abs().max((hi.x - w.center.x).abs()) <= half.x
+                    && (lo.y - w.center.y).abs().max((hi.y - w.center.y).abs()) <= half.y
+            })
+        };
+        for round in 0..4 {
+            if round > 0
+                && let Some((lo, hi)) = seen(&v)
+            {
+                v.center = (lo + hi) * 0.5;
             }
-            let need = (hi.y - lo.y).max((hi.x - lo.x) / aspect).max(1e-9) * 1.1;
-            let shift = (lo + hi) * 0.5 - v.center;
-            let settled = (need - v.height).abs() <= 1e-3 * v.height && shift.len() <= 1e-3 * v.height;
-            v.center += shift;
-            v.height = need;
-            if settled {
-                break;
+            let base = v;
+            let tall = |h: f64| View3d { height: h, ..base };
+            let mut hi = v.height.max(1e-9);
+            let mut n = 0;
+            while !fits(&tall(hi)) && n < 64 {
+                hi *= 2.0;
+                n += 1;
             }
+            let mut lo = hi;
+            n = 0;
+            while fits(&tall(lo)) && n < 64 {
+                hi = lo;
+                lo /= 2.0;
+                n += 1;
+            }
+            for _ in 0..40 {
+                let mid = (lo + hi) * 0.5;
+                if fits(&tall(mid)) {
+                    hi = mid;
+                } else {
+                    lo = mid;
+                }
+            }
+            v.height = hi;
         }
         v
     }
@@ -481,21 +539,50 @@ mod tests {
         }
         let aspect = 1.6;
         let v = View3d::new(Vec3::new(-1.0, 1.3, -0.8), Vec2::ZERO, 10.0, VisualStyle::Wireframe).unwrap();
-        let pv = v.with_perspective(true, &d).fitted(&d, aspect);
-        assert!(pv.perspective);
-        let (hh, hw) = (pv.height / 2.0, pv.height * aspect / 2.0);
-        for c in [(0.0, 0.0), (100.0, 0.0), (100.0, 60.0), (0.0, 60.0)] {
-            let (q, _) = pv.project(Vec3::new(c.0, c.1, 0.0)).expect("in front of the eye");
-            let o = q - pv.center;
-            assert!(o.x.abs() <= hw + 1e-6 && o.y.abs() <= hh + 1e-6, "{c:?} is seen at {o:?}, outside {hw} by {hh}");
+        for lens in [12.0, 20.0, 50.0, 200.0] {
+            let pv = v.with_perspective(true, &d).with_lens(lens).unwrap().fitted(&d, aspect);
+            assert!(pv.perspective && pv.lens == lens);
+            let (hh, hw) = (pv.height / 2.0, pv.height * aspect / 2.0);
+            for c in [(0.0, 0.0), (100.0, 0.0), (100.0, 60.0), (0.0, 60.0)] {
+                let (q, _) = pv.project(Vec3::new(c.0, c.1, 0.0)).expect("in front of the eye");
+                let o = q - pv.center;
+                assert!(o.x.abs() <= hw + 1e-6 && o.y.abs() <= hh + 1e-6, "{c:?} is seen at {o:?}, outside {hw} by {hh}");
+            }
+            // And it is a fit, not a view from far away: some corner is near the edge.
+            let most = [(0.0, 0.0), (100.0, 0.0), (100.0, 60.0), (0.0, 60.0)]
+                .iter()
+                .filter_map(|c| pv.project(Vec3::new(c.0, c.1, 0.0)))
+                .map(|(q, _)| ((q.x - pv.center.x).abs() / hw).max((q.y - pv.center.y).abs() / hh))
+                .fold(0.0, f64::max);
+            assert!(most > 0.8, "{lens} mm: {most}");
         }
-        // And it is a fit, not a view from far away: some corner is near the edge.
-        let most = [(0.0, 0.0), (100.0, 0.0), (100.0, 60.0), (0.0, 60.0)]
-            .iter()
-            .filter_map(|c| pv.project(Vec3::new(c.0, c.1, 0.0)))
-            .map(|(q, _)| ((q.x - pv.center.x).abs() / hw).max((q.y - pv.center.y).abs() / hh))
-            .fold(0.0, f64::max);
-        assert!(most > 0.8, "{most}");
+    }
+
+    #[test]
+    /// A longer lens puts the eye farther back: the focal plane keeps its size, and a point
+    /// toward the eye is enlarged less. Lengths out of range are kept in it; none is refused.
+    fn a_longer_lens_flattens_the_perspective() {
+        let v = View3d::new(Vec3::new(-1.0, 1.0, -1.0), Vec2::ZERO, 10.0, VisualStyle::Wireframe).unwrap();
+        let pv = View3d { perspective: true, focus: 0.0, ..v };
+        assert_eq!(pv.lens, LENS);
+        let near = Vec3::new(1.0, 2.0, 0.0) - pv.dir * 6.0;
+        let grow = |w: &View3d| w.project(near).unwrap().0.len() / w.to_plane(near).0.len();
+        let wide = pv.with_lens(20.0).unwrap();
+        let tele = pv.with_lens(200.0).unwrap();
+        assert!(grow(&wide) > grow(&pv) && grow(&pv) > grow(&tele) && grow(&tele) > 1.0, "{} {} {}", grow(&wide), grow(&pv), grow(&tele));
+        // The focal plane is the same size through any lens.
+        let on_focus = Vec3::new(3.0, 0.0, 0.0) - pv.dir * pv.dir.dot(Vec3::new(3.0, 0.0, 0.0));
+        assert!((wide.project(on_focus).unwrap().0 - tele.project(on_focus).unwrap().0).len() < 1e-9);
+        // The camera stands lens / 24 heights away.
+        assert!((pv.camera().unwrap().distance - 10.0 * 50.0 / 24.0).abs() < 1e-9);
+        assert_eq!(pv.with_lens(1.0).unwrap().lens, MIN_LENS);
+        assert_eq!(pv.with_lens(1e9).unwrap().lens, MAX_LENS);
+        assert!(pv.with_lens(f64::NAN).is_none() && pv.with_lens(-5.0).is_none());
+        // Panning, zooming and orbiting keep the lens.
+        assert_eq!(tele.panned(Vec2::new(1.0, 0.0)).unwrap().lens, 200.0);
+        assert_eq!(tele.zoomed(2.0, Vec2::ZERO).unwrap().lens, 200.0);
+        assert_eq!(tele.orbited_about(10.0, 5.0, Vec3::ZERO).unwrap().lens, 200.0);
+        assert_eq!(tele.free_orbited(10.0, 5.0).unwrap().lens, 200.0);
     }
 
     #[test]

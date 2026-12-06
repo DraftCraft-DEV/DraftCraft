@@ -96,6 +96,11 @@ pub fn specs() -> Vec<CommandSpec> {
             .menu(&["View", "3D Views", "Perspective"])
             .params("{on?: bool} → {perspective, direction, style}: the 3D view in perspective (on) or parallel (off); without `on` it switches")
             .noundo(),
+        CommandSpec::new("lenslength", "Lens Length", run_lenslength)
+            .menu(&["View", "3D Views", "Lens Length"])
+            .params("{mm?: the lens as a 35 mm camera's focal length, 4 to 2000 (default 50)} → {lens, perspective, direction, style}: the perspective view's field of view (a longer lens sees less of the model, nearer things less enlarged); without `mm` it reports the lens. Setting it turns perspective on")
+            .noundo()
+            .interactive(|_| Ok(Box::new(LensM))),
         CommandSpec::new("plan", "Plan View", run_plan)
             .menu(&["View", "3D Views", "Plan View"])
             .params("{option?: \"current\" (default)|\"world\"} → {} or {direction, style}: the plan view of the current UCS (a tilted or turned UCS is seen from its +Z, its Y up the screen); world: back to the plan view of model space")
@@ -165,7 +170,7 @@ fn run_vpoint(s: &mut Session, p: &Value) -> Result<Value> {
 fn set_direction(s: &mut Session, cmd: &str, dir: Vec3, fit: bool) -> Result<Value> {
     let base = current_or_top(s, None)?;
     let v = View3d::new(dir, base.center, base.height, base.style).ok_or_else(|| bad(cmd, "the viewpoint can't be the origin"))?;
-    let v = View3d { perspective: base.perspective, focus: base.focus, ..v };
+    let v = View3d { perspective: base.perspective, focus: base.focus, lens: base.lens, ..v };
     let v = if fit { v.fitted(s.doc()?, aspect(s)) } else { v };
     s.set_view3d(Some(v));
     Ok(reply(&v))
@@ -190,6 +195,61 @@ fn run_perspective(s: &mut Session, p: &Value) -> Result<Value> {
     let mut r = reply(&v);
     r["perspective"] = json!(on);
     Ok(r)
+}
+
+fn run_lenslength(s: &mut Session, p: &Value) -> Result<Value> {
+    let base = current_or_top(s, None)?;
+    let v = match p.get("mm") {
+        None => base,
+        Some(mm) => {
+            let mm = mm
+                .as_f64()
+                .filter(|m| m.is_finite() && *m > 0.0)
+                .ok_or_else(|| bad("lenslength", "`mm` must be a length in millimetres, 4 to 2000"))?;
+            let on = if base.perspective { base } else { base.with_perspective(true, s.doc()?) };
+            let v = on.with_lens(mm).ok_or_else(|| bad("lenslength", "`mm` must be a length in millimetres, 4 to 2000"))?;
+            s.set_view3d(Some(v));
+            v
+        }
+    };
+    let mut r = reply(&v);
+    r["lens"] = json!(v.lens_or_default());
+    r["perspective"] = json!(v.perspective);
+    Ok(r)
+}
+
+/// LENSLENGTH at the command line: the lens in millimetres, Enter keeps it.
+struct LensM;
+
+impl Interactive for LensM {
+    fn name(&self) -> &'static str {
+        "LENSLENGTH"
+    }
+    fn prompt(&self, s: &Session) -> Prompt {
+        let lens = s.view3d().map_or(crate::view3d::LENS, |v| v.lens_or_default());
+        Prompt::new("Specify lens length in mm", Accept::NUMBER).default(format!("{lens}"))
+    }
+    fn input(&mut self, s: &mut Session, i: Input) -> Result<Step> {
+        let mm = match i {
+            Input::Cancel => return Ok(Step::Cancel),
+            Input::Enter => return Ok(Step::Done),
+            Input::Text(t) | Input::Keyword(t) => match t.trim().parse::<f64>() {
+                Ok(n) => n,
+                Err(_) => {
+                    s.echo("Requires a length in millimetres, 4 to 2000.");
+                    return Ok(Step::Continue);
+                }
+            },
+            _ => return Ok(Step::Continue),
+        };
+        match run_lenslength(s, &json!({ "mm": mm })) {
+            Ok(_) => Ok(Step::Done),
+            Err(e) => {
+                s.echo(e.to_string());
+                Ok(Step::Continue)
+            }
+        }
+    }
 }
 
 fn run_forbit(s: &mut Session, p: &Value) -> Result<Value> {
