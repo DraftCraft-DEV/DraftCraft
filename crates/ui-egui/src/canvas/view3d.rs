@@ -710,8 +710,9 @@ pub(super) fn show(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, resp: &egui:
 
     // ---- 3D object snaps ----
     let wants_point = app.session.current_prompt().is_some_and(|p| p.accept.point && !p.accept.select);
+    let vertical = app.session.current_prompt().is_some_and(|p| p.vertical);
     let snapped = match hover {
-        Some(at) if inside && wants_point && !orbiting_cmd => snap_at(app, &scene, painted.occ.as_deref(), &pr, at),
+        Some(at) if inside && wants_point && !orbiting_cmd && !vertical => snap_at(app, &scene, painted.occ.as_deref(), &pr, at),
         _ => None,
     };
     if let Some(s) = snapped {
@@ -728,12 +729,17 @@ pub(super) fn show(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, resp: &egui:
     }
 
     // ---- the running command's rubber band and preview, at the point under the cursor ----
+    let mut height = None;
     if wants_point && inside && !orbiting_cmd && !hand {
-        // Dynamic UCS: the face under the cursor is the drawing plane until the first point.
-        if let Some(at) = hover {
-            app.session.ducs_aim(pr.plane(at));
+        if vertical {
+            height = hover.and_then(|at| height_gizmo(app, &painter, &pr, &v, at));
+        } else {
+            // Dynamic UCS: the face under the cursor is the drawing plane until the first point.
+            if let Some(at) = hover {
+                app.session.ducs_aim(pr.plane(at));
+            }
+            paint_preview(app, ui, &painter, &scene, painted.occ.as_deref(), &pr, &v, hover, snapped.map(|s| s.p));
         }
-        paint_preview(app, ui, &painter, &scene, painted.occ.as_deref(), &pr, &v, hover, snapped.map(|s| s.p));
     }
 
     // ---- window and crossing selection: drag from empty space ----
@@ -747,6 +753,13 @@ pub(super) fn show(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, resp: &egui:
         && let Some(at) = hover
     {
         match snapped {
+            _ if vertical => {
+                if let Some(h) = height
+                    && let Err(e) = app.session.input(Input::Text(format!("{h}")))
+                {
+                    app.session.echo(e.to_string());
+                }
+            }
             // A point in space: its height goes with it, as a typed x,y,z does.
             Some(s) => {
                 if let Err(e) = give_point(app, s.p) {
@@ -1208,6 +1221,43 @@ fn draw_axes(p: &egui::Painter, pr: &Proj, rect: Rect, text: Color32, ucs: &draf
     }
 }
 
+/// The height on the vertical line through `base` nearest the line of sight through `at`.
+fn vertical_z(pr: &Proj, v: &View3d, at: Pos2, base: Vec2) -> Option<f64> {
+    let (x, y) = v.axes();
+    let q = pr.plane(at);
+    let o = x * q.x + y * q.y - base.to3(0.0);
+    let d = v.dir;
+    let denom = 1.0 - d.z * d.z;
+    (denom >= 1e-6).then(|| (o.z - d.z * d.dot(o)) / denom).filter(|z| z.is_finite())
+}
+
+/// The height the cursor means at a height prompt: the point of the vertical line through the
+/// prompt's base nearest the line of sight, above the last point. Draws the vertical, and the
+/// footprint (the preview) at the base and at that height.
+fn height_gizmo(app: &mut CadApp, painter: &egui::Painter, pr: &Proj, v: &View3d, at: Pos2) -> Option<f64> {
+    let base = app.session.current_prompt()?.base.unwrap_or(app.session.last_point);
+    let z0 = app.session.last_z;
+    let z = vertical_z(pr, v, at, base)?;
+    let h = z - z0;
+    if !h.is_finite() {
+        return None;
+    }
+    let t = Tokens::get();
+    let hi = base.to3(z);
+    painter.line_segment([pr.screen(base.to3(z0)), pr.screen(hi)], Stroke::new(1.0, t.accent));
+    let ents = app.session.preview(base + Vec2::new(1e-6, 0.0));
+    if let Ok(st) = app.session.state() {
+        for (a, b) in preview_segments(&st.doc, &ents, pr.scale) {
+            for dz in [z0, z] {
+                let up = Vec3::new(0.0, 0.0, dz - a.z.min(b.z));
+                painter.line_segment([pr.screen(a + up), pr.screen(b + up)], Stroke::new(1.0, t.canvas_ink));
+            }
+        }
+    }
+    painter.text(pr.screen(hi) + egui::vec2(8.0, -8.0), egui::Align2::LEFT_BOTTOM, format!("{h:.4}"), egui::FontId::proportional(12.0), t.accent);
+    Some(h)
+}
+
 /// The point of the drawing plane under screen point `at`: the XY plane, or the UCS plane while a
 /// command draws in a tilted UCS.
 fn world_point(app: &CadApp, pr: &Proj, v: &View3d, at: Pos2) -> Option<Vec3> {
@@ -1465,6 +1515,22 @@ mod tests {
         let q = face_point(&scene, Some(&occ), &pr, pr.screen(top)).unwrap();
         assert!((q - top).len() < 1e-3, "{q:?}");
         assert!(face_point(&scene, Some(&occ), &pr, pos2(1.0, 1.0)).is_none());
+    }
+
+    #[test]
+    fn the_cursor_on_a_vertical_line_gives_its_height() {
+        let rect = Rect::from_min_size(pos2(0.0, 0.0), egui::vec2(800.0, 600.0));
+        let doc = draftcraft_doc::Drawing::default();
+        let v = View3d::new(Vec3::new(-1.0, 1.0, -1.0), Vec2::new(0.0, 0.0), 40.0, VisualStyle::Hidden).unwrap().fitted(&doc, 800.0 / 600.0);
+        let pr = Proj::new(&v, rect);
+        let base = Vec2::new(2.0, 3.0);
+        for z in [0.0, 3.0, -2.5] {
+            let got = vertical_z(&pr, &v, pr.screen(Vec3::new(2.0, 3.0, z)), base).unwrap();
+            assert!((got - z).abs() < 1e-3, "{got} vs {z}");
+        }
+        // Looking straight down there is no height to point at.
+        let top = View3d::new(Vec3::new(0.0, 0.0, -1.0), Vec2::ZERO, 40.0, VisualStyle::Hidden).unwrap();
+        assert!(vertical_z(&Proj::new(&top, rect), &top, pos2(10.0, 10.0), base).is_none());
     }
 
     #[test]

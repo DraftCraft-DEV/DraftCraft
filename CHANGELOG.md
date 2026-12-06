@@ -25,6 +25,7 @@ How to write it (see AGENTS.md):
 - PLAN now looks at the current UCS: with a tilted or turned UCS it shows the drawing from the UCS's +Z with its Y up the screen (PLAN World goes back to the usual plan view).
 - In a 3D view with a tilted UCS, LINE, CIRCLE, ARC, ELLIPSE, POINT, RECTANG and POLYGON draw on the UCS plane: clicks land on that plane, typed points are in the UCS (a third number is the height above it), and the rubber band follows. In the plan view they draw as before.
 - Dynamic UCS (F6, a button in the status bar, UCSDETECT): in a 3D view, while LINE, CIRCLE, ARC, ELLIPSE, POINT, RECTANG or POLYGON waits for its first point, the face of a solid under the cursor becomes the drawing plane, so you can draw straight onto a face; the corner icon shows the plane.
+- In a 3D view, the height prompt of BOX, WEDGE, CYLINDER and CONE follows the cursor: a line stands up from the base, the footprint is drawn at that height with the number beside it, and a click takes it. You can still type the height.
 - LIST shows a 3D solid's faces, edges, volume and bounding box, and the Properties data carries its faces, edges and volume.
 
 ### Fixed

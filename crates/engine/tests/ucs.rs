@@ -1039,3 +1039,16 @@ fn dynamic_ucs_draws_on_the_face_under_the_cursor_until_the_first_point() {
     s.start("line").unwrap();
     assert!(!s.ducs_aim(top));
 }
+
+#[cfg(feature = "solids")]
+#[test]
+fn a_solids_height_prompt_asks_for_a_height_in_a_3d_view() {
+    let mut s = session();
+    s.start("box").unwrap();
+    typed(&mut s, &["0,0,0", "6,4"]);
+    let p = s.current_prompt().unwrap();
+    assert!(p.vertical && p.accept.number, "{p:?}");
+    // The height is entered as a number, like a typed one.
+    s.input(draftcraft_engine::Input::Text("3.5".into())).unwrap();
+    assert!(s.current_prompt().is_none());
+}
