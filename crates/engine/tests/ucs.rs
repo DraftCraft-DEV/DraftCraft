@@ -1040,6 +1040,7 @@ fn dynamic_ucs_draws_on_the_face_under_the_cursor_until_the_first_point() {
     assert!(!s.ducs_aim(top));
 }
 
+#[cfg(feature = "solids")]
 #[test]
 fn a_solids_height_prompt_asks_for_a_height_in_a_3d_view() {
     let mut s = session();
