@@ -191,7 +191,16 @@ fn write_bytes(s: &Session, cmd: &str, path: &str, opts: &SaveAs) -> Result<Vec<
     }
     // A drawing file is the drawing outside the Block Editor; an image is what is shown.
     let d: &draftcraft_doc::Drawing = if is_drawing_file(path) { s.state()?.drawing() } else { s.doc()? };
-    let copy = (opts.portable_fonts && is_drawing_file(path)).then(|| Drawing { portable_fonts: true, ..d.clone() });
+    let mut copy: Option<Drawing> = None;
+    if is_drawing_file(path) {
+        if opts.portable_fonts {
+            copy.get_or_insert_with(|| d.clone()).portable_fonts = true;
+        }
+        // Each model viewport's 3D view as it is now.
+        if let Some(vports) = super::view::shown_vports(s.state()?, s.viewport_px, d) {
+            copy.get_or_insert_with(|| d.clone()).vports = vports;
+        }
+    }
     let d = copy.as_ref().unwrap_or(d);
     let r = if opts.version.is_none() && !opts.binary {
         (hooks.write)(d, path)

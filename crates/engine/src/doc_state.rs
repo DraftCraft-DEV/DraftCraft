@@ -222,7 +222,7 @@ impl DocState {
         let d = Arc::make_mut(&mut self.doc);
         d.vports.retain(|c| !c.is_active());
         if twist != 0.0 {
-            let tile = VportTile { min: Vec2::ZERO, max: Vec2::new(1.0, 1.0), center: v.center, height: v.height, aspect: 1.0, twist };
+            let tile = VportTile { min: Vec2::ZERO, max: Vec2::new(1.0, 1.0), center: v.center, height: v.height, aspect: 1.0, twist, view3d: None };
             d.vports.insert(0, VportConfig { name: VportConfig::ACTIVE.into(), tiles: vec![tile] });
         }
     }

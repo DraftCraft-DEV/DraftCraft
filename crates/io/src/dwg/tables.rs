@@ -431,7 +431,7 @@ pub(super) fn read_more(file: &DwgFile, objects: &[ObjectRef], blocks: &HashMap<
     }
     let mut active = false;
     for o in of("VPORT") {
-        match file.read_object(o).and_then(|mut r| vport(&mut r)) {
+        match file.read_object(o).and_then(|mut r| vport(&mut r, &t.apps)) {
             Ok(v) => {
                 // The first *Active viewport holds the current snap and grid settings.
                 if !active && v.name.eq_ignore_ascii_case(VportConfig::ACTIVE) {
@@ -464,8 +464,8 @@ pub(super) fn read_more(file: &DwgFile, objects: &[ObjectRef], blocks: &HashMap<
             Err(_) => unread.count("VPORT (not decoded)"),
         }
     }
-    // One *Active viewport is no tiling: the view is the editor's, kept only for its twist.
-    d.vports.retain(|c| c.tiles.len() > usize::from(c.is_active()) || c.tiles.first().is_some_and(|t| t.twist != 0.0));
+    // One *Active viewport is no tiling: the view is the editor's, kept only for its twist or 3D view.
+    d.vports.retain(|c| c.tiles.len() > usize::from(c.is_active()) || c.tiles.first().is_some_and(|t| t.twist != 0.0 || t.view3d.is_some()));
 }
 
 /// Most tiles a viewport configuration keeps.
@@ -746,7 +746,7 @@ struct Vport {
 }
 
 /// VPORT (specification §20.4.64): one tile of the viewport configuration it names.
-fn vport(r: &mut ObjectReader) -> DwgResult<Vport> {
+fn vport(r: &mut ObjectReader, apps: &HashMap<u64, String>) -> DwgResult<Vport> {
     let name = record_name(r)?.trim().to_string();
     let ver = r.version();
     let height = r.bd()?;
@@ -756,17 +756,17 @@ fn vport(r: &mut ObjectReader) -> DwgResult<Vport> {
     let aspect = if height.is_finite() && height > 0.0 { width / height } else { 0.0 };
     let [cx, cy] = r.rd2()?;
     let target = r.bd3()?;
-    let _direction = r.bd3()?;
+    let direction = r.bd3()?;
     let twist = r.bd()?;
-    let _lens = r.bd()?;
+    let lens = r.bd()?;
     let _front = r.bd()?;
     let _back = r.bd()?;
-    for _ in 0..4 {
+    // The view mode's bits: perspective first.
+    let perspective = r.b()?;
+    for _ in 0..3 {
         r.b()?;
     }
-    if ver >= V::R2000 {
-        r.rc()?;
-    }
+    let render_mode = if ver >= V::R2000 { r.rc()? } else { 0 };
     if ver >= V::R2007 {
         r.b()?;
         r.rc()?;
@@ -800,6 +800,26 @@ fn vport(r: &mut ObjectReader) -> DwgResult<Vport> {
         && height.is_finite()
         && height > 0.0;
     let clamp = |p: Vec2| Vec2::new(p.x.clamp(0.0, 1.0), p.y.clamp(0.0, 1.0));
+    // A 3D view: its direction, target, lens, perspective and visual style.
+    let x = r.xdata();
+    let strings: Vec<&str> =
+        xdata(&x, apps, crate::dxf_ext::APP).iter().filter_map(|v| if let XDataItem::Text(s) = v { Some(s.as_str()) } else { None }).collect();
+    let named = crate::dxf_ext::visual_style(&strings);
+    let v3 = |[x, y, z]: [f64; 3]| Vec3::new(x, y, z);
+    let raw = draftcraft_doc::TileView3d {
+        direction: v3(direction),
+        target: v3(target),
+        center: Vec2::new(cx, cy),
+        height,
+        twist,
+        lens,
+        perspective,
+        style: named.unwrap_or_else(|| draftcraft_doc::VisualStyle::from_render_mode(i64::from(render_mode))),
+    };
+    let view3d = crate::dxf_ext::tile_view3d(raw, named.is_some());
+    // The plan view of a 3D tile looks down on its target.
+    let plan_target = Vec2::new(target[0], target[1]);
+    let (center, twist) = if view3d.is_some() && plan_target.is_finite() { (plan_target, 0.0) } else { (center, twist) };
     let tile = ok.then(|| VportTile {
         min: clamp(min),
         max: clamp(max),
@@ -807,6 +827,7 @@ fn vport(r: &mut ObjectReader) -> DwgResult<Vport> {
         height,
         aspect: if aspect.is_finite() && aspect > 0.0 { aspect } else { 0.0 },
         twist,
+        view3d,
     });
     Ok(Vport { name, tile, snap_spacing, grid_spacing, snap_base, snap_rotation, ucsicon })
 }

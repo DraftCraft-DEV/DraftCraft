@@ -305,8 +305,8 @@ pub(super) fn tables(tags: &[Tag], d: &mut Drawing, rx: &mut Rx) {
         }
     }
     // One *Active viewport is no tiling: the view is the editor's (it zooms to the extents),
-    // kept only for its view twist (see `draftcraft_engine::DocState`).
-    d.vports.retain(|c| c.tiles.len() > usize::from(c.is_active()) || c.tiles.first().is_some_and(|t| t.twist != 0.0));
+    // kept only for its view twist (see `draftcraft_engine::DocState`) or its 3D view.
+    d.vports.retain(|c| c.tiles.len() > usize::from(c.is_active()) || c.tiles.first().is_some_and(|t| t.twist != 0.0 || t.view3d.is_some()));
 }
 
 fn index_table_handles(recs: &[(String, &[Tag])], rx: &mut Rx) {
@@ -363,7 +363,24 @@ fn vport_record(d: &mut Drawing, t: &T) {
     }
     let aspect = t.f(41).filter(|a| a.is_finite() && *a > 0.0).unwrap_or(0.0);
     let clamp = |p: Vec2| Vec2::new(p.x.clamp(0.0, 1.0), p.y.clamp(0.0, 1.0));
-    let tile = VportTile { min: clamp(min), max: clamp(max), center, height, aspect, twist };
+    // A 3D view: its direction, target, lens, perspective and visual style.
+    let strings: Vec<String> = crate::dxf_ext::xdata(t.0, crate::dxf_ext::APP).iter().filter(|g| g.code == 1000).map(Tag::str).collect();
+    let named = crate::dxf_ext::visual_style(&strings);
+    let raw = draftcraft_doc::TileView3d {
+        direction: t.p(16),
+        target: t.p(17),
+        center: t.p(12).xy(),
+        height,
+        twist,
+        lens: t.fd(42, 50.0),
+        perspective: t.i(71).is_some_and(|m| m & 1 != 0),
+        style: named.unwrap_or_else(|| draftcraft_doc::VisualStyle::from_render_mode(t.i(281).unwrap_or(0))),
+    };
+    let view3d = crate::dxf_ext::tile_view3d(raw, named.is_some());
+    // The plan view of a 3D tile looks down on its target.
+    let target = t.p(17).xy();
+    let (center, twist) = if view3d.is_some() && target.is_finite() { (target, 0.0) } else { (center, twist) };
+    let tile = VportTile { min: clamp(min), max: clamp(max), center, height, aspect, twist, view3d };
     let name = if name.eq_ignore_ascii_case(VportConfig::ACTIVE) { VportConfig::ACTIVE.to_string() } else { name };
     let room = d.vports.len() < MAX_OBJECTS;
     match d.vports.iter_mut().find(|c| c.name.eq_ignore_ascii_case(&name)) {

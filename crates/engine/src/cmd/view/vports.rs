@@ -117,7 +117,15 @@ fn live(st: &DocState, px: (f64, f64)) -> (Vec<VportTile>, usize) {
     let now = st.views.iter().find(|(sp, _)| *sp == Space::Model).map(|(_, v)| *v).unwrap_or_default();
     let Some(cfg) = active_config(&st.doc) else {
         let aspect = px.0 / px.1.max(1.0);
-        return (vec![VportTile { min: Vec2::ZERO, max: Vec2::new(1.0, 1.0), center: now.center, height: now.height, aspect, twist: now.twist }], 0);
+        // The drawing's 3D view; without 3D views, the one the file had.
+        #[cfg(feature = "solids")]
+        let view3d = st.view3d.map(|v| v.saved());
+        #[cfg(not(feature = "solids"))]
+        let view3d = st.doc.vports.iter().find(|c| c.is_active()).and_then(|c| c.tiles.first()).and_then(|t| t.view3d);
+        return (
+            vec![VportTile { min: Vec2::ZERO, max: Vec2::new(1.0, 1.0), center: now.center, height: now.height, aspect, twist: now.twist, view3d }],
+            0,
+        );
     };
     let mut tiles = cfg.tiles.clone();
     let synced = synced(st, &tiles);
@@ -129,6 +137,13 @@ fn live(st: &DocState, px: (f64, f64)) -> (Vec<VportTile>, usize) {
     }
     if let Some(t) = tiles.get_mut(active) {
         (t.center, t.height, t.twist) = (now.center, now.height, now.twist);
+    }
+    #[cfg(feature = "solids")]
+    {
+        let views3d = live3d(st, &tiles, active);
+        for (t, v) in tiles.iter_mut().zip(views3d) {
+            t.view3d = v.map(|v| v.saved());
+        }
     }
     // Screen aspects from the current tile's size in pixels.
     if let Some(cur) = tiles.get(active).copied() {
@@ -147,14 +162,65 @@ fn synced(st: &DocState, tiles: &[VportTile]) -> bool {
 }
 
 /// Each of `tiles`' 3D views as they are now: the current one's is the drawing's 3D view; the
-/// others' are kept with the tiles (none when the tiles have just changed by undo or a file).
+/// others' are kept with the tiles (when the tiles have just changed by undo or a file, the ones
+/// the drawing keeps with them).
 #[cfg(feature = "solids")]
 fn live3d(st: &DocState, tiles: &[VportTile], active: usize) -> Vec<Option<crate::view3d::View3d>> {
-    let mut out = if synced(st, tiles) && st.tiles.views3d.len() == tiles.len() { st.tiles.views3d.clone() } else { vec![None; tiles.len()] };
+    let mut out =
+        if synced(st, tiles) && st.tiles.views3d.len() == tiles.len() { st.tiles.views3d.clone() } else { tiles.iter().map(saved3d).collect() };
     if let Some(v) = out.get_mut(active) {
         *v = st.view3d;
     }
     out
+}
+
+/// The 3D views `tiles` carry: those the session shows exactly as they are, the others as the
+/// drawing keeps them.
+#[cfg(feature = "solids")]
+fn views_of(st: &DocState, tiles: &[VportTile]) -> Vec<Option<crate::view3d::View3d>> {
+    let shown: Vec<crate::view3d::View3d> = st.view3d.into_iter().chain(st.tiles.views3d.iter().flatten().copied()).collect();
+    let exact =
+        |t: &VportTile| t.view3d.and_then(|k| shown.iter().find(|v| v.saved() == k).copied().or_else(|| crate::view3d::View3d::from_saved(&k)));
+    tiles.iter().map(exact).collect()
+}
+
+/// The 3D view a tile keeps (`None`: its plan view, or one that makes no view).
+#[cfg(feature = "solids")]
+fn saved3d(t: &VportTile) -> Option<crate::view3d::View3d> {
+    t.view3d.as_ref().and_then(crate::view3d::View3d::from_saved)
+}
+
+/// The tiles as a drawing file keeps them: the `*Active` configuration with each tile's view as
+/// it is now (the current tile first), when a 3D view is or was among them; `None` when the
+/// drawing's configurations are to be written as they are.
+pub(crate) fn shown_vports(st: &DocState, px: (f64, f64), d: &Drawing) -> Option<Vec<VportConfig>> {
+    let (mut tiles, current) = live(st, px);
+    let was3d = d.vports.iter().filter(|c| c.is_active()).flat_map(|c| &c.tiles).any(|t| t.view3d.is_some());
+    if !was3d && tiles.iter().all(|t| t.view3d.is_none()) {
+        return None;
+    }
+    if current < tiles.len() {
+        let cur = tiles.remove(current);
+        tiles.insert(0, cur);
+    }
+    let mut out: Vec<VportConfig> = d.vports.iter().filter(|c| !c.is_active()).cloned().collect();
+    let keep = tiles.len() > 1 || tiles.first().is_some_and(|t| t.view3d.is_some() || draftcraft_geom::norm_angle(t.twist) != 0.0);
+    if keep {
+        out.insert(0, VportConfig { name: VportConfig::ACTIVE.into(), tiles });
+    }
+    Some(out)
+}
+
+/// A drawing just opened shows the 3D views its tiles keep: the current tile's in the drawing
+/// area, the others' in their tiles.
+#[cfg(feature = "solids")]
+pub(crate) fn restore_views(st: &mut DocState) {
+    let Some(cfg) = st.doc.vports.iter().find(|c| c.is_active()) else { return };
+    let views3d: Vec<_> = cfg.tiles.iter().map(saved3d).collect();
+    st.view3d = views3d.first().copied().flatten();
+    if cfg.tiles.len() > 1 {
+        st.tiles = ModelTiles { rects: cfg.tiles.iter().map(rect).collect(), views: cfg.tiles.iter().map(view_of).collect(), views3d, active: 0 };
+    }
 }
 
 /// Show `tiles` with tile `current` current: the drawing's `*Active` configuration (one undo
@@ -166,6 +232,8 @@ fn apply(s: &mut Session, mut tiles: Vec<VportTile>, current: usize) -> Result<(
     let cur = tiles.remove(current.min(tiles.len() - 1));
     tiles.insert(0, cur);
     let st = s.state_mut()?;
+    #[cfg(feature = "solids")]
+    let views3d = views_of(st, &tiles);
     let d = Arc::make_mut(&mut st.doc);
     d.vports.retain(|c| !c.is_active());
     if tiles.len() > 1 {
@@ -173,13 +241,18 @@ fn apply(s: &mut Session, mut tiles: Vec<VportTile>, current: usize) -> Result<(
         st.tiles = ModelTiles {
             rects: tiles.iter().map(rect).collect(),
             views: tiles.iter().map(view_of).collect(),
-            // Every new tile shows the 3D view the drawing shows, as AutoCAD's VPORTS does.
+            // Each tile shows the 3D view it carries: a new one the current tile's, as
+            // AutoCAD's VPORTS does, a restored one the view saved with it.
             #[cfg(feature = "solids")]
-            views3d: vec![st.view3d; tiles.len()],
+            views3d: views3d.clone(),
             active: 0,
         };
     } else {
         st.tiles = ModelTiles::default();
+    }
+    #[cfg(feature = "solids")]
+    {
+        st.view3d = views3d.first().copied().flatten();
     }
     if st.space == Space::Model && st.mspace.is_none() {
         st.set_view_quiet(view_of(&cur));

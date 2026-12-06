@@ -14,7 +14,9 @@ mod dview;
 mod named_views;
 mod vports;
 
-pub(super) use vports::{config_names, config_tiles, model_vports, tile_model};
+#[cfg(feature = "solids")]
+pub(crate) use vports::restore_views;
+pub(super) use vports::{config_names, config_tiles, model_vports, shown_vports, tile_model};
 
 pub fn specs() -> Vec<CommandSpec> {
     let mut v = vec![
