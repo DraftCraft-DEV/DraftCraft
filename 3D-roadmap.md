@@ -84,6 +84,7 @@ every 3D pull request**: add the PR to the log, move finished items out of "Left
 | next | 3D interface plan, step 25: lasso selection in the 3D view: press and drag on empty space draws a lasso (PICKAUTO bit 4), window when dragged rightwards first, crossing when leftwards; a straight drag is the rectangle |
 | next | 3D interface plan, step 26: PLINE, MOVE, COPY, ROTATE, SCALE and MIRROR on a tilted UCS in a 3D view: points in the UCS's own coordinates; PLINE keeps its polyline on the UCS plane as it grows (`Session::reshape_entity`), the modify commands' transform is conjugated by the UCS (`Session::in_run_ucs`) |
 | next | 3D interface plan, step 27: several 3D viewports: each model tile (VPORTS) keeps its own 3D view or plan view (`ModelTiles::views3d`); the tiles that are not current paint the model in their view (`view3d::paint_tile`) and a click makes one current |
+| next | 3D files, step 28: ACIS pcurves on their edge's parameter (A1 fix 1): refitted where STEP's strays, fit tolerance written |
 | next | ACIS files: ACISIN and ACISOUT, and OPEN, IMPORT and EXPORT of `.sat` and `.sab`, through the ACIS translator (several bodies a file, the header's unit) |
 | next | 3D interface plan, step 10: orbit about the model's middle, not the drawing origin (E5 in part; the typed 3DORBIT angles and an orbit about the selection are still to do) |
 | next | 3D interface plan, step 9: a Pan hand on the 3D navigation bar |
@@ -98,9 +99,9 @@ In order of priority. Letters refer to Appendix B.
 
 **1. File compatibility (the owner's first requirement)**
 - **A1: LOFT and SWEEP solids with NURBS faces don't open in AutoCAD** (error 75004). Diagnosis in
-  Appendix B, A1: put pcurves on the edge's parameter, write the real fit tolerance, remove C0 knots,
-  write the seam as an intcurve parcur and closed-edge pcurves as periodic, check the SAB tail. Needs an
-  AutoCAD check.
+  Appendix B, A1. *Fix 1 done (step 28): pcurves on the edge's parameter with their real fit
+  tolerance.* Still to do: remove C0 knots, write the seam as an intcurve parcur and closed-edge
+  pcurves as periodic, check the SAB tail. Needs an AutoCAD check.
 - **STEP files still refused (41 of 159):**
   - 27: the kernel's heal changes the topology and the gaps are wider than 0.01 mm, or the check fails.
   - 12: a given pcurve's knots end up out of order inside the kernel (not caught by checking the file's
@@ -234,6 +235,13 @@ and last repeated once more). Its findings:
    a spline face. Sample the edge at its own parameter, find the pcurve parameter of each sample
    (1D Newton on |S(P(s)) − E(t)|), and refit a 2D B-spline in t. Write its real deviation as the
    pcurve's fit tolerance (we write 0).
+   *Done 2026-12-06 (`crates/solid/src/acis/pcurve.rs`):* where the straight scale strays from the
+   edge, the pcurve is fitted again as a cubic B-spline in the edge's parameter (simple knots, as many
+   spans as it takes, up to 64), and the deviation it keeps is written as its fit tolerance. On
+   AutoCAD's loft, written again, the circle edges' pcurves went from 0.481 off to 0.00067, and the
+   sweep's from 0.080 to 0.0006: exactly as near as the surface itself comes to those edges, which is
+   finding 2. Tests: `a_pcurve_is_put_on_its_circle_edges_angle`,
+   `free_form_solids_written_again_keep_their_pcurves_on_the_edges`. Not yet checked in AutoCAD.
 2. **Our surfaces are not AutoCAD's.** Read from the 2018 DWG (procedural loft/sweep caches), they come
    back as cubic patches with interior knots of multiplicity 3 (C0 in parameter, listed in the C0
    discontinuity list). They are up to 4e-4 off the original circle. AutoCAD's own 2000 loft has simple
