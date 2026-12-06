@@ -1322,7 +1322,7 @@ fn thin_lasso(pts: &[Pos2]) -> Option<Rect> {
     let bound = Rect::from_points(pts);
     let boxed = bound.width() * bound.height();
     let twice: f32 = pts.iter().zip(pts.iter().cycle().skip(1)).map(|(p, q)| p.x * q.y - q.x * p.y).sum();
-    let thin = !(boxed > 0.0) || (twice / 2.0).abs() < boxed * 0.1;
+    let thin = boxed.is_nan() || boxed <= 0.0 || (twice / 2.0).abs() < boxed * 0.1;
     let open = a.distance(b) >= bound.min.distance(bound.max) * 0.5;
     (thin && open || pts.len() < 3).then(|| Rect::from_two_pos(a, b))
 }
