@@ -43,6 +43,8 @@ How to write it (see AGENTS.md):
 
 ### Fixed
 - A 3D sphere (and any solid face without edges) shows its outline in the plan view, and ZOOM Extents includes it.
+- ZOOM Extents in a 3D view takes in objects off the XY plane where they are (drawn on a tilted UCS, or moved up or down), instead of framing them as if they lay at Z 0.
+- While a command works on a tilted UCS in a 3D view, the command line no longer says that typed points are read in the World UCS: they are read in the UCS.
 - In the Hidden and Conceptual visual styles, a sphere's outline is drawn whole instead of in dashes.
 - Free-form (NURBS) 3D solids saved by DraftCraft describe each edge on its faces the way ACIS requires (on the edge's own parameter), one of the reasons AutoCAD refused to open them.
 - Orbiting in a 3D view turns the model about its own middle. Before, it turned about the drawing's origin, so a model far from 0,0 (survey coordinates) swung out of the window.

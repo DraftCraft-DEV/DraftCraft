@@ -397,9 +397,9 @@ impl Session {
     }
 
     /// Tell the user once per drawing that its current UCS is tilted and points are read in the
-    /// World UCS for now.
+    /// World UCS for now (not while a command works on the UCS plane: its points are in the UCS).
     pub(crate) fn note_tilted_ucs(&mut self) {
-        if self.ucs().is_planar() {
+        if self.ucs().is_planar() || self.ucs_run.is_some() {
             return;
         }
         let Ok(st) = self.state_mut() else { return };

@@ -563,6 +563,26 @@ fn zoom_extents_fits_a_3d_view() {
     assert!((fresh.height - after.height).abs() < 1e-9 && (fresh.center - after.center).len() < 1e-9);
 }
 
+/// ZOOM Extents in a 3D view takes in objects off the XY plane where they are: a line drawn
+/// upright (on a tilted UCS) and a circle lifted to a height.
+#[test]
+fn zoom_extents_takes_in_objects_off_the_xy_plane() {
+    let mut s = Session::new();
+    s.viewport_px = (1600.0, 1000.0);
+    s.execute("box", &json!({"corner1": [0, 0], "corner2": [10, 10], "height": 1})).unwrap();
+    s.execute("line", &json!({"points": [[0, 0, 0], [0, 0, 100]]})).unwrap();
+    let c = s.execute("circle", &json!({"center": [5, 5], "radius": 2})).unwrap();
+    s.execute("3dmove", &json!({"handles": [h(&c)], "from": [0, 0, 0], "to": [0, 0, -50]})).unwrap();
+    s.execute("vpoint", &json!({"view": "front"})).unwrap();
+    s.execute("zoom", &json!({"mode": "extents"})).unwrap();
+    let v = s.view3d().unwrap();
+    // Seen from the front, the drawing stands from Z -50 to Z 100.
+    assert!(v.height >= 150.0 && v.height < 200.0, "{}", v.height);
+    let (_, y) = v.axes();
+    let mid = y * v.center.y;
+    assert!((mid.z - 25.0).abs() < 1e-6, "{mid:?}");
+}
+
 /// Sections that start at different places around their outlines are lined up before lofting:
 /// the kernel joins the sections' pieces in order, and starts far apart twist the solid into a
 /// waist.

@@ -1133,6 +1133,8 @@ fn trim_stretch_offset_extend_and_fillet_work_on_a_tilted_ucs_plane() {
     s.execute("ucs", &json!({"option": "x", "angle": 90})).unwrap();
     typed(&mut s, &["line", "0,2", "10,2", ""]);
     typed(&mut s, &["line", "5,-5", "5,5", ""]);
+    // Points typed on the UCS plane are in the UCS: no note that they are read in the World UCS.
+    assert!(!logged(&s, "World UCS for now"), "{:?}", s.log);
     let upright = *line_ends(&s).last().unwrap();
     // TRIM the first line's right half at the upright one.
     typed(&mut s, &["trim", "8,2", ""]);

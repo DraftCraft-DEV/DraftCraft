@@ -8,6 +8,7 @@
 
 use draftcraft_doc::{Drawing, EntityKind, Space, TileView3d};
 use draftcraft_geom::{Mat4, Vec2, Vec3};
+use draftcraft_render::wire3d::Placement;
 
 /// The preset views (View ▸ 3D Views) as (command id, label), and the one a direction is.
 pub use crate::cmd::solids::look::{PRESET_VIEWS, preset_of};
@@ -434,9 +435,19 @@ fn each_model_point(d: &Drawing, f: &mut impl FnMut(Vec3)) {
         match &e.kind {
             EntityKind::Solid3d(so) => so.look.positions.iter().for_each(|p| f(so.world(*p))),
             _ => {
+                // Where the 3D view draws it: its own edges and faces off the XY plane (drawn on
+                // a tilted UCS, say), its plan extents at its height otherwise.
+                let z = match draftcraft_render::wire3d::placement(e) {
+                    Placement::Spatial(w) => {
+                        w.lines.iter().flatten().chain(w.faces.iter().flatten()).for_each(|p| f(*p));
+                        continue;
+                    }
+                    Placement::Lifted(z) => z,
+                    Placement::Flat => 0.0,
+                };
                 let b = draftcraft_doc::extent_bounds(d, e);
                 if b.min.is_finite() && b.max.is_finite() && b.min.x <= b.max.x {
-                    b.corners().iter().for_each(|c| f(c.to3(0.0)));
+                    b.corners().iter().for_each(|c| f(c.to3(z)));
                 }
             }
         }
