@@ -913,6 +913,7 @@ fn ucs_list_shows_far_axes_and_unusable_records() {
     assert!(text.contains("BROKEN") && !text.contains("(none)"), "{text}");
 }
 
+#[cfg(feature = "solids")]
 #[test]
 fn plan_looks_at_the_current_ucs_from_its_z_with_its_y_up() {
     let mut s = session();
