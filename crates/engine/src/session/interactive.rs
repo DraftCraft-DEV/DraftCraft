@@ -91,7 +91,7 @@ impl Session {
                 }
                 self.running = Some(Running { id: spec.id.to_string(), machine, before, selection_before });
                 if !nested {
-                    self.ucs_run = (cmd::DRAW_ON_UCS.contains(&spec.id) && self.view3d().is_some() && !self.ucs().is_planar()).then(|| self.ucs());
+                    self.ucs_run = (cmd::DRAW_ON_UCS.contains(&spec.id) && self.in_3d_view() && !self.ucs().is_planar()).then(|| self.ucs());
                 }
                 self.pending_window = None;
                 // Some commands complete immediately (e.g. ERASE with a pickfirst selection).

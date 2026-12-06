@@ -941,6 +941,7 @@ fn solid_line_ends(s: &Session) -> (Vec3, Vec3) {
     *all.last().expect("a line")
 }
 
+#[cfg(feature = "solids")]
 #[test]
 fn drawing_in_a_tilted_ucs_in_a_3d_view_lands_on_the_ucs_plane() {
     let mut s = session();
@@ -977,6 +978,7 @@ fn drawing_in_a_tilted_ucs_in_the_plan_view_is_as_before() {
     assert!(near3(b, Vec3::new(10.0, 5.0, 0.0)), "{b:?}");
 }
 
+#[cfg(feature = "solids")]
 #[test]
 fn a_rectangle_and_a_point_drawn_in_a_tilted_ucs_lie_on_its_plane() {
     let mut s = session();
