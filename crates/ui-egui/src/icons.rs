@@ -214,6 +214,9 @@ pub enum Icon {
     /// 3DOSNAP: 3D object snaps.
     Osnap3d,
     Ducs,
+    /// ACISIN and ACISOUT: a solid with an arrow into or out of it.
+    AcisIn,
+    AcisOut,
     /// PERSPECTIVE: the 3D view in perspective or parallel projection.
     Perspective,
     /// NC1OUT: a steel plate written for a cutting machine.
@@ -487,6 +490,18 @@ fn paint_solid_tools(pen: &Pen<'_>, icon: Icon, b: Color32, a: Color32) {
             pen.la(12.0, 9.0, 12.0, 3.0);
             pen.la(12.0, 9.0, 18.0, 6.0);
             pen.la(12.0, 9.0, 6.0, 6.0);
+        }
+        AcisIn | AcisOut => {
+            // A solid, with a thick arrow coming to it (in) or leaving it (out) at its top left.
+            iso_box(pen, 13.5, 22.0, 9.0, 6.0, 9.0, b);
+            let thick = Stroke::new(pen.w * 2.0, a);
+            if icon == AcisIn {
+                pen.p.line_segment([pen.at(0.5, 5.5), pen.at(4.0, 5.5)], thick);
+                pen.big_arrow(9.0, 5.5, 1.0, 0.0, 5.0, 4.0, a);
+            } else {
+                pen.p.line_segment([pen.at(5.5, 5.5), pen.at(9.0, 5.5)], thick);
+                pen.big_arrow(0.5, 5.5, -1.0, 0.0, 5.0, 4.0, a);
+            }
         }
         Perspective => {
             // A box drawn in perspective: its far face smaller, its edges running to it.

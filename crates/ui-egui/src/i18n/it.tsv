@@ -270,6 +270,13 @@ menu	Modify	Edita
 	Drawings (DWG, DXF)	Disegni (DWG, DXF)
 	STEP models (STEP, STP)	Modelli STEP (STEP, STP)
 	STEP model (STEP)	Modello STEP (STEP)
+	ACIS File...	File ACIS...
+	ACIS File	File ACIS
+	Export ACIS...	Esporta ACIS...
+	Export ACIS	Esporta ACIS
+	ACIS models (SAT, SAB)	Modelli ACIS (SAT, SAB)
+	ACIS model (SAB)	Modello ACIS (SAB)
+	ACIS model (SAT)	Modello ACIS (SAT)
 	SVG drawings (SVG, SVGZ)	Disegni SVG (SVG, SVGZ)
 	Dynamic	Dinamico
 	Dynamic Dimensions	Quote dinamiche

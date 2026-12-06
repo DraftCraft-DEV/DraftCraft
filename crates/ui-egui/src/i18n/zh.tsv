@@ -208,6 +208,13 @@
 	Drawings (DWG, DXF)	图形 (DWG, DXF)
 	STEP models (STEP, STP)	STEP 模型 (STEP, STP)
 	STEP model (STEP)	STEP 模型 (STEP)
+	ACIS File...	ACIS 文件...
+	ACIS File	ACIS 文件
+	Export ACIS...	输出 ACIS...
+	Export ACIS	输出 ACIS
+	ACIS models (SAT, SAB)	ACIS 模型 (SAT, SAB)
+	ACIS model (SAB)	ACIS 模型 (SAB)
+	ACIS model (SAT)	ACIS 模型 (SAT)
 	Dynamic Dimensions	动态标注
 	Dynamic Input	动态输入
 	Dynamic Input (F12)	动态输入 (F12)

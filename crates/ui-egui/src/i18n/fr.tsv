@@ -202,6 +202,13 @@
 	Drawings (DWG, DXF)	Dessins (DWG, DXF)
 	STEP models (STEP, STP)	Modèles STEP (STEP, STP)
 	STEP model (STEP)	Modèle STEP (STEP)
+	ACIS File...	Fichier ACIS...
+	ACIS File	Fichier ACIS
+	Export ACIS...	Exporter en ACIS...
+	Export ACIS	Exporter en ACIS
+	ACIS models (SAT, SAB)	Modèles ACIS (SAT, SAB)
+	ACIS model (SAB)	Modèle ACIS (SAB)
+	ACIS model (SAT)	Modèle ACIS (SAT)
 	Dynamic Dimensions	Cotations dynamiques
 	Dynamic Input	Saisie dynamique
 	Dynamic Input (F12)	Saisie dynamique (F12)

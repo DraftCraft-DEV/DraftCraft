@@ -19,11 +19,11 @@ mod write;
 
 pub use model::scramble;
 pub(crate) use read::file_trims;
-pub use read::{MAX_DATA, read};
+pub use read::{MAX_DATA, read, read_with_units};
 pub use region::{MAX_REGION_LOOPS, read_region};
 pub use retransform::{retransform_sab, retransform_sat};
 
-use crate::body::{Body, Result};
+use crate::body::{Body, Result, SolidError};
 
 /// The body as SAT text (save format 400), header and end line included, one record a line.
 pub fn write_sat(body: &Body) -> Result<String> {
@@ -33,6 +33,40 @@ pub fn write_sat(body: &Body) -> Result<String> {
 /// The body as SAB (save format 700): what an AutoCAD 2013 and later data store record holds.
 pub fn write_sab(body: &Body) -> Result<Vec<u8>> {
     Ok(model::sab(&write::body_records(body)?, 1))
+}
+
+/// Bodies as one SAT text (save format 400): a standalone `.sat` file's content. The header
+/// says one unit is a millimetre.
+pub fn write_sat_bodies(bodies: &[&Body]) -> Result<String> {
+    Ok(model::sat(&joined(bodies)?, bodies.len()))
+}
+
+/// Bodies as one SAB stream (save format 700): a standalone `.sab` file's content. The header
+/// says one unit is a millimetre.
+pub fn write_sab_bodies(bodies: &[&Body]) -> Result<Vec<u8>> {
+    Ok(model::sab(&joined(bodies)?, bodies.len()))
+}
+
+/// The records of several bodies one after another, each body's references moved past the
+/// records before it.
+fn joined(bodies: &[&Body]) -> Result<Vec<model::Record>> {
+    if bodies.is_empty() {
+        return Err(SolidError("there are no solids to write".into()));
+    }
+    let mut out: Vec<model::Record> = Vec::new();
+    for b in bodies {
+        let base = out.len();
+        let mut records = write::body_records(b)?;
+        for r in &mut records {
+            for f in &mut r.fields {
+                if let model::Field::Ref(Some(i)) = f {
+                    *i = i.checked_add(base).ok_or_else(|| SolidError("the solids have too many records".into()))?;
+                }
+            }
+        }
+        out.extend(records);
+    }
+    Ok(out)
 }
 
 /// A region (its loops, each its polyline vertices on the XY plane and whether it is an outer
