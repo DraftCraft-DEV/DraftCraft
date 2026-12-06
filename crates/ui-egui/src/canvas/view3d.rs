@@ -2049,6 +2049,44 @@ mod tests {
         assert!(!occ.hidden(pos2(1.0, 300.0), 1e9));
     }
 
+    /// The CPU painter against the 3D view's target (3D-roadmap.md, G5: 10,000 faces drawn
+    /// smoothly): a grid of boxes, 6 faces each, painted in every visual style at a desktop
+    /// size, as an orbit repaints it every frame. Timings only; run it in release:
+    /// `cargo test --release -p draftcraft-ui-egui --features solids --lib paint_10k_faces -- --ignored --nocapture`.
+    #[test]
+    #[ignore]
+    fn paint_10k_faces() {
+        let mut s = draftcraft_engine::Session::new();
+        let side = 41; // 41 × 41 boxes: 10,086 faces.
+        for i in 0..side {
+            for j in 0..side {
+                let (x, y) = (f64::from(i) * 15.0, f64::from(j) * 15.0);
+                s.execute("box", &serde_json::json!({"corner1": [x, y], "corner2": [x + 10.0, y + 10.0], "height": 10})).unwrap();
+            }
+        }
+        let st = s.state().unwrap();
+        let t = std::time::Instant::now();
+        let scene = Scene::build(&st.doc, (st.uid, st.revision));
+        println!("scene: {} triangles, {} edge segments, built in {:?}", scene.tris.len(), scene.segs.len(), t.elapsed());
+        let rect = Rect::from_min_size(pos2(0.0, 0.0), egui::vec2(1600.0, 900.0));
+        let none = std::collections::HashSet::new();
+        for style in [VisualStyle::Wireframe, VisualStyle::Hidden, VisualStyle::Conceptual, VisualStyle::Realistic] {
+            let v = View3d::new(Vec3::new(-1.0, 1.0, -1.0), Vec2::new(300.0, 300.0), 900.0, style).unwrap().fitted(&st.doc, 16.0 / 9.0);
+            let mut best = std::time::Duration::MAX;
+            let mut shapes = 0;
+            for k in 0..5 {
+                // A slightly different view each time, as an orbit paints.
+                let w = v.orbited(f64::from(k) * 0.01, 0.0).unwrap();
+                let pr = Proj::new(&w, rect);
+                let t = std::time::Instant::now();
+                let (sh, _) = paint(&scene, &w, &pr, rect, &none, Color32::WHITE, Color32::BLACK);
+                best = best.min(t.elapsed());
+                shapes = sh.len();
+            }
+            println!("{style:?}: {shapes} shapes, {best:?} a frame (best of 5)");
+        }
+    }
+
     #[test]
     fn a_repaint_reuses_what_was_painted() {
         // Review of PR 20: every repaint sorted the faces and cut the edges again.
