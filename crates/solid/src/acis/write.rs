@@ -404,6 +404,10 @@ fn periodic(b: &BSplineSurface, along_u: bool) -> bool {
 /// one: degrees, closures, no singularity, the knot counts, both knot lists, the poles along u
 /// first, fit tolerance 0, each direction's discontinuities, and the closing `F 1 F 0 F 1 F 0`.
 fn spline_surface(b: &BSplineSurface) -> Result<Record> {
+    // Knots repeated where the surface is smooth anyway are taken out (ShapeManager may refuse a
+    // face that is C0 inside); the parameters, and so the pcurves, stay as they were.
+    let smooth = super::knots::smoothed(b);
+    let b = smooth.as_ref().unwrap_or(b);
     let bad = || err("a B-spline face with knots or poles ACIS can't take");
     let uk = acis_knots(&b.u_knots, &b.u_multiplicities).ok_or_else(bad)?;
     let vk = acis_knots(&b.v_knots, &b.v_multiplicities).ok_or_else(bad)?;

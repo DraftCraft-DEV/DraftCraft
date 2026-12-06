@@ -11,6 +11,7 @@
 //! way ACIS does: reading, `cadmpeg-asm` (Apache-2.0) decodes the ACIS records into a neutral
 //! B-rep that becomes STEP entities; writing, solidcore's STEP entities become ACIS records.
 
+mod knots;
 mod model;
 mod pcurve;
 mod read;

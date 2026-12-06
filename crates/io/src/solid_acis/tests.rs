@@ -834,3 +834,32 @@ fn free_form_solids_written_again_keep_their_pcurves_on_the_edges() {
     }
     assert!(fitted > 0, "some pcurves needed fitting again");
 }
+
+/// AutoCAD's loft and sweep come back from the DWG's caches with triple knots inside their
+/// cubic surfaces (C0 in parameter, though smooth); written again they keep only the knots the
+/// surface needs, so no face is C0 inside (handoff A1, finding 2).
+#[test]
+fn free_form_surfaces_are_written_without_their_c0_knots() {
+    let d = crate::read(&data("solids-free-2018.dwg"), "f.dwg").expect("read");
+    let mut surfaces = 0usize;
+    for e in d.model.iter() {
+        let EntityKind::Solid3d(so) = &e.kind else { continue };
+        let body = super::world_body(so).expect("body");
+        let sat = acis::write_sat(&body).expect("write SAT");
+        let t: Vec<&str> = sat.split_whitespace().collect();
+        for (i, _) in t.iter().enumerate().filter(|(i, w)| **w == "exactsur" && matches!(t.get(i + 1), Some(&"nubs" | &"nurbs"))) {
+            // exactsur nubs <u degree> <v degree> <u form> <v form> none none <u knots> <v knots>,
+            // then each direction's knots as value, multiplicity.
+            let num = |k: usize| t.get(i + k).and_then(|w| w.parse::<usize>().ok()).expect("number");
+            let (du, dv, nu, nv) = (num(2), num(3), num(8), num(9));
+            let mults = |from: usize, n: usize| (0..n).map(|k| num(from + 2 * k + 1)).collect::<Vec<_>>();
+            let (um, vm) = (mults(10, nu), mults(10 + 2 * nu, nv));
+            for (m, deg) in [(&um, du), (&vm, dv)] {
+                let inner = m.get(1..m.len().saturating_sub(1)).unwrap_or(&[]);
+                assert!(inner.iter().all(|k| *k < deg), "a C0 knot left inside a face: {m:?}");
+            }
+            surfaces += 1;
+        }
+    }
+    assert!(surfaces >= 5, "{surfaces} spline surfaces");
+}

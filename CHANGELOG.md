@@ -40,6 +40,7 @@ How to write it (see AGENTS.md):
 - Several 3D viewports: with the model split into viewports (VPORTS), each keeps its own 3D view and visual style, or its plan view, and shows the model in it; click a viewport to make it current.
 - The ViewCube's shortcut menu (right-click it) switches the 3D view between Parallel Projection and Perspective Projection.
 - LIST shows a 3D solid's faces, edges, volume and bounding box, and the Properties data carries its faces, edges and volume.
+- Solids with free-form faces (such as AutoCAD's lofts and sweeps, once edited) are saved without the repeated knots that left their surfaces creased inside a face in the file; the surfaces stay exactly where they were.
 
 ### Fixed
 - A 3D sphere (and any solid face without edges) shows its outline in the plan view, and ZOOM Extents includes it.

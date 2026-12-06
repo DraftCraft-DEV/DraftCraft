@@ -89,6 +89,7 @@ every 3D pull request**: add the PR to the log, move finished items out of "Left
 | next | 3D interface plan, step 30: a solid's outline seen from above in the plan view (`Solid3d::plan_outline`: a sphere showed nothing and ZOOM Extents left it out); silhouettes in Hidden no longer hidden by their own facets beside the rim |
 | next | 3D interface plan, step 31: each model tile's 3D view in the drawing file (`VportTile::view3d`, `TileView3d`): DXF/DWG VPORT direction 16, target 17, centre 12, height 40, lens 42, twist 51, perspective 71, render mode 281 and the visual style by name in DraftCraft xdata; saved as shown (`shown_vports`), shown again on opening (`restore_views`); other programs' 3D VPORT records read too. `VisualStyle` moved to the doc crate |
 | next | 3D interface plan, step 32: OFFSET, TRIM, EXTEND, FILLET, CHAMFER, STRETCH, BREAK, LENGTHEN, JOIN on a tilted UCS (`cmd::FLAT_IN_UCS`, `flat.rs`): for each step the objects parallel to the UCS are taken into its coordinates and put back after it, unchanged ones as the very same objects; objects across the plane take no part. ZOOM Extents in a 3D view frames objects off the XY plane where they are (`each_model_point` follows `wire3d::placement`). Still to do: their previews between steps (left out on a tilted UCS, as they are worked out in world coordinates) |
+| next | 3D files, step 33: no C0 knots inside spline faces written as ACIS (A1 fix 2, `acis/knots.rs`): each interior knot loses every repeat that leaves the surface where it was (knot removal, within 1e-9 of its size); AutoCAD's loft and sweep go from triple knots (C0) to double (C1), and a real crease keeps its knots |
 | next | ACIS files: ACISIN and ACISOUT, and OPEN, IMPORT and EXPORT of `.sat` and `.sab`, through the ACIS translator (several bodies a file, the header's unit) |
 | next | 3D interface plan, step 10: orbit about the model's middle, not the drawing origin (E5 in part; the typed 3DORBIT angles and an orbit about the selection are still to do) |
 | next | 3D interface plan, step 9: a Pan hand on the 3D navigation bar |
@@ -104,7 +105,7 @@ In order of priority. Letters refer to Appendix B.
 **1. File compatibility (the owner's first requirement)**
 - **A1: LOFT and SWEEP solids with NURBS faces don't open in AutoCAD** (error 75004). Diagnosis in
   Appendix B, A1. *Fix 1 done (step 28): pcurves on the edge's parameter with their real fit
-  tolerance.* Still to do: remove C0 knots, write the seam as an intcurve parcur and closed-edge
+  tolerance. Fix 2 done (step 33): no C0 knots inside spline faces.* Still to do: write the seam as an intcurve parcur and closed-edge
   pcurves as periodic, check the SAB tail. Needs an AutoCAD check.
 - **STEP files still refused (41 of 159):**
   - 27: the kernel's heal changes the topology and the gaps are wider than 0.01 mm, or the check fails.
@@ -251,6 +252,13 @@ and last repeated once more). Its findings:
    discontinuity list). They are up to 4e-4 off the original circle. AutoCAD's own 2000 loft has simple
    knots (C2). ShapeManager may reject C0 knots inside a face: if (1) alone doesn't fix the loft, remove
    the knots (they are geometrically smooth) before writing.
+   *Done 2026-12-06 (`crates/solid/src/acis/knots.rs`, The NURBS Book A5.8):* before a non-rational
+   spline face is written, each interior knot loses every repeat that leaves the surface within 1e-9 of
+   its size. AutoCAD's loft (4 faces, six triple knots each) and sweep (one) come out with double knots:
+   C1, listed in the C1 discontinuity list instead of C0; one more removal moves them, so they are C1
+   and not C2, and stay so. The parameters do not change, so the pcurves stay on their edges. Tests:
+   `knots_put_into_a_smooth_surface_come_out_again`, `a_crease_keeps_its_knots`,
+   `free_form_surfaces_are_written_without_their_c0_knots`. Not yet checked in AutoCAD.
 3. **The sweep's seam and closed edges are written differently.** AutoCAD writes a periodic surface's
    seam edge as `intcurve-curve { parcur … }` (a curve given on the surface), with
    `pcurve $-1 1 $<intcurve> 0 0` and `pcurve $-1 -1 $<intcurve> -6.28… 0` pointing at it. It writes the
