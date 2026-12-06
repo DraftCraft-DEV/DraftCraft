@@ -88,7 +88,7 @@ pub fn specs() -> Vec<CommandSpec> {
             .interactive(|_| Ok(Box::new(OrbitM))),
         CommandSpec::new("plan", "Plan View", run_plan)
             .menu(&["View", "3D Views", "Plan View"])
-            .params("{} → {}: back to the plan view of model space")
+            .params("{option?: \"current\" (default)|\"world\"} → {} or {direction, style}: the plan view of the current UCS (a tilted or turned UCS is seen from its +Z, its Y up the screen); world: back to the plan view of model space")
             .noundo(),
         CommandSpec::new("vscurrent", "Visual Styles", run_vscurrent)
             .menu(&["View", "Visual Styles", "Visual Styles"])
@@ -171,9 +171,25 @@ fn run_orbit(s: &mut Session, p: &Value) -> Result<Value> {
     Ok(reply(&v))
 }
 
-fn run_plan(s: &mut Session, _p: &Value) -> Result<Value> {
-    s.set_view3d(None);
-    Ok(json!({}))
+/// PLAN: the plan view of the current UCS (the default) or of the World UCS. With the UCS
+/// parallel to the World UCS the plan view is the drawing's own; a UCS that is tilted or turned is seen from its
+/// +Z with its Y up the screen, as a 3D wireframe view.
+fn run_plan(s: &mut Session, p: &Value) -> Result<Value> {
+    let world = match str_param(p, "option").map(str::to_ascii_lowercase).as_deref() {
+        None | Some("current" | "c") => false,
+        Some("world" | "w") => true,
+        Some(o) => return Err(bad("plan", format!("unknown option \"{o}\": use current or world"))),
+    };
+    let f = s.ucs();
+    if world || (f.is_planar() && f.rotation().abs() < 1e-9) {
+        s.set_view3d(None);
+        return Ok(json!({}));
+    }
+    let base = current_or_top(s, Some(VisualStyle::Wireframe))?;
+    let v = View3d::new(-f.z(), base.center, base.height, base.style).ok_or_else(|| bad("plan", "the UCS has no plan view"))?.with_up(f.y);
+    let v = v.fitted(s.doc()?, aspect(s));
+    s.set_view3d(Some(v));
+    Ok(reply(&v))
 }
 
 fn run_vscurrent(s: &mut Session, p: &Value) -> Result<Value> {
