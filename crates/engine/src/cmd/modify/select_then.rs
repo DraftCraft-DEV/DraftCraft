@@ -563,6 +563,11 @@ impl Interactive for SelectThen {
 /// Move or copy `hs` by `d` in the plane and `dz` along Z. Without a Z it is the flat move as
 /// ever; with one the objects that can leave the XY plane do, and the report names the others.
 fn translate_objects(s: &mut Session, hs: &[draftcraft_doc::Handle], d: Vec2, dz: f64, copy: bool) -> Result<()> {
+    if s.ucs_run_frame().is_some() {
+        let dz = if dz.is_finite() { dz } else { 0.0 };
+        let m = draftcraft_geom::Mat4::translation(draftcraft_geom::Vec3 { x: d.x, y: d.y, z: dz });
+        return super::transform::transform_in_ucs(s, hs, &m, copy).map(|_| ());
+    }
     if dz == 0.0 || !dz.is_finite() {
         return transform_entities(s, hs, &Mat3::translate(d), copy).map(|_| ());
     }

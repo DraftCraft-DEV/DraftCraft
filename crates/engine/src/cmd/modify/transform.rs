@@ -1,16 +1,33 @@
-use draftcraft_geom::Vec3;
+use draftcraft_geom::{Mat4, Vec3};
 
 use super::{Entity, Handle, Mat3, Result, Session, Value, Vec2, bad, bool_or, erase_kept, f64_req, json, point_param, point_req, targets};
 
 // ---------------- core operations ----------------
 
 pub(crate) fn transform_entities(s: &mut Session, hs: &[Handle], m: &Mat3, copy: bool) -> Result<Vec<Handle>> {
+    if s.ucs_run_frame().is_some() {
+        return transform_in_ucs(s, hs, &Mat4::from_mat3(m), copy);
+    }
     edit_entities(s, hs, copy, |e| e.transform(m))
+}
+
+/// A modify command running in a tilted UCS: `m`, worked out in the UCS's own coordinates,
+/// applied in world coordinates; the report names what can't leave the XY plane.
+pub(crate) fn transform_in_ucs(s: &mut Session, hs: &[Handle], m: &Mat4, copy: bool) -> Result<Vec<Handle>> {
+    let m = s.in_run_ucs(m);
+    let (out, left) = crate::cmd::modify3d::transform3_entities(s, hs, &m, copy)?;
+    if left > 0 {
+        s.echo(format!("{left} object(s) can't leave the XY plane yet (text, dimensions, hatches, block references…) and were left as they were."));
+    }
+    Ok(out)
 }
 
 /// Scale `hs` by `f` about `base` in 3D, as AutoCAD 2024's SCALE does: about the base point's XY,
 /// and every height of the objects about its Z, their thickness too.
 pub(crate) fn scale_entities(s: &mut Session, hs: &[Handle], base: Vec3, f: f64, copy: bool) -> Result<Vec<Handle>> {
+    if s.ucs_run_frame().is_some() {
+        return transform_in_ucs(s, hs, &Mat4::scale_about(base, f), copy);
+    }
     let m = Mat3::scale_about(base.xy(), f);
     edit_entities(s, hs, copy, |e| {
         e.transform(&m);

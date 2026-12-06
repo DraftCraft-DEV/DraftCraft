@@ -251,9 +251,14 @@ pub fn find_command(id: &str) -> Option<&'static CommandSpec> {
 }
 
 /// The drawing commands that work in the UCS's own coordinates while the UCS is tilted in a 3D
-/// view ([`Session::ucs_run`](crate::Session)): each only adds objects, so moving what it adds
-/// onto the UCS plane is all it needs.
-pub const DRAW_ON_UCS: &[&str] = &["line", "circle", "arc", "ellipse", "point", "rectang", "polygon"];
+/// view, or on the face under the cursor with Dynamic UCS ([`Session::ucs_run`](crate::Session)):
+/// what each adds is moved onto the UCS plane, and PLINE's polyline is kept there as it grows.
+pub const DRAW_ON_UCS: &[&str] = &["line", "pline", "circle", "arc", "ellipse", "point", "rectang", "polygon"];
+
+/// The modify commands that work in the UCS's own coordinates while the UCS is tilted in a 3D
+/// view: their points are picked on the UCS plane, and the move, rotation, scale or mirror they
+/// work out there is applied to the objects in world coordinates ([`Session::in_run_ucs`]).
+pub const EDIT_IN_UCS: &[&str] = &["move", "copy", "rotate", "scale", "mirror"];
 
 /// Resolve a typed name or alias (AutoCAD-style short names such as `L`, `C`, `PL`) to an id.
 /// Command names win; the user's aliases (ALIASEDIT, REINIT) come before the built-in ones.

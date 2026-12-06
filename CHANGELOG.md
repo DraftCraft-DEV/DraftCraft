@@ -34,6 +34,7 @@ How to write it (see AGENTS.md):
 - Perspective (PERSPECTIVE, Visualize ▸ Views ▸ Perspective): the 3D view can show the model in perspective, near things bigger than far ones, and switch back to parallel. Orbit, pan, zoom, picking and Dynamic UCS work in it.
 - Lens Length (LENSLENGTH, Visualize ▸ Views): set a perspective view's lens in millimetres, as on a 35 mm camera: a short lens sees more and exaggerates depth, a long one sees less and flattens it (50 mm by default).
 - Lasso selection in the 3D view: press and drag round objects to select them, as in the plan view (a window lasso when you start rightwards, a crossing lasso when you start leftwards).
+- PLINE, MOVE, COPY, ROTATE, SCALE and MIRROR work on a tilted UCS in a 3D view: points are taken on the UCS plane, ROTATE turns about the UCS Z axis and MIRROR mirrors across a line in the UCS plane.
 - The ViewCube's shortcut menu (right-click it) switches the 3D view between Parallel Projection and Perspective Projection.
 - LIST shows a 3D solid's faces, edges, volume and bounding box, and the Properties data carries its faces, edges and volume.
 
