@@ -317,7 +317,7 @@ fn solve(mut a: Vec<Vec<f64>>, mut b: Vec<[f64; 2]>) -> Option<Vec<[f64; 2]>> {
         a.swap(col, pivot);
         b.swap(col, pivot);
         let p = *a.get(col)?.get(col)?;
-        if !(p.abs() > 1e-14) {
+        if p.is_nan() || p.abs() <= 1e-14 {
             return None;
         }
         let prow = a.get(col)?.clone();
