@@ -371,11 +371,7 @@ const SOLID_TABS: &[RibbonTab] = &[
                         b(Icon::ViewFront, "vpoint.front", "Front"),
                         b(Icon::ViewRight, "vpoint.right", "Right"),
                     ]),
-                    Icons(&[
-                        b(Icon::ViewIso, "vpoint", "Viewpoint"),
-                        b(Icon::Orbit, "3dorbit", "Orbit"),
-                        b(Icon::Orbit, "3dforbit", "Free Orbit"),
-                    ]),
+                    Icons(&[b(Icon::ViewIso, "vpoint", "Viewpoint"), b(Icon::Orbit, "3dorbit", "Orbit"), b(Icon::Orbit, "3dforbit", "Free Orbit")]),
                     Icons(&[b(Icon::PlanView, "plan", "Plan View"), b(Icon::Perspective, "perspective", "Perspective")]),
                 ],
             },
