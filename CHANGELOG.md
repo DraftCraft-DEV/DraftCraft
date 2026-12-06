@@ -27,6 +27,7 @@ How to write it (see AGENTS.md):
 - Dynamic UCS (F6, a button in the status bar, UCSDETECT): in a 3D view, while LINE, CIRCLE, ARC, ELLIPSE, POINT, RECTANG or POLYGON waits for its first point, the face of a solid under the cursor becomes the drawing plane, so you can draw straight onto a face; the corner icon shows the plane.
 - In a 3D view, the height prompt of BOX, WEDGE, CYLINDER and CONE follows the cursor: a line stands up from the base, the footprint is drawn at that height with the number beside it, and a click takes it. You can still type the height.
 - In a 3D view, FILLETEDGE and CHAMFEREDGE light up the solid edge under the cursor and take a click only on an edge; SOLIDEDIT's face removal, UCS Face and PRESSPULL light up the face under the cursor.
+- Free Orbit (3DFORBIT, View ▸ Orbit, or Shift+Ctrl with the middle button): turn the 3D view in any direction with no stop at the poles, so a model can be looked at from underneath or turned upside down.
 - LIST shows a 3D solid's faces, edges, volume and bounding box, and the Properties data carries its faces, edges and volume.
 
 ### Fixed

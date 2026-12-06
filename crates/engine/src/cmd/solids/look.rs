@@ -85,7 +85,13 @@ pub fn specs() -> Vec<CommandSpec> {
             .alias(&["3do", "orbit"])
             .params("{azimuth?: degrees about Z, elevation?: degrees of tilt} → {direction, style}: turns the 3D view (from the plan view: starts at the top view); in the drawing area, drag to orbit")
             .noundo()
-            .interactive(|_| Ok(Box::new(OrbitM))),
+            .interactive(|_| Ok(Box::new(OrbitM { free: false }))),
+        CommandSpec::new("3dforbit", "Free Orbit", run_forbit)
+            .menu(&["View", "Orbit", "Free Orbit"])
+            .alias(&["3dfo"])
+            .params("{yaw?: degrees about screen up, pitch?: degrees about screen right} → {direction, style}: turns the 3D view with no stop at the poles (the model can be turned over); in the drawing area, drag to orbit")
+            .noundo()
+            .interactive(|_| Ok(Box::new(OrbitM { free: true }))),
         CommandSpec::new("plan", "Plan View", run_plan)
             .menu(&["View", "3D Views", "Plan View"])
             .params("{option?: \"current\" (default)|\"world\"} → {} or {direction, style}: the plan view of the current UCS (a tilted or turned UCS is seen from its +Z, its Y up the screen); world: back to the plan view of model space")
@@ -167,6 +173,14 @@ fn run_orbit(s: &mut Session, p: &Value) -> Result<Value> {
         return Err(bad("3dorbit", "azimuth and elevation must be finite angles"));
     }
     let v = current_or_top(s, None)?.orbited(az, el).ok_or_else(|| bad("3dorbit", "that orbit leaves no view"))?;
+    s.set_view3d(Some(v));
+    Ok(reply(&v))
+}
+
+fn run_forbit(s: &mut Session, p: &Value) -> Result<Value> {
+    let (yaw, pitch) = (f64_or(p, "yaw", 0.0), f64_or(p, "pitch", 0.0));
+    let v = current_or_top(s, None)?.free_orbited(yaw, pitch).ok_or_else(|| bad("3dforbit", "yaw and pitch must be finite angles"))?;
+    let v = v.fitted(s.doc()?, aspect(s));
     s.set_view3d(Some(v));
     Ok(reply(&v))
 }
@@ -254,11 +268,14 @@ fn parse_xyz(t: &str) -> Option<[f64; 3]> {
 
 /// Interactive 3DORBIT: the drawing area turns the view while the mouse drags (the UI calls
 /// [`Session::set_view3d`]); the prompt only ends the command.
-struct OrbitM;
+/// 3DORBIT, and 3DFORBIT (free: the model can be turned over).
+struct OrbitM {
+    free: bool,
+}
 
 impl Interactive for OrbitM {
     fn name(&self) -> &'static str {
-        "3DORBIT"
+        if self.free { "3DFORBIT" } else { "3DORBIT" }
     }
     fn begin(&mut self, s: &mut Session) -> Result<Step> {
         enter_3d(s);

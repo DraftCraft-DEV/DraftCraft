@@ -189,6 +189,33 @@ impl View3d {
         View3d::new(-v, self.center, self.height, self.style)
     }
 
+    /// This view turned freely (3DFORBIT): by `yaw` degrees about screen up and `pitch` degrees
+    /// about screen right, with no stop at the poles: the model can be turned over, and screen up
+    /// goes with it (`up`).
+    pub fn free_orbited(&self, yaw: f64, pitch: f64) -> Option<View3d> {
+        if !(yaw.is_finite() && pitch.is_finite()) {
+            return None;
+        }
+        let (x, y) = self.axes();
+        let turn = |v: Vec3, axis: Vec3, a: f64| v * a.cos() + axis.cross(v) * a.sin() + axis * (axis.dot(v) * (1.0 - a.cos()));
+        let (yaw, pitch) = (yaw.to_radians(), pitch.to_radians());
+        let (d, u) = (turn(self.dir, y, yaw), turn(y, y, yaw));
+        // The right axis turned with the yaw, too.
+        let x = turn(x, y, yaw);
+        let (d, u) = (turn(d, x, pitch), turn(u, x, pitch));
+        Some(View3d::new(d, self.center, self.height, self.style)?.with_up(u))
+    }
+
+    /// [`View3d::free_orbited`] about the drawing point `pivot`, which stays where it is on screen.
+    pub fn free_orbited_about(&self, yaw: f64, pitch: f64, pivot: Vec3) -> Option<View3d> {
+        let o = self.free_orbited(yaw, pitch)?;
+        if !pivot.is_finite() {
+            return Some(o);
+        }
+        let offset = self.to_plane(pivot).0 - self.center;
+        Some(View3d { center: o.to_plane(pivot).0 - offset, ..o })
+    }
+
     /// Like [`View3d::orbited`], but the drawing point `pivot` stays where it is on screen, so
     /// the model turns about it instead of about the drawing's origin.
     pub fn orbited_about(&self, azimuth: f64, elevation: f64, pivot: Vec3) -> Option<View3d> {
@@ -202,7 +229,7 @@ impl View3d {
 
     /// The view moved by `by` (view-plane units): panning.
     pub fn panned(&self, by: Vec2) -> Option<View3d> {
-        View3d::new(self.dir, self.center + by, self.height, self.style)
+        View3d::new(self.dir, self.center + by, self.height, self.style).map(|v| v.with_up(self.up))
     }
 
     /// The view zoomed by `factor` (above 1 shows less) about view-plane point `at`.
@@ -212,7 +239,7 @@ impl View3d {
         }
         let height = self.height / factor;
         let center = at + (self.center - at) * (1.0 / factor);
-        View3d::new(self.dir, center, height, self.style)
+        View3d::new(self.dir, center, height, self.style).map(|v| v.with_up(self.up))
     }
 
     /// This view framed around the drawing's model space (with a margin), or kept when there
@@ -247,7 +274,7 @@ impl View3d {
         let w = (max.x - min.x).max(1e-9);
         let h = (max.y - min.y).max(1e-9);
         let height = h.max(w / aspect) * 1.1;
-        View3d::new(self.dir, (min + max) * 0.5, height, self.style).unwrap_or(*self)
+        View3d::new(self.dir, (min + max) * 0.5, height, self.style).map_or(*self, |v| v.with_up(self.up))
     }
 }
 
@@ -286,6 +313,30 @@ mod tests {
 
     fn close(a: Vec2, b: Vec2) -> bool {
         (a - b).len() < 1e-9
+    }
+
+    #[test]
+    fn a_free_orbit_matches_the_constrained_one_and_can_turn_over() {
+        let v = View3d::new(Vec3::new(-1.0, 1.0, 0.0), Vec2::ZERO, 20.0, VisualStyle::Wireframe).unwrap();
+        // Level, screen up is the drawing's Z, so a free turn is a constrained orbit: yaw about Z,
+        // pitch about the screen's right.
+        let free = v.free_orbited(15.0, 0.0).unwrap();
+        let con = v.orbited(15.0, 0.0).unwrap();
+        assert!((free.dir - con.dir).len() < 1e-9, "{:?} {:?}", free.dir, con.dir);
+        let free = v.free_orbited(0.0, 20.0).unwrap();
+        let con = v.orbited(0.0, -20.0).unwrap();
+        assert!((free.dir - con.dir).len() < 1e-9, "{:?} {:?}", free.dir, con.dir);
+        // Past the pole the view keeps turning and ends upside down: Z points down the screen.
+        let over = v.free_orbited(0.0, 200.0).unwrap();
+        let (_, up) = over.axes();
+        assert!(up.z < 0.0, "{up:?}");
+        // Turning back gives the original view.
+        let back = over.free_orbited(0.0, -200.0).unwrap();
+        assert!((back.dir - v.dir).len() < 1e-9 && (back.axes().1 - v.axes().1).len() < 1e-9);
+        assert!(v.free_orbited(f64::NAN, 0.0).is_none());
+        // Panning and zooming keep a turned-over view turned over.
+        assert!((over.panned(Vec2::new(1.0, 2.0)).unwrap().axes().1 - over.axes().1).len() < 1e-9);
+        assert!((over.zoomed(2.0, Vec2::ZERO).unwrap().axes().1 - over.axes().1).len() < 1e-9);
     }
 
     #[test]
