@@ -291,7 +291,7 @@ impl Interactive for PressPullM {
     }
     fn prompt(&self, _s: &Session) -> Prompt {
         match self.target {
-            None => Prompt::new("Select object or bounded area", Accept::POINT),
+            None => Prompt::new("Select object or bounded area", Accept::POINT).picks_part(crate::SubObject::Face),
             Some(_) => Prompt::new("Specify extrusion height", Accept::POINT_OR_NUMBER),
         }
     }

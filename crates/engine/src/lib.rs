@@ -53,7 +53,7 @@ pub use draftcraft_doc as doc;
 pub use draftcraft_fonts as fonts;
 pub use draftcraft_geom as geom;
 pub use draftcraft_render as render;
-pub use prompt::{Accept, DisplayOnly, Drag, Input, Interactive, Picker, Prompt, Step};
+pub use prompt::{Accept, DisplayOnly, Drag, Input, Interactive, Picker, Prompt, Step, SubObject};
 
 mod doc_state;
 mod error;
