@@ -375,8 +375,8 @@ const SOLID_TABS: &[RibbonTab] = &[
                         b(Icon::ViewIso, "vpoint", "Viewpoint"),
                         b(Icon::Orbit, "3dorbit", "Orbit"),
                         b(Icon::Orbit, "3dforbit", "Free Orbit"),
-                        b(Icon::PlanView, "plan", "Plan View"),
                     ]),
+                    Icons(&[b(Icon::PlanView, "plan", "Plan View"), b(Icon::Perspective, "perspective", "Perspective")]),
                 ],
             },
             RibbonPanel {
@@ -2357,6 +2357,25 @@ mod tests {
             }
         }
         assert!(missing.is_empty(), "unknown ribbon commands: {missing:?}");
+    }
+
+    #[test]
+    /// A column shows three rows: a fourth button is never drawn (Free Orbit once pushed Plan
+    /// View off the Visualize tab).
+    fn no_ribbon_column_holds_more_than_three_buttons() {
+        let mut over = Vec::new();
+        for tab in tabs().chain(context::CONTEXT_TABS) {
+            for panel in tab.panels {
+                for col in panel.cols {
+                    if let Small(b) | Icons(b) = col
+                        && b.len() > 3
+                    {
+                        over.push(format!("{}/{}: {:?}", tab.name, panel.title, b.iter().map(|b| b.cmd).collect::<Vec<_>>()));
+                    }
+                }
+            }
+        }
+        assert!(over.is_empty(), "ribbon columns with more than three buttons: {over:?}");
     }
 
     #[test]

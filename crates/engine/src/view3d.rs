@@ -336,26 +336,13 @@ impl View3d {
     pub fn fitted(&self, d: &Drawing, aspect: f64) -> View3d {
         let mut min = Vec2::new(f64::INFINITY, f64::INFINITY);
         let mut max = Vec2::new(f64::NEG_INFINITY, f64::NEG_INFINITY);
-        let mut add = |p: Vec3| {
+        each_model_point(d, &mut |p| {
             let (q, _) = self.to_plane(p);
             if q.is_finite() {
                 min = Vec2::new(min.x.min(q.x), min.y.min(q.y));
                 max = Vec2::new(max.x.max(q.x), max.y.max(q.y));
             }
-        };
-        if let Some(st) = d.space(&Space::Model) {
-            for e in st.iter() {
-                match &e.kind {
-                    EntityKind::Solid3d(so) => so.look.positions.iter().for_each(|p| add(so.world(*p))),
-                    _ => {
-                        let b = draftcraft_doc::extent_bounds(d, e);
-                        if b.min.is_finite() && b.max.is_finite() && b.min.x <= b.max.x {
-                            b.corners().iter().for_each(|c| add(c.to3(0.0)));
-                        }
-                    }
-                }
-            }
-        }
+        });
         if !(min.x <= max.x && min.y <= max.y) {
             return *self;
         }
@@ -364,9 +351,55 @@ impl View3d {
         let h = (max.y - min.y).max(1e-9);
         let height = h.max(w / aspect) * 1.1;
         let framed = View3d::new(self.dir, (min + max) * 0.5, height, self.style).map_or(*self, |v| v.like(self));
-        // A perspective view is focused on the middle of what it frames.
-        let focus = if self.perspective { self.model_depth(d).unwrap_or(self.focus) } else { self.focus };
-        View3d { focus, ..framed }
+        if !self.perspective {
+            return View3d { focus: self.focus, ..framed };
+        }
+        // A perspective view is focused on the middle of what it frames, and what is nearer the
+        // eye than that looks bigger: widen the view until all of it is seen. Moving back
+        // shrinks the near parts, so a few rounds settle it.
+        let mut v = View3d { focus: self.model_depth(d).unwrap_or(self.focus), ..framed };
+        for _ in 0..12 {
+            let mut lo = Vec2::new(f64::INFINITY, f64::INFINITY);
+            let mut hi = Vec2::new(f64::NEG_INFINITY, f64::NEG_INFINITY);
+            let mut behind = false;
+            each_model_point(d, &mut |p| match v.project(p) {
+                Some((q, _)) if q.is_finite() => {
+                    lo = Vec2::new(lo.x.min(q.x), lo.y.min(q.y));
+                    hi = Vec2::new(hi.x.max(q.x), hi.y.max(q.y));
+                }
+                _ => behind = true,
+            });
+            if behind || !(lo.x <= hi.x && lo.y <= hi.y) {
+                v.height *= 2.0;
+                continue;
+            }
+            let need = (hi.y - lo.y).max((hi.x - lo.x) / aspect).max(1e-9) * 1.1;
+            let shift = (lo + hi) * 0.5 - v.center;
+            let settled = (need - v.height).abs() <= 1e-3 * v.height && shift.len() <= 1e-3 * v.height;
+            v.center += shift;
+            v.height = need;
+            if settled {
+                break;
+            }
+        }
+        v
+    }
+}
+
+/// Every point that bounds the drawing's model space: a solid's mesh corners, and the corners
+/// of every other object's extents (on the XY plane).
+fn each_model_point(d: &Drawing, f: &mut impl FnMut(Vec3)) {
+    let Some(st) = d.space(&Space::Model) else { return };
+    for e in st.iter() {
+        match &e.kind {
+            EntityKind::Solid3d(so) => so.look.positions.iter().for_each(|p| f(so.world(*p))),
+            _ => {
+                let b = draftcraft_doc::extent_bounds(d, e);
+                if b.min.is_finite() && b.max.is_finite() && b.min.x <= b.max.x {
+                    b.corners().iter().for_each(|c| f(c.to3(0.0)));
+                }
+            }
+        }
     }
 }
 
@@ -434,6 +467,35 @@ mod tests {
         assert!(pv.orbited(10.0, 5.0).unwrap().perspective && pv.free_orbited(10.0, 5.0).unwrap().perspective);
         let o = pv.orbited_about(30.0, 10.0, p).unwrap();
         assert!((o.focus - o.dir.dot(p)).abs() < 1e-9);
+    }
+
+    #[test]
+    /// ZOOM Extents in perspective: the near corners look bigger than in a parallel view, so the
+    /// framing widens until every corner is in the window.
+    fn a_perspective_view_fits_the_whole_model() {
+        use draftcraft_doc::{Common, Line};
+        let mut d = Drawing::new_metric();
+        let l = |a: (f64, f64), b: (f64, f64)| EntityKind::Line(Line { a: Vec3::new(a.0, a.1, 0.0), b: Vec3::new(b.0, b.1, 0.0) });
+        for (a, b) in [((0.0, 0.0), (100.0, 0.0)), ((100.0, 0.0), (100.0, 60.0)), ((100.0, 60.0), (0.0, 60.0)), ((0.0, 60.0), (0.0, 0.0))] {
+            d.add(&Space::Model, Common::default(), l(a, b)).unwrap();
+        }
+        let aspect = 1.6;
+        let v = View3d::new(Vec3::new(-1.0, 1.3, -0.8), Vec2::ZERO, 10.0, VisualStyle::Wireframe).unwrap();
+        let pv = v.with_perspective(true, &d).fitted(&d, aspect);
+        assert!(pv.perspective);
+        let (hh, hw) = (pv.height / 2.0, pv.height * aspect / 2.0);
+        for c in [(0.0, 0.0), (100.0, 0.0), (100.0, 60.0), (0.0, 60.0)] {
+            let (q, _) = pv.project(Vec3::new(c.0, c.1, 0.0)).expect("in front of the eye");
+            let o = q - pv.center;
+            assert!(o.x.abs() <= hw + 1e-6 && o.y.abs() <= hh + 1e-6, "{c:?} is seen at {o:?}, outside {hw} by {hh}");
+        }
+        // And it is a fit, not a view from far away: some corner is near the edge.
+        let most = [(0.0, 0.0), (100.0, 0.0), (100.0, 60.0), (0.0, 60.0)]
+            .iter()
+            .filter_map(|c| pv.project(Vec3::new(c.0, c.1, 0.0)))
+            .map(|(q, _)| ((q.x - pv.center.x).abs() / hw).max((q.y - pv.center.y).abs() / hh))
+            .fold(0.0, f64::max);
+        assert!(most > 0.8, "{most}");
     }
 
     #[test]

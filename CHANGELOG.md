@@ -28,6 +28,7 @@ How to write it (see AGENTS.md):
 - In a 3D view, the height prompt of BOX, WEDGE, CYLINDER and CONE follows the cursor: a line stands up from the base, the footprint is drawn at that height with the number beside it, and a click takes it. You can still type the height.
 - In a 3D view, FILLETEDGE and CHAMFEREDGE light up the solid edge under the cursor and take a click only on an edge; SOLIDEDIT's face removal, UCS Face and PRESSPULL light up the face under the cursor.
 - Free Orbit (3DFORBIT, View ▸ Orbit, or Shift+Ctrl with the middle button): turn the 3D view in any direction with no stop at the poles, so a model can be looked at from underneath or turned upside down.
+- Perspective (PERSPECTIVE, Visualize ▸ Views ▸ Perspective): the 3D view can show the model in perspective, near things bigger than far ones, and switch back to parallel. Orbit, pan, zoom, picking and Dynamic UCS work in it.
 - LIST shows a 3D solid's faces, edges, volume and bounding box, and the Properties data carries its faces, edges and volume.
 
 ### Fixed
