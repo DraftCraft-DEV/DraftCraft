@@ -1005,3 +1005,37 @@ fn a_rectangle_and_a_point_drawn_in_a_tilted_ucs_lie_on_its_plane() {
     assert_eq!(found, 2);
     assert!(on_plane(Vec3::new(2.0, 0.0, 3.0)));
 }
+
+#[cfg(feature = "solids")]
+#[test]
+fn dynamic_ucs_draws_on_the_face_under_the_cursor_until_the_first_point() {
+    let mut s = session();
+    s.execute("box", &json!({"corner1": [0, 0], "corner2": [10, 10], "height": 10})).unwrap();
+    s.execute("vpoint", &json!({"view": "swiso"})).unwrap();
+    let v = s.view3d().unwrap();
+    // The view-plane point of the top face's middle (5, 5, 10).
+    let top = v.to_plane(Vec3::new(5.0, 5.0, 10.0)).0;
+    s.start("line").unwrap();
+    assert!(s.ducs_aim(top));
+    // The face is horizontal at height 10: a flat point (1,1) lands at (6-5.., ...) on it.
+    let f = s.ucs_run_frame().unwrap();
+    assert!((f.origin.z - 10.0).abs() < 1e-6 && (f.z() - Vec3::Z).len() < 1e-9, "{f:?}");
+    // The side face (x = 10, facing +X... seen from the SW isometric the visible sides are x=0 and y=0).
+    let side = v.to_plane(Vec3::new(0.0, 5.0, 5.0)).0;
+    assert!(s.ducs_aim(side));
+    let f = s.ucs_run_frame().unwrap();
+    assert!(f.z().x.abs() > 0.99, "{:?}", f.z());
+    // Off the solid the UCS is the current one again.
+    s.ducs_aim(Vec2::new(500.0, 500.0));
+    assert!(s.ucs_run_frame().unwrap().is_world());
+    // After the first point the plane stays.
+    s.ducs_aim(top);
+    s.input(draftcraft_engine::Input::Point(Vec2::new(1.0, 1.0))).unwrap();
+    assert!(!s.ducs_aim(side));
+    assert!((s.ucs_run_frame().unwrap().origin.z - 10.0).abs() < 1e-6);
+    // Switched off, nothing aims.
+    s.cancel();
+    s.execute("ducs", &json!({"on": false})).unwrap();
+    s.start("line").unwrap();
+    assert!(!s.ducs_aim(top));
+}

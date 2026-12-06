@@ -1078,6 +1078,7 @@ pub(crate) fn builtin_shortcuts() -> Vec<(egui::KeyboardShortcut, &'static str)>
         (sc(Modifiers::NONE, Key::F4), "3dosnap"),
         (sc(Modifiers::NONE, Key::F5), "isoplane"),
         (sc(cmd, Key::E), "isoplane"),
+        (sc(Modifiers::NONE, Key::F6), "ducs"),
         (sc(Modifiers::NONE, Key::F7), "grid"),
         (sc(Modifiers::NONE, Key::F8), "ortho"),
         (sc(Modifiers::NONE, Key::F9), "snap"),
@@ -1122,7 +1123,7 @@ pub fn shortcuts(app: &mut CadApp, ctx: &egui::Context) {
             continue;
         }
         // Toggles run transparently (they don't cancel the active command).
-        let transparent = ["osnap", "3dosnap", "grid", "ortho", "snap", "polar", "otrack", "dynmode", "pickstyle"].contains(&id);
+        let transparent = ["osnap", "3dosnap", "ducs", "grid", "ortho", "snap", "polar", "otrack", "dynmode", "pickstyle"].contains(&id);
         if transparent || id.starts_with("ui.") {
             run_transparent(app, id);
         } else {

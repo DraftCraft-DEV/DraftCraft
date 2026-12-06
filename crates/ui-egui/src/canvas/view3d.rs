@@ -690,7 +690,7 @@ pub(super) fn show(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, resp: &egui:
     let key = PaintKey { scene: scene.key, view: v, rect, selection: selection_key(&selected), bg: t.canvas };
     let painted = painted(ui.ctx(), &scene, &key, &pr, &selected, highlight);
     painter.extend(painted.shapes.iter().cloned());
-    draw_axes(&painter, &pr, rect, t.text, &app.session.ucs());
+    draw_axes(&painter, &pr, rect, t.text, &app.session.ucs_run_frame().unwrap_or_else(|| app.session.ucs()));
     super::view3d_overlay::show(app, ui, rect, &v, ORBIT_PER_POINT);
 
     // ---- hover: the object a click would pick ----
@@ -729,6 +729,10 @@ pub(super) fn show(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, resp: &egui:
 
     // ---- the running command's rubber band and preview, at the point under the cursor ----
     if wants_point && inside && !orbiting_cmd && !hand {
+        // Dynamic UCS: the face under the cursor is the drawing plane until the first point.
+        if let Some(at) = hover {
+            app.session.ducs_aim(pr.plane(at));
+        }
         paint_preview(app, ui, &painter, &scene, painted.occ.as_deref(), &pr, &v, hover, snapped.map(|s| s.p));
     }
 
