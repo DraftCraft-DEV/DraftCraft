@@ -726,3 +726,19 @@ fn list_and_properties_describe_a_solid() {
     assert_eq!(o["edges"], 12);
     assert!(near(o["volume"].as_f64().unwrap(), 24.0, 1e-9));
 }
+
+/// A sphere has no edges: the plan view shows its outline, and ZOOM Extents frames it.
+#[test]
+fn a_sphere_shows_and_counts_in_the_plan_view() {
+    let mut s = Session::new();
+    s.execute("sphere", &json!({"center": [30, 80, 20], "radius": 20})).unwrap();
+    let e = s.doc().unwrap().model.last().unwrap().clone();
+    let EntityKind::Solid3d(so) = &e.kind else { panic!("a solid") };
+    let segs = so.plan_segments();
+    assert!(segs.len() >= 8, "an outline");
+    // Round its centre, at its radius.
+    assert!(segs.iter().all(|(a, _)| near((a.x - 30.0).hypot(a.y - 80.0), 20.0, 0.5)), "{segs:?}");
+    s.execute("zoom", &json!({"option": "extents"})).unwrap();
+    let v = s.state().unwrap().view();
+    assert!(v.height >= 40.0 && (v.center.y - 80.0).abs() < 1.0, "{v:?}");
+}

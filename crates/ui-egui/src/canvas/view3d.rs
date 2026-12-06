@@ -1056,7 +1056,7 @@ fn paint(
         if s.solid.is_some() && !v.style.edges() && !selected.contains(&s.handle) {
             continue;
         }
-        visible_pieces(pr, occ.as_ref(), s.a, s.b, Stroke::new(1.0, edge_color(s)), &mut shapes);
+        visible_pieces(pr, occ.as_ref(), s.a, s.b, 0.0, Stroke::new(1.0, edge_color(s)), &mut shapes);
     }
     if v.style.fills() && v.style.edges() {
         for (a, b, t1, t2) in &scene.smooth {
@@ -1066,7 +1066,9 @@ fn paint(
             }
             let Some(info) = scene.solids.get(x.solid as usize) else { continue };
             let seg = Seg { a: *a, b: *b, color: info.color, aci7: info.aci7, solid: Some(x.solid), handle: info.handle };
-            visible_pieces(pr, occ.as_ref(), *a, *b, Stroke::new(1.0, edge_color(&seg)), &mut shapes);
+            // A silhouette runs along the rim of its own facets, which can stand a little in front
+            // of it there: only what is more than a facet nearer hides it.
+            visible_pieces(pr, occ.as_ref(), *a, *b, (*b - *a).len(), Stroke::new(1.0, edge_color(&seg)), &mut shapes);
         }
     } else if v.style == VisualStyle::Wireframe {
         // Wireframe: curved faces show their silhouettes too.
@@ -1106,8 +1108,9 @@ fn scene_size(scene: &Scene) -> f64 {
     if m.is_finite() && m > 0.0 { m } else { 1.0 }
 }
 
-/// Segment `a`–`b` in pieces about four points long, keeping those not behind a face.
-fn visible_pieces(pr: &Proj, occ: Option<&Occluders>, a: Vec3, b: Vec3, stroke: Stroke, out: &mut Vec<Shape>) {
+/// Segment `a`–`b` in pieces about four points long, keeping those not behind a face (by more
+/// than `slack`, in depth).
+fn visible_pieces(pr: &Proj, occ: Option<&Occluders>, a: Vec3, b: Vec3, slack: f64, stroke: Stroke, out: &mut Vec<Shape>) {
     let Some((a, b)) = pr.clipped(a, b) else { return };
     let (sa, sb) = (pr.screen(a), pr.screen(b));
     if !(sa.x.is_finite() && sa.y.is_finite() && sb.x.is_finite() && sb.y.is_finite()) {
@@ -1126,7 +1129,8 @@ fn visible_pieces(pr: &Proj, occ: Option<&Occluders>, a: Vec3, b: Vec3, stroke: 
         let tm = (k as f64 + 0.5) / n as f64;
         let mid = a + (b - a) * tm;
         let end = if k + 1 == n { sb } else { pr.screen(a + (b - a) * t1) };
-        let seen = !occ.hidden(pr.screen(mid), pr.depth(mid));
+        // Its depth as if it stood `slack` nearer the viewer (`dir` looks into the scene).
+        let seen = !occ.hidden(pr.screen(mid), pr.depth(mid - pr.dir * slack));
         match (seen, run) {
             (true, None) => run = Some(prev),
             (false, Some(start)) => {
@@ -2085,6 +2089,57 @@ mod tests {
             }
             println!("{style:?}: {shapes} shapes, {best:?} a frame (best of 5)");
         }
+    }
+
+    /// Review of step 27's screenshots: in Hidden a sphere's outline came out in dashes, its own
+    /// facets beside the rim hiding it. Its outline is now drawn whole; one behind a box still
+    /// hides behind it.
+    #[test]
+    fn a_spheres_outline_is_whole_in_hidden() {
+        let mut s = draftcraft_engine::Session::new();
+        s.execute("sphere", &serde_json::json!({"center": [0, 0, 0], "radius": 20})).unwrap();
+        let st = s.state().unwrap();
+        let scene = Scene::build(&st.doc, (st.uid, st.revision));
+        let rect = Rect::from_min_size(pos2(0.0, 0.0), egui::vec2(800.0, 600.0));
+        let v = View3d::new(Vec3::new(0.0, 1.0, 0.0), Vec2::new(0.0, 0.0), 60.0, VisualStyle::Hidden).unwrap();
+        let pr = Proj::new(&v, rect);
+        let occ = Occluders::new(&scene, &pr, rect, pr.depth_eps(scene_size(&scene) * 1e-6 + 1e-9));
+        let (mut want, mut drawn) = (0.0f32, 0.0f32);
+        for (a, b, t1, t2) in &scene.smooth {
+            let (x, y) = (&scene.tris[*t1 as usize], &scene.tris[*t2 as usize]);
+            if pr.faces(x.n, *a) == pr.faces(y.n, *a) {
+                continue;
+            }
+            want += pr.screen(*a).distance(pr.screen(*b));
+            let mut shapes = Vec::new();
+            visible_pieces(&pr, Some(&occ), *a, *b, (*b - *a).len(), Stroke::new(1.0, Color32::WHITE), &mut shapes);
+            for sh in shapes {
+                if let Shape::LineSegment { points: [p, q], .. } = sh {
+                    drawn += p.distance(q);
+                }
+            }
+        }
+        assert!(want > 100.0 && drawn >= want * 0.99, "outline {want} drawn {drawn}");
+        // Behind a box in front of it, most of its outline is hidden still.
+        s.execute("box", &serde_json::json!({"corner1": [-30, -40], "corner2": [30, -35], "height": 30})).unwrap();
+        let st = s.state().unwrap();
+        let scene = Scene::build(&st.doc, (st.uid, st.revision));
+        let occ = Occluders::new(&scene, &pr, rect, pr.depth_eps(scene_size(&scene) * 1e-6 + 1e-9));
+        let mut hidden_drawn = 0.0f32;
+        for (a, b, t1, t2) in &scene.smooth {
+            let (x, y) = (&scene.tris[*t1 as usize], &scene.tris[*t2 as usize]);
+            if pr.faces(x.n, *a) == pr.faces(y.n, *a) {
+                continue;
+            }
+            let mut shapes = Vec::new();
+            visible_pieces(&pr, Some(&occ), *a, *b, (*b - *a).len(), Stroke::new(1.0, Color32::WHITE), &mut shapes);
+            for sh in shapes {
+                if let Shape::LineSegment { points: [p, q], .. } = sh {
+                    hidden_drawn += p.distance(q);
+                }
+            }
+        }
+        assert!(hidden_drawn < want * 0.5, "behind the box: {hidden_drawn} of {want}");
     }
 
     #[test]
