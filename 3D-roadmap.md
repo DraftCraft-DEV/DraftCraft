@@ -85,6 +85,7 @@ every 3D pull request**: add the PR to the log, move finished items out of "Left
 | next | 3D interface plan, step 26: PLINE, MOVE, COPY, ROTATE, SCALE and MIRROR on a tilted UCS in a 3D view: points in the UCS's own coordinates; PLINE keeps its polyline on the UCS plane as it grows (`Session::reshape_entity`), the modify commands' transform is conjugated by the UCS (`Session::in_run_ucs`) |
 | next | 3D interface plan, step 27: several 3D viewports: each model tile (VPORTS) keeps its own 3D view or plan view (`ModelTiles::views3d`); the tiles that are not current paint the model in their view (`view3d::paint_tile`) and a click makes one current |
 | next | 3D files, step 28: ACIS pcurves on their edge's parameter (A1 fix 1): refitted where STEP's strays, fit tolerance written |
+| next | 3D interface plan, step 29: the CPU painter measured at 10,000 faces (G5): 1 ms Wireframe, 4 ms Realistic, 25 ms Hidden and Conceptual; the edges' hidden-line pass is what a GPU path must take over first |
 | next | ACIS files: ACISIN and ACISOUT, and OPEN, IMPORT and EXPORT of `.sat` and `.sab`, through the ACIS translator (several bodies a file, the header's unit) |
 | next | 3D interface plan, step 10: orbit about the model's middle, not the drawing origin (E5 in part; the typed 3DORBIT angles and an orbit about the selection are still to do) |
 | next | 3D interface plan, step 9: a Pan hand on the 3D navigation bar |
@@ -479,6 +480,16 @@ All need the checklist of section 2.
 - **G5. A GPU path** for the 3D view (wgpu exists in the egui stack): the CPU painter will not handle large
   models. The advisory's acceptance target (10,000 faces smooth, also in the browser) has never been
   measured; measure and meet it.
+  *Measured 2026-12-06* (`paint_10k_faces`, an ignored test in `crates/ui-egui/src/canvas/view3d.rs`;
+  41 × 41 boxes, 10,086 faces, 20,172 triangles, 1600 × 900, release build, Linux container CPU): the
+  scene builds in 36 ms (once per edit); a frame paints in 1.0 ms in Wireframe, 3.9 ms in Realistic,
+  25 ms in Hidden and 26 ms in Conceptual. The faces are cheap; the edges are not: Hidden and
+  Conceptual cut every edge against the faces in front of it on the CPU (`Occluders`), about 40 frames
+  a second while orbiting, short of 60, and egui's own tessellation of the ~12,000 edge shapes comes on
+  top (not measured here), as does wasm's slower CPU in the browser. A still view repaints nothing
+  (the paint cache). So the first GPU step is a depth buffer for the edges (draw the faces into depth,
+  test the edges against it): it removes the cost that misses the target; shading the faces on the GPU
+  matters less.
 
 ### H. Surface and mesh modelling (the Surface and Mesh ribbon tabs are absent)
 
