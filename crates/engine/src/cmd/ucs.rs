@@ -523,7 +523,7 @@ impl Interactive for UcsM {
                 Prompt::new("Specify new origin point", Accept::POINT).default(format!("{},{},{}", num_text(o.x), num_text(o.y), num_text(o.z)))
             }
             Stage::ZPoint(o) => Prompt::new("Specify point on positive portion of Z-axis", Accept::POINT).base(o.xy()),
-            Stage::Face => Prompt::new("Select face of a solid object", Accept::POINT),
+            Stage::Face => Prompt::new("Select face of a solid object", Accept::POINT).picks_part(crate::SubObject::Face),
         }
     }
     fn input(&mut self, s: &mut Session, i: Input) -> Result<Step> {

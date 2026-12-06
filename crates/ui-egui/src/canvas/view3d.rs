@@ -14,8 +14,8 @@ use std::sync::Arc;
 
 use draftcraft_color::Rgb;
 use draftcraft_doc::{Drawing, EntityKind, EntityStore, Handle, Insert, MAX_BLOCK_DEPTH, Solid3d, Space};
-use draftcraft_engine::Input;
 use draftcraft_engine::view3d::{View3d, VisualStyle};
+use draftcraft_engine::{Input, SubObject};
 use draftcraft_geom::{Mat3, Mat4, Vec2, Vec3};
 use draftcraft_render::Kind;
 use draftcraft_render::wire3d::{Placement, Wire3d};
@@ -710,7 +710,14 @@ pub(super) fn show(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, resp: &egui:
 
     // ---- 3D object snaps ----
     let wants_point = app.session.current_prompt().is_some_and(|p| p.accept.point && !p.accept.select);
-    let vertical = app.session.current_prompt().is_some_and(|p| p.vertical);
+    let prompt = app.session.current_prompt();
+    let vertical = prompt.as_ref().is_some_and(|p| p.vertical);
+    let sub = prompt.as_ref().filter(|_| inside && !orbiting_cmd && !hand).and_then(|p| p.sub);
+    let sub_hit = sub.zip(hover).and_then(|(k, at)| sub_hit(&scene, painted.occ.as_deref(), &pr, at, k));
+    if let Some(h) = &sub_hit {
+        h.paint(&painter, &pr);
+        ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+    }
     let snapped = match hover {
         Some(at) if inside && wants_point && !orbiting_cmd && !vertical => snap_at(app, &scene, painted.occ.as_deref(), &pr, at),
         _ => None,
@@ -753,6 +760,14 @@ pub(super) fn show(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, resp: &egui:
         && let Some(at) = hover
     {
         match snapped {
+            _ if sub == Some(SubObject::Edge) => match &sub_hit {
+                Some(SubHit::Edge(_, _, q)) => {
+                    if let Err(e) = give_point(app, *q) {
+                        app.session.echo(e.to_string());
+                    }
+                }
+                _ => app.session.echo("No solid edge there.".to_string()),
+            },
             _ if vertical => {
                 if let Some(h) = height
                     && let Err(e) = app.session.input(Input::Text(format!("{h}")))
@@ -1221,6 +1236,83 @@ fn draw_axes(p: &egui::Painter, pr: &Proj, rect: Rect, text: Color32, ucs: &draf
     }
 }
 
+/// The edge or face of a solid under the cursor at a prompt that picks one.
+enum SubHit {
+    /// An edge: its ends, and the point on it nearest the cursor.
+    Edge(Vec3, Vec3, Vec3),
+    /// A face: the edges of the solid that lie in its plane.
+    Face(Vec<(Vec3, Vec3)>),
+}
+
+impl SubHit {
+    fn paint(&self, p: &egui::Painter, pr: &Proj) {
+        let hot = Stroke::new(2.5, Color32::from_rgb(0xff, 0xc8, 0x50));
+        match self {
+            SubHit::Edge(a, b, _) => {
+                p.line_segment([pr.screen(*a), pr.screen(*b)], hot);
+            }
+            SubHit::Face(edges) => {
+                for (a, b) in edges {
+                    p.line_segment([pr.screen(*a), pr.screen(*b)], hot);
+                }
+            }
+        }
+    }
+}
+
+/// Pixels within which an edge is under the cursor.
+const EDGE_REACH: f32 = 8.0;
+
+fn sub_hit(scene: &Scene, occ: Option<&Occluders>, pr: &Proj, at: Pos2, kind: SubObject) -> Option<SubHit> {
+    match kind {
+        SubObject::Edge => {
+            let mut best: Option<(f32, &Seg, f64)> = None;
+            for s in scene.segs.iter().filter(|s| s.solid.is_some()) {
+                let (a, b) = (pr.screen(s.a), pr.screen(s.b));
+                let d = dist_to_segment(at, a, b);
+                if d > EDGE_REACH || best.is_some_and(|(bd, ..)| bd <= d) {
+                    continue;
+                }
+                let ab = b - a;
+                let len2 = ab.x * ab.x + ab.y * ab.y;
+                let t = if len2 > 0.0 { (((at - a).x * ab.x + (at - a).y * ab.y) / len2).clamp(0.0, 1.0) } else { 0.0 };
+                let q = s.a + (s.b - s.a) * f64::from(t);
+                // An edge behind a face is not under the cursor.
+                if occ.is_some_and(|o| o.hidden(pr.screen(q), pr.depth(q))) {
+                    continue;
+                }
+                best = Some((d, s, f64::from(t)));
+            }
+            best.map(|(_, s, t)| SubHit::Edge(s.a, s.b, s.a + (s.b - s.a) * t))
+        }
+        SubObject::Face => {
+            let i = match occ {
+                Some(o) => o.nearest(at).map(|(_, i)| i as usize)?,
+                None => {
+                    let mut best: Option<(f64, usize)> = None;
+                    for (i, t) in scene.tris.iter().enumerate() {
+                        if let Some(z) = depth_in(&t.p.map(|p| pr.screen(p)), &t.p.map(|p| pr.depth(p)), at)
+                            && best.is_none_or(|(b, _)| z < b)
+                        {
+                            best = Some((z, i));
+                        }
+                    }
+                    best?.1
+                }
+            };
+            let t = scene.tris.get(i)?;
+            let eps = 1e-6 * (1.0 + t.p[0].len());
+            let edges: Vec<(Vec3, Vec3)> = scene
+                .segs
+                .iter()
+                .filter(|s| s.solid == Some(t.solid) && (s.a - t.p[0]).dot(t.n).abs() < eps && (s.b - t.p[0]).dot(t.n).abs() < eps)
+                .map(|s| (s.a, s.b))
+                .collect();
+            Some(SubHit::Face(edges))
+        }
+    }
+}
+
 /// The height on the vertical line through `base` nearest the line of sight through `at`.
 fn vertical_z(pr: &Proj, v: &View3d, at: Pos2, base: Vec2) -> Option<f64> {
     let (x, y) = v.axes();
@@ -1531,6 +1623,34 @@ mod tests {
         // Looking straight down there is no height to point at.
         let top = View3d::new(Vec3::new(0.0, 0.0, -1.0), Vec2::ZERO, 40.0, VisualStyle::Hidden).unwrap();
         assert!(vertical_z(&Proj::new(&top, rect), &top, pos2(10.0, 10.0), base).is_none());
+    }
+
+    #[test]
+    fn the_cursor_finds_the_edge_or_face_of_a_solid() {
+        let mut s = draftcraft_engine::Session::new();
+        s.new_drawing(false);
+        s.execute("box", &serde_json::json!({"corner1": [0, 0], "corner2": [10, 10], "height": 10})).unwrap();
+        let st = s.state().unwrap();
+        let scene = Scene::build(&st.doc, (st.uid, st.revision));
+        let rect = Rect::from_min_size(pos2(0.0, 0.0), egui::vec2(800.0, 600.0));
+        let v = View3d::new(Vec3::new(-1.0, 1.0, -1.0), Vec2::new(0.0, 5.0), 40.0, VisualStyle::Hidden).unwrap().fitted(&st.doc, 800.0 / 600.0);
+        let pr = Proj::new(&v, rect);
+        let occ = Occluders::new(&scene, &pr, rect, 1e-5);
+        // Near the middle of the top front edge (10,0,10)-(10,10,10) wherever it shows.
+        let mid = Vec3::new(10.0, 5.0, 10.0);
+        let near = pr.screen(mid) + egui::vec2(2.0, 1.0);
+        match sub_hit(&scene, Some(&occ), &pr, near, SubObject::Edge) {
+            Some(SubHit::Edge(a, b, q)) => assert!((q - a).cross(b - a).len() < 1e-6 && (q - mid).len() < 1.5, "{a:?} {b:?} {q:?}"),
+            _ => panic!("no edge under the cursor"),
+        }
+        // Far from every edge there is none.
+        assert!(sub_hit(&scene, Some(&occ), &pr, pos2(5.0, 5.0), SubObject::Edge).is_none());
+        // The top face lights its four edges.
+        let top = pr.screen(Vec3::new(5.0, 5.0, 10.0));
+        match sub_hit(&scene, Some(&occ), &pr, top, SubObject::Face) {
+            Some(SubHit::Face(e)) => assert_eq!(e.len(), 4),
+            _ => panic!("no face under the cursor"),
+        }
     }
 
     #[test]
