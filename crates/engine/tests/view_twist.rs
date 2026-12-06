@@ -191,3 +191,35 @@ fn view_save_and_restore_keep_the_twist() {
     s.execute("view.set", &json!({ "center": [0, 0], "height": 5, "twist": 15 })).unwrap();
     assert!(near(twist_deg(&s), 15.0));
 }
+
+/// Several 3D viewports: VPORTS in a 3D view gives every tile that view; each tile then keeps its
+/// own 3D view (or plan view), and making a tile current shows it.
+#[cfg(feature = "solids")]
+#[test]
+fn each_tile_keeps_its_own_3d_view() {
+    let mut s = session();
+    s.execute("vpoint", &json!({ "view": "swiso" })).unwrap();
+    let iso = s.view3d().expect("a 3D view");
+    s.execute("-vports", &json!({ "option": "2", "arrangement": "vertical" })).unwrap();
+    let tiles = s.model_tiles();
+    assert_eq!(tiles.len(), 2);
+    assert!(tiles.iter().all(|t| t.view3d.is_some_and(|v| v.dir == iso.dir)), "both tiles start in the 3D view");
+    // The other tile goes to a front view, then to its plan view.
+    let first = tiles.iter().position(|t| t.active).unwrap();
+    s.activate_tile(1 - first).unwrap();
+    s.execute("vpoint", &json!({ "view": "front" })).unwrap();
+    let front = s.view3d().expect("front");
+    assert!(front.dir != iso.dir);
+    let tiles = s.model_tiles();
+    assert!(tiles[first].view3d.is_some_and(|v| v.dir == iso.dir), "the first tile kept its view");
+    assert!(tiles[1 - first].view3d.is_some_and(|v| v.dir == front.dir));
+    s.execute("plan", &json!({})).unwrap();
+    assert!(s.view3d().is_none());
+    // Back to the first tile: its 3D view again; the other shows its plan view.
+    s.activate_tile(first).unwrap();
+    assert!(s.view3d().is_some_and(|v| v.dir == iso.dir));
+    assert!(s.model_tiles()[1 - first].view3d.is_none());
+    // Back to one viewport: the current tile's view stays.
+    s.execute("-vports", &json!({ "option": "single" })).unwrap();
+    assert!(s.model_tiles().is_empty() && s.view3d().is_some_and(|v| v.dir == iso.dir));
+}

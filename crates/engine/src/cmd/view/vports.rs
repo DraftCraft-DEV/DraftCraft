@@ -120,8 +120,7 @@ fn live(st: &DocState, px: (f64, f64)) -> (Vec<VportTile>, usize) {
         return (vec![VportTile { min: Vec2::ZERO, max: Vec2::new(1.0, 1.0), center: now.center, height: now.height, aspect, twist: now.twist }], 0);
     };
     let mut tiles = cfg.tiles.clone();
-    let synced =
-        st.tiles.rects.len() == tiles.len() && st.tiles.views.len() == tiles.len() && st.tiles.rects.iter().zip(&tiles).all(|(r, t)| *r == rect(t));
+    let synced = synced(st, &tiles);
     let active = if synced { st.tiles.active.min(tiles.len() - 1) } else { 0 };
     if synced {
         for (t, v) in tiles.iter_mut().zip(&st.tiles.views) {
@@ -142,6 +141,22 @@ fn live(st: &DocState, px: (f64, f64)) -> (Vec<VportTile>, usize) {
     (tiles, active)
 }
 
+/// The session's tile views belong to `tiles` (the drawing's tiles have not changed since).
+fn synced(st: &DocState, tiles: &[VportTile]) -> bool {
+    st.tiles.rects.len() == tiles.len() && st.tiles.views.len() == tiles.len() && st.tiles.rects.iter().zip(tiles).all(|(r, t)| *r == rect(t))
+}
+
+/// Each of `tiles`' 3D views as they are now: the current one's is the drawing's 3D view; the
+/// others' are kept with the tiles (none when the tiles have just changed by undo or a file).
+#[cfg(feature = "solids")]
+fn live3d(st: &DocState, tiles: &[VportTile], active: usize) -> Vec<Option<crate::view3d::View3d>> {
+    let mut out = if synced(st, tiles) && st.tiles.views3d.len() == tiles.len() { st.tiles.views3d.clone() } else { vec![None; tiles.len()] };
+    if let Some(v) = out.get_mut(active) {
+        *v = st.view3d;
+    }
+    out
+}
+
 /// Show `tiles` with tile `current` current: the drawing's `*Active` configuration (one undo
 /// step with the command) and the session's views.
 fn apply(s: &mut Session, mut tiles: Vec<VportTile>, current: usize) -> Result<()> {
@@ -155,7 +170,14 @@ fn apply(s: &mut Session, mut tiles: Vec<VportTile>, current: usize) -> Result<(
     d.vports.retain(|c| !c.is_active());
     if tiles.len() > 1 {
         d.vports.insert(0, VportConfig { name: VportConfig::ACTIVE.into(), tiles: tiles.clone() });
-        st.tiles = ModelTiles { rects: tiles.iter().map(rect).collect(), views: tiles.iter().map(view_of).collect(), active: 0 };
+        st.tiles = ModelTiles {
+            rects: tiles.iter().map(rect).collect(),
+            views: tiles.iter().map(view_of).collect(),
+            // Every new tile shows the 3D view the drawing shows, as AutoCAD's VPORTS does.
+            #[cfg(feature = "solids")]
+            views3d: vec![st.view3d; tiles.len()],
+            active: 0,
+        };
     } else {
         st.tiles = ModelTiles::default();
     }
@@ -455,7 +477,20 @@ impl Session {
             return Vec::new();
         }
         let (tiles, active) = live(st, self.viewport_px);
-        tiles.iter().enumerate().map(|(i, t)| ModelTile { min: t.min, max: t.max, view: view_of(t), active: i == active }).collect()
+        #[cfg(feature = "solids")]
+        let views3d = live3d(st, &tiles, active);
+        tiles
+            .iter()
+            .enumerate()
+            .map(|(i, t)| ModelTile {
+                min: t.min,
+                max: t.max,
+                view: view_of(t),
+                #[cfg(feature = "solids")]
+                view3d: views3d.get(i).copied().flatten(),
+                active: i == active,
+            })
+            .collect()
     }
 
     /// Make tile `index` (from 0, in [`Session::model_tiles`] order) the current one: the views
@@ -468,8 +503,21 @@ impl Session {
         if index == active {
             return Ok(());
         }
+        #[cfg(feature = "solids")]
+        let views3d = live3d(self.state()?, &tiles, active);
         let st = self.state_mut()?;
-        st.tiles = ModelTiles { rects: tiles.iter().map(rect).collect(), views: tiles.iter().map(view_of).collect(), active: index };
+        // Each tile keeps its own 3D view: the one made current shows it.
+        #[cfg(feature = "solids")]
+        {
+            st.view3d = views3d.get(index).copied().flatten();
+        }
+        st.tiles = ModelTiles {
+            rects: tiles.iter().map(rect).collect(),
+            views: tiles.iter().map(view_of).collect(),
+            #[cfg(feature = "solids")]
+            views3d,
+            active: index,
+        };
         if let Some(t) = tiles.get(index) {
             st.set_view_quiet(view_of(t));
         }
