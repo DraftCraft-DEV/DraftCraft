@@ -912,3 +912,24 @@ fn ucs_list_shows_far_axes_and_unusable_records() {
     let text = list(&mut s, "BROKEN");
     assert!(text.contains("BROKEN") && !text.contains("(none)"), "{text}");
 }
+
+#[test]
+fn plan_looks_at_the_current_ucs_from_its_z_with_its_y_up() {
+    let mut s = session();
+    // World UCS: the plan view, as before.
+    s.execute("vpoint", &json!({"view": "swiso"})).unwrap();
+    s.execute("plan", &json!({})).unwrap();
+    assert!(s.view3d().is_none());
+    // A UCS standing on the XZ plane (turned 90 degrees about X): seen from -Y... its +Z, Y up.
+    s.execute("ucs", &json!({"option": "x", "angle": 90})).unwrap();
+    let r = s.execute("plan", &json!({})).unwrap();
+    let v = s.view3d().expect("a tilted UCS has a 3D plan view");
+    let f = s.ucs();
+    assert!(near3(v.dir, -f.z()), "{r}");
+    let (_, up) = v.axes();
+    assert!(near3(up, f.y), "{up:?} vs {:?}", f.y);
+    // Option World goes back to the drawing's plan view.
+    s.execute("plan", &json!({"option": "world"})).unwrap();
+    assert!(s.view3d().is_none());
+    assert!(s.execute("plan", &json!({"option": "sideways"})).is_err());
+}

@@ -90,6 +90,8 @@ pub struct View3d {
     /// How much of the view plane the screen shows, top to bottom, in drawing units.
     pub height: f64,
     pub style: VisualStyle,
+    /// What screen up is made from: the drawing's Z (the usual), or the UCS's Y in the plan view of a UCS.
+    pub up: Vec3,
 }
 
 /// The steepest a view can look (degrees from the XY plane), so up stays defined.
@@ -97,10 +99,16 @@ const MAX_ELEVATION: f64 = 90.0;
 
 impl View3d {
     /// A view looking along `dir`; `None` for a direction that is no direction.
+    /// The same view with screen up made from `up` (when it is no direction along the view).
+    pub fn with_up(self, up: Vec3) -> View3d {
+        let u = up.normalized();
+        if u.is_finite() && u.len() > 0.5 { View3d { up: u, ..self } } else { self }
+    }
+
     pub fn new(dir: Vec3, center: Vec2, height: f64, style: VisualStyle) -> Option<View3d> {
         let d = dir.normalized();
         let usable = d.is_finite() && d.len() > 0.5 && center.is_finite() && height.is_finite() && height > 1e-12;
-        usable.then_some(View3d { dir: d, center, height, style })
+        usable.then_some(View3d { dir: d, center, height, style, up: Vec3::Z })
     }
 
     /// The view plane's axes in the drawing: screen right and screen up. Up is the drawing's Z
@@ -108,7 +116,10 @@ impl View3d {
     /// view is the plan view.
     pub fn axes(&self) -> (Vec3, Vec3) {
         let d = self.dir;
-        let mut up = Vec3::Z - d * d.dot(Vec3::Z);
+        let mut up = self.up - d * d.dot(self.up);
+        if up.len() < 1e-9 {
+            up = Vec3::Z - d * d.dot(Vec3::Z);
+        }
         if up.len() < 1e-9 {
             up = Vec3::Y;
         }

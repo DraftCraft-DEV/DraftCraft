@@ -22,6 +22,7 @@ How to write it (see AGENTS.md):
 - The 3D view's navigation bar has a Pan hand like the plan view's: press it, drag with the left button to pan, press it again (or Escape) to put it down.
 - In a 3D view, a running command's rubber band and preview (the line being drawn, the box being sized) now follow the cursor, as they do in the plan view.
 - In a 3D view, the axes in the corner follow the current UCS, so a tilted UCS shows which way its X, Y and Z point; a W marks the World UCS.
+- PLAN now looks at the current UCS: with a tilted or turned UCS it shows the drawing from the UCS's +Z with its Y up the screen (PLAN World goes back to the usual plan view).
 - LIST shows a 3D solid's faces, edges, volume and bounding box, and the Properties data carries its faces, edges and volume.
 
 ### Fixed
