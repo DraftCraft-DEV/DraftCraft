@@ -908,7 +908,19 @@ fn painted(
     selected: &std::collections::HashSet<Handle>,
     highlight: Color32,
 ) -> Painted {
-    let id = egui::Id::unique("draftcraft-view3d-painted");
+    painted_in(ctx, egui::Id::unique("draftcraft-view3d-painted"), scene, key, pr, selected, highlight)
+}
+
+/// [`painted`], kept under `id`: one for the drawing area, one for each other 3D viewport.
+fn painted_in(
+    ctx: &egui::Context,
+    id: egui::Id,
+    scene: &Scene,
+    key: &PaintKey,
+    pr: &Proj,
+    selected: &std::collections::HashSet<Handle>,
+    highlight: Color32,
+) -> Painted {
     if let Some(p) = ctx.data(|d| d.get_temp::<Painted>(id)).filter(|p| p.key == *key) {
         return p;
     }
@@ -916,6 +928,25 @@ fn painted(
     let p = Painted { key: key.clone(), shapes: Arc::new(shapes), occ: occ.map(Arc::new) };
     ctx.data_mut(|d| d.insert_temp(id, p.clone()));
     p
+}
+
+/// A 3D viewport other than the current one (VPORTS, tile `index`): the model in its view `v`,
+/// with the selection, its UCS icon and its label; nothing in it takes input but the click that
+/// makes it current.
+pub(super) fn paint_tile(app: &CadApp, ui: &egui::Ui, rect: Rect, v: &View3d, index: usize) {
+    let t = Tokens::get();
+    let painter = ui.painter_at(rect);
+    painter.rect_filled(rect, 0.0, t.canvas);
+    let Some(scene) = scene(app, ui.ctx()) else { return };
+    let pr = Proj::new(v, rect);
+    let selected: std::collections::HashSet<Handle> = app.session.state().map(|s| s.selection.iter().copied().collect()).unwrap_or_default();
+    let highlight = Color32::from_rgb(0x4d, 0xa3, 0xff);
+    let key = PaintKey { scene: scene.key, view: *v, rect, selection: selection_key(&selected), bg: t.canvas };
+    let id = egui::Id::unique("draftcraft-view3d-tile").with(index);
+    let painted = painted_in(ui.ctx(), id, &scene, &key, &pr, &selected, highlight);
+    painter.extend(painted.shapes.iter().cloned());
+    draw_axes(&painter, &pr, rect, t.text, &app.session.ucs());
+    super::view3d_overlay::label(&painter, rect, v);
 }
 
 /// Most extra pieces the faces are cut into for painting, over the whole view.

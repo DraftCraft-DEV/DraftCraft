@@ -246,6 +246,15 @@ pub(super) fn covers(app: &CadApp, rect: Rect, v: &View3d, p: Pos2) -> bool {
 }
 
 /// `[-][view][style]` at the top left, each bracket a menu.
+/// The label of a 3D viewport that is not the current one, `[-][SE Isometric][Realistic]`, as
+/// plain text (its menus open once it is made current).
+pub(super) fn label(p: &egui::Painter, rect: Rect, v: &View3d) {
+    let t = Tokens::get();
+    let view = preset_of(v.dir).map_or_else(|| crate::tl!("Custom View").to_string(), |(_, l)| crate::i18n::t(l).to_string());
+    let text = format!("[-][{view}][{}]", crate::i18n::t(v.style.label()));
+    p.text(pos2(rect.left() + 9.0, rect.top() + 7.0), egui::Align2::LEFT_TOP, text, crate::theme::small(), t.text_dim);
+}
+
 fn viewport_controls(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, v: &View3d) {
     let t = Tokens::get();
     let font = crate::theme::small();
