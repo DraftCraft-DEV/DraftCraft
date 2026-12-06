@@ -642,7 +642,9 @@ pub(super) fn show(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, resp: &egui:
         super::view3d_overlay::set_pan_tool(ui.ctx(), false);
     }
     let hand = super::view3d_overlay::pan_tool(ui.ctx());
-    let orbiting_cmd = app.session.running.as_ref().is_some_and(|r| r.id == "3dorbit");
+    let running = app.session.running.as_ref().map(|r| r.id.as_str());
+    let free_cmd = running == Some("3dforbit");
+    let orbiting_cmd = free_cmd || running == Some("3dorbit");
     let pr = Proj::new(&v, rect);
     if inside {
         let steps = f64::from(scroll.y) / 50.0;
@@ -656,7 +658,10 @@ pub(super) fn show(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, resp: &egui:
         let drag = egui::Vec2::new(delta.x, delta.y);
         if drag != egui::Vec2::ZERO {
             if (middle && mods.shift) || (orbiting_cmd && primary_down && resp.dragged()) {
-                if let Some(o) = orbit(ui.ctx(), &v, -f64::from(drag.x) * ORBIT_PER_POINT, f64::from(drag.y) * ORBIT_PER_POINT) {
+                let (dx, dy) = (f64::from(drag.x) * ORBIT_PER_POINT, f64::from(drag.y) * ORBIT_PER_POINT);
+                // Free: the 3DFORBIT command, or Shift+Ctrl with the middle button.
+                let o = if free_cmd || mods.ctrl { free_orbit(ui.ctx(), &v, -dx, -dy) } else { orbit(ui.ctx(), &v, -dx, dy) };
+                if let Some(o) = o {
                     v = o;
                 }
             } else if (middle || (hand && primary_down && resp.dragged()))
@@ -1070,6 +1075,15 @@ pub(super) fn orbit(ctx: &egui::Context, v: &View3d, azimuth: f64, elevation: f6
     match kept.or_else(|| v.on_xy(v.center).map(|p| p.to3(0.0))) {
         Some(p) => v.orbited_about(azimuth, elevation, p),
         None => v.orbited(azimuth, elevation),
+    }
+}
+
+/// `v` turned freely by `yaw` and `pitch` degrees about the middle of the model.
+fn free_orbit(ctx: &egui::Context, v: &View3d, yaw: f64, pitch: f64) -> Option<View3d> {
+    let kept: Option<Vec3> = ctx.data(|d| d.get_temp(pivot_id()));
+    match kept.or_else(|| v.on_xy(v.center).map(|p| p.to3(0.0))) {
+        Some(p) => v.free_orbited_about(yaw, pitch, p),
+        None => v.free_orbited(yaw, pitch),
     }
 }
 
