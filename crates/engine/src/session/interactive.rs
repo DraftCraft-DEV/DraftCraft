@@ -94,7 +94,7 @@ impl Session {
                     // Drawn in a tilted UCS; or, with Dynamic UCS on, on whichever face the cursor is over.
                     // Modified in a tilted UCS (not with Dynamic UCS: the objects are already there).
                     let draws = cmd::DRAW_ON_UCS.contains(&spec.id) && self.in_3d_view();
-                    let edits = cmd::EDIT_IN_UCS.contains(&spec.id) && self.in_3d_view();
+                    let edits = (cmd::EDIT_IN_UCS.contains(&spec.id) || cmd::FLAT_IN_UCS.contains(&spec.id)) && self.in_3d_view();
                     let tilted = !self.ucs().is_planar();
                     self.ucs_run = (draws && (tilted || self.settings.ducs) || edits && tilted).then(|| self.ucs());
                     self.ucs_run_locked = false;
@@ -314,6 +314,8 @@ impl Session {
     pub(crate) fn feed(&mut self, input: Option<Input>) -> Result<()> {
         let base = if matches!(input, Some(Input::Point(_))) { self.current_prompt().and_then(|p| p.base) } else { None };
         let Some(mut run) = self.running.take() else { return Ok(()) };
+        // In a tilted UCS, a command that works in the plane works in the UCS's coordinates.
+        let flat = if matches!(input, Some(Input::Cancel)) { None } else { self.flatten_for_step(&run.id) };
         let step = match input {
             Some(Input::Cancel) => {
                 run.machine.cancelled(self);
@@ -343,6 +345,10 @@ impl Session {
                 self.point_mods.clear();
                 run.machine.begin(self)
             }
+        };
+        let step = match flat.map(|f| self.unflatten_after_step(f, &run.id)) {
+            Some(Err(e)) => Err(e),
+            _ => step,
         };
         // Redraw what the command has added so far (LINE adds a segment per point), not only when it ends.
         if let Ok(st) = self.state_mut()
@@ -566,6 +572,9 @@ impl Session {
     /// ([`Interactive::preview_objects`]), then the rubber band with the current properties, in
     /// the grip blue over such objects (so it shows over their fills, whatever their colour).
     pub fn preview(&self, cursor: Vec2) -> Vec<Entity> {
+        if self.flat_run() {
+            return Vec::new();
+        }
         let mut common = self.current_common();
         let (kinds, mut out) = match (self.lisp_preview(cursor), &self.running) {
             (Some(k), _) => (k, Vec::new()),
@@ -599,6 +608,9 @@ impl Session {
     /// The active command's preview as a transform of existing objects (see
     /// [`Interactive::drag`]), with its extra rubber-band geometry as entities.
     pub fn drag(&self, cursor: Vec2) -> Option<(Drag, Vec<Entity>)> {
+        if self.flat_run() {
+            return None;
+        }
         let r = self.running.as_ref()?;
         let d = r.machine.drag(self, cursor)?;
         let common = self.current_common();

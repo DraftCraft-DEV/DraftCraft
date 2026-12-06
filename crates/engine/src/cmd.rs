@@ -262,6 +262,11 @@ pub const DRAW_ON_UCS: &[&str] = &["line", "pline", "circle", "arc", "ellipse", 
 /// work out there is applied to the objects in world coordinates ([`Session::in_run_ucs`]).
 pub const EDIT_IN_UCS: &[&str] = &["move", "copy", "rotate", "scale", "mirror"];
 
+/// The modify commands that work on objects in the plane, which in a tilted UCS in a 3D view
+/// work in the UCS's own coordinates step by step: the objects parallel to the UCS are taken
+/// into it while a step runs and put back after it (`flat.rs`).
+pub const FLAT_IN_UCS: &[&str] = &["offset", "trim", "extend", "fillet", "chamfer", "stretch", "break", "lengthen", "join"];
+
 /// Resolve a typed name or alias (AutoCAD-style short names such as `L`, `C`, `PL`) to an id.
 /// Command names win; the user's aliases (ALIASEDIT, REINIT) come before the built-in ones.
 pub fn resolve_alias(name: &str) -> String {

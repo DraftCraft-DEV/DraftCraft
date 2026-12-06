@@ -15,6 +15,7 @@ How to write it (see AGENTS.md):
 - ACIS files: ACISIN (Insert ▸ ACIS File, or the ACIS File button on Insert ▸ Import) brings the solids of a .sat or .sab file into the drawing at its units, and ACISOUT (File ▸ Export ACIS, or Output ▸ Export ACIS) writes the selected 3D solids, or all of them, as a .sab (binary) or .sat (text) file. OPEN, IMPORT and EXPORT take .sat and .sab too.
 
 ### Improved
+- In a 3D view with a tilted UCS, OFFSET, TRIM, EXTEND, FILLET, CHAMFER, STRETCH, BREAK, LENGTHEN and JOIN work on the objects in the UCS plane, with points picked on that plane; TRIM and EXTEND see edges parallel to it projected onto it, as AutoCAD does.
 - Each model viewport's 3D view (its direction, visual style, perspective and lens) is saved in the drawing, DXF and DWG, and shown again when the drawing is opened; a viewport configuration saved with VPORTS keeps its 3D views too.
 - UCS X, Y, ZAxis and Face tilt the UCS out of the XY plane (Face: click a solid's face). A tilted UCS can be saved, restored and moved with UCS Origin and 3 Point.
 - The 3D tools are on the ribbon in 2D Drafting too: the Solid and Visualize tabs sit right after Home, so you no longer have to switch to the 3D Modeling workspace to make a box or turn the view.

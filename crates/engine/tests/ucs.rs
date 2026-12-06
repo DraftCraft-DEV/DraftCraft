@@ -1116,3 +1116,80 @@ fn modify_commands_with_a_level_ucs_are_as_before() {
     let (_, b) = solid_line_ends(&s);
     assert!(near3(b, Vec3::new(0.0, 10.0, 0.0)), "{b:?}");
 }
+
+/// Every line's ends in world coordinates, in the order drawn.
+#[cfg(feature = "solids")]
+fn line_ends(s: &Session) -> Vec<(Vec3, Vec3)> {
+    s.doc().unwrap().model.iter().filter_map(|e| if let EntityKind::Line(l) = &e.kind { Some((l.a, l.b)) } else { None }).collect()
+}
+
+#[cfg(feature = "solids")]
+#[test]
+fn trim_stretch_offset_extend_and_fillet_work_on_a_tilted_ucs_plane() {
+    let mut s = session();
+    s.execute("vpoint", &json!({"view": "swiso"})).unwrap();
+    // The UCS plane is the world XZ plane: UCS X is world X, UCS Y is world Z. Seen from above,
+    // the upright line is a point: only in the UCS do the two lines cross.
+    s.execute("ucs", &json!({"option": "x", "angle": 90})).unwrap();
+    typed(&mut s, &["line", "0,2", "10,2", ""]);
+    typed(&mut s, &["line", "5,-5", "5,5", ""]);
+    let upright = *line_ends(&s).last().unwrap();
+    // TRIM the first line's right half at the upright one.
+    typed(&mut s, &["trim", "8,2", ""]);
+    let l = line_ends(&s);
+    assert_eq!(l.len(), 2, "{l:?}");
+    assert!(near3(l[0].0, Vec3::new(0.0, 0.0, 2.0)) && near3(l[0].1, Vec3::new(5.0, 0.0, 2.0)), "trim: {l:?}");
+    assert_eq!(l[1], upright, "the cutting edge is left exactly as it was");
+    // STRETCH its end 2 along UCS X.
+    typed(&mut s, &["stretch", "6,3", "4,1", "", "0,0", "2,0"]);
+    let l = line_ends(&s);
+    assert!(near3(l[0].1, Vec3::new(7.0, 0.0, 2.0)), "stretch: {l:?}");
+    assert_eq!(l[1], upright);
+    // OFFSET it 1 up the UCS Y axis: world Z 3.
+    typed(&mut s, &["offset", "1", "2,2", "2,5", ""]);
+    let l = line_ends(&s);
+    let off = *l.last().unwrap();
+    assert!(near3(off.0, Vec3::new(0.0, 0.0, 3.0)) && near3(off.1, Vec3::new(7.0, 0.0, 3.0)), "offset: {l:?}");
+    // EXTEND a short line along UCS Y -2 to the upright one.
+    typed(&mut s, &["line", "-3,-2", "0,-2", ""]);
+    typed(&mut s, &["extend", "-1,-2", ""]);
+    let l = line_ends(&s);
+    let ext = *l.last().unwrap();
+    assert!(near3(ext.0, Vec3::new(-3.0, 0.0, -2.0)) && near3(ext.1, Vec3::new(5.0, 0.0, -2.0)), "extend: {l:?}");
+    // FILLET (radius 0) the offset line and the upright one into a corner at UCS 5,3.
+    typed(&mut s, &["fillet", "r", "0", "6,3", "5,4"]);
+    let l = line_ends(&s);
+    let has = |p: Vec3| l.iter().any(|(a, b)| near3(*a, p) || near3(*b, p));
+    assert!(has(Vec3::new(5.0, 0.0, 3.0)), "fillet: {l:?}");
+    // Everything stayed on the UCS plane.
+    assert!(l.iter().all(|(a, b)| a.y.abs() < 1e-9 && b.y.abs() < 1e-9), "{l:?}");
+    // Between steps such a command shows no preview (it would be worked out in the world).
+    typed(&mut s, &["stretch", "6,3", "4,1", "", "0,0"]);
+    let cursor = Vec2::new(3.0, 0.0);
+    assert!(s.preview(cursor).is_empty() && s.drag(cursor).is_none());
+    s.input(draftcraft_engine::Input::Cancel).unwrap();
+    // One undo takes the fillet back, with nothing left in UCS coordinates.
+    s.execute("u", &json!({})).unwrap();
+    let l = line_ends(&s);
+    assert!(l.iter().all(|(a, b)| a.y.abs() < 1e-9 && b.y.abs() < 1e-9), "{l:?}");
+}
+
+#[cfg(feature = "solids")]
+#[test]
+fn objects_across_a_tilted_ucs_take_no_part_and_stay_as_they_were() {
+    let mut s = session();
+    s.execute("vpoint", &json!({"view": "swiso"})).unwrap();
+    // A circle in the plan, across the UCS plane (world XZ), and text.
+    s.execute("circle", &json!({"center": [5, 0], "radius": 3})).unwrap();
+    s.execute("text", &json!({"text": "Plan", "at": [0, 0], "height": 1})).unwrap();
+    let before: Vec<_> = s.doc().unwrap().model.iter().cloned().collect();
+    s.execute("ucs", &json!({"option": "x", "angle": 90})).unwrap();
+    // A line through two points of the circle: the circle, seen across the plane, cuts nothing.
+    typed(&mut s, &["line", "0,0", "10,0", ""]);
+    typed(&mut s, &["trim", "9,0", ""]);
+    let after: Vec<_> = s.doc().unwrap().model.iter().cloned().collect();
+    // The circle and the text are the very same objects, in the same order.
+    assert!(after.len() >= 2 && before.iter().zip(&after).all(|(a, b)| std::sync::Arc::ptr_eq(a, b)), "unchanged");
+    let l = line_ends(&s);
+    assert!(l.iter().all(|(a, b)| !near3(*a, Vec3::new(8.0, 0.0, 0.0)) && !near3(*b, Vec3::new(8.0, 0.0, 0.0))), "{l:?}");
+}
