@@ -99,6 +99,10 @@ pub struct Prompt {
     /// pointer boxes.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub distance: bool,
+    /// The prompt asks for a height above the last point (a solid's height): in a 3D view the
+    /// cursor's height there is the answer, entered as a number ([`Input::Text`]).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub vertical: bool,
     /// The prompt picks one object whatever it says: an AutoLISP `entsel`/`nentsel`, whose message
     /// the routine writes, so it cannot be read for the word "Select" (#1598).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
@@ -176,6 +180,11 @@ impl Prompt {
     /// Asks for a distance from the base (the `distance` field).
     pub fn distance(mut self) -> Self {
         self.distance = true;
+        self
+    }
+    /// Asks for a height above the last point (the `vertical` field).
+    pub fn vertical(mut self) -> Self {
+        self.vertical = true;
         self
     }
     /// Accept deferred tangent/perpendicular snaps (the `deferred` field).

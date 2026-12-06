@@ -74,6 +74,7 @@ every 3D pull request**: add the PR to the log, move finished items out of "Left
 | next | 3D interface plan, step 14: PLAN looks at the current UCS (option World for the plan view); the 3D view gains an `up` direction |
 | next | 3D interface plan, step 15: drawing on a tilted UCS in a 3D view (LINE, CIRCLE, ARC, ELLIPSE, POINT, RECTANG, POLYGON run in the UCS's own coordinates and what they add is moved onto its plane; PLINE and the modify commands are still to do) |
 | next | 3D interface plan, step 16: Dynamic UCS (F6, UCSDETECT): the solid face under the cursor is the drawing plane until the first point |
+| next | 3D interface plan, step 17: the height of a box, wedge, cylinder or cone is pointed at in the 3D view (a vertical gizmo and ghost footprint) |
 | next | 3D interface plan, step 10: orbit about the model's middle, not the drawing origin (E5 in part; the typed 3DORBIT angles and an orbit about the selection are still to do) |
 | next | 3D interface plan, step 9: a Pan hand on the 3D navigation bar |
 | next | 3D interface plan, step 8: LIST and properties describe a solid (D3, D5 in part; the palette's editable primitive sizes need A8) |

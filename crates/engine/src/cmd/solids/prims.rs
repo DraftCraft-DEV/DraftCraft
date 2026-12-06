@@ -209,8 +209,11 @@ impl Interactive for PrimM {
                     let p = Prompt::new(if self.diameter { "Specify tube diameter" } else { "Specify tube radius" }, Accept::POINT_OR_NUMBER);
                     if self.diameter { p } else { p.kw(&["Diameter"]) }
                 }
-                Kind::Cone => Prompt::new("Specify height", Accept::POINT_OR_NUMBER).kw(&["Top radius"]).base_opt(self.first).distance(),
-                _ => Prompt::new("Specify height", Accept::POINT_OR_NUMBER).base(if self.corners() { b } else { self.first.unwrap_or(b) }).distance(),
+                Kind::Cone => Prompt::new("Specify height", Accept::POINT_OR_NUMBER).kw(&["Top radius"]).base_opt(self.first).distance().vertical(),
+                _ => Prompt::new("Specify height", Accept::POINT_OR_NUMBER)
+                    .base(if self.corners() { b } else { self.first.unwrap_or(b) })
+                    .distance()
+                    .vertical(),
             },
         }
     }
