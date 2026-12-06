@@ -92,6 +92,10 @@ pub fn specs() -> Vec<CommandSpec> {
             .params("{yaw?: degrees about screen up, pitch?: degrees about screen right} → {direction, style}: turns the 3D view with no stop at the poles (the model can be turned over); in the drawing area, drag to orbit")
             .noundo()
             .interactive(|_| Ok(Box::new(OrbitM { free: true }))),
+        CommandSpec::new("perspective", "Perspective", run_perspective)
+            .menu(&["View", "3D Views", "Perspective"])
+            .params("{on?: bool} → {perspective, direction, style}: the 3D view in perspective (on) or parallel (off); without `on` it switches")
+            .noundo(),
         CommandSpec::new("plan", "Plan View", run_plan)
             .menu(&["View", "3D Views", "Plan View"])
             .params("{option?: \"current\" (default)|\"world\"} → {} or {direction, style}: the plan view of the current UCS (a tilted or turned UCS is seen from its +Z, its Y up the screen); world: back to the plan view of model space")
@@ -161,6 +165,7 @@ fn run_vpoint(s: &mut Session, p: &Value) -> Result<Value> {
 fn set_direction(s: &mut Session, cmd: &str, dir: Vec3, fit: bool) -> Result<Value> {
     let base = current_or_top(s, None)?;
     let v = View3d::new(dir, base.center, base.height, base.style).ok_or_else(|| bad(cmd, "the viewpoint can't be the origin"))?;
+    let v = View3d { perspective: base.perspective, focus: base.focus, ..v };
     let v = if fit { v.fitted(s.doc()?, aspect(s)) } else { v };
     s.set_view3d(Some(v));
     Ok(reply(&v))
@@ -175,6 +180,16 @@ fn run_orbit(s: &mut Session, p: &Value) -> Result<Value> {
     let v = current_or_top(s, None)?.orbited(az, el).ok_or_else(|| bad("3dorbit", "that orbit leaves no view"))?;
     s.set_view3d(Some(v));
     Ok(reply(&v))
+}
+
+fn run_perspective(s: &mut Session, p: &Value) -> Result<Value> {
+    let base = current_or_top(s, None)?;
+    let on = p.get("on").and_then(Value::as_bool).unwrap_or(!base.perspective);
+    let v = base.with_perspective(on, s.doc()?);
+    s.set_view3d(Some(v));
+    let mut r = reply(&v);
+    r["perspective"] = json!(on);
+    Ok(r)
 }
 
 fn run_forbit(s: &mut Session, p: &Value) -> Result<Value> {

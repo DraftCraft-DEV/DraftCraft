@@ -194,8 +194,16 @@ pub(crate) const DOWN: Vec3 = Vec3 { x: 0.0, y: 0.0, z: -1.0 };
 /// typed Z) and the current view's direction, straight down in plan. In a 3D view a click is
 /// the point of the XY plane seen there, so the line passes through what was clicked.
 pub(crate) fn sight(s: &Session, p: Vec2) -> (Vec3, Vec3) {
-    let dir = s.view3d().map_or(DOWN, |v| v.dir);
-    (p.to3(s.point_z.unwrap_or(0.0)), dir)
+    let at = p.to3(s.point_z.unwrap_or(0.0));
+    let dir = match s.view3d() {
+        // In perspective the line of sight runs from the eye through the point.
+        Some(v) => match v.camera() {
+            Some(c) if (at - c.eye).len() > 1e-9 => (at - c.eye).normalized(),
+            _ => v.dir,
+        },
+        None => DOWN,
+    };
+    (at, dir)
 }
 
 /// The solid face seen at `p` in the current view: the point on it and its normal turned toward

@@ -214,6 +214,8 @@ pub enum Icon {
     /// 3DOSNAP: 3D object snaps.
     Osnap3d,
     Ducs,
+    /// PERSPECTIVE: the 3D view in perspective or parallel projection.
+    Perspective,
     /// NC1OUT: a steel plate written for a cutting machine.
     Nc1Plate,
     Union,
@@ -485,6 +487,14 @@ fn paint_solid_tools(pen: &Pen<'_>, icon: Icon, b: Color32, a: Color32) {
             pen.la(12.0, 9.0, 12.0, 3.0);
             pen.la(12.0, 9.0, 18.0, 6.0);
             pen.la(12.0, 9.0, 6.0, 6.0);
+        }
+        Perspective => {
+            // A box drawn in perspective: its far face smaller, its edges running to it.
+            pen.rect(3.0, 8.0, 12.0, 12.0, b);
+            pen.poly(&[(12.0, 4.0), (21.0, 4.0), (21.0, 13.0), (12.0, 13.0)], true, a);
+            pen.la(3.0, 8.0, 12.0, 4.0);
+            pen.la(15.0, 8.0, 21.0, 4.0);
+            pen.la(15.0, 20.0, 21.0, 13.0);
         }
         Union | Subtract | Intersect => {
             let (c1, c2) = match icon {

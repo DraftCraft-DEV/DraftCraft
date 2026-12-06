@@ -471,19 +471,69 @@ struct Proj {
     center: Vec2,
     scale: f64,
     mid: Pos2,
+    /// The eye, when the view is in perspective.
+    cam: Option<draftcraft_engine::view3d::Camera>,
 }
 
 impl Proj {
     fn new(v: &View3d, rect: Rect) -> Proj {
         let (x, y) = v.axes();
-        Proj { x, y, dir: v.dir, center: v.center, scale: f64::from(rect.height()) / v.height.max(1e-12), mid: rect.center() }
+        Proj { x, y, dir: v.dir, center: v.center, scale: f64::from(rect.height()) / v.height.max(1e-12), mid: rect.center(), cam: v.camera() }
+    }
+    /// How far `p` is in front of the eye, in perspective, kept off zero.
+    fn ahead(&self, c: &draftcraft_engine::view3d::Camera, p: Vec3) -> f64 {
+        (p.dot(self.dir) - c.depth).max(c.distance * draftcraft_engine::view3d::NEAR)
     }
     fn screen(&self, p: Vec3) -> Pos2 {
-        let q = Vec2::new(p.dot(self.x), p.dot(self.y)) - self.center;
+        let mut q = Vec2::new(p.dot(self.x), p.dot(self.y)) - self.center;
+        if let Some(c) = &self.cam {
+            q = q * (c.distance / self.ahead(c, p));
+        }
         pos2(self.mid.x + (q.x * self.scale) as f32, self.mid.y - (q.y * self.scale) as f32)
     }
+    /// Larger is farther. In perspective it is minus the reciprocal of the distance ahead of the
+    /// eye, which is what varies evenly across a face on screen.
     fn depth(&self, p: Vec3) -> f64 {
-        p.dot(self.dir)
+        match &self.cam {
+            Some(c) => -1.0 / self.ahead(c, p),
+            None => p.dot(self.dir),
+        }
+    }
+    /// A depth tolerance `eps` (in drawing units) in the units of [`Proj::depth`].
+    fn depth_eps(&self, eps: f64) -> f64 {
+        self.cam.map_or(eps, |c| eps / (c.distance * c.distance))
+    }
+    /// Whether `p` is in front of the eye (always, in a parallel view).
+    fn front(&self, p: Vec3) -> bool {
+        self.cam.is_none_or(|c| p.dot(self.dir) - c.depth > c.distance * draftcraft_engine::view3d::NEAR)
+    }
+    /// Whether a face with outward normal `n` through `p` faces the viewer.
+    fn faces(&self, n: Vec3, p: Vec3) -> bool {
+        match &self.cam {
+            Some(c) => n.dot(p - c.eye) < 0.0,
+            None => n.dot(self.dir) < 0.0,
+        }
+    }
+    /// Segment `a`–`b` cut at the near plane of the eye (whole in a parallel view); `None` when
+    /// nothing of it is ahead.
+    fn clipped(&self, a: Vec3, b: Vec3) -> Option<(Vec3, Vec3)> {
+        let Some(c) = &self.cam else { return Some((a, b)) };
+        let near = c.distance * draftcraft_engine::view3d::NEAR;
+        let (da, db) = (a.dot(self.dir) - c.depth - near, b.dot(self.dir) - c.depth - near);
+        match (da > 0.0, db > 0.0) {
+            (true, true) => Some((a, b)),
+            (false, false) => None,
+            (true, false) => Some((a, a + (b - a) * (da / (da - db)))),
+            (false, true) => Some((a + (b - a) * (da / (da - db)), b)),
+        }
+    }
+    /// The line of sight through screen position `s`: its origin and unit direction.
+    fn ray(&self, s: Pos2) -> (Vec3, Vec3) {
+        let q = self.plane(s);
+        match &self.cam {
+            Some(c) => (c.eye, (self.dir * c.distance + self.x * (q.x - self.center.x) + self.y * (q.y - self.center.y)).normalized()),
+            None => (self.x * q.x + self.y * q.y, self.dir),
+        }
     }
     /// The view-plane point at screen position `s`.
     fn plane(&self, s: Pos2) -> Vec2 {
@@ -513,8 +563,8 @@ impl Occluders {
             let Ok(i) = u32::try_from(o.screen.len()) else { break };
             o.screen.push(s);
             o.depth.push(d);
-            if t.n.dot(pr.dir) >= 0.0 {
-                continue; // facing away: a closed solid's front faces hide what it hides
+            if !pr.faces(t.n, t.p[0]) || !t.p.iter().all(|p| pr.front(*p)) {
+                continue; // facing away (a closed solid's front faces hide what it hides), or behind the eye
             }
             let (lo, hi) =
                 (s.iter().fold(Pos2::new(f32::MAX, f32::MAX), |a, p| a.min(*p)), s.iter().fold(Pos2::new(f32::MIN, f32::MIN), |a, p| a.max(*p)));
@@ -744,7 +794,7 @@ pub(super) fn show(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, resp: &egui:
     let mut height = None;
     if wants_point && inside && !orbiting_cmd && !hand {
         if vertical {
-            height = hover.and_then(|at| height_gizmo(app, &painter, &pr, &v, at));
+            height = hover.and_then(|at| height_gizmo(app, &painter, &pr, at));
         } else {
             // Dynamic UCS: the face under the cursor is the drawing plane until the first point.
             if let Some(at) = hover {
@@ -806,15 +856,13 @@ pub(super) fn show(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, resp: &egui:
 fn face_point(scene: &Scene, occ: Option<&Occluders>, pr: &Proj, at: Pos2) -> Option<Vec3> {
     let (_, i) = occ?.nearest(at)?;
     let t = scene.tris.get(i as usize)?;
-    let s = t.p.map(|p| pr.screen(p));
-    let (a, b, c) = (s[0], s[1], s[2]);
-    let den = (b - a).x * (c - a).y - (b - a).y * (c - a).x;
-    if den.abs() < 1e-12 {
+    let (o, d) = pr.ray(at);
+    let dn = d.dot(t.n);
+    if dn.abs() < 1e-12 {
         return None;
     }
-    let u = ((at - a).x * (c - a).y - (at - a).y * (c - a).x) / den;
-    let w = ((b - a).x * (at - a).y - (b - a).y * (at - a).x) / den;
-    Some(t.p[0] + (t.p[1] - t.p[0]) * f64::from(u) + (t.p[2] - t.p[0]) * f64::from(w))
+    let p = o + d * ((t.p[0] - o).dot(t.n) / dn);
+    p.is_finite().then_some(p)
 }
 
 /// The 3D object snap under the cursor at `at`, if 3D snaps are on.
@@ -917,7 +965,7 @@ fn paint(
     let bg = rgb(canvas);
     let mut out: Vec<Shape> = Vec::new();
     let size = scene_size(scene);
-    let occ = v.style.fills().then(|| Occluders::new(scene, pr, rect, size * 1e-6 + 1e-9));
+    let occ = v.style.fills().then(|| Occluders::new(scene, pr, rect, pr.depth_eps(size * 1e-6 + 1e-9)));
 
     // 2D fills lie on the XY plane under the solids: drawn first.
     let mut mesh = Mesh::default();
@@ -934,7 +982,7 @@ fn paint(
         let mut cut = Vec::new();
         let mut order: Vec<(f64, usize, [Vec3; 3])> = Vec::new();
         for (i, t) in scene.tris.iter().enumerate() {
-            if !(v.style == VisualStyle::XRay || t.n.dot(pr.dir) < 0.0) {
+            if !(v.style == VisualStyle::XRay || pr.faces(t.n, t.p[0])) || !t.p.iter().all(|p| pr.front(*p)) {
                 continue;
             }
             cut.clear();
@@ -982,7 +1030,7 @@ fn paint(
     if v.style.fills() && v.style.edges() {
         for (a, b, t1, t2) in &scene.smooth {
             let (Some(x), Some(y)) = (scene.tris.get(*t1 as usize), scene.tris.get(*t2 as usize)) else { continue };
-            if (x.n.dot(pr.dir) < 0.0) == (y.n.dot(pr.dir) < 0.0) {
+            if pr.faces(x.n, *a) == pr.faces(y.n, *a) {
                 continue;
             }
             let Some(info) = scene.solids.get(x.solid as usize) else { continue };
@@ -993,7 +1041,7 @@ fn paint(
         // Wireframe: curved faces show their silhouettes too.
         for (a, b, t1, t2) in &scene.smooth {
             let (Some(x), Some(y)) = (scene.tris.get(*t1 as usize), scene.tris.get(*t2 as usize)) else { continue };
-            if (x.n.dot(pr.dir) < 0.0) != (y.n.dot(pr.dir) < 0.0) {
+            if pr.faces(x.n, *a) != pr.faces(y.n, *a) {
                 let info = scene.solids.get(x.solid as usize);
                 let c = info.map_or(Rgb(255, 255, 255), |s| display(s.color, s.aci7, bg));
                 let c = if info.is_some_and(|s| selected.contains(&s.handle)) { highlight } else { Color32::from_rgb(c.0, c.1, c.2) };
@@ -1029,6 +1077,7 @@ fn scene_size(scene: &Scene) -> f64 {
 
 /// Segment `a`–`b` in pieces about four points long, keeping those not behind a face.
 fn visible_pieces(pr: &Proj, occ: Option<&Occluders>, a: Vec3, b: Vec3, stroke: Stroke, out: &mut Vec<Shape>) {
+    let Some((a, b)) = pr.clipped(a, b) else { return };
     let (sa, sb) = (pr.screen(a), pr.screen(b));
     if !(sa.x.is_finite() && sa.y.is_finite() && sb.x.is_finite() && sb.y.is_finite()) {
         return;
@@ -1328,11 +1377,9 @@ fn sub_hit(scene: &Scene, occ: Option<&Occluders>, pr: &Proj, at: Pos2, kind: Su
 }
 
 /// The height on the vertical line through `base` nearest the line of sight through `at`.
-fn vertical_z(pr: &Proj, v: &View3d, at: Pos2, base: Vec2) -> Option<f64> {
-    let (x, y) = v.axes();
-    let q = pr.plane(at);
-    let o = x * q.x + y * q.y - base.to3(0.0);
-    let d = v.dir;
+fn vertical_z(pr: &Proj, at: Pos2, base: Vec2) -> Option<f64> {
+    let (o, d) = pr.ray(at);
+    let o = o - base.to3(0.0);
     let denom = 1.0 - d.z * d.z;
     (denom >= 1e-6).then(|| (o.z - d.z * d.dot(o)) / denom).filter(|z| z.is_finite())
 }
@@ -1340,10 +1387,10 @@ fn vertical_z(pr: &Proj, v: &View3d, at: Pos2, base: Vec2) -> Option<f64> {
 /// The height the cursor means at a height prompt: the point of the vertical line through the
 /// prompt's base nearest the line of sight, above the last point. Draws the vertical, and the
 /// footprint (the preview) at the base and at that height.
-fn height_gizmo(app: &mut CadApp, painter: &egui::Painter, pr: &Proj, v: &View3d, at: Pos2) -> Option<f64> {
+fn height_gizmo(app: &mut CadApp, painter: &egui::Painter, pr: &Proj, at: Pos2) -> Option<f64> {
     let base = app.session.current_prompt()?.base.unwrap_or(app.session.last_point);
     let z0 = app.session.last_z;
-    let z = vertical_z(pr, v, at, base)?;
+    let z = vertical_z(pr, at, base)?;
     let h = z - z0;
     if !h.is_finite() {
         return None;
@@ -1631,12 +1678,12 @@ mod tests {
         let pr = Proj::new(&v, rect);
         let base = Vec2::new(2.0, 3.0);
         for z in [0.0, 3.0, -2.5] {
-            let got = vertical_z(&pr, &v, pr.screen(Vec3::new(2.0, 3.0, z)), base).unwrap();
+            let got = vertical_z(&pr, pr.screen(Vec3::new(2.0, 3.0, z)), base).unwrap();
             assert!((got - z).abs() < 1e-3, "{got} vs {z}");
         }
         // Looking straight down there is no height to point at.
         let top = View3d::new(Vec3::new(0.0, 0.0, -1.0), Vec2::ZERO, 40.0, VisualStyle::Hidden).unwrap();
-        assert!(vertical_z(&Proj::new(&top, rect), &top, pos2(10.0, 10.0), base).is_none());
+        assert!(vertical_z(&Proj::new(&top, rect), pos2(10.0, 10.0), base).is_none());
     }
 
     #[test]

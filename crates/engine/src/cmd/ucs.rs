@@ -725,8 +725,8 @@ impl Session {
     #[cfg(feature = "solids")]
     pub fn ducs_aim(&mut self, at: Vec2) -> bool {
         let (Some(v), true) = (self.view3d(), self.settings.ducs && self.ucs_run.is_some() && !self.ucs_run_locked) else { return false };
-        let (x, y) = v.axes();
-        let frame = self.face_frame_along(x * at.x + y * at.y, v.dir).unwrap_or_else(|| self.ucs());
+        let (origin, dir) = v.ray(at);
+        let frame = self.face_frame_along(origin, dir).unwrap_or_else(|| self.ucs());
         let changed = self.ucs_run != Some(frame);
         self.ucs_run = Some(frame);
         changed

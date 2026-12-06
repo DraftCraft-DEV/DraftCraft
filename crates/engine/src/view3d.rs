@@ -92,13 +92,104 @@ pub struct View3d {
     pub style: VisualStyle,
     /// What screen up is made from: the drawing's Z (the usual), or the UCS's Y in the plan view of a UCS.
     pub up: Vec3,
+    /// Seen in perspective (PERSPECTIVE): the eye is [`View3d::lens`] times the view's height in
+    /// front of the focal plane, which is at depth `focus` and shows `height` top to bottom.
+    pub perspective: bool,
+    /// The depth (along `dir`) of the focal plane, for a perspective view.
+    pub focus: f64,
 }
+
+/// A perspective view's eye: its place, its distance from the focal plane and its depth.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Camera {
+    pub eye: Vec3,
+    /// From the eye to the focal plane.
+    pub distance: f64,
+    /// The eye's depth along the view direction.
+    pub depth: f64,
+}
+
+/// The eye's distance from the focal plane, in heights of the view (a lens of about 28 degrees).
+pub const LENS: f64 = 2.0;
+/// What is nearer the eye than this fraction of its distance to the focal plane is not drawn.
+pub const NEAR: f64 = 0.05;
 
 /// The steepest a view can look (degrees from the XY plane), so up stays defined.
 const MAX_ELEVATION: f64 = 90.0;
 
 impl View3d {
     /// A view looking along `dir`; `None` for a direction that is no direction.
+    /// `self` with the way it is seen (up, perspective, focus) taken from `base`: for the views
+    /// panning, zooming and framing make from one.
+    pub fn like(self, base: &View3d) -> View3d {
+        View3d { perspective: base.perspective, focus: base.focus, ..self.with_up(base.up) }
+    }
+
+    /// The perspective eye, or `None` for a parallel view.
+    pub fn camera(&self) -> Option<Camera> {
+        if !self.perspective {
+            return None;
+        }
+        let (x, y) = self.axes();
+        let distance = self.height * LENS;
+        let depth = self.focus - distance;
+        Some(Camera { eye: x * self.center.x + y * self.center.y + self.dir * depth, distance, depth })
+    }
+
+    /// Where drawing point `p` is seen on the view plane, as the screen shows it (in perspective,
+    /// a point nearer the eye is farther from the centre), and its depth; `None` for a point at or
+    /// behind the eye.
+    pub fn project(&self, p: Vec3) -> Option<(Vec2, f64)> {
+        let (q, z) = self.to_plane(p);
+        let Some(c) = self.camera() else { return Some((q, z)) };
+        let dz = z - c.depth;
+        if dz <= c.distance * NEAR {
+            return None;
+        }
+        Some((self.center + (q - self.center) * (c.distance / dz), z))
+    }
+
+    /// The line of sight through view-plane point `q` (as the screen shows it): its origin and
+    /// unit direction.
+    pub fn ray(&self, q: Vec2) -> (Vec3, Vec3) {
+        let (x, y) = self.axes();
+        match self.camera() {
+            Some(c) => (c.eye, (self.dir * c.distance + x * (q.x - self.center.x) + y * (q.y - self.center.y)).normalized()),
+            None => (x * q.x + y * q.y, self.dir),
+        }
+    }
+
+    /// The same view in perspective (or parallel), focused on the middle of the drawing's
+    /// model space.
+    pub fn with_perspective(self, on: bool, d: &Drawing) -> View3d {
+        let focus = self.model_depth(d).unwrap_or(self.focus);
+        View3d { perspective: on, focus, ..self }
+    }
+
+    /// The depth (along `dir`) of the middle of model space; `None` for an empty one.
+    pub fn model_depth(&self, d: &Drawing) -> Option<f64> {
+        let (mut lo, mut hi) = (f64::INFINITY, f64::NEG_INFINITY);
+        let mut add = |p: Vec3| {
+            let z = p.dot(self.dir);
+            if z.is_finite() {
+                lo = lo.min(z);
+                hi = hi.max(z);
+            }
+        };
+        for e in d.space(&Space::Model)?.iter() {
+            match &e.kind {
+                EntityKind::Solid3d(so) => so.look.positions.iter().for_each(|p| add(so.world(*p))),
+                _ => {
+                    let b = draftcraft_doc::extent_bounds(d, e);
+                    if b.min.is_finite() && b.max.is_finite() && b.min.x <= b.max.x {
+                        b.corners().iter().for_each(|c| add(c.to3(0.0)));
+                    }
+                }
+            }
+        }
+        (lo <= hi).then_some((lo + hi) * 0.5)
+    }
+
     /// The same view with screen up made from `up` (when it is no direction along the view).
     pub fn with_up(self, up: Vec3) -> View3d {
         let u = up.normalized();
@@ -108,7 +199,7 @@ impl View3d {
     pub fn new(dir: Vec3, center: Vec2, height: f64, style: VisualStyle) -> Option<View3d> {
         let d = dir.normalized();
         let usable = d.is_finite() && d.len() > 0.5 && center.is_finite() && height.is_finite() && height > 1e-12;
-        usable.then_some(View3d { dir: d, center, height, style, up: Vec3::Z })
+        usable.then_some(View3d { dir: d, center, height, style, up: Vec3::Z, perspective: false, focus: 0.0 })
     }
 
     /// The view plane's axes in the drawing: screen right and screen up. Up is the drawing's Z
@@ -138,28 +229,21 @@ impl View3d {
     /// The point of the drawing's XY plane seen at view-plane point `q`; `None` when the view
     /// looks along that plane (front, side views).
     pub fn on_xy(&self, q: Vec2) -> Option<Vec2> {
-        let (x, y) = self.axes();
-        if self.dir.z.abs() < 1e-6 {
-            return None;
-        }
-        let p = x * q.x + y * q.y;
-        let t = -p.z / self.dir.z;
-        let w = p + self.dir * t;
-        w.is_finite().then(|| w.xy())
+        self.on_plane(q, Vec3::ZERO, Vec3::Z).map(|w| w.xy())
     }
 
-    /// The point of the plane through `origin` with `normal` seen at view-plane point `q`; `None`
-    /// when the view looks along that plane.
+    /// The point of the plane through `origin` with `normal` seen at view-plane point `q`;
+    /// `None` when the line of sight runs along that plane (or away from it).
     pub fn on_plane(&self, q: Vec2, origin: Vec3, normal: Vec3) -> Option<Vec3> {
-        let (x, y) = self.axes();
+        let (o, d) = self.ray(q);
         let n = normal.normalized();
-        let dn = self.dir.dot(n);
+        let dn = d.dot(n);
         if dn.is_nan() || dn.abs() < 1e-6 {
             return None;
         }
-        let p = x * q.x + y * q.y;
-        let w = p + self.dir * ((origin - p).dot(n) / dn);
-        w.is_finite().then_some(w)
+        let t = (origin - o).dot(n) / dn;
+        let w = o + d * t;
+        (w.is_finite() && (!self.perspective || t > 0.0)).then_some(w)
     }
 
     /// The viewer's compass direction (degrees in XY from the X axis, toward the viewer) and
@@ -186,7 +270,7 @@ impl View3d {
         // Keep the orbit's compass direction at the poles: a view straight down is seen from
         // that direction's side by `axes` only when it is not exactly vertical.
         let v = if el.cos() < 1e-9 { Vec3::new(1e-7 * az.cos(), 1e-7 * az.sin(), el.sin()) } else { v };
-        View3d::new(-v, self.center, self.height, self.style)
+        View3d::new(-v, self.center, self.height, self.style).map(|v| View3d { perspective: self.perspective, focus: self.focus, ..v })
     }
 
     /// This view turned freely (3DFORBIT): by `yaw` degrees about screen up and `pitch` degrees
@@ -203,7 +287,8 @@ impl View3d {
         // The right axis turned with the yaw, too.
         let x = turn(x, y, yaw);
         let (d, u) = (turn(d, x, pitch), turn(u, x, pitch));
-        Some(View3d::new(d, self.center, self.height, self.style)?.with_up(u))
+        let v = View3d::new(d, self.center, self.height, self.style)?.with_up(u);
+        Some(View3d { perspective: self.perspective, focus: self.focus, ..v })
     }
 
     /// [`View3d::free_orbited`] about the drawing point `pivot`, which stays where it is on screen.
@@ -213,7 +298,7 @@ impl View3d {
             return Some(o);
         }
         let offset = self.to_plane(pivot).0 - self.center;
-        Some(View3d { center: o.to_plane(pivot).0 - offset, ..o })
+        Some(View3d { center: o.to_plane(pivot).0 - offset, focus: o.dir.dot(pivot), ..o })
     }
 
     /// Like [`View3d::orbited`], but the drawing point `pivot` stays where it is on screen, so
@@ -224,12 +309,16 @@ impl View3d {
             return Some(o);
         }
         let offset = self.to_plane(pivot).0 - self.center;
-        View3d::new(o.dir, o.to_plane(pivot).0 - offset, o.height, o.style)
+        View3d::new(o.dir, o.to_plane(pivot).0 - offset, o.height, o.style).map(|v| View3d {
+            perspective: o.perspective,
+            focus: o.dir.dot(pivot),
+            ..v
+        })
     }
 
     /// The view moved by `by` (view-plane units): panning.
     pub fn panned(&self, by: Vec2) -> Option<View3d> {
-        View3d::new(self.dir, self.center + by, self.height, self.style).map(|v| v.with_up(self.up))
+        View3d::new(self.dir, self.center + by, self.height, self.style).map(|v| v.like(self))
     }
 
     /// The view zoomed by `factor` (above 1 shows less) about view-plane point `at`.
@@ -239,7 +328,7 @@ impl View3d {
         }
         let height = self.height / factor;
         let center = at + (self.center - at) * (1.0 / factor);
-        View3d::new(self.dir, center, height, self.style).map(|v| v.with_up(self.up))
+        View3d::new(self.dir, center, height, self.style).map(|v| v.like(self))
     }
 
     /// This view framed around the drawing's model space (with a margin), or kept when there
@@ -247,26 +336,13 @@ impl View3d {
     pub fn fitted(&self, d: &Drawing, aspect: f64) -> View3d {
         let mut min = Vec2::new(f64::INFINITY, f64::INFINITY);
         let mut max = Vec2::new(f64::NEG_INFINITY, f64::NEG_INFINITY);
-        let mut add = |p: Vec3| {
+        each_model_point(d, &mut |p| {
             let (q, _) = self.to_plane(p);
             if q.is_finite() {
                 min = Vec2::new(min.x.min(q.x), min.y.min(q.y));
                 max = Vec2::new(max.x.max(q.x), max.y.max(q.y));
             }
-        };
-        if let Some(st) = d.space(&Space::Model) {
-            for e in st.iter() {
-                match &e.kind {
-                    EntityKind::Solid3d(so) => so.look.positions.iter().for_each(|p| add(so.world(*p))),
-                    _ => {
-                        let b = draftcraft_doc::extent_bounds(d, e);
-                        if b.min.is_finite() && b.max.is_finite() && b.min.x <= b.max.x {
-                            b.corners().iter().for_each(|c| add(c.to3(0.0)));
-                        }
-                    }
-                }
-            }
-        }
+        });
         if !(min.x <= max.x && min.y <= max.y) {
             return *self;
         }
@@ -274,7 +350,56 @@ impl View3d {
         let w = (max.x - min.x).max(1e-9);
         let h = (max.y - min.y).max(1e-9);
         let height = h.max(w / aspect) * 1.1;
-        View3d::new(self.dir, (min + max) * 0.5, height, self.style).map_or(*self, |v| v.with_up(self.up))
+        let framed = View3d::new(self.dir, (min + max) * 0.5, height, self.style).map_or(*self, |v| v.like(self));
+        if !self.perspective {
+            return View3d { focus: self.focus, ..framed };
+        }
+        // A perspective view is focused on the middle of what it frames, and what is nearer the
+        // eye than that looks bigger: widen the view until all of it is seen. Moving back
+        // shrinks the near parts, so a few rounds settle it.
+        let mut v = View3d { focus: self.model_depth(d).unwrap_or(self.focus), ..framed };
+        for _ in 0..12 {
+            let mut lo = Vec2::new(f64::INFINITY, f64::INFINITY);
+            let mut hi = Vec2::new(f64::NEG_INFINITY, f64::NEG_INFINITY);
+            let mut behind = false;
+            each_model_point(d, &mut |p| match v.project(p) {
+                Some((q, _)) if q.is_finite() => {
+                    lo = Vec2::new(lo.x.min(q.x), lo.y.min(q.y));
+                    hi = Vec2::new(hi.x.max(q.x), hi.y.max(q.y));
+                }
+                _ => behind = true,
+            });
+            if behind || !(lo.x <= hi.x && lo.y <= hi.y) {
+                v.height *= 2.0;
+                continue;
+            }
+            let need = (hi.y - lo.y).max((hi.x - lo.x) / aspect).max(1e-9) * 1.1;
+            let shift = (lo + hi) * 0.5 - v.center;
+            let settled = (need - v.height).abs() <= 1e-3 * v.height && shift.len() <= 1e-3 * v.height;
+            v.center += shift;
+            v.height = need;
+            if settled {
+                break;
+            }
+        }
+        v
+    }
+}
+
+/// Every point that bounds the drawing's model space: a solid's mesh corners, and the corners
+/// of every other object's extents (on the XY plane).
+fn each_model_point(d: &Drawing, f: &mut impl FnMut(Vec3)) {
+    let Some(st) = d.space(&Space::Model) else { return };
+    for e in st.iter() {
+        match &e.kind {
+            EntityKind::Solid3d(so) => so.look.positions.iter().for_each(|p| f(so.world(*p))),
+            _ => {
+                let b = draftcraft_doc::extent_bounds(d, e);
+                if b.min.is_finite() && b.max.is_finite() && b.min.x <= b.max.x {
+                    b.corners().iter().for_each(|c| f(c.to3(0.0)));
+                }
+            }
+        }
     }
 }
 
@@ -313,6 +438,64 @@ mod tests {
 
     fn close(a: Vec2, b: Vec2) -> bool {
         (a - b).len() < 1e-9
+    }
+
+    #[test]
+    fn a_perspective_view_sees_near_things_bigger_and_its_rays_go_back_through_them() {
+        let v = View3d::new(Vec3::new(-1.0, 1.0, -1.0), Vec2::ZERO, 10.0, VisualStyle::Wireframe).unwrap();
+        let p = Vec3::new(1.0, 2.0, 3.0);
+        let par = v.project(p).unwrap().0;
+        let pv = View3d { perspective: true, focus: v.dir.dot(Vec3::ZERO), ..v };
+        let per = pv.project(p).unwrap().0;
+        // The focal plane (through the origin) is unscaled; a point toward the eye is bigger.
+        let near = p - pv.dir * 5.0;
+        let ratio = pv.project(near).unwrap().0.len() / pv.to_plane(near).0.len();
+        assert!(ratio > 1.0, "{ratio}");
+        assert!((pv.project(Vec3::ZERO).unwrap().0 - Vec2::ZERO).len() < 1e-12);
+        assert!((per - par).len() > 1e-6 || p.dot(pv.dir).abs() < 1e-9);
+        // The ray through where a point is seen passes through the point.
+        let (o, d) = pv.ray(per);
+        let t = (p - o).dot(d);
+        assert!(((o + d * t) - p).len() < 1e-9, "{:?}", (o + d * t) - p);
+        // Parallel rays also, of course.
+        let (o, d) = v.ray(par);
+        assert!(((o + d * (p - o).dot(d)) - p).len() < 1e-9);
+        // Behind the eye nothing is seen.
+        assert!(pv.project(p - pv.dir * 100.0).is_none());
+        // Panning, zooming and orbiting keep the perspective; orbiting about a point refocuses.
+        assert!(pv.panned(Vec2::new(1.0, 1.0)).unwrap().perspective && pv.zoomed(2.0, Vec2::ZERO).unwrap().perspective);
+        assert!(pv.orbited(10.0, 5.0).unwrap().perspective && pv.free_orbited(10.0, 5.0).unwrap().perspective);
+        let o = pv.orbited_about(30.0, 10.0, p).unwrap();
+        assert!((o.focus - o.dir.dot(p)).abs() < 1e-9);
+    }
+
+    #[test]
+    /// ZOOM Extents in perspective: the near corners look bigger than in a parallel view, so the
+    /// framing widens until every corner is in the window.
+    fn a_perspective_view_fits_the_whole_model() {
+        use draftcraft_doc::{Common, Line};
+        let mut d = Drawing::new_metric();
+        let l = |a: (f64, f64), b: (f64, f64)| EntityKind::Line(Line { a: Vec3::new(a.0, a.1, 0.0), b: Vec3::new(b.0, b.1, 0.0) });
+        for (a, b) in [((0.0, 0.0), (100.0, 0.0)), ((100.0, 0.0), (100.0, 60.0)), ((100.0, 60.0), (0.0, 60.0)), ((0.0, 60.0), (0.0, 0.0))] {
+            d.add(&Space::Model, Common::default(), l(a, b)).unwrap();
+        }
+        let aspect = 1.6;
+        let v = View3d::new(Vec3::new(-1.0, 1.3, -0.8), Vec2::ZERO, 10.0, VisualStyle::Wireframe).unwrap();
+        let pv = v.with_perspective(true, &d).fitted(&d, aspect);
+        assert!(pv.perspective);
+        let (hh, hw) = (pv.height / 2.0, pv.height * aspect / 2.0);
+        for c in [(0.0, 0.0), (100.0, 0.0), (100.0, 60.0), (0.0, 60.0)] {
+            let (q, _) = pv.project(Vec3::new(c.0, c.1, 0.0)).expect("in front of the eye");
+            let o = q - pv.center;
+            assert!(o.x.abs() <= hw + 1e-6 && o.y.abs() <= hh + 1e-6, "{c:?} is seen at {o:?}, outside {hw} by {hh}");
+        }
+        // And it is a fit, not a view from far away: some corner is near the edge.
+        let most = [(0.0, 0.0), (100.0, 0.0), (100.0, 60.0), (0.0, 60.0)]
+            .iter()
+            .filter_map(|c| pv.project(Vec3::new(c.0, c.1, 0.0)))
+            .map(|(q, _)| ((q.x - pv.center.x).abs() / hw).max((q.y - pv.center.y).abs() / hh))
+            .fold(0.0, f64::max);
+        assert!(most > 0.8, "{most}");
     }
 
     #[test]
