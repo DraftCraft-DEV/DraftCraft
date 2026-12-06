@@ -273,6 +273,14 @@ impl Session {
         if u.is_planar() { u } else { UcsFrame::WORLD }
     }
 
+    /// Model space is shown in a 3D view (the plan view and builds without 3D solids are not).
+    pub(crate) fn in_3d_view(&self) -> bool {
+        #[cfg(feature = "solids")]
+        return self.view3d().is_some();
+        #[cfg(not(feature = "solids"))]
+        false
+    }
+
     /// While a drawing command runs flat in a tilted UCS ([`Session::ucs_run`]): that UCS.
     pub fn ucs_run_frame(&self) -> Option<UcsFrame> {
         self.ucs_run
