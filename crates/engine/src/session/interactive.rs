@@ -92,8 +92,11 @@ impl Session {
                 self.running = Some(Running { id: spec.id.to_string(), machine, before, selection_before });
                 if !nested {
                     // Drawn in a tilted UCS; or, with Dynamic UCS on, on whichever face the cursor is over.
+                    // Modified in a tilted UCS (not with Dynamic UCS: the objects are already there).
                     let draws = cmd::DRAW_ON_UCS.contains(&spec.id) && self.in_3d_view();
-                    self.ucs_run = (draws && (!self.ucs().is_planar() || self.settings.ducs)).then(|| self.ucs());
+                    let edits = cmd::EDIT_IN_UCS.contains(&spec.id) && self.in_3d_view();
+                    let tilted = !self.ucs().is_planar();
+                    self.ucs_run = (draws && (tilted || self.settings.ducs) || edits && tilted).then(|| self.ucs());
                     self.ucs_run_locked = false;
                 }
                 self.pending_window = None;
