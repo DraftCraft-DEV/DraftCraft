@@ -11,6 +11,9 @@ use std::sync::Arc;
 use draftcraft_geom::{Mat3, Mat4, Vec2, Vec3};
 use serde::{Deserialize, Serialize};
 
+/// Most triangles a solid's plan outline is worked out from (a larger mesh shows its edges only).
+const MAX_OUTLINE_TRIANGLES: usize = 2_000_000;
+
 /// What a solid looks like, in its own coordinates.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct SolidLook {
@@ -68,11 +71,64 @@ impl Solid3d {
         self.look.wires.iter().map(|w| w.iter().map(|p| self.world(*p)).collect())
     }
 
-    /// The edges seen from above (plan view): segments in the XY plane.
+    /// The edges seen from above (plan view): segments in the XY plane, and the outline of its
+    /// curved faces ([`Solid3d::plan_outline`]): a sphere has no edges at all.
     pub fn plan_segments(&self) -> Vec<(Vec2, Vec2)> {
         let mut out = Vec::new();
         for w in self.world_wires() {
             out.extend(w.windows(2).filter_map(|p| Some((p.first()?.xy(), p.get(1)?.xy()))));
+        }
+        out.extend(self.plan_outline());
+        out
+    }
+
+    /// The outline of its curved faces seen from above: the mesh edges inside one face where a
+    /// triangle facing up meets one facing down (a sphere's equator, a torus's outer and inner
+    /// rims, a cylinder lying on its side). Edges between faces are the solid's own edges.
+    pub fn plan_outline(&self) -> Vec<(Vec2, Vec2)> {
+        let l = &*self.look;
+        if l.triangles.len() > MAX_OUTLINE_TRIANGLES {
+            return Vec::new();
+        }
+        // Each triangle's facing in the drawing: up (+1), down (-1) or on edge (0).
+        let flip = if self.mirrored() { -1.0 } else { 1.0 };
+        let facing: Vec<i8> = l
+            .triangles
+            .iter()
+            .map(|t| {
+                let Some([a, b, c]) = l.triangle(t).map(|q| q.map(|p| self.world(p))) else { return 0 };
+                let n = (b - a).cross(c - a);
+                let z = flip * n.z / n.len().max(f64::MIN_POSITIVE);
+                if z > 1e-9 {
+                    1
+                } else if z < -1e-9 {
+                    -1
+                } else {
+                    0
+                }
+            })
+            .collect();
+        let mut open: std::collections::HashMap<(u32, u32), usize> = std::collections::HashMap::new();
+        let mut out = Vec::new();
+        for (i, t) in l.triangles.iter().enumerate() {
+            for (p, q) in [(t[0], t[1]), (t[1], t[2]), (t[2], t[0])] {
+                let key = (p.min(q), p.max(q));
+                match open.remove(&key) {
+                    Some(j) => {
+                        let same_face = l.tri_face.get(i).is_some_and(|f| l.tri_face.get(j) == Some(f));
+                        let turns = facing.get(i).zip(facing.get(j)).is_some_and(|(a, b)| a * b < 0);
+                        if same_face
+                            && turns
+                            && let (Some(a), Some(b)) = (l.positions.get(p as usize), l.positions.get(q as usize))
+                        {
+                            out.push((self.world(*a).xy(), self.world(*b).xy()));
+                        }
+                    }
+                    None => {
+                        open.insert(key, i);
+                    }
+                }
+            }
         }
         out
     }
@@ -130,5 +186,49 @@ impl Solid3d {
         let det = m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0])
             + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
         finite && affine && det.abs() > 1e-18
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// An octahedron as a solid with one face and no edges, as a sphere's look is.
+    fn ball(placement: Mat4) -> Solid3d {
+        let positions = vec![
+            Vec3::new(1.0, 0.0, 0.0),
+            Vec3::new(0.0, 1.0, 0.0),
+            Vec3::new(-1.0, 0.0, 0.0),
+            Vec3::new(0.0, -1.0, 0.0),
+            Vec3::new(0.0, 0.0, 1.0),
+            Vec3::new(0.0, 0.0, -1.0),
+        ];
+        let mut triangles = Vec::new();
+        for k in 0..4u32 {
+            let (a, b) = (k, (k + 1) % 4);
+            triangles.push([a, b, 4]);
+            triangles.push([b, a, 5]);
+        }
+        let look = SolidLook { wires: Vec::new(), positions, tri_face: vec![0; triangles.len()], triangles };
+        Solid3d { body: Arc::new(Vec::new()), placement, look: Arc::new(look), faces: 1, edges: 0, volume: 0.0, body_entity: false }
+    }
+
+    #[test]
+    fn a_solid_without_edges_shows_its_outline_from_above() {
+        let s = ball(Mat4::IDENTITY);
+        let segs = s.plan_segments();
+        // The equator: four segments round the square of the middle corners.
+        assert_eq!(segs.len(), 4, "{segs:?}");
+        assert!(segs.iter().all(|(a, b)| (a.len() - 1.0).abs() < 1e-12 && (b.len() - 1.0).abs() < 1e-12));
+        // Moved, its outline moves with it.
+        let mut m = Mat4::IDENTITY;
+        m.m[0][3] = 10.0;
+        let moved = ball(m).plan_segments();
+        assert!(moved.iter().all(|(a, _)| (a.x - 10.0).abs() <= 1.0 + 1e-12));
+        // Turned on its side (a quarter turn about X), the outline is the ring that now faces sideways.
+        let side = Mat4 { m: [[1.0, 0.0, 0.0, 0.0], [0.0, 0.0, -1.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0]] };
+        let turned = ball(side).plan_segments();
+        assert_eq!(turned.len(), 4);
+        assert!(turned.iter().any(|(a, b)| a.y.abs() > 0.5 || b.y.abs() > 0.5), "{turned:?}");
     }
 }

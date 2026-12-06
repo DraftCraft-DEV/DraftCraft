@@ -86,6 +86,7 @@ every 3D pull request**: add the PR to the log, move finished items out of "Left
 | next | 3D interface plan, step 27: several 3D viewports: each model tile (VPORTS) keeps its own 3D view or plan view (`ModelTiles::views3d`); the tiles that are not current paint the model in their view (`view3d::paint_tile`) and a click makes one current |
 | next | 3D files, step 28: ACIS pcurves on their edge's parameter (A1 fix 1): refitted where STEP's strays, fit tolerance written |
 | next | 3D interface plan, step 29: the CPU painter measured at 10,000 faces (G5): 1 ms Wireframe, 4 ms Realistic, 25 ms Hidden and Conceptual; the edges' hidden-line pass is what a GPU path must take over first |
+| next | 3D interface plan, step 30: a solid's outline seen from above in the plan view (`Solid3d::plan_outline`: a sphere showed nothing and ZOOM Extents left it out); silhouettes in Hidden no longer hidden by their own facets beside the rim |
 | next | ACIS files: ACISIN and ACISOUT, and OPEN, IMPORT and EXPORT of `.sat` and `.sab`, through the ACIS translator (several bodies a file, the header's unit) |
 | next | 3D interface plan, step 10: orbit about the model's middle, not the drawing origin (E5 in part; the typed 3DORBIT angles and an orbit about the selection are still to do) |
 | next | 3D interface plan, step 9: a Pan hand on the 3D navigation bar |
