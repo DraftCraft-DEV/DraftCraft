@@ -1202,8 +1202,11 @@ fn window_select(
 ) {
     let t = Tokens::get();
     let win_id = ui.scope_id().with("win3d");
+    let lasso_id = ui.scope_id().with("lasso3d");
     let mut win: Option<Pos2> = ui.data(|d| d.get_temp(win_id));
+    let mut lasso: Option<Vec<Pos2>> = ui.data(|d| d.get_temp(lasso_id));
     if win.is_none()
+        && lasso.is_none()
         && picks
         && resp.drag_started_by(egui::PointerButton::Primary)
         && let Some(o) = ui.input(|i| i.pointer.press_origin())
@@ -1211,8 +1214,22 @@ fn window_select(
         && !super::view3d_overlay::covers(app, rect, v, o)
         && pick(scene, occ, pr, o).is_none()
     {
-        win = Some(o);
-        ui.data_mut(|d| d.insert_temp(win_id, o));
+        // Press and drag draws a lasso when PICKAUTO allows it, as in the plan view.
+        if app.session.lasso_on() {
+            lasso = Some(vec![o]);
+        } else {
+            win = Some(o);
+            ui.data_mut(|d| d.insert_temp(win_id, o));
+        }
+    }
+    if let Some(mut pts) = lasso {
+        lasso_select(app, ui, resp, painter, scene, pr, &mut pts, shift);
+        if resp.drag_stopped_by(egui::PointerButton::Primary) || !ui.input(|i| i.pointer.primary_down()) {
+            ui.data_mut(|d| d.remove::<Vec<Pos2>>(lasso_id));
+        } else {
+            ui.data_mut(|d| d.insert_temp(lasso_id, pts));
+        }
+        return;
     }
     if let Some(o) = win {
         let end = ui.input(|i| i.pointer.interact_pos()).unwrap_or(o);
@@ -1223,25 +1240,141 @@ fn window_select(
         painter.rect_stroke(r, 0.0, Stroke::new(1.0, stroke), egui::StrokeKind::Inside);
         if resp.drag_stopped_by(egui::PointerButton::Primary) {
             ui.data_mut(|d| d.remove::<Pos2>(win_id));
-            let hits = handles_in(scene, pr, r, crossing);
-            let result = if app.session.current_prompt().is_some() {
-                if hits.is_empty() { Ok(()) } else { app.session.input(Input::Pick(hits)) }
-            } else {
-                let mut sel = if shift { app.session.state().map(|s| s.selection.clone()).unwrap_or_default() } else { Vec::new() };
-                for h in hits {
-                    if !sel.contains(&h) {
-                        sel.push(h);
-                    }
-                }
-                app.session.set_selection(sel);
-                Ok(())
-            };
-            if let Err(e) = result {
-                app.session.echo(e.to_string());
-            }
+            take(app, handles_in(scene, pr, r, crossing), shift);
         }
         ui.ctx().request_repaint();
     }
+}
+
+/// Selected objects: to the prompt asking for them, else into the selection (Shift adds).
+fn take(app: &mut CadApp, hits: Vec<Handle>, shift: bool) {
+    let result = if app.session.current_prompt().is_some() {
+        if hits.is_empty() { Ok(()) } else { app.session.input(Input::Pick(hits)) }
+    } else {
+        let mut sel = if shift { app.session.state().map(|s| s.selection.clone()).unwrap_or_default() } else { Vec::new() };
+        for h in hits {
+            if !sel.contains(&h) {
+                sel.push(h);
+            }
+        }
+        app.session.set_selection(sel);
+        Ok(())
+    };
+    if let Err(e) = result {
+        app.session.echo(e.to_string());
+    }
+}
+
+/// Most points one 3D lasso keeps.
+const MAX_LASSO: usize = 4096;
+
+/// A lasso being dragged in the 3D view (`pts`, screen points from where the press began):
+/// drawn as it goes; let go, it takes what it holds, a window when dragged rightwards first
+/// and a crossing when leftwards, as the plan view's lasso does. A drag along a line rather
+/// than round something is the rectangle from its first point to its last.
+#[allow(clippy::too_many_arguments)]
+fn lasso_select(
+    app: &mut CadApp,
+    ui: &egui::Ui,
+    resp: &egui::Response,
+    painter: &egui::Painter,
+    scene: &Scene,
+    pr: &Proj,
+    pts: &mut Vec<Pos2>,
+    shift: bool,
+) {
+    let t = Tokens::get();
+    if let Some(p) = ui.input(|i| i.pointer.interact_pos())
+        && pts.last().is_none_or(|q| q.distance(p) >= 2.0)
+        && pts.len() < MAX_LASSO
+    {
+        pts.push(p);
+    }
+    let crossing = lasso_crossing(pts);
+    let stroke = if crossing { t.crossing_stroke } else { t.window_stroke };
+    if pts.len() >= 2 {
+        let mut closed = pts.clone();
+        if let Some(f) = pts.first() {
+            closed.push(*f);
+        }
+        painter.add(egui::Shape::line(closed, Stroke::new(1.5, stroke)));
+    }
+    if resp.drag_stopped_by(egui::PointerButton::Primary) {
+        let hits = match thin_lasso(pts) {
+            Some(r) => handles_in(scene, pr, r, crossing),
+            None => handles_in_lasso(scene, pr, pts, crossing),
+        };
+        take(app, hits, shift);
+    }
+    ui.ctx().request_repaint();
+}
+
+/// Whether a lasso selects as a crossing: its first move past a few points went leftwards.
+fn lasso_crossing(pts: &[Pos2]) -> bool {
+    let Some(&start) = pts.first() else { return false };
+    pts.iter().find(|q| q.distance(start) > 4.0).is_some_and(|q| q.x < start.x)
+}
+
+/// A lasso that encloses little of the box round it and ends well away from its start (a drag
+/// along a line): the rectangle from its first point to its last.
+fn thin_lasso(pts: &[Pos2]) -> Option<Rect> {
+    let (&a, &b) = (pts.first()?, pts.last()?);
+    let bound = Rect::from_points(pts);
+    let boxed = bound.width() * bound.height();
+    let twice: f32 = pts.iter().zip(pts.iter().cycle().skip(1)).map(|(p, q)| p.x * q.y - q.x * p.y).sum();
+    let thin = boxed.is_nan() || boxed <= 0.0 || (twice / 2.0).abs() < boxed * 0.1;
+    let open = a.distance(b) >= bound.min.distance(bound.max) * 0.5;
+    (thin && open || pts.len() < 3).then(|| Rect::from_two_pos(a, b))
+}
+
+/// Whether screen point `p` is inside the closed polygon `poly` (even-odd).
+fn in_polygon(p: Pos2, poly: &[Pos2]) -> bool {
+    let mut inside = false;
+    for (a, b) in poly.iter().zip(poly.iter().cycle().skip(1)) {
+        if (a.y > p.y) != (b.y > p.y) {
+            let x = a.x + (p.y - a.y) / (b.y - a.y) * (b.x - a.x);
+            if p.x < x {
+                inside = !inside;
+            }
+        }
+    }
+    inside
+}
+
+/// Whether segments `a`–`b` and `c`–`d` cross.
+fn segments_cross(a: Pos2, b: Pos2, c: Pos2, d: Pos2) -> bool {
+    let side = |p: Pos2, q: Pos2, r: Pos2| (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
+    let (d1, d2, d3, d4) = (side(c, d, a), side(c, d, b), side(a, b, c), side(a, b, d));
+    (d1 > 0.0) != (d2 > 0.0) && (d3 > 0.0) != (d4 > 0.0)
+}
+
+/// The objects a lasso (`poly`, screen points, closed) takes: a window lasso those drawn
+/// entirely inside it, a crossing lasso those it touches. Hidden parts count, as for the
+/// rectangle.
+fn handles_in_lasso(scene: &Scene, pr: &Proj, poly: &[Pos2], crossing: bool) -> Vec<Handle> {
+    if poly.len() < 3 {
+        return Vec::new();
+    }
+    let bound = Rect::from_points(poly);
+    let mut seen: HashMap<Handle, (bool, bool)> = HashMap::new();
+    for s in &scene.segs {
+        let (a, b) = (pr.screen(s.a), pr.screen(s.b));
+        if !(a.x.is_finite() && a.y.is_finite() && b.x.is_finite() && b.y.is_finite()) {
+            continue;
+        }
+        let e = seen.entry(s.handle).or_insert((true, false));
+        if !seg_hits_rect(a, b, bound) {
+            e.0 = false;
+            continue;
+        }
+        let crosses = poly.iter().zip(poly.iter().cycle().skip(1)).any(|(c, d)| segments_cross(a, b, *c, *d));
+        let (ia, ib) = (in_polygon(a, poly), in_polygon(b, poly));
+        e.0 &= ia && ib && !crosses;
+        e.1 |= ia || ib || crosses;
+    }
+    let mut out: Vec<Handle> = seen.into_iter().filter(|(_, (all, any))| if crossing { *any } else { *all }).map(|(h, _)| h).collect();
+    out.sort();
+    out
 }
 
 /// The line segments of a command's preview objects (its rubber band, copies of the objects it
@@ -1642,6 +1775,46 @@ mod tests {
         // A rectangle away from both takes nothing.
         let away = Rect::from_min_size(pos2(0.0, 0.0), egui::vec2(3.0, 3.0));
         assert!(handles_in(&scene, &pr, away, true).is_empty());
+    }
+
+    #[test]
+    /// The 3D lasso: a loop round the first box takes it, a window lasso through it takes
+    /// nothing, a crossing one through it takes it; a straight drag is a rectangle.
+    fn a_lasso_takes_what_it_goes_round() {
+        let mut s = draftcraft_engine::Session::new();
+        s.execute("box", &serde_json::json!({"corner1": [0, 0], "corner2": [10, 10], "height": 10})).unwrap();
+        s.execute("box", &serde_json::json!({"corner1": [100, 0], "corner2": [110, 10], "height": 10})).unwrap();
+        let st = s.state().unwrap();
+        let scene = Scene::build(&st.doc, (st.uid, st.revision));
+        let rect = Rect::from_min_size(pos2(0.0, 0.0), egui::vec2(800.0, 600.0));
+        let v = View3d::new(Vec3::new(-1.0, 1.0, -1.0), Vec2::new(0.0, 5.0), 40.0, VisualStyle::Hidden).unwrap().fitted(&st.doc, 800.0 / 600.0);
+        let pr = Proj::new(&v, rect);
+        let mid = pr.screen(Vec3::new(5.0, 5.0, 5.0));
+        // A loop of 24 points round the first box, wide enough to hold it.
+        let r = (0..8)
+            .map(|k| {
+                pr.screen(Vec3::new(if k & 1 == 0 { 0.0 } else { 10.0 }, if k & 2 == 0 { 0.0 } else { 10.0 }, if k & 4 == 0 { 0.0 } else { 10.0 }))
+                    .distance(mid)
+            })
+            .fold(0.0f32, f32::max)
+            + 10.0;
+        let ring: Vec<Pos2> = (0..24)
+            .map(|k| {
+                let a = k as f32 / 24.0 * std::f32::consts::TAU;
+                mid + egui::vec2(a.cos(), a.sin()) * r
+            })
+            .collect();
+        assert_eq!(handles_in_lasso(&scene, &pr, &ring, false).len(), 1);
+        // A small loop in its middle: inside nothing, touching it.
+        let small: Vec<Pos2> = ring.iter().map(|p| mid + (*p - mid) * (6.0 / r)).collect();
+        assert!(handles_in_lasso(&scene, &pr, &small, false).is_empty());
+        assert_eq!(handles_in_lasso(&scene, &pr, &small, true).len(), 1);
+        // Leftwards first is a crossing; a straight drag is the rectangle it spans.
+        assert!(lasso_crossing(&[pos2(100.0, 100.0), pos2(90.0, 101.0)]) && !lasso_crossing(&[pos2(100.0, 100.0), pos2(110.0, 99.0)]));
+        let line = [pos2(10.0, 10.0), pos2(50.0, 30.0), pos2(100.0, 50.0)];
+        assert_eq!(thin_lasso(&line), Some(Rect::from_two_pos(pos2(10.0, 10.0), pos2(100.0, 50.0))));
+        assert!(thin_lasso(&ring).is_none());
+        assert!(in_polygon(mid, &ring) && !in_polygon(pos2(0.0, 0.0), &ring));
     }
 
     #[test]

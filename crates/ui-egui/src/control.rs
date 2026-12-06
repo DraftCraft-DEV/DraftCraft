@@ -208,7 +208,11 @@ const METHODS: &[(&str, &str, &str)] = &[
     ("ui.pointer", "{x, y, space?, button?, action?}", "Click or move in the drawing area (world coordinates by default). Right button = Enter."),
     ("ui.click", "{x, y, button?, shift?, ctrl?}", "Real egui click in screen points."),
     ("ui.move", "{x, y}", "Real egui pointer move in screen points."),
-    ("ui.drag", "{x, y, to: [x, y], button?}", "Real press, move and release."),
+    (
+        "ui.drag",
+        "{x, y, to: [x, y], through?: [[x, y]], button?, press?, release?}",
+        "Real press, move (through the given points) and release; press/release false holds or ends a drag over several calls.",
+    ),
     ("ui.key", "{key, cmd?, shift?, alt?}", "Synthetic key press."),
     ("ui.modifiers", "{ctrl?, cmd?, shift?, alt?}", "Hold modifier keys until the next call (e.g. ARC's hold Ctrl to switch direction)."),
     ("ui.text", "{text}", "Synthetic text input."),
@@ -425,12 +429,34 @@ pub fn handle(app: &mut CadApp, ctx: &egui::Context, req: &ControlRequest) -> Ou
             let modifiers = egui::Modifiers::default();
             let from = egui::pos2(x as f32, y as f32);
             let to = egui::pos2(tx as f32, ty as f32);
+            let flag = |k: &str| p.get(k).and_then(Value::as_bool).unwrap_or(true);
+            // `through`: points the drag passes on its way (a lasso), at most a few hundred.
+            let mut stops: Vec<egui::Pos2> = p
+                .get("through")
+                .and_then(Value::as_array)
+                .map(|a| {
+                    a.iter()
+                        .take(MAX_DRAG_STOPS)
+                        .filter_map(|q| Some(egui::pos2(q.get(0)?.as_f64()? as f32, q.get(1)?.as_f64()? as f32)))
+                        .filter(|q| q.x.is_finite() && q.y.is_finite())
+                        .collect()
+                })
+                .unwrap_or_default();
+            stops.push(to);
             app.synthetic.push(egui::Event::PointerMoved(from));
-            app.synthetic.push(egui::Event::PointerButton { pos: from, button, pressed: true, modifiers });
-            for i in 1..=8 {
-                app.synthetic.push(egui::Event::PointerMoved(from + (to - from) * (i as f32 / 8.0)));
+            if flag("press") {
+                app.synthetic.push(egui::Event::PointerButton { pos: from, button, pressed: true, modifiers });
             }
-            app.synthetic.push(egui::Event::PointerButton { pos: to, button, pressed: false, modifiers });
+            let mut at = from;
+            for stop in stops {
+                for i in 1..=8 {
+                    app.synthetic.push(egui::Event::PointerMoved(at + (stop - at) * (i as f32 / 8.0)));
+                }
+                at = stop;
+            }
+            if flag("release") {
+                app.synthetic.push(egui::Event::PointerButton { pos: to, button, pressed: false, modifiers });
+            }
             ok(Value::Null)
         }
         "ui.key" => {
@@ -661,6 +687,9 @@ fn is_private_shot_dir(meta: &std::fs::Metadata) -> bool {
 /// Pathless screenshots share one directory per process. Tests that write them hold this guard,
 /// so no other test writes while it is cleaned up. Dropping it, even while a failed test unwinds,
 /// removes every screenshot file in the directory and then the directory itself.
+/// Most `through` points one `ui.drag` follows.
+const MAX_DRAG_STOPS: usize = 512;
+
 #[cfg(test)]
 pub(crate) struct PathlessShots {
     _lock: std::sync::MutexGuard<'static, ()>,

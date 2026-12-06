@@ -217,6 +217,8 @@ pub enum Icon {
     /// ACISIN and ACISOUT: a solid with an arrow into or out of it.
     AcisIn,
     AcisOut,
+    /// LENSLENGTH: a camera lens, seen from the front, with its field of view.
+    Lens,
     /// PERSPECTIVE: the 3D view in perspective or parallel projection.
     Perspective,
     /// NC1OUT: a steel plate written for a cutting machine.
@@ -502,6 +504,14 @@ fn paint_solid_tools(pen: &Pen<'_>, icon: Icon, b: Color32, a: Color32) {
                 pen.p.line_segment([pen.at(5.5, 5.5), pen.at(9.0, 5.5)], thick);
                 pen.big_arrow(0.5, 5.5, -1.0, 0.0, 5.0, 4.0, a);
             }
+        }
+        Lens => {
+            // The field of view opening from a lens on the left.
+            pen.c(6.0, 12.0, 3.5, b);
+            pen.c(6.0, 12.0, 1.5, a);
+            pen.la(9.0, 10.0, 21.0, 4.0);
+            pen.la(9.0, 14.0, 21.0, 20.0);
+            pen.arc(6.0, 12.0, 15.0, -24.0, 24.0, a);
         }
         Perspective => {
             // A box drawn in perspective: its far face smaller, its edges running to it.
