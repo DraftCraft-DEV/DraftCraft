@@ -82,6 +82,13 @@ impl UcsFrame {
         draftcraft_geom::Mat4 { m: [[x.x, y.x, z.x, o.x], [x.y, y.y, z.y, o.y], [x.z, y.z, z.z, o.z], [0.0, 0.0, 0.0, 1.0]] }
     }
 
+    /// The transform taking world coordinates to the UCS's own (the inverse of
+    /// [`to_wcs_matrix`](Self::to_wcs_matrix): the axes are square and of unit length).
+    pub fn to_ucs_matrix(&self) -> draftcraft_geom::Mat4 {
+        let (x, y, z, o) = (self.x, self.y, self.z(), self.origin);
+        draftcraft_geom::Mat4 { m: [[x.x, x.y, x.z, -x.dot(o)], [y.x, y.y, y.z, -y.dot(o)], [z.x, z.y, z.z, -z.dot(o)], [0.0, 0.0, 0.0, 1.0]] }
+    }
+
     /// The World UCS (to within rounding).
     pub fn is_world(&self) -> bool {
         self.origin.len() <= TOL * (1.0 + self.origin.len()) && self.is_planar() && (self.x - Vec3::new(1.0, 0.0, 0.0)).len() <= TOL
@@ -294,6 +301,36 @@ impl Session {
                 .map_err(|e| crate::EngineError::Other(format!("{} can't be drawn on a tilted UCS: {}", kind.type_name(), e.0)))?;
         }
         Ok((common, kind))
+    }
+
+    /// Give object `h` the shape `kind`, made in the UCS's own coordinates as by a drawing command
+    /// (PLINE as it grows): moved onto the UCS plane while a command draws in a tilted UCS, as
+    /// [`Session::add_entity`] does for a new object.
+    pub(crate) fn reshape_entity(&mut self, h: draftcraft_doc::Handle, kind: EntityKind) -> Result<()> {
+        let Some(f) = self.ucs_run_frame() else {
+            self.doc_mut()?.modify_entity(h, |e| e.kind = kind)?;
+            return Ok(());
+        };
+        let Some(e) = self.doc()?.entity(h).map(|e| (**e).clone()) else { return Ok(()) };
+        // Its properties as they were before it was moved onto the plane (the normal back to Z).
+        let (mut common, mut old) = (e.common, e.kind);
+        old.transform3(&mut common, &f.to_ucs_matrix())
+            .map_err(|e| crate::EngineError::Other(format!("{} can't be drawn on a tilted UCS: {}", old.type_name(), e.0)))?;
+        let (common, kind) = self.to_ucs_plane(common, kind)?;
+        self.doc_mut()?.modify_entity(h, |e| {
+            e.common = common;
+            e.kind = kind;
+        })?;
+        Ok(())
+    }
+
+    /// A transform a modify command works out in the UCS's own coordinates, in world coordinates
+    /// while it runs in a tilted UCS (unchanged otherwise): MOVE, ROTATE, MIRROR… on the UCS plane.
+    pub(crate) fn in_run_ucs(&self, m: &draftcraft_geom::Mat4) -> draftcraft_geom::Mat4 {
+        match self.ucs_run_frame() {
+            Some(f) => f.to_wcs_matrix().mul(m).mul(&f.to_ucs_matrix()),
+            None => *m,
+        }
     }
 
     /// A typed point as the user means it: in the current UCS (`*` for world coordinates), with

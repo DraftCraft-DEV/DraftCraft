@@ -1052,3 +1052,67 @@ fn a_solids_height_prompt_asks_for_a_height_in_a_3d_view() {
     s.input(draftcraft_engine::Input::Text("3.5".into())).unwrap();
     assert!(s.current_prompt().is_none());
 }
+
+#[cfg(feature = "solids")]
+#[test]
+fn pline_in_a_tilted_ucs_stays_on_its_plane_as_it_grows() {
+    let mut s = session();
+    s.execute("vpoint", &json!({"view": "swiso"})).unwrap();
+    s.execute("ucs", &json!({"option": "x", "angle": 90})).unwrap();
+    typed(&mut s, &["pline", "0,0", "10,0", "10,5", "0,5", ""]);
+    let z = s.ucs().z();
+    let polys: Vec<_> = s
+        .doc()
+        .unwrap()
+        .model
+        .iter()
+        .filter_map(|e| if let EntityKind::LwPolyline(pl) = &e.kind { Some((pl.vertices.len(), pl.elevation, e.common.extrusion)) } else { None })
+        .collect();
+    assert_eq!(polys.len(), 1, "{polys:?}");
+    let (n, elevation, normal) = polys[0];
+    assert_eq!(n, 4);
+    assert!(normal.dot(z) > 1.0 - 1e-9 && elevation.abs() < 1e-9, "{normal:?} {elevation}");
+}
+
+#[cfg(feature = "solids")]
+#[test]
+fn move_rotate_scale_and_mirror_work_on_a_tilted_ucs_plane() {
+    let mut s = session();
+    s.execute("vpoint", &json!({"view": "swiso"})).unwrap();
+    // The UCS plane is the world XZ plane: UCS X is world X, UCS Y is world Z.
+    s.execute("ucs", &json!({"option": "x", "angle": 90})).unwrap();
+    typed(&mut s, &["line", "0,0", "10,0", ""]);
+    // MOVE up the UCS Y axis: world +Z.
+    typed(&mut s, &["move", "l", "", "0,0", "0,5"]);
+    let (a, b) = solid_line_ends(&s);
+    assert!(near3(a, Vec3::new(0.0, 0.0, 5.0)) && near3(b, Vec3::new(10.0, 0.0, 5.0)), "move: {a:?} {b:?}");
+    // ROTATE 90° about the UCS Z axis through its point 0,5: X turns towards UCS Y (world Z).
+    typed(&mut s, &["rotate", "l", "", "0,5", "90"]);
+    let (a, b) = solid_line_ends(&s);
+    assert!(near3(a, Vec3::new(0.0, 0.0, 5.0)) && near3(b, Vec3::new(0.0, 0.0, 15.0)), "rotate: {a:?} {b:?}");
+    // SCALE by 2 about its point 0,5 (world 0,0,5): the far end doubles its distance.
+    typed(&mut s, &["scale", "l", "", "0,5", "2"]);
+    let (a, b) = solid_line_ends(&s);
+    assert!(near3(a, Vec3::new(0.0, 0.0, 5.0)) && near3(b, Vec3::new(0.0, 0.0, 25.0)), "scale: {a:?} {b:?}");
+    // MIRROR across the UCS line x = 3 (the plane x = 3, square to the UCS plane), keeping the source.
+    typed(&mut s, &["mirror", "l", "", "3,0", "3,1", "n"]);
+    let (a, b) = solid_line_ends(&s);
+    assert!(near3(a, Vec3::new(6.0, 0.0, 5.0)) && near3(b, Vec3::new(6.0, 0.0, 25.0)), "mirror: {a:?} {b:?}");
+    // COPY up the UCS Y axis.
+    typed(&mut s, &["copy", "l", "", "0,0", "0,1", ""]);
+    let (a, _) = solid_line_ends(&s);
+    assert!(near3(a, Vec3::new(6.0, 0.0, 6.0)), "copy: {a:?}");
+    let lines = s.doc().unwrap().model.iter().filter(|e| matches!(e.kind, EntityKind::Line(_))).count();
+    assert_eq!(lines, 3);
+}
+
+#[cfg(feature = "solids")]
+#[test]
+fn modify_commands_with_a_level_ucs_are_as_before() {
+    let mut s = session();
+    s.execute("vpoint", &json!({"view": "swiso"})).unwrap();
+    typed(&mut s, &["line", "0,0", "10,0", ""]);
+    typed(&mut s, &["rotate", "l", "", "0,0", "90"]);
+    let (_, b) = solid_line_ends(&s);
+    assert!(near3(b, Vec3::new(0.0, 10.0, 0.0)), "{b:?}");
+}
