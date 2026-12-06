@@ -83,6 +83,7 @@ every 3D pull request**: add the PR to the log, move finished items out of "Left
 | next | 3D interface plan, step 24: LENSLENGTH: a perspective view's lens in millimetres (35 mm camera, 50 mm default), `View3d::lens`; the eye stands lens / 24 heights from the focal plane |
 | next | 3D interface plan, step 25: lasso selection in the 3D view: press and drag on empty space draws a lasso (PICKAUTO bit 4), window when dragged rightwards first, crossing when leftwards; a straight drag is the rectangle |
 | next | 3D interface plan, step 26: PLINE, MOVE, COPY, ROTATE, SCALE and MIRROR on a tilted UCS in a 3D view: points in the UCS's own coordinates; PLINE keeps its polyline on the UCS plane as it grows (`Session::reshape_entity`), the modify commands' transform is conjugated by the UCS (`Session::in_run_ucs`) |
+| next | 3D interface plan, step 27: several 3D viewports: each model tile (VPORTS) keeps its own 3D view or plan view (`ModelTiles::views3d`); the tiles that are not current paint the model in their view (`view3d::paint_tile`) and a click makes one current |
 | next | ACIS files: ACISIN and ACISOUT, and OPEN, IMPORT and EXPORT of `.sat` and `.sab`, through the ACIS translator (several bodies a file, the header's unit) |
 | next | 3D interface plan, step 10: orbit about the model's middle, not the drawing origin (E5 in part; the typed 3DORBIT angles and an orbit about the selection are still to do) |
 | next | 3D interface plan, step 9: a Pan hand on the 3D navigation bar |
@@ -119,7 +120,7 @@ In order of priority. Letters refer to Appendix B.
 
 **3. Working in 3D (C, D, E)**
 - Done in the 3D interface plan (steps 1 to 19): UCS command with a tilted UCS, drawing on it (LINE, CIRCLE, ARC, ELLIPSE, POINT, RECTANG, POLYGON), Dynamic UCS, the UCS axes icon and PLAN of the UCS, points on faces, the rubber band and preview, pointing at a solid's height, lighting up the edge or face a prompt picks, window and crossing selection, free orbit.
-- Still to do in the 3D view: **several 3D viewports** (the 3D view is one per drawing, `DocState::view3d`); the modify commands that cut or reshape (OFFSET, TRIM, EXTEND, FILLET, STRETCH) on a tilted UCS (MOVE, COPY, ROTATE, SCALE, MIRROR and PLINE work there); **a GPU path** (G5).
+- Still to do in the 3D view: the modify commands that cut or reshape (OFFSET, TRIM, EXTEND, FILLET, STRETCH) on a tilted UCS (MOVE, COPY, ROTATE, SCALE, MIRROR and PLINE work there); **a GPU path** (G5).
 - Sub-object selection (Ctrl+click), grips and Properties for solids, gizmo editing, LIST in 3D.
 - Text, mtext and hatches in 3D transforms; arrays with levels.
 
