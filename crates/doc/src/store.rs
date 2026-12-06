@@ -93,8 +93,12 @@ impl EntityStore {
     }
     /// Append on top of the draw order. Replaces an entity with the same handle in place.
     pub fn push(&mut self, e: Entity) {
+        self.push_arc(Arc::new(e));
+    }
+    /// [`EntityStore::push`] for an entity already shared (kept as the very same object).
+    pub fn push_arc(&mut self, e: Arc<Entity>) {
         if self.contains(e.handle) {
-            self.replace(e);
+            self.replace_arc(e);
             return;
         }
         let needs_new = self.chunks.last().is_none_or(|c| c.items.len() >= CHUNK_MAX);
@@ -105,7 +109,7 @@ impl EntityStore {
         let h = e.handle;
         let Some(last) = self.chunks.last_mut() else { return };
         let chunk = Arc::make_mut(last);
-        chunk.items.push(Arc::new(e));
+        chunk.items.push(e);
         let id = chunk.id;
         self.set_index(h, Some(id));
         self.len += 1;
@@ -131,12 +135,15 @@ impl EntityStore {
     }
     /// Replace the entity with the same handle, keeping its draw position. Returns false if absent.
     pub fn replace(&mut self, e: Entity) -> bool {
+        self.replace_arc(Arc::new(e))
+    }
+    fn replace_arc(&mut self, e: Arc<Entity>) -> bool {
         let Some(id) = self.chunk_id(e.handle) else { return false };
         let Some(pos) = self.chunk_pos(id) else { return false };
         let Some(c) = self.chunks.get_mut(pos) else { return false };
         let chunk = Arc::make_mut(c);
         if let Some(slot) = chunk.items.iter_mut().find(|x| x.handle == e.handle) {
-            *slot = Arc::new(e);
+            *slot = e;
             true
         } else {
             false

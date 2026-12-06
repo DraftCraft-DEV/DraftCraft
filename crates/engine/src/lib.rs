@@ -57,6 +57,7 @@ pub use prompt::{Accept, DisplayOnly, Drag, Input, Interactive, Picker, Prompt, 
 
 mod doc_state;
 mod error;
+mod flat;
 mod last_used;
 mod running;
 mod session;
