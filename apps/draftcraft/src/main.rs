@@ -179,7 +179,11 @@ fn services() -> Services {
                 .add_filter(i18n::t("SVG drawings (SVG, SVGZ)"), &["svg", "svgz"])
                 .add_filter(i18n::t("DSTV steel parts (NC1, NC)"), &["nc1", "nc"]);
             // STEP solid models open and import with 3D solids.
-            let dialog = if cfg!(feature = "solids") { dialog.add_filter(i18n::t("STEP models (STEP, STP)"), &["step", "stp"]) } else { dialog };
+            let dialog = if cfg!(feature = "solids") {
+                dialog.add_filter(i18n::t("STEP models (STEP, STP)"), &["step", "stp"]).add_filter(i18n::t("ACIS models (SAT, SAB)"), &["sat", "sab"])
+            } else {
+                dialog
+            };
             dialog.add_filter(i18n::t("All files"), &["*"]).pick_file().map(|p| p.to_string_lossy().to_string())
         })),
         pick_save: Some(Box::new(|name: &str| {
@@ -232,6 +236,9 @@ fn filters_for_save(name: &str) -> Vec<(&'static str, &'static str)> {
     // EXPORT's STEP file of the drawing's 3D solids.
     if cfg!(feature = "solids") {
         filters.push(("STEP model (STEP)", "step"));
+        // ACISOUT's and EXPORT's ACIS file.
+        filters.push(("ACIS model (SAB)", "sab"));
+        filters.push(("ACIS model (SAT)", "sat"));
     }
     let lower = name.to_ascii_lowercase();
     filters.sort_by_key(|(_, ext)| !lower.ends_with(&format!(".{ext}")));

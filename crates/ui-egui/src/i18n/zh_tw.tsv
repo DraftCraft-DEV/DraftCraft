@@ -207,6 +207,13 @@
 	Drawings (DWG, DXF)	圖形 (DWG, DXF)
 	STEP models (STEP, STP)	STEP 模型 (STEP, STP)
 	STEP model (STEP)	STEP 模型 (STEP)
+	ACIS File...	ACIS 檔案...
+	ACIS File	ACIS 檔案
+	Export ACIS...	輸出 ACIS...
+	Export ACIS	輸出 ACIS
+	ACIS models (SAT, SAB)	ACIS 模型 (SAT, SAB)
+	ACIS model (SAB)	ACIS 模型 (SAB)
+	ACIS model (SAT)	ACIS 模型 (SAT)
 	Dynamic Dimensions	動態標註
 	Dynamic Input	動態輸入
 	Dynamic Input (F12)	動態輸入 (F12)

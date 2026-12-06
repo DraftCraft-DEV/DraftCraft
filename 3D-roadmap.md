@@ -79,6 +79,7 @@ every 3D pull request**: add the PR to the log, move finished items out of "Left
 | next | 3D interface plan, step 19: free orbit (3DFORBIT, Shift+Ctrl+middle): the view turns over the poles, keeping its own up (`View3d::free_orbited`); perspective is still to do |
 | next | 3D interface plan, step 20: the roadmap says what the 3D interface still lacks (perspective, several 3D viewports, lasso, PLINE and modify commands on a tilted UCS, a GPU path) |
 | next | 3D interface plan, step 21: perspective (PERSPECTIVE, Visualize ▸ Views): the 3D view has an eye; a ray for each screen point, near-plane clipping and a 1/z depth buffer in the painter; orbit, pan, zoom, picking and Dynamic UCS follow it (E5 in part: the field of view is fixed, and the ViewCube menu is still to do) |
+| next | ACIS files: ACISIN and ACISOUT, and OPEN, IMPORT and EXPORT of `.sat` and `.sab`, through the ACIS translator (several bodies a file, the header's unit) |
 | next | 3D interface plan, step 10: orbit about the model's middle, not the drawing origin (E5 in part; the typed 3DORBIT angles and an orbit about the selection are still to do) |
 | next | 3D interface plan, step 9: a Pan hand on the 3D navigation bar |
 | next | 3D interface plan, step 8: LIST and properties describe a solid (D3, D5 in part; the palette's editable primitive sizes need A8) |

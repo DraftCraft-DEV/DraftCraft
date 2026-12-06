@@ -280,6 +280,13 @@
 	Drawings (DWG, DXF)	رسومات (DWG, DXF)
 	STEP models (STEP, STP)	نماذج STEP (STEP, STP)
 	STEP model (STEP)	نموذج STEP (STEP)
+	ACIS File...	ملف ACIS...
+	ACIS File	ملف ACIS
+	Export ACIS...	تصدير ACIS...
+	Export ACIS	تصدير ACIS
+	ACIS models (SAT, SAB)	نماذج ACIS (SAT، SAB)
+	ACIS model (SAB)	نموذج ACIS (SAB)
+	ACIS model (SAT)	نموذج ACIS (SAT)
 	Drawings with no file yet are saved in the default version. 0 minutes turns automatic save off.	تُحفظ الرسومات التي لا ملف لها بعد بالإصدار الافتراضي. 0 دقيقة تُوقف الحفظ التلقائي.
 	Dynamic	ديناميكي
 	Dynamic Dimensions	تأشيرات ديناميكية
