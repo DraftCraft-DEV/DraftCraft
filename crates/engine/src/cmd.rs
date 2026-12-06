@@ -64,6 +64,8 @@ pub use txt2mtxt::Txt2MtxtOptions;
 mod txtexp;
 mod utility;
 mod view;
+#[cfg(feature = "solids")]
+pub(crate) use view::restore_views;
 
 pub mod curves;
 pub mod helpers;

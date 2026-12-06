@@ -916,6 +916,9 @@ pub struct VportTile {
     /// The tile's view twist (radians, counterclockwise; DXF VPORT group 51 in degrees).
     #[serde(default)]
     pub twist: f64,
+    /// The tile's 3D view (`None`: its plan view, `center`, `height` and `twist`).
+    #[serde(default)]
+    pub view3d: Option<crate::TileView3d>,
 }
 
 /// A model space viewport configuration (VPORTS): `*Active` is the one shown, other names are

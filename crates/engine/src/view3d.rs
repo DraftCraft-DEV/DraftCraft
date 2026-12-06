@@ -6,79 +6,14 @@
 //! a point's place on that plane (`to_plane`) is in drawing units, and `center`/`height` frame it
 //! on screen exactly as [`crate::View`] frames the plan view.
 
-use draftcraft_doc::{Drawing, EntityKind, Space};
-use draftcraft_geom::{Vec2, Vec3};
+use draftcraft_doc::{Drawing, EntityKind, Space, TileView3d};
+use draftcraft_geom::{Mat4, Vec2, Vec3};
 
 /// The preset views (View ▸ 3D Views) as (command id, label), and the one a direction is.
 pub use crate::cmd::solids::look::{PRESET_VIEWS, preset_of};
 
-/// How the 3D view draws solids (VSCURRENT). The plan view (AutoCAD's 2D Wireframe) is no 3D
-/// view at all.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum VisualStyle {
-    /// Every edge.
-    Wireframe,
-    /// The edges a viewer sees; faces hide what is behind them.
-    Hidden,
-    /// Faces lit in the object's colour.
-    Realistic,
-    /// Faces in warm and cool tones of the object's colour, with their edges.
-    Conceptual,
-    /// Faces lit in the object's colour.
-    Shaded,
-    /// Faces lit in the object's colour, with their edges.
-    ShadedWithEdges,
-    /// Faces in shades of grey, with their edges.
-    ShadesOfGray,
-    /// See-through faces with their edges.
-    XRay,
-}
-
-/// The styles and their names (VSCURRENT's options, lower case, without spaces).
-const STYLES: [(VisualStyle, &str, &str); 8] = [
-    (VisualStyle::Wireframe, "wireframe", "Wireframe"),
-    (VisualStyle::Hidden, "hidden", "Hidden"),
-    (VisualStyle::Realistic, "realistic", "Realistic"),
-    (VisualStyle::Conceptual, "conceptual", "Conceptual"),
-    (VisualStyle::Shaded, "shaded", "Shaded"),
-    (VisualStyle::ShadedWithEdges, "shadedwithedges", "Shaded with edges"),
-    (VisualStyle::ShadesOfGray, "shadesofgray", "Shades of Gray"),
-    (VisualStyle::XRay, "xray", "X-Ray"),
-];
-
-impl VisualStyle {
-    /// The style's name as VSCURRENT shows it.
-    pub fn label(self) -> &'static str {
-        STYLES.iter().find(|(s, ..)| *s == self).map_or("", |(_, _, l)| l)
-    }
-    /// The style's option name (lower case, no spaces).
-    pub fn name(self) -> &'static str {
-        STYLES.iter().find(|(s, ..)| *s == self).map_or("", |(_, n, _)| n)
-    }
-    /// The style named `s` (case, spaces, dashes and the AutoCAD "3d" prefix of 3D Wireframe
-    /// ignored).
-    pub fn parse(s: &str) -> Option<VisualStyle> {
-        let key: String = s.chars().filter(|c| !matches!(c, ' ' | '-' | '_')).collect::<String>().to_ascii_lowercase();
-        let key = key.strip_prefix("3d").unwrap_or(&key);
-        STYLES.iter().find(|(_, n, _)| *n == key).map(|(s, ..)| *s)
-    }
-    /// The option names, for prompts and parameter docs.
-    pub fn names() -> impl Iterator<Item = &'static str> {
-        STYLES.iter().map(|(_, n, _)| *n)
-    }
-    /// Faces are filled (every style but Wireframe).
-    pub fn fills(self) -> bool {
-        self != VisualStyle::Wireframe
-    }
-    /// Faces are lit (shaded) rather than filled with the background.
-    pub fn shades(self) -> bool {
-        !matches!(self, VisualStyle::Wireframe | VisualStyle::Hidden)
-    }
-    /// Edges are drawn.
-    pub fn edges(self) -> bool {
-        !matches!(self, VisualStyle::Realistic | VisualStyle::Shaded)
-    }
-}
+/// How the 3D view draws solids (VSCURRENT): the drawing keeps it with a viewport's view.
+pub use draftcraft_doc::VisualStyle;
 
 /// A 3D view of model space.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -133,6 +68,53 @@ impl View3d {
     /// panning, zooming and framing make from one.
     pub fn like(self, base: &View3d) -> View3d {
         View3d { perspective: base.perspective, focus: base.focus, lens: base.lens, ..self.with_up(base.up) }
+    }
+
+    /// The view as a drawing file keeps it (a VPORT record): looking at the point in the middle
+    /// of the screen (at the focal plane's depth), its direction as long as a perspective
+    /// camera's distance, its screen up as the twist of the display coordinates.
+    pub fn saved(&self) -> TileView3d {
+        let (x, y) = self.axes();
+        let target = x * self.center.x + y * self.center.y + self.dir * self.focus;
+        let n = -self.dir;
+        let m = Mat4::ocs(n);
+        let (ax, ay) = (m.apply_vec(Vec3::X), m.apply_vec(Vec3::Y));
+        let twist = y.dot(ax).atan2(y.dot(ay));
+        let distance = self.camera().map_or(1.0, |c| c.distance);
+        let distance = if distance.is_finite() && distance > 0.0 { distance } else { 1.0 };
+        TileView3d {
+            direction: n * distance,
+            target: if target.is_finite() { target } else { Vec3::ZERO },
+            center: Vec2::ZERO,
+            height: self.height,
+            twist: if twist.is_finite() { draftcraft_geom::norm_angle(twist) } else { 0.0 },
+            lens: self.lens_or_default(),
+            perspective: self.perspective,
+            style: self.style,
+        }
+    }
+
+    /// The view a drawing file keeps ([`View3d::saved`]); `None` for values that make no view.
+    pub fn from_saved(t: &TileView3d) -> Option<View3d> {
+        if !t.usable() {
+            return None;
+        }
+        let n = t.direction.normalized();
+        let m = Mat4::ocs(n);
+        let (ax, ay) = (m.apply_vec(Vec3::X), m.apply_vec(Vec3::Y));
+        let up = ax * t.twist.sin() + ay * t.twist.cos();
+        // The display centre turned back by the twist, from the target.
+        let c = t.center.rotate(-t.twist);
+        let p = t.target + ax * c.x + ay * c.y;
+        // Up is the drawing's Z where that shows the same screen (the usual view), so orbiting
+        // turns about Z as before.
+        let v = View3d::new(-n, Vec2::ZERO, t.height, t.style)?;
+        let v = if (v.axes().1 - up).len() < 1e-9 { v } else { v.with_up(up) };
+        let (x, y) = v.axes();
+        let center = Vec2::new(p.dot(x), p.dot(y));
+        let focus = p.dot(v.dir);
+        let lens = if t.lens > 0.0 { t.lens.clamp(MIN_LENS, MAX_LENS) } else { LENS };
+        (center.is_finite() && focus.is_finite()).then_some(View3d { center, focus, lens, perspective: t.perspective, ..v })
     }
 
     /// The perspective eye, or `None` for a parallel view.
@@ -496,6 +478,29 @@ mod tests {
 
     fn close(a: Vec2, b: Vec2) -> bool {
         (a - b).len() < 1e-9
+    }
+
+    #[test]
+    fn a_view_comes_back_from_the_form_a_file_keeps() {
+        let base = View3d::new(Vec3::new(-1.0, 2.0, -0.5), Vec2::new(3.0, -4.0), 25.0, VisualStyle::XRay).unwrap();
+        // Up the drawing's Z (the usual), a turned up (the plan view of a tilted UCS), in perspective.
+        let turned = base.with_up(Vec3::new(1.0, 0.3, 0.2));
+        let far = View3d { perspective: true, focus: 7.5, lens: 85.0, ..base };
+        for v in [base, turned, far] {
+            let back = View3d::from_saved(&v.saved()).unwrap();
+            assert!((back.dir - v.dir).len() < 1e-12, "{back:?} vs {v:?}");
+            assert!(close(back.center, v.center), "{back:?} vs {v:?}");
+            assert!((back.axes().0 - v.axes().0).len() < 1e-9 && (back.axes().1 - v.axes().1).len() < 1e-9);
+            assert_eq!((back.style, back.perspective, back.height), (v.style, v.perspective, v.height));
+            assert!(!v.perspective || ((back.focus - v.focus).abs() < 1e-9 && (back.lens - v.lens).abs() < 1e-12));
+        }
+        // Up stays the drawing's Z where it shows the same screen, so orbiting turns about Z.
+        assert_eq!(View3d::from_saved(&base.saved()).unwrap().up, Vec3::Z);
+        // Values that make no view.
+        let bad = TileView3d { height: f64::NAN, ..base.saved() };
+        assert!(View3d::from_saved(&bad).is_none());
+        let bad = TileView3d { direction: Vec3::ZERO, ..base.saved() };
+        assert!(View3d::from_saved(&bad).is_none());
     }
 
     #[test]

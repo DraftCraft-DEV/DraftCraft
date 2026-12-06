@@ -87,6 +87,7 @@ every 3D pull request**: add the PR to the log, move finished items out of "Left
 | next | 3D files, step 28: ACIS pcurves on their edge's parameter (A1 fix 1): refitted where STEP's strays, fit tolerance written |
 | next | 3D interface plan, step 29: the CPU painter measured at 10,000 faces (G5): 1 ms Wireframe, 4 ms Realistic, 25 ms Hidden and Conceptual; the edges' hidden-line pass is what a GPU path must take over first |
 | next | 3D interface plan, step 30: a solid's outline seen from above in the plan view (`Solid3d::plan_outline`: a sphere showed nothing and ZOOM Extents left it out); silhouettes in Hidden no longer hidden by their own facets beside the rim |
+| next | 3D interface plan, step 31: each model tile's 3D view in the drawing file (`VportTile::view3d`, `TileView3d`): DXF/DWG VPORT direction 16, target 17, centre 12, height 40, lens 42, twist 51, perspective 71, render mode 281 and the visual style by name in DraftCraft xdata; saved as shown (`shown_vports`), shown again on opening (`restore_views`); other programs' 3D VPORT records read too. `VisualStyle` moved to the doc crate |
 | next | ACIS files: ACISIN and ACISOUT, and OPEN, IMPORT and EXPORT of `.sat` and `.sab`, through the ACIS translator (several bodies a file, the header's unit) |
 | next | 3D interface plan, step 10: orbit about the model's middle, not the drawing origin (E5 in part; the typed 3DORBIT angles and an orbit about the selection are still to do) |
 | next | 3D interface plan, step 9: a Pan hand on the 3D navigation bar |
@@ -445,9 +446,9 @@ All need the checklist of section 2.
   **3DDISTANCE, 3DSWIVEL, 3DZOOM, 3DPAN**, continuous orbit (3DCORBIT), free orbit (3DFORBIT), orbit
   about the selection or a pivot, **3DCLIP** (front/back clipping), **DVIEW** in 3D (it exists, check it),
   **VIEW** saving/restoring 3D views (named views with direction, visual style, background).
-- **E6. Several viewports in 3D:** a 3D view, visual style and UCS per tiled model viewport (VPORTS
-  exists but the 3D view belongs to model space only), and per layout viewport (VPOINT/visual style inside
-  a paper-space viewport, plotting it).
+- **E6. Several viewports in 3D:** a 3D view, visual style and UCS per tiled model viewport (done:
+  steps 27 and 31, each tile's 3D view kept and saved in the VPORT table; a UCS per tile is still to do),
+  and per layout viewport (VPOINT/visual style inside a paper-space viewport, plotting it).
 - **E7. Selection in the 3D view:** window and crossing selection (rectangle and lasso) in 3D, cycling
   through overlapping objects, selection of 2D objects at their real Z.
 - **E8. Commands in non-plan views:** every 2D command (LINE, CIRCLE, MOVE, COPY, ROTATE, TRIM…) used
