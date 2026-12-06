@@ -362,15 +362,15 @@ pub fn write_dxf(d: &Drawing) -> String {
     dxf_write::write(d)
 }
 
+/// ACIS files (`.sat`, `.sab`): their bodies opened as solids, and a drawing's solids written.
+#[cfg(feature = "solids")]
+pub mod acis_file;
 /// Regions, written as closed polylines.
 mod dxf_region;
 /// DSTV NC files (`.nc1`): steel plates and profiles opened, and a plate written.
 pub mod nc1;
 #[cfg(feature = "solids")]
 mod solid_acis;
-/// ACIS files (`.sat`, `.sab`): their bodies opened as solids, and a drawing's solids written.
-#[cfg(feature = "solids")]
-pub mod acis_file;
 mod solid_file;
 /// STEP files: their solids opened, and a drawing's solids written (`draftcraft_solid::step`).
 #[cfg(feature = "solids")]

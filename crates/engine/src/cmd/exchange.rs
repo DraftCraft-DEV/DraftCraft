@@ -283,11 +283,7 @@ fn run_acisout(s: &mut Session, p: &Value) -> Result<Value> {
     if !matches!(format.as_str(), "sat" | "sab") {
         return Err(bad("acisout", "`format` must be sat or sab (or give a `path` ending in .sat or .sab)"));
     }
-    let picked: Vec<draftcraft_doc::Handle> = if p.get("handles").is_some() {
-        super::targets(s, p)?
-    } else {
-        s.selection()
-    };
+    let picked: Vec<draftcraft_doc::Handle> = if p.get("handles").is_some() { super::targets(s, p)? } else { s.selection() };
     let d = s.doc()?;
     let model_solids = |hs: &[draftcraft_doc::Handle]| -> Vec<draftcraft_doc::Handle> {
         hs.iter().copied().filter(|h| d.model.get(*h).is_some_and(|e| matches!(e.kind, EntityKind::Solid3d(_)))).collect()
