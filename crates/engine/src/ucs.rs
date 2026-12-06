@@ -10,7 +10,7 @@
 //! rotation about Z) is used in full; one tilted out of it is kept and saved as it is, while
 //! points are read in the World UCS ([`Session::input_ucs`]).
 
-use draftcraft_doc::{Drawing, HVal, Space, Ucs};
+use draftcraft_doc::{Common, Drawing, EntityKind, HVal, Space, Ucs};
 use draftcraft_geom::{Vec2, Vec3};
 
 use crate::{Result, Session};
@@ -74,6 +74,12 @@ impl UcsFrame {
 
     pub fn z(&self) -> Vec3 {
         self.x.cross(self.y)
+    }
+
+    /// The transform taking the UCS's own coordinates to world coordinates.
+    pub fn to_wcs_matrix(&self) -> draftcraft_geom::Mat4 {
+        let (x, y, z, o) = (self.x, self.y, self.z(), self.origin);
+        draftcraft_geom::Mat4 { m: [[x.x, y.x, z.x, o.x], [x.y, y.y, z.y, o.y], [x.z, y.z, z.z, o.z], [0.0, 0.0, 0.0, 1.0]] }
     }
 
     /// The World UCS (to within rounding).
@@ -265,6 +271,21 @@ impl Session {
     pub fn input_ucs(&self) -> UcsFrame {
         let u = self.ucs();
         if u.is_planar() { u } else { UcsFrame::WORLD }
+    }
+
+    /// While a drawing command runs flat in a tilted UCS ([`Session::ucs_run`]): that UCS.
+    pub fn ucs_run_frame(&self) -> Option<UcsFrame> {
+        self.ucs_run
+    }
+
+    /// An object a drawing command made in the UCS's own coordinates, moved onto the UCS plane
+    /// (unchanged when no command is drawing in a tilted UCS).
+    pub(crate) fn to_ucs_plane(&self, mut common: Common, mut kind: EntityKind) -> Result<(Common, EntityKind)> {
+        if let Some(f) = self.ucs_run_frame() {
+            kind.transform3(&mut common, &f.to_wcs_matrix())
+                .map_err(|e| crate::EngineError::Other(format!("{} can't be drawn on a tilted UCS: {}", kind.type_name(), e.0)))?;
+        }
+        Ok((common, kind))
     }
 
     /// A typed point as the user means it: in the current UCS (`*` for world coordinates), with

@@ -933,3 +933,72 @@ fn plan_looks_at_the_current_ucs_from_its_z_with_its_y_up() {
     assert!(s.view3d().is_none());
     assert!(s.execute("plan", &json!({"option": "sideways"})).is_err());
 }
+
+fn solid_line_ends(s: &Session) -> (Vec3, Vec3) {
+    let all: Vec<(Vec3, Vec3)> =
+        s.doc().unwrap().model.iter().filter_map(|e| if let EntityKind::Line(l) = &e.kind { Some((l.a, l.b)) } else { None }).collect();
+    *all.last().expect("a line")
+}
+
+#[test]
+fn drawing_in_a_tilted_ucs_in_a_3d_view_lands_on_the_ucs_plane() {
+    let mut s = session();
+    s.execute("vpoint", &json!({"view": "swiso"})).unwrap();
+    // UCS X 90: UCS X is world +X, UCS Y is world +Z, so the UCS plane is the world XZ plane.
+    s.execute("ucs", &json!({"option": "x", "angle": 90})).unwrap();
+    typed(&mut s, &["line", "0,0", "10,5", ""]);
+    let (a, b) = solid_line_ends(&s);
+    assert!(near3(a, Vec3::ZERO) && near3(b, Vec3::new(10.0, 0.0, 5.0)), "{a:?} {b:?}");
+    // A third coordinate is the height above the UCS plane (its Z, world -Y here).
+    typed(&mut s, &["line", "1,1,2", "1,1,4", ""]);
+    let (a, b) = solid_line_ends(&s);
+    let z = s.ucs().z();
+    assert!(near3(a, Vec3::new(1.0, 0.0, 1.0) + z * 2.0) && near3(b, Vec3::new(1.0, 0.0, 1.0) + z * 4.0), "{a:?} {b:?}");
+    // A circle drawn there stands in that plane.
+    typed(&mut s, &["circle", "5,5", "3"]);
+    let c = s
+        .doc()
+        .unwrap()
+        .model
+        .iter()
+        .find_map(|e| if let EntityKind::Circle(c) = &e.kind { Some((c.center, c.radius, e.common.extrusion)) } else { None })
+        .expect("a circle");
+    assert!(near3(c.0, Vec3::new(5.0, 0.0, 5.0)) && (c.1 - 3.0).abs() < 1e-9, "{c:?}");
+    assert!(c.2.dot(z).abs() > 1.0 - 1e-9, "{:?}", c.2);
+}
+
+#[test]
+fn drawing_in_a_tilted_ucs_in_the_plan_view_is_as_before() {
+    let mut s = session();
+    s.execute("ucs", &json!({"option": "x", "angle": 90})).unwrap();
+    typed(&mut s, &["line", "0,0", "10,5", ""]);
+    let (_, b) = solid_line_ends(&s);
+    assert!(near3(b, Vec3::new(10.0, 5.0, 0.0)), "{b:?}");
+}
+
+#[test]
+fn a_rectangle_and_a_point_drawn_in_a_tilted_ucs_lie_on_its_plane() {
+    let mut s = session();
+    s.execute("vpoint", &json!({"view": "swiso"})).unwrap();
+    s.execute("ucs", &json!({"option": "x", "angle": 90})).unwrap();
+    typed(&mut s, &["rectang", "0,0", "10,5", "point", "2,3"]);
+    let f = s.ucs();
+    let on_plane = |p: Vec3| (p - f.origin).dot(f.z()).abs() < 1e-9;
+    let mut found = 0;
+    for e in s.doc().unwrap().model.iter() {
+        match &e.kind {
+            EntityKind::Point(p) => {
+                assert!(near3(p.p, Vec3::new(2.0, 0.0, 3.0)), "{:?}", p.p);
+                found += 1;
+            }
+            EntityKind::LwPolyline(pl) => {
+                assert!(e.common.extrusion.dot(f.z()).abs() > 1.0 - 1e-9, "{:?}", e.common.extrusion);
+                assert!(pl.vertices.len() >= 4);
+                found += 1;
+            }
+            _ => {}
+        }
+    }
+    assert_eq!(found, 2);
+    assert!(on_plane(Vec3::new(2.0, 0.0, 3.0)));
+}

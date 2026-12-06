@@ -148,6 +148,20 @@ impl View3d {
         w.is_finite().then(|| w.xy())
     }
 
+    /// The point of the plane through `origin` with `normal` seen at view-plane point `q`; `None`
+    /// when the view looks along that plane.
+    pub fn on_plane(&self, q: Vec2, origin: Vec3, normal: Vec3) -> Option<Vec3> {
+        let (x, y) = self.axes();
+        let n = normal.normalized();
+        let dn = self.dir.dot(n);
+        if dn.is_nan() || dn.abs() < 1e-6 {
+            return None;
+        }
+        let p = x * q.x + y * q.y;
+        let w = p + self.dir * ((origin - p).dot(n) / dn);
+        w.is_finite().then_some(w)
+    }
+
     /// The viewer's compass direction (degrees in XY from the X axis, toward the viewer) and
     /// elevation (degrees above the XY plane).
     pub fn angles(&self) -> (f64, f64) {
@@ -272,6 +286,18 @@ mod tests {
 
     fn close(a: Vec2, b: Vec2) -> bool {
         (a - b).len() < 1e-9
+    }
+
+    #[test]
+    fn a_view_point_lands_on_a_tilted_plane() {
+        let v = View3d::new(Vec3::new(-1.0, 1.0, -1.0), Vec2::ZERO, 20.0, VisualStyle::Hidden).unwrap();
+        // The plane x = 3: a view-plane point's ray meets it at x = 3.
+        let w = v.on_plane(Vec2::new(1.0, 2.0), Vec3::new(3.0, 0.0, 0.0), Vec3::X).unwrap();
+        assert!((w.x - 3.0).abs() < 1e-9);
+        assert!((v.to_plane(w).0 - Vec2::new(1.0, 2.0)).len() < 1e-9);
+        // A view along the plane has no point on it.
+        let side = View3d::new(Vec3::X, Vec2::ZERO, 20.0, VisualStyle::Hidden).unwrap();
+        assert!(side.on_plane(Vec2::ZERO, Vec3::ZERO, Vec3::Y).is_none());
     }
 
     #[test]

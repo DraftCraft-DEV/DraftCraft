@@ -250,6 +250,11 @@ pub fn find_command(id: &str) -> Option<&'static CommandSpec> {
     command_specs().iter().find(|c| c.id == l)
 }
 
+/// The drawing commands that work in the UCS's own coordinates while the UCS is tilted in a 3D
+/// view ([`Session::ucs_run`](crate::Session)): each only adds objects, so moving what it adds
+/// onto the UCS plane is all it needs.
+pub const DRAW_ON_UCS: &[&str] = &["line", "circle", "arc", "ellipse", "point", "rectang", "polygon"];
+
 /// Resolve a typed name or alias (AutoCAD-style short names such as `L`, `C`, `PL`) to an id.
 /// Command names win; the user's aliases (ALIASEDIT, REINIT) come before the built-in ones.
 pub fn resolve_alias(name: &str) -> String {
