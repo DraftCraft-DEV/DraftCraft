@@ -12,6 +12,7 @@
 //! B-rep that becomes STEP entities; writing, solidcore's STEP entities become ACIS records.
 
 mod model;
+mod pcurve;
 mod read;
 mod region;
 mod retransform;
