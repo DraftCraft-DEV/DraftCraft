@@ -722,6 +722,7 @@ impl Session {
     /// Dynamic UCS: while a drawing command waits for its first point, the UCS is the face of a
     /// solid under the cursor (at view-plane point `at`), else the current UCS. `true` when the
     /// plane changed. Nothing happens once the command has its first point.
+    #[cfg(feature = "solids")]
     pub fn ducs_aim(&mut self, at: Vec2) -> bool {
         let (Some(v), true) = (self.view3d(), self.settings.ducs && self.ucs_run.is_some() && !self.ucs_run_locked) else { return false };
         let (origin, dir) = v.ray(at);
@@ -737,9 +738,10 @@ impl Session {
         UcsFrame::with_normal(q, n)
     }
 
+    /// Without 3D solids there is no 3D view and no face to aim at.
     #[cfg(not(feature = "solids"))]
-    fn face_frame_along(&self, _: Vec3, _: Vec3) -> Option<UcsFrame> {
-        None
+    pub fn ducs_aim(&mut self, _: Vec2) -> bool {
+        false
     }
 }
 
