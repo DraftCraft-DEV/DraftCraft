@@ -40,6 +40,8 @@ How to write it (see AGENTS.md):
 - LIST shows a 3D solid's faces, edges, volume and bounding box, and the Properties data carries its faces, edges and volume.
 
 ### Fixed
+- A 3D sphere (and any solid face without edges) shows its outline in the plan view, and ZOOM Extents includes it.
+- In the Hidden and Conceptual visual styles, a sphere's outline is drawn whole instead of in dashes.
 - Free-form (NURBS) 3D solids saved by DraftCraft describe each edge on its faces the way ACIS requires (on the edge's own parameter), one of the reasons AutoCAD refused to open them.
 - Orbiting in a 3D view turns the model about its own middle. Before, it turned about the drawing's origin, so a model far from 0,0 (survey coordinates) swung out of the window.
 - In a 3D view the right button works again: it ends the running command like Enter (hold it for the command menu), and with nothing running it opens the shortcut menu.
