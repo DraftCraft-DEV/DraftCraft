@@ -91,7 +91,10 @@ impl Session {
                 }
                 self.running = Some(Running { id: spec.id.to_string(), machine, before, selection_before });
                 if !nested {
-                    self.ucs_run = (cmd::DRAW_ON_UCS.contains(&spec.id) && self.view3d().is_some() && !self.ucs().is_planar()).then(|| self.ucs());
+                    // Drawn in a tilted UCS; or, with Dynamic UCS on, on whichever face the cursor is over.
+                    let draws = cmd::DRAW_ON_UCS.contains(&spec.id) && self.view3d().is_some();
+                    self.ucs_run = (draws && (!self.ucs().is_planar() || self.settings.ducs)).then(|| self.ucs());
+                    self.ucs_run_locked = false;
                 }
                 self.pending_window = None;
                 // Some commands complete immediately (e.g. ERASE with a pickfirst selection).
@@ -315,6 +318,7 @@ impl Session {
             }
             Some(i) => {
                 if let Input::Point(p) = &i {
+                    self.ucs_run_locked = true;
                     self.last_point = *p;
                     // `@dx,dy,dz` counts from this point's height: the typed or snapped Z, else
                     // the plan (0), whatever an earlier command typed.

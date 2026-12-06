@@ -107,6 +107,8 @@ pub struct Session {
     /// in the UCS's own coordinates (as if it were flat) and what it adds or previews is moved
     /// onto the UCS plane ([`Session::to_ucs_plane`]).
     pub(crate) ucs_run: Option<ucs::UcsFrame>,
+    /// The running command has taken its first point: Dynamic UCS keeps its plane from then on.
+    pub(crate) ucs_run_locked: bool,
     /// The Z of the last point given (typed with a height, or snapped in 3D; 0 for a plan point):
     /// `@dx,dy,dz` counts from it.
     pub last_z: f64,
@@ -213,6 +215,7 @@ impl Session {
             last_point: Vec2::ZERO,
             point_z: None,
             ucs_run: None,
+            ucs_run_locked: false,
             last_z: 0.0,
             area: 0.0,
             perimeter: 0.0,

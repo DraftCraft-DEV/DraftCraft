@@ -202,6 +202,11 @@ pub(crate) fn sight(s: &Session, p: Vec2) -> (Vec3, Vec3) {
 /// the viewer, in drawing coordinates (the front-most face of any solid on the line of sight).
 pub(crate) fn face_under(s: &Session, p: Vec2) -> Result<Option<(Vec3, Vec3)>> {
     let (at, dir) = sight(s, p);
+    face_along(s, at, dir)
+}
+
+/// The solid face the line of sight through `at` along `dir` meets first (as [`face_under`]).
+pub(crate) fn face_along(s: &Session, at: Vec3, dir: Vec3) -> Result<Option<(Vec3, Vec3)>> {
     let dir = dir.normalized();
     let d = s.doc()?;
     let Some(store) = d.space(&s.space()) else { return Ok(None) };

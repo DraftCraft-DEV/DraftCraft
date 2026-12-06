@@ -1967,3 +1967,5 @@ menu	CAD Standards	CAD 标准
 	That name is already in use, redefine it?	该名称已在使用，是否重新定义？
 	Enter a dimension style name	输入标注样式名
 	Select dimension	选择标注
+	Dynamic UCS	动态 UCS
+	Dynamic UCS (F6)	动态 UCS (F6)

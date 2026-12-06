@@ -718,6 +718,31 @@ fn face_ucs(s: &mut Session, p: Vec2) -> Result<()> {
     set_by_normal(s, q, n)
 }
 
+impl Session {
+    /// Dynamic UCS: while a drawing command waits for its first point, the UCS is the face of a
+    /// solid under the cursor (at view-plane point `at`), else the current UCS. `true` when the
+    /// plane changed. Nothing happens once the command has its first point.
+    pub fn ducs_aim(&mut self, at: Vec2) -> bool {
+        let (Some(v), true) = (self.view3d(), self.settings.ducs && self.ucs_run.is_some() && !self.ucs_run_locked) else { return false };
+        let (x, y) = v.axes();
+        let frame = self.face_frame_along(x * at.x + y * at.y, v.dir).unwrap_or_else(|| self.ucs());
+        let changed = self.ucs_run != Some(frame);
+        self.ucs_run = Some(frame);
+        changed
+    }
+
+    #[cfg(feature = "solids")]
+    fn face_frame_along(&self, at: Vec3, dir: Vec3) -> Option<UcsFrame> {
+        let (q, n) = super::solids::face_along(self, at, dir).ok()??;
+        UcsFrame::with_normal(q, n)
+    }
+
+    #[cfg(not(feature = "solids"))]
+    fn face_frame_along(&self, _: Vec3, _: Vec3) -> Option<UcsFrame> {
+        None
+    }
+}
+
 #[cfg(not(feature = "solids"))]
 fn face_ucs(_: &mut Session, _: Vec2) -> Result<()> {
     Err(other("UCS Face needs 3D solids, which this build doesn't have."))

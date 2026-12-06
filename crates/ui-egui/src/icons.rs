@@ -213,6 +213,7 @@ pub enum Icon {
     PressPull,
     /// 3DOSNAP: 3D object snaps.
     Osnap3d,
+    Ducs,
     /// NC1OUT: a steel plate written for a cutting machine.
     Nc1Plate,
     Union,
@@ -477,6 +478,13 @@ fn paint_solid_tools(pen: &Pen<'_>, icon: Icon, b: Color32, a: Color32) {
             // A vertex marker on the corner of a box.
             iso_box(pen, 12.0, 21.0, 8.0, 5.0, 8.0, b);
             pen.rect(9.0, 5.0, 6.0, 6.0, a);
+        }
+        Ducs => {
+            // A box whose top face carries a small set of axes.
+            iso_box(pen, 12.0, 21.0, 8.0, 5.0, 8.0, b);
+            pen.la(12.0, 9.0, 12.0, 3.0);
+            pen.la(12.0, 9.0, 18.0, 6.0);
+            pen.la(12.0, 9.0, 6.0, 6.0);
         }
         Union | Subtract | Intersect => {
             let (c1, c2) = match icon {
