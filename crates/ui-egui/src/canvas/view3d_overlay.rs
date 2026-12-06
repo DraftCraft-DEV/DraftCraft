@@ -396,6 +396,19 @@ fn viewcube(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, v: &View3d, orbit_p
             action = Some(("plan", json!({})));
             ui.close();
         }
+        // The projection, as AutoCAD's ViewCube menu offers it (the 3D view only).
+        if !plan {
+            ui.separator();
+            if ui.radio(!v.perspective, crate::tl!("Parallel Projection")).clicked() {
+                action = Some(("perspective", json!({ "on": false })));
+                ui.close();
+            }
+            if ui.radio(v.perspective, crate::tl!("Perspective Projection")).clicked() {
+                action = Some(("perspective", json!({ "on": true })));
+                ui.close();
+            }
+            ui.separator();
+        }
         if ui.button(crate::tl!("Hide ViewCube")).clicked() {
             action = Some(("ui.toggle.viewcube", json!({ "on": false })));
             ui.close();
