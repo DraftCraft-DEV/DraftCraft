@@ -690,7 +690,7 @@ pub(super) fn show(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, resp: &egui:
     let key = PaintKey { scene: scene.key, view: v, rect, selection: selection_key(&selected), bg: t.canvas };
     let painted = painted(ui.ctx(), &scene, &key, &pr, &selected, highlight);
     painter.extend(painted.shapes.iter().cloned());
-    draw_axes(&painter, &pr, rect, t.text);
+    draw_axes(&painter, &pr, rect, t.text, &app.session.ucs());
     super::view3d_overlay::show(app, ui, rect, &v, ORBIT_PER_POINT);
 
     // ---- hover: the object a click would pick ----
@@ -1185,15 +1185,22 @@ fn preview_segments(doc: &Drawing, ents: &[draftcraft_doc::Entity], scale: f64) 
     out
 }
 
-/// The drawing's X, Y and Z axes in the lower left corner.
-fn draw_axes(p: &egui::Painter, pr: &Proj, rect: Rect, text: Color32) {
+/// Where the UCS's X, Y and Z axes point on the screen, 24 points long.
+fn axis_dirs(pr: &Proj, ucs: &draftcraft_engine::ucs::UcsFrame) -> [(egui::Vec2, &'static str); 3] {
+    [(ucs.x, "X"), (ucs.y, "Y"), (ucs.z(), "Z")].map(|(a, n)| (egui::vec2(a.dot(pr.x) as f32, -(a.dot(pr.y) as f32)) * 24.0, n))
+}
+
+/// The current UCS's X, Y and Z axes in the lower left corner (the world's while the UCS is the
+/// World UCS). A "W" marks the World UCS, as in the plan view's icon.
+fn draw_axes(p: &egui::Painter, pr: &Proj, rect: Rect, text: Color32, ucs: &draftcraft_engine::ucs::UcsFrame) {
     let o = rect.left_bottom() + egui::vec2(36.0, -36.0);
-    for (axis, name, col) in [
-        (Vec3::X, "X", Color32::from_rgb(0xe0, 0x50, 0x50)),
-        (Vec3::Y, "Y", Color32::from_rgb(0x50, 0xc0, 0x60)),
-        (Vec3::Z, "Z", Color32::from_rgb(0x50, 0x80, 0xe0)),
-    ] {
-        let d = egui::vec2(axis.dot(pr.x) as f32, -(axis.dot(pr.y) as f32)) * 24.0;
+    if ucs.is_world() {
+        p.text(o + egui::vec2(-14.0, 14.0), egui::Align2::CENTER_CENTER, "W", egui::FontId::proportional(9.0), text);
+    }
+    let dirs = axis_dirs(pr, ucs);
+    for ((d, name), col) in
+        dirs.into_iter().zip([Color32::from_rgb(0xe0, 0x50, 0x50), Color32::from_rgb(0x50, 0xc0, 0x60), Color32::from_rgb(0x50, 0x80, 0xe0)])
+    {
         p.line_segment([o, o + d], Stroke::new(2.0, col));
         p.text(o + d * 1.25, egui::Align2::CENTER_CENTER, name, egui::FontId::proportional(10.0), text);
     }
@@ -1429,6 +1436,20 @@ mod tests {
         let q = face_point(&scene, Some(&occ), &pr, pr.screen(top)).unwrap();
         assert!((q - top).len() < 1e-3, "{q:?}");
         assert!(face_point(&scene, Some(&occ), &pr, pos2(1.0, 1.0)).is_none());
+    }
+
+    #[test]
+    fn the_axes_icon_follows_the_ucs() {
+        use draftcraft_engine::ucs::UcsFrame;
+        let rect = Rect::from_min_size(pos2(0.0, 0.0), egui::vec2(800.0, 600.0));
+        let doc = draftcraft_doc::Drawing::default();
+        let v = View3d::new(Vec3::new(-1.0, 1.0, -1.0), Vec2::new(0.0, 0.0), 40.0, VisualStyle::Hidden).unwrap().fitted(&doc, 800.0 / 600.0);
+        let pr = Proj::new(&v, rect);
+        let world = axis_dirs(&pr, &UcsFrame::new(Vec3::ZERO, Vec3::X, Vec3::Y).unwrap());
+        // A UCS standing on the XZ plane: its Y is the world's Z, so its Y arrow is the world's Z arrow.
+        let tilted = axis_dirs(&pr, &UcsFrame::new(Vec3::ZERO, Vec3::X, Vec3::Z).unwrap());
+        assert!((tilted[1].0 - world[2].0).length() < 1e-3);
+        assert!((tilted[1].0 - world[1].0).length() > 1.0);
     }
 
     #[test]
