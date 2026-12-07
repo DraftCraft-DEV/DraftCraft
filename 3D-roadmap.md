@@ -90,6 +90,7 @@ every 3D pull request**: add the PR to the log, move finished items out of "Left
 | next | 3D interface plan, step 31: each model tile's 3D view in the drawing file (`VportTile::view3d`, `TileView3d`): DXF/DWG VPORT direction 16, target 17, centre 12, height 40, lens 42, twist 51, perspective 71, render mode 281 and the visual style by name in DraftCraft xdata; saved as shown (`shown_vports`), shown again on opening (`restore_views`); other programs' 3D VPORT records read too. `VisualStyle` moved to the doc crate |
 | next | 3D interface plan, step 32: OFFSET, TRIM, EXTEND, FILLET, CHAMFER, STRETCH, BREAK, LENGTHEN, JOIN on a tilted UCS (`cmd::FLAT_IN_UCS`, `flat.rs`): for each step the objects parallel to the UCS are taken into its coordinates and put back after it, unchanged ones as the very same objects; objects across the plane take no part. ZOOM Extents in a 3D view frames objects off the XY plane where they are (`each_model_point` follows `wire3d::placement`). Still to do: their previews between steps (left out on a tilted UCS, as they are worked out in world coordinates) |
 | next | 3D files, step 33: no C0 knots inside spline faces written as ACIS (A1 fix 2, `acis/knots.rs`): each interior knot loses every repeat that leaves the surface where it was (knot removal, within 1e-9 of its size); AutoCAD's loft and sweep go from triple knots (C0) to double (C1), and a real crease keeps its knots |
+| next | 3D interface plan, step 34: the move, rotate and scale gizmos in the 3D view (C, in part; `canvas/view3d/gizmo.rs`, DEFAULTGIZMO and `defaultgizmo.*`): on the selection at the Command prompt, lined up with the UCS; axis, plane and view-plane moves, rings, uniform scale, by drag or click-move-click, running 3DMOVE, 3DROTATE and 3DSCALE. The Solid tab's Modify and Selection panels (3D tools in 2D Drafting); ribbon toggles lit when on; View ▸ ViewCube and UCS Icon get On and Off items (the "On" item toggled the cube off) |
 | next | ACIS files: ACISIN and ACISOUT, and OPEN, IMPORT and EXPORT of `.sat` and `.sab`, through the ACIS translator (several bodies a file, the header's unit) |
 | next | 3D interface plan, step 10: orbit about the model's middle, not the drawing origin (E5 in part; the typed 3DORBIT angles and an orbit about the selection are still to do) |
 | next | 3D interface plan, step 9: a Pan hand on the 3D navigation bar |
@@ -127,7 +128,7 @@ In order of priority. Letters refer to Appendix B.
 **3. Working in 3D (C, D, E)**
 - Done in the 3D interface plan (steps 1 to 19): UCS command with a tilted UCS, drawing on it (LINE, CIRCLE, ARC, ELLIPSE, POINT, RECTANG, POLYGON), Dynamic UCS, the UCS axes icon and PLAN of the UCS, points on faces, the rubber band and preview, pointing at a solid's height, lighting up the edge or face a prompt picks, window and crossing selection, free orbit.
 - Still to do in the 3D view: the modify commands that cut or reshape (OFFSET, TRIM, EXTEND, FILLET, STRETCH) on a tilted UCS (MOVE, COPY, ROTATE, SCALE, MIRROR and PLINE work there); **a GPU path** (G5).
-- Sub-object selection (Ctrl+click), grips and Properties for solids, gizmo editing, LIST in 3D.
+- Sub-object selection (Ctrl+click), grips and Properties for solids, LIST in 3D. The move, rotate and scale gizmos are there (step 34); still to do with them: relocating the gizmo, its own right-click menu (constraints), typed distances and angles while dragging, sub-object gizmos (D4).
 - Text, mtext and hatches in 3D transforms; arrays with levels.
 
 **4. Drawings from the model (F):** SECTIONPLANE, LIVESECTION, SOLVIEW/SOLDRAW/SOLPROF, VIEWBASE family,
@@ -403,9 +404,11 @@ All need the checklist of section 2.
 ### C. 3D transforms
 
 *3DMOVE, 3DROTATE, ROTATE3D, 3DSCALE, MIRROR3D, 3DALIGN and 3DARRAY exist (section 1).* Still open:
-- The **gizmos** (move/rotate/scale, drawn in code), axis/plane constraint, gizmo relocation, shown when
-  a solid is selected in a 3D visual style (DEFAULTGIZMO). Today the commands take points, keywords and
-  numbers only.
+- The **gizmos**: *done (step 34)*: move (axis, plane, view plane), rotate (rings) and uniform scale,
+  drawn in code, on objects selected in a 3D view (DEFAULTGIZMO), by drag or click-move-click. Still
+  open: gizmo relocation, the gizmo's own right-click menu (Set Constraint, Align Gizmo With), typed
+  values while dragging, non-uniform scale (meshes), and the gizmo with a command running (3DMOVE's
+  own prompts show none yet).
 - Options not there yet: MIRROR3D Object/Last/Zaxis/View, ROTATE3D Object/Last/View, 3DALIGN Copy is
   there but not the scale question, 3DARRAY polar uses the middle of the objects' extents (at Z 0) when
   items are not rotated.

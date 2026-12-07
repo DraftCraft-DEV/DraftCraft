@@ -31,7 +31,7 @@ mod merge;
 mod mleader_content;
 mod mleader_edit;
 mod modify;
-mod modify3d;
+pub(crate) mod modify3d;
 mod nc1out;
 mod pointcloud;
 mod ucs;

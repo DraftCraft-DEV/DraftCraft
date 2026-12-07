@@ -115,6 +115,9 @@ pub struct Settings {
     /// SELECTIONEFFECT: how selected objects are highlighted: 0 dashed, 1 redrawn in the
     /// selection colour.
     pub selectioneffect: u8,
+    /// DEFAULTGIZMO: the gizmo on objects selected in a 3D view, to move, turn or scale them
+    /// with the pointer: 0 move, 1 rotate, 2 scale, 3 none.
+    pub defaultgizmo: u8,
     /// SELECTIONPREVIEW bits: the object under the cursor is highlighted (1) when no command is
     /// active, (2) when a command asks for objects.
     pub selectionpreview: u8,
@@ -210,6 +213,7 @@ impl Default for Settings {
             qpmode: false,
             highlight: true,
             selectioneffect: 1,
+            defaultgizmo: 0,
             selectionpreview: 3,
             previeweffect: 2,
             previewfilter: 3,

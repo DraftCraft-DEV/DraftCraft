@@ -24,6 +24,8 @@ use egui::{Color32, Mesh, Pos2, Rect, Shape, Stroke, pos2};
 use crate::CadApp;
 use crate::theme::Tokens;
 
+mod gizmo;
+
 /// The most 2D segments, solid edge segments and triangles a scene keeps (the screen stays
 /// responsive; past them the rest is left out).
 const MAX_SEGMENTS: usize = 400_000;
@@ -748,8 +750,12 @@ pub(super) fn show(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, resp: &egui:
     draw_axes(&painter, &pr, rect, t.text, &app.session.ucs_run_frame().unwrap_or_else(|| app.session.ucs()));
     super::view3d_overlay::show(app, ui, rect, &v, ORBIT_PER_POINT);
 
+    // ---- the move, rotate or scale gizmo on the selection, at the Command prompt ----
+    let idle = app.session.running.is_none() && app.session.pending_window.is_none() && !orbiting_cmd && !hand;
+    let on_gizmo = gizmo::show(app, ui, &painter, &scene, &pr, hover, inside, &selected, idle);
+
     // ---- hover: the object a click would pick ----
-    let picks = app.session.current_prompt().is_none_or(|p| p.accept.select) && !orbiting_cmd && !hand;
+    let picks = app.session.current_prompt().is_none_or(|p| p.accept.select) && !orbiting_cmd && !hand && !on_gizmo;
     if picks
         && let Some(at) = hover
         && inside
@@ -812,6 +818,7 @@ pub(super) fn show(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, resp: &egui:
         && resp.clicked()
         && !orbiting_cmd
         && !hand
+        && !on_gizmo
         && let Some(at) = hover
     {
         match snapped {

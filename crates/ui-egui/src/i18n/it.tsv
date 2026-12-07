@@ -1944,3 +1944,15 @@ menu	Workspaces	Aree di lavoro
 	Parallel Projection	Proiezione parallela
 	Perspective Projection	Proiezione prospettica
 	Lens Length	Lunghezza focale
+	Move Gizmo	Gizmo di spostamento
+	Rotate Gizmo	Gizmo di rotazione
+	Scale Gizmo	Gizmo di scala
+	No Gizmo	Nessun gizmo
+	Gizmo	Gizmo
+	Move along {axis}	Sposta lungo {axis}
+	Move on the {plane} plane	Sposta nel piano {plane}
+	Move in the view plane	Sposta nel piano della vista
+	Rotate about {axis}	Ruota attorno a {axis}
+	Show ViewCube	Mostra ViewCube
+	Show UCS Icon	Mostra icona UCS
+	Hide UCS Icon	Nascondi icona UCS

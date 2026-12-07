@@ -17,6 +17,17 @@ mod tests;
 /// Most copies one 3DARRAY makes (objects × items).
 const MAX_ARRAY_COPIES: usize = 100_000;
 
+/// A DEFAULTGIZMO preset: works with no drawing open and inside other commands.
+macro_rules! gizmo {
+    ($id:literal, $label:literal, $g:literal) => {
+        CommandSpec::new($id, $label, |s: &mut Session, _p: &Value| set_gizmo(s, $g))
+            .params("{} → {DEFAULTGIZMO}")
+            .enabled(super::always)
+            .noundo()
+            .transparent()
+    };
+}
+
 pub fn specs() -> Vec<CommandSpec> {
     vec![
         CommandSpec::new("3dmove", "3D Move", run_3dmove)
@@ -52,7 +63,28 @@ pub fn specs() -> Vec<CommandSpec> {
                 "{handles?, type: \"rectangular\", rows?, columns?, levels?, rowSpacing?, columnSpacing?, levelSpacing?} | {handles?, type: \"polar\", count, fill? (degrees, default 360), rotate?: bool (default true), p1: [x,y,z], p2: [x,y,z]}",
             )
             .interactive(|_| Ok(Box::new(Xform3M::new(Op3::Array)))),
+        gizmo!("defaultgizmo.move", "Move Gizmo", 0),
+        gizmo!("defaultgizmo.rotate", "Rotate Gizmo", 1),
+        gizmo!("defaultgizmo.scale", "Scale Gizmo", 2),
+        gizmo!("defaultgizmo.none", "No Gizmo", 3),
     ]
+}
+
+/// The gizmo shown on objects selected in a 3D view (DEFAULTGIZMO), as the ribbon's Selection
+/// panel offers them: (command id, label, DEFAULTGIZMO). The 3D view comes with solids.
+#[cfg(any(feature = "solids", test))]
+pub const GIZMOS: [(&str, &str, u8); 4] = [
+    ("defaultgizmo.move", "Move Gizmo", 0),
+    ("defaultgizmo.rotate", "Rotate Gizmo", 1),
+    ("defaultgizmo.scale", "Scale Gizmo", 2),
+    ("defaultgizmo.none", "No Gizmo", 3),
+];
+
+/// Set DEFAULTGIZMO: a setting, kept with the user's profile, not an edit of the drawing.
+fn set_gizmo(s: &mut Session, g: u8) -> Result<Value> {
+    s.settings.defaultgizmo = g;
+    s.touch();
+    Ok(json!({ "DEFAULTGIZMO": g }))
 }
 
 // ---------------- the operation ----------------
