@@ -563,6 +563,26 @@ fn zoom_extents_fits_a_3d_view() {
     assert!((fresh.height - after.height).abs() < 1e-9 && (fresh.center - after.center).len() < 1e-9);
 }
 
+/// ZOOM Extents in a 3D view takes in objects off the XY plane where they are: a line drawn
+/// upright (on a tilted UCS) and a circle lifted to a height.
+#[test]
+fn zoom_extents_takes_in_objects_off_the_xy_plane() {
+    let mut s = Session::new();
+    s.viewport_px = (1600.0, 1000.0);
+    s.execute("box", &json!({"corner1": [0, 0], "corner2": [10, 10], "height": 1})).unwrap();
+    s.execute("line", &json!({"points": [[0, 0, 0], [0, 0, 100]]})).unwrap();
+    let c = s.execute("circle", &json!({"center": [5, 5], "radius": 2})).unwrap();
+    s.execute("3dmove", &json!({"handles": [h(&c)], "from": [0, 0, 0], "to": [0, 0, -50]})).unwrap();
+    s.execute("vpoint", &json!({"view": "front"})).unwrap();
+    s.execute("zoom", &json!({"mode": "extents"})).unwrap();
+    let v = s.view3d().unwrap();
+    // Seen from the front, the drawing stands from Z -50 to Z 100.
+    assert!(v.height >= 150.0 && v.height < 200.0, "{}", v.height);
+    let (_, y) = v.axes();
+    let mid = y * v.center.y;
+    assert!((mid.z - 25.0).abs() < 1e-6, "{mid:?}");
+}
+
 /// Sections that start at different places around their outlines are lined up before lofting:
 /// the kernel joins the sections' pieces in order, and starts far apart twist the solid into a
 /// waist.
@@ -709,4 +729,36 @@ fn presspull_height_from_a_click() {
     s.input(crate::Input::Point(Vec2::new(5.0, 10.0))).unwrap(); // the top face's middle, seen from the front
     s.input(crate::Input::Point(Vec2::new(5.0, 13.0))).unwrap(); // 3 above it
     assert!(near(solid(&s, &bx).volume, 800.0, 1e-6), "{}", solid(&s, &bx).volume);
+}
+
+#[test]
+fn list_and_properties_describe_a_solid() {
+    let mut s = Session::new();
+    let b = s.execute("box", &json!({"corner1": [10, 10], "corner2": [12, 13], "height": 4})).unwrap();
+    let handle = h(&b);
+    let l = s.execute("list", &json!({"handles": [handle.clone()]})).unwrap();
+    let text = l["message"].as_str().unwrap();
+    assert!(text.contains("3D solid") && text.contains("faces 6") && text.contains("edges 12"), "{text}");
+    assert!(text.contains("volume 24") && text.contains("bounding box"), "{text}");
+    let g = s.execute("properties", &json!({"handles": [handle]})).unwrap();
+    let o = &g["objects"][0];
+    assert_eq!(o["faces"], 6);
+    assert_eq!(o["edges"], 12);
+    assert!(near(o["volume"].as_f64().unwrap(), 24.0, 1e-9));
+}
+
+/// A sphere has no edges: the plan view shows its outline, and ZOOM Extents frames it.
+#[test]
+fn a_sphere_shows_and_counts_in_the_plan_view() {
+    let mut s = Session::new();
+    s.execute("sphere", &json!({"center": [30, 80, 20], "radius": 20})).unwrap();
+    let e = s.doc().unwrap().model.last().unwrap().clone();
+    let EntityKind::Solid3d(so) = &e.kind else { panic!("a solid") };
+    let segs = so.plan_segments();
+    assert!(segs.len() >= 8, "an outline");
+    // Round its centre, at its radius.
+    assert!(segs.iter().all(|(a, _)| near((a.x - 30.0).hypot(a.y - 80.0), 20.0, 0.5)), "{segs:?}");
+    s.execute("zoom", &json!({"option": "extents"})).unwrap();
+    let v = s.state().unwrap().view();
+    assert!(v.height >= 40.0 && (v.center.y - 80.0).abs() < 1.0, "{v:?}");
 }

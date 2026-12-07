@@ -446,7 +446,7 @@ impl Interactive for EdgeM {
         }
         let kw = if self.fillet { "Radius" } else { "Distance" };
         let m = if self.edges.is_empty() { "Select an edge" } else { "Select an edge or press Enter to apply" };
-        Prompt::new(m, Accept::POINT).kw(&[kw])
+        Prompt::new(m, Accept::POINT).kw(&[kw]).picks_part(crate::SubObject::Edge)
     }
     fn input(&mut self, s: &mut Session, i: Input) -> Result<Step> {
         if self.asking_size {
@@ -533,7 +533,7 @@ impl Interactive for ShellM {
             0 => Prompt::new("Enter a solids editing option", Accept::TEXT).kw(&["Body", "eXit"]).default("Body"),
             1 => Prompt::new("Enter a body editing option", Accept::TEXT).kw(&["Shell", "eXit"]).default("Shell"),
             2 => Prompt::new("Select a 3D solid", Accept::SELECT),
-            3 => Prompt::new("Remove faces or press Enter", Accept::POINT),
+            3 => Prompt::new("Remove faces or press Enter", Accept::POINT).picks_part(crate::SubObject::Face),
             _ => Prompt::new("Enter the shell offset distance", Accept::NUMBER),
         }
     }

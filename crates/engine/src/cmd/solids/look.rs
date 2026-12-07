@@ -85,10 +85,25 @@ pub fn specs() -> Vec<CommandSpec> {
             .alias(&["3do", "orbit"])
             .params("{azimuth?: degrees about Z, elevation?: degrees of tilt} → {direction, style}: turns the 3D view (from the plan view: starts at the top view); in the drawing area, drag to orbit")
             .noundo()
-            .interactive(|_| Ok(Box::new(OrbitM))),
+            .interactive(|_| Ok(Box::new(OrbitM { free: false }))),
+        CommandSpec::new("3dforbit", "Free Orbit", run_forbit)
+            .menu(&["View", "Orbit", "Free Orbit"])
+            .alias(&["3dfo"])
+            .params("{yaw?: degrees about screen up, pitch?: degrees about screen right} → {direction, style}: turns the 3D view with no stop at the poles (the model can be turned over); in the drawing area, drag to orbit")
+            .noundo()
+            .interactive(|_| Ok(Box::new(OrbitM { free: true }))),
+        CommandSpec::new("perspective", "Perspective", run_perspective)
+            .menu(&["View", "3D Views", "Perspective"])
+            .params("{on?: bool} → {perspective, direction, style}: the 3D view in perspective (on) or parallel (off); without `on` it switches")
+            .noundo(),
+        CommandSpec::new("lenslength", "Lens Length", run_lenslength)
+            .menu(&["View", "3D Views", "Lens Length"])
+            .params("{mm?: the lens as a 35 mm camera's focal length, 4 to 2000 (default 50)} → {lens, perspective, direction, style}: the perspective view's field of view (a longer lens sees less of the model, nearer things less enlarged); without `mm` it reports the lens. Setting it turns perspective on")
+            .noundo()
+            .interactive(|_| Ok(Box::new(LensM))),
         CommandSpec::new("plan", "Plan View", run_plan)
             .menu(&["View", "3D Views", "Plan View"])
-            .params("{} → {}: back to the plan view of model space")
+            .params("{option?: \"current\" (default)|\"world\"} → {} or {direction, style}: the plan view of the current UCS (a tilted or turned UCS is seen from its +Z, its Y up the screen); world: back to the plan view of model space")
             .noundo(),
         CommandSpec::new("vscurrent", "Visual Styles", run_vscurrent)
             .menu(&["View", "Visual Styles", "Visual Styles"])
@@ -155,6 +170,7 @@ fn run_vpoint(s: &mut Session, p: &Value) -> Result<Value> {
 fn set_direction(s: &mut Session, cmd: &str, dir: Vec3, fit: bool) -> Result<Value> {
     let base = current_or_top(s, None)?;
     let v = View3d::new(dir, base.center, base.height, base.style).ok_or_else(|| bad(cmd, "the viewpoint can't be the origin"))?;
+    let v = View3d { perspective: base.perspective, focus: base.focus, lens: base.lens, ..v };
     let v = if fit { v.fitted(s.doc()?, aspect(s)) } else { v };
     s.set_view3d(Some(v));
     Ok(reply(&v))
@@ -171,9 +187,98 @@ fn run_orbit(s: &mut Session, p: &Value) -> Result<Value> {
     Ok(reply(&v))
 }
 
-fn run_plan(s: &mut Session, _p: &Value) -> Result<Value> {
-    s.set_view3d(None);
-    Ok(json!({}))
+fn run_perspective(s: &mut Session, p: &Value) -> Result<Value> {
+    let base = current_or_top(s, None)?;
+    let on = p.get("on").and_then(Value::as_bool).unwrap_or(!base.perspective);
+    let v = base.with_perspective(on, s.doc()?);
+    s.set_view3d(Some(v));
+    let mut r = reply(&v);
+    r["perspective"] = json!(on);
+    Ok(r)
+}
+
+fn run_lenslength(s: &mut Session, p: &Value) -> Result<Value> {
+    let base = current_or_top(s, None)?;
+    let v = match p.get("mm") {
+        None => base,
+        Some(mm) => {
+            let mm = mm
+                .as_f64()
+                .filter(|m| m.is_finite() && *m > 0.0)
+                .ok_or_else(|| bad("lenslength", "`mm` must be a length in millimetres, 4 to 2000"))?;
+            let on = if base.perspective { base } else { base.with_perspective(true, s.doc()?) };
+            let v = on.with_lens(mm).ok_or_else(|| bad("lenslength", "`mm` must be a length in millimetres, 4 to 2000"))?;
+            s.set_view3d(Some(v));
+            v
+        }
+    };
+    let mut r = reply(&v);
+    r["lens"] = json!(v.lens_or_default());
+    r["perspective"] = json!(v.perspective);
+    Ok(r)
+}
+
+/// LENSLENGTH at the command line: the lens in millimetres, Enter keeps it.
+struct LensM;
+
+impl Interactive for LensM {
+    fn name(&self) -> &'static str {
+        "LENSLENGTH"
+    }
+    fn prompt(&self, s: &Session) -> Prompt {
+        let lens = s.view3d().map_or(crate::view3d::LENS, |v| v.lens_or_default());
+        Prompt::new("Specify lens length in mm", Accept::NUMBER).default(format!("{lens}"))
+    }
+    fn input(&mut self, s: &mut Session, i: Input) -> Result<Step> {
+        let mm = match i {
+            Input::Cancel => return Ok(Step::Cancel),
+            Input::Enter => return Ok(Step::Done),
+            Input::Text(t) | Input::Keyword(t) => match t.trim().parse::<f64>() {
+                Ok(n) => n,
+                Err(_) => {
+                    s.echo("Requires a length in millimetres, 4 to 2000.");
+                    return Ok(Step::Continue);
+                }
+            },
+            _ => return Ok(Step::Continue),
+        };
+        match run_lenslength(s, &json!({ "mm": mm })) {
+            Ok(_) => Ok(Step::Done),
+            Err(e) => {
+                s.echo(e.to_string());
+                Ok(Step::Continue)
+            }
+        }
+    }
+}
+
+fn run_forbit(s: &mut Session, p: &Value) -> Result<Value> {
+    let (yaw, pitch) = (f64_or(p, "yaw", 0.0), f64_or(p, "pitch", 0.0));
+    let v = current_or_top(s, None)?.free_orbited(yaw, pitch).ok_or_else(|| bad("3dforbit", "yaw and pitch must be finite angles"))?;
+    let v = v.fitted(s.doc()?, aspect(s));
+    s.set_view3d(Some(v));
+    Ok(reply(&v))
+}
+
+/// PLAN: the plan view of the current UCS (the default) or of the World UCS. With the UCS
+/// parallel to the World UCS the plan view is the drawing's own; a UCS that is tilted or turned is seen from its
+/// +Z with its Y up the screen, as a 3D wireframe view.
+fn run_plan(s: &mut Session, p: &Value) -> Result<Value> {
+    let world = match str_param(p, "option").map(str::to_ascii_lowercase).as_deref() {
+        None | Some("current" | "c") => false,
+        Some("world" | "w") => true,
+        Some(o) => return Err(bad("plan", format!("unknown option \"{o}\": use current or world"))),
+    };
+    let f = s.ucs();
+    if world || (f.is_planar() && f.rotation().abs() < 1e-9) {
+        s.set_view3d(None);
+        return Ok(json!({}));
+    }
+    let base = current_or_top(s, Some(VisualStyle::Wireframe))?;
+    let v = View3d::new(-f.z(), base.center, base.height, base.style).ok_or_else(|| bad("plan", "the UCS has no plan view"))?.with_up(f.y);
+    let v = v.fitted(s.doc()?, aspect(s));
+    s.set_view3d(Some(v));
+    Ok(reply(&v))
 }
 
 fn run_vscurrent(s: &mut Session, p: &Value) -> Result<Value> {
@@ -238,11 +343,14 @@ fn parse_xyz(t: &str) -> Option<[f64; 3]> {
 
 /// Interactive 3DORBIT: the drawing area turns the view while the mouse drags (the UI calls
 /// [`Session::set_view3d`]); the prompt only ends the command.
-struct OrbitM;
+/// 3DORBIT, and 3DFORBIT (free: the model can be turned over).
+struct OrbitM {
+    free: bool,
+}
 
 impl Interactive for OrbitM {
     fn name(&self) -> &'static str {
-        "3DORBIT"
+        if self.free { "3DFORBIT" } else { "3DORBIT" }
     }
     fn begin(&mut self, s: &mut Session) -> Result<Step> {
         enter_3d(s);

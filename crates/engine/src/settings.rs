@@ -70,6 +70,8 @@ pub struct Settings {
     /// 128 name).
     pub selectsimilarmode: u32,
     pub otrack: bool,
+    /// Dynamic UCS (F6, UCSDETECT): drawing commands draw on the solid face under the cursor.
+    pub ducs: bool,
     /// PICKBOX in pixels.
     pub pickbox: f64,
     /// APERTURE in pixels.
@@ -185,6 +187,7 @@ impl Default for Settings {
             selection_cycling_display: 2,
             selectsimilarmode: 130,
             otrack: true,
+            ducs: true,
             pickbox: 3.0,
             aperture: 10.0,
             pickfirst: true,

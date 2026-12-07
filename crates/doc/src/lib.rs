@@ -21,6 +21,7 @@ mod raster;
 mod refedit;
 mod store;
 mod tables;
+mod visual_style;
 mod xclip;
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -44,6 +45,7 @@ pub use raster::{ImportedShape, Raster, Rasters, ShapeClass};
 pub use refedit::{RefEdit, WorkItem};
 pub use store::EntityStore;
 pub use tables::*;
+pub use visual_style::{TileView3d, VisualStyle};
 
 /// Handles at or above this are not followed: a file may name one (an object's handle, or its
 /// `$HANDSEED`), and the four billion handles above the limit stay free for the drawing's own

@@ -141,6 +141,11 @@ pub(super) fn entity_props(d: &draftcraft_doc::Drawing, e: &draftcraft_doc::Enti
                     o.insert("area".into(), json!(pl.area().abs()));
                 }
             }
+            EntityKind::Solid3d(so) => {
+                o.insert("faces".into(), json!(so.faces));
+                o.insert("edges".into(), json!(so.edges));
+                o.insert("volume".into(), json!(so.volume));
+            }
             EntityKind::Spline(sp) => {
                 // A conic arc (CONIC's rational quadratic spline) shows its shape.
                 if let Some(rho) = sp.conic_rho() {

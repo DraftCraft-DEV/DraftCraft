@@ -6,7 +6,7 @@
 //! the edges and silhouettes a viewer sees, tested against the faces in front of them.
 //!
 //! Input here: the wheel zooms, the middle button pans, Shift + middle button orbits (and the
-//! left button while 3DORBIT runs). A click picks the front-most solid (or a 2D object) for a
+//! left button while 3DORBIT runs); a double click of the middle button fits the model. A click picks the front-most solid (or a 2D object) for a
 //! selection prompt or the selection, and a point on the XY plane for a point prompt.
 
 use std::collections::HashMap;
@@ -14,8 +14,8 @@ use std::sync::Arc;
 
 use draftcraft_color::Rgb;
 use draftcraft_doc::{Drawing, EntityKind, EntityStore, Handle, Insert, MAX_BLOCK_DEPTH, Solid3d, Space};
-use draftcraft_engine::Input;
 use draftcraft_engine::view3d::{View3d, VisualStyle};
+use draftcraft_engine::{Input, SubObject};
 use draftcraft_geom::{Mat3, Mat4, Vec2, Vec3};
 use draftcraft_render::Kind;
 use draftcraft_render::wire3d::{Placement, Wire3d};
@@ -471,19 +471,69 @@ struct Proj {
     center: Vec2,
     scale: f64,
     mid: Pos2,
+    /// The eye, when the view is in perspective.
+    cam: Option<draftcraft_engine::view3d::Camera>,
 }
 
 impl Proj {
     fn new(v: &View3d, rect: Rect) -> Proj {
         let (x, y) = v.axes();
-        Proj { x, y, dir: v.dir, center: v.center, scale: f64::from(rect.height()) / v.height.max(1e-12), mid: rect.center() }
+        Proj { x, y, dir: v.dir, center: v.center, scale: f64::from(rect.height()) / v.height.max(1e-12), mid: rect.center(), cam: v.camera() }
+    }
+    /// How far `p` is in front of the eye, in perspective, kept off zero.
+    fn ahead(&self, c: &draftcraft_engine::view3d::Camera, p: Vec3) -> f64 {
+        (p.dot(self.dir) - c.depth).max(c.distance * draftcraft_engine::view3d::NEAR)
     }
     fn screen(&self, p: Vec3) -> Pos2 {
-        let q = Vec2::new(p.dot(self.x), p.dot(self.y)) - self.center;
+        let mut q = Vec2::new(p.dot(self.x), p.dot(self.y)) - self.center;
+        if let Some(c) = &self.cam {
+            q = q * (c.distance / self.ahead(c, p));
+        }
         pos2(self.mid.x + (q.x * self.scale) as f32, self.mid.y - (q.y * self.scale) as f32)
     }
+    /// Larger is farther. In perspective it is minus the reciprocal of the distance ahead of the
+    /// eye, which is what varies evenly across a face on screen.
     fn depth(&self, p: Vec3) -> f64 {
-        p.dot(self.dir)
+        match &self.cam {
+            Some(c) => -1.0 / self.ahead(c, p),
+            None => p.dot(self.dir),
+        }
+    }
+    /// A depth tolerance `eps` (in drawing units) in the units of [`Proj::depth`].
+    fn depth_eps(&self, eps: f64) -> f64 {
+        self.cam.map_or(eps, |c| eps / (c.distance * c.distance))
+    }
+    /// Whether `p` is in front of the eye (always, in a parallel view).
+    fn front(&self, p: Vec3) -> bool {
+        self.cam.is_none_or(|c| p.dot(self.dir) - c.depth > c.distance * draftcraft_engine::view3d::NEAR)
+    }
+    /// Whether a face with outward normal `n` through `p` faces the viewer.
+    fn faces(&self, n: Vec3, p: Vec3) -> bool {
+        match &self.cam {
+            Some(c) => n.dot(p - c.eye) < 0.0,
+            None => n.dot(self.dir) < 0.0,
+        }
+    }
+    /// Segment `a`–`b` cut at the near plane of the eye (whole in a parallel view); `None` when
+    /// nothing of it is ahead.
+    fn clipped(&self, a: Vec3, b: Vec3) -> Option<(Vec3, Vec3)> {
+        let Some(c) = &self.cam else { return Some((a, b)) };
+        let near = c.distance * draftcraft_engine::view3d::NEAR;
+        let (da, db) = (a.dot(self.dir) - c.depth - near, b.dot(self.dir) - c.depth - near);
+        match (da > 0.0, db > 0.0) {
+            (true, true) => Some((a, b)),
+            (false, false) => None,
+            (true, false) => Some((a, a + (b - a) * (da / (da - db)))),
+            (false, true) => Some((a + (b - a) * (da / (da - db)), b)),
+        }
+    }
+    /// The line of sight through screen position `s`: its origin and unit direction.
+    fn ray(&self, s: Pos2) -> (Vec3, Vec3) {
+        let q = self.plane(s);
+        match &self.cam {
+            Some(c) => (c.eye, (self.dir * c.distance + self.x * (q.x - self.center.x) + self.y * (q.y - self.center.y)).normalized()),
+            None => (self.x * q.x + self.y * q.y, self.dir),
+        }
     }
     /// The view-plane point at screen position `s`.
     fn plane(&self, s: Pos2) -> Vec2 {
@@ -513,8 +563,8 @@ impl Occluders {
             let Ok(i) = u32::try_from(o.screen.len()) else { break };
             o.screen.push(s);
             o.depth.push(d);
-            if t.n.dot(pr.dir) >= 0.0 {
-                continue; // facing away: a closed solid's front faces hide what it hides
+            if !pr.faces(t.n, t.p[0]) || !t.p.iter().all(|p| pr.front(*p)) {
+                continue; // facing away (a closed solid's front faces hide what it hides), or behind the eye
             }
             let (lo, hi) =
                 (s.iter().fold(Pos2::new(f32::MAX, f32::MAX), |a, p| a.min(*p)), s.iter().fold(Pos2::new(f32::MIN, f32::MIN), |a, p| a.max(*p)));
@@ -637,7 +687,14 @@ pub(super) fn show(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, resp: &egui:
         )
     });
     let inside = hover.is_some_and(|p| rect.contains(p) && !super::view3d_overlay::covers(app, rect, &v, p));
-    let orbiting_cmd = app.session.running.as_ref().is_some_and(|r| r.id == "3dorbit");
+    // The navigation bar's hand: left-drag pans; Escape puts it down.
+    if super::view3d_overlay::pan_tool(ui.ctx()) && ui.input(|i| i.key_pressed(egui::Key::Escape)) {
+        super::view3d_overlay::set_pan_tool(ui.ctx(), false);
+    }
+    let hand = super::view3d_overlay::pan_tool(ui.ctx());
+    let running = app.session.running.as_ref().map(|r| r.id.as_str());
+    let free_cmd = running == Some("3dforbit");
+    let orbiting_cmd = free_cmd || running == Some("3dorbit");
     let pr = Proj::new(&v, rect);
     if inside {
         let steps = f64::from(scroll.y) / 50.0;
@@ -651,13 +708,23 @@ pub(super) fn show(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, resp: &egui:
         let drag = egui::Vec2::new(delta.x, delta.y);
         if drag != egui::Vec2::ZERO {
             if (middle && mods.shift) || (orbiting_cmd && primary_down && resp.dragged()) {
-                if let Some(o) = v.orbited(-f64::from(drag.x) * ORBIT_PER_POINT, f64::from(drag.y) * ORBIT_PER_POINT) {
+                let (dx, dy) = (f64::from(drag.x) * ORBIT_PER_POINT, f64::from(drag.y) * ORBIT_PER_POINT);
+                // Free: the 3DFORBIT command, or Shift+Ctrl with the middle button.
+                let o = if free_cmd || mods.ctrl { free_orbit(ui.ctx(), &v, -dx, -dy) } else { orbit(ui.ctx(), &v, -dx, dy) };
+                if let Some(o) = o {
                     v = o;
                 }
-            } else if middle && let Some(p) = v.panned(Vec2::new(-f64::from(drag.x), f64::from(drag.y)) * (1.0 / pr.scale)) {
+            } else if (middle || (hand && primary_down && resp.dragged()))
+                && let Some(p) = v.panned(Vec2::new(-f64::from(drag.x), f64::from(drag.y)) * (1.0 / pr.scale))
+            {
                 v = p;
             }
         }
+    }
+    // A double click of the middle button fits the model in the view, as in the plan view.
+    if inside && ui.input(|i| i.pointer.button_double_clicked(egui::PointerButton::Middle)) {
+        let _ = app.run("zoom.extents", serde_json::json!({}));
+        v = app.session.view3d().unwrap_or(v);
     }
     if app.session.view3d() != Some(v) {
         app.session.set_view3d(Some(v));
@@ -668,18 +735,46 @@ pub(super) fn show(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, resp: &egui:
     // ---- paint ----
     painter.rect_filled(rect, 0.0, t.canvas);
     let Some(scene) = scene(app, ui.ctx()) else { return true };
+    if let Some(m) = scene.middle() {
+        ui.data_mut(|d| d.insert_temp(pivot_id(), m));
+    } else {
+        ui.data_mut(|d| d.remove::<Vec3>(pivot_id()));
+    }
     let selected: std::collections::HashSet<Handle> = app.session.state().map(|s| s.selection.iter().copied().collect()).unwrap_or_default();
     let highlight = Color32::from_rgb(0x4d, 0xa3, 0xff);
     let key = PaintKey { scene: scene.key, view: v, rect, selection: selection_key(&selected), bg: t.canvas };
     let painted = painted(ui.ctx(), &scene, &key, &pr, &selected, highlight);
     painter.extend(painted.shapes.iter().cloned());
-    draw_axes(&painter, &pr, rect, t.text);
+    draw_axes(&painter, &pr, rect, t.text, &app.session.ucs_run_frame().unwrap_or_else(|| app.session.ucs()));
     super::view3d_overlay::show(app, ui, rect, &v, ORBIT_PER_POINT);
+
+    // ---- hover: the object a click would pick ----
+    let picks = app.session.current_prompt().is_none_or(|p| p.accept.select) && !orbiting_cmd && !hand;
+    if picks
+        && let Some(at) = hover
+        && inside
+        && let Some(h) = pick(&scene, painted.occ.as_deref(), &pr, at)
+        && !selected.contains(&h)
+    {
+        let hot = Color32::from_rgb(0xff, 0xc8, 0x50);
+        for s in scene.segs.iter().filter(|s| s.handle == h) {
+            painter.line_segment([pr.screen(s.a), pr.screen(s.b)], Stroke::new(2.0, hot));
+        }
+        ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+    }
 
     // ---- 3D object snaps ----
     let wants_point = app.session.current_prompt().is_some_and(|p| p.accept.point && !p.accept.select);
+    let prompt = app.session.current_prompt();
+    let vertical = prompt.as_ref().is_some_and(|p| p.vertical);
+    let sub = prompt.as_ref().filter(|_| inside && !orbiting_cmd && !hand).and_then(|p| p.sub);
+    let sub_hit = sub.zip(hover).and_then(|(k, at)| sub_hit(&scene, painted.occ.as_deref(), &pr, at, k));
+    if let Some(h) = &sub_hit {
+        h.paint(&painter, &pr);
+        ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+    }
     let snapped = match hover {
-        Some(at) if inside && wants_point && !orbiting_cmd => snap_at(app, &scene, painted.occ.as_deref(), &pr, at),
+        Some(at) if inside && wants_point && !orbiting_cmd && !vertical => snap_at(app, &scene, painted.occ.as_deref(), &pr, at),
         _ => None,
     };
     if let Some(s) = snapped {
@@ -695,44 +790,85 @@ pub(super) fn show(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, resp: &egui:
         );
     }
 
+    // ---- the running command's rubber band and preview, at the point under the cursor ----
+    let mut height = None;
+    if wants_point && inside && !orbiting_cmd && !hand {
+        if vertical {
+            height = hover.and_then(|at| height_gizmo(app, &painter, &pr, at));
+        } else {
+            // Dynamic UCS: the face under the cursor is the drawing plane until the first point.
+            if let Some(at) = hover {
+                app.session.ducs_aim(pr.plane(at));
+            }
+            paint_preview(app, ui, &painter, &scene, painted.occ.as_deref(), &pr, &v, hover, snapped.map(|s| s.p));
+        }
+    }
+
+    // ---- window and crossing selection: drag from empty space ----
+    window_select(app, ui, resp, &painter, &scene, painted.occ.as_deref(), &pr, &v, rect, mods.shift, picks);
+
     // ---- clicks ----
     if inside
         && resp.clicked()
         && !orbiting_cmd
+        && !hand
         && let Some(at) = hover
     {
         match snapped {
+            _ if sub == Some(SubObject::Edge) => match &sub_hit {
+                Some(SubHit::Edge(_, _, q)) => {
+                    if let Err(e) = give_point(app, *q) {
+                        app.session.echo(e.to_string());
+                    }
+                }
+                _ => app.session.echo("No solid edge there.".to_string()),
+            },
+            _ if vertical => {
+                if let Some(h) = height
+                    && let Err(e) = app.session.input(Input::Text(format!("{h}")))
+                {
+                    app.session.echo(e.to_string());
+                }
+            }
             // A point in space: its height goes with it, as a typed x,y,z does.
             Some(s) => {
-                app.session.point_z = Some(s.p.z);
-                let r = app.session.input(Input::Point(s.p.xy()));
-                app.session.point_z = None;
-                if let Err(e) = r {
+                if let Err(e) = give_point(app, s.p) {
                     app.session.echo(e.to_string());
                 }
             }
             None => click(app, &scene, painted.occ.as_deref(), &pr, &v, at),
         }
     }
+
+    // ---- the right button: Enter while a command runs, the shortcut menu otherwise ----
+    let right = ui.input(|i| i.pointer.secondary_clicked());
+    if crate::context_menu::in_command(app, ui, inside, right) {
+        let _ = app.session.input(Input::Enter);
+    }
+    if !app.session.prompting() {
+        crate::context_menu::show(app, resp, false);
+    }
     true
+}
+
+/// The point on the front-most face under screen point `at`: the line of sight meets the face's
+/// plane there.
+fn face_point(scene: &Scene, occ: Option<&Occluders>, pr: &Proj, at: Pos2) -> Option<Vec3> {
+    let (_, i) = occ?.nearest(at)?;
+    let t = scene.tris.get(i as usize)?;
+    let (o, d) = pr.ray(at);
+    let dn = d.dot(t.n);
+    if dn.abs() < 1e-12 {
+        return None;
+    }
+    let p = o + d * ((t.p[0] - o).dot(t.n) / dn);
+    p.is_finite().then_some(p)
 }
 
 /// The 3D object snap under the cursor at `at`, if 3D snaps are on.
 fn snap_at(app: &CadApp, scene: &Scene, occ: Option<&Occluders>, pr: &Proj, at: Pos2) -> Option<super::snap3d::Snap3> {
     let osmode3d = app.session.settings.osmode3d;
-    let face_under = || {
-        let (_, i) = occ?.nearest(at)?;
-        let t = scene.tris.get(i as usize)?;
-        let s = t.p.map(|p| pr.screen(p));
-        let (a, b, c) = (s[0], s[1], s[2]);
-        let den = (b - a).x * (c - a).y - (b - a).y * (c - a).x;
-        if den.abs() < 1e-12 {
-            return None;
-        }
-        let u = ((at - a).x * (c - a).y - (at - a).y * (c - a).x) / den;
-        let w = ((b - a).x * (at - a).y - (b - a).y * (at - a).x) / den;
-        Some(t.p[0] + (t.p[1] - t.p[0]) * f64::from(u) + (t.p[2] - t.p[0]) * f64::from(w))
-    };
+    let face_under = || face_point(scene, occ, pr, at);
     super::snap3d::pick(&scene.snaps, osmode3d, at, 10.0, |p| (pr.screen(p), pr.depth(p)), |q, z| occ.is_some_and(|o| o.hidden(q, z)), face_under)
 }
 
@@ -772,7 +908,19 @@ fn painted(
     selected: &std::collections::HashSet<Handle>,
     highlight: Color32,
 ) -> Painted {
-    let id = egui::Id::unique("draftcraft-view3d-painted");
+    painted_in(ctx, egui::Id::unique("draftcraft-view3d-painted"), scene, key, pr, selected, highlight)
+}
+
+/// [`painted`], kept under `id`: one for the drawing area, one for each other 3D viewport.
+fn painted_in(
+    ctx: &egui::Context,
+    id: egui::Id,
+    scene: &Scene,
+    key: &PaintKey,
+    pr: &Proj,
+    selected: &std::collections::HashSet<Handle>,
+    highlight: Color32,
+) -> Painted {
     if let Some(p) = ctx.data(|d| d.get_temp::<Painted>(id)).filter(|p| p.key == *key) {
         return p;
     }
@@ -780,6 +928,25 @@ fn painted(
     let p = Painted { key: key.clone(), shapes: Arc::new(shapes), occ: occ.map(Arc::new) };
     ctx.data_mut(|d| d.insert_temp(id, p.clone()));
     p
+}
+
+/// A 3D viewport other than the current one (VPORTS, tile `index`): the model in its view `v`,
+/// with the selection, its UCS icon and its label; nothing in it takes input but the click that
+/// makes it current.
+pub(super) fn paint_tile(app: &CadApp, ui: &egui::Ui, rect: Rect, v: &View3d, index: usize) {
+    let t = Tokens::get();
+    let painter = ui.painter_at(rect);
+    painter.rect_filled(rect, 0.0, t.canvas);
+    let Some(scene) = scene(app, ui.ctx()) else { return };
+    let pr = Proj::new(v, rect);
+    let selected: std::collections::HashSet<Handle> = app.session.state().map(|s| s.selection.iter().copied().collect()).unwrap_or_default();
+    let highlight = Color32::from_rgb(0x4d, 0xa3, 0xff);
+    let key = PaintKey { scene: scene.key, view: *v, rect, selection: selection_key(&selected), bg: t.canvas };
+    let id = egui::Id::unique("draftcraft-view3d-tile").with(index);
+    let painted = painted_in(ui.ctx(), id, &scene, &key, &pr, &selected, highlight);
+    painter.extend(painted.shapes.iter().cloned());
+    draw_axes(&painter, &pr, rect, t.text, &app.session.ucs());
+    super::view3d_overlay::label(&painter, rect, v);
 }
 
 /// Most extra pieces the faces are cut into for painting, over the whole view.
@@ -829,7 +996,7 @@ fn paint(
     let bg = rgb(canvas);
     let mut out: Vec<Shape> = Vec::new();
     let size = scene_size(scene);
-    let occ = v.style.fills().then(|| Occluders::new(scene, pr, rect, size * 1e-6 + 1e-9));
+    let occ = v.style.fills().then(|| Occluders::new(scene, pr, rect, pr.depth_eps(size * 1e-6 + 1e-9)));
 
     // 2D fills lie on the XY plane under the solids: drawn first.
     let mut mesh = Mesh::default();
@@ -846,7 +1013,7 @@ fn paint(
         let mut cut = Vec::new();
         let mut order: Vec<(f64, usize, [Vec3; 3])> = Vec::new();
         for (i, t) in scene.tris.iter().enumerate() {
-            if !(v.style == VisualStyle::XRay || t.n.dot(pr.dir) < 0.0) {
+            if !(v.style == VisualStyle::XRay || pr.faces(t.n, t.p[0])) || !t.p.iter().all(|p| pr.front(*p)) {
                 continue;
             }
             cut.clear();
@@ -889,23 +1056,25 @@ fn paint(
         if s.solid.is_some() && !v.style.edges() && !selected.contains(&s.handle) {
             continue;
         }
-        visible_pieces(pr, occ.as_ref(), s.a, s.b, Stroke::new(1.0, edge_color(s)), &mut shapes);
+        visible_pieces(pr, occ.as_ref(), s.a, s.b, 0.0, Stroke::new(1.0, edge_color(s)), &mut shapes);
     }
     if v.style.fills() && v.style.edges() {
         for (a, b, t1, t2) in &scene.smooth {
             let (Some(x), Some(y)) = (scene.tris.get(*t1 as usize), scene.tris.get(*t2 as usize)) else { continue };
-            if (x.n.dot(pr.dir) < 0.0) == (y.n.dot(pr.dir) < 0.0) {
+            if pr.faces(x.n, *a) == pr.faces(y.n, *a) {
                 continue;
             }
             let Some(info) = scene.solids.get(x.solid as usize) else { continue };
             let seg = Seg { a: *a, b: *b, color: info.color, aci7: info.aci7, solid: Some(x.solid), handle: info.handle };
-            visible_pieces(pr, occ.as_ref(), *a, *b, Stroke::new(1.0, edge_color(&seg)), &mut shapes);
+            // A silhouette runs along the rim of its own facets, which can stand a little in front
+            // of it there: only what is more than a facet nearer hides it.
+            visible_pieces(pr, occ.as_ref(), *a, *b, (*b - *a).len(), Stroke::new(1.0, edge_color(&seg)), &mut shapes);
         }
     } else if v.style == VisualStyle::Wireframe {
         // Wireframe: curved faces show their silhouettes too.
         for (a, b, t1, t2) in &scene.smooth {
             let (Some(x), Some(y)) = (scene.tris.get(*t1 as usize), scene.tris.get(*t2 as usize)) else { continue };
-            if (x.n.dot(pr.dir) < 0.0) != (y.n.dot(pr.dir) < 0.0) {
+            if pr.faces(x.n, *a) != pr.faces(y.n, *a) {
                 let info = scene.solids.get(x.solid as usize);
                 let c = info.map_or(Rgb(255, 255, 255), |s| display(s.color, s.aci7, bg));
                 let c = if info.is_some_and(|s| selected.contains(&s.handle)) { highlight } else { Color32::from_rgb(c.0, c.1, c.2) };
@@ -939,8 +1108,10 @@ fn scene_size(scene: &Scene) -> f64 {
     if m.is_finite() && m > 0.0 { m } else { 1.0 }
 }
 
-/// Segment `a`–`b` in pieces about four points long, keeping those not behind a face.
-fn visible_pieces(pr: &Proj, occ: Option<&Occluders>, a: Vec3, b: Vec3, stroke: Stroke, out: &mut Vec<Shape>) {
+/// Segment `a`–`b` in pieces about four points long, keeping those not behind a face (by more
+/// than `slack`, in depth).
+fn visible_pieces(pr: &Proj, occ: Option<&Occluders>, a: Vec3, b: Vec3, slack: f64, stroke: Stroke, out: &mut Vec<Shape>) {
+    let Some((a, b)) = pr.clipped(a, b) else { return };
     let (sa, sb) = (pr.screen(a), pr.screen(b));
     if !(sa.x.is_finite() && sa.y.is_finite() && sb.x.is_finite() && sb.y.is_finite()) {
         return;
@@ -958,7 +1129,8 @@ fn visible_pieces(pr: &Proj, occ: Option<&Occluders>, a: Vec3, b: Vec3, stroke: 
         let tm = (k as f64 + 0.5) / n as f64;
         let mid = a + (b - a) * tm;
         let end = if k + 1 == n { sb } else { pr.screen(a + (b - a) * t1) };
-        let seen = !occ.hidden(pr.screen(mid), pr.depth(mid));
+        // Its depth as if it stood `slack` nearer the viewer (`dir` looks into the scene).
+        let seen = !occ.hidden(pr.screen(mid), pr.depth(mid - pr.dir * slack));
         match (seen, run) {
             (true, None) => run = Some(prev),
             (false, Some(start)) => {
@@ -974,18 +1146,467 @@ fn visible_pieces(pr: &Proj, occ: Option<&Occluders>, a: Vec3, b: Vec3, stroke: 
     }
 }
 
-/// The drawing's X, Y and Z axes in the lower left corner.
-fn draw_axes(p: &egui::Painter, pr: &Proj, rect: Rect, text: Color32) {
+/// Where the orbit turns: the middle of what the 3D view shows, kept by [`show`] for the
+/// ViewCube too.
+fn pivot_id() -> egui::Id {
+    egui::Id::NULL.with("view3d_pivot")
+}
+
+/// `v` orbited by `azimuth` and `elevation` degrees about the middle of the model (or, with
+/// nothing to look at, the point of the XY plane at the middle of the view).
+pub(super) fn orbit(ctx: &egui::Context, v: &View3d, azimuth: f64, elevation: f64) -> Option<View3d> {
+    let kept: Option<Vec3> = ctx.data(|d| d.get_temp(pivot_id()));
+    match kept.or_else(|| v.on_xy(v.center).map(|p| p.to3(0.0))) {
+        Some(p) => v.orbited_about(azimuth, elevation, p),
+        None => v.orbited(azimuth, elevation),
+    }
+}
+
+/// `v` turned freely by `yaw` and `pitch` degrees about the middle of the model.
+fn free_orbit(ctx: &egui::Context, v: &View3d, yaw: f64, pitch: f64) -> Option<View3d> {
+    let kept: Option<Vec3> = ctx.data(|d| d.get_temp(pivot_id()));
+    match kept.or_else(|| v.on_xy(v.center).map(|p| p.to3(0.0))) {
+        Some(p) => v.free_orbited_about(yaw, pitch, p),
+        None => v.free_orbited(yaw, pitch),
+    }
+}
+
+impl Scene {
+    /// The middle of the scene's bounding box.
+    fn middle(&self) -> Option<Vec3> {
+        let mut b: Option<(Vec3, Vec3)> = None;
+        for p in self.segs.iter().flat_map(|s| [s.a, s.b]).chain(self.tris.iter().flat_map(|t| t.p)) {
+            if !p.is_finite() {
+                continue;
+            }
+            b = Some(match b {
+                None => (p, p),
+                Some((lo, hi)) => (Vec3::new(lo.x.min(p.x), lo.y.min(p.y), lo.z.min(p.z)), Vec3::new(hi.x.max(p.x), hi.y.max(p.y), hi.z.max(p.z))),
+            });
+        }
+        b.map(|(lo, hi)| (lo + hi) * 0.5)
+    }
+}
+
+/// The running command's rubber band and preview at the point under the cursor `hover`: the
+/// snap `snapped` if there is one, else the point on the face under it, else on the XY plane.
+#[allow(clippy::too_many_arguments)]
+fn paint_preview(
+    app: &mut CadApp,
+    ui: &egui::Ui,
+    painter: &egui::Painter,
+    scene: &Scene,
+    occ: Option<&Occluders>,
+    pr: &Proj,
+    v: &View3d,
+    hover: Option<Pos2>,
+    snapped: Option<Vec3>,
+) {
+    let Some(at) = hover else { return };
+    let p3 = snapped.or_else(|| face_point(scene, occ, pr, at)).or_else(|| world_point(app, pr, v, at));
+    let Some(p) = p3 else { return };
+    let (flat, z) = flat_point(app, p);
+    app.session.point_z = Some(z);
+    let ents = app.session.preview(flat);
+    app.session.point_z = None;
+    let t = Tokens::get();
+    if let Ok(st) = app.session.state() {
+        for (a, b) in preview_segments(&st.doc, &ents, pr.scale) {
+            painter.line_segment([pr.screen(a), pr.screen(b)], Stroke::new(1.0, t.canvas_ink));
+        }
+    }
+    painter.circle_stroke(pr.screen(p), 3.0, Stroke::new(1.0, t.accent));
+    ui.ctx().request_repaint();
+}
+
+/// Window and crossing selection: a drag from empty space draws a rectangle (left to right a
+/// window, right to left a crossing); its release selects, or answers a selection prompt.
+#[allow(clippy::too_many_arguments)]
+fn window_select(
+    app: &mut CadApp,
+    ui: &mut egui::Ui,
+    resp: &egui::Response,
+    painter: &egui::Painter,
+    scene: &Scene,
+    occ: Option<&Occluders>,
+    pr: &Proj,
+    v: &View3d,
+    rect: Rect,
+    shift: bool,
+    picks: bool,
+) {
+    let t = Tokens::get();
+    let win_id = ui.scope_id().with("win3d");
+    let lasso_id = ui.scope_id().with("lasso3d");
+    let mut win: Option<Pos2> = ui.data(|d| d.get_temp(win_id));
+    let mut lasso: Option<Vec<Pos2>> = ui.data(|d| d.get_temp(lasso_id));
+    if win.is_none()
+        && lasso.is_none()
+        && picks
+        && resp.drag_started_by(egui::PointerButton::Primary)
+        && let Some(o) = ui.input(|i| i.pointer.press_origin())
+        && rect.contains(o)
+        && !super::view3d_overlay::covers(app, rect, v, o)
+        && pick(scene, occ, pr, o).is_none()
+    {
+        // Press and drag draws a lasso when PICKAUTO allows it, as in the plan view.
+        if app.session.lasso_on() {
+            lasso = Some(vec![o]);
+        } else {
+            win = Some(o);
+            ui.data_mut(|d| d.insert_temp(win_id, o));
+        }
+    }
+    if let Some(mut pts) = lasso {
+        lasso_select(app, ui, resp, painter, scene, pr, &mut pts, shift);
+        if resp.drag_stopped_by(egui::PointerButton::Primary) || !ui.input(|i| i.pointer.primary_down()) {
+            ui.data_mut(|d| d.remove::<Vec<Pos2>>(lasso_id));
+        } else {
+            ui.data_mut(|d| d.insert_temp(lasso_id, pts));
+        }
+        return;
+    }
+    if let Some(o) = win {
+        let end = ui.input(|i| i.pointer.interact_pos()).unwrap_or(o);
+        let r = Rect::from_two_pos(o, end);
+        let crossing = end.x < o.x;
+        let stroke = if crossing { t.crossing_stroke } else { t.window_stroke };
+        painter.rect_filled(r, 0.0, Color32::from_rgba_unmultiplied(stroke.r(), stroke.g(), stroke.b(), 40));
+        painter.rect_stroke(r, 0.0, Stroke::new(1.0, stroke), egui::StrokeKind::Inside);
+        if resp.drag_stopped_by(egui::PointerButton::Primary) {
+            ui.data_mut(|d| d.remove::<Pos2>(win_id));
+            take(app, handles_in(scene, pr, r, crossing), shift);
+        }
+        ui.ctx().request_repaint();
+    }
+}
+
+/// Selected objects: to the prompt asking for them, else into the selection (Shift adds).
+fn take(app: &mut CadApp, hits: Vec<Handle>, shift: bool) {
+    let result = if app.session.current_prompt().is_some() {
+        if hits.is_empty() { Ok(()) } else { app.session.input(Input::Pick(hits)) }
+    } else {
+        let mut sel = if shift { app.session.state().map(|s| s.selection.clone()).unwrap_or_default() } else { Vec::new() };
+        for h in hits {
+            if !sel.contains(&h) {
+                sel.push(h);
+            }
+        }
+        app.session.set_selection(sel);
+        Ok(())
+    };
+    if let Err(e) = result {
+        app.session.echo(e.to_string());
+    }
+}
+
+/// Most points one 3D lasso keeps.
+const MAX_LASSO: usize = 4096;
+
+/// A lasso being dragged in the 3D view (`pts`, screen points from where the press began):
+/// drawn as it goes; let go, it takes what it holds, a window when dragged rightwards first
+/// and a crossing when leftwards, as the plan view's lasso does. A drag along a line rather
+/// than round something is the rectangle from its first point to its last.
+#[allow(clippy::too_many_arguments)]
+fn lasso_select(
+    app: &mut CadApp,
+    ui: &egui::Ui,
+    resp: &egui::Response,
+    painter: &egui::Painter,
+    scene: &Scene,
+    pr: &Proj,
+    pts: &mut Vec<Pos2>,
+    shift: bool,
+) {
+    let t = Tokens::get();
+    if let Some(p) = ui.input(|i| i.pointer.interact_pos())
+        && pts.last().is_none_or(|q| q.distance(p) >= 2.0)
+        && pts.len() < MAX_LASSO
+    {
+        pts.push(p);
+    }
+    let crossing = lasso_crossing(pts);
+    let stroke = if crossing { t.crossing_stroke } else { t.window_stroke };
+    if pts.len() >= 2 {
+        let mut closed = pts.clone();
+        if let Some(f) = pts.first() {
+            closed.push(*f);
+        }
+        painter.add(egui::Shape::line(closed, Stroke::new(1.5, stroke)));
+    }
+    if resp.drag_stopped_by(egui::PointerButton::Primary) {
+        let hits = match thin_lasso(pts) {
+            Some(r) => handles_in(scene, pr, r, crossing),
+            None => handles_in_lasso(scene, pr, pts, crossing),
+        };
+        take(app, hits, shift);
+    }
+    ui.ctx().request_repaint();
+}
+
+/// Whether a lasso selects as a crossing: its first move past a few points went leftwards.
+fn lasso_crossing(pts: &[Pos2]) -> bool {
+    let Some(&start) = pts.first() else { return false };
+    pts.iter().find(|q| q.distance(start) > 4.0).is_some_and(|q| q.x < start.x)
+}
+
+/// A lasso that encloses little of the box round it and ends well away from its start (a drag
+/// along a line): the rectangle from its first point to its last.
+fn thin_lasso(pts: &[Pos2]) -> Option<Rect> {
+    let (&a, &b) = (pts.first()?, pts.last()?);
+    let bound = Rect::from_points(pts);
+    let boxed = bound.width() * bound.height();
+    let twice: f32 = pts.iter().zip(pts.iter().cycle().skip(1)).map(|(p, q)| p.x * q.y - q.x * p.y).sum();
+    let thin = boxed.is_nan() || boxed <= 0.0 || (twice / 2.0).abs() < boxed * 0.1;
+    let open = a.distance(b) >= bound.min.distance(bound.max) * 0.5;
+    (thin && open || pts.len() < 3).then(|| Rect::from_two_pos(a, b))
+}
+
+/// Whether screen point `p` is inside the closed polygon `poly` (even-odd).
+fn in_polygon(p: Pos2, poly: &[Pos2]) -> bool {
+    let mut inside = false;
+    for (a, b) in poly.iter().zip(poly.iter().cycle().skip(1)) {
+        if (a.y > p.y) != (b.y > p.y) {
+            let x = a.x + (p.y - a.y) / (b.y - a.y) * (b.x - a.x);
+            if p.x < x {
+                inside = !inside;
+            }
+        }
+    }
+    inside
+}
+
+/// Whether segments `a`–`b` and `c`–`d` cross.
+fn segments_cross(a: Pos2, b: Pos2, c: Pos2, d: Pos2) -> bool {
+    let side = |p: Pos2, q: Pos2, r: Pos2| (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
+    let (d1, d2, d3, d4) = (side(c, d, a), side(c, d, b), side(a, b, c), side(a, b, d));
+    (d1 > 0.0) != (d2 > 0.0) && (d3 > 0.0) != (d4 > 0.0)
+}
+
+/// The objects a lasso (`poly`, screen points, closed) takes: a window lasso those drawn
+/// entirely inside it, a crossing lasso those it touches. Hidden parts count, as for the
+/// rectangle.
+fn handles_in_lasso(scene: &Scene, pr: &Proj, poly: &[Pos2], crossing: bool) -> Vec<Handle> {
+    if poly.len() < 3 {
+        return Vec::new();
+    }
+    let bound = Rect::from_points(poly);
+    let mut seen: HashMap<Handle, (bool, bool)> = HashMap::new();
+    for s in &scene.segs {
+        let (a, b) = (pr.screen(s.a), pr.screen(s.b));
+        if !(a.x.is_finite() && a.y.is_finite() && b.x.is_finite() && b.y.is_finite()) {
+            continue;
+        }
+        let e = seen.entry(s.handle).or_insert((true, false));
+        if !seg_hits_rect(a, b, bound) {
+            e.0 = false;
+            continue;
+        }
+        let crosses = poly.iter().zip(poly.iter().cycle().skip(1)).any(|(c, d)| segments_cross(a, b, *c, *d));
+        let (ia, ib) = (in_polygon(a, poly), in_polygon(b, poly));
+        e.0 &= ia && ib && !crosses;
+        e.1 |= ia || ib || crosses;
+    }
+    let mut out: Vec<Handle> = seen.into_iter().filter(|(_, (all, any))| if crossing { *any } else { *all }).map(|(h, _)| h).collect();
+    out.sort();
+    out
+}
+
+/// The line segments of a command's preview objects (its rubber band, copies of the objects it
+/// moves), in drawing coordinates: objects in space by their own edges, the others from their plan
+/// drawing at their height.
+fn preview_segments(doc: &Drawing, ents: &[draftcraft_doc::Entity], scale: f64) -> Vec<(Vec3, Vec3)> {
+    let mut out: Vec<(Vec3, Vec3)> = Vec::new();
+    for e in ents {
+        if out.len() >= MAX_SEGMENTS {
+            break;
+        }
+        let z = match draftcraft_render::wire3d::placement(e) {
+            Placement::Spatial(w) => {
+                for line in &w.lines {
+                    out.extend(line.windows(2).filter_map(|p| Some((*p.first()?, *p.get(1)?))));
+                }
+                continue;
+            }
+            Placement::Lifted(z) => z,
+            Placement::Flat => 0.0,
+        };
+        let list = super::rebuilt_preview(doc, std::iter::once(e), scale);
+        for p in &list.prims {
+            if p.kind != Kind::Polyline {
+                continue;
+            }
+            let start = usize::try_from(p.start).unwrap_or(usize::MAX);
+            let end = start.saturating_add(usize::try_from(p.len).unwrap_or(0));
+            if let Some(pts) = list.verts.get(start..end) {
+                out.extend(pts.windows(2).filter_map(|w| Some((w.first()?.to3(z), w.get(1)?.to3(z)))));
+            }
+        }
+    }
+    out
+}
+
+/// Where the UCS's X, Y and Z axes point on the screen, 24 points long.
+fn axis_dirs(pr: &Proj, ucs: &draftcraft_engine::ucs::UcsFrame) -> [(egui::Vec2, &'static str); 3] {
+    [(ucs.x, "X"), (ucs.y, "Y"), (ucs.z(), "Z")].map(|(a, n)| (egui::vec2(a.dot(pr.x) as f32, -(a.dot(pr.y) as f32)) * 24.0, n))
+}
+
+/// The current UCS's X, Y and Z axes in the lower left corner (the world's while the UCS is the
+/// World UCS). A "W" marks the World UCS, as in the plan view's icon.
+fn draw_axes(p: &egui::Painter, pr: &Proj, rect: Rect, text: Color32, ucs: &draftcraft_engine::ucs::UcsFrame) {
     let o = rect.left_bottom() + egui::vec2(36.0, -36.0);
-    for (axis, name, col) in [
-        (Vec3::X, "X", Color32::from_rgb(0xe0, 0x50, 0x50)),
-        (Vec3::Y, "Y", Color32::from_rgb(0x50, 0xc0, 0x60)),
-        (Vec3::Z, "Z", Color32::from_rgb(0x50, 0x80, 0xe0)),
-    ] {
-        let d = egui::vec2(axis.dot(pr.x) as f32, -(axis.dot(pr.y) as f32)) * 24.0;
+    if ucs.is_world() {
+        p.text(o + egui::vec2(-14.0, 14.0), egui::Align2::CENTER_CENTER, "W", egui::FontId::proportional(9.0), text);
+    }
+    let dirs = axis_dirs(pr, ucs);
+    for ((d, name), col) in
+        dirs.into_iter().zip([Color32::from_rgb(0xe0, 0x50, 0x50), Color32::from_rgb(0x50, 0xc0, 0x60), Color32::from_rgb(0x50, 0x80, 0xe0)])
+    {
         p.line_segment([o, o + d], Stroke::new(2.0, col));
         p.text(o + d * 1.25, egui::Align2::CENTER_CENTER, name, egui::FontId::proportional(10.0), text);
     }
+}
+
+/// The edge or face of a solid under the cursor at a prompt that picks one.
+enum SubHit {
+    /// An edge: its ends, and the point on it nearest the cursor.
+    Edge(Vec3, Vec3, Vec3),
+    /// A face: the edges of the solid that lie in its plane.
+    Face(Vec<(Vec3, Vec3)>),
+}
+
+impl SubHit {
+    fn paint(&self, p: &egui::Painter, pr: &Proj) {
+        let hot = Stroke::new(2.5, Color32::from_rgb(0xff, 0xc8, 0x50));
+        match self {
+            SubHit::Edge(a, b, _) => {
+                p.line_segment([pr.screen(*a), pr.screen(*b)], hot);
+            }
+            SubHit::Face(edges) => {
+                for (a, b) in edges {
+                    p.line_segment([pr.screen(*a), pr.screen(*b)], hot);
+                }
+            }
+        }
+    }
+}
+
+/// Pixels within which an edge is under the cursor.
+const EDGE_REACH: f32 = 8.0;
+
+fn sub_hit(scene: &Scene, occ: Option<&Occluders>, pr: &Proj, at: Pos2, kind: SubObject) -> Option<SubHit> {
+    match kind {
+        SubObject::Edge => {
+            let mut best: Option<(f32, &Seg, f64)> = None;
+            for s in scene.segs.iter().filter(|s| s.solid.is_some()) {
+                let (a, b) = (pr.screen(s.a), pr.screen(s.b));
+                let d = dist_to_segment(at, a, b);
+                if d > EDGE_REACH || best.is_some_and(|(bd, ..)| bd <= d) {
+                    continue;
+                }
+                let ab = b - a;
+                let len2 = ab.x * ab.x + ab.y * ab.y;
+                let t = if len2 > 0.0 { (((at - a).x * ab.x + (at - a).y * ab.y) / len2).clamp(0.0, 1.0) } else { 0.0 };
+                let q = s.a + (s.b - s.a) * f64::from(t);
+                // An edge behind a face is not under the cursor.
+                if occ.is_some_and(|o| o.hidden(pr.screen(q), pr.depth(q))) {
+                    continue;
+                }
+                best = Some((d, s, f64::from(t)));
+            }
+            best.map(|(_, s, t)| SubHit::Edge(s.a, s.b, s.a + (s.b - s.a) * t))
+        }
+        SubObject::Face => {
+            let i = match occ {
+                Some(o) => o.nearest(at).map(|(_, i)| i as usize)?,
+                None => {
+                    let mut best: Option<(f64, usize)> = None;
+                    for (i, t) in scene.tris.iter().enumerate() {
+                        if let Some(z) = depth_in(&t.p.map(|p| pr.screen(p)), &t.p.map(|p| pr.depth(p)), at)
+                            && best.is_none_or(|(b, _)| z < b)
+                        {
+                            best = Some((z, i));
+                        }
+                    }
+                    best?.1
+                }
+            };
+            let t = scene.tris.get(i)?;
+            let eps = 1e-6 * (1.0 + t.p[0].len());
+            let edges: Vec<(Vec3, Vec3)> = scene
+                .segs
+                .iter()
+                .filter(|s| s.solid == Some(t.solid) && (s.a - t.p[0]).dot(t.n).abs() < eps && (s.b - t.p[0]).dot(t.n).abs() < eps)
+                .map(|s| (s.a, s.b))
+                .collect();
+            Some(SubHit::Face(edges))
+        }
+    }
+}
+
+/// The height on the vertical line through `base` nearest the line of sight through `at`.
+fn vertical_z(pr: &Proj, at: Pos2, base: Vec2) -> Option<f64> {
+    let (o, d) = pr.ray(at);
+    let o = o - base.to3(0.0);
+    let denom = 1.0 - d.z * d.z;
+    (denom >= 1e-6).then(|| (o.z - d.z * d.dot(o)) / denom).filter(|z| z.is_finite())
+}
+
+/// The height the cursor means at a height prompt: the point of the vertical line through the
+/// prompt's base nearest the line of sight, above the last point. Draws the vertical, and the
+/// footprint (the preview) at the base and at that height.
+fn height_gizmo(app: &mut CadApp, painter: &egui::Painter, pr: &Proj, at: Pos2) -> Option<f64> {
+    let base = app.session.current_prompt()?.base.unwrap_or(app.session.last_point);
+    let z0 = app.session.last_z;
+    let z = vertical_z(pr, at, base)?;
+    let h = z - z0;
+    if !h.is_finite() {
+        return None;
+    }
+    let t = Tokens::get();
+    let hi = base.to3(z);
+    painter.line_segment([pr.screen(base.to3(z0)), pr.screen(hi)], Stroke::new(1.0, t.accent));
+    let ents = app.session.preview(base + Vec2::new(1e-6, 0.0));
+    if let Ok(st) = app.session.state() {
+        for (a, b) in preview_segments(&st.doc, &ents, pr.scale) {
+            for dz in [z0, z] {
+                let up = Vec3::new(0.0, 0.0, dz - a.z.min(b.z));
+                painter.line_segment([pr.screen(a + up), pr.screen(b + up)], Stroke::new(1.0, t.canvas_ink));
+            }
+        }
+    }
+    painter.text(pr.screen(hi) + egui::vec2(8.0, -8.0), egui::Align2::LEFT_BOTTOM, format!("{h:.4}"), egui::FontId::proportional(12.0), t.accent);
+    Some(h)
+}
+
+/// The point of the drawing plane under screen point `at`: the XY plane, or the UCS plane while a
+/// command draws in a tilted UCS.
+fn world_point(app: &CadApp, pr: &Proj, v: &View3d, at: Pos2) -> Option<Vec3> {
+    match app.session.ucs_run_frame() {
+        Some(f) => v.on_plane(pr.plane(at), f.origin, f.z()),
+        None => v.on_xy(pr.plane(at)).map(|q| q.to3(0.0)),
+    }
+}
+
+/// A world point as the running command takes it: as it is, or in the UCS's own coordinates
+/// while the command draws in a tilted UCS. The plan point and its height.
+fn flat_point(app: &CadApp, p: Vec3) -> (Vec2, f64) {
+    match app.session.ucs_run_frame() {
+        Some(f) => {
+            let q = f.to_ucs3(p);
+            (q.xy(), q.z)
+        }
+        None => (p.xy(), p.z),
+    }
+}
+
+/// Give the running command the world point `p`, with its height.
+fn give_point(app: &mut CadApp, p: Vec3) -> draftcraft_engine::Result<()> {
+    let (flat, z) = flat_point(app, p);
+    app.session.point_z = Some(z);
+    let r = app.session.input(Input::Point(flat));
+    app.session.point_z = None;
+    r
 }
 
 /// A click at screen point `at`: a pick for a selection prompt or the selection, a point on the
@@ -998,8 +1619,17 @@ fn click(app: &mut CadApp, scene: &Scene, occ: Option<&Occluders>, pr: &Proj, v:
             Some(h) => app.session.input(Input::Pick(vec![h])),
             None => Ok(()),
         },
-        Some(p) if p.accept.point => match v.on_xy(pr.plane(at)) {
-            Some(w) => app.session.input(Input::Point(w)),
+        // A point on a solid's face is taken on the face, with its height; elsewhere it is on
+        // the XY plane.
+        Some(p)
+            if p.accept.point
+                && !p.accept.select
+                && let Some(q) = face_point(scene, occ, pr, at) =>
+        {
+            give_point(app, q)
+        }
+        Some(p) if p.accept.point => match world_point(app, pr, v, at) {
+            Some(w) => give_point(app, w),
             None => {
                 app.session.echo("This view looks along the XY plane: type the point, or pick it in a view from above (VPOINT, PLAN)".to_string());
                 Ok(())
@@ -1060,6 +1690,50 @@ fn pick(scene: &Scene, occ: Option<&Occluders>, pr: &Proj, at: Pos2) -> Option<H
     best.map(|(_, h)| h)
 }
 
+/// Whether segment `a`–`b` touches `r` (Liang–Barsky clip).
+fn seg_hits_rect(a: Pos2, b: Pos2, r: Rect) -> bool {
+    let (mut t0, mut t1) = (0.0f32, 1.0f32);
+    let d = b - a;
+    for (p, q) in [(-d.x, a.x - r.left()), (d.x, r.right() - a.x), (-d.y, a.y - r.top()), (d.y, r.bottom() - a.y)] {
+        if p == 0.0 {
+            if q < 0.0 {
+                return false;
+            }
+        } else {
+            let t = q / p;
+            if p < 0.0 {
+                t0 = t0.max(t);
+            } else {
+                t1 = t1.min(t);
+            }
+            if t0 > t1 {
+                return false;
+            }
+        }
+    }
+    true
+}
+
+/// The objects a selection rectangle `r` (screen points) takes: a window takes those drawn
+/// entirely inside it, a crossing window those it touches. Parts hidden behind faces count
+/// (as in AutoCAD, selection ignores hidden lines).
+fn handles_in(scene: &Scene, pr: &Proj, r: Rect, crossing: bool) -> Vec<Handle> {
+    // Per object: all of its segments inside, any of them touched.
+    let mut seen: HashMap<Handle, (bool, bool)> = HashMap::new();
+    for s in &scene.segs {
+        let (a, b) = (pr.screen(s.a), pr.screen(s.b));
+        if !(a.x.is_finite() && a.y.is_finite() && b.x.is_finite() && b.y.is_finite()) {
+            continue;
+        }
+        let e = seen.entry(s.handle).or_insert((true, false));
+        e.0 &= r.contains(a) && r.contains(b);
+        e.1 |= seg_hits_rect(a, b, r);
+    }
+    let mut out: Vec<Handle> = seen.into_iter().filter(|(_, (all, any))| if crossing { *any } else { *all }).map(|(h, _)| h).collect();
+    out.sort();
+    out
+}
+
 fn dist_to_segment(p: Pos2, a: Pos2, b: Pos2) -> f32 {
     let ab = b - a;
     let l2 = ab.length_sq();
@@ -1114,6 +1788,182 @@ mod tests {
         let mid = pr.screen(Vec3::new(5.0, 5.0, 5.0));
         assert!(pick(&scene, Some(&occ), &pr, mid).is_some());
         assert!(pick(&scene, Some(&occ), &pr, pos2(1.0, 1.0)).is_none());
+    }
+
+    #[test]
+    fn a_window_takes_what_is_inside_and_a_crossing_what_it_touches() {
+        let mut s = draftcraft_engine::Session::new();
+        s.execute("box", &serde_json::json!({"corner1": [0, 0], "corner2": [10, 10], "height": 10})).unwrap();
+        s.execute("box", &serde_json::json!({"corner1": [100, 0], "corner2": [110, 10], "height": 10})).unwrap();
+        let st = s.state().unwrap();
+        let scene = Scene::build(&st.doc, (st.uid, st.revision));
+        let rect = Rect::from_min_size(pos2(0.0, 0.0), egui::vec2(800.0, 600.0));
+        let v = View3d::new(Vec3::new(-1.0, 1.0, -1.0), Vec2::new(0.0, 5.0), 40.0, VisualStyle::Hidden).unwrap().fitted(&st.doc, 800.0 / 600.0);
+        let pr = Proj::new(&v, rect);
+        let first = pr.screen(Vec3::new(5.0, 5.0, 5.0));
+        // A small rectangle on the first box's middle touches it but does not contain it.
+        let small = Rect::from_center_size(first, egui::vec2(6.0, 6.0));
+        assert_eq!(handles_in(&scene, &pr, small, true).len(), 1);
+        assert!(handles_in(&scene, &pr, small, false).is_empty());
+        // The whole view holds both boxes in a window.
+        assert_eq!(handles_in(&scene, &pr, rect, false).len(), 2);
+        // A rectangle away from both takes nothing.
+        let away = Rect::from_min_size(pos2(0.0, 0.0), egui::vec2(3.0, 3.0));
+        assert!(handles_in(&scene, &pr, away, true).is_empty());
+    }
+
+    #[test]
+    /// The 3D lasso: a loop round the first box takes it, a window lasso through it takes
+    /// nothing, a crossing one through it takes it; a straight drag is a rectangle.
+    fn a_lasso_takes_what_it_goes_round() {
+        let mut s = draftcraft_engine::Session::new();
+        s.execute("box", &serde_json::json!({"corner1": [0, 0], "corner2": [10, 10], "height": 10})).unwrap();
+        s.execute("box", &serde_json::json!({"corner1": [100, 0], "corner2": [110, 10], "height": 10})).unwrap();
+        let st = s.state().unwrap();
+        let scene = Scene::build(&st.doc, (st.uid, st.revision));
+        let rect = Rect::from_min_size(pos2(0.0, 0.0), egui::vec2(800.0, 600.0));
+        let v = View3d::new(Vec3::new(-1.0, 1.0, -1.0), Vec2::new(0.0, 5.0), 40.0, VisualStyle::Hidden).unwrap().fitted(&st.doc, 800.0 / 600.0);
+        let pr = Proj::new(&v, rect);
+        let mid = pr.screen(Vec3::new(5.0, 5.0, 5.0));
+        // A loop of 24 points round the first box, wide enough to hold it.
+        let r = (0..8)
+            .map(|k| {
+                pr.screen(Vec3::new(if k & 1 == 0 { 0.0 } else { 10.0 }, if k & 2 == 0 { 0.0 } else { 10.0 }, if k & 4 == 0 { 0.0 } else { 10.0 }))
+                    .distance(mid)
+            })
+            .fold(0.0f32, f32::max)
+            + 10.0;
+        let ring: Vec<Pos2> = (0..24)
+            .map(|k| {
+                let a = k as f32 / 24.0 * std::f32::consts::TAU;
+                mid + egui::vec2(a.cos(), a.sin()) * r
+            })
+            .collect();
+        assert_eq!(handles_in_lasso(&scene, &pr, &ring, false).len(), 1);
+        // A small loop in its middle: inside nothing, touching it.
+        let small: Vec<Pos2> = ring.iter().map(|p| mid + (*p - mid) * (6.0 / r)).collect();
+        assert!(handles_in_lasso(&scene, &pr, &small, false).is_empty());
+        assert_eq!(handles_in_lasso(&scene, &pr, &small, true).len(), 1);
+        // Leftwards first is a crossing; a straight drag is the rectangle it spans.
+        assert!(lasso_crossing(&[pos2(100.0, 100.0), pos2(90.0, 101.0)]) && !lasso_crossing(&[pos2(100.0, 100.0), pos2(110.0, 99.0)]));
+        let line = [pos2(10.0, 10.0), pos2(50.0, 30.0), pos2(100.0, 50.0)];
+        assert_eq!(thin_lasso(&line), Some(Rect::from_two_pos(pos2(10.0, 10.0), pos2(100.0, 50.0))));
+        assert!(thin_lasso(&ring).is_none());
+        assert!(in_polygon(mid, &ring) && !in_polygon(pos2(0.0, 0.0), &ring));
+    }
+
+    #[test]
+    fn a_segment_crossing_a_rectangle_touches_it() {
+        let r = Rect::from_min_max(pos2(10.0, 10.0), pos2(20.0, 20.0));
+        assert!(seg_hits_rect(pos2(0.0, 15.0), pos2(30.0, 15.0), r));
+        assert!(seg_hits_rect(pos2(12.0, 12.0), pos2(14.0, 14.0), r));
+        assert!(!seg_hits_rect(pos2(0.0, 0.0), pos2(30.0, 5.0), r));
+        assert!(!seg_hits_rect(pos2(0.0, 25.0), pos2(9.0, 40.0), r));
+        assert!(!seg_hits_rect(pos2(25.0, 0.0), pos2(25.0, 40.0), r));
+    }
+
+    #[test]
+    fn a_point_on_the_top_face_is_at_its_height() {
+        let mut s = draftcraft_engine::Session::new();
+        s.execute("box", &serde_json::json!({"corner1": [0, 0], "corner2": [10, 10], "height": 10})).unwrap();
+        let st = s.state().unwrap();
+        let scene = Scene::build(&st.doc, (st.uid, st.revision));
+        let rect = Rect::from_min_size(pos2(0.0, 0.0), egui::vec2(800.0, 600.0));
+        let v = View3d::new(Vec3::new(-1.0, 1.0, -1.0), Vec2::new(0.0, 5.0), 40.0, VisualStyle::Hidden).unwrap().fitted(&st.doc, 800.0 / 600.0);
+        let pr = Proj::new(&v, rect);
+        let occ = Occluders::new(&scene, &pr, rect, 1e-5);
+        let top = Vec3::new(3.0, 4.0, 10.0);
+        let q = face_point(&scene, Some(&occ), &pr, pr.screen(top)).unwrap();
+        assert!((q - top).len() < 1e-3, "{q:?}");
+        assert!(face_point(&scene, Some(&occ), &pr, pos2(1.0, 1.0)).is_none());
+    }
+
+    #[test]
+    fn the_cursor_on_a_vertical_line_gives_its_height() {
+        let rect = Rect::from_min_size(pos2(0.0, 0.0), egui::vec2(800.0, 600.0));
+        let doc = draftcraft_doc::Drawing::default();
+        let v = View3d::new(Vec3::new(-1.0, 1.0, -1.0), Vec2::new(0.0, 0.0), 40.0, VisualStyle::Hidden).unwrap().fitted(&doc, 800.0 / 600.0);
+        let pr = Proj::new(&v, rect);
+        let base = Vec2::new(2.0, 3.0);
+        for z in [0.0, 3.0, -2.5] {
+            let got = vertical_z(&pr, pr.screen(Vec3::new(2.0, 3.0, z)), base).unwrap();
+            assert!((got - z).abs() < 1e-3, "{got} vs {z}");
+        }
+        // Looking straight down there is no height to point at.
+        let top = View3d::new(Vec3::new(0.0, 0.0, -1.0), Vec2::ZERO, 40.0, VisualStyle::Hidden).unwrap();
+        assert!(vertical_z(&Proj::new(&top, rect), pos2(10.0, 10.0), base).is_none());
+    }
+
+    #[test]
+    fn the_cursor_finds_the_edge_or_face_of_a_solid() {
+        let mut s = draftcraft_engine::Session::new();
+        s.new_drawing(false);
+        s.execute("box", &serde_json::json!({"corner1": [0, 0], "corner2": [10, 10], "height": 10})).unwrap();
+        let st = s.state().unwrap();
+        let scene = Scene::build(&st.doc, (st.uid, st.revision));
+        let rect = Rect::from_min_size(pos2(0.0, 0.0), egui::vec2(800.0, 600.0));
+        let v = View3d::new(Vec3::new(-1.0, 1.0, -1.0), Vec2::new(0.0, 5.0), 40.0, VisualStyle::Hidden).unwrap().fitted(&st.doc, 800.0 / 600.0);
+        let pr = Proj::new(&v, rect);
+        let occ = Occluders::new(&scene, &pr, rect, 1e-5);
+        // Near the middle of the top front edge (10,0,10)-(10,10,10) wherever it shows.
+        let mid = Vec3::new(10.0, 5.0, 10.0);
+        let near = pr.screen(mid) + egui::vec2(2.0, 1.0);
+        match sub_hit(&scene, Some(&occ), &pr, near, SubObject::Edge) {
+            Some(SubHit::Edge(a, b, q)) => assert!((q - a).cross(b - a).len() < 1e-6 && (q - mid).len() < 1.5, "{a:?} {b:?} {q:?}"),
+            _ => panic!("no edge under the cursor"),
+        }
+        // Far from every edge there is none.
+        assert!(sub_hit(&scene, Some(&occ), &pr, pos2(5.0, 5.0), SubObject::Edge).is_none());
+        // The top face lights its four edges.
+        let top = pr.screen(Vec3::new(5.0, 5.0, 10.0));
+        match sub_hit(&scene, Some(&occ), &pr, top, SubObject::Face) {
+            Some(SubHit::Face(e)) => assert_eq!(e.len(), 4),
+            _ => panic!("no face under the cursor"),
+        }
+    }
+
+    #[test]
+    fn the_axes_icon_follows_the_ucs() {
+        use draftcraft_engine::ucs::UcsFrame;
+        let rect = Rect::from_min_size(pos2(0.0, 0.0), egui::vec2(800.0, 600.0));
+        let doc = draftcraft_doc::Drawing::default();
+        let v = View3d::new(Vec3::new(-1.0, 1.0, -1.0), Vec2::new(0.0, 0.0), 40.0, VisualStyle::Hidden).unwrap().fitted(&doc, 800.0 / 600.0);
+        let pr = Proj::new(&v, rect);
+        let world = axis_dirs(&pr, &UcsFrame::new(Vec3::ZERO, Vec3::X, Vec3::Y).unwrap());
+        // A UCS standing on the XZ plane: its Y is the world's Z, so its Y arrow is the world's Z arrow.
+        let tilted = axis_dirs(&pr, &UcsFrame::new(Vec3::ZERO, Vec3::X, Vec3::Z).unwrap());
+        assert!((tilted[1].0 - world[2].0).length() < 1e-3);
+        assert!((tilted[1].0 - world[1].0).length() > 1.0);
+    }
+
+    #[test]
+    fn orbiting_turns_a_model_far_from_the_origin_about_its_middle() {
+        let mut s = draftcraft_engine::Session::new();
+        s.execute("box", &serde_json::json!({"corner1": [5000, 3000], "corner2": [5010, 3010], "height": 10})).unwrap();
+        let st = s.state().unwrap();
+        let scene = Scene::build(&st.doc, (st.uid, st.revision));
+        let mid = scene.middle().unwrap();
+        assert!((mid - Vec3::new(5005.0, 3005.0, 5.0)).len() < 1e-3, "{mid:?}");
+        let v = View3d::new(Vec3::new(-1.0, 1.0, -1.0), Vec2::ZERO, 40.0, VisualStyle::Hidden).unwrap().fitted(&st.doc, 1.0);
+        let ctx = egui::Context::default();
+        ctx.data_mut(|d| d.insert_temp(pivot_id(), mid));
+        let o = orbit(&ctx, &v, 50.0, 10.0).unwrap();
+        let on_screen = |w: &View3d| w.to_plane(mid).0 - w.center;
+        assert!((on_screen(&v) - on_screen(&o)).len() < 1e-6);
+    }
+
+    #[test]
+    fn a_rubber_band_is_drawn_from_the_session_preview() {
+        let mut s = draftcraft_engine::Session::new();
+        s.cmdline("line").unwrap();
+        s.cmdline("0,0").unwrap();
+        let ents = s.preview(Vec2::new(10.0, 5.0));
+        let segs = preview_segments(&s.state().unwrap().doc, &ents, 1.0);
+        assert!(!segs.is_empty());
+        assert!(
+            segs.iter().any(|(a, b)| (a.x - 10.0).abs() < 1e-9 && (a.y - 5.0).abs() < 1e-9 || (b.x - 10.0).abs() < 1e-9 && (b.y - 5.0).abs() < 1e-9)
+        );
+        assert!(preview_segments(&s.state().unwrap().doc, &[], 1.0).is_empty());
     }
 
     /// Every triangle of the scene faces away from `mid`.
@@ -1201,6 +2051,95 @@ mod tests {
         assert!(occ.cells.iter().all(Vec::is_empty));
         assert!(occ.cell(pos2(-5.0, 300.0)).is_none() && occ.cell(pos2(10_000.0, 300.0)).is_none());
         assert!(!occ.hidden(pos2(1.0, 300.0), 1e9));
+    }
+
+    /// The CPU painter against the 3D view's target (3D-roadmap.md, G5: 10,000 faces drawn
+    /// smoothly): a grid of boxes, 6 faces each, painted in every visual style at a desktop
+    /// size, as an orbit repaints it every frame. Timings only; run it in release:
+    /// `cargo test --release -p draftcraft-ui-egui --features solids --lib paint_10k_faces -- --ignored --nocapture`.
+    #[test]
+    #[ignore]
+    fn paint_10k_faces() {
+        let mut s = draftcraft_engine::Session::new();
+        let side = 41; // 41 × 41 boxes: 10,086 faces.
+        for i in 0..side {
+            for j in 0..side {
+                let (x, y) = (f64::from(i) * 15.0, f64::from(j) * 15.0);
+                s.execute("box", &serde_json::json!({"corner1": [x, y], "corner2": [x + 10.0, y + 10.0], "height": 10})).unwrap();
+            }
+        }
+        let st = s.state().unwrap();
+        let t = std::time::Instant::now();
+        let scene = Scene::build(&st.doc, (st.uid, st.revision));
+        println!("scene: {} triangles, {} edge segments, built in {:?}", scene.tris.len(), scene.segs.len(), t.elapsed());
+        let rect = Rect::from_min_size(pos2(0.0, 0.0), egui::vec2(1600.0, 900.0));
+        let none = std::collections::HashSet::new();
+        for style in [VisualStyle::Wireframe, VisualStyle::Hidden, VisualStyle::Conceptual, VisualStyle::Realistic] {
+            let v = View3d::new(Vec3::new(-1.0, 1.0, -1.0), Vec2::new(300.0, 300.0), 900.0, style).unwrap().fitted(&st.doc, 16.0 / 9.0);
+            let mut best = std::time::Duration::MAX;
+            let mut shapes = 0;
+            for k in 0..5 {
+                // A slightly different view each time, as an orbit paints.
+                let w = v.orbited(f64::from(k) * 0.01, 0.0).unwrap();
+                let pr = Proj::new(&w, rect);
+                let t = std::time::Instant::now();
+                let (sh, _) = paint(&scene, &w, &pr, rect, &none, Color32::WHITE, Color32::BLACK);
+                best = best.min(t.elapsed());
+                shapes = sh.len();
+            }
+            println!("{style:?}: {shapes} shapes, {best:?} a frame (best of 5)");
+        }
+    }
+
+    /// Review of step 27's screenshots: in Hidden a sphere's outline came out in dashes, its own
+    /// facets beside the rim hiding it. Its outline is now drawn whole; one behind a box still
+    /// hides behind it.
+    #[test]
+    fn a_spheres_outline_is_whole_in_hidden() {
+        let mut s = draftcraft_engine::Session::new();
+        s.execute("sphere", &serde_json::json!({"center": [0, 0, 0], "radius": 20})).unwrap();
+        let st = s.state().unwrap();
+        let scene = Scene::build(&st.doc, (st.uid, st.revision));
+        let rect = Rect::from_min_size(pos2(0.0, 0.0), egui::vec2(800.0, 600.0));
+        let v = View3d::new(Vec3::new(0.0, 1.0, 0.0), Vec2::new(0.0, 0.0), 60.0, VisualStyle::Hidden).unwrap();
+        let pr = Proj::new(&v, rect);
+        let occ = Occluders::new(&scene, &pr, rect, pr.depth_eps(scene_size(&scene) * 1e-6 + 1e-9));
+        let (mut want, mut drawn) = (0.0f32, 0.0f32);
+        for (a, b, t1, t2) in &scene.smooth {
+            let (x, y) = (&scene.tris[*t1 as usize], &scene.tris[*t2 as usize]);
+            if pr.faces(x.n, *a) == pr.faces(y.n, *a) {
+                continue;
+            }
+            want += pr.screen(*a).distance(pr.screen(*b));
+            let mut shapes = Vec::new();
+            visible_pieces(&pr, Some(&occ), *a, *b, (*b - *a).len(), Stroke::new(1.0, Color32::WHITE), &mut shapes);
+            for sh in shapes {
+                if let Shape::LineSegment { points: [p, q], .. } = sh {
+                    drawn += p.distance(q);
+                }
+            }
+        }
+        assert!(want > 100.0 && drawn >= want * 0.99, "outline {want} drawn {drawn}");
+        // Behind a box in front of it, most of its outline is hidden still.
+        s.execute("box", &serde_json::json!({"corner1": [-30, -40], "corner2": [30, -35], "height": 30})).unwrap();
+        let st = s.state().unwrap();
+        let scene = Scene::build(&st.doc, (st.uid, st.revision));
+        let occ = Occluders::new(&scene, &pr, rect, pr.depth_eps(scene_size(&scene) * 1e-6 + 1e-9));
+        let mut hidden_drawn = 0.0f32;
+        for (a, b, t1, t2) in &scene.smooth {
+            let (x, y) = (&scene.tris[*t1 as usize], &scene.tris[*t2 as usize]);
+            if pr.faces(x.n, *a) == pr.faces(y.n, *a) {
+                continue;
+            }
+            let mut shapes = Vec::new();
+            visible_pieces(&pr, Some(&occ), *a, *b, (*b - *a).len(), Stroke::new(1.0, Color32::WHITE), &mut shapes);
+            for sh in shapes {
+                if let Shape::LineSegment { points: [p, q], .. } = sh {
+                    hidden_drawn += p.distance(q);
+                }
+            }
+        }
+        assert!(hidden_drawn < want * 0.5, "behind the box: {hidden_drawn} of {want}");
     }
 
     #[test]

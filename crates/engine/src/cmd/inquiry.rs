@@ -378,6 +378,31 @@ fn list_text(s: &Session, h: Handle) -> String {
             let d = l.b - l.a;
             t.push_str(&format!("\n          Delta X = {},  Delta Y = {},  Delta Z = {}", fmt_d(s, d.x), fmt_d(s, d.y), fmt_d(s, d.z)));
         }
+        EntityKind::Solid3d(so) => {
+            t.push_str(&format!(
+                "\n            {}\n              faces {}\n              edges {}\n             volume {}",
+                if so.body_entity { "ACIS body" } else { "3D solid" },
+                so.faces,
+                so.edges,
+                fmt_volume(s, so.volume)
+            ));
+            let (mut lo, mut hi) = (None::<draftcraft_geom::Vec3>, None::<draftcraft_geom::Vec3>);
+            for p in so.world_wires().flatten() {
+                lo = Some(lo.map_or(p, |l| draftcraft_geom::Vec3::new(l.x.min(p.x), l.y.min(p.y), l.z.min(p.z))));
+                hi = Some(hi.map_or(p, |h| draftcraft_geom::Vec3::new(h.x.max(p.x), h.y.max(p.y), h.z.max(p.z))));
+            }
+            if let (Some(lo), Some(hi)) = (lo, hi) {
+                t.push_str(&format!(
+                    "\n   bounding box, X={}  Y={}  Z={}\n                 X={}  Y={}  Z={}",
+                    fmt_d(s, lo.x),
+                    fmt_d(s, lo.y),
+                    fmt_d(s, lo.z),
+                    fmt_d(s, hi.x),
+                    fmt_d(s, hi.y),
+                    fmt_d(s, hi.z)
+                ));
+            }
+        }
         EntityKind::Circle(c) => {
             t.push_str(&format!(
                 "\n            center point, X={}  Y={}  Z={}\n            radius {}\n     circumference {}\n             area {}",

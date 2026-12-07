@@ -53,10 +53,11 @@ pub use draftcraft_doc as doc;
 pub use draftcraft_fonts as fonts;
 pub use draftcraft_geom as geom;
 pub use draftcraft_render as render;
-pub use prompt::{Accept, DisplayOnly, Drag, Input, Interactive, Picker, Prompt, Step};
+pub use prompt::{Accept, DisplayOnly, Drag, Input, Interactive, Picker, Prompt, Step, SubObject};
 
 mod doc_state;
 mod error;
+mod flat;
 mod last_used;
 mod running;
 mod session;
@@ -103,6 +104,12 @@ pub struct Session {
     /// `@dx,dy,dz` from [`Session::last_z`]); `None` for a picked point or `x,y`. Points are
     /// plan points everywhere else; the 3D commands (SLICE, SECTION) read it.
     pub point_z: Option<f64>,
+    /// While a drawing command runs in a 3D view with a tilted UCS: that UCS. The command works
+    /// in the UCS's own coordinates (as if it were flat) and what it adds or previews is moved
+    /// onto the UCS plane ([`Session::to_ucs_plane`]).
+    pub(crate) ucs_run: Option<ucs::UcsFrame>,
+    /// The running command has taken its first point: Dynamic UCS keeps its plane from then on.
+    pub(crate) ucs_run_locked: bool,
     /// The Z of the last point given (typed with a height, or snapped in 3D; 0 for a plan point):
     /// `@dx,dy,dz` counts from it.
     pub last_z: f64,
@@ -208,6 +215,8 @@ impl Session {
             last_command: None,
             last_point: Vec2::ZERO,
             point_z: None,
+            ucs_run: None,
+            ucs_run_locked: false,
             last_z: 0.0,
             area: 0.0,
             perimeter: 0.0,
@@ -374,6 +383,7 @@ impl Session {
         // Field codes in new text are kept and their values shown (FIELD).
         let mut kind = kind;
         crate::fields::capture(self, &mut common, &mut kind);
+        let (common, kind) = self.to_ucs_plane(common, kind)?;
         let h = self.doc_mut()?.add(&space, common, kind)?;
         Ok(h)
     }

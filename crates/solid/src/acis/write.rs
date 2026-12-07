@@ -31,8 +31,10 @@
 //! surface's B-spline (`nubs`, or `nurbs` with weights) with ACIS's knots (STEP's without the
 //! first and last), poles along u first, and its discontinuities; `periodic` across a seam the
 //! surface closes smoothly over. Such a face keeps its seam edge, and each of its coedges carries
-//! its pcurve: the STEP one, on the ACIS edge's parameter (a linear map: an ACIS line runs on its
-//! length, a circle on its angle, a spline on its own), turned round for a coedge that runs
+//! its pcurve on the ACIS edge's parameter (an ACIS line runs on its length, a circle on its
+//! angle, a spline on its own): the STEP one mapped linearly where that holds the edge, else
+//! fitted again on the edge's parameter (`pcurve.rs`), its deviation written as the fit
+//! tolerance; turned round for a coedge that runs
 //! against its edge, its surface the face's by reference (`ref`, the subtypes counted in file
 //! order). Coedges on analytic faces carry none: the modeller works them out, as AutoCAD's do.
 
@@ -402,6 +404,10 @@ fn periodic(b: &BSplineSurface, along_u: bool) -> bool {
 /// one: degrees, closures, no singularity, the knot counts, both knot lists, the poles along u
 /// first, fit tolerance 0, each direction's discontinuities, and the closing `F 1 F 0 F 1 F 0`.
 fn spline_surface(b: &BSplineSurface) -> Result<Record> {
+    // Knots repeated where the surface is smooth anyway are taken out (ShapeManager may refuse a
+    // face that is C0 inside); the parameters, and so the pcurves, stay as they were.
+    let smooth = super::knots::smoothed(b);
+    let b = smooth.as_ref().unwrap_or(b);
     let bad = || err("a B-spline face with knots or poles ACIS can't take");
     let uk = acis_knots(&b.u_knots, &b.u_multiplicities).ok_or_else(bad)?;
     let vk = acis_knots(&b.v_knots, &b.v_multiplicities).ok_or_else(bad)?;
@@ -469,11 +475,11 @@ fn spline_surface(b: &BSplineSurface) -> Result<Record> {
 /// running along the edge's curve.
 #[derive(Clone, Debug)]
 pub(super) struct Bs2 {
-    degree: usize,
+    pub(super) degree: usize,
     /// The full knot vector.
-    knots: Vec<f64>,
-    poles: Vec<[f64; 2]>,
-    weights: Option<Vec<f64>>,
+    pub(super) knots: Vec<f64>,
+    pub(super) poles: Vec<[f64; 2]>,
+    pub(super) weights: Option<Vec<f64>>,
 }
 
 impl Bs2 {
@@ -497,7 +503,7 @@ impl Bs2 {
     }
 
     /// Its parameter range: the knots past the first `degree` and before the last.
-    fn range(&self) -> Option<[f64; 2]> {
+    pub(super) fn range(&self) -> Option<[f64; 2]> {
         let a = *self.knots.get(self.degree)?;
         let b = *self.knots.get(self.knots.len().checked_sub(self.degree + 1)?)?;
         (a < b).then_some([a, b])
@@ -510,8 +516,8 @@ impl Bs2 {
 
     /// As an `exppc` on the ACIS parameter: `[a, b]` mapped linearly onto `[t0, t1]`, and turned
     /// round (parameter negated) for a coedge running against its edge, on the face's surface,
-    /// the `surface`-th subtype written.
-    fn record(&self, [t0, t1]: [f64; 2], reversed: bool, surface: usize) -> Option<Record> {
+    /// the `surface`-th subtype written; `fit` its fit tolerance.
+    fn record(&self, [t0, t1]: [f64; 2], reversed: bool, surface: usize, fit: f64) -> Option<Record> {
         let [a, b] = self.range()?;
         let k = (t1 - t0) / (b - a);
         if !(k.is_finite() && k > 0.0) {
@@ -553,7 +559,7 @@ impl Bs2 {
             t.push(Tok::Line);
         }
         t.extend([
-            Tok::Real(0.0),
+            Tok::Real(if fit.is_finite() { fit } else { 0.0 }),
             Tok::Line,
             Tok::Word("spline"),
             Tok::Sense(false),
@@ -613,7 +619,8 @@ pub(super) struct Model {
     edge_of: HashMap<u64, usize>,
     pub(super) points: Vec<P3>,
     vertex_of: HashMap<u64, usize>,
-    pcurves: Vec<Bs2>,
+    /// The pcurves of coedges on spline faces, each with the face's surface.
+    pcurves: Vec<(Bs2, Surface)>,
 }
 
 fn refs(p: Option<&Param>) -> Vec<u64> {
@@ -710,7 +717,7 @@ impl Model {
         let picked: Vec<Option<Bs2>> = chosen.into_iter().map(|c| c.cloned()).collect();
         for (u, c) in uses.iter_mut().zip(picked) {
             if let Some(c) = c {
-                self.pcurves.push(c);
+                self.pcurves.push((c, s.clone()));
                 u.pcurve = Some(self.pcurves.len() - 1);
             }
         }
@@ -1005,9 +1012,17 @@ pub(super) fn layout(m: &Model) -> Result<Vec<Record>> {
         let face = loop_face.get(c.loop_index).copied().unwrap_or(0);
         let record = (|| {
             let surface = subtype_of.get(face).copied().flatten()?;
-            let pc = m.pcurves.get(c.u.pcurve?)?;
+            let (pc, on) = m.pcurves.get(c.u.pcurve?)?;
             let range = ranges.get(edge_index.get(c.u.edge).copied().flatten()?).copied()?;
-            pc.record(range, c.u.reversed, surface)
+            // On the edge's own parameter (fitted again where a straight scale doesn't hold it).
+            let refit = match (on, m.edges.get(c.u.edge).and_then(|e| e.curve.as_ref())) {
+                (Surface::BSpline(s), Some(curve)) => super::pcurve::on_edge(pc, s, curve, range),
+                _ => None,
+            };
+            match refit {
+                Some((fitted, fit)) => fitted.record(range, c.u.reversed, surface, fit),
+                None => pc.record(range, c.u.reversed, surface, 0.0),
+            }
         })();
         pcurve_of.push(record.map(|r| {
             pcurve_records.push(r);

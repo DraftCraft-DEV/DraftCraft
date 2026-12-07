@@ -126,6 +126,11 @@ pub fn read(bytes: &[u8], name: impl AsRef<Path>) -> Result<Drawing> {
     if step::is_step_name(&name.to_string_lossy()) || (Format::from_path(name).is_none() && step::looks_like_step(bytes)) {
         return step::read(bytes);
     }
+    // ACIS files (3D solids): SAT text by the name, SAB binary by the name or its first bytes.
+    #[cfg(feature = "solids")]
+    if acis_file::is_acis_name(&name.to_string_lossy()) || acis_file::looks_like_sab(bytes) {
+        return acis_file::read(bytes);
+    }
     // DSTV NC files (steel parts): a `.nc1`, or a `.nc` that starts with an `ST` block.
     if nc1::is_nc1(&name.to_string_lossy(), bytes) {
         return nc1::read(bytes);
@@ -152,6 +157,10 @@ pub fn write_with(d: &Drawing, name: impl AsRef<Path>, opts: &SaveOptions) -> Re
     #[cfg(feature = "solids")]
     if step::is_step_name(&name.to_string_lossy()) {
         return step::write(d, &name.to_string_lossy());
+    }
+    #[cfg(feature = "solids")]
+    if acis_file::is_acis_name(&name.to_string_lossy()) {
+        return acis_file::write(d, acis_file::is_sab_name(&name.to_string_lossy()));
     }
     let version = opts.version.unwrap_or_else(|| save_version(d));
     match Format::from_path(name) {
@@ -269,6 +278,10 @@ pub fn write_framed(d: &Drawing, name: impl AsRef<Path>, window: Option<Bounds2>
     if step::is_step_name(&name.to_string_lossy()) {
         return step::write(d, &name.to_string_lossy());
     }
+    #[cfg(feature = "solids")]
+    if acis_file::is_acis_name(&name.to_string_lossy()) {
+        return acis_file::write(d, acis_file::is_sab_name(&name.to_string_lossy()));
+    }
     // A drawing template (.dwt) is DWG content.
     let format = Format::from_path(name);
     if format == Some(Format::Dwt) {
@@ -349,6 +362,9 @@ pub fn write_dxf(d: &Drawing) -> String {
     dxf_write::write(d)
 }
 
+/// ACIS files (`.sat`, `.sab`): their bodies opened as solids, and a drawing's solids written.
+#[cfg(feature = "solids")]
+pub mod acis_file;
 /// Regions, written as closed polylines.
 mod dxf_region;
 /// DSTV NC files (`.nc1`): steel plates and profiles opened, and a plate written.

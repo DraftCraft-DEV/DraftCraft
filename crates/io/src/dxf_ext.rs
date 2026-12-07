@@ -482,6 +482,32 @@ fn read_dimvar_list(
 /// DraftCraft keeps that viewport implicit, so the reader drops it.
 pub(crate) const PAPER_VIEW: &str = "PAPERVIEW";
 
+/// Xdata marker of a VPORT record's visual style: DraftCraft's name for it follows (the render
+/// mode, group 281, holds only the closest of AutoCAD's older modes).
+pub(crate) const VISUAL_STYLE: &str = "VISUALSTYLE";
+
+/// The visual style named in a VPORT record's DraftCraft xdata strings.
+pub(crate) fn visual_style<S: AsRef<str>>(strings: &[S]) -> Option<draftcraft_doc::VisualStyle> {
+    strings.windows(2).find_map(|w| match w {
+        [m, n] if m.as_ref().trim().eq_ignore_ascii_case(VISUAL_STYLE) => draftcraft_doc::VisualStyle::parse(n.as_ref()),
+        _ => None,
+    })
+}
+
+/// A VPORT record's 3D view, as the readers find it (`named`: its xdata names a visual style);
+/// `None` for a plan view. Values that make no view are mended: a direction that is none looks
+/// down Z, a lens that is none is the standard 50 mm one.
+pub(crate) fn tile_view3d(v: draftcraft_doc::TileView3d, named: bool) -> Option<draftcraft_doc::TileView3d> {
+    if !named && draftcraft_doc::TileView3d::is_plan(v.direction, v.perspective) {
+        return None;
+    }
+    let ok = v.direction.is_finite() && v.direction.len() > 1e-12;
+    let direction = if ok { v.direction } else { draftcraft_geom::Vec3::Z };
+    let lens = if v.lens.is_finite() && v.lens > 0.0 { v.lens } else { 50.0 };
+    let twist = if v.twist.is_finite() { draftcraft_geom::norm_angle(v.twist) } else { 0.0 };
+    Some(draftcraft_doc::TileView3d { direction, lens, twist, ..v }).filter(draftcraft_doc::TileView3d::usable)
+}
+
 /// True for a VIEWPORT record carrying the [`PAPER_VIEW`] marker as the first string of its DraftCraft
 /// xdata, where the writer puts it. Later strings are layer names (VPFROZEN, VPCOLORS), so a layer
 /// called PAPERVIEW does not count.

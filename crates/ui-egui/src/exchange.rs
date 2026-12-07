@@ -67,6 +67,21 @@ pub fn route(app: &mut CadApp, id: &str) -> Result<Value, String> {
                 None => Ok(Value::Null),
             }
         }
+        // ACISIN: an ACIS file's solids; ACISOUT: the selected solids (else all) as one.
+        "acisin" => {
+            let Some(pick) = app.services.pick_file.as_ref() else { return no_picker(app, "ACISIN", r#"acisin {"path": "part.sab"}"#) };
+            match pick("ACIS models (SAT, SAB)", &["sat", "sab"]) {
+                Some(path) => app.run("acisin", json!({ "path": path })),
+                None => Ok(Value::Null),
+            }
+        }
+        "acisout" => {
+            let Some(pick) = app.services.pick_save.as_ref() else { return no_picker(app, "ACISOUT", r#"acisout {"path": "part.sab"}"#) };
+            match pick(&format!("{stem}.sab")) {
+                Some(path) => app.run("acisout", json!({ "path": path })),
+                None => Ok(Value::Null),
+            }
+        }
         // NC1OUT: the file first, then the thickness and the outline at the command line.
         "nc1out" => {
             let Some(pick) = app.services.pick_save.as_ref() else {

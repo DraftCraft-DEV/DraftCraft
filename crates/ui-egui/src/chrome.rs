@@ -245,6 +245,7 @@ pub fn status_bar(app: &mut CadApp, ui: &mut egui::Ui) {
         if let Some(i) = toggles.iter().position(|t| t.2 == "osnap") {
             let on = draftcraft_engine::snap::mode3d::active(s.osmode3d);
             toggles.insert(i + 1, (Icon::Osnap3d, on, "3dosnap", "3D Object Snap (F4)"));
+            toggles.insert(i + 2, (Icon::Ducs, s.ducs, "ducs", "Dynamic UCS (F6)"));
         }
         let size = 20.0;
         let rx = r.right() - 8.0 - toggles.len() as f32 * (size + 4.0);

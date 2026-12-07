@@ -65,6 +65,38 @@ every 3D pull request**: add the PR to the log, move finished items out of "Left
 | #107 | This roadmap; the older 3D handoffs folded into it and removed |
 | #112, #113, #115 | PRESSPULL height by click; ViewCube works from the plan view; 3.0.1 |
 | next | 3D interface plan, step 1: the Solid and Visualize tabs in 2D Drafting |
+| next | 3D interface plan, step 2: Home tab shows Sweep, Loft, Cone, Subtract, Intersect, Chamfer Edge |
+| next | 3D interface plan, step 3: middle double-click fits the model in a 3D view |
+| next | 3D interface plan, step 4a: hover highlight in the 3D view |
+| next | 3D interface plan, step 11: UCS X, Y, ZAxis and Face tilt the UCS (E1 in part: drawing in a tilted UCS, DUCS and the UCS icon in 3D are still to do) |
+| next | 3D interface plan, step 12: a running command's rubber band and preview are drawn in the 3D view |
+| next | 3D interface plan, step 13: the axes icon in the 3D view follows the current UCS |
+| next | 3D interface plan, step 14: PLAN looks at the current UCS (option World for the plan view); the 3D view gains an `up` direction |
+| next | 3D interface plan, step 15: drawing on a tilted UCS in a 3D view (LINE, CIRCLE, ARC, ELLIPSE, POINT, RECTANG, POLYGON run in the UCS's own coordinates and what they add is moved onto its plane; PLINE and the modify commands are still to do) |
+| next | 3D interface plan, step 16: Dynamic UCS (F6, UCSDETECT): the solid face under the cursor is the drawing plane until the first point |
+| next | 3D interface plan, step 17: the height of a box, wedge, cylinder or cone is pointed at in the 3D view (a vertical gizmo and ghost footprint) |
+| next | 3D interface plan, step 18: edge and face prompts (FILLETEDGE, CHAMFEREDGE, SOLIDEDIT faces, UCS Face, PRESSPULL) light up the part under the cursor in the 3D view |
+| next | 3D interface plan, step 19: free orbit (3DFORBIT, Shift+Ctrl+middle): the view turns over the poles, keeping its own up (`View3d::free_orbited`); perspective is still to do |
+| next | 3D interface plan, step 20: the roadmap says what the 3D interface still lacks (perspective, several 3D viewports, lasso, PLINE and modify commands on a tilted UCS, a GPU path) |
+| next | 3D interface plan, step 21: perspective (PERSPECTIVE, Visualize ▸ Views): the 3D view has an eye; a ray for each screen point, near-plane clipping and a 1/z depth buffer in the painter; orbit, pan, zoom, picking and Dynamic UCS follow it (E5) |
+| next | 3D interface plan, step 23: the ViewCube's shortcut menu chooses Parallel or Perspective Projection |
+| next | 3D interface plan, step 24: LENSLENGTH: a perspective view's lens in millimetres (35 mm camera, 50 mm default), `View3d::lens`; the eye stands lens / 24 heights from the focal plane |
+| next | 3D interface plan, step 25: lasso selection in the 3D view: press and drag on empty space draws a lasso (PICKAUTO bit 4), window when dragged rightwards first, crossing when leftwards; a straight drag is the rectangle |
+| next | 3D interface plan, step 26: PLINE, MOVE, COPY, ROTATE, SCALE and MIRROR on a tilted UCS in a 3D view: points in the UCS's own coordinates; PLINE keeps its polyline on the UCS plane as it grows (`Session::reshape_entity`), the modify commands' transform is conjugated by the UCS (`Session::in_run_ucs`) |
+| next | 3D interface plan, step 27: several 3D viewports: each model tile (VPORTS) keeps its own 3D view or plan view (`ModelTiles::views3d`); the tiles that are not current paint the model in their view (`view3d::paint_tile`) and a click makes one current |
+| next | 3D files, step 28: ACIS pcurves on their edge's parameter (A1 fix 1): refitted where STEP's strays, fit tolerance written |
+| next | 3D interface plan, step 29: the CPU painter measured at 10,000 faces (G5): 1 ms Wireframe, 4 ms Realistic, 25 ms Hidden and Conceptual; the edges' hidden-line pass is what a GPU path must take over first |
+| next | 3D interface plan, step 30: a solid's outline seen from above in the plan view (`Solid3d::plan_outline`: a sphere showed nothing and ZOOM Extents left it out); silhouettes in Hidden no longer hidden by their own facets beside the rim |
+| next | 3D interface plan, step 31: each model tile's 3D view in the drawing file (`VportTile::view3d`, `TileView3d`): DXF/DWG VPORT direction 16, target 17, centre 12, height 40, lens 42, twist 51, perspective 71, render mode 281 and the visual style by name in DraftCraft xdata; saved as shown (`shown_vports`), shown again on opening (`restore_views`); other programs' 3D VPORT records read too. `VisualStyle` moved to the doc crate |
+| next | 3D interface plan, step 32: OFFSET, TRIM, EXTEND, FILLET, CHAMFER, STRETCH, BREAK, LENGTHEN, JOIN on a tilted UCS (`cmd::FLAT_IN_UCS`, `flat.rs`): for each step the objects parallel to the UCS are taken into its coordinates and put back after it, unchanged ones as the very same objects; objects across the plane take no part. ZOOM Extents in a 3D view frames objects off the XY plane where they are (`each_model_point` follows `wire3d::placement`). Still to do: their previews between steps (left out on a tilted UCS, as they are worked out in world coordinates) |
+| next | 3D files, step 33: no C0 knots inside spline faces written as ACIS (A1 fix 2, `acis/knots.rs`): each interior knot loses every repeat that leaves the surface where it was (knot removal, within 1e-9 of its size); AutoCAD's loft and sweep go from triple knots (C0) to double (C1), and a real crease keeps its knots |
+| next | ACIS files: ACISIN and ACISOUT, and OPEN, IMPORT and EXPORT of `.sat` and `.sab`, through the ACIS translator (several bodies a file, the header's unit) |
+| next | 3D interface plan, step 10: orbit about the model's middle, not the drawing origin (E5 in part; the typed 3DORBIT angles and an orbit about the selection are still to do) |
+| next | 3D interface plan, step 9: a Pan hand on the 3D navigation bar |
+| next | 3D interface plan, step 8: LIST and properties describe a solid (D3, D5 in part; the palette's editable primitive sizes need A8) |
+| next | 3D interface plan, step 7: the right button works in the 3D view (Enter in a command, shortcut menu otherwise) |
+| next | 3D interface plan, step 6: a click on a face gives the point on the face (E4 in part; DUCS and the UCS command are still to do) |
+| next | 3D interface plan, step 5: window and crossing selection in the 3D view (E7 in part) |
 
 ## Left to build
 
@@ -72,9 +104,9 @@ In order of priority. Letters refer to Appendix B.
 
 **1. File compatibility (the owner's first requirement)**
 - **A1: LOFT and SWEEP solids with NURBS faces don't open in AutoCAD** (error 75004). Diagnosis in
-  Appendix B, A1: put pcurves on the edge's parameter, write the real fit tolerance, remove C0 knots,
-  write the seam as an intcurve parcur and closed-edge pcurves as periodic, check the SAB tail. Needs an
-  AutoCAD check.
+  Appendix B, A1. *Fix 1 done (step 28): pcurves on the edge's parameter with their real fit
+  tolerance. Fix 2 done (step 33): no C0 knots inside spline faces.* Still to do: write the seam as an intcurve parcur and closed-edge
+  pcurves as periodic, check the SAB tail. Needs an AutoCAD check.
 - **STEP files still refused (41 of 159):**
   - 27: the kernel's heal changes the topology and the gaps are wider than 0.01 mm, or the check fails.
   - 12: a given pcurve's knots end up out of order inside the kernel (not caught by checking the file's
@@ -93,8 +125,8 @@ In order of priority. Letters refer to Appendix B.
   OFFSETEDGE, CONVTOSOLID/SURFACE/MESH/NURBS, MASSPROP to `.mpr`.
 
 **3. Working in 3D (C, D, E)**
-- UCS command and tilted UCS (deferred to 3.1; a tilted UCS still draws in the World UCS), Dynamic UCS.
-- Point input on faces in the 3D view; perspective; several 3D viewports; window/crossing selection in 3D.
+- Done in the 3D interface plan (steps 1 to 19): UCS command with a tilted UCS, drawing on it (LINE, CIRCLE, ARC, ELLIPSE, POINT, RECTANG, POLYGON), Dynamic UCS, the UCS axes icon and PLAN of the UCS, points on faces, the rubber band and preview, pointing at a solid's height, lighting up the edge or face a prompt picks, window and crossing selection, free orbit.
+- Still to do in the 3D view: the modify commands that cut or reshape (OFFSET, TRIM, EXTEND, FILLET, STRETCH) on a tilted UCS (MOVE, COPY, ROTATE, SCALE, MIRROR and PLINE work there); **a GPU path** (G5).
 - Sub-object selection (Ctrl+click), grips and Properties for solids, gizmo editing, LIST in 3D.
 - Text, mtext and hatches in 3D transforms; arrays with levels.
 
@@ -208,11 +240,25 @@ and last repeated once more). Its findings:
    a spline face. Sample the edge at its own parameter, find the pcurve parameter of each sample
    (1D Newton on |S(P(s)) − E(t)|), and refit a 2D B-spline in t. Write its real deviation as the
    pcurve's fit tolerance (we write 0).
+   *Done 2026-12-06 (`crates/solid/src/acis/pcurve.rs`):* where the straight scale strays from the
+   edge, the pcurve is fitted again as a cubic B-spline in the edge's parameter (simple knots, as many
+   spans as it takes, up to 64), and the deviation it keeps is written as its fit tolerance. On
+   AutoCAD's loft, written again, the circle edges' pcurves went from 0.481 off to 0.00067, and the
+   sweep's from 0.080 to 0.0006: exactly as near as the surface itself comes to those edges, which is
+   finding 2. Tests: `a_pcurve_is_put_on_its_circle_edges_angle`,
+   `free_form_solids_written_again_keep_their_pcurves_on_the_edges`. Not yet checked in AutoCAD.
 2. **Our surfaces are not AutoCAD's.** Read from the 2018 DWG (procedural loft/sweep caches), they come
    back as cubic patches with interior knots of multiplicity 3 (C0 in parameter, listed in the C0
    discontinuity list). They are up to 4e-4 off the original circle. AutoCAD's own 2000 loft has simple
    knots (C2). ShapeManager may reject C0 knots inside a face: if (1) alone doesn't fix the loft, remove
    the knots (they are geometrically smooth) before writing.
+   *Done 2026-12-06 (`crates/solid/src/acis/knots.rs`, The NURBS Book A5.8):* before a non-rational
+   spline face is written, each interior knot loses every repeat that leaves the surface within 1e-9 of
+   its size. AutoCAD's loft (4 faces, six triple knots each) and sweep (one) come out with double knots:
+   C1, listed in the C1 discontinuity list instead of C0; one more removal moves them, so they are C1
+   and not C2, and stay so. The parameters do not change, so the pcurves stay on their edges. Tests:
+   `knots_put_into_a_smooth_surface_come_out_again`, `a_crease_keeps_its_knots`,
+   `free_form_surfaces_are_written_without_their_c0_knots`. Not yet checked in AutoCAD.
 3. **The sweep's seam and closed edges are written differently.** AutoCAD writes a periodic surface's
    seam edge as `intcurve-curve { parcur … }` (a curve given on the surface), with
    `pcurve $-1 1 $<intcurve> 0 0` and `pcurve $-1 -1 $<intcurve> -6.28… 0` pointing at it. It writes the
@@ -391,7 +437,7 @@ All need the checklist of section 2.
 
 ### E. Working in 3D (the drawing environment)
 
-- **E1. The UCS command does not exist** (only the named UCS table, `d.ucss`, is kept). AutoCAD's UCS:
+- **E1. The UCS command exists for flat UCSs, and X, Y, ZAxis and Face tilt it (step 11); points are still read in the World UCS while it is tilted.** AutoCAD's UCS:
   World, Previous, Origin, Face, Object, View, X/Y/Z rotation, Z axis, 3 points, Named (save, restore,
   delete), the UCS icon in 3D, UCSMAN, PLAN of the current UCS, the UCS grips on the icon. Every command
   must work in the current UCS (2D drawing commands draw in the UCS's XY plane; typed coordinates are UCS
@@ -409,13 +455,15 @@ All need the checklist of section 2.
   **3DDISTANCE, 3DSWIVEL, 3DZOOM, 3DPAN**, continuous orbit (3DCORBIT), free orbit (3DFORBIT), orbit
   about the selection or a pivot, **3DCLIP** (front/back clipping), **DVIEW** in 3D (it exists, check it),
   **VIEW** saving/restoring 3D views (named views with direction, visual style, background).
-- **E6. Several viewports in 3D:** a 3D view, visual style and UCS per tiled model viewport (VPORTS
-  exists but the 3D view belongs to model space only), and per layout viewport (VPOINT/visual style inside
-  a paper-space viewport, plotting it).
+- **E6. Several viewports in 3D:** a 3D view, visual style and UCS per tiled model viewport (done:
+  steps 27 and 31, each tile's 3D view kept and saved in the VPORT table; a UCS per tile is still to do),
+  and per layout viewport (VPOINT/visual style inside a paper-space viewport, plotting it).
 - **E7. Selection in the 3D view:** window and crossing selection (rectangle and lasso) in 3D, cycling
   through overlapping objects, selection of 2D objects at their real Z.
 - **E8. Commands in non-plan views:** every 2D command (LINE, CIRCLE, MOVE, COPY, ROTATE, TRIM…) used
-  while the 3D view is on works in the current UCS with picks in 3D, as in AutoCAD.
+  while the 3D view is on works in the current UCS with picks in 3D, as in AutoCAD (done for the draw
+  commands, MOVE/COPY/ROTATE/SCALE/MIRROR and PLINE in step 26, and OFFSET/TRIM/EXTEND/FILLET/CHAMFER/
+  STRETCH/BREAK/LENGTHEN/JOIN in step 32, which still show no preview between steps on a tilted UCS).
 
 ### F. Sections and drawings from the model
 
@@ -445,6 +493,16 @@ All need the checklist of section 2.
 - **G5. A GPU path** for the 3D view (wgpu exists in the egui stack): the CPU painter will not handle large
   models. The advisory's acceptance target (10,000 faces smooth, also in the browser) has never been
   measured; measure and meet it.
+  *Measured 2026-12-06* (`paint_10k_faces`, an ignored test in `crates/ui-egui/src/canvas/view3d.rs`;
+  41 × 41 boxes, 10,086 faces, 20,172 triangles, 1600 × 900, release build, Linux container CPU): the
+  scene builds in 36 ms (once per edit); a frame paints in 1.0 ms in Wireframe, 3.9 ms in Realistic,
+  25 ms in Hidden and 26 ms in Conceptual. The faces are cheap; the edges are not: Hidden and
+  Conceptual cut every edge against the faces in front of it on the CPU (`Occluders`), about 40 frames
+  a second while orbiting, short of 60, and egui's own tessellation of the ~12,000 edge shapes comes on
+  top (not measured here), as does wasm's slower CPU in the browser. A still view repaints nothing
+  (the paint cache). So the first GPU step is a depth buffer for the edges (draw the faces into depth,
+  test the edges against it): it removes the cost that misses the target; shading the faces on the GPU
+  matters less.
 
 ### H. Surface and mesh modelling (the Surface and Mesh ribbon tabs are absent)
 

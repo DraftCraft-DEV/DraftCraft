@@ -270,7 +270,8 @@ const SOLID_TABS: &[RibbonTab] = &[
                 cols: &[
                     Large(d(Icon::Box3d, "box", "Box", PRIMITIVE_MORE)),
                     Large(d(Icon::Extrude, "extrude", "Extrude", SWEEP_MORE)),
-                    Icons(&[b(Icon::Revolve, "revolve", "Revolve"), b(Icon::Cylinder, "cylinder", "Cylinder"), b(Icon::Sphere, "sphere", "Sphere")]),
+                    Icons(&[b(Icon::Revolve, "revolve", "Revolve"), b(Icon::Sweep, "sweep", "Sweep"), b(Icon::Loft, "loft", "Loft")]),
+                    Icons(&[b(Icon::Cylinder, "cylinder", "Cylinder"), b(Icon::Cone, "cone", "Cone"), b(Icon::Sphere, "sphere", "Sphere")]),
                     Large(b(Icon::PressPull, "presspull", "Presspull")),
                 ],
             },
@@ -279,11 +280,16 @@ const SOLID_TABS: &[RibbonTab] = &[
                 cols: &[
                     Large(d(Icon::Union, "union", "Union", BOOLEAN_MORE)),
                     Icons(&[
+                        b(Icon::Subtract, "subtract", "Subtract"),
+                        b(Icon::Intersect, "intersect", "Intersect"),
                         b(Icon::Slice, "slice", "Slice"),
-                        b(Icon::Interfere, "interfere", "Interference Checking"),
+                    ]),
+                    Icons(&[
+                        b(Icon::FilletEdge, "filletedge", "Fillet Edge"),
+                        b(Icon::ChamferEdge, "chamferedge", "Chamfer Edge"),
                         b(Icon::Shell, "solidedit", "Shell"),
                     ]),
-                    Icons(&[d(Icon::FilletEdge, "filletedge", "Fillet Edge", EDGE_MORE)]),
+                    Large(b(Icon::Interfere, "interfere", "Interference Checking")),
                 ],
             },
             HOME_DRAW,
@@ -365,7 +371,12 @@ const SOLID_TABS: &[RibbonTab] = &[
                         b(Icon::ViewFront, "vpoint.front", "Front"),
                         b(Icon::ViewRight, "vpoint.right", "Right"),
                     ]),
-                    Icons(&[b(Icon::ViewIso, "vpoint", "Viewpoint"), b(Icon::Orbit, "3dorbit", "Orbit"), b(Icon::PlanView, "plan", "Plan View")]),
+                    Icons(&[b(Icon::ViewIso, "vpoint", "Viewpoint"), b(Icon::Orbit, "3dorbit", "Orbit"), b(Icon::Orbit, "3dforbit", "Free Orbit")]),
+                    Icons(&[
+                        b(Icon::PlanView, "plan", "Plan View"),
+                        b(Icon::Perspective, "perspective", "Perspective"),
+                        b(Icon::Lens, "lenslength", "Lens Length"),
+                    ]),
                 ],
             },
             RibbonPanel {
@@ -385,8 +396,6 @@ const SOLID_TABS: &[RibbonTab] = &[
 #[cfg(not(feature = "solids"))]
 const SOLID_TABS: &[RibbonTab] = &[];
 
-#[cfg(feature = "solids")]
-const EDGE_MORE: &[Tool] = &[(Icon::FilletEdge, "filletedge", "Fillet Edge"), (Icon::ChamferEdge, "chamferedge", "Chamfer Edge")];
 #[cfg(feature = "solids")]
 const VIEW_MORE: &[Tool] = &[
     (Icon::ViewTop, "vpoint.top", "Top"),
@@ -612,6 +621,7 @@ const TABS: &[RibbonTab] = &[
                         b(Icon::Pdf, "pdfattach", "PDF Underlay"),
                         b(Icon::List, "ulayers", "Underlay Layers"),
                     ]),
+                    Small(&[b(Icon::AcisIn, "acisin", "ACIS File")]),
                 ],
             },
             RibbonPanel { title: "Point Cloud", cols: &[Large(b(Icon::PointCloud, "pointcloudattach", "Attach"))] },
@@ -864,6 +874,7 @@ const TABS: &[RibbonTab] = &[
                         b(Icon::Publish, "publish", "Batch Plot"),
                         b(Icon::Nc1Plate, "nc1out", "NC1 Plate"),
                     ]),
+                    Small(&[b(Icon::AcisOut, "acisout", "Export ACIS")]),
                 ],
             },
         ],
@@ -2348,6 +2359,25 @@ mod tests {
             }
         }
         assert!(missing.is_empty(), "unknown ribbon commands: {missing:?}");
+    }
+
+    #[test]
+    /// A column shows three rows: a fourth button is never drawn (Free Orbit once pushed Plan
+    /// View off the Visualize tab).
+    fn no_ribbon_column_holds_more_than_three_buttons() {
+        let mut over = Vec::new();
+        for tab in tabs().chain(context::CONTEXT_TABS) {
+            for panel in tab.panels {
+                for col in panel.cols {
+                    if let Small(b) | Icons(b) = col
+                        && b.len() > 3
+                    {
+                        over.push(format!("{}/{}: {:?}", tab.name, panel.title, b.iter().map(|b| b.cmd).collect::<Vec<_>>()));
+                    }
+                }
+            }
+        }
+        assert!(over.is_empty(), "ribbon columns with more than three buttons: {over:?}");
     }
 
     #[test]

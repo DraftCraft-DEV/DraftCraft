@@ -208,6 +208,13 @@
 	Drawings (DWG, DXF)	图形 (DWG, DXF)
 	STEP models (STEP, STP)	STEP 模型 (STEP, STP)
 	STEP model (STEP)	STEP 模型 (STEP)
+	ACIS File...	ACIS 文件...
+	ACIS File	ACIS 文件
+	Export ACIS...	输出 ACIS...
+	Export ACIS	输出 ACIS
+	ACIS models (SAT, SAB)	ACIS 模型 (SAT, SAB)
+	ACIS model (SAB)	ACIS 模型 (SAB)
+	ACIS model (SAT)	ACIS 模型 (SAT)
 	Dynamic Dimensions	动态标注
 	Dynamic Input	动态输入
 	Dynamic Input (F12)	动态输入 (F12)
@@ -1967,3 +1974,10 @@ menu	CAD Standards	CAD 标准
 	That name is already in use, redefine it?	该名称已在使用，是否重新定义？
 	Enter a dimension style name	输入标注样式名
 	Select dimension	选择标注
+	Dynamic UCS	动态 UCS
+	Dynamic UCS (F6)	动态 UCS (F6)
+	Free Orbit	自由动态观察
+	Perspective	透视
+	Parallel Projection	平行投影
+	Perspective Projection	透视投影
+	Lens Length	镜头长度
