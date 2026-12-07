@@ -43,6 +43,10 @@ pub struct ModelTiles {
     pub rects: Vec<(Vec2, Vec2)>,
     /// Each tile's view; the current tile shows the model space view itself.
     pub views: Vec<View>,
+    /// Each tile's 3D view (`None`: its plan view); the current tile shows the drawing's own
+    /// ([`DocState::view3d`](crate::DocState)).
+    #[cfg(feature = "solids")]
+    pub views3d: Vec<Option<crate::view3d::View3d>>,
     /// The current tile.
     pub active: usize,
 }
@@ -54,5 +58,8 @@ pub struct ModelTile {
     pub min: Vec2,
     pub max: Vec2,
     pub view: View,
+    /// Its 3D view; `None` shows its plan view.
+    #[cfg(feature = "solids")]
+    pub view3d: Option<crate::view3d::View3d>,
     pub active: bool,
 }

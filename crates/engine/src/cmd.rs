@@ -64,6 +64,8 @@ pub use txt2mtxt::Txt2MtxtOptions;
 mod txtexp;
 mod utility;
 mod view;
+#[cfg(feature = "solids")]
+pub(crate) use view::restore_views;
 
 pub mod curves;
 pub mod helpers;
@@ -249,6 +251,21 @@ pub fn find_command(id: &str) -> Option<&'static CommandSpec> {
     let l = id.to_ascii_lowercase();
     command_specs().iter().find(|c| c.id == l)
 }
+
+/// The drawing commands that work in the UCS's own coordinates while the UCS is tilted in a 3D
+/// view, or on the face under the cursor with Dynamic UCS ([`Session::ucs_run`](crate::Session)):
+/// what each adds is moved onto the UCS plane, and PLINE's polyline is kept there as it grows.
+pub const DRAW_ON_UCS: &[&str] = &["line", "pline", "circle", "arc", "ellipse", "point", "rectang", "polygon"];
+
+/// The modify commands that work in the UCS's own coordinates while the UCS is tilted in a 3D
+/// view: their points are picked on the UCS plane, and the move, rotation, scale or mirror they
+/// work out there is applied to the objects in world coordinates ([`Session::in_run_ucs`]).
+pub const EDIT_IN_UCS: &[&str] = &["move", "copy", "rotate", "scale", "mirror"];
+
+/// The modify commands that work on objects in the plane, which in a tilted UCS in a 3D view
+/// work in the UCS's own coordinates step by step: the objects parallel to the UCS are taken
+/// into it while a step runs and put back after it (`flat.rs`).
+pub const FLAT_IN_UCS: &[&str] = &["offset", "trim", "extend", "fillet", "chamfer", "stretch", "break", "lengthen", "join"];
 
 /// Resolve a typed name or alias (AutoCAD-style short names such as `L`, `C`, `PL`) to an id.
 /// Command names win; the user's aliases (ALIASEDIT, REINIT) come before the built-in ones.

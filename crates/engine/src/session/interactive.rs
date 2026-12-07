@@ -90,6 +90,15 @@ impl Session {
                     self.set_selection(Vec::new());
                 }
                 self.running = Some(Running { id: spec.id.to_string(), machine, before, selection_before });
+                if !nested {
+                    // Drawn in a tilted UCS; or, with Dynamic UCS on, on whichever face the cursor is over.
+                    // Modified in a tilted UCS (not with Dynamic UCS: the objects are already there).
+                    let draws = cmd::DRAW_ON_UCS.contains(&spec.id) && self.in_3d_view();
+                    let edits = (cmd::EDIT_IN_UCS.contains(&spec.id) || cmd::FLAT_IN_UCS.contains(&spec.id)) && self.in_3d_view();
+                    let tilted = !self.ucs().is_planar();
+                    self.ucs_run = (draws && (tilted || self.settings.ducs) || edits && tilted).then(|| self.ucs());
+                    self.ucs_run_locked = false;
+                }
                 self.pending_window = None;
                 // Some commands complete immediately (e.g. ERASE with a pickfirst selection).
                 self.feed(None)?;
@@ -305,6 +314,8 @@ impl Session {
     pub(crate) fn feed(&mut self, input: Option<Input>) -> Result<()> {
         let base = if matches!(input, Some(Input::Point(_))) { self.current_prompt().and_then(|p| p.base) } else { None };
         let Some(mut run) = self.running.take() else { return Ok(()) };
+        // In a tilted UCS, a command that works in the plane works in the UCS's coordinates.
+        let flat = if matches!(input, Some(Input::Cancel)) { None } else { self.flatten_for_step(&run.id) };
         let step = match input {
             Some(Input::Cancel) => {
                 run.machine.cancelled(self);
@@ -312,6 +323,7 @@ impl Session {
             }
             Some(i) => {
                 if let Input::Point(p) = &i {
+                    self.ucs_run_locked = true;
                     self.last_point = *p;
                     // `@dx,dy,dz` counts from this point's height: the typed or snapped Z, else
                     // the plan (0), whatever an earlier command typed.
@@ -333,6 +345,10 @@ impl Session {
                 self.point_mods.clear();
                 run.machine.begin(self)
             }
+        };
+        let step = match flat.map(|f| self.unflatten_after_step(f, &run.id)) {
+            Some(Err(e)) => Err(e),
+            _ => step,
         };
         // Redraw what the command has added so far (LINE adds a segment per point), not only when it ends.
         if let Ok(st) = self.state_mut()
@@ -357,6 +373,7 @@ impl Session {
                 Ok(())
             }
             Err(EngineError::Internal(id, m)) => {
+                self.ucs_run = None;
                 // Restore and end the command.
                 if let Ok(st) = self.state_mut() {
                     st.doc = run.before.clone();
@@ -378,6 +395,9 @@ impl Session {
     /// (constraints, associativity, groups) can panic like the command itself; a panic restores
     /// the drawing as it was before the command, as a panic in its `input` does.
     fn finish(&mut self, run: Running, cancelled: bool) {
+        if self.suspended.is_none() {
+            self.ucs_run = None;
+        }
         let (id, before, selection) = (run.id.clone(), run.before.clone(), run.selection_before.clone());
         if let Err(p) = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| self.finish_guarded(run, cancelled))) {
             if let Ok(st) = self.state_mut() {
@@ -552,6 +572,9 @@ impl Session {
     /// ([`Interactive::preview_objects`]), then the rubber band with the current properties, in
     /// the grip blue over such objects (so it shows over their fills, whatever their colour).
     pub fn preview(&self, cursor: Vec2) -> Vec<Entity> {
+        if self.flat_run() {
+            return Vec::new();
+        }
         let mut common = self.current_common();
         let (kinds, mut out) = match (self.lisp_preview(cursor), &self.running) {
             (Some(k), _) => (k, Vec::new()),
@@ -562,6 +585,16 @@ impl Session {
             common.color = draftcraft_doc::color::Color::True(draftcraft_doc::color::Rgb(0x2f, 0x6b, 0xff));
         }
         out.extend(kinds.into_iter().map(|k| Entity { handle: Handle(0), common: common.clone(), kind: k }));
+        // A command drawing in a tilted UCS previews on its plane; what can't go there is left out.
+        if self.ucs_run_frame().is_some() {
+            out = out
+                .into_iter()
+                .filter_map(|e| {
+                    let (common, kind) = self.to_ucs_plane(e.common, e.kind).ok()?;
+                    Some(Entity { handle: e.handle, common, kind })
+                })
+                .collect();
+        }
         out
     }
 
@@ -575,6 +608,9 @@ impl Session {
     /// The active command's preview as a transform of existing objects (see
     /// [`Interactive::drag`]), with its extra rubber-band geometry as entities.
     pub fn drag(&self, cursor: Vec2) -> Option<(Drag, Vec<Entity>)> {
+        if self.flat_run() {
+            return None;
+        }
         let r = self.running.as_ref()?;
         let d = r.machine.drag(self, cursor)?;
         let common = self.current_common();

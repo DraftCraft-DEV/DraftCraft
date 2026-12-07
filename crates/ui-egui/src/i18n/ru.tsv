@@ -202,6 +202,13 @@
 	Drawings (DWG, DXF)	Чертежи (DWG, DXF)
 	STEP models (STEP, STP)	Модели STEP (STEP, STP)
 	STEP model (STEP)	Модель STEP (STEP)
+	ACIS File...	Файл ACIS...
+	ACIS File	Файл ACIS
+	Export ACIS...	Экспорт ACIS...
+	Export ACIS	Экспорт ACIS
+	ACIS models (SAT, SAB)	Модели ACIS (SAT, SAB)
+	ACIS model (SAB)	Модель ACIS (SAB)
+	ACIS model (SAT)	Модель ACIS (SAT)
 	Dynamic Dimensions	Динамические размеры
 	Dynamic Input	Динамический ввод
 	Dynamic Input (F12)	Динамический ввод (F12)
@@ -1735,3 +1742,10 @@
 	3D Mirror	3D-зеркало
 	3D Align	3D-выравнивание
 	3D Array	3D-массив
+	Dynamic UCS	Динамическая ПСК
+	Dynamic UCS (F6)	Динамическая ПСК (F6)
+	Free Orbit	Свободная орбита
+	Perspective	Перспектива
+	Parallel Projection	Параллельная проекция
+	Perspective Projection	Перспективная проекция
+	Lens Length	Фокусное расстояние

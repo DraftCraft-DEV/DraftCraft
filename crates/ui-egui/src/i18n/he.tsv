@@ -281,6 +281,13 @@
 	Drawings (DWG, DXF)	שרטוטים (DWG, DXF)
 	STEP models (STEP, STP)	מודלי STEP (STEP, STP)
 	STEP model (STEP)	מודל STEP (STEP)
+	ACIS File...	קובץ ACIS...
+	ACIS File	קובץ ACIS
+	Export ACIS...	ייצוא ACIS...
+	Export ACIS	ייצוא ACIS
+	ACIS models (SAT, SAB)	מודלים של ACIS (SAT, SAB)
+	ACIS model (SAB)	מודל ACIS (SAB)
+	ACIS model (SAT)	מודל ACIS (SAT)
 	Drawings with no file yet are saved in the default version. 0 minutes turns automatic save off.	שרטוטים שעדיין אין להם קובץ נשמרים בגרסת ברירת המחדל. 0 דקות מכבה את השמירה האוטומטית.
 	Dynamic	דינמי
 	Dynamic Dimensions	מידות דינמיות
@@ -1981,3 +1988,10 @@
 	3D Mirror	שיקוף תלת-ממדי
 	3D Align	יישור תלת-ממדי
 	3D Array	מערך תלת-ממדי
+	Dynamic UCS	UCS דינמי
+	Dynamic UCS (F6)	UCS דינמי (F6)
+	Free Orbit	מסלול חופשי
+	Perspective	פרספקטיבה
+	Parallel Projection	היטל מקבילי
+	Perspective Projection	היטל פרספקטיבי
+	Lens Length	אורך מוקד

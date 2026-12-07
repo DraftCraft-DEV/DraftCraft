@@ -47,6 +47,21 @@ pub fn read(data: &[u8]) -> Result<Vec<Body>> {
     to_bodies(&value, scale)
 }
 
+/// The kernel bodies of a standalone ACIS file (`.sat` or `.sab`), in the file's own units, and
+/// how many millimetres one of those units is (the header's scale; 1 when it gives none).
+pub fn read_with_units(data: &[u8]) -> Result<(Vec<Body>, f64)> {
+    let (value, scale) = decode(data)?;
+    // SAT's scale is the header's; SAB's is the decoder's own factor, its header has the unit.
+    let unit = if data.starts_with(SAB_MAGIC) || data.starts_with(b"ASM BinaryFile") {
+        use cadmpeg_asm::{acis_header, asm_header};
+        asm_header::parse(data).or_else(|| acis_header::parse(data)).and_then(|h| h.metadata.scale)
+    } else {
+        Some(scale)
+    };
+    let mm = unit.filter(|u| u.is_finite() && *u > 0.0).unwrap_or(1.0);
+    Ok((to_bodies(&value, scale)?, mm))
+}
+
 /// The data decoded into the neutral B-rep (as JSON), and its millimetres per unit.
 pub(super) fn decode(data: &[u8]) -> Result<(Value, f64)> {
     if data.is_empty() || data.len() > MAX_DATA {

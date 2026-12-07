@@ -281,6 +281,13 @@
 	Drawings (DWG, DXF)	Dibujos (DWG, DXF)
 	STEP models (STEP, STP)	Modelos STEP (STEP, STP)
 	STEP model (STEP)	Modelo STEP (STEP)
+	ACIS File...	Archivo ACIS...
+	ACIS File	Archivo ACIS
+	Export ACIS...	Exportar ACIS...
+	Export ACIS	Exportar ACIS
+	ACIS models (SAT, SAB)	Modelos ACIS (SAT, SAB)
+	ACIS model (SAB)	Modelo ACIS (SAB)
+	ACIS model (SAT)	Modelo ACIS (SAT)
 	Drawings with no file yet are saved in the default version. 0 minutes turns automatic save off.	Los dibujos que aún no tienen archivo se guardan en la versión predeterminada. Con 0 minutos se desactiva el guardado automático.
 	Dynamic	Dinámico
 	Dynamic Dimensions	Cotas dinámicas
@@ -1981,3 +1988,10 @@
 	3D Mirror	Simetría 3D
 	3D Align	Alinear en 3D
 	3D Array	Matriz 3D
+	Dynamic UCS	SCP dinámico
+	Dynamic UCS (F6)	SCP dinámico (F6)
+	Free Orbit	Órbita libre
+	Perspective	Perspectiva
+	Parallel Projection	Proyección paralela
+	Perspective Projection	Proyección en perspectiva
+	Lens Length	Distancia focal

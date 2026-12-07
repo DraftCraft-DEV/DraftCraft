@@ -74,12 +74,8 @@ pub(super) fn paper_view(w: &mut W, d: &Drawing, e: &Entity, owner: &str, cx: &C
 /// tiled configuration) and the saved configurations, each tile a record, the current one first.
 pub(super) fn vport_table(w: &mut W, d: &Drawing, ext: Bounds2) {
     // An untiled view's twist: the lone `*Active` tile the editor keeps for it.
-    let twist = d
-        .vports
-        .iter()
-        .find(|c| c.is_active() && c.tiles.len() == 1)
-        .and_then(|c| c.tiles.first())
-        .map_or(0.0, |t| draftcraft_geom::norm_angle(t.twist));
+    let lone = d.vports.iter().find(|c| c.is_active() && c.tiles.len() == 1).and_then(|c| c.tiles.first());
+    let twist = lone.map_or(0.0, |t| draftcraft_geom::norm_angle(t.twist));
     // The extents fitted as the turned view sees them.
     let (center, height) = if ext.is_empty() {
         (Vec2::new(6.0, 4.5), 9.0)
@@ -90,7 +86,7 @@ pub(super) fn vport_table(w: &mut W, d: &Drawing, ext: Bounds2) {
         let height = r.height() * 1.1;
         (r.center().rotate(-twist), if height.is_finite() { height.max(1e-6) } else { 9.0 })
     };
-    let single = VportTile { min: Vec2::ZERO, max: Vec2::new(1.0, 1.0), center, height, aspect: 1.6, twist };
+    let single = VportTile { min: Vec2::ZERO, max: Vec2::new(1.0, 1.0), center, height, aspect: 1.6, twist, view3d: lone.and_then(|t| t.view3d) };
     let tiled = d.vports.iter().find(|c| c.is_active() && c.tiles.len() > 1);
     let mut records: Vec<(&str, &VportTile)> = match tiled {
         Some(c) => c.tiles.iter().map(|t| (VportConfig::ACTIVE, t)).collect(),
@@ -105,23 +101,33 @@ pub(super) fn vport_table(w: &mut W, d: &Drawing, ext: Bounds2) {
         w.i(70, 0);
         w.p2(10, finite(t.min, Vec2::ZERO));
         w.p2(11, finite(t.max, Vec2::new(1.0, 1.0)));
-        let twist = draftcraft_geom::norm_angle(t.twist);
-        w.p2(12, dxf_ext::model_center_to_dcs(finite(t.center, Vec2::ZERO), twist));
+        // A 3D view keeps its own centre, size and twist.
+        let v3 = t.view3d.filter(draftcraft_doc::TileView3d::usable);
+        let twist = draftcraft_geom::norm_angle(v3.map_or(t.twist, |v| v.twist));
+        w.p2(12, v3.map_or_else(|| dxf_ext::model_center_to_dcs(finite(t.center, Vec2::ZERO), twist), |v| v.center));
         // Snap grid origin and rotation (SNAPBASE, SNAPANG in degrees): R13+ files keep them here.
         w.p2(13, d.header.point("SNAPBASE").map(|p| p.xy()).filter(|p| p.is_finite()).unwrap_or(Vec2::ZERO));
         w.p2(14, d.header.snap_unit());
         w.p2(15, d.header.grid_unit());
-        w.p(16, Vec3::Z);
-        w.p(17, Vec3::ZERO);
-        w.f(40, if t.height.is_finite() && t.height > 0.0 { t.height } else { 1.0 });
+        w.p(16, v3.map_or(Vec3::Z, |v| v.direction));
+        w.p(17, v3.map_or(Vec3::ZERO, |v| v.target));
+        let height = v3.map_or(t.height, |v| v.height);
+        w.f(40, if height.is_finite() && height > 0.0 { height } else { 1.0 });
         w.f(41, if t.aspect.is_finite() && t.aspect > 0.0 { t.aspect } else { 1.0 });
-        w.f(42, 50.0);
+        w.f(42, v3.map_or(50.0, |v| v.lens));
         w.f(50, d.header.f64("SNAPANG", 0.0));
         w.f(51, twist.to_degrees());
+        // The view mode (bit 1: perspective) and render mode of a 3D view.
+        if let Some(v) = v3 {
+            w.i(71, i64::from(v.perspective));
+        }
         // UCSICON: bit 1 shows the icon, bit 2 puts it at the UCS origin. A setting of the shown
         // configuration (there is no header variable for it).
         if name == VportConfig::ACTIVE {
             w.i(74, d.header.i64("UCSICON", 3).clamp(0, 3));
+        }
+        if let Some(v) = v3 {
+            w.i(281, v.style.render_mode());
         }
         // The shown configuration's tiles keep model space's current UCS (UCSVP 1).
         if name == VportConfig::ACTIVE {
@@ -138,6 +144,12 @@ pub(super) fn vport_table(w: &mut W, d: &Drawing, ext: Bounds2) {
                 w.vport_ucs.push((w.t.len() - 1, ucs.name.to_ascii_uppercase()));
             }
             w.f(146, 0.0);
+        }
+        // The visual style by name: AutoCAD's render modes are fewer than the styles.
+        if let Some(v) = v3 {
+            w.s(1001, dxf_ext::APP);
+            w.s(1000, dxf_ext::VISUAL_STYLE);
+            w.s(1000, v.style.name());
         }
     }
     w.s(0, "ENDTAB");

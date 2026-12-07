@@ -10,7 +10,7 @@
 //! rotation about Z) is used in full; one tilted out of it is kept and saved as it is, while
 //! points are read in the World UCS ([`Session::input_ucs`]).
 
-use draftcraft_doc::{Drawing, HVal, Space, Ucs};
+use draftcraft_doc::{Common, Drawing, EntityKind, HVal, Space, Ucs};
 use draftcraft_geom::{Vec2, Vec3};
 
 use crate::{Result, Session};
@@ -76,6 +76,19 @@ impl UcsFrame {
         self.x.cross(self.y)
     }
 
+    /// The transform taking the UCS's own coordinates to world coordinates.
+    pub fn to_wcs_matrix(&self) -> draftcraft_geom::Mat4 {
+        let (x, y, z, o) = (self.x, self.y, self.z(), self.origin);
+        draftcraft_geom::Mat4 { m: [[x.x, y.x, z.x, o.x], [x.y, y.y, z.y, o.y], [x.z, y.z, z.z, o.z], [0.0, 0.0, 0.0, 1.0]] }
+    }
+
+    /// The transform taking world coordinates to the UCS's own (the inverse of
+    /// [`to_wcs_matrix`](Self::to_wcs_matrix): the axes are square and of unit length).
+    pub fn to_ucs_matrix(&self) -> draftcraft_geom::Mat4 {
+        let (x, y, z, o) = (self.x, self.y, self.z(), self.origin);
+        draftcraft_geom::Mat4 { m: [[x.x, x.y, x.z, -x.dot(o)], [y.x, y.y, y.z, -y.dot(o)], [z.x, z.y, z.z, -z.dot(o)], [0.0, 0.0, 0.0, 1.0]] }
+    }
+
     /// The World UCS (to within rounding).
     pub fn is_world(&self) -> bool {
         self.origin.len() <= TOL * (1.0 + self.origin.len()) && self.is_planar() && (self.x - Vec3::new(1.0, 0.0, 0.0)).len() <= TOL
@@ -132,6 +145,35 @@ impl UcsFrame {
     pub fn rotated_z(&self, angle: f64) -> UcsFrame {
         let (s, c) = angle.sin_cos();
         UcsFrame { origin: self.origin, x: self.x * c + self.y * s, y: self.y * c - self.x * s }
+    }
+
+    /// Turned by `angle` radians about its own X axis (counterclockwise looking down X).
+    pub fn rotated_x(&self, angle: f64) -> UcsFrame {
+        let (s, c) = angle.sin_cos();
+        let z = self.z();
+        UcsFrame { origin: self.origin, x: self.x, y: self.y * c + z * s }
+    }
+
+    /// Turned by `angle` radians about its own Y axis (counterclockwise looking down Y).
+    pub fn rotated_y(&self, angle: f64) -> UcsFrame {
+        let (s, c) = angle.sin_cos();
+        let z = self.z();
+        UcsFrame { origin: self.origin, x: self.x * c - z * s, y: self.y }
+    }
+
+    /// The frame at `origin` whose Z axis points along `normal`. Its X axis is chosen as AutoCAD's
+    /// arbitrary axis algorithm does for an object's plane: the world Y crossed with the normal,
+    /// or the world Z crossed with it when the normal is near the Z axis. `None` for a normal with
+    /// no direction.
+    pub fn with_normal(origin: Vec3, normal: Vec3) -> Option<UcsFrame> {
+        let l = normal.len();
+        if !(origin.is_finite() && normal.is_finite() && l > TOL) {
+            return None;
+        }
+        let n = normal * (1.0 / l);
+        let ax = if n.x.abs() < 1.0 / 64.0 && n.y.abs() < 1.0 / 64.0 { Vec3::Y.cross(n) } else { Vec3::Z.cross(n) };
+        let x = ax.normalized();
+        UcsFrame::new(origin, x, n.cross(x))
     }
 
     /// UCS from points (world coordinates): a new origin; with a point on the positive X axis,
@@ -238,6 +280,59 @@ impl Session {
         if u.is_planar() { u } else { UcsFrame::WORLD }
     }
 
+    /// Model space is shown in a 3D view (the plan view and builds without 3D solids are not).
+    pub(crate) fn in_3d_view(&self) -> bool {
+        #[cfg(feature = "solids")]
+        return self.view3d().is_some();
+        #[cfg(not(feature = "solids"))]
+        false
+    }
+
+    /// While a drawing command runs flat in a tilted UCS ([`Session::ucs_run`]): that UCS.
+    pub fn ucs_run_frame(&self) -> Option<UcsFrame> {
+        self.ucs_run
+    }
+
+    /// An object a drawing command made in the UCS's own coordinates, moved onto the UCS plane
+    /// (unchanged when no command is drawing in a tilted UCS).
+    pub(crate) fn to_ucs_plane(&self, mut common: Common, mut kind: EntityKind) -> Result<(Common, EntityKind)> {
+        if let Some(f) = self.ucs_run_frame() {
+            kind.transform3(&mut common, &f.to_wcs_matrix())
+                .map_err(|e| crate::EngineError::Other(format!("{} can't be drawn on a tilted UCS: {}", kind.type_name(), e.0)))?;
+        }
+        Ok((common, kind))
+    }
+
+    /// Give object `h` the shape `kind`, made in the UCS's own coordinates as by a drawing command
+    /// (PLINE as it grows): moved onto the UCS plane while a command draws in a tilted UCS, as
+    /// [`Session::add_entity`] does for a new object.
+    pub(crate) fn reshape_entity(&mut self, h: draftcraft_doc::Handle, kind: EntityKind) -> Result<()> {
+        let Some(f) = self.ucs_run_frame() else {
+            self.doc_mut()?.modify_entity(h, |e| e.kind = kind)?;
+            return Ok(());
+        };
+        let Some(e) = self.doc()?.entity(h).map(|e| (**e).clone()) else { return Ok(()) };
+        // Its properties as they were before it was moved onto the plane (the normal back to Z).
+        let (mut common, mut old) = (e.common, e.kind);
+        old.transform3(&mut common, &f.to_ucs_matrix())
+            .map_err(|e| crate::EngineError::Other(format!("{} can't be drawn on a tilted UCS: {}", old.type_name(), e.0)))?;
+        let (common, kind) = self.to_ucs_plane(common, kind)?;
+        self.doc_mut()?.modify_entity(h, |e| {
+            e.common = common;
+            e.kind = kind;
+        })?;
+        Ok(())
+    }
+
+    /// A transform a modify command works out in the UCS's own coordinates, in world coordinates
+    /// while it runs in a tilted UCS (unchanged otherwise): MOVE, ROTATE, MIRROR… on the UCS plane.
+    pub(crate) fn in_run_ucs(&self, m: &draftcraft_geom::Mat4) -> draftcraft_geom::Mat4 {
+        match self.ucs_run_frame() {
+            Some(f) => f.to_wcs_matrix().mul(m).mul(&f.to_ucs_matrix()),
+            None => *m,
+        }
+    }
+
     /// A typed point as the user means it: in the current UCS (`*` for world coordinates), with
     /// the drawing's angle settings; relative forms from `last`. A world point.
     pub fn parse_typed_point(&self, text: &str, last: Vec2) -> Option<Vec2> {
@@ -302,9 +397,9 @@ impl Session {
     }
 
     /// Tell the user once per drawing that its current UCS is tilted and points are read in the
-    /// World UCS for now.
+    /// World UCS for now (not while a command works on the UCS plane: its points are in the UCS).
     pub(crate) fn note_tilted_ucs(&mut self) {
-        if self.ucs().is_planar() {
+        if self.ucs().is_planar() || self.ucs_run.is_some() {
             return;
         }
         let Ok(st) = self.state_mut() else { return };
@@ -318,6 +413,24 @@ impl Session {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn tilted_frames_keep_right_handed_square_axes() {
+        let f = UcsFrame::WORLD.rotated_x(std::f64::consts::FRAC_PI_2);
+        assert!((f.x - Vec3::X).len() < 1e-12 && (f.y - Vec3::Z).len() < 1e-12, "{f:?}");
+        assert!((f.z() - Vec3::new(0.0, -1.0, 0.0)).len() < 1e-12);
+        let g = UcsFrame::WORLD.rotated_y(std::f64::consts::FRAC_PI_2);
+        assert!((g.x - Vec3::new(0.0, 0.0, -1.0)).len() < 1e-12 && (g.y - Vec3::Y).len() < 1e-12, "{g:?}");
+        assert!((g.z() - Vec3::X).len() < 1e-12);
+        // A normal gives that Z axis, with a right-handed pair of axes.
+        for n in [Vec3::new(1.0, 2.0, 3.0), Vec3::new(0.0, 0.0, -1.0), Vec3::new(0.0, 1.0, 0.0), Vec3::new(-3.0, 0.0, 0.001)] {
+            let f = UcsFrame::with_normal(Vec3::new(1.0, 1.0, 1.0), n).unwrap();
+            assert!((f.z() - n.normalized()).len() < 1e-9, "{n:?}");
+            assert!(f.x.dot(f.y).abs() < 1e-9 && (f.x.len() - 1.0).abs() < 1e-9);
+        }
+        assert!(UcsFrame::with_normal(Vec3::ZERO, Vec3::ZERO).is_none());
+        assert!(UcsFrame::with_normal(Vec3::ZERO, Vec3::new(f64::NAN, 0.0, 1.0)).is_none());
+    }
 
     fn near(a: Vec2, b: Vec2) -> bool {
         a.dist(b) < 1e-9

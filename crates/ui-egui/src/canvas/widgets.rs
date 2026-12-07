@@ -22,7 +22,15 @@ pub(super) fn tile_xf(r: Rect, tile: &draftcraft_engine::ModelTile) -> Xf {
 pub(super) fn draw_tiles(app: &CadApp, ui: &egui::Ui, tiles: &[(Rect, draftcraft_engine::ModelTile)]) {
     let t = Tokens::get();
     let bg = Rgb(t.canvas.r(), t.canvas.g(), t.canvas.b());
-    for (r, tile) in tiles.iter().filter(|(r, tile)| !tile.active && r.width() >= 1.0 && r.height() >= 1.0) {
+    for (i, (r, tile)) in tiles.iter().enumerate().filter(|(_, (r, tile))| !tile.active && r.width() >= 1.0 && r.height() >= 1.0) {
+        // A tile in a 3D view (VPOINT, 3DORBIT… while it was current) shows the model in it.
+        #[cfg(feature = "solids")]
+        if let Some(v) = &tile.view3d {
+            super::view3d::paint_tile(app, ui, *r, v, i);
+            continue;
+        }
+        #[cfg(not(feature = "solids"))]
+        let _ = i;
         let p = ui.painter_at(*r);
         let xf = tile_xf(*r, tile);
         p.rect_filled(*r, 0.0, t.canvas);

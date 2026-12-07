@@ -213,6 +213,14 @@ pub enum Icon {
     PressPull,
     /// 3DOSNAP: 3D object snaps.
     Osnap3d,
+    Ducs,
+    /// ACISIN and ACISOUT: a solid with an arrow into or out of it.
+    AcisIn,
+    AcisOut,
+    /// LENSLENGTH: a camera lens, seen from the front, with its field of view.
+    Lens,
+    /// PERSPECTIVE: the 3D view in perspective or parallel projection.
+    Perspective,
     /// NC1OUT: a steel plate written for a cutting machine.
     Nc1Plate,
     Union,
@@ -477,6 +485,41 @@ fn paint_solid_tools(pen: &Pen<'_>, icon: Icon, b: Color32, a: Color32) {
             // A vertex marker on the corner of a box.
             iso_box(pen, 12.0, 21.0, 8.0, 5.0, 8.0, b);
             pen.rect(9.0, 5.0, 6.0, 6.0, a);
+        }
+        Ducs => {
+            // A box whose top face carries a small set of axes.
+            iso_box(pen, 12.0, 21.0, 8.0, 5.0, 8.0, b);
+            pen.la(12.0, 9.0, 12.0, 3.0);
+            pen.la(12.0, 9.0, 18.0, 6.0);
+            pen.la(12.0, 9.0, 6.0, 6.0);
+        }
+        AcisIn | AcisOut => {
+            // A solid, with a thick arrow coming to it (in) or leaving it (out) at its top left.
+            iso_box(pen, 13.5, 22.0, 9.0, 6.0, 9.0, b);
+            let thick = Stroke::new(pen.w * 2.0, a);
+            if icon == AcisIn {
+                pen.p.line_segment([pen.at(0.5, 5.5), pen.at(4.0, 5.5)], thick);
+                pen.big_arrow(9.0, 5.5, 1.0, 0.0, 5.0, 4.0, a);
+            } else {
+                pen.p.line_segment([pen.at(5.5, 5.5), pen.at(9.0, 5.5)], thick);
+                pen.big_arrow(0.5, 5.5, -1.0, 0.0, 5.0, 4.0, a);
+            }
+        }
+        Lens => {
+            // The field of view opening from a lens on the left.
+            pen.c(6.0, 12.0, 3.5, b);
+            pen.c(6.0, 12.0, 1.5, a);
+            pen.la(9.0, 10.0, 21.0, 4.0);
+            pen.la(9.0, 14.0, 21.0, 20.0);
+            pen.arc(6.0, 12.0, 15.0, -24.0, 24.0, a);
+        }
+        Perspective => {
+            // A box drawn in perspective: its far face smaller, its edges running to it.
+            pen.rect(3.0, 8.0, 12.0, 12.0, b);
+            pen.poly(&[(12.0, 4.0), (21.0, 4.0), (21.0, 13.0), (12.0, 13.0)], true, a);
+            pen.la(3.0, 8.0, 12.0, 4.0);
+            pen.la(15.0, 8.0, 21.0, 4.0);
+            pen.la(15.0, 20.0, 21.0, 13.0);
         }
         Union | Subtract | Intersect => {
             let (c1, c2) = match icon {

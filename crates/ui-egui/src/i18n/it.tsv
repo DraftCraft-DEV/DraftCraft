@@ -270,6 +270,13 @@ menu	Modify	Edita
 	Drawings (DWG, DXF)	Disegni (DWG, DXF)
 	STEP models (STEP, STP)	Modelli STEP (STEP, STP)
 	STEP model (STEP)	Modello STEP (STEP)
+	ACIS File...	File ACIS...
+	ACIS File	File ACIS
+	Export ACIS...	Esporta ACIS...
+	Export ACIS	Esporta ACIS
+	ACIS models (SAT, SAB)	Modelli ACIS (SAT, SAB)
+	ACIS model (SAB)	Modello ACIS (SAB)
+	ACIS model (SAT)	Modello ACIS (SAT)
 	SVG drawings (SVG, SVGZ)	Disegni SVG (SVG, SVGZ)
 	Dynamic	Dinamico
 	Dynamic Dimensions	Quote dinamiche
@@ -1930,3 +1937,10 @@ menu	Workspaces	Aree di lavoro
 	That name is already in use, redefine it?	Il nome è già in uso. Ridefinirlo?
 	Enter a dimension style name	Digitare il nome di uno stile di quota
 	Select dimension	Selezionare una quota
+	Dynamic UCS	UCS dinamico
+	Dynamic UCS (F6)	UCS dinamico (F6)
+	Free Orbit	Orbita libera
+	Perspective	Prospettiva
+	Parallel Projection	Proiezione parallela
+	Perspective Projection	Proiezione prospettica
+	Lens Length	Lunghezza focale

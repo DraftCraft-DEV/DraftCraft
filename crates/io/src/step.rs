@@ -193,6 +193,14 @@ pub fn write(d: &Drawing, file_name: &str) -> Result<Vec<u8>> {
     write_step(&solids, mm_per_unit(d), &header).map(String::into_bytes).map_err(|e| IoError::Format(format!("STEP: {}", e.0)))
 }
 
+/// The drawing's 3D solids (model space, and those in block references placed there): each its
+/// stored body and where it sits in the drawing.
+pub(crate) fn solids(d: &Drawing) -> Vec<(Arc<Vec<u8>>, Mat4)> {
+    let mut list = Vec::new();
+    collect(d, d.model.iter(), Mat4::IDENTITY, 0, &mut list);
+    list.into_iter().map(|(b, m, _)| (b, m)).collect()
+}
+
 /// The time now, as STEP's FILE_NAME writes it (ISO 8601, UTC). Empty in the browser, which has
 /// no system clock to read here.
 fn time_stamp() -> String {

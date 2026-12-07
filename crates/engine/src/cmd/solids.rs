@@ -194,8 +194,42 @@ pub(crate) const DOWN: Vec3 = Vec3 { x: 0.0, y: 0.0, z: -1.0 };
 /// typed Z) and the current view's direction, straight down in plan. In a 3D view a click is
 /// the point of the XY plane seen there, so the line passes through what was clicked.
 pub(crate) fn sight(s: &Session, p: Vec2) -> (Vec3, Vec3) {
-    let dir = s.view3d().map_or(DOWN, |v| v.dir);
-    (p.to3(s.point_z.unwrap_or(0.0)), dir)
+    let at = p.to3(s.point_z.unwrap_or(0.0));
+    let dir = match s.view3d() {
+        // In perspective the line of sight runs from the eye through the point.
+        Some(v) => match v.camera() {
+            Some(c) if (at - c.eye).len() > 1e-9 => (at - c.eye).normalized(),
+            _ => v.dir,
+        },
+        None => DOWN,
+    };
+    (at, dir)
+}
+
+/// The solid face seen at `p` in the current view: the point on it and its normal turned toward
+/// the viewer, in drawing coordinates (the front-most face of any solid on the line of sight).
+pub(crate) fn face_under(s: &Session, p: Vec2) -> Result<Option<(Vec3, Vec3)>> {
+    let (at, dir) = sight(s, p);
+    face_along(s, at, dir)
+}
+
+/// The solid face the line of sight through `at` along `dir` meets first (as [`face_under`]).
+pub(crate) fn face_along(s: &Session, at: Vec3, dir: Vec3) -> Result<Option<(Vec3, Vec3)>> {
+    let dir = dir.normalized();
+    let d = s.doc()?;
+    let Some(store) = d.space(&s.space()) else { return Ok(None) };
+    let mut best: Option<(f64, Vec3, Vec3)> = None;
+    for e in store.iter() {
+        if let EntityKind::Solid3d(so) = &e.kind
+            && let Some((q, n)) = pick_face_hit(so, at, dir)
+        {
+            let depth = q.dot(dir);
+            if best.is_none_or(|(bz, ..)| depth < bz) {
+                best = Some((depth, q, n));
+            }
+        }
+    }
+    Ok(best.map(|(_, q, n)| (q, n)))
 }
 
 /// Screen right and up for a view along `dir` (as [`crate::view3d::View3d::axes`]).

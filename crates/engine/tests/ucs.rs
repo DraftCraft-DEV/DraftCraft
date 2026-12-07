@@ -257,13 +257,50 @@ fn ucs_view_and_the_tilted_options() {
     typed(&mut s, &["ucs v"]);
     let u = s.ucs();
     assert!(near3(u.origin, Vec3::new(100.0, 50.0, 0.0)) && near3(u.x, Vec3::new(1.0, 0.0, 0.0)), "square to the plan view, origin kept");
-    for k in ["x", "y", "za", "f"] {
-        s.cmdline(&format!("ucs {k}")).unwrap();
-        assert!(logged(&s, "not available yet"), "{k}");
-        assert!(s.running.is_some(), "{k}: still at the prompt");
-        s.cancel();
-        assert!(s.execute("ucs", &json!({"option": k})).unwrap_err().to_string().contains("not available yet"), "{k}");
+}
+
+/// UCS X, Y, ZAxis and Face tilt the UCS: by JSON and at the command line.
+#[test]
+fn ucs_tilts_about_x_and_y_and_by_z_axis_and_face() {
+    let mut s = session();
+    // X: the default angle is UCSAXISANG (90), Y follows.
+    s.execute("ucs", &json!({"option": "x"})).unwrap();
+    let u = s.ucs();
+    assert!(near3(u.x, Vec3::X) && near3(u.y, Vec3::Z) && near3(u.z(), Vec3::new(0.0, -1.0, 0.0)), "{u:?}");
+    assert!(!u.is_planar());
+    // The next tilt turns the current UCS, not the world: 90 about its own Y (world Z) takes its
+    // X (world X) to minus its Z, which is world +Y.
+    s.execute("ucs", &json!({"option": "y", "angle": 90})).unwrap();
+    assert!(near3(s.ucs().x, Vec3::Y) && near3(s.ucs().y, Vec3::Z), "{:?}", s.ucs());
+    s.execute("ucs", &json!({"option": "world"})).unwrap();
+    // ZAxis: origin and a point on the positive Z axis.
+    let r = s.execute("ucs", &json!({"option": "zaxis", "origin": [1, 2, 3], "zPoint": [1, 2, 8]})).unwrap();
+    assert_eq!(r["ucs"]["world"], false);
+    assert!(near3(s.ucs().origin, Vec3::new(1.0, 2.0, 3.0)) && near3(s.ucs().z(), Vec3::Z));
+    s.execute("ucs", &json!({"option": "zaxis", "zPoint": [1, 2, 3]})).unwrap_err();
+    // Face: a point and the face's normal.
+    s.execute("ucs", &json!({"option": "face", "point": [5, 5, 5], "normal": [0, 1, 0]})).unwrap();
+    assert!(near3(s.ucs().origin, Vec3::new(5.0, 5.0, 5.0)) && near3(s.ucs().z(), Vec3::Y));
+    // UCS Previous goes back through the tilts, and a tilted UCS can be saved and restored.
+    s.execute("ucs", &json!({"option": "named", "action": "save", "name": "WALL"})).unwrap();
+    s.execute("ucs", &json!({"option": "world"})).unwrap();
+    s.execute("ucs", &json!({"option": "named", "action": "restore", "name": "WALL"})).unwrap();
+    assert!(near3(s.ucs().z(), Vec3::Y));
+    // Hostile input is an error.
+    for p in [
+        json!({"option": "x", "angle": "ninety"}),
+        json!({"option": "zaxis", "zPoint": [f64::NAN, 0, 0]}),
+        json!({"option": "face", "point": [0, 0, 0], "normal": [0, 0, 0]}),
+        json!({"option": "face", "point": [0, 0, 0]}),
+    ] {
+        assert!(s.execute("ucs", &p).is_err(), "{p}");
     }
+    // At the command line: UCS X with a typed angle.
+    s.execute("ucs", &json!({"option": "world"})).unwrap();
+    typed(&mut s, &["ucs x 90"]);
+    assert!(near3(s.ucs().y, Vec3::Z), "{:?}", s.ucs());
+    typed(&mut s, &["ucs za 0,0,0 0,0,1"]);
+    assert!(near3(s.ucs().z(), Vec3::Z));
 }
 
 /// UCS View on a twisted view: X runs along the screen's horizontal, not the world's.
@@ -560,7 +597,7 @@ fn a_tilted_ucs_from_a_file_is_kept_and_input_stays_in_the_world_ucs() {
     assert_eq!(s.log.iter().filter(|l| l.contains("tilted out of the XY plane")).count(), n, "told once");
     // The UCS itself is untouched until the user sets another.
     assert!(near3(vec3(&var(&s, "UCSYDIR")), Vec3::new(0.0, 0.0, 1.0)));
-    // A tilted named UCS isn't restored.
+    // A tilted named UCS is restored (points are still read in the World UCS).
     s.doc_mut().unwrap().ucss.push(draftcraft_engine::doc::Ucs {
         name: "FRONT".into(),
         origin: Vec3::ZERO,
@@ -568,8 +605,9 @@ fn a_tilted_ucs_from_a_file_is_kept_and_input_stays_in_the_world_ucs() {
         y_axis: Vec3::new(0.0, 0.0, 1.0),
     });
     s.execute("ucs", &json!({"option": "world"})).unwrap();
-    assert!(s.execute("ucs", &json!({"option": "named", "action": "restore", "name": "FRONT"})).unwrap_err().to_string().contains("tilted"));
-    assert!(s.ucs().is_world());
+    s.execute("ucs", &json!({"option": "named", "action": "restore", "name": "FRONT"})).unwrap();
+    assert!(!s.ucs().is_planar());
+    assert_eq!(s.input_ucs(), UcsFrame::WORLD);
 }
 
 #[test]
@@ -818,7 +856,7 @@ fn a_non_numeric_z_is_refused() {
 }
 
 /// UCS Origin as JSON moves a tilted UCS read from a file, keeping its axes, as the interactive
-/// option does; new axes out of the XY plane are still refused.
+/// option does; new axes are allowed out of the XY plane too.
 #[test]
 fn ucs_origin_moves_a_tilted_ucs_and_keeps_its_axes() {
     let mut s = session();
@@ -831,8 +869,9 @@ fn ucs_origin_moves_a_tilted_ucs_and_keeps_its_axes() {
     s.execute("ucs.origin", &json!({"origin": [1, 2, 3]})).unwrap();
     let u = s.ucs();
     assert!(near3(u.origin, Vec3::new(1.0, 2.0, 3.0)) && near3(u.y, Vec3::new(0.0, 0.0, 1.0)), "{u:?}");
-    assert!(s.execute("ucs", &json!({"option": "origin", "origin": [0, 0], "xPoint": [1, 0]})).is_err());
-    assert!(near3(s.ucs().origin, Vec3::new(1.0, 2.0, 3.0)));
+    // A new X axis keeps the UCS's Z: the frame stays tilted, at the new origin.
+    s.execute("ucs", &json!({"option": "origin", "origin": [0, 0], "xPoint": [1, 0]})).unwrap();
+    assert!(near3(s.ucs().origin, Vec3::ZERO) && !s.ucs().is_planar(), "{:?}", s.ucs());
 }
 
 /// A UCS save refused (the name exists and isn't to be replaced) leaves the drawing unmodified.
@@ -872,4 +911,287 @@ fn ucs_list_shows_far_axes_and_unusable_records() {
     });
     let text = list(&mut s, "BROKEN");
     assert!(text.contains("BROKEN") && !text.contains("(none)"), "{text}");
+}
+
+#[cfg(feature = "solids")]
+#[test]
+fn plan_looks_at_the_current_ucs_from_its_z_with_its_y_up() {
+    let mut s = session();
+    // World UCS: the plan view, as before.
+    s.execute("vpoint", &json!({"view": "swiso"})).unwrap();
+    s.execute("plan", &json!({})).unwrap();
+    assert!(s.view3d().is_none());
+    // A UCS standing on the XZ plane (turned 90 degrees about X): seen from -Y... its +Z, Y up.
+    s.execute("ucs", &json!({"option": "x", "angle": 90})).unwrap();
+    let r = s.execute("plan", &json!({})).unwrap();
+    let v = s.view3d().expect("a tilted UCS has a 3D plan view");
+    let f = s.ucs();
+    assert!(near3(v.dir, -f.z()), "{r}");
+    let (_, up) = v.axes();
+    assert!(near3(up, f.y), "{up:?} vs {:?}", f.y);
+    // Option World goes back to the drawing's plan view.
+    s.execute("plan", &json!({"option": "world"})).unwrap();
+    assert!(s.view3d().is_none());
+    assert!(s.execute("plan", &json!({"option": "sideways"})).is_err());
+}
+
+fn solid_line_ends(s: &Session) -> (Vec3, Vec3) {
+    let all: Vec<(Vec3, Vec3)> =
+        s.doc().unwrap().model.iter().filter_map(|e| if let EntityKind::Line(l) = &e.kind { Some((l.a, l.b)) } else { None }).collect();
+    *all.last().expect("a line")
+}
+
+#[cfg(feature = "solids")]
+#[test]
+fn drawing_in_a_tilted_ucs_in_a_3d_view_lands_on_the_ucs_plane() {
+    let mut s = session();
+    s.execute("vpoint", &json!({"view": "swiso"})).unwrap();
+    // UCS X 90: UCS X is world +X, UCS Y is world +Z, so the UCS plane is the world XZ plane.
+    s.execute("ucs", &json!({"option": "x", "angle": 90})).unwrap();
+    typed(&mut s, &["line", "0,0", "10,5", ""]);
+    let (a, b) = solid_line_ends(&s);
+    assert!(near3(a, Vec3::ZERO) && near3(b, Vec3::new(10.0, 0.0, 5.0)), "{a:?} {b:?}");
+    // A third coordinate is the height above the UCS plane (its Z, world -Y here).
+    typed(&mut s, &["line", "1,1,2", "1,1,4", ""]);
+    let (a, b) = solid_line_ends(&s);
+    let z = s.ucs().z();
+    assert!(near3(a, Vec3::new(1.0, 0.0, 1.0) + z * 2.0) && near3(b, Vec3::new(1.0, 0.0, 1.0) + z * 4.0), "{a:?} {b:?}");
+    // A circle drawn there stands in that plane.
+    typed(&mut s, &["circle", "5,5", "3"]);
+    let c = s
+        .doc()
+        .unwrap()
+        .model
+        .iter()
+        .find_map(|e| if let EntityKind::Circle(c) = &e.kind { Some((c.center, c.radius, e.common.extrusion)) } else { None })
+        .expect("a circle");
+    assert!(near3(c.0, Vec3::new(5.0, 0.0, 5.0)) && (c.1 - 3.0).abs() < 1e-9, "{c:?}");
+    assert!(c.2.dot(z).abs() > 1.0 - 1e-9, "{:?}", c.2);
+}
+
+#[test]
+fn drawing_in_a_tilted_ucs_in_the_plan_view_is_as_before() {
+    let mut s = session();
+    s.execute("ucs", &json!({"option": "x", "angle": 90})).unwrap();
+    typed(&mut s, &["line", "0,0", "10,5", ""]);
+    let (_, b) = solid_line_ends(&s);
+    assert!(near3(b, Vec3::new(10.0, 5.0, 0.0)), "{b:?}");
+}
+
+#[cfg(feature = "solids")]
+#[test]
+fn a_rectangle_and_a_point_drawn_in_a_tilted_ucs_lie_on_its_plane() {
+    let mut s = session();
+    s.execute("vpoint", &json!({"view": "swiso"})).unwrap();
+    s.execute("ucs", &json!({"option": "x", "angle": 90})).unwrap();
+    typed(&mut s, &["rectang", "0,0", "10,5", "point", "2,3"]);
+    let f = s.ucs();
+    let on_plane = |p: Vec3| (p - f.origin).dot(f.z()).abs() < 1e-9;
+    let mut found = 0;
+    for e in s.doc().unwrap().model.iter() {
+        match &e.kind {
+            EntityKind::Point(p) => {
+                assert!(near3(p.p, Vec3::new(2.0, 0.0, 3.0)), "{:?}", p.p);
+                found += 1;
+            }
+            EntityKind::LwPolyline(pl) => {
+                assert!(e.common.extrusion.dot(f.z()).abs() > 1.0 - 1e-9, "{:?}", e.common.extrusion);
+                assert!(pl.vertices.len() >= 4);
+                found += 1;
+            }
+            _ => {}
+        }
+    }
+    assert_eq!(found, 2);
+    assert!(on_plane(Vec3::new(2.0, 0.0, 3.0)));
+}
+
+#[cfg(feature = "solids")]
+#[test]
+fn dynamic_ucs_draws_on_the_face_under_the_cursor_until_the_first_point() {
+    let mut s = session();
+    s.execute("box", &json!({"corner1": [0, 0], "corner2": [10, 10], "height": 10})).unwrap();
+    s.execute("vpoint", &json!({"view": "swiso"})).unwrap();
+    let v = s.view3d().unwrap();
+    // The view-plane point of the top face's middle (5, 5, 10).
+    let top = v.to_plane(Vec3::new(5.0, 5.0, 10.0)).0;
+    s.start("line").unwrap();
+    assert!(s.ducs_aim(top));
+    // The face is horizontal at height 10: a flat point (1,1) lands at (6-5.., ...) on it.
+    let f = s.ucs_run_frame().unwrap();
+    assert!((f.origin.z - 10.0).abs() < 1e-6 && (f.z() - Vec3::Z).len() < 1e-9, "{f:?}");
+    // The side face (x = 10, facing +X... seen from the SW isometric the visible sides are x=0 and y=0).
+    let side = v.to_plane(Vec3::new(0.0, 5.0, 5.0)).0;
+    assert!(s.ducs_aim(side));
+    let f = s.ucs_run_frame().unwrap();
+    assert!(f.z().x.abs() > 0.99, "{:?}", f.z());
+    // Off the solid the UCS is the current one again.
+    s.ducs_aim(Vec2::new(500.0, 500.0));
+    assert!(s.ucs_run_frame().unwrap().is_world());
+    // After the first point the plane stays.
+    s.ducs_aim(top);
+    s.input(draftcraft_engine::Input::Point(Vec2::new(1.0, 1.0))).unwrap();
+    assert!(!s.ducs_aim(side));
+    assert!((s.ucs_run_frame().unwrap().origin.z - 10.0).abs() < 1e-6);
+    // Switched off, nothing aims.
+    s.cancel();
+    s.execute("ducs", &json!({"on": false})).unwrap();
+    s.start("line").unwrap();
+    assert!(!s.ducs_aim(top));
+}
+
+#[cfg(feature = "solids")]
+#[test]
+fn a_solids_height_prompt_asks_for_a_height_in_a_3d_view() {
+    let mut s = session();
+    s.start("box").unwrap();
+    typed(&mut s, &["0,0,0", "6,4"]);
+    let p = s.current_prompt().unwrap();
+    assert!(p.vertical && p.accept.number, "{p:?}");
+    // The height is entered as a number, like a typed one.
+    s.input(draftcraft_engine::Input::Text("3.5".into())).unwrap();
+    assert!(s.current_prompt().is_none());
+}
+
+#[cfg(feature = "solids")]
+#[test]
+fn pline_in_a_tilted_ucs_stays_on_its_plane_as_it_grows() {
+    let mut s = session();
+    s.execute("vpoint", &json!({"view": "swiso"})).unwrap();
+    s.execute("ucs", &json!({"option": "x", "angle": 90})).unwrap();
+    typed(&mut s, &["pline", "0,0", "10,0", "10,5", "0,5", ""]);
+    let z = s.ucs().z();
+    let polys: Vec<_> = s
+        .doc()
+        .unwrap()
+        .model
+        .iter()
+        .filter_map(|e| if let EntityKind::LwPolyline(pl) = &e.kind { Some((pl.vertices.len(), pl.elevation, e.common.extrusion)) } else { None })
+        .collect();
+    assert_eq!(polys.len(), 1, "{polys:?}");
+    let (n, elevation, normal) = polys[0];
+    assert_eq!(n, 4);
+    assert!(normal.dot(z) > 1.0 - 1e-9 && elevation.abs() < 1e-9, "{normal:?} {elevation}");
+}
+
+#[cfg(feature = "solids")]
+#[test]
+fn move_rotate_scale_and_mirror_work_on_a_tilted_ucs_plane() {
+    let mut s = session();
+    s.execute("vpoint", &json!({"view": "swiso"})).unwrap();
+    // The UCS plane is the world XZ plane: UCS X is world X, UCS Y is world Z.
+    s.execute("ucs", &json!({"option": "x", "angle": 90})).unwrap();
+    typed(&mut s, &["line", "0,0", "10,0", ""]);
+    // MOVE up the UCS Y axis: world +Z.
+    typed(&mut s, &["move", "l", "", "0,0", "0,5"]);
+    let (a, b) = solid_line_ends(&s);
+    assert!(near3(a, Vec3::new(0.0, 0.0, 5.0)) && near3(b, Vec3::new(10.0, 0.0, 5.0)), "move: {a:?} {b:?}");
+    // ROTATE 90° about the UCS Z axis through its point 0,5: X turns towards UCS Y (world Z).
+    typed(&mut s, &["rotate", "l", "", "0,5", "90"]);
+    let (a, b) = solid_line_ends(&s);
+    assert!(near3(a, Vec3::new(0.0, 0.0, 5.0)) && near3(b, Vec3::new(0.0, 0.0, 15.0)), "rotate: {a:?} {b:?}");
+    // SCALE by 2 about its point 0,5 (world 0,0,5): the far end doubles its distance.
+    typed(&mut s, &["scale", "l", "", "0,5", "2"]);
+    let (a, b) = solid_line_ends(&s);
+    assert!(near3(a, Vec3::new(0.0, 0.0, 5.0)) && near3(b, Vec3::new(0.0, 0.0, 25.0)), "scale: {a:?} {b:?}");
+    // MIRROR across the UCS line x = 3 (the plane x = 3, square to the UCS plane), keeping the source.
+    typed(&mut s, &["mirror", "l", "", "3,0", "3,1", "n"]);
+    let (a, b) = solid_line_ends(&s);
+    assert!(near3(a, Vec3::new(6.0, 0.0, 5.0)) && near3(b, Vec3::new(6.0, 0.0, 25.0)), "mirror: {a:?} {b:?}");
+    // COPY up the UCS Y axis.
+    typed(&mut s, &["copy", "l", "", "0,0", "0,1", ""]);
+    let (a, _) = solid_line_ends(&s);
+    assert!(near3(a, Vec3::new(6.0, 0.0, 6.0)), "copy: {a:?}");
+    let lines = s.doc().unwrap().model.iter().filter(|e| matches!(e.kind, EntityKind::Line(_))).count();
+    assert_eq!(lines, 3);
+}
+
+#[cfg(feature = "solids")]
+#[test]
+fn modify_commands_with_a_level_ucs_are_as_before() {
+    let mut s = session();
+    s.execute("vpoint", &json!({"view": "swiso"})).unwrap();
+    typed(&mut s, &["line", "0,0", "10,0", ""]);
+    typed(&mut s, &["rotate", "l", "", "0,0", "90"]);
+    let (_, b) = solid_line_ends(&s);
+    assert!(near3(b, Vec3::new(0.0, 10.0, 0.0)), "{b:?}");
+}
+
+/// Every line's ends in world coordinates, in the order drawn.
+#[cfg(feature = "solids")]
+fn line_ends(s: &Session) -> Vec<(Vec3, Vec3)> {
+    s.doc().unwrap().model.iter().filter_map(|e| if let EntityKind::Line(l) = &e.kind { Some((l.a, l.b)) } else { None }).collect()
+}
+
+#[cfg(feature = "solids")]
+#[test]
+fn trim_stretch_offset_extend_and_fillet_work_on_a_tilted_ucs_plane() {
+    let mut s = session();
+    s.execute("vpoint", &json!({"view": "swiso"})).unwrap();
+    // The UCS plane is the world XZ plane: UCS X is world X, UCS Y is world Z. Seen from above,
+    // the upright line is a point: only in the UCS do the two lines cross.
+    s.execute("ucs", &json!({"option": "x", "angle": 90})).unwrap();
+    typed(&mut s, &["line", "0,2", "10,2", ""]);
+    typed(&mut s, &["line", "5,-5", "5,5", ""]);
+    // Points typed on the UCS plane are in the UCS: no note that they are read in the World UCS.
+    assert!(!logged(&s, "World UCS for now"), "{:?}", s.log);
+    let upright = *line_ends(&s).last().unwrap();
+    // TRIM the first line's right half at the upright one.
+    typed(&mut s, &["trim", "8,2", ""]);
+    let l = line_ends(&s);
+    assert_eq!(l.len(), 2, "{l:?}");
+    assert!(near3(l[0].0, Vec3::new(0.0, 0.0, 2.0)) && near3(l[0].1, Vec3::new(5.0, 0.0, 2.0)), "trim: {l:?}");
+    assert_eq!(l[1], upright, "the cutting edge is left exactly as it was");
+    // STRETCH its end 2 along UCS X.
+    typed(&mut s, &["stretch", "6,3", "4,1", "", "0,0", "2,0"]);
+    let l = line_ends(&s);
+    assert!(near3(l[0].1, Vec3::new(7.0, 0.0, 2.0)), "stretch: {l:?}");
+    assert_eq!(l[1], upright);
+    // OFFSET it 1 up the UCS Y axis: world Z 3.
+    typed(&mut s, &["offset", "1", "2,2", "2,5", ""]);
+    let l = line_ends(&s);
+    let off = *l.last().unwrap();
+    assert!(near3(off.0, Vec3::new(0.0, 0.0, 3.0)) && near3(off.1, Vec3::new(7.0, 0.0, 3.0)), "offset: {l:?}");
+    // EXTEND a short line along UCS Y -2 to the upright one.
+    typed(&mut s, &["line", "-3,-2", "0,-2", ""]);
+    typed(&mut s, &["extend", "-1,-2", ""]);
+    let l = line_ends(&s);
+    let ext = *l.last().unwrap();
+    assert!(near3(ext.0, Vec3::new(-3.0, 0.0, -2.0)) && near3(ext.1, Vec3::new(5.0, 0.0, -2.0)), "extend: {l:?}");
+    // FILLET (radius 0) the offset line and the upright one into a corner at UCS 5,3.
+    typed(&mut s, &["fillet", "r", "0", "6,3", "5,4"]);
+    let l = line_ends(&s);
+    let has = |p: Vec3| l.iter().any(|(a, b)| near3(*a, p) || near3(*b, p));
+    assert!(has(Vec3::new(5.0, 0.0, 3.0)), "fillet: {l:?}");
+    // Everything stayed on the UCS plane.
+    assert!(l.iter().all(|(a, b)| a.y.abs() < 1e-9 && b.y.abs() < 1e-9), "{l:?}");
+    // Between steps such a command shows no preview (it would be worked out in the world).
+    typed(&mut s, &["stretch", "6,3", "4,1", "", "0,0"]);
+    let cursor = Vec2::new(3.0, 0.0);
+    assert!(s.preview(cursor).is_empty() && s.drag(cursor).is_none());
+    s.input(draftcraft_engine::Input::Cancel).unwrap();
+    // One undo takes the fillet back, with nothing left in UCS coordinates.
+    s.execute("u", &json!({})).unwrap();
+    let l = line_ends(&s);
+    assert!(l.iter().all(|(a, b)| a.y.abs() < 1e-9 && b.y.abs() < 1e-9), "{l:?}");
+}
+
+#[cfg(feature = "solids")]
+#[test]
+fn objects_across_a_tilted_ucs_take_no_part_and_stay_as_they_were() {
+    let mut s = session();
+    s.execute("vpoint", &json!({"view": "swiso"})).unwrap();
+    // A circle in the plan, across the UCS plane (world XZ), and text.
+    s.execute("circle", &json!({"center": [5, 0], "radius": 3})).unwrap();
+    s.execute("text", &json!({"text": "Plan", "at": [0, 0], "height": 1})).unwrap();
+    let before: Vec<_> = s.doc().unwrap().model.iter().cloned().collect();
+    s.execute("ucs", &json!({"option": "x", "angle": 90})).unwrap();
+    // A line through two points of the circle: the circle, seen across the plane, cuts nothing.
+    typed(&mut s, &["line", "0,0", "10,0", ""]);
+    typed(&mut s, &["trim", "9,0", ""]);
+    let after: Vec<_> = s.doc().unwrap().model.iter().cloned().collect();
+    // The circle and the text are the very same objects, in the same order.
+    assert!(after.len() >= 2 && before.iter().zip(&after).all(|(a, b)| std::sync::Arc::ptr_eq(a, b)), "unchanged");
+    let l = line_ends(&s);
+    assert!(l.iter().all(|(a, b)| !near3(*a, Vec3::new(8.0, 0.0, 0.0)) && !near3(*b, Vec3::new(8.0, 0.0, 0.0))), "{l:?}");
 }

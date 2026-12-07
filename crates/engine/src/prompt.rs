@@ -63,6 +63,13 @@ const NO_OR: [&str; 29] = [
     "Viewport View Locking",
 ];
 
+/// The part of a solid a point prompt picks: the edge or the face nearest the click.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub enum SubObject {
+    Edge,
+    Face,
+}
+
 /// A prompt shown on the command line.
 #[derive(Clone, Debug, Default, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -99,6 +106,14 @@ pub struct Prompt {
     /// pointer boxes.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub distance: bool,
+    /// The prompt asks for a height above the last point (a solid's height): in a 3D view the
+    /// cursor's height there is the answer, entered as a number ([`Input::Text`]).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub vertical: bool,
+    /// The point answers by picking the edge or face of a solid nearest to it: the 3D view
+    /// lights that part up under the cursor and takes a click only on one.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sub: Option<SubObject>,
     /// The prompt picks one object whatever it says: an AutoLISP `entsel`/`nentsel`, whose message
     /// the routine writes, so it cannot be read for the word "Select" (#1598).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
@@ -176,6 +191,16 @@ impl Prompt {
     /// Asks for a distance from the base (the `distance` field).
     pub fn distance(mut self) -> Self {
         self.distance = true;
+        self
+    }
+    /// Picks an edge or a face of a solid (the `sub` field).
+    pub fn picks_part(mut self, s: SubObject) -> Self {
+        self.sub = Some(s);
+        self
+    }
+    /// Asks for a height above the last point (the `vertical` field).
+    pub fn vertical(mut self) -> Self {
+        self.vertical = true;
         self
     }
     /// Accept deferred tangent/perpendicular snaps (the `deferred` field).

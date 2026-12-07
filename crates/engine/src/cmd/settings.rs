@@ -48,6 +48,12 @@ pub fn specs() -> Vec<CommandSpec> {
             .enabled(always)
             .noundo()
             .transparent(),
+        CommandSpec::new("ducs", "Dynamic UCS", |s, p| toggle(s, p, |st| &mut st.ducs, "Dynamic UCS"))
+            .key("F6")
+            .params("{on?: bool}: while on, a drawing command in a 3D view draws on the solid face under the cursor")
+            .enabled(always)
+            .noundo()
+            .transparent(),
         CommandSpec::new("dynmode", "Dynamic Input", |s, p| toggle(s, p, |st| &mut st.dynmode, "Dynamic Input"))
             .key("F12")
             .params("{on?: bool}")
