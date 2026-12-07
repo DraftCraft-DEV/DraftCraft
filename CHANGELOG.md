@@ -11,6 +11,9 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+### Fixed
+- MIRROR keeps showing the mirrored copy while it asks whether to erase the source objects, instead of hiding it after the second point of the mirror line.
+
 ## 3.1.0
 
 ### New
