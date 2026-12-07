@@ -1995,3 +1995,15 @@
 	Parallel Projection	היטל מקבילי
 	Perspective Projection	היטל פרספקטיבי
 	Lens Length	אורך מוקד
+	Move Gizmo	גיזמו הזזה
+	Rotate Gizmo	גיזמו סיבוב
+	Scale Gizmo	גיזמו קנה מידה
+	No Gizmo	ללא גיזמו
+	Gizmo	גיזמו
+	Move along {axis}	הזז לאורך {axis}
+	Move on the {plane} plane	הזז במישור {plane}
+	Move in the view plane	הזז במישור התצוגה
+	Rotate about {axis}	סובב סביב {axis}
+	Show ViewCube	הצג ViewCube
+	Show UCS Icon	הצג סמל UCS
+	Hide UCS Icon	הסתר סמל UCS

@@ -11,7 +11,16 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+### New
+- Gizmos in the 3D view: select objects in a 3D view and a move, rotate or scale gizmo appears in their middle, lined up with the UCS. Drag an arrow to move along an axis, a square to move in a plane, a ring to turn (whole degrees, keeping to 15° steps near them), or the scale gizmo to scale; or click a part, move the pointer and click again. The objects' edges show where they go, Escape puts the gizmo down, and each change is one undo step.
+- Choose the gizmo on the Selection panel of the Solid tab (and of the 3D Modeling Home tab), from the right-click menu in a 3D view (Gizmo), or with DEFAULTGIZMO: Move, Rotate, Scale or No Gizmo.
+- The Solid tab has a Modify panel with 3D Move, 3D Rotate, 3D Scale, 3D Align, 3D Mirror and 3D Array, so they are on the ribbon in 2D Drafting too. With objects selected in a 3D view, the right-click menu offers 3D Move, 3D Rotate and 3D Scale.
+
+### Improved
+- Ribbon buttons that show or hide something (View Cube, UCS Icon, Text Window, File Tabs, Status Bar, Command Line…) and the gizmo choices are lit while they are on, and the View Cube button shows a cube instead of the Orbit icon.
+
 ### Fixed
+- View ▸ ViewCube ▸ On and View ▸ UCS Icon ▸ On no longer hide the ViewCube or the UCS icon when they already show: each menu has separate On and Off items.
 - MIRROR keeps showing the mirrored copy while it asks whether to erase the source objects, instead of hiding it after the second point of the mirror line.
 
 ## 3.1.0

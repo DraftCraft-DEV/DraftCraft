@@ -35,6 +35,7 @@ pub const PROFILE_VARS: &[&str] = &[
     "LWDISPLAY",
     "QPMODE",
     "SELECTIONEFFECT",
+    "DEFAULTGIZMO",
     "SELECTIONPREVIEW",
     "PREVIEWEFFECT",
     "PREVIEWFILTER",

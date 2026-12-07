@@ -141,3 +141,27 @@ fn prompts_take_typed_points_in_space() {
     let n = s.state().unwrap().doc.model.iter().filter(|e| matches!(e.kind, EntityKind::Line(_))).count();
     assert_eq!(n, 2);
 }
+
+#[test]
+fn the_gizmo_presets_set_defaultgizmo_without_a_drawing_or_an_undo_step() {
+    use crate::sysvars;
+    let mut s = Session::new();
+    assert_eq!(sysvars::get(&s, "DEFAULTGIZMO"), Some(json!(0)), "the move gizmo by default, as in AutoCAD");
+    for (id, _, g) in super::GIZMOS {
+        s.execute(id, &json!({})).unwrap();
+        assert_eq!(sysvars::get(&s, "DEFAULTGIZMO"), Some(json!(g)), "{id}");
+    }
+    // Typed as a variable too, 0 to 3 only.
+    sysvars::set(&mut s, "DEFAULTGIZMO", &json!(1)).unwrap();
+    assert_eq!(s.settings.defaultgizmo, 1);
+    for bad in [json!(4), json!(-1), json!("move")] {
+        assert!(sysvars::set(&mut s, "DEFAULTGIZMO", &bad).is_err(), "{bad}");
+    }
+    assert_eq!(s.settings.defaultgizmo, 1);
+    // With no drawing open, as the ribbon offers them then too.
+    let mut empty = Session::empty();
+    empty.execute("defaultgizmo.scale", &json!({})).unwrap();
+    assert_eq!(empty.settings.defaultgizmo, 2);
+    // Kept with the user's profile (OPTIONS), not in the drawing.
+    assert!(crate::cmd::options::PROFILE_VARS.contains(&"DEFAULTGIZMO"));
+}

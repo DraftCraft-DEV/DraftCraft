@@ -64,7 +64,7 @@ pub(crate) fn length_units(session: &draftcraft_engine::Session) -> (i64, i64) {
 }
 
 /// A distance in the drawing's length units.
-fn distance_text(session: &draftcraft_engine::Session, v: f64) -> String {
+pub(in crate::canvas) fn distance_text(session: &draftcraft_engine::Session, v: f64) -> String {
     let (lu, lp) = length_units(session);
     draftcraft_engine::units::format_distance(v, lu, lp)
 }

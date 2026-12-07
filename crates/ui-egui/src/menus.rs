@@ -51,8 +51,14 @@ pub const UI_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
     ("ui.toggle.filetabs", "File Tab", &["Window", "File Tab"], None),
     ("ui.toggle.statusbar", "Status Bar", &["Window", "Status Bar"], None),
     ("ui.toggle.cmdline", "Command Line", &["Window", "Command Line"], Some("Cmd+9")),
-    ("ui.toggle.viewcube", "ViewCube", &["View", "ViewCube", "On"], None),
-    ("ui.toggle.ucsicon", "UCS Icon", &["View", "UCS Icon", "On"], None),
+    // Show and hide as items of their own: an "On" item that toggled hid the cube or the icon
+    // when chosen while they showed.
+    ("ui.toggle.viewcube", "ViewCube", &[], None),
+    ("ui.viewcube.on", "Show ViewCube", &["View", "ViewCube", "On"], None),
+    ("ui.viewcube.off", "Hide ViewCube", &["View", "ViewCube", "Off"], None),
+    ("ui.toggle.ucsicon", "UCS Icon", &[], None),
+    ("ui.ucsicon.on", "Show UCS Icon", &["View", "UCS Icon", "On"], None),
+    ("ui.ucsicon.off", "Hide UCS Icon", &["View", "UCS Icon", "Off"], None),
     ("ui.toggle.ucsicon.origin", "UCS Icon at Origin", &["View", "UCS Icon", "Origin"], None),
     ("ui.theme.system", "Use System Setting", &["View", "Interface Theme", "Use System Setting"], None),
     ("ui.theme.light", "Light", &["View", "Interface Theme", "Light"], None),
@@ -317,7 +323,17 @@ fn run_ui_toggle_command(app: &mut CadApp, id: &str, params: &Value) -> Option<R
         }
         "ui.toggle.viewcube" => {
             toggle(&mut app.ui.show_viewcube, params);
-            Ok(Value::Null)
+            Ok(json!({ "on": app.ui.show_viewcube }))
+        }
+        "ui.viewcube.on" | "ui.viewcube.off" => {
+            app.ui.show_viewcube = id == "ui.viewcube.on";
+            Ok(json!({ "on": app.ui.show_viewcube }))
+        }
+        "ui.ucsicon.on" | "ui.ucsicon.off" => {
+            if app.session.doc().is_err() {
+                return Some(Err("No drawing open.".into()));
+            }
+            app.run("ucsicon", json!({ "on": id == "ui.ucsicon.on" }))
         }
         // UCSICON's bits, through its command: 1 shown, 2 at the UCS origin.
         "ui.toggle.ucsicon" | "ui.toggle.ucsicon.origin" => {
@@ -818,7 +834,7 @@ pub fn tree(app: &CadApp) -> Vec<(String, Vec<Entry>)> {
     for (id, label, menu, sc) in UI_COMMANDS {
         if !menu.is_empty() {
             // The UCS icon is a setting of the drawing: off the menu's reach when none is open.
-            let enabled = !id.starts_with("ui.toggle.ucsicon") || app.session.doc().is_ok();
+            let enabled = !(id.starts_with("ui.toggle.ucsicon") || id.starts_with("ui.ucsicon")) || app.session.doc().is_ok();
             add(menu, label, id, *sc, enabled);
         }
     }
@@ -1136,6 +1152,34 @@ pub fn shortcuts(app: &mut CadApp, ctx: &egui::Context) {
 mod tests {
     use std::cell::RefCell;
     use std::rc::Rc;
+
+    /// The menu's ViewCube and UCS Icon items: "On" shows and "Off" hides, whatever they showed
+    /// before. The "On" item used to toggle, so choosing it while the cube showed hid it.
+    #[test]
+    fn the_on_items_show_and_the_off_items_hide() {
+        let mut app = CadApp::new(Session::new(), Services::default());
+        assert!(app.ui.show_viewcube);
+        let find = |id: &str| super::UI_COMMANDS.iter().find(|c| c.0 == id).map(|c| c.2);
+        assert_eq!(find("ui.viewcube.on"), Some(&["View", "ViewCube", "On"][..]));
+        assert_eq!(find("ui.viewcube.off"), Some(&["View", "ViewCube", "Off"][..]));
+        assert_eq!(find("ui.toggle.viewcube"), Some(&[][..]), "the toggle is not a menu item");
+        for _ in 0..2 {
+            super::activate(&mut app, "ui.viewcube.on");
+            assert!(app.ui.show_viewcube, "On keeps the cube shown");
+        }
+        super::activate(&mut app, "ui.viewcube.off");
+        assert!(!app.ui.show_viewcube);
+        assert!(crate::ribbon::lit(&app, "ui.toggle.viewcube") == app.ui.show_viewcube);
+        super::activate(&mut app, "ui.viewcube.on");
+        assert!(app.ui.show_viewcube && crate::ribbon::lit(&app, "ui.toggle.viewcube"));
+        for _ in 0..2 {
+            super::activate(&mut app, "ui.ucsicon.on");
+            assert_eq!(app.session.ucsicon_bits() & 1, 1, "On keeps the UCS icon shown");
+        }
+        super::activate(&mut app, "ui.ucsicon.off");
+        assert_eq!(app.session.ucsicon_bits() & 1, 0);
+        assert!(!crate::ribbon::lit(&app, "ui.toggle.ucsicon"));
+    }
 
     use draftcraft_engine::Session;
     use draftcraft_engine::cmd::file::{IoHooks, io, set_io};

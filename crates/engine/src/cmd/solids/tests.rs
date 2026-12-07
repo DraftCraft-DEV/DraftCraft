@@ -762,3 +762,20 @@ fn a_sphere_shows_and_counts_in_the_plan_view() {
     let v = s.state().unwrap().view();
     assert!(v.height >= 40.0 && (v.center.y - 80.0).abs() < 1.0, "{v:?}");
 }
+
+#[test]
+fn the_gizmo_sits_in_the_middle_of_what_is_selected_in_space() {
+    use draftcraft_doc::Handle;
+    let mut s = Session::new();
+    let a = Handle::parse_hex(&h(&s.execute("box", &json!({"corner1": [0, 0], "corner2": [10, 4], "height": 6})).unwrap())).unwrap();
+    let m = s.middle3d(&[a]).unwrap();
+    assert!((m - Vec3::new(5.0, 2.0, 3.0)).len() < 1e-6, "{m:?}");
+    // A line drawn up off the XY plane counts where it is in space.
+    let r = s.execute("line", &json!({"points": [[20, 0, 0], [20, 0, 10]]})).unwrap();
+    let l = Handle::parse_hex(r["handles"][0].as_str().unwrap()).unwrap();
+    let both = s.middle3d(&[a, l]).unwrap();
+    assert!((both - Vec3::new(10.0, 2.0, 5.0)).len() < 1e-6, "{both:?}");
+    // Nothing (or nothing that is there) has no middle.
+    assert!(s.middle3d(&[]).is_none());
+    assert!(s.middle3d(&[Handle(0xFFFF_FFF0)]).is_none());
+}

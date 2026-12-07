@@ -245,6 +245,14 @@ pub enum Icon {
     ViewRight,
     VisualStyle,
     PlanView,
+    /// The ViewCube (View ▸ Viewport Tools): a cube, its top face lit, on its compass ring.
+    ViewCube,
+    /// DEFAULTGIZMO's choices: the move gizmo's three arrows, the rotate gizmo's rings, the scale
+    /// gizmo's handles, and the arrows struck out for no gizmo.
+    GizmoMove,
+    GizmoRotate,
+    GizmoScale,
+    GizmoNone,
 }
 
 struct Pen<'a> {
@@ -646,6 +654,65 @@ fn paint_solid_tools(pen: &Pen<'_>, icon: Icon, b: Color32, a: Color32) {
             pen.l(12.0, 9.0, 12.0, 21.0);
             pen.arc(12.0, 6.0, 4.0, 180.0, 360.0, a);
             pen.fill_c(12.0, 4.5, 1.4, a);
+        }
+        ViewCube => {
+            // The compass ring round the cube's foot, then the cube with its top face lit.
+            pen.poly(
+                &(0..=24)
+                    .map(|i| {
+                        let t = (i as f32 * 15.0).to_radians();
+                        (12.0 + 10.5 * t.cos(), 18.0 + 4.0 * t.sin())
+                    })
+                    .collect::<Vec<_>>(),
+                false,
+                b.gamma_multiply(0.7),
+            );
+            iso_box(pen, 12.0, 19.0, 7.0, 7.0, 8.0, b);
+            let top = [(12.0, 11.0), (18.06, 7.5), (12.0, 4.0), (5.94, 7.5)];
+            let fill = a.gamma_multiply(0.7);
+            pen.tri([top[0], top[1], top[2]], fill);
+            pen.tri([top[0], top[2], top[3]], fill);
+        }
+        GizmoMove | GizmoNone => {
+            // Three arrows from one point, as the move gizmo draws X, Y and Z.
+            let c = if icon == GizmoNone { b.gamma_multiply(0.6) } else { a };
+            pen.poly(&[(11.0, 14.0), (20.5, 19.0)], false, c);
+            pen.poly(&[(11.0, 14.0), (3.0, 18.5)], false, c);
+            pen.poly(&[(11.0, 14.0), (11.0, 4.0)], false, c);
+            pen.arrow_tip(21.5, 19.5, 0.88, 0.47, c);
+            pen.arrow_tip(2.0, 19.0, -0.87, 0.5, c);
+            pen.arrow_tip(11.0, 2.5, 0.0, -1.0, c);
+            pen.fill_rect(9.5, 12.5, 3.0, 3.0, c);
+            if icon == GizmoNone {
+                pen.poly(&[(4.0, 4.0), (20.0, 21.0)], false, a);
+            }
+        }
+        GizmoRotate => {
+            // The rotate gizmo's three rings, one with the way it turns.
+            let ring = |rx: f32, ry: f32, c: Color32| {
+                let pts: Vec<(f32, f32)> = (0..=24)
+                    .map(|i| {
+                        let t = (i as f32 * 15.0).to_radians();
+                        (12.0 + rx * t.cos(), 12.0 + ry * t.sin())
+                    })
+                    .collect();
+                pen.poly(&pts, false, c);
+            };
+            ring(9.0, 3.2, a);
+            ring(3.2, 9.0, b);
+            ring(6.5, 6.5, b.gamma_multiply(0.7));
+            pen.arrow_tip(20.5, 13.0, 0.0, 1.0, a);
+            pen.fill_c(12.0, 12.0, 1.4, a);
+        }
+        GizmoScale => {
+            // Three axes ending in the scale gizmo's handles, and the triangle between them.
+            pen.poly(&[(11.0, 14.0), (20.0, 18.5)], false, b);
+            pen.poly(&[(11.0, 14.0), (3.5, 18.0)], false, b);
+            pen.poly(&[(11.0, 14.0), (11.0, 5.0)], false, b);
+            pen.poly(&[(15.5, 16.25), (7.25, 16.0), (11.0, 9.5)], true, a.gamma_multiply(0.8));
+            pen.fill_rect(18.5, 17.0, 3.5, 3.5, a);
+            pen.fill_rect(1.5, 16.5, 3.5, 3.5, a);
+            pen.fill_rect(9.25, 2.0, 3.5, 3.5, a);
         }
         _ => {}
     }

@@ -1749,3 +1749,16 @@
 	Parallel Projection	Projection parallèle
 	Perspective Projection	Projection en perspective
 	Lens Length	Longueur de focale
+	Move Gizmo	Gizmo de déplacement
+	Rotate Gizmo	Gizmo de rotation
+	Scale Gizmo	Gizmo de mise à l'échelle
+	No Gizmo	Aucun gizmo
+	Gizmo	Gizmo
+	Move along {axis}	Déplacer le long de {axis}
+	Move on the {plane} plane	Déplacer dans le plan {plane}
+	Move in the view plane	Déplacer dans le plan de vue
+	Rotate about {axis}	Faire pivoter autour de {axis}
+	Show ViewCube	Afficher le ViewCube
+	Show UCS Icon	Afficher l'icône du SCU
+	Hide UCS Icon	Masquer l'icône du SCU
+	Selection	Sélection
