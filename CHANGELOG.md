@@ -11,6 +11,8 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+## 3.1.0
+
 ### New
 - ACIS files: ACISIN (Insert ▸ ACIS File, or the ACIS File button on Insert ▸ Import) brings the solids of a .sat or .sab file into the drawing at its units, and ACISOUT (File ▸ Export ACIS, or Output ▸ Export ACIS) writes the selected 3D solids, or all of them, as a .sab (binary) or .sat (text) file. OPEN, IMPORT and EXPORT take .sat and .sab too.
 

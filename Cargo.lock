@@ -1295,7 +1295,7 @@ checksum = "d8b14ccef22fc6f5a8f4d7d768562a182c04ce9a3b3157b91390b52ddfdf1a76"
 
 [[package]]
 name = "draftcraft"
-version = "3.0.1"
+version = "3.1.0"
 dependencies = [
  "chrono",
  "clap",
@@ -1326,7 +1326,7 @@ dependencies = [
 
 [[package]]
 name = "draftcraft-cli"
-version = "3.0.1"
+version = "3.1.0"
 dependencies = [
  "clap",
  "clap_complete",
@@ -1342,14 +1342,14 @@ dependencies = [
 
 [[package]]
 name = "draftcraft-color"
-version = "3.0.1"
+version = "3.1.0"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "draftcraft-constraints"
-version = "3.0.1"
+version = "3.1.0"
 dependencies = [
  "draftcraft-doc",
  "draftcraft-geom",
@@ -1359,7 +1359,7 @@ dependencies = [
 
 [[package]]
 name = "draftcraft-doc"
-version = "3.0.1"
+version = "3.1.0"
 dependencies = [
  "draftcraft-color",
  "draftcraft-geom",
@@ -1370,18 +1370,18 @@ dependencies = [
 
 [[package]]
 name = "draftcraft-dstv"
-version = "3.0.1"
+version = "3.1.0"
 
 [[package]]
 name = "draftcraft-dwg"
-version = "3.0.1"
+version = "3.1.0"
 dependencies = [
  "chrono",
 ]
 
 [[package]]
 name = "draftcraft-dxf"
-version = "3.0.1"
+version = "3.1.0"
 dependencies = [
  "encoding_rs",
  "log",
@@ -1390,7 +1390,7 @@ dependencies = [
 
 [[package]]
 name = "draftcraft-engine"
-version = "3.0.1"
+version = "3.1.0"
 dependencies = [
  "chrono",
  "craft-docpath",
@@ -1418,7 +1418,7 @@ dependencies = [
 
 [[package]]
 name = "draftcraft-fonts"
-version = "3.0.1"
+version = "3.1.0"
 dependencies = [
  "draftcraft-geom",
  "encoding_rs",
@@ -1430,14 +1430,14 @@ dependencies = [
 
 [[package]]
 name = "draftcraft-geom"
-version = "3.0.1"
+version = "3.1.0"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "draftcraft-io"
-version = "3.0.1"
+version = "3.1.0"
 dependencies = [
  "chrono",
  "craft-pdf",
@@ -1462,7 +1462,7 @@ dependencies = [
 
 [[package]]
 name = "draftcraft-mcp"
-version = "3.0.1"
+version = "3.1.0"
 dependencies = [
  "clap",
  "draftcraft-engine",
@@ -1476,7 +1476,7 @@ dependencies = [
 
 [[package]]
 name = "draftcraft-render"
-version = "3.0.1"
+version = "3.1.0"
 dependencies = [
  "draftcraft-color",
  "draftcraft-doc",
@@ -1490,7 +1490,7 @@ dependencies = [
 
 [[package]]
 name = "draftcraft-setup"
-version = "3.0.1"
+version = "3.1.0"
 dependencies = [
  "rfd",
  "winresource",
@@ -1498,7 +1498,7 @@ dependencies = [
 
 [[package]]
 name = "draftcraft-solid"
-version = "3.0.1"
+version = "3.1.0"
 dependencies = [
  "cadmpeg-asm",
  "cadmpeg-core",
@@ -1512,7 +1512,7 @@ dependencies = [
 
 [[package]]
 name = "draftcraft-ui-egui"
-version = "3.0.1"
+version = "3.1.0"
 dependencies = [
  "chrono",
  "craft-ui",
@@ -1540,7 +1540,7 @@ dependencies = [
 
 [[package]]
 name = "draftcraft-web"
-version = "3.0.1"
+version = "3.1.0"
 dependencies = [
  "craft-web-host",
  "draftcraft-engine",
@@ -6484,7 +6484,7 @@ checksum = "9440ea3e5aeabb0ac63af70daf835274065238cdd0cec83418f417eae38bacee"
 
 [[package]]
 name = "xtask"
-version = "3.0.1"
+version = "3.1.0"
 dependencies = [
  "chrono",
  "serde_json",
