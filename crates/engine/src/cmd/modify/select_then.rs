@@ -296,6 +296,21 @@ fn require_length(v: Option<f64>) -> Result<f64> {
     positive_length(v).ok_or_else(|| EngineError::Other("Requires a positive number.".into()))
 }
 
+impl SelectThen {
+    /// MIRROR at "Erase source objects?": both points of the mirror line are given.
+    fn mirror_fixed(&self) -> bool {
+        self.op == Op::Mirror && self.ask_erase && self.pts.len() >= 2
+    }
+    /// The mirror a MIRROR preview shows: about the line from `base` to the cursor `c`, or, once
+    /// the line is set, about that line (#153: the copy used to vanish at the Yes/No prompt).
+    fn mirror_matrix(&self, base: Vec2, c: Vec2) -> Mat3 {
+        match (self.mirror_fixed(), self.pts.get(1)) {
+            (true, Some(&b)) => Mat3::mirror(base, b),
+            _ => Mat3::mirror(base, c),
+        }
+    }
+}
+
 impl Interactive for SelectThen {
     fn name(&self) -> &'static str {
         match self.op {
@@ -505,7 +520,7 @@ impl Interactive for SelectThen {
                 None if self.ref_len.is_some() => return Vec::new(),
                 None => return self.ref_from.map(|a| vec![line(a, c)]).unwrap_or_default(),
             },
-            Op::Mirror if !self.ask_erase => Mat3::mirror(base, c),
+            Op::Mirror => self.mirror_matrix(base, c),
             _ => return Vec::new(),
         };
         let Ok(d) = s.doc() else { return Vec::new() };
@@ -520,7 +535,9 @@ impl Interactive for SelectThen {
                 k
             })
             .collect();
-        out.push(line(base, c));
+        if !self.mirror_fixed() {
+            out.push(line(base, c));
+        }
         out
     }
     fn drag(&self, s: &Session, c: Vec2) -> Option<crate::prompt::Drag> {
@@ -533,10 +550,12 @@ impl Interactive for SelectThen {
             Op::Rotate => Mat3::rotate_about(base, base.angle_to(c)),
             Op::Scale if !self.reference => Mat3::scale_about(base, base.dist(c).max(1e-9)),
             Op::Scale => Mat3::scale_about(base, self.ref_len.and_then(|r| positive_length(Some(base.dist(c) / r)))?),
-            Op::Mirror if !self.ask_erase => Mat3::mirror(base, c),
+            Op::Mirror => self.mirror_matrix(base, c),
             _ => return None,
         };
-        let mut extra = vec![line(base, c)];
+        // At "Erase source objects?" the mirror line is set: the mirrored copy stays where it will
+        // go, without the rubber band, until the answer.
+        let mut extra = if self.mirror_fixed() { Vec::new() } else { vec![line(base, c)] };
         if self.op != Op::Mirror {
             return Some(crate::prompt::Drag { handles: self.objs.clone(), matrix, extra, clipboard: false });
         }
