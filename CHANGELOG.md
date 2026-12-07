@@ -11,6 +11,8 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+## 3.1.1
+
 ### New
 - Gizmos in the 3D view: select objects in a 3D view and a move, rotate or scale gizmo appears in their middle, lined up with the UCS. Drag an arrow to move along an axis, a square to move in a plane, a ring to turn (whole degrees, keeping to 15° steps near them), or the scale gizmo to scale; or click a part, move the pointer and click again. The objects' edges show where they go, Escape puts the gizmo down, and each change is one undo step.
 - Choose the gizmo on the Selection panel of the Solid tab (and of the 3D Modeling Home tab), from the right-click menu in a 3D view (Gizmo), or with DEFAULTGIZMO: Move, Rotate, Scale or No Gizmo.
