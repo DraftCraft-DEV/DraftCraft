@@ -1749,3 +1749,16 @@
 	Parallel Projection	Параллельная проекция
 	Perspective Projection	Перспективная проекция
 	Lens Length	Фокусное расстояние
+	Move Gizmo	Манипулятор перемещения
+	Rotate Gizmo	Манипулятор поворота
+	Scale Gizmo	Манипулятор масштабирования
+	No Gizmo	Без манипулятора
+	Gizmo	Манипулятор
+	Move along {axis}	Переместить вдоль {axis}
+	Move on the {plane} plane	Переместить в плоскости {plane}
+	Move in the view plane	Переместить в плоскости вида
+	Rotate about {axis}	Повернуть вокруг {axis}
+	Show ViewCube	Показать ViewCube
+	Show UCS Icon	Показать значок ПСК
+	Hide UCS Icon	Скрыть значок ПСК
+	Selection	Выбор

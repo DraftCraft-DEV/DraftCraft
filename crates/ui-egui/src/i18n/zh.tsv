@@ -1981,3 +1981,15 @@ menu	CAD Standards	CAD 标准
 	Parallel Projection	平行投影
 	Perspective Projection	透视投影
 	Lens Length	镜头长度
+	Move Gizmo	移动控件
+	Rotate Gizmo	旋转控件
+	Scale Gizmo	缩放控件
+	No Gizmo	无控件
+	Gizmo	控件
+	Move along {axis}	沿 {axis} 移动
+	Move on the {plane} plane	在 {plane} 平面上移动
+	Move in the view plane	在视图平面中移动
+	Rotate about {axis}	绕 {axis} 旋转
+	Show ViewCube	显示 ViewCube
+	Show UCS Icon	显示 UCS 图标
+	Hide UCS Icon	隐藏 UCS 图标

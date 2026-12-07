@@ -294,6 +294,7 @@ const SOLID_TABS: &[RibbonTab] = &[
             },
             HOME_DRAW,
             HOME_MODIFY_3D,
+            SELECTION_3D,
             RibbonPanel {
                 title: "Section",
                 cols: &[Large(b(Icon::SectionCut, "section", "Section")), Icons(&[b(Icon::Flatshot, "flatshot", "Flatshot")])],
@@ -353,6 +354,8 @@ const SOLID_TABS: &[RibbonTab] = &[
                     ]),
                 ],
             },
+            SOLID_MODIFY,
+            SELECTION_3D,
             RibbonPanel {
                 title: "Section",
                 cols: &[Large(b(Icon::SectionCut, "section", "Section")), Large(b(Icon::Flatshot, "flatshot", "Flatshot"))],
@@ -454,6 +457,34 @@ const HOME_MODIFY_3D: RibbonPanel = RibbonPanel {
             d(Icon::Fillet, "fillet", "Fillet", FILLET_MORE),
             d(Icon::ArrayRect, "arrayrect", "Array", ARRAY_MORE),
         ]),
+    ],
+};
+
+/// The Solid tab's Modify panel: moving, turning, scaling, aligning, mirroring and arraying in
+/// space, so 2D Drafting (whose Home tab has the 2D tools) reaches them too.
+#[cfg(feature = "solids")]
+const SOLID_MODIFY: RibbonPanel = RibbonPanel {
+    title: "Modify",
+    cols: &[
+        Large(b(Icon::Move3d, "3dmove", "3D Move")),
+        Large(b(Icon::Rotate3d, "3drotate", "3D Rotate")),
+        Icons(&[b(Icon::Scale3d, "3dscale", "3D Scale"), b(Icon::Align3d, "3dalign", "3D Align"), b(Icon::Mirror3d, "mirror3d", "3D Mirror")]),
+        Icons(&[b(Icon::Array3d, "3darray", "3D Array")]),
+    ],
+};
+
+/// The Selection panel: which gizmo objects selected in a 3D view show (DEFAULTGIZMO), the one
+/// in use lit.
+#[cfg(feature = "solids")]
+const SELECTION_3D: RibbonPanel = RibbonPanel {
+    title: "Selection",
+    cols: &[
+        Small(&[
+            b(Icon::GizmoMove, "defaultgizmo.move", "Move Gizmo"),
+            b(Icon::GizmoRotate, "defaultgizmo.rotate", "Rotate Gizmo"),
+            b(Icon::GizmoScale, "defaultgizmo.scale", "Scale Gizmo"),
+        ]),
+        Small(&[b(Icon::GizmoNone, "defaultgizmo.none", "No Gizmo")]),
     ],
 };
 
@@ -766,7 +797,7 @@ const TABS: &[RibbonTab] = &[
                 title: "Viewport Tools",
                 cols: &[
                     Large(b(Icon::Osnap, "ui.toggle.ucsicon", "UCS Icon")),
-                    Large(b(Icon::Orbit, "ui.toggle.viewcube", "View Cube")),
+                    Large(b(Icon::ViewCube, "ui.toggle.viewcube", "View Cube")),
                     Large(b(Icon::Menu, "ui.toggle.history", "Text Window")),
                 ],
             },
@@ -1784,14 +1815,14 @@ fn ribbon(app: &mut CadApp, ui: &mut egui::Ui, area: Rect, out: &mut Out) {
                 Small(btns) => {
                     for (ri, btn) in btns.iter().enumerate().take(3) {
                         let r = flip(rtl, prect, Rect::from_min_size(pos2(cx, top + ri as f32 * (ROW + 1.0)), vec2(cw - 3.0, ROW)));
-                        small_button(ui, &clip, r, btn, !compact, id.with(ri), out);
+                        small_button(app, ui, &clip, r, btn, !compact, id.with(ri), out);
                     }
                 }
                 Icons(btns) => {
                     for (ri, btn) in btns.iter().enumerate().take(3) {
                         let w = MINI + if btn.more.is_empty() { 0.0 } else { ARROW };
                         let r = flip(rtl, prect, Rect::from_min_size(pos2(cx, top + ri as f32 * (ROW + 1.0)), vec2(w, ROW)));
-                        small_button(ui, &clip, r, btn, false, id.with(ri), out);
+                        small_button(app, ui, &clip, r, btn, false, id.with(ri), out);
                     }
                 }
                 Layers(rows, labelled) => {
@@ -1808,7 +1839,7 @@ fn ribbon(app: &mut CadApp, ui: &mut egui::Ui, area: Rect, out: &mut Out) {
                         let mut bx = cx;
                         for (k, btn) in row.iter().enumerate() {
                             let r = flip(rtl, prect, Rect::from_min_size(pos2(bx, y), vec2(MINI, ROW)));
-                            small_button(ui, &clip, r, btn, false, id.with((ri, k)), out);
+                            small_button(app, ui, &clip, r, btn, false, id.with((ri, k)), out);
                             bx += MINI;
                         }
                         let r = if compact {
@@ -1816,7 +1847,7 @@ fn ribbon(app: &mut CadApp, ui: &mut egui::Ui, area: Rect, out: &mut Out) {
                         } else {
                             Rect::from_min_max(pos2(bx + 2.0, y), pos2(cx + cw - 8.0, y + ROW))
                         };
-                        small_button(ui, &clip, flip(rtl, prect, r), last, !compact, id.with((ri, "last")), out);
+                        small_button(app, ui, &clip, flip(rtl, prect, r), last, !compact, id.with((ri, "last")), out);
                     }
                 }
                 Props => {
@@ -1829,10 +1860,40 @@ fn ribbon(app: &mut CadApp, ui: &mut egui::Ui, area: Rect, out: &mut Out) {
     }
 }
 
+/// Whether the button for `cmd` shows lit: a bar or window it shows and hides is shown, or it
+/// is the gizmo in use. A toggle with no state shown left the user guessing (clicking View Cube
+/// to find the cube hid it instead).
+pub(crate) fn lit(app: &CadApp, cmd: &str) -> bool {
+    match cmd {
+        "ui.toggle.viewcube" => app.ui.show_viewcube,
+        "ui.toggle.ucsicon" => app.session.doc().is_ok() && app.session.ucsicon_bits() & 1 != 0,
+        "ui.toggle.history" => app.cmd.expanded,
+        "ui.toggle.filetabs" => app.ui.show_file_tabs,
+        "ui.toggle.statusbar" => app.ui.show_status_bar,
+        "ui.toggle.cmdline" => app.ui.show_command_line,
+        "ui.toggle.menubar" => app.ui.in_window_menu,
+        "ui.toggle.toolsets" => app.ui.show_toolsets,
+        "ui.toggle.palettes" => app.ui.show_palettes,
+        #[cfg(feature = "solids")]
+        _ => draftcraft_engine::view3d::GIZMOS.iter().any(|(id, _, g)| *id == cmd && app.session.settings.defaultgizmo == *g),
+        #[cfg(not(feature = "solids"))]
+        _ => false,
+    }
+}
+
+/// The lit look of a button that is on ([`lit`]).
+fn paint_lit(p: &egui::Painter, r: Rect) {
+    let t = Tokens::get();
+    p.rect_filled(r, 2.0, t.toggle_on.gamma_multiply(0.3));
+    p.rect_stroke(r, 2.0, Stroke::new(1.0, t.toggle_on.gamma_multiply(0.8)), egui::StrokeKind::Inside);
+}
+
 fn large_button(app: &CadApp, ui: &mut egui::Ui, p: &egui::Painter, br: Rect, btn: &Btn, id: egui::Id, out: &mut Out) {
     let t = Tokens::get();
-    let _ = app;
     let enabled = known(btn.cmd);
+    if lit(app, btn.cmd) {
+        paint_lit(p, br);
+    }
     let (a, b2) = large_lines(crate::i18n::t(btn.label));
     let color = if enabled { t.text } else { t.text_faint };
     let split = !btn.more.is_empty();
@@ -1871,9 +1932,13 @@ fn large_button(app: &CadApp, ui: &mut egui::Ui, p: &egui::Painter, br: Rect, bt
     }
 }
 
-fn small_button(ui: &mut egui::Ui, p: &egui::Painter, r: Rect, btn: &Btn, labelled: bool, id: egui::Id, out: &mut Out) {
+#[allow(clippy::too_many_arguments)]
+fn small_button(app: &CadApp, ui: &mut egui::Ui, p: &egui::Painter, r: Rect, btn: &Btn, labelled: bool, id: egui::Id, out: &mut Out) {
     let t = Tokens::get();
     let enabled = known(btn.cmd);
+    if lit(app, btn.cmd) {
+        paint_lit(p, r);
+    }
     let split = !btn.more.is_empty();
     // Icon, label and drop-down arrow from the right in a right-to-left interface.
     let rtl = ui.style().right_to_left;
@@ -2331,6 +2396,27 @@ mod tests {
         assert_eq!(d.header.i64("CECOLOR", 256), 256);
         assert_eq!(d.header.i64("CELWEIGHT", -1), -1);
         assert_eq!(selection_shares(&app, |e| e.common.color), Some(Some(draftcraft_color::Color::Index(1))));
+    }
+
+    /// 3D Move, 3D Rotate and the gizmo choices are on the ribbon in 2D Drafting (the Solid
+    /// tab) as well as in 3D Modeling, and the gizmo in use is lit.
+    #[cfg(feature = "solids")]
+    #[test]
+    fn the_3d_edits_and_the_gizmos_are_on_the_ribbon_in_both_workspaces() {
+        let mut app = CadApp::new(draftcraft_engine::Session::new(), crate::Services::default());
+        for ws in [crate::workspaces::BUILT_IN, WORKSPACE_3D] {
+            app.run("wscurrent", json!({ "name": ws })).unwrap();
+            let cmds: Vec<&str> = workspace_tabs(&app).iter().flat_map(|t| t.panels.iter()).flat_map(all_tools).map(|t| t.1).collect();
+            for id in ["3dmove", "3drotate", "3dscale", "defaultgizmo.move", "defaultgizmo.rotate", "defaultgizmo.scale", "defaultgizmo.none"] {
+                assert!(cmds.contains(&id), "{id} missing from the ribbon in {ws}");
+            }
+        }
+        let solid = SOLID_TABS.iter().find(|t| t.name == "Solid").unwrap();
+        assert!(solid.panels.iter().any(|p| p.title == "Modify") && solid.panels.iter().any(|p| p.title == "Selection"));
+        assert!(lit(&app, "defaultgizmo.move") && !lit(&app, "defaultgizmo.rotate"));
+        app.run("defaultgizmo.rotate", json!({})).unwrap();
+        assert!(lit(&app, "defaultgizmo.rotate") && !lit(&app, "defaultgizmo.move"));
+        assert!(!lit(&app, "3dmove"), "a command is never lit");
     }
 
     #[test]

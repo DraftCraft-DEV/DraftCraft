@@ -1802,3 +1802,15 @@ menu	View	عرض
 	Parallel Projection	إسقاط متوازٍ
 	Perspective Projection	إسقاط منظوري
 	Lens Length	البعد البؤري للعدسة
+	Move Gizmo	جيزمو التحريك
+	Rotate Gizmo	جيزمو التدوير
+	Scale Gizmo	جيزمو تغيير الحجم
+	No Gizmo	بلا جيزمو
+	Gizmo	الجيزمو
+	Move along {axis}	تحريك على امتداد {axis}
+	Move on the {plane} plane	تحريك في المستوى {plane}
+	Move in the view plane	تحريك في مستوى العرض
+	Rotate about {axis}	تدوير حول {axis}
+	Show ViewCube	إظهار ViewCube
+	Show UCS Icon	إظهار أيقونة UCS
+	Hide UCS Icon	إخفاء أيقونة UCS

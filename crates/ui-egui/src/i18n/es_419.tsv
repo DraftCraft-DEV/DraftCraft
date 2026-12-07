@@ -1995,3 +1995,15 @@
 	Parallel Projection	Proyección paralela
 	Perspective Projection	Proyección en perspectiva
 	Lens Length	Distancia focal
+	Move Gizmo	Manipulador de desplazamiento
+	Rotate Gizmo	Manipulador de rotación
+	Scale Gizmo	Manipulador de escala
+	No Gizmo	Sin manipulador
+	Gizmo	Manipulador
+	Move along {axis}	Mover a lo largo de {axis}
+	Move on the {plane} plane	Mover en el plano {plane}
+	Move in the view plane	Mover en el plano de la vista
+	Rotate about {axis}	Girar alrededor de {axis}
+	Show ViewCube	Mostrar ViewCube
+	Show UCS Icon	Mostrar ícono de UCS
+	Hide UCS Icon	Ocultar ícono de UCS

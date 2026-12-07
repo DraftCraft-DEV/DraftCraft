@@ -2,7 +2,8 @@
 //!
 //! - **No command running** ([`entries`]): Repeat the last command, Recent Commands, the
 //!   Clipboard and Isolate; with a selection the editing commands, Draw Order, Group, the edit
-//!   commands of the selected object type, Select Similar and Deselect All; then Undo/Redo,
+//!   commands of the selected object type (in a 3D view 3D Move, 3D Rotate, 3D Scale and the
+//!   Gizmo choice), Select Similar and Deselect All; then Undo/Redo,
 //!   Pan/Zoom, Quick Select, Find, Properties and Options.
 //! - **While a command runs** ([`command_entries`]): a quick right-click is Enter; holding the
 //!   button for [`HOLD_SECS`] opens Enter, Cancel, Recent Input, the prompt's options, Snap
@@ -30,6 +31,9 @@ const ISOLATE: &[&str] = &["isolateobjects", "hideobjects", "unisolateobjects"];
 const EDIT: &[(&str, Option<&str>)] = &[("erase", None), ("move", None), ("copy", Some("Copy Selection")), ("scale", None), ("rotate", None)];
 /// Draw Order ▸.
 const DRAW_ORDER: &[&str] = &["draworder.front", "draworder.back", "draworder.above", "draworder.under"];
+/// With a selection in a 3D view: moving, turning and scaling it in space.
+#[cfg(feature = "solids")]
+const SPACE: &[&str] = &["3dmove", "3drotate", "3dscale"];
 const GROUP: &[&str] = &["group", "ungroup"];
 /// With a selection: selection tools.
 const SELECT: &[&str] = &["addselected", "selectsimilar", "ai_deselect"];
@@ -110,6 +114,13 @@ pub fn entries(app: &CadApp) -> Vec<Vec<Entry>> {
         edit.extend(sub("Draw Order", items(app, DRAW_ORDER)));
         edit.extend(items(app, GROUP));
         push(&mut groups, edit);
+        // In a 3D view: the 3D edits, and which gizmo the selection shows.
+        #[cfg(feature = "solids")]
+        if app.session.view3d().is_some() {
+            let mut space = items(app, SPACE);
+            space.extend(sub("Gizmo", items(app, &draftcraft_engine::view3d::GIZMOS.map(|g| g.0))));
+            push(&mut groups, space);
+        }
         push(&mut groups, object_entries(app));
         push(&mut groups, items(app, SELECT));
     }

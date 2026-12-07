@@ -10,6 +10,8 @@ use draftcraft_doc::{Drawing, EntityKind, Space, TileView3d};
 use draftcraft_geom::{Mat4, Vec2, Vec3};
 use draftcraft_render::wire3d::Placement;
 
+/// The gizmos offered for objects selected in a 3D view (DEFAULTGIZMO).
+pub use crate::cmd::modify3d::GIZMOS;
 /// The preset views (View ▸ 3D Views) as (command id, label), and the one a direction is.
 pub use crate::cmd::solids::look::{PRESET_VIEWS, preset_of};
 
@@ -432,23 +434,28 @@ impl View3d {
 fn each_model_point(d: &Drawing, f: &mut impl FnMut(Vec3)) {
     let Some(st) = d.space(&Space::Model) else { return };
     for e in st.iter() {
-        match &e.kind {
-            EntityKind::Solid3d(so) => so.look.positions.iter().for_each(|p| f(so.world(*p))),
-            _ => {
-                // Where the 3D view draws it: its own edges and faces off the XY plane (drawn on
-                // a tilted UCS, say), its plan extents at its height otherwise.
-                let z = match draftcraft_render::wire3d::placement(e) {
-                    Placement::Spatial(w) => {
-                        w.lines.iter().flatten().chain(w.faces.iter().flatten()).for_each(|p| f(*p));
-                        continue;
-                    }
-                    Placement::Lifted(z) => z,
-                    Placement::Flat => 0.0,
-                };
-                let b = draftcraft_doc::extent_bounds(d, e);
-                if b.min.is_finite() && b.max.is_finite() && b.min.x <= b.max.x {
-                    b.corners().iter().for_each(|c| f(c.to3(z)));
+        each_point(d, e, f);
+    }
+}
+
+/// The points that bound one object where the 3D view draws it: a solid's mesh corners, its own
+/// edges and faces for an object off the XY plane (drawn on a tilted UCS, say), and the corners
+/// of its plan extents at its height for the others.
+fn each_point(d: &Drawing, e: &draftcraft_doc::Entity, f: &mut impl FnMut(Vec3)) {
+    match &e.kind {
+        EntityKind::Solid3d(so) => so.look.positions.iter().for_each(|p| f(so.world(*p))),
+        _ => {
+            let z = match draftcraft_render::wire3d::placement(e) {
+                Placement::Spatial(w) => {
+                    w.lines.iter().flatten().chain(w.faces.iter().flatten()).for_each(|p| f(*p));
+                    return;
                 }
+                Placement::Lifted(z) => z,
+                Placement::Flat => 0.0,
+            };
+            let b = draftcraft_doc::extent_bounds(d, e);
+            if b.min.is_finite() && b.max.is_finite() && b.min.x <= b.max.x {
+                b.corners().iter().for_each(|c| f(c.to3(z)));
             }
         }
     }
@@ -474,6 +481,25 @@ impl crate::Session {
         }
         let pv = st.view();
         View3d::new(Vec3::new(0.0, 0.0, -1.0), pv.center, pv.height, VisualStyle::Wireframe)
+    }
+    /// The middle of the box round the model-space objects `hs` in space (where the 3D view
+    /// draws them): where the move, rotate and scale gizmos sit. `None` when none of them is in
+    /// model space or none has extents.
+    pub fn middle3d(&self, hs: &[draftcraft_doc::Handle]) -> Option<Vec3> {
+        let d = self.doc().ok()?;
+        let st = d.space(&Space::Model)?;
+        let mut lo = Vec3::new(f64::INFINITY, f64::INFINITY, f64::INFINITY);
+        let mut hi = Vec3::new(f64::NEG_INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY);
+        for h in hs {
+            let Some(e) = st.get(*h) else { continue };
+            each_point(d, e, &mut |p| {
+                if p.x.is_finite() && p.y.is_finite() && p.z.is_finite() {
+                    lo = Vec3::new(lo.x.min(p.x), lo.y.min(p.y), lo.z.min(p.z));
+                    hi = Vec3::new(hi.x.max(p.x), hi.y.max(p.y), hi.z.max(p.z));
+                }
+            });
+        }
+        (lo.x <= hi.x && lo.y <= hi.y && lo.z <= hi.z).then(|| (lo + hi) * 0.5)
     }
     /// Show model space in `v` (`None`: back to the plan view). Navigation, not an edit: no undo.
     pub fn set_view3d(&mut self, v: Option<View3d>) {
