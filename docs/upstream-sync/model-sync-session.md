@@ -234,6 +234,12 @@ A clean file is not yet a taken file: every merge result goes through 4.2, featu
 - **M1 geometry.** Start from `81ec2264` (internal-point hatch keeps arcs) with its test. For
   `spline_fit.rs`/`nurbs.rs`, diff behaviour, not text: our NURBS feeds ACIS export and 3D. Take a hunk
   only with a failing test here; run the ACIS/solids tests under `--features solids`.
+  Done in #157 (2026-12-08): `7007b3ee` (in its form at `8c980786`) and `6eb4096e`, spline corners at
+  repeated knots and no duplicate samples; `fcf353c7` skipped (ours is better) with a guard test. Still
+  to judge: `81ec2264`, `fe1c3eee`, `1f75a9fb`, `17888ad5`, `c2175377`, `08ea23ec`, the vlax-curve pair
+  `d77d1b9e`/`7a780957` (engine), and the engine and io parts of the closed-spline commits `c36cc6af`,
+  `93e22557` and `9a6f025c`, whose geometry came with the SPLINE fit port (`a3d31bbc`) but whose tests
+  (`reverse_keeps_a_closed_spline_seam`, `autocad_closed_fit_spline_roundtrips`, ...) are not here yet.
 - **M2 text extents.** Port the extents rules as functions over our `Text`/`MText`. The background mask
   needs model fields, DXF 90/63/421/45 in our reader/writer, the DWG equivalents from the ODA spec, a
   render pass (mask before text), and plot output (keep our Bézier output). Leave our `anno.rs` per-scale

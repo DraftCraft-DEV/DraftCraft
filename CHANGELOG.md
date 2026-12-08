@@ -11,6 +11,9 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+### Fixed
+- Splines with sharp corners (a knot repeated as many times as the degree, as in a rectangle drawn as one spline) are drawn with their corners sharp, no longer cut off or rounded.
+
 ## 3.1.1
 
 ### New
