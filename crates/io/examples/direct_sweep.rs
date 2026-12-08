@@ -119,6 +119,7 @@ fn stress_drawing(case: &str, n: usize) -> Drawing {
         line_spacing: 1.0,
         line_spacing_exact: false,
         columns: None,
+        background: None,
     };
     let square = |x: f64, y: f64, s: f64| {
         vec![

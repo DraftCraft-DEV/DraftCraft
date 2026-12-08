@@ -165,6 +165,7 @@ fn every_mapped_type() -> Drawing {
                 line_spacing: 1.5,
                 line_spacing_exact: false,
                 columns: None,
+                background: None,
             }),
         ),
         (

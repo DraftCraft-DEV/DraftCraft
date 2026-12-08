@@ -177,6 +177,7 @@ fn explode_dimension(d: &draftcraft_doc::Drawing, e: &Entity, dm: &draftcraft_do
                 line_spacing: 1.0,
                 line_spacing_exact: false,
                 columns: None,
+                background: None,
             }),
         });
     }

@@ -7,8 +7,8 @@ use std::collections::{HashMap, HashSet};
 
 use draftcraft_doc::{
     Arc, Attrib, AttribModes, AttribProps, Circle, Common, DimKind, Dimension, Drawing, Ellipse, Entity, EntityKind, Face3d, Gradient, HAlign,
-    Handle, Hatch, HatchLoop, Image, Insert, Leader, Line, Lineweight, LwPolyline, MAX_FRAME_CHARS, MText, MTextColumnType, MTextColumns,
-    MultilineAttrib, Point, PolyfaceMesh, Polyline3d, RawTag, RayLine, Solid, Text, Tolerance, VAlign, Viewport, Wipeout,
+    Handle, Hatch, HatchLoop, Image, Insert, Leader, Line, Lineweight, LwPolyline, MAX_FRAME_CHARS, MText, MTextBackground, MTextColumnType,
+    MTextColumns, MultilineAttrib, Point, PolyfaceMesh, Polyline3d, RawTag, RayLine, Solid, Text, Tolerance, VAlign, Viewport, Wipeout,
 };
 use draftcraft_dwg::DwgVersion as V;
 use draftcraft_dwg::file::{ColorValue, DwgFile, EntityLinetype, EntityRefs, EntitySpace, ObjectReader, ObjectRef, XDataBlock, XDataItem};
@@ -1783,18 +1783,26 @@ fn mtext(r: &mut ObjectReader, partial: &mut Vec<&'static str>) -> DwgResult<Sha
         line_spacing = r.bd()?;
         let _unknown = r.b()?;
     }
-    // From AutoCAD 2004 on a background fill: its flags and, when it is filled, its scale,
-    // colour and transparency. The drawing has no background fill.
+    // From AutoCAD 2004 on a background fill: its flags (1: filled with its colour, 2: with the
+    // drawing window's colour, 0x10: a text frame) and, when it is filled, its border offset
+    // factor, colour and transparency. Kept as the DXF reader keeps groups 90, 45 and 63/421;
+    // the frame and the fill's transparency are not carried.
     let mut columns = None;
+    let mut fill = None;
     if ver >= V::R2004 {
         let background = r.bl()?;
-        if background != 0 {
-            partial.push("MTEXT background fill");
+        if background & !0x03 != 0 {
+            partial.push("MTEXT text frame");
         }
         if background & 0x03 != 0 {
-            let _scale = r.bd()?;
-            let _color = r.color()?;
+            let scale = r.bd()?;
+            let (color, _) = r.color()?;
             let _transparency = r.bl()?;
+            let mask = u8::try_from(background & 0x03).unwrap_or(0);
+            // The fill's own colour counts only without the window's (as the DXF writer has it).
+            let color = if mask & 2 == 0 { super::tables::color(color) } else { None };
+            let scale = if scale.is_finite() { scale.clamp(1.0, 5.0) } else { 1.5 };
+            fill = Some(MTextBackground { mask, color, scale });
         }
         // AutoCAD 2018: a text that is not annotative carries its columns (an annotative one has
         // them in its context data). Read only after the background flags AutoCAD's files show,
@@ -1834,6 +1842,7 @@ fn mtext(r: &mut ObjectReader, partial: &mut Vec<&'static str>) -> DwgResult<Sha
         line_spacing,
         line_spacing_exact,
         columns: columns.map(|(c, _)| c),
+        background: fill,
     };
     Ok(Shape { body: Body::MText(Box::new(t)), thickness: 0.0, normal })
 }

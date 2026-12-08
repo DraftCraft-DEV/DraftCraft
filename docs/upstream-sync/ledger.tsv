@@ -32,3 +32,4 @@ c2175377	2026-10-28	model	perf	DEFERRED	-	speed-up with no fault here (NURBS fee
 17888ad5	2026-11-16	model	test	DEFERRED	-	a solver oracle test; with the speed piece
 d77d1b9e	2026-11-07	model	fix	DEFERRED	-	AutoLISP vlax-curve, which DraftCraft does not have yet: a later engine sync
 7a780957	2026-10-17	model	fix	DEFERRED	-	AutoLISP vlax-curve, which DraftCraft does not have yet: a later engine sync
+a79b9fec	2026-12-01	model	feat	ADAPTED	-	MTEXT background mask; merged with the sync tool; DWG read and write are ours (ODA spec), with a DWG round-trip test; our text editor, attribute drawing and leader code kept; tests of blank-MTEXT picking and ATTEDIT features we lack left out

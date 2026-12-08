@@ -394,6 +394,7 @@ pub fn load_plain_mtext(s: &mut Session, text: &str) -> bool {
         line_spacing: 1.0,
         line_spacing_exact: false,
         columns: None,
+        background: None,
     };
     let ents = vec![Entity::new(d.new_handle(), EntityKind::MText(m))];
     let defs = defs_for(&d, &ents);
@@ -609,6 +610,7 @@ mod import_tests {
                 line_spacing: 1.0,
                 line_spacing_exact: false,
                 columns: None,
+                background: None,
             }),
         )
         .unwrap();

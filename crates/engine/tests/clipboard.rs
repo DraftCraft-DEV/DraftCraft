@@ -378,6 +378,7 @@ fn mtext_entity(d: &mut Drawing, contents: &str) -> Entity {
             line_spacing: 1.0,
             line_spacing_exact: false,
             columns: None,
+            background: None,
         }),
     )
 }
