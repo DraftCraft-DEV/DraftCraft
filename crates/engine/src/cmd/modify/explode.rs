@@ -105,6 +105,8 @@ fn explode_mtext(e: &Entity, m: &draftcraft_doc::MText) -> Vec<Entity> {
                     style: m.style.clone(),
                     halign: Default::default(),
                     valign: Default::default(),
+                    backwards: false,
+                    upside_down: false,
                 }),
             }
         })
@@ -177,6 +179,7 @@ fn explode_dimension(d: &draftcraft_doc::Drawing, e: &Entity, dm: &draftcraft_do
                 line_spacing: 1.0,
                 line_spacing_exact: false,
                 columns: None,
+                background: None,
             }),
         });
     }

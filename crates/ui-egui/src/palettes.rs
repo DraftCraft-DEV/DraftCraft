@@ -1253,6 +1253,18 @@ pub(crate) fn properties_section(app: &mut CadApp, ui: &mut egui::Ui) {
                 height_rows(ui, d, &e, HeightRow { plain: "Height", key: "height", value: tx.height }, &len, &num, &mut set, &mut bad, &ids);
                 num(ui, "Rotation", "rotation", real(angles.shown(tx.rotation).to_degrees()), &mut set, &mut bad, &ids);
                 num(ui, "Width factor", "widthFactor", real(tx.width_factor), &mut set, &mut bad, &ids);
+                // The text's own effects (new text takes them from its style).
+                for (label, key, on) in [("Upside down", "upsideDown", tx.upside_down), ("Backwards", "backwards", tx.backwards)] {
+                    prop_row(ui, label, |ui| {
+                        let mut c = on;
+                        let label = crate::i18n::t(if on { "Yes" } else { "No" });
+                        if ui.checkbox(&mut c, label).changed() {
+                            let mut v = json!({ "handles": ids });
+                            v[key] = json!(c);
+                            set = Some(v);
+                        }
+                    });
+                }
             }
             EntityKind::MText(tx) => {
                 prop_row(ui, "Contents", |ui| {

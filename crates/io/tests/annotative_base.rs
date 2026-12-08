@@ -18,6 +18,8 @@ fn annotative_text(authored: f64) -> Drawing {
         style: "Standard".into(),
         halign: Default::default(),
         valign: Default::default(),
+        backwards: false,
+        upside_down: false,
     };
     d.add(&Space::Model, c, EntityKind::Text(t)).unwrap();
     d

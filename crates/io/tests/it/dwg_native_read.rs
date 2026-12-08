@@ -150,6 +150,8 @@ fn every_mapped_type() -> Drawing {
                 style: "Standard".into(),
                 halign: HAlign::Center,
                 valign: VAlign::Middle,
+                backwards: false,
+                upside_down: false,
             }),
         ),
         (
@@ -165,6 +167,7 @@ fn every_mapped_type() -> Drawing {
                 line_spacing: 1.5,
                 line_spacing_exact: false,
                 columns: None,
+                background: None,
             }),
         ),
         (

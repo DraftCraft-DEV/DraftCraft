@@ -565,6 +565,8 @@ fn kind(o: &Object, c: &Common, names: &Names) -> Option<EntityKind> {
                 style: names.styles.get(&t.style.0).cloned().unwrap_or_else(|| "Standard".into()),
                 halign,
                 valign,
+                backwards: t.generation & 2 != 0,
+                upside_down: t.generation & 4 != 0,
             })
         }
         ObjectKind::MText(t) if !mirrored => EntityKind::MText(MText {
@@ -578,6 +580,7 @@ fn kind(o: &Object, c: &Common, names: &Names) -> Option<EntityKind> {
             line_spacing: t.linespacing_factor,
             line_spacing_exact: t.linespacing_exact,
             columns: None,
+            background: None,
         }),
         ObjectKind::Insert(i) if !i.has_attribs => {
             let block = names.blocks.get(&i.block_header.0).cloned()?;

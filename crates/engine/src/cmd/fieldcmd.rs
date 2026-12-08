@@ -68,6 +68,7 @@ fn add_field_text(s: &mut Session, at: Vec2, code: &str, height: f64) -> Result<
         line_spacing: 1.0,
         line_spacing_exact: false,
         columns: None,
+        background: None,
     });
     s.add_entity(k)
 }

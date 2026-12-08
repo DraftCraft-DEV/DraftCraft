@@ -103,6 +103,8 @@ impl AttdefM {
     fn finish(&mut self, s: &mut Session, rotation: f64) -> Result<Step> {
         let (h, v) = self.justify;
         let left = h == HAlign::Left && v == VAlign::Baseline;
+        // Backwards and Upside down come from the style, as for new TEXT.
+        let (backwards, upside_down) = s.doc()?.text_style(&self.style).map_or((false, false), |t| (t.backwards, t.upside_down));
         s.add_entity(EntityKind::AttDef(Attrib {
             tag: self.tag.to_uppercase(),
             text: Text {
@@ -116,6 +118,8 @@ impl AttdefM {
                 style: self.style.clone(),
                 halign: h,
                 valign: v,
+                backwards,
+                upside_down,
             },
             invisible: self.flags & INVISIBLE != 0,
             constant: self.flags & CONSTANT != 0,

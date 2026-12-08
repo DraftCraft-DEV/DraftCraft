@@ -66,6 +66,8 @@ fn synthetic(n: usize, side: f64) -> Result<draftcraft_engine::doc::Drawing, dra
                 style: "Standard".into(),
                 halign: d::HAlign::Left,
                 valign: d::VAlign::Baseline,
+                backwards: false,
+                upside_down: false,
             }),
         };
         dr.add(&Space::Model, Common::default(), kind)?;
