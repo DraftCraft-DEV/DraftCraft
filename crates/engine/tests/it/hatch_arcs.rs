@@ -3,8 +3,8 @@
 //! segment become arcs again, so AREA on the hatch equals AREA on the objects. Only edges traced
 //! from those circular pieces become arcs: a line or an ellipse near a circle stays as it is.
 //!
-//! Ported from storytold/cadcraft@81ec2264 (MIT OR Apache-2.0, "ArtCraft Team and the CADCraft
-//! contributors"), changed: our `HatchLoop` field names.
+//! Ported from storytold/cadcraft@81ec2264 (MIT OR Apache-2.0,
+//! "ArtCraft Team and the CADCraft contributors"), changed: our `HatchLoop` field names.
 
 use std::f64::consts::PI;
 

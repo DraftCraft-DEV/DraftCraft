@@ -7,8 +7,8 @@
 //! nearby geometry: a run of edges on the same circular piece becomes one bulged vertex again,
 //! and the corners move onto the exact curves (where a line or another circle crosses).
 //!
-//! Ported from storytold/cadcraft@81ec2264 (MIT OR Apache-2.0, "ArtCraft Team and the CADCraft
-//! contributors"), changed for DraftCraft: our hatch loops carry `edges`, and our boundary search
+//! Ported from storytold/cadcraft@81ec2264 (MIT OR Apache-2.0,
+//! "ArtCraft Team and the CADCraft contributors"), changed for DraftCraft: our hatch loops carry `edges`, and our boundary search
 //! (`boundary_near`) passes the pieces through its widening windows.
 
 use draftcraft_doc::{Entity, EntityKind, Prim};

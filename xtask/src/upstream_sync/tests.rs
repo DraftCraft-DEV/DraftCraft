@@ -201,3 +201,32 @@ fn options_parse() {
     assert!(Opts::parse(&["merge", "--to"]).is_err());
     assert!(Opts::parse(&["merge", "--force"]).is_err());
 }
+
+/// The gate runs before the commit that adds a file, so a new file not yet added to git is
+/// checked too; an ignored one (`target/`) is not.
+#[test]
+fn the_check_sees_new_files_not_yet_added() {
+    let dir = scratch("untracked");
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("docs/upstream-sync")).unwrap();
+    std::fs::create_dir_all(dir.join("crates")).unwrap();
+    std::fs::create_dir_all(dir.join("target")).unwrap();
+    let ours = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap().join("docs/upstream-sync/ledger.tsv");
+    let header: String = std::fs::read_to_string(ours)
+        .unwrap()
+        .lines()
+        .take_while(|l| !is_sha(l.split('\t').next().unwrap_or("")))
+        .map(|l| format!("{l}\n"))
+        .collect();
+    std::fs::write(dir.join("docs/upstream-sync/ledger.tsv"), header).unwrap();
+    std::fs::write(dir.join(".gitignore"), "/target\n").unwrap();
+    let git = |args: &[&str]| assert!(Command::new("git").arg("-C").arg(&dir).args(args).status().unwrap().success(), "{args:?}");
+    git(&["init", "-q"]);
+    let r = rules();
+    assert!(check(&dir, &r).is_ok());
+    std::fs::write(dir.join("target/old.rs"), "use cadcraft_doc::Drawing;\n").unwrap();
+    assert!(check(&dir, &r).is_ok(), "ignored paths are not checked");
+    std::fs::write(dir.join("crates/new.rs"), "use cadcraft_doc::Drawing;\n// CADCraft contributors\n").unwrap();
+    assert_eq!(check(&dir, &r), Err("upstream-sync check: 1 problem(s)".to_string()));
+    std::fs::remove_dir_all(&dir).unwrap();
+}
