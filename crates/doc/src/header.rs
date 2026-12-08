@@ -54,6 +54,10 @@ pub struct Header {
     pub vars: BTreeMap<String, HVal>,
 }
 
+/// A new feet drawing's sizes against the inch drawing's: at 1" = 20' (240 model inches to the
+/// paper's one), 240 / 12 = 20 times as large in feet.
+pub const FEET_AT_20: (f64, f64) = (240.0, 12.0);
+
 impl Header {
     pub fn get(&self, name: &str) -> Option<&HVal> {
         self.vars.get(&name.trim_start_matches('$').to_ascii_uppercase())
@@ -170,13 +174,46 @@ impl Header {
     /// millimetre one, so text, linetypes, hatches and dimensions (DIMSCALE) are a tenth as large
     /// in drawing units.
     pub fn centimetres() -> Header {
-        let mut h = Header::metric();
-        h.set_i64("INSUNITS", 5);
-        h.set_f64("TEXTSIZE", 0.25);
-        h.set_f64("LTSCALE", 0.1);
-        h.set_f64("HPSCALE", 0.1);
-        h.set_f64("DIMSCALE", 0.1);
-        h.set("LIMMAX", HVal::Point(Vec3::new(42.0, 29.7, 0.0)));
+        Header::metric_scaled(5, 1.0, 10.0)
+    }
+
+    /// The metric header in metres (INSUNITS 6), set up for plotting at 1:100 (building plans,
+    /// small sites): an A3 sheet's limits at that scale (42 x 29.7 m), and text (0.25 m),
+    /// linetypes, hatches and dimensions (DIMSCALE 0.1) that print as the millimetre drawing's do.
+    pub fn metres() -> Header {
+        // 100 model millimetres to the paper's one, 1000 millimetres to the metre.
+        Header::metric_scaled(6, 100.0, 1000.0)
+    }
+
+    /// The imperial header in decimal feet (INSUNITS 2), set up for plotting at 1" = 20' (civil
+    /// site plans): the inch drawing's 12 x 9 inch limits at that scale (240 x 180 ft), and text
+    /// (4 ft), linetypes, hatches and dimensions (DIMSCALE 20) that print as the inch drawing's do.
+    pub fn feet() -> Header {
+        let (num, den) = FEET_AT_20;
+        let mut h = Header::imperial();
+        h.set_i64("INSUNITS", 2);
+        Header::scale_sizes(&mut h, num, den);
+        h.set("LIMMAX", HVal::Point(Vec3::new(12.0 * num / den, 9.0 * num / den, 0.0)));
         h
+    }
+
+    /// The millimetre header in other metric units: every default size `num / den` times as
+    /// large in drawing units.
+    fn metric_scaled(insunits: i64, num: f64, den: f64) -> Header {
+        let mut h = Header::metric();
+        h.set_i64("INSUNITS", insunits);
+        Header::scale_sizes(&mut h, num, den);
+        h.set("LIMMAX", HVal::Point(Vec3::new(420.0 * num / den, 297.0 * num / den, 0.0)));
+        h
+    }
+
+    /// The default sizes that print the same in other units or at another plot scale: text,
+    /// linetype, hatch and dimension scales, `num / den` times as large.
+    fn scale_sizes(h: &mut Header, num: f64, den: f64) {
+        let text = h.f64("TEXTSIZE", 0.2);
+        h.set_f64("TEXTSIZE", text * num / den);
+        h.set_f64("LTSCALE", num / den);
+        h.set_f64("HPSCALE", num / den);
+        h.set_f64("DIMSCALE", num / den);
     }
 }

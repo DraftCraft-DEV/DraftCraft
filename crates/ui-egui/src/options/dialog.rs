@@ -270,20 +270,27 @@ fn save_version_row(ui: &mut egui::Ui, app: &CadApp, changes: &mut Map<String, V
 }
 
 fn units_row(ui: &mut egui::Ui, app: &CadApp, changes: &mut Map<String, Value>) {
-    ui.label(crate::tl!("Units of new drawings"));
-    ui.horizontal(|ui| {
-        let st = &app.session.settings;
-        let current = if st.measureinit { i64::from(st.measureinit_units) } else { 1 };
-        for (units, label) in [(1, crate::tl!("Imperial (inches)")), (4, crate::tl!("Metric (millimetres)")), (5, crate::tl!("Metric (centimetres)"))]
-        {
-            if ui.radio(current == units, label).clicked() && current != units {
-                changes.insert("MEASUREINIT".into(), json!(i32::from(units != 1)));
-                if units != 1 {
-                    changes.insert("MEASUREINITUNITS".into(), json!(units));
-                }
-            }
+    let caption = ui.label(crate::tl!("Units of new drawings"));
+    let choices = [
+        (1, crate::tl!("Imperial (inches)")),
+        (2, crate::tl!("Imperial (feet)")),
+        (4, crate::tl!("Metric (millimetres)")),
+        (5, crate::tl!("Metric (centimetres)")),
+        (6, crate::tl!("Metric (metres)")),
+    ];
+    let current = app.session.settings.new_drawing_units();
+    let mut units = current;
+    let shown = choices.iter().find(|(u, _)| *u == current).map_or("", |(_, label)| *label);
+    let combo = craft_ui::ComboBox::from_id_salt("options_new_units").selected_text(shown).show_ui(ui, |ui| {
+        for (u, label) in choices {
+            ui.selectable_value(&mut units, u, label);
         }
     });
+    combo.response.labelled_by(caption.id);
+    if units != current {
+        changes.insert("MEASUREINIT".into(), json!(i32::from(!matches!(units, 1 | 2))));
+        changes.insert("MEASUREINITUNITS".into(), json!(units));
+    }
 }
 
 fn autosave_row(ui: &mut egui::Ui, changes: &mut Map<String, Value>) {
