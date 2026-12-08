@@ -743,6 +743,34 @@ fn new_centimetre_drawing_is_the_metric_one_a_tenth_as_large() {
     assert_eq!(cm.layers, mm.layers);
 }
 
+/// Metres are set up for plotting at 1:100 and feet at 1" = 20': every default size of the
+/// millimetre and inch drawings a tenth and twenty times as large in drawing units, so text,
+/// linetypes, hatches and dimensions print the same at that scale.
+#[test]
+fn new_metre_and_foot_drawings_are_set_up_for_their_plot_scales() {
+    for (big, small, k, dim, units, measurement) in
+        [(Drawing::new_metres(), Drawing::new_metric(), 0.1, "ISO-25", 6, 1), (Drawing::new_feet(), Drawing::new_imperial(), 20.0, "Standard", 2, 0)]
+    {
+        assert_eq!((big.header.i64("INSUNITS", 0), big.header.i64("MEASUREMENT", -1)), (units, measurement));
+        for name in ["TEXTSIZE", "LTSCALE", "HPSCALE", "DIMSCALE"] {
+            assert!((big.header.f64(name, 1.0) - small.header.f64(name, 1.0) * k).abs() < 1e-12, "{units} {name}");
+        }
+        let lim = |d: &Drawing| d.header.point("LIMMAX").map(|p| p.xy()).unwrap();
+        assert!((lim(&big) - lim(&small) * k).len() < 1e-9, "{units}");
+        let drawn = |d: &Drawing| d.dim_style(dim).map(|s| s.text_height * s.effective_scale(1.0)).unwrap();
+        assert!((drawn(&big) - drawn(&small) * k).abs() < 1e-12, "{units}");
+        assert!((big.mleader_styles[0].text_height - small.mleader_styles[0].text_height * k).abs() < 1e-12);
+        assert!((big.table_styles[0].margin - small.table_styles[0].margin * k).abs() < 1e-12);
+        assert_eq!(big.layers, small.layers);
+    }
+    let (m, ft) = (Drawing::new_metres(), Drawing::new_feet());
+    assert_eq!((m.header.f64("TEXTSIZE", 0.0), m.header.f64("DIMSCALE", 0.0)), (0.25, 0.1), "1:100");
+    assert_eq!((ft.header.f64("TEXTSIZE", 0.0), ft.header.f64("DIMSCALE", 0.0)), (4.0, 20.0), "1\" = 20'");
+    // Centimetres are as they were: the same exact sizes.
+    let cm = Drawing::new_centimetres();
+    assert_eq!((cm.header.f64("TEXTSIZE", 0.0), cm.header.f64("DIMSCALE", 0.0)), (0.25, 0.1));
+}
+
 /// Several spellings of one DIM field apply once, the last in the map's order, and none is rejected.
 #[test]
 fn dim_style_spellings_of_one_field_apply_once() {

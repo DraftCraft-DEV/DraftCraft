@@ -33,8 +33,9 @@ pub struct Settings {
     /// MEASUREINIT: the units of a new drawing made without a template (NEW, QNEW and the first
     /// drawing at startup): `false` (0, the default) imperial, `true` (1) metric.
     pub measureinit: bool,
-    /// MEASUREINITUNITS (DraftCraft's): the INSUNITS of such a drawing when it is metric, 4
-    /// millimetres (the default) or 5 centimetres (#34).
+    /// MEASUREINITUNITS (DraftCraft's): the INSUNITS of such a drawing within the system
+    /// MEASUREINIT picks: metric 4 millimetres (the default), 5 centimetres (#34) or 6 metres;
+    /// imperial 1 inches or 2 feet. A value of the other system gives that system's first.
     pub measureinit_units: u8,
     /// -VIEW sEttings > Layer snapshot: named views save the layer settings with them.
     pub view_layer_snapshot: bool,
@@ -157,6 +158,24 @@ pub struct Settings {
     /// ATTREQ: 0 inserts blocks with their attributes' default values instead of asking for them
     /// (default: 1).
     pub attreq: bool,
+}
+
+impl Settings {
+    /// The INSUNITS of a new drawing made without a template: MEASUREINIT's system, in
+    /// MEASUREINITUNITS when that is one of the system's units.
+    pub fn new_drawing_units(&self) -> i64 {
+        Settings::new_units_in(self.measureinit, self.measureinit_units)
+    }
+
+    /// [`Settings::new_drawing_units`] for MEASUREINIT `metric` and MEASUREINITUNITS `units`.
+    pub fn new_units_in(metric: bool, units: u8) -> i64 {
+        let units = i64::from(units);
+        match (metric, units) {
+            (true, 4..=6) | (false, 1 | 2) => units,
+            (true, _) => 4,
+            (false, _) => 1,
+        }
+    }
 }
 
 impl Default for Settings {

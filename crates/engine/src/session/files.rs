@@ -6,17 +6,28 @@ impl Session {
         self.new_drawing_in(if metric { 4 } else { 1 })
     }
 
-    /// [`Session::new_drawing`] in the units of an INSUNITS code: 1 inches, 5 centimetres, any
-    /// other millimetres. A metric drawing opens on its A3 limits.
+    /// [`Session::new_drawing`] in the units of an INSUNITS code: 1 inches, 2 feet (for 1" = 20'),
+    /// 5 centimetres, 6 metres (for 1:100), any other millimetres. A metric drawing opens on its
+    /// A3 limits, an imperial one on its 12 x 9 inch sheet, as large as the drawing's sizes.
     pub fn new_drawing_in(&mut self, insunits: i64) -> usize {
         self.untitled_counter += 1;
-        let (d, a3) = match insunits {
-            1 => (Drawing::new_imperial(), None),
-            5 => (Drawing::new_centimetres(), Some(0.1)),
-            _ => (Drawing::new_metric(), Some(1.0)),
+        // The drawing, whether it is metric, and its sizes against the template's (millimetre or
+        // inch), as its LIMMAX has them.
+        let (d, metric, k) = match insunits {
+            1 => (Drawing::new_imperial(), false, 1.0),
+            2 => (Drawing::new_feet(), false, 20.0),
+            5 => (Drawing::new_centimetres(), true, 0.1),
+            6 => (Drawing::new_metres(), true, 0.1),
+            _ => (Drawing::new_metric(), true, 1.0),
+        };
+        let view = if metric {
+            View { center: Vec2::new(210.0 * k, 148.5 * k), height: 297.0 * k, twist: 0.0 }
+        } else {
+            let v = View::default();
+            View { center: v.center * k, height: v.height * k, ..v }
         };
         let mut st = DocState::new(d, &format!("Drawing{}", self.untitled_counter), None);
-        st.set_view_quiet(a3.map_or_else(View::default, |k| View { center: Vec2::new(210.0 * k, 148.5 * k), height: 297.0 * k, twist: 0.0 }));
+        st.set_view_quiet(view);
         self.end_running();
         self.docs.push(st);
         self.active = self.docs.len() - 1;
