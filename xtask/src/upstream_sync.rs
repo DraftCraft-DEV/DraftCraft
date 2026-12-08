@@ -265,6 +265,16 @@ pub fn glob(pattern: &str, path: &str) -> bool {
     go(pattern.as_bytes(), path.as_bytes())
 }
 
+/// A path the merge may write: relative, inside the repository, no `..`, no backslash or NUL.
+pub fn is_safe_path(p: &str) -> bool {
+    !p.is_empty()
+        && !p.starts_with('/')
+        && !p.contains('\\')
+        && !p.contains('\0')
+        && !p.contains(':')
+        && p.split('/').all(|c| !c.is_empty() && c != "." && c != "..")
+}
+
 pub fn is_sha(s: &str) -> bool {
     (7..=40).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_hexdigit())
 }
@@ -612,6 +622,9 @@ fn merge(root: &Path, rules: &Rules, opts: &Opts) -> Result<(), String> {
     let mut counts: BTreeMap<String, usize> = BTreeMap::new();
     for path in before.union(&after) {
         let ours_path = rules.rename(path)?;
+        if !is_safe_path(&ours_path) {
+            return Err(format!("refusing upstream path {path:?}: it would land outside the repository"));
+        }
         let base = if before.contains(path) { Some(blob(&up, &from, path)?) } else { None };
         let theirs = if after.contains(path) { Some(blob(&up, &to, path)?) } else { None };
         let ours = std::fs::read_to_string(root.join(&ours_path)).ok();
@@ -696,7 +709,7 @@ fn vendor(root: &Path, rules: &Rules, opts: &Opts) -> Result<(), String> {
             Err(_) => bytes,
         };
         let path = rules.rename(path)?;
-        if path.contains('\n') || path.contains('"') {
+        if !is_safe_path(&path) || path.contains('\n') || path.contains('"') {
             return Err(format!("upstream path needs quoting: {path:?}"));
         }
         stream.extend(format!("M {mode} inline {path}\ndata {}\n", bytes.len()).as_bytes());

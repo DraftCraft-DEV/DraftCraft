@@ -26,7 +26,24 @@ gains). It does not cover UI, commands outside the model, DWG/DXF codec structur
 `AGENTS.md` still applies in full: never crash (no unwrap/expect/panic/indexing on input in non-test
 code; input sizes capped), clean-room, attribution, everything is a command, required translations,
 CHANGELOG line per user-visible change, `cargo xtask ci --solids` before every commit, PRs reviewed by
-the owner, agents never merge.
+the owner, agents never merge. So do the two ArtCraft standards `AGENTS.md` adopts
+(storytold/craft-contrib `standards/licences.md` and the Attribution section of `standards/clean-room.md`):
+
+- **Ported code** keeps its upstream copyright and licence notice and gets an `ATTRIBUTION.md` row in
+  "Ported code" with its source URL, commit and licence; a changed file says so in its header
+  (licences.md, "Vendored and ported code"). Upstream is MIT OR Apache-2.0, so every port from it gets
+  that row, however small.
+- **Measurements are not restricted here.** ArtCraft's clean-room standard restricts work based on
+  measurements of a proprietary program's output; that is their rule, not ours (`AGENTS.md`,
+  "Clean-room"). Our rule is that we never examine a proprietary program's code; running AutoCAD and
+  reading, measuring and analysing what it saves is interoperability. So an upstream commit whose
+  behaviour was "measured in AutoCAD" or with `accoreconsole` is judged on its merits like any other:
+  don't search for that phrase, and never skip, defer or remove anything because of it (owner's answer
+  to D1, 2026-12-08).
+- **Fixtures** (clean-room.md §4): an upstream test file may come over only with its provenance row
+  (source URL and commit, licence, how it was obtained); customer files are never committed.
+- **Formats** come from their public specifications (the DXF Reference, the ODA DWG specification);
+  cite the sections in the module docs and the PR.
 
 ## 1. Where things stand
 
@@ -146,8 +163,8 @@ Build in `xtask` (std plus `serde_json`, shelling out to `git` like the rest of 
   CADCraft's identity on purpose and are not scanned.)
 
 The merge marks a change that brings in a denied name `DENIED` and writes nothing; a change that adds a
-flagged phrase (`measured in AutoCAD`, `accoreconsole`, `Additional Tools`) is reported for review (D1,
-D6). Upstream checkout: `--upstream DIR`, `$DRAFTCRAFT_UPSTREAM_DIR`, or `../cadcraft`; its origin must
+flagged phrase (`Additional Tools`, upstream's name for AutoCAD's Express Tools) is reported for review
+(D6). Upstream checkout: `--upstream DIR`, `$DRAFTCRAFT_UPSTREAM_DIR`, or `../cadcraft`; its origin must
 be `storytold/cadcraft`.
 
 T0 lands with unit tests of the rewrite (each rule, each protected string, a path rename) and of the
@@ -162,19 +179,17 @@ in range: 17 files unchanged upstream, 20 clean, 2 already in, 2 new (`entity/pr
 `entity/region.rs` 2, `extents.rs` 4, `foreign.rs` 2, `lib.rs` 7, `tests.rs` 1, `geom/nurbs.rs` 6,
 `geom/region.rs` 1, `geom/spline.rs` 1, `geom/spline/tests.rs` 1, `geom/spline_fit.rs` 1), and 3 denied
 because their change uses `craft_dxf`/`craft-dxf` (`crates/doc/Cargo.toml`, `library/files.rs`,
-`tables.rs`): those abilities (layout flags, plot settings, library files) are ported by hand. The
-`accoreconsole` flag appears in `geom/spline_fit.rs` and `geom/tests.rs` (D1).
+`tables.rs`): those abilities (layout flags, plot settings, library files) are ported by hand.
 A clean file is not yet a taken file: every merge result goes through 4.2, feature by feature.
 
 ### 4.2 Per feature PR (M1..M7)
 
 1. **Pin the slice.** List the upstream commits for the feature between `df659744` and the target
    (`git log --no-merges df659744..<target> -- <files>`), read each one's message and diff, and record
-   them in the PR body. Note any "measured in AutoCAD" commit: D1 is open; ask the owner before taking
-   behaviour justified only that way.
+   them in the PR body.
 2. **Reproduce first.** Write the failing test here: the upstream test for the feature, renamed and
    adapted to our types, in our test module layout. For a fix, a test that fails on `main`. Commit it
-   first on the branch so the PR shows red then green.
+   first on the branch so the PR shows red then green, and run it once with the change reverted.
 3. **Merge the delta.** Run `xtask upstream-sync merge` limited to the feature's files. For a new file
    (proxy, xdata), still rewrite it, then re-shape it to our architecture: our module placement, our
    types, our error type, our caps style, our doc-comment voice. A new file is not exempt from rule 0.3.
@@ -200,10 +215,15 @@ A clean file is not yet a taken file: every merge result goes through 4.2, featu
    - open the sample in the app and look (`AGENTS.md`, "Running and looking at the app") when the
      feature is visible.
 9. **Rename search** (section 3) passes.
-10. **Attribution:** test data brought from upstream gets an `ATTRIBUTION.md` row citing
-    `storytold/cadcraft@<sha>` (see the existing dynblock rows); code ports need no row (same licence,
-    `NOTICE` already carries the upstream notice), but cite the upstream commits in the PR and in
-    `Upstream:` / `Upstream-Range:` / `Upstream-PR:` commit trailers.
+10. **Attribution** (licences.md, clean-room.md §5), in the same commit as the port:
+    - **code:** a row in `ATTRIBUTION.md`, "Ported code": the files and items, "ArtCraft Team and the
+      CADCraft contributors", `[storytold/cadcraft@<sha>](https://github.com/storytold/cadcraft/commit/<sha>)`,
+      "MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`); notice in `NOTICE`", and what was changed for
+      DraftCraft; the file's header says it is adapted from `storytold/cadcraft@<sha>` and changed;
+    - **test data:** a row citing `storytold/cadcraft@<sha>` (see the existing dynblock rows);
+    - the upstream commits in the PR body and in `Upstream:` / `Upstream-Range:` / `Upstream-PR:`
+      commit trailers.
+    `cargo xtask assets` must pass; fix the record, never weaken the check.
 11. **User-visible?** Add the CHANGELOG `## Unreleased` line in plain words; new UI strings get the eight
     required translations (ar, zh, fr, ru, es_419, it, zh_tw, he).
 12. **Ledger** rows for every upstream commit in the slice: `PULLED`, `ADAPTED`, `SKIPPED` (with the
@@ -238,10 +258,15 @@ A clean file is not yet a taken file: every merge result goes through 4.2, featu
 - Branch per PR from the latest `main` (or stacked on the previous open sync PR so they merge in order);
   name `claude/upstream-model-<feature>`; if the environment allows only one branch, use that one and
   open the PRs one at a time. Never run `merge --write` on `main` or `3D` (the tool refuses).
-- Title `Upstream sync (model): <feature> cadcraft@df659744..<target>`; draft PRs; the owner merges.
-- PR body: what the feature does for users; the upstream commits taken, adapted and skipped (with why);
-  the name map (their type → ours); the conflicts and how each went our way; proof from step 4.2.8; the
-  rename-search output; CHANGELOG line.
+- Title `Upstream sync (model): <feature> cadcraft@df659744..<target>`. Open it as a draft while the
+  work is unfinished and mark it ready when it is done and CI is green; the owner merges.
+- PR body, in the order of craft-contrib `standards/pull-requests.md`: what the user gains (first line);
+  what they saw; the cause (upstream has it, we don't); what changed and why this wide and no wider (the
+  upstream commits taken, adapted, skipped and deferred, with why; the name map, their type → ours; the
+  conflicts and how each went our way); the tests (names, what they check, that they fail with the
+  change reverted); verification: what ran and where, and **what did not run** (a check that did not
+  run is never reported as passed); proof from step 4.2.8; the rename-search output; the CHANGELOG
+  line.
 - Commit trailers: `Upstream-Range: storytold/cadcraft@df659744..<target>` (or `Upstream:` per commit),
   `Upstream-PR:` where known, plus the session's own attribution lines.
 - Never commit to `main`; never merge; never push upstream or open PRs there (D9 needs the owner each
@@ -251,7 +276,6 @@ A clean file is not yet a taken file: every merge result goes through 4.2, featu
 
 - one of our existing tests would have to change, or a file on the ownership list would be touched;
 - a feature only works by adopting their architecture, codec crates or module layout;
-- a commit's only justification is "measured in AutoCAD" (D1);
 - a new dependency, asset or licence appears (gate in `docs/upstream-sync-plan.md` 3.2);
 - the rename search finds something you can't classify;
 - their behaviour contradicts ours and it isn't clear which is right.

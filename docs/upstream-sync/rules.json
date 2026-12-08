@@ -28,7 +28,7 @@
   ],
   "forbidden": ["cadcraft", "ai.storyteller"],
   "deny": ["acadrust", "craft_dxf", "craft_dwg", "craft-dxf", "craft-dwg"],
-  "flag": ["Additional Tools", "measured in AutoCAD", "accoreconsole"],
+  "flag": ["Additional Tools"],
   "areas": {
     "model": ["crates/doc", "crates/geom"]
   },

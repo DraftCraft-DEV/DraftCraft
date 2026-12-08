@@ -175,10 +175,20 @@ fn every_other_case_is_named() {
     assert_eq!(denied.outcome, Outcome::Denied("craft-dxf".into()));
     let binary = merge_file(&r, "crates/doc/src/a.bin", Some(&[0xff, 0xfe]), Some(&[0xff]), Some("x"), &dir).unwrap();
     assert_eq!(binary.outcome, Outcome::Binary);
-    let flagged = merge_file(&r, "crates/doc/src/a.rs", Some(b"x\n"), Some(b"x\n// measured in AutoCAD 2024\n"), Some("x\n"), &dir).unwrap();
-    assert_eq!((flagged.outcome, flagged.flags), (Outcome::Clean, vec!["measured in AutoCAD".to_string()]));
+    let flagged = merge_file(&r, "crates/doc/src/a.rs", Some(b"x\n"), Some(b"x\n// Additional Tools > BURST\n"), Some("x\n"), &dir).unwrap();
+    assert_eq!((flagged.outcome, flagged.flags), (Outcome::Clean, vec!["Additional Tools".to_string()]));
     let both = merge_file(&r, "crates/doc/src/b.rs", None, Some(b"theirs\n"), Some("ours\n"), &dir).unwrap();
     assert!(matches!(both.outcome, Outcome::BothAdded(n) if n > 0));
+}
+
+#[test]
+fn the_merge_writes_only_inside_the_repository() {
+    for ok in ["crates/doc/src/lib.rs", "a", "crates/doc/src/entity/proxy.rs"] {
+        assert!(is_safe_path(ok), "{ok}");
+    }
+    for bad in ["", "/etc/passwd", "../x", "crates/../../x", "crates/./x", "crates//x", "c:\\x", "a\\b", "a\0b", "crates/doc/"] {
+        assert!(!is_safe_path(bad), "{bad:?}");
+    }
 }
 
 #[test]
