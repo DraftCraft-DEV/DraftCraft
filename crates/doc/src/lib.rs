@@ -199,24 +199,55 @@ impl Drawing {
     /// sizes a tenth as large in drawing units (ISO-25 at DIMSCALE 0.1, multileaders, tables), so
     /// annotation prints at the same size.
     pub fn new_centimetres() -> Self {
-        let mut d = Drawing::new_metric();
-        d.header = Header::centimetres();
-        d.header.set_str("DIMSTYLE", "ISO-25");
-        for style in d.dim_styles.iter_mut().filter(|s| s.name == "ISO-25") {
-            style.scale = 0.1;
-        }
-        for style in &mut d.mleader_styles {
-            style.arrow_size /= 10.0;
-            style.text_height /= 10.0;
-            style.landing_gap /= 10.0;
-            style.dogleg /= 10.0;
-        }
-        for style in &mut d.table_styles {
-            style.text_height /= 10.0;
-            style.margin /= 10.0;
-        }
+        Drawing::metric_scaled(Header::centimetres(), 1.0, 10.0)
+    }
+
+    /// An empty metric drawing in metres, set up for plotting at 1:100: the millimetre drawing's
+    /// annotation sizes, a tenth as large in metres (ISO-25 at DIMSCALE 0.1, multileaders,
+    /// tables), so annotation prints as it does there.
+    pub fn new_metres() -> Self {
+        Drawing::metric_scaled(Header::metres(), 100.0, 1000.0)
+    }
+
+    /// An empty imperial drawing in decimal feet, set up for plotting at 1" = 20': the inch
+    /// drawing's annotation sizes, 20 times as large in feet (Standard at DIMSCALE 20,
+    /// multileaders, tables), so annotation prints as it does there.
+    pub fn new_feet() -> Self {
+        let (num, den) = crate::header::FEET_AT_20;
+        let mut d = Drawing::new_imperial();
+        d.header = Header::feet();
+        d.scale_annotation_styles("Standard", num, den);
         d
     }
+
+    /// The millimetre drawing with `header`, its annotation styles' sizes `num / den` times as
+    /// large.
+    fn metric_scaled(header: Header, num: f64, den: f64) -> Self {
+        let mut d = Drawing::new_metric();
+        d.header = header;
+        d.header.set_str("DIMSTYLE", "ISO-25");
+        d.scale_annotation_styles("ISO-25", num, den);
+        d
+    }
+
+    /// Dimension style `dim_style` drawn at scale `num / den`, and the multileader and table
+    /// styles' sizes `num / den` times as large, so they print the same.
+    fn scale_annotation_styles(&mut self, dim_style: &str, num: f64, den: f64) {
+        for style in self.dim_styles.iter_mut().filter(|s| s.name == dim_style) {
+            style.scale = num / den;
+        }
+        for style in &mut self.mleader_styles {
+            style.arrow_size = style.arrow_size * num / den;
+            style.text_height = style.text_height * num / den;
+            style.landing_gap = style.landing_gap * num / den;
+            style.dogleg = style.dogleg * num / den;
+        }
+        for style in &mut self.table_styles {
+            style.text_height = style.text_height * num / den;
+            style.margin = style.margin * num / den;
+        }
+    }
+
     fn bare() -> Self {
         Drawing {
             header: Header::default(),

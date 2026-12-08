@@ -1995,3 +1995,7 @@ menu	CAD Standards	CAD 标准
 	Hide UCS Icon	隐藏 UCS 图标
 	Backwards	反向
 	Upside down	颠倒
+	A new drawing in meters	以米为单位的新图形
+	A new drawing in feet	以英尺为单位的新图形
+	Imperial (feet)	英制（英尺）
+	Metric (metres)	公制（米）

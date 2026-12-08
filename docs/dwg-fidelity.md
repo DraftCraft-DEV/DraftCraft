@@ -1,0 +1,196 @@
+# DWG fidelity map
+
+What DraftCraft's DWG reader and writer do with real drawings, measured on a corpus of 1,604 files
+from a steel fabricator's daily work (quotes, shop drawings, laser and plasma cutting files), sent
+by customers who use many different programs. The files themselves are customer data and are not
+in the repository: every test this map led to uses a drawing written by the test itself.
+
+The earlier map (`docs/dwg.md`) was built from AutoCAD's own files of one part (`mi201`) and from
+DraftCraft's drawings saved as DWG. This corpus adds what those could not show: files from other
+programs, older and newer versions, 3D, materials, fields, draw order, and drawings that have been
+edited for years.
+
+## The corpus
+
+| | Files |
+|---|---|
+| DWG | 789 |
+| DXF, text | 730 |
+| DXF, binary (44 of them named `.dwg`) | 85 |
+
+| DWG version | Files | | Program that saved it (AppInfo) | Files |
+|---|---|---|---|---|
+| R12 (AC1009) | 10 | | AutoCAD | 455 |
+| R14 (AC1014) | 9 | | AutoCAD LT | 140 |
+| 2000 (AC1015) | 21 | | DraftSight | 43 |
+| 2004 (AC1018) | 20 | | FabCAD | 33 |
+| 2007 (AC1021) | 26 | | ODA SDK | 17 |
+| 2010 (AC1024) | 26 | | acadrust | 13 |
+| 2013 (AC1027) | 68 | | BricsCAD | 9 |
+| 2018 (AC1032) | 609 | | DraftCraft (2.2–3.1) | 8 |
+| | | | Teigha .NET | 7 |
+| | | | IntelliCAD, ARES Commander | 3 each |
+| | | | none (versions before 2004 store none) | 53 |
+
+114 DWGs have a DXF of the same name beside them. Most are not the same drawing saved twice: they
+are cutting files exported by CAM programs (R10 or 2007 DXF) or renumbered by another program, so
+only a few pairs compare object by object (see "Confirmed" below).
+
+The survey tool is `crates/io/examples/dwg_corpus.rs` (one JSON line per file: container facts,
+the read, what was left out, 3D content, features used, and the twin comparison):
+
+```
+cargo run -p draftcraft-io --example dwg_corpus -- DIR [I/N] > survey.jsonl
+```
+
+and the round trip is `draftcraft-cli roundtrip DIR --out DIR`.
+
+## Reading
+
+No file crashed the reader. 1,585 of 1,604 files opened before this work, 1,594 now.
+
+| Category | Files | State |
+|---|---|---|
+| DWG R12 and earlier (AC1009) | 10 | **Not read**: "unrecognised version tag". The pre-R13 format is a different file layout (entity sections, table sections, no object map). Missing from the test record entirely. |
+| DXF with lines ended by a carriage return alone, some CR LF among them | 9 | **Fixed**: read (`carriage_return_line_endings_read`). |
+| DWG with nothing left out | 218 of 779 | **357 now** (draw order, and entities of deleted owners); see below |
+
+What a DWG still leaves out, by how many files each would make whole if it were read (each row
+counts the files whole once it and every row above it are read; 357 of 779 are whole today):
+
+| Type | Files | Objects | Whole after |
+|---|---|---|---|
+| SORTENTSTABLE (draw order) | 438 | 4,486 | **read now** |
+| MATERIAL other than AutoCAD's three defaults | 145 | 438 | 385 |
+| RAPIDRTRENDERSETTINGS, SUN, PLOTSETTINGS | 142, 71, 74 | 936, 136, 235 | 462 |
+| FIELD, FIELDLIST | 94, 110 | 3,735, 110 | 470 |
+| Other applications' extended data kept as properties | 71 | 3,405 | 476 |
+| IMAGEDEF | 44 | 90 | 502 |
+| TABLECONTENT, TABLEGEOMETRY, a table cell's block | 51, 51, 33 | 157, 157, 84 | 527 |
+| ACDB_MTEXTATTRIBUTEOBJECTCONTEXTDATA | 41 | 292 | 536 |
+| ACDBASSOC* (associative arrays, the constraints' network) | 109 | ~1,400 | 619 |
+| ACAD_PROXY_OBJECT | 39 | 853 | 654 |
+| AEC_*, AECS_* (AutoCAD Architecture and its steel members) | 31 | | 668 |
+
+After those: an entity's plot style (23 files), a table cell's field (18), ACDBPERSSUBENTMANAGER
+(17), an attribute whose block reference is gone (16), MENTALRAYRENDERSETTINGS (9), objects of
+a type number the file declares no class for (`TYPE_0x1F4`…`TYPE_0x200`, 8 files of one
+producer), BINRECORD (8), dynamic-block lookup actions that fail to decode (6), and single files
+with BREAKDATA, VX_TABLE_RECORD, MAPRESOURCEMANAGEROBJECT, TABLETEMPLATE and center-mark actions.
+
+Entities whose owner the file no longer has (30,544 in 36 files: 19,546 VERTEX_2D, 3,645
+VERTEX_3D, and LINE, POINT, SOLID, MTEXT, ATTRIB, SEQEND, BLOCK, ENDBLK, INSERT): what deleted
+blocks and polylines leave behind. AutoCAD shows them nowhere and AUDIT removes them. They were counted as left out, and the
+read note said saving would lose them; they are now counted apart (`Unread::orphans`) and are not
+in the note (`dwg_entity_of_a_deleted_owner_is_not_reported_as_left_out`).
+
+### Materials
+
+The MATERIAL decoder reads a material only when every property AutoCAD's DXF leaves out at its
+default is at that default, as in the three every drawing has (Global, ByLayer, ByBlock); any
+other ("a property other than AutoCAD's default", `crates/dwg/src/read/styles.rs`) is not
+decoded. A layer's material (group 347) then has nothing to name, and is lost compared with
+AutoCAD's own DXF of the same drawing (seen in two drawings with an AutoCAD DXF twin of the same
+version). 145 files, 438 materials.
+
+### 3D
+
+23 files hold 3D content; 9 of them hold modeler (ACIS) solids or regions:
+
+| What | Files (DWG and DXF) | Entities |
+|---|---|---|
+| 3DSOLID | 5 | 31 (one assembly with ACSH history objects) |
+| REGION | 11 | 79 |
+| 3DFACE | 12 | 18,498 |
+| Polyface and polygon meshes | 12 | about 9,000 polyfaces, mostly in AutoCAD LT laser files |
+
+Every solid in the corpus stores its modeler data in the 2013-and-later data store
+(`AcDb:AcDsPrototype_1b`), as binary (SAB); none as text (SAT). Without the `solids` feature the
+reader keeps the bytes and writes them back; with it, the kernel translated every body it was
+given but one solid of one assembly, and computed faces and volume.
+
+One 2018 file (no AppInfo; AutoCAD Mechanical linetypes) has 5 solids of which 3 fail to decode:
+two "BITLONG code 11 is unused", one "truncated". Its exact DXF twin has the same groups for all
+five, and all five records are 37 bytes: the decoder misreads a field common to all, or these
+solids are of a kind (by reference into the data store with a flag the reader does not test) the
+decoder does not know.
+
+### What the corpus tells about ACIS
+
+From the data store records, read as SAB headers and entity names (no proprietary program read;
+these are the files' own bytes):
+
+- Headers: `ACIS BinaryFile` with ASM versions 218.0.0.5116, 219.0.0.5600, 222.0.0.1700 (files of
+  2015–2017), and `ASM BinaryFile4` with 223.0.1.1930, 230.1.0, 231.6.1, 231.6.2, 231.6.3
+  (2025–2026). Product string "Autodesk AutoCAD".
+- Topology records: body, lump, shell, face, loop, coedge, edge, vertex, point, transform.
+- Geometry: plane-surface, cone-surface (also cylinders), straight-curve, ellipse-curve (also
+  circles). No spline surfaces or curves anywhere in the corpus: these are plate and tube parts.
+- Attributes: DXID-attrib, rgb_color-st-attrib, persubent-acadSolidHistory-attrib, and the
+  faceting attributes ptlist-eye-attrib, ref_vt-eye-attrib, fmesh-eye-attrib, eye_refinement,
+  vertex_template.
+
+So the BinaryFile4 header (ASM 223 and later) is what current AutoCAD writes, and a reader must
+skip the eye-attributes (cached tessellation) and history attributes it does not model.
+
+## Draw order
+
+A SORTENTSTABLE gives a space's draw order (DRAWORDER). 438 files had at least one, and DraftCraft
+read none of them from DWG (it did from DXF). They are read now: the space is put in the table's
+order by the DXF reader's rule, and a 2013 LT drawing with a DXF twin now has the same order in
+model space and both layouts. 4 of 194 tables in one sample also list entities the file no longer
+has; they are ignored. The writer writes a SORTENTSTABLE it is given; DraftCraft's own drawings
+keep draw order as entity order and need none. Test: `dwg_read_applies_the_draw_order_table`.
+
+## Round trip
+
+661 DWGs saved as DWG and reopened (`draftcraft-cli roundtrip`), with differences grouped:
+
+| Difference | Files | Count |
+|---|---|---|
+| A dimension's text middle point changes, and its stored measurement (−1, "not computed") is replaced by the computed one | 194 | 1,399 dimensions |
+| Anonymous blocks no INSERT uses (`*U`, `*D`, old dimension blocks) are dropped | 167 | 22,085 blocks, ~210,000 entities |
+| A mirrored entity in a block (extrusion −Z) is written with +Z and mirrored points | some | |
+| Title-block attributes: properties and position change | some | |
+| LAYER linetype `CONTINUOUS` becomes `Continuous`; `$CMLSTYLE` and multileader text style `Standard` become `STANDARD` | many | |
+| `$CMATERIAL` and `$STYLESHEET` lost; `$ISOLINES`, `$XCLIPFRAME` changed | many | |
+| A layout's paper units flag set to millimetres | some | |
+| Dictionaries trimmed: plot-style names, AEC and ACAD_ASSOCNETWORK entries | some | |
+| IMAGEDEF_REACTOR not written | 41 objects | |
+
+DXF saved as DWG loses FIELD, FIELDLIST, VISUALSTYLE, MATERIAL, proxy objects,
+RAPIDRTRENDERSETTINGS and SUN, and in 14 files the data store (ACDSDATA).
+
+## Confirmed by this corpus
+
+- **A hatch's elliptic edge stores ellipse parameters in DWG**: in all 27 loops with one, reading
+  start and end as parameters closes the loop exactly; reading them as angles leaves gaps up to
+  0.009. No DXF in the corpus has such an edge, so the DXF half stays open.
+- **Draw order**: AutoCAD's SORTENTSTABLE fields as the ODA specification gives them (count, sort
+  handles in the data stream, block record and entities among the references).
+- Every container version from R13 to 2018 opens, from every program in the table above.
+
+## Not confirmed yet, though the corpus has the type
+
+These need an AutoCAD DWG with its exact same-version AutoCAD DXF, which this corpus lacks for
+them:
+
+- LEADER annotation height and width from 2010 on (56 AutoCAD-saved files with leaders, 2013 and
+  2018).
+- The order of a diameter dimension's points 15 and 10 (74 files).
+- OLE2FRAME's fields (32 files).
+- A multiline style element's linetype before 2018: no file has one.
+
+## Priorities
+
+By the files each would help:
+
+1. Draw order (done) and orphan entities (done).
+2. MATERIAL with any property, and the layer's material: 145 files.
+3. The round trip's dropped anonymous blocks and changed dimension text: 167 and 194 files, and
+   the most entities.
+4. RAPIDRTRENDERSETTINGS, SUN, PLOTSETTINGS kept and written: 142 files.
+5. FIELD and FIELDLIST: 110 files.
+6. Name case kept (`CONTINUOUS`, `Standard`), `$CMATERIAL`, `$STYLESHEET`.
+7. The 3DSOLID records that fail to decode.
+8. A reader for R12 DWG: 10 files, a format of its own.

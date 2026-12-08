@@ -88,6 +88,7 @@ since removed.)
 | 11 | VIEWPORT, IMAGE, WIPEOUT, PDFUNDERLAY, MLINE and MLINESTYLE, ACAD_TABLE (both forms), DraftCraft's regions |
 | 12a | The named-object dictionary: dictionaries, XRECORDs, scales, dictionary variables, groups, wipeout and raster variables, plot-style names, table styles, multileader styles, colour-book colours (DBCOLOR); DraftCraft's own records (constraints, layer states, plot styles, annotation); objects under a dictionary DraftCraft has no type for, kept with their DXF groups as the DXF reader keeps them |
 | 12b | Extension dictionaries and reactors of entities, table records, tables and block records, with the objects under them, by the DXF reader's rule; the roles of the handles kept data refers to; an entity's material; other applications' extended data on table and block records; block clips (SPATIAL_FILTER); OLE objects (OLE2FRAME), kept as their DXF groups; HELIX; 3DSOLID, REGION and BODY whose description is text (up to AutoCAD 2010) |
+| 12d | Draw order (SORTENTSTABLE), by the DXF reader's rule; entities whose owner the file no longer has (left by a deleted block or polyline) counted apart, not as left out |
 | 13 | The AutoCAD 2007 (AC1021) container: the file header, page map and section map as Reed-Solomon codewords (the data bytes are taken, the parity is not checked), the 2007 compression, sections reassembled from their pages |
 
 ## The plan to full fidelity
@@ -98,7 +99,7 @@ DraftCraft writes every version itself, and acadrust is gone. What remains:
 
 | Step | What | Shows today as |
 |---|---|---|
-| 12c | What a real file still leaves in the read note: the solid modeler's binary description (2004 to 2010) of 3DSOLID, REGION and BODY, and the solids' history objects (ACSH_ types; the 2013-and-later data store, ACDSDATA, is read and written: `crates/dwg/src/datastore.rs`); dynamic-block objects (the evaluation graph, parameters, actions and grips); MESH and SHAPE; draw order (SORTENTSTABLE); MATERIAL, VISUALSTYLE and the section and detail view styles before 2013; CELLSTYLEMAP, TABLECONTENT and TABLEGEOMETRY; an entity's plot style | Named in the read note of the file, by type; four io tests fail on them (`acis_data_store` × 2, `dynblock_read` × 2) |
+| 12c | What a real file still leaves in the read note: the solid modeler's binary description (2004 to 2010) of 3DSOLID, REGION and BODY, and the solids' history objects (ACSH_ types; the 2013-and-later data store, ACDSDATA, is read and written: `crates/dwg/src/datastore.rs`); dynamic-block objects (the evaluation graph, parameters, actions and grips); MESH and SHAPE; MATERIAL other than AutoCAD's defaults, VISUALSTYLE and the section and detail view styles before 2013; CELLSTYLEMAP, TABLECONTENT and TABLEGEOMETRY; an entity's plot style | Named in the read note of the file, by type; four io tests fail on them (`acis_data_store` × 2, `dynblock_read` × 2) |
 | 14 | The switch-over: the direct reader as the default, the old paths removed | done |
 | 15–16 | DraftCraft's own DWG writer (objects, sections and container, a read-back check on every save) | done |
 | 17 | The other save versions: 2000, 2004, 2007, 2010, 2013 | done |
@@ -111,15 +112,17 @@ with its partial and leader flags in `DimMarks`, a jogged radius `DimKind::Radiu
 `DimMarks::jogged`. Their DWG fields are pinned by
 `arc_length_and_jogged_radius_dimensions_are_laid_out_as_autocad_writes_them`.
 
-Not yet confirmed against a file AutoCAD saved (an AutoCAD drawing with them would settle each):
+Not yet confirmed against a file AutoCAD saved (an AutoCAD drawing with them would settle each;
+`docs/dwg-fidelity.md` maps a corpus of real drawings against this list):
 
 - A LEADER's annotation height and width are read up to 2007 only, as acadrust reads and writes
   them (BlackCAD, which reads them in every version, can't decode 2010-and-later leaders: its own
   check fails, which agrees).
 - A multiline style element's linetype before 2018 is an index into the linetype table's order
   (0x7FFF ByLayer, 0x7FFE ByBlock), as acadrust reads it.
-- A hatch's elliptic edge: DWG stores ellipse parameters, DXF (by acadrust) circular angles, and
-  DraftCraft's DXF reader takes them as parameters; the two agree only when the edge ends on an axis.
+- A hatch's elliptic edge in DXF: DXF (by acadrust) stores circular angles, and DraftCraft's DXF
+  reader takes them as parameters; the two agree only when the edge ends on an axis. (DWG stores
+  ellipse parameters: confirmed on 27 loops of AutoCAD's files, `docs/dwg-fidelity.md`.)
 - A diameter dimension stores point 15 before point 10 (acadrust agrees; BlackCAD swaps them).
 
 ## Tests
