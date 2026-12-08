@@ -118,8 +118,10 @@ changed since `df659744`**, never their file as a whole.
 Build in `xtask` (std plus `serde_json`, shelling out to `git` like the rest of xtask), as designed in
 `docs/upstream-sync-plan.md` 3.1 and `mechanics.md` 4. This session needs at least:
 
-- `rules`: load `docs/upstream-sync/rules.toml` (create it with section 3's rules, protected strings,
-  path classes, the deny list `acadrust`, `craft-dwg`, `craft_dxf`, `craft_dwg`).
+- `rules`: load and check `docs/upstream-sync/rules.json` (section 3's rules, protected strings, the
+  forbidden names, the deny list `acadrust`, `craft_dxf`, `craft_dwg`, `craft-dxf`, `craft-dwg`, the flag
+  list, areas, the ownership list, watermarks). JSON because xtask already reads it with `serde_json`; a
+  TOML parser would be a new dependency.
 - `vendor <sha>`: brand-rewritten snapshot of an upstream commit (blobs and paths), written with
   `hash-object`/`update-index --index-info`/`write-tree`/`commit-tree` onto a local, never-merged
   `vendor/cadcraft` ref. Never touches the work tree or `main`.
@@ -127,21 +129,42 @@ Build in `xtask` (std plus `serde_json`, shelling out to `git` like the rest of 
   `git merge-file -p --diff3 OURS BASE THEIRS` where BASE and THEIRS are the rewritten snapshots. Write
   results onto a `sync/model-<feature>-<date>` branch only. Print a table: clean / conflict / ours-only
   (kept) / theirs-only (new file, needs review) / deleted upstream (never delete ours automatically).
-- `ownership`: a list of **ours-only paths** the merge never writes, even when clean. Start with:
-  `crates/doc/src/entity/solid3d.rs`, `entity/transform3.rs`, `entity/helix.rs` if ours, `visual_style.rs`,
-  `dynblock/author*`, `crates/solid/**`, `crates/dstv/**`, `crates/dwg/**`, `crates/dxf/**`,
-  `crates/io/src/dwg/**`, `crates/io/src/nc1.rs`, `crates/io/src/acis*`, everything under `ui-egui`
-  (out of this track). Extend it whenever you find another ours-only file; never shrink it without the
-  owner.
+- `owned` (in `rules.json`): **ours-only paths** the merge never writes, even when clean. The model files
+  only we have are `crates/doc/src/dynblock/author.rs`, `entity/solid3d.rs`, `entity/transform3.rs`,
+  `visual_style.rs` and `crates/geom/src/bezier.rs` (`helix.rs` exists on both sides); also
+  `crates/solid/**`, `crates/dstv/**`, `crates/dwg/**`, `crates/dxf/**`, `crates/io/src/dwg/**`,
+  `crates/io/src/nc1.rs`, `crates/io/src/acis*`, and `crates/ui-egui/**` (out of this track). Extend it
+  whenever you find another ours-only file; never shrink it without the owner.
 - `ledger`: append rows to `docs/upstream-sync/ledger.tsv`
   (`upstream_sha, date, area, class, disposition, our_pr, reason`; dispositions
   `PULLED|ADAPTED|SKIPPED|DEFERRED`; reason codes from the sync plan).
-- `check` (wired into `cargo xtask ci`): the ledger parses, watermark SHAs are well formed, no conflict
-  markers (`<<<<<<<`, `|||||||`, `>>>>>>>`) anywhere in the tree, and the rename search in section 3
-  finds nothing unprotected.
+- `commits --to <target>`: upstream's commits in the area since the watermark, each marked `open` or
+  `ledger`.
+- `check` (a `cargo xtask ci` step): the rules and the ledger parse, watermark SHAs are well formed, no
+  conflict markers (`<<<<<<<`, `|||||||`, `>>>>>>>`) anywhere in the tree, and no forbidden name is left
+  in `crates/` or `apps/` outside protected strings. (`packaging/` and the xtask family checks name
+  CADCraft's identity on purpose and are not scanned.)
+
+The merge marks a change that brings in a denied name `DENIED` and writes nothing; a change that adds a
+flagged phrase (`measured in AutoCAD`, `accoreconsole`, `Additional Tools`) is reported for review (D1,
+D6). Upstream checkout: `--upstream DIR`, `$DRAFTCRAFT_UPSTREAM_DIR`, or `../cadcraft`; its origin must
+be `storytold/cadcraft`.
 
 T0 lands with unit tests of the rewrite (each rule, each protected string, a path rename) and of the
 merge table on a tiny synthetic three-file example. No model change in T0.
+
+### 4.1.1 The first dry run (T0, 2026-12-08)
+
+`cargo xtask upstream-sync merge --to 8fc84a70` over `crates/doc crates/geom`, with 190 upstream commits
+in range: 17 files unchanged upstream, 20 clean, 2 already in, 2 new (`entity/proxy.rs`,
+`entity/xdata.rs`), 1 added on both sides (`names.rs`, taken earlier by hand), 15 with conflicts
+(`anno.rs` 3, `dynblock/apply.rs` 8, `dynblock/reference.rs` 2, `entity.rs` 2, `entity/common.rs` 2,
+`entity/region.rs` 2, `extents.rs` 4, `foreign.rs` 2, `lib.rs` 7, `tests.rs` 1, `geom/nurbs.rs` 6,
+`geom/region.rs` 1, `geom/spline.rs` 1, `geom/spline/tests.rs` 1, `geom/spline_fit.rs` 1), and 3 denied
+because their change uses `craft_dxf`/`craft-dxf` (`crates/doc/Cargo.toml`, `library/files.rs`,
+`tables.rs`): those abilities (layout flags, plot settings, library files) are ported by hand. The
+`accoreconsole` flag appears in `geom/spline_fit.rs` and `geom/tests.rs` (D1).
+A clean file is not yet a taken file: every merge result goes through 4.2, feature by feature.
 
 ### 4.2 Per feature PR (M1..M7)
 
@@ -214,7 +237,7 @@ merge table on a tiny synthetic three-file example. No model change in T0.
 
 - Branch per PR from the latest `main` (or stacked on the previous open sync PR so they merge in order);
   name `claude/upstream-model-<feature>`; if the environment allows only one branch, use that one and
-  open the PRs one at a time.
+  open the PRs one at a time. Never run `merge --write` on `main` or `3D` (the tool refuses).
 - Title `Upstream sync (model): <feature> cadcraft@df659744..<target>`; draft PRs; the owner merges.
 - PR body: what the feature does for users; the upstream commits taken, adapted and skipped (with why);
   the name map (their type → ours); the conflicts and how each went our way; proof from step 4.2.8; the

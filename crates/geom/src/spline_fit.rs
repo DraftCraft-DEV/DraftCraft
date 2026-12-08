@@ -3,7 +3,7 @@
 //! method offers them. Construction follows the textbook global interpolation and approximation
 //! schemes (Piegl & Tiller, *The NURBS Book*, ch. 9).
 
-// Adapted from storytold/cadcraft's AutoCAD fit (MIT OR Apache-2.0, "ArtCraft Team and the CADCraft contributors"):
+// Adapted from the AutoCAD fit in storytold/cadcraft@0f7940a9 (MIT OR Apache-2.0, "ArtCraft Team and the CADCraft contributors"):
 // changed for DraftCraft; see ATTRIBUTION.md, "Ported code", and NOTICE.
 
 use serde::{Deserialize, Serialize};

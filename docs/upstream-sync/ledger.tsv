@@ -1,0 +1,6 @@
+# Upstream ledger: every storytold/cadcraft commit we took, adapted, skipped or deferred
+# (docs/upstream-sync/model-sync-session.md; checked by `cargo xtask upstream-sync check`).
+# One row per commit, or a range a..b for a slice taken whole. Columns are tab-separated.
+# disposition: PULLED | ADAPTED | SKIPPED | DEFERRED; our_pr: #N or -.
+# Fork base: df659744 (2026-11-05). Work taken before this ledger is listed in docs/upstream-sync-plan.md.
+upstream_sha	date	area	class	disposition	our_pr	reason
