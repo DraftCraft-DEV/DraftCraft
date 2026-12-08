@@ -18,3 +18,4 @@ fefb9737	2026-11-11	model	style	PULLED	-	already in: the merge finds its change 
 2ac6d98d	2026-11-11	model	style	SKIPPED	-	upstream lint churn; our code keeps its own form
 ff2163dd	2026-11-11	model	style	SKIPPED	-	upstream review churn; nothing for us
 64f70796	2026-11-11	model	test	SKIPPED	-	upstream test style churn; nothing for us
+81ec2264	2026-11-28	model	fix	ADAPTED	-	HATCH by internal point keeps arcs; merged with the sync tool; our boundary_near, HatchLoop.edges and graph builder kept; its 9 tests ported (8 failed here before)

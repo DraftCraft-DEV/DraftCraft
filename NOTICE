@@ -295,6 +295,17 @@ Licensed under the MIT License or the Apache License, Version 2.0, at your optio
 
 DraftCraft has changed this code; see ATTRIBUTION.md, "Ported code".
 
+Hatch boundaries that keep their arcs (ported from CADCraft)
+============================================================
+
+crates/engine/src/cmd/hatch/arcs.rs and the related parts of the hatch, region and render code
+come from storytold/cadcraft@81ec2264 (https://github.com/storytold/cadcraft):
+
+Copyright (c) 2026 ArtCraft Team and the CADCraft contributors.
+Licensed under the MIT License or the Apache License, Version 2.0, at your option (LICENSE-MIT, LICENSE-APACHE).
+
+DraftCraft has changed this code; see ATTRIBUTION.md, "Ported code".
+
 Fit-point splines (ported from CADCraft)
 ========================================
 

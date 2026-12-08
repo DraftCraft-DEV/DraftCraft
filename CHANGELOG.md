@@ -12,6 +12,8 @@ How to write it (see AGENTS.md):
 ## Unreleased
 
 ### Fixed
+- HATCH by picking an internal point keeps the arcs of its boundary: a hatch in a circle is two half circles, not 100 short lines, so AREA and the pattern origin are exact. BOUNDARY keeps the arcs too, and an associative hatch keeps them when its objects move.
+- One hatch picked both inside a shape and around it fills both, and AREA on a hatch measures what is filled, also where an island touches the outer boundary.
 - Splines with sharp corners (a knot repeated as many times as the degree, as in a rectangle drawn as one spline) are drawn with their corners sharp, no longer cut off or rounded.
 
 ## 3.1.1
