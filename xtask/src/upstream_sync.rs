@@ -738,18 +738,19 @@ fn vendor(root: &Path, rules: &Rules, opts: &Opts) -> Result<(), String> {
 fn check(root: &Path, rules: &Rules) -> Result<(), String> {
     let mut problems = Vec::new();
     let rows = ledger(root)?;
-    // Conflict markers anywhere in tracked text files.
+    // Conflict markers anywhere in text files, new ones not yet added included (`--untracked`
+    // still skips ignored paths such as `target/`): the gate runs before the commit that adds them.
     let markers = Command::new("git")
         .arg("-C")
         .arg(root)
-        .args(["grep", "-n", "-I", "-E", r"^(<<<<<<<|>>>>>>>|\|\|\|\|\|\|\|)( |$)"])
+        .args(["grep", "--untracked", "-n", "-I", "-E", r"^(<<<<<<<|>>>>>>>|\|\|\|\|\|\|\|)( |$)"])
         .output()
         .map_err(|e| format!("git grep: {e}"))?;
     for line in String::from_utf8_lossy(&markers.stdout).lines() {
         problems.push(format!("conflict marker: {line}"));
     }
     // Upstream's names left in our code, outside protected strings.
-    let mut args = vec!["grep".to_string(), "-n".into(), "-I".into(), "-i".into(), "-F".into()];
+    let mut args = vec!["grep".to_string(), "--untracked".into(), "-n".into(), "-I".into(), "-i".into(), "-F".into()];
     for f in &rules.forbidden {
         args.push("-e".into());
         args.push(f.clone());
