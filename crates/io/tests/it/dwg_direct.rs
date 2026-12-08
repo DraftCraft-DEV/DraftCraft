@@ -478,6 +478,8 @@ fn attributes_drawing() -> draftcraft_doc::Drawing {
         style: "Standard".into(),
         halign,
         valign: VAlign::Baseline,
+        backwards: false,
+        upside_down: false,
     };
     let attrib = |tag: &str, x: f64| Attrib {
         tag: tag.into(),
@@ -855,6 +857,8 @@ fn annotation_drawing() -> draftcraft_doc::Drawing {
             style: "Standard".into(),
             halign: HAlign::Left,
             valign: VAlign::Baseline,
+            backwards: false,
+            upside_down: false,
         },
         invisible: false,
         constant: false,
@@ -887,6 +891,7 @@ fn annotation_drawing() -> draftcraft_doc::Drawing {
         line_spacing: 1.0,
         line_spacing_exact: false,
         columns: None,
+        background: None,
     };
     let ml = |leaders: Vec<Vec<Vec3>>, landing: Vec3, text: Option<MText>| MLeader {
         leaders,

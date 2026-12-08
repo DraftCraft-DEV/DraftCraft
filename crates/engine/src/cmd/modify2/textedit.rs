@@ -25,6 +25,7 @@ fn in_place(k: &EntityKind) -> Option<(draftcraft_doc::MText, bool)> {
         line_spacing: 1.0,
         line_spacing_exact: false,
         columns: None,
+        background: None,
     };
     match k {
         EntityKind::MText(t) => Some((t.clone(), false)),

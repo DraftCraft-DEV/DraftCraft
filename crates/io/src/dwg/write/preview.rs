@@ -111,6 +111,8 @@ mod tests {
             style: "Standard".into(),
             halign: HAlign::Left,
             valign: VAlign::Baseline,
+            backwards: false,
+            upside_down: false,
         };
         let _ = d.add(&Space::Model, Common::default(), EntityKind::Text(text));
         let t = std::time::Instant::now();

@@ -37,6 +37,8 @@ fn drawing(n: usize) -> Drawing {
                 style: "Standard".into(),
                 halign: HAlign::Left,
                 valign: VAlign::Baseline,
+                backwards: false,
+                upside_down: false,
             }),
         };
         let _ = d.add(&Space::Model, Common::default(), kind);
