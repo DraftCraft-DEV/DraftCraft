@@ -40,8 +40,8 @@ fn ext(p: &Path) -> String {
 fn strings(b: &[u8]) -> Vec<String> {
     let mut out = Vec::new();
     let mut cur = String::new();
-    for pair in b.chunks_exact(2) {
-        let c = u16::from_le_bytes([pair[0], pair[1]]);
+    for &pair in b.as_chunks::<2>().0 {
+        let c = u16::from_le_bytes(pair);
         match char::from_u32(u32::from(c)) {
             Some(ch) if (' '..='~').contains(&ch) => cur.push(ch),
             _ => {
