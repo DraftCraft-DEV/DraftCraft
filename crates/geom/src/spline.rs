@@ -164,11 +164,51 @@ impl Spline {
         if wsum.abs() > 1e-300 { p / wsum } else { p }
     }
 
+    /// Points along the curve, each knot span sampled on its own grid with its ends included, so
+    /// a corner at a repeated knot (C0 where the multiplicity reaches the degree) is a vertex of
+    /// the result, and no two consecutive points are the same where knots lie a float apart.
+    /// Ported from storytold/cadcraft@7007b3ee, @8c980786 and @6eb4096e (MIT OR Apache-2.0,
+    /// "ArtCraft Team and the CADCraft contributors"), changed: saturating arithmetic.
     pub fn tessellate(&self, tol: f64) -> Vec<Vec2> {
         if !self.is_valid() {
             return self.control.clone();
         }
-        self.samples(self.sample_count(tol)).collect()
+        let spans: Vec<(f64, f64, usize)> = self
+            .indexed_knot_spans()
+            .take(MAX_SAMPLES + 1)
+            .map(|(j, a, b)| {
+                let length: f64 = self
+                    .control
+                    .get(j..=j.saturating_add(self.degree))
+                    .unwrap_or(&[])
+                    .windows(2)
+                    .filter_map(|w| w.first().zip(w.get(1)).map(|(a, b)| a.dist(*b)))
+                    .sum();
+                (a, b, self.segments_for(length / tol.max(1e-9)).max(1))
+            })
+            .collect();
+        if spans.is_empty() || spans.len() > MAX_SAMPLES {
+            return self.samples(self.sample_count(tol).max(1)).collect();
+        }
+        // Each span gets the samples its own control polygon calls for when they fit. If their
+        // sum exceeds the global cap, one segment is reserved for each and the rest is shared in
+        // proportion to the remaining per-span requests.
+        let requested = spans.iter().fold(0usize, |sum, s| sum.saturating_add(s.2));
+        let base = spans.len();
+        let requested_extra = requested.saturating_sub(base);
+        let extra = requested_extra.min(MAX_SAMPLES.saturating_sub(base));
+        let (lo, hi) = self.domain();
+        let mut out = Vec::with_capacity(base + extra + 1);
+        let (mut acc, mut used) = (0usize, 0usize);
+        for (a, b, wanted) in spans {
+            acc = acc.saturating_add(wanted - 1);
+            let upto = extra.saturating_mul(acc).checked_div(requested_extra).map_or(0, |u| u.min(extra));
+            let seg = 1 + upto.saturating_sub(used);
+            used = used.max(upto);
+            out.extend(span_samples(a, b, seg).map(|t| self.eval_valid(t, lo, hi)));
+        }
+        out.push(self.eval_valid(hi, lo, hi));
+        out
     }
 
     /// How many segments a tessellation at `tol` takes: the control-polygon length guides it,
@@ -297,7 +337,7 @@ impl Spline {
             let upto = if shared { (n as f64 * (acc / total).min(1.0)) as usize } else { 0 };
             let seg = 1 + upto.saturating_sub(used);
             used = used.max(upto);
-            out.extend((0..seg).map(|i| self.eval_valid(a + (b - a) * i as f64 / seg as f64, lo, hi)));
+            out.extend(span_samples(a, b, seg).map(|t| self.eval_valid(t, lo, hi)));
         }
         out.push(self.eval_valid(hi, lo, hi));
         out
@@ -332,6 +372,23 @@ impl Spline {
         let knots = self.knots.get(self.degree..=self.control.len()).unwrap_or(&[]);
         knots.windows(2).enumerate().filter_map(|(j, w)| w.first().zip(w.get(1)).map(|(a, b)| (j, *a, *b)).filter(|(_, a, b)| b > a))
     }
+}
+
+/// The parameters of `seg` even steps over the span `[a, b)`: `a` first, then each step that lies
+/// strictly after the last one taken and before `b`. Where `a` and `b` are a float or two apart a
+/// step rounds onto one of them; it is skipped, so the polyline gets no repeated point
+/// (storytold/cadcraft@6eb4096e).
+#[expect(clippy::cast_precision_loss, reason = "Callers cap segment counts at MAX_SAMPLES (4000), so every step is exact as f64.")]
+fn span_samples(a: f64, b: f64, seg: usize) -> impl Iterator<Item = f64> {
+    let divisor = seg.max(1) as f64;
+    let mut previous = a;
+    std::iter::once(a).chain((1..seg).filter_map(move |i| {
+        let t = a + (b - a) * i as f64 / divisor;
+        (t > previous && t < b).then(|| {
+            previous = t;
+            t
+        })
+    }))
 }
 
 /// Most segments `tessellate` and `bounds` evaluate for one spline (#268: a high degree on many

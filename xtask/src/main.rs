@@ -10,6 +10,7 @@ mod layers;
 mod packaging;
 mod parity;
 mod stats;
+mod upstream_sync;
 mod version;
 mod web_fonts;
 
@@ -28,7 +29,8 @@ commands:
   wasm            cargo check --target wasm32-unknown-unknown for the wasm-safe crates
   test            cargo nextest run (cargo test without nextest) plus the doctests
   i18n            print the strings each interface language shows in English (never fails)
-  ci [--solids]   fmt --check, clippy -D warnings, test, i18n, assets, layers, wasm (stops at first failure);
+  ci [--solids]   fmt --check, clippy -D warnings, test, i18n, assets, layers, upstream-sync check, wasm
+                  (stops at first failure);
                   --solids: clippy and test with the 3D solids feature on, and the kernel's wasm check
   corpus [DIR] [--out DIR] [--keep-saved] [--same-format]
                   open -> save -> reopen every DXF/DWG of a real-file corpus (DIR, default
@@ -39,6 +41,10 @@ commands:
   web-fonts <craft-fonts checkout> <site dir>
                   copy the interface fonts the web build downloads on demand into <site>/fonts
                   and list them in <site>/index.html (the web deploy runs it after trunk build)
+  upstream-sync <rules|rename|commits|merge|vendor|check> [--upstream DIR] [--from SHA] [--to SHA]
+                  [--area model] [--path P]... [--write] [--json FILE] [--all]
+                  bring CADCraft's changes since the fork in as a three-way merge onto ours
+                  (docs/upstream-sync/model-sync-session.md; rules in docs/upstream-sync/rules.json)
   ico <out.ico> <in.png>...
                   pack square PNGs (<= 256 px) into a Windows .ico (see packaging/icons.sh)
 ";
@@ -58,6 +64,7 @@ fn main() -> ExitCode {
         Some("stats") => stats::run(&root(), rest.contains(&"--exact")),
         Some("parity") => parity::run(&root()),
         Some("ico") => ico::run(&rest),
+        Some("upstream-sync") => upstream_sync::run(&root(), &rest),
         Some("web-fonts") => web_fonts::run(&rest),
         Some("version") => version::run(&root(), &rest),
         Some("-h" | "--help" | "help") | None => {
@@ -232,6 +239,7 @@ fn cmd_ci(solids: bool) -> Result<(), String> {
         ("i18n", Box::new(cmd_i18n)),
         ("assets", Box::new(|| assets::run(&root()))),
         ("layers", Box::new(cmd_layers)),
+        ("upstream-sync", Box::new(|| upstream_sync::ci_check(&root()))),
         ("wasm", Box::new(cmd_wasm)),
     ];
     if solids {
