@@ -1,0 +1,20 @@
+# Upstream ledger: every storytold/cadcraft commit we took, adapted, skipped or deferred
+# (docs/upstream-sync/model-sync-session.md; checked by `cargo xtask upstream-sync check`).
+# One row per commit, or a range a..b for a slice taken whole. Columns are tab-separated.
+# disposition: PULLED | ADAPTED | SKIPPED | DEFERRED; our_pr: #N or -.
+# Fork base: df659744 (2026-11-05). Work taken before this ledger is listed in docs/upstream-sync-plan.md.
+upstream_sha	date	area	class	disposition	our_pr	reason
+7007b3ee	2026-11-11	model	fix	ADAPTED	#157	Spline::tessellate samples each knot span, in its final form at 8c980786; saturating arithmetic; its tests ported
+6eb4096e	2026-12-04	model	fix	ADAPTED	#157	the duplicate-sample guard is a shared helper, used by our tessellate_spans too; its test ported for both
+fcf353c7	2026-11-28	model	fix	SKIPPED	#157	ours does it better: a 1e-14 full-turn tolerance makes an ellipse or arc ending at 2pi written to ten decimals a sliver; guarded by an_end_angle_written_as_two_pi_to_ten_decimals_is_a_full_turn
+db961ff2	2026-11-29	model	fix	PULLED	-	already in (geom part): the merge finds its change here
+fc838dce	2026-11-16	model	fix	PULLED	-	already in: the merge finds its change here
+a1142566	2026-11-16	model	fix	PULLED	-	already in: the merge finds its change here
+95fdf8d1	2026-11-10	model	fix	PULLED	-	already in (geom part): the merge finds its change here
+7804e94e	2026-11-10	model	fix	PULLED	-	already in: the merge finds its change here
+8178e578	2026-11-03	model	fix	PULLED	-	already in: the merge finds its change here
+98b47c19	2026-10-28	model	perf	PULLED	-	already in: the banded solver came with the SPLINE fit port (a3d31bbc)
+fefb9737	2026-11-11	model	style	PULLED	-	already in: the merge finds its change here
+2ac6d98d	2026-11-11	model	style	SKIPPED	-	upstream lint churn; our code keeps its own form
+ff2163dd	2026-11-11	model	style	SKIPPED	-	upstream review churn; nothing for us
+64f70796	2026-11-11	model	test	SKIPPED	-	upstream test style churn; nothing for us

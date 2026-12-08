@@ -219,11 +219,12 @@ fn bounds_keep_their_cap_over_huge_knot_spans() {
 fn tessellate_spans_measures_narrow_knot_spans() {
     // A degree-1 spline is its control polygon: the triangle (0,0) (1,0) (0,1), though two of its
     // three spans are a billionth of the domain. One grid over the domain steps over them and
-    // sees no area; spread over the spans, the corners are there.
+    // sees no area; spread over the spans, the corners are there. `tessellate` samples each span
+    // on its own grid too (storytold/cadcraft@7007b3ee), so it sees them as well.
     let control = vec![Vec2::ZERO, Vec2::new(1.0, 0.0), Vec2::new(0.0, 1.0), Vec2::ZERO];
     let s = Spline { degree: 1, knots: vec![0.0, 0.0, 1e-9, 2e-9, 1.0, 1.0], control, ..Spline::default() };
     assert!(s.is_valid());
-    assert!(crate::shoelace(&s.tessellate(1e-3)).abs() < 1e-6);
+    assert!((crate::shoelace(&s.tessellate(1e-3)).abs() - 0.5).abs() < 1e-12);
     let pts = s.tessellate_spans(1e-3);
     assert!(pts.iter().any(|p| p.near(Vec2::new(1.0, 0.0), 1e-12)), "{pts:?}");
     assert!((crate::shoelace(&pts).abs() - 0.5).abs() < 1e-12);
@@ -635,4 +636,88 @@ fn only_repeated_control_points_are_copies() {
     assert!(first_again.is_valid() && first_again.wraps());
     assert_eq!(first_again.distinct_controls(), first_again.control.len());
     assert_eq!(first_again.control_copies(0), [0]);
+}
+
+/// Two knots one float apart: a sample that rounds onto the next knot was a duplicate point,
+/// and the span's own start could be lost (ported from storytold/cadcraft@6eb4096e).
+#[test]
+fn tessellation_keeps_adjacent_knot_spans_without_duplicate_samples() {
+    let a = 0.5_f64;
+    let b = f64::from_bits(a.to_bits() + 1);
+    let control = vec![Vec2::new(0.0, 0.0), Vec2::new(1.0, 0.0), Vec2::new(1.0, 1.0), Vec2::new(2.0, 1.0)];
+    let spline = Spline { degree: 1, knots: vec![0.0, 0.0, a, b, 1.0, 1.0], control: control.clone(), ..Spline::default() };
+    for points in [spline.tessellate(0.1), spline.tessellate_spans(0.1), spline.tessellate_spans(1e-9)] {
+        assert!(points.windows(2).all(|w| w.first() != w.get(1)), "duplicate samples: {points:?}");
+        for corner in &control {
+            assert!(points.contains(corner), "missing span boundary {corner:?}: {points:?}");
+        }
+    }
+}
+
+/// A 20 × 12 rectangle as one closed cubic with triple internal knots at irrational
+/// parameters: every corner is a C0 knot no uniform parameter grid hits
+/// (ported from storytold/cadcraft@7007b3ee).
+fn rectangle(scale: f64) -> Spline {
+    let (a, b, c) = (2f64.sqrt() / 100.0, 3f64.sqrt() / 50.0, 5f64.sqrt() / 40.0);
+    let mut knots = vec![0.0; 4];
+    for k in [a, b, c] {
+        knots.extend([k; 3]);
+    }
+    knots.extend([1.0; 4]);
+    let pts = [
+        (0.0, 0.0),
+        (20.0 / 3.0, 0.0),
+        (40.0 / 3.0, 0.0),
+        (20.0, 0.0),
+        (20.0, 4.0),
+        (20.0, 8.0),
+        (20.0, 12.0),
+        (40.0 / 3.0, 12.0),
+        (20.0 / 3.0, 12.0),
+        (0.0, 12.0),
+        (0.0, 8.0),
+        (0.0, 4.0),
+        (0.0, 0.0),
+    ];
+    let control = pts.iter().map(|&(x, y)| Vec2::new(x * scale, y * scale)).collect();
+    Spline { degree: 3, knots, control, weights: vec![1.0; 13], closed: true, ..Spline::default() }
+}
+
+#[test]
+fn tessellation_keeps_repeated_knot_corners() {
+    for scale in [1.0, 1000.0] {
+        let s = rectangle(scale);
+        assert!(s.is_valid());
+        let corners = [(0.0, 0.0), (20.0, 0.0), (20.0, 12.0), (0.0, 12.0)].map(|(x, y)| Vec2::new(x * scale, y * scale));
+        for tol in [0.1, 0.01, 0.001, 1e-6] {
+            let pts = s.tessellate(tol * scale);
+            assert!(pts.len() <= MAX_SAMPLES + 1, "{} points", pts.len());
+            for c in corners {
+                let near = pts.iter().map(|p| p.dist(c)).fold(f64::INFINITY, f64::min);
+                assert!(near <= 1e-9 * scale, "corner {c:?} missing at tol {tol}, nearest vertex {near}");
+            }
+            assert!(pts.windows(2).all(|w| w.first() != w.get(1)), "zero-length join at tol {tol}");
+        }
+    }
+}
+
+/// A quarter circle as a rational quadratic Bézier: per-span sampling keeps the chord sag within
+/// the tolerance (ported from storytold/cadcraft@7007b3ee).
+#[test]
+fn tessellation_of_a_smooth_rational_span_stays_within_tolerance() {
+    let h = std::f64::consts::FRAC_1_SQRT_2;
+    let s = Spline {
+        degree: 2,
+        knots: vec![0.0, 0.0, 0.0, 1.0, 1.0, 1.0],
+        control: vec![Vec2::new(10.0, 0.0), Vec2::new(10.0, 10.0), Vec2::new(0.0, 10.0)],
+        weights: vec![1.0, h, 1.0],
+        ..Spline::default()
+    };
+    for tol in [0.1, 0.01, 0.001] {
+        let pts = s.tessellate(tol);
+        for w in pts.windows(2) {
+            let (Some(p), Some(q)) = (w.first(), w.get(1)) else { continue };
+            assert!(10.0 - ((*p + *q) * 0.5).dist(Vec2::ZERO) <= tol, "chord sag over {tol}");
+        }
+    }
 }

@@ -376,3 +376,16 @@ fn open_polyline_centroid_ignores_last_bulge() {
     let after = pl.centroid().unwrap();
     assert!(before.near(after, 1e-9), "{before:?} -> {after:?}");
 }
+
+/// An end angle written as 2π to ten or twelve decimals (6.2831853072, as DXF and DWG files
+/// carry it) is a full turn, not a sliver: the ellipse and arc readers count on it. Upstream's
+/// storytold/cadcraft@fcf353c7 narrowed this tolerance to 1e-14 and was not taken for that reason
+/// (docs/upstream-sync/ledger.tsv).
+#[test]
+#[expect(clippy::approx_constant, reason = "The test is about 2π as files round it, so the rounded literals are the point.")]
+fn an_end_angle_written_as_two_pi_to_ten_decimals_is_a_full_turn() {
+    for end in [6.2831853072, 6.283185307180, std::f64::consts::TAU] {
+        assert!((crate::ccw_sweep(0.0, end) - std::f64::consts::TAU).abs() < 1e-12, "{end}");
+    }
+    assert!(crate::ccw_sweep(0.0, 1e-6) < 1e-5, "a real small arc stays small");
+}

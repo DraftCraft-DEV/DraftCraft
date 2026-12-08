@@ -1,0 +1,54 @@
+{
+  "about": "Rules for bringing CADCraft (storytold/cadcraft) changes into DraftCraft: `cargo xtask upstream-sync` reads them. Brief: docs/upstream-sync/model-sync-session.md. Renaming rules from docs/upstream-sync/analysis/mechanics.md 3a (they reproduce our rebrand exactly); applied in order, after the protected strings are set aside.",
+  "upstream": "https://github.com/storytold/cadcraft",
+  "forkBase": "df659744",
+  "watermarks": {
+    "model": "df659744"
+  },
+  "rename": [
+    ["ai.storyteller.cadcraft", "dev.skryx.draftcraft"],
+    ["github.com/storytold/cadcraft", "github.com/DraftCraft-DEV/DraftCraft"],
+    ["ghcr.io/storytold/cadcraft", "ghcr.io/draftcraft-dev/draftcraft"],
+    ["storytold/cadcraft", "DraftCraft-DEV/DraftCraft"],
+    ["CADCRAFT", "DRAFTCRAFT"],
+    ["CADCraft", "DraftCraft"],
+    ["CadCraft", "DraftCraft"],
+    ["Cadcraft", "Draftcraft"],
+    ["cadcraft", "draftcraft"]
+  ],
+  "protected": [
+    "github.com/storytold/cadcraft/commit/",
+    "github.com/storytold/cadcraft/issues/",
+    "github.com/storytold/cadcraft/pull/",
+    "storytold/cadcraft-corpus",
+    "storytold/cadcraft@",
+    "storytold/cadcraft#",
+    "CADCraft contributors",
+    "cadcraft-corpus"
+  ],
+  "forbidden": ["cadcraft", "ai.storyteller"],
+  "deny": ["acadrust", "craft_dxf", "craft_dwg", "craft-dxf", "craft-dwg"],
+  "flag": ["Additional Tools"],
+  "areas": {
+    "model": ["crates/doc", "crates/geom"]
+  },
+  "owned": [
+    "crates/doc/src/dynblock/author.rs",
+    "crates/doc/src/dynblock/author/**",
+    "crates/doc/src/entity/solid3d.rs",
+    "crates/doc/src/entity/solid3d/**",
+    "crates/doc/src/entity/transform3.rs",
+    "crates/doc/src/visual_style.rs",
+    "crates/geom/src/bezier.rs",
+    "crates/solid/**",
+    "crates/dstv/**",
+    "crates/dwg/**",
+    "crates/dxf/**",
+    "crates/io/src/dwg/**",
+    "crates/io/src/dwg.rs",
+    "crates/io/src/nc1.rs",
+    "crates/io/src/acis*",
+    "crates/ui-egui/**"
+  ],
+  "scan": ["crates", "apps"]
+}

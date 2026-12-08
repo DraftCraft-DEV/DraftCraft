@@ -299,7 +299,8 @@ Fit-point splines (ported from CADCraft)
 ========================================
 
 crates/geom/src/spline_fit.rs, spline.rs and nurbs.rs hold AutoCAD-style fit-point splines adapted from CADCraft
-(https://github.com/storytold/cadcraft, as cited in commit a3d31bbc):
+(https://github.com/storytold/cadcraft, as cited in commit a3d31bbc), and spline.rs samples each knot span on its own
+grid as storytold/cadcraft@7007b3ee, 8c980786 and 6eb4096e do:
 
 Copyright (c) 2026 ArtCraft Team and the CADCraft contributors.
 Licensed under the MIT License or the Apache License, Version 2.0, at your option (LICENSE-MIT, LICENSE-APACHE).
