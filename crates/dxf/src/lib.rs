@@ -205,6 +205,29 @@ pub fn parse(bytes: &[u8]) -> Result<Vec<Tag>> {
     parse_with_limit(bytes, max_tags())
 }
 
+/// Lines that end with a carriage return alone (classic Mac OS, and programs that still write it,
+/// some with a few lines ended `\r\n` among them) are lines like any other. In a file where more
+/// lines end that way than with a line feed, every `\r` and `\r\n` becomes `\n`; `None` for
+/// any other file, which is read as it is.
+fn relined_carriage_returns(bytes: &[u8]) -> Option<Vec<u8>> {
+    let feeds = bytes.iter().filter(|&&b| b == b'\n').count();
+    let lone = bytes.windows(2).filter(|w| w.first() == Some(&b'\r') && w.get(1) != Some(&b'\n')).count() + usize::from(bytes.last() == Some(&b'\r'));
+    if lone <= feeds {
+        return None;
+    }
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut it = bytes.iter().peekable();
+    while let Some(&b) = it.next() {
+        if b == b'\r' {
+            it.next_if_eq(&&b'\n');
+            out.push(b'\n');
+        } else {
+            out.push(b);
+        }
+    }
+    Some(out)
+}
+
 /// [`parse`] with an explicit group-code limit. For ASCII DXF the limit is checked up front from
 /// the line count, before the text is decoded or any tag allocated, so an oversized file fails in
 /// milliseconds instead of after it has filled memory.
@@ -212,6 +235,14 @@ pub fn parse_with_limit(bytes: &[u8], max_tags: usize) -> Result<Vec<Tag>> {
     if let Some(body) = bytes.strip_prefix(BINARY_SENTINEL) {
         return parse_binary_with_limit(body, max_tags);
     }
+    let relined;
+    let bytes = match relined_carriage_returns(bytes) {
+        Some(v) => {
+            relined = v;
+            relined.as_slice()
+        }
+        None => bytes,
+    };
     // Count nonblank group-code/value pairs, stopping at EOF just as the parser does.
     let mut lines = bytes.split(|&b| b == b'\n');
     let mut tags = 0;
@@ -749,6 +780,23 @@ pub fn record_slices(tags: &[Tag]) -> Vec<(String, &[Tag])> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A file whose lines end with a carriage return alone (classic Mac OS line endings; files
+    /// like this come from CAM and nesting programs) reads like the same file with line feeds.
+    #[test]
+    fn carriage_return_line_endings_read() {
+        let lf = "  0\nSECTION\n  2\nENTITIES\n  0\nLINE\n  8\n0\n 10\n1.5\n 20\n2\n 11\n3\n 21\n4\n  0\nENDSEC\n  0\nEOF\n";
+        let cr = lf.replace('\n', "\r");
+        let want = parse(lf.as_bytes()).unwrap();
+        assert_eq!(parse(cr.as_bytes()).unwrap(), want);
+        assert_eq!(want.len(), 10);
+        // A text value keeps no stray carriage return, and CR LF files are unchanged.
+        assert_eq!(parse(lf.replace('\n', "\r\n").as_bytes()).unwrap(), want);
+        // A file ended by carriage returns with a few CR LF lines among them, as some programs
+        // write: each is one line end.
+        let mixed = cr.replacen("\rLINE\r", "\rLINE\r\n", 1).replacen("\rEOF\r", "\rEOF\r\n", 1);
+        assert_eq!(parse(mixed.as_bytes()).unwrap(), want);
+    }
 
     #[test]
     fn literal_escape_text_roundtrips() {

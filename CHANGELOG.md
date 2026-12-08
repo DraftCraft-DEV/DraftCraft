@@ -22,6 +22,9 @@ How to write it (see AGENTS.md):
 - SPLINE leaves out a second click on the same point, so the spline gets no kink there, and the preview no longer shows one with the cursor on the last point.
 - SPLINEDIT on a closed spline drawn through fit points: moving its first control point moves the closing point with it, and deleting a control point keeps the spline closed.
 - Splines with sharp corners (a knot repeated as many times as the degree, as in a rectangle drawn as one spline) are drawn with their corners sharp, no longer cut off or rounded.
+- DWG files open with their draw order: objects sent to the back or brought to the front with DRAWORDER are drawn in that order, as they already were from DXF.
+- DXF files whose lines end with a carriage return alone, as some programs write them, open instead of failing with "bad group code".
+- The note on what a DWG file left out no longer counts objects left over from deleted blocks and polylines, which no program shows, as something saving would lose.
 
 ## 3.1.1
 

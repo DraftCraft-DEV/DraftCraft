@@ -374,3 +374,61 @@ pub(super) fn read(file: &DwgFile, objects: &[ObjectRef], tables: &Tables, d: &m
     out.read.extend(objects.iter().filter(|o| o.type_name.ends_with("_CONTROL")).map(|o| o.handle));
     out
 }
+
+/// Most entries of one SORTENTSTABLE that are read: one per entity of its space.
+const MAX_DRAW_ORDER: u32 = 1 << 24;
+
+/// Each SORTENTSTABLE (draw order, set with DRAWORDER): its space's entities put in the order it
+/// draws them, by the DXF reader's rule ([`crate::dxf_read::draw_order`]). The drawing keeps the
+/// order as the order of its entities, as a DXF file read keeps it, so the table itself is read.
+/// A table naming a block record the drawing has no space for (an external reference's) is read
+/// with nothing to sort. The handles of the tables read.
+pub(super) fn draw_order(file: &DwgFile, objects: &[ObjectRef], blocks: &Blocks, d: &mut Drawing, unread: &mut Unread) -> HashSet<u64> {
+    let mut read = HashSet::new();
+    for o in objects.iter().filter(|o| o.type_name == "SORTENTSTABLE") {
+        let Ok((record, order)) = file.read_object(o).and_then(|mut r| sort_entries(&mut r)) else {
+            unread.count("SORTENTSTABLE (not decoded)");
+            continue;
+        };
+        read.insert(o.handle);
+        let Some(rec) = blocks.records.iter().find(|r| r.handle == record) else { continue };
+        match &rec.space {
+            Space::Model => crate::dxf_read::draw_order(&mut d.model, &order),
+            Space::Layout(name) => {
+                if let Some(l) = d.layouts.iter_mut().find(|l| &l.name == name) {
+                    crate::dxf_read::draw_order(&mut l.entities, &order);
+                }
+            }
+            Space::Block(name) => {
+                if let Some(b) = d.blocks.get_mut(name.as_str()) {
+                    crate::dxf_read::draw_order(&mut std::sync::Arc::make_mut(b).entities, &order);
+                }
+            }
+            Space::Xref => {}
+        }
+    }
+    read
+}
+
+/// A SORTENTSTABLE's fields (ODA DWG specification, SORTENTSTABLE): the entry count, each entry's
+/// sort handle in the data, then among the references the block record it orders and each entry's
+/// entity. The block record, and the sort handle of each entity.
+fn sort_entries(r: &mut ObjectReader) -> DwgResult<(u64, HashMap<draftcraft_doc::Handle, u64>)> {
+    let _refs = r.common_refs()?;
+    let n = r.bl()?;
+    if n > MAX_DRAW_ORDER {
+        return Err(draftcraft_dwg::records::Error::format(format!("too many draw order entries: {n}")));
+    }
+    // A sort handle is at least its code-and-length byte.
+    let n = r.count(n, 8, "draw order entry")?;
+    let mut sort = Vec::new();
+    for _ in 0..n {
+        sort.push(r.data_handle()?);
+    }
+    let record = r.reference()?;
+    let mut order = HashMap::new();
+    for k in sort {
+        order.insert(draftcraft_doc::Handle(r.reference()?), k);
+    }
+    Ok((record, order))
+}

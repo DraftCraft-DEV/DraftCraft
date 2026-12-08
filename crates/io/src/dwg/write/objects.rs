@@ -70,6 +70,7 @@ pub(super) fn object(cx: &Cx<'_>, r: &Rec<'_>) -> Option<ObjectWriter> {
         "DIMASSOC" => dim_assoc(cx, r)?,
         "TABLESTYLE" => table_style(cx, r)?,
         "SPATIAL_FILTER" => spatial_filter(cx, r)?,
+        "SORTENTSTABLE" => sort_entries(cx, r)?,
         "VISUALSTYLE"
         | "MATERIAL"
         | "ACDBSECTIONVIEWSTYLE"
@@ -639,6 +640,24 @@ fn table_style_cells(cx: &Cx<'_>, w: &mut ObjectWriter, version: i64, head: Grou
         w.bl(class);
         w.text(name);
     }
+}
+
+/// A SORTENTSTABLE (draw order), as the reader takes it apart: the entry count, each entry's sort
+/// handle in the data, then the block record it orders and each entry's entity among the
+/// references. An entry for an entity the file does not hold is left out.
+fn sort_entries(cx: &Cx<'_>, r: &Rec<'_>) -> Option<ObjectWriter> {
+    let g = r.sub("AcDbSortentsTable");
+    let entries: Vec<(u64, u64)> = g.all(331).zip(g.all(5)).map(|(e, k)| (hex(text(e)), hex(text(k)))).filter(|(e, _)| cx.known(*e) != 0).collect();
+    let mut w = begin(cx, cx.class("SORTENTSTABLE")?, r);
+    w.bl(u32::try_from(entries.len()).ok()?);
+    for (_, k) in &entries {
+        w.inline_handle(0, *k);
+    }
+    w.reference(Ref::SoftPointer, cx.known(g.h(330)));
+    for (e, _) in &entries {
+        w.reference(Ref::SoftPointer, *e);
+    }
+    Some(w)
 }
 
 /// SPATIAL_FILTER: a block reference's clip boundary. Its vertices, the boundary's normal and

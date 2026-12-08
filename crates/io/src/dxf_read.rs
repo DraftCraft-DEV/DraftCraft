@@ -41,6 +41,7 @@ pub(crate) fn layout_limits_of(layout: &[Tag]) -> Option<(Vec2, Vec2)> {
 
 mod dimassoc;
 mod document;
+pub(crate) use document::draw_order;
 mod entities;
 mod hatch;
 mod objects;

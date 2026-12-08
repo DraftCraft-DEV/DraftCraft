@@ -401,20 +401,25 @@ pub(super) fn apply_sortents(
         }
         let Some(name) = brs.get(owner) else { continue };
         let up = name.to_ascii_uppercase();
-        // A sort handle of 0 draws last (ezdxf `reorder`, which notes AutoCAD defines it, undocumented).
-        let key = |e: &Entity| {
-            let k = map.get(&e.handle).copied().unwrap_or(e.handle.0);
-            (k == 0, k)
-        };
         if up == "*MODEL_SPACE" {
-            d.model.sort_by_key(key);
+            draw_order(&mut d.model, map);
         } else if up.starts_with("*PAPER_SPACE") {
             let lname = paper_for.get(&up).map(String::as_str).unwrap_or(first_layout);
             if let Some(l) = d.layouts.iter_mut().find(|l| l.name == lname) {
-                l.entities.sort_by_key(key);
+                draw_order(&mut l.entities, map);
             }
         } else if let Some(b) = d.blocks.get_mut(name.as_str()) {
-            std::sync::Arc::make_mut(b).entities.sort_by_key(key);
+            draw_order(&mut std::sync::Arc::make_mut(b).entities, map);
         }
     }
+}
+
+/// A space's entities in the order a SORTENTSTABLE draws them: an entity it lists by its sort
+/// handle, any other by its own handle. The DXF and DWG readers both apply it.
+pub(crate) fn draw_order(entities: &mut draftcraft_doc::EntityStore, map: &HashMap<Handle, u64>) {
+    // A sort handle of 0 draws last (ezdxf `reorder`, which notes AutoCAD defines it, undocumented).
+    entities.sort_by_key(|e: &Entity| {
+        let k = map.get(&e.handle).copied().unwrap_or(e.handle.0);
+        (k == 0, k)
+    });
 }
