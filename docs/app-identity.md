@@ -37,9 +37,18 @@ pull requests are reviewed.
 | macOS | bundle id (and the document type ids built from it); app name | `macBundleIds` |
 | Linux | desktop-file / Flatpak / Wayland app id; package name (also `/usr/bin/<name>`); MIME package file | `linuxAppIds`, `linuxPackages` |
 | Every system | per-user settings folder; control-channel token file; URL scheme | `settingsFolders`, `controlTokenPrefixes`, `urlSchemes` |
+| Every system | a port the app opens, or points AI agents at, when nobody names one; the server names its setup writes into AI clients' MCP settings | `defaultPorts`, `mcpServerNames` |
+
+DraftCraft and CADCraft open their control channel only on a port the user names (`--control`), so they list
+no `defaultPorts`, and neither writes MCP client settings. SolidCraft and SteelCraft open one by default and
+write `<name>` and `<name>-live` entries: if two apps shared a default port or an entry name, an agent set up
+for one would reach the other, or setting up one would overwrite the other's entry.
 
 Associating the same *file type* (`.dwg`, `.dxf`) with several apps is normal: each app registers its own ProgID
 and the user chooses. Sharing the *app's own name for itself* is not.
+An app's *own design format* (SolidCraft's `.sc`, SteelCraft's `.steel`) is between the two: another app may
+open it, but only as an alternative (Windows "Open with", macOS `LSHandlerRank` `Alternate`, and on Linux not
+in the `.desktop` entry's `MimeType`), so installing it never changes which app a double-click starts.
 
 ## When an app is forked or renamed
 

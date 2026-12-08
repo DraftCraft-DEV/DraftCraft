@@ -98,7 +98,8 @@ mod tests {
 
     /// The first time two apps shared an installer identity, each removed the other (#35).
     /// No identity value may belong to two apps, whatever the kind: upgrade code, component GUID,
-    /// registry key, ProgID, bundle id, Linux id, package, settings folder, token or URL scheme.
+    /// registry key, ProgID, bundle id, Linux id, package, settings folder, token, URL scheme, default
+    /// port or MCP server name.
     #[test]
     fn no_two_family_apps_share_an_identity() {
         let family = family();
