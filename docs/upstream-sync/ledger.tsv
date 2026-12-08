@@ -19,3 +19,16 @@ fefb9737	2026-11-11	model	style	PULLED	-	already in: the merge finds its change 
 ff2163dd	2026-11-11	model	style	SKIPPED	-	upstream review churn; nothing for us
 64f70796	2026-11-11	model	test	SKIPPED	-	upstream test style churn; nothing for us
 81ec2264	2026-11-28	model	fix	ADAPTED	-	HATCH by internal point keeps arcs; merged with the sync tool; our boundary_near, HatchLoop.edges and graph builder kept; its 9 tests ported (8 failed here before)
+93e22557	2026-11-03	model	fix	ADAPTED	-	geometry and DXF already in through the SPLINE fit port (a3d31bbc); SPLINEDIT's control-point edits now ask wraps(), not is_periodic(); its tests ported (the SPLINEDIT one failed here)
+9a6f025c	2026-11-03	model	fix	ADAPTED	-	geometry already in through a3d31bbc; SPLINE leaves out a repeated click, in the preview too; its tests ported (the click one failed here)
+c36cc6af	2026-11-04	model	fix	PULLED	-	already in through a3d31bbc; its engine and DXF tests ported, all pass
+5513565d	2026-11-03	model	fix	PULLED	-	already in through a3d31bbc, test included
+03c8bac6	2026-11-04	model	fix	PULLED	-	already in through a3d31bbc, test included
+fe1c3eee	2026-11-03	model	fix	PULLED	-	already in through a3d31bbc, test included
+67c78743	2026-11-11	model	fix	PULLED	-	already in; its DXF test ported, passes
+1f75a9fb	2026-10-28	model	perf	DEFERRED	-	speed-up with no fault here; for a later speed piece, with a measurement
+08ea23ec	2026-10-28	model	test	DEFERRED	-	goes with 1f75a9fb
+c2175377	2026-10-28	model	perf	DEFERRED	-	speed-up with no fault here (NURBS feeds ACIS and 3D); for a later speed piece, with a measurement
+17888ad5	2026-11-16	model	test	DEFERRED	-	a solver oracle test; with the speed piece
+d77d1b9e	2026-11-07	model	fix	DEFERRED	-	AutoLISP vlax-curve, which DraftCraft does not have yet: a later engine sync
+7a780957	2026-10-17	model	fix	DEFERRED	-	AutoLISP vlax-curve, which DraftCraft does not have yet: a later engine sync
