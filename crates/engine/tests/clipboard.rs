@@ -360,6 +360,8 @@ fn text_entity(d: &mut Drawing, value: &str) -> Entity {
             style: "Standard".into(),
             halign: Default::default(),
             valign: Default::default(),
+            backwards: false,
+            upside_down: false,
         }),
     )
 }

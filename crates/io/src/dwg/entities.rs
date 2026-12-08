@@ -1570,7 +1570,7 @@ fn text(r: &mut ObjectReader) -> DwgResult<Shape> {
 /// and are left out.
 fn text_fields(r: &mut ObjectReader) -> DwgResult<TextFields> {
     let (mut elevation, mut oblique, mut rotation, mut width_factor) = (0.0, 0.0, 0.0, 1.0);
-    let (mut h_align, mut v_align) = (0u16, 0u16);
+    let (mut h_align, mut v_align, mut generation) = (0u16, 0u16, 0u16);
     let (insertion, alignment, height, value, normal, thickness);
     if r.version() <= V::R14 {
         elevation = r.bd()?;
@@ -1583,7 +1583,7 @@ fn text_fields(r: &mut ObjectReader) -> DwgResult<TextFields> {
         height = r.bd()?;
         width_factor = r.bd()?;
         value = r.text()?;
-        let _generation = r.bs()?;
+        generation = r.bs()?;
         h_align = r.bs()?;
         v_align = r.bs()?;
     } else {
@@ -1610,7 +1610,7 @@ fn text_fields(r: &mut ObjectReader) -> DwgResult<TextFields> {
         }
         value = r.text()?;
         if flags & 0x20 == 0 {
-            let _generation = r.bs()?;
+            generation = r.bs()?;
         }
         if flags & 0x40 == 0 {
             h_align = r.bs()?;
@@ -1646,6 +1646,9 @@ fn text_fields(r: &mut ObjectReader) -> DwgResult<TextFields> {
         style: "Standard".into(),
         halign,
         valign,
+        // The generation flags (DXF 71): 2 backwards, 4 upside down.
+        backwards: generation & 2 != 0,
+        upside_down: generation & 4 != 0,
     };
     Ok(TextFields { text: t, align: at(alignment), insert: at(insertion), thickness, normal })
 }

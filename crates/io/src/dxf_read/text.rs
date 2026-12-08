@@ -104,6 +104,12 @@ pub(super) fn mtext_from(tags: &[Tag], c: &Common) -> MText {
 }
 
 pub(super) fn text_from(t: &T) -> Text {
+    // Text generation flags (71: 2 backwards, 4 upside down), from the text's own subclass: an
+    // attribute's 71 after `100 AcDbAttribute` (or `AcDbAttributeDefinition`) is its multiline
+    // flag (2: multiline), not a generation flag.
+    let text_groups =
+        t.0.iter().position(|g| g.code == 100 && g.str().trim().starts_with("AcDbAttribute")).map_or(t.0, |i| t.0.get(..i).unwrap_or(t.0));
+    let generation = T(text_groups).i(71).unwrap_or(0);
     let h = match t.i(72).unwrap_or(0) {
         1 => HAlign::Center,
         2 => HAlign::Right,
@@ -130,6 +136,8 @@ pub(super) fn text_from(t: &T) -> Text {
         style: t.s(7).unwrap_or_else(|| "Standard".into()),
         halign: h,
         valign: v,
+        backwards: generation & 2 != 0,
+        upside_down: generation & 4 != 0,
     };
     let n = Vec3::new(t.fd(210, 0.0), t.fd(220, 0.0), t.fd(230, 1.0));
     if n.z < 0.0 {

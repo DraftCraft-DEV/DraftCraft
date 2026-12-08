@@ -263,6 +263,8 @@ fn a_dwg_save_reports_the_texts_it_shortens() {
             style: "Standard".into(),
             halign: Default::default(),
             valign: Default::default(),
+            backwards: false,
+            upside_down: false,
         })
     };
     let mut d = Drawing::new_imperial();

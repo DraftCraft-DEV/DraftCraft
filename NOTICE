@@ -306,6 +306,17 @@ Licensed under the MIT License or the Apache License, Version 2.0, at your optio
 
 DraftCraft has changed this code; see ATTRIBUTION.md, "Ported code".
 
+TEXT Backwards and Upside down (ported from CADCraft)
+=====================================================
+
+TEXT's own generation flags in crates/doc, crates/io (DXF), crates/render and crates/engine, and
+their tests, come from storytold/cadcraft@c6016720 (https://github.com/storytold/cadcraft):
+
+Copyright (c) 2026 ArtCraft Team and the CADCraft contributors.
+Licensed under the MIT License or the Apache License, Version 2.0, at your option (LICENSE-MIT, LICENSE-APACHE).
+
+DraftCraft has changed this code; see ATTRIBUTION.md, "Ported code".
+
 MTEXT background mask (ported from CADCraft)
 =============================================
 

@@ -284,6 +284,16 @@ fn a_multiline_attribute_is_drawn() {
     assert!(with.bounds.max.y > 53.5 && with.bounds.max.x > 105.0, "{:?}", with.bounds);
 }
 
+/// The 71 in an attribute's own subclass is its multiline flag (2), not TEXT's generation flags:
+/// a multiline attribute is not read as backwards (it was, and saving moved its insertion point).
+#[test]
+fn an_attributes_multiline_flag_is_not_a_generation_flag() {
+    let d = read_dxf(dxf(FIXTURE).as_bytes()).unwrap();
+    let a = &reference(&d).attribs[0];
+    assert!(a.multiline.is_some());
+    assert!(!a.text.backwards && !a.text.upside_down, "{:?}", a.text);
+}
+
 #[test]
 fn multiline_attributes_survive_a_save() {
     let d = read_dxf(dxf(FIXTURE).as_bytes()).unwrap();

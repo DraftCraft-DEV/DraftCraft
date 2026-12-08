@@ -36,8 +36,8 @@ fn text_params(d: &Drawing, t: &draftcraft_doc::Text) -> (draftcraft_fonts::Text
         oblique: t.oblique,
         h,
         v,
-        backwards: ts.backwards,
-        upside_down: ts.upside_down,
+        backwards: t.backwards,
+        upside_down: t.upside_down,
     };
     (style_font(&ts), p)
 }

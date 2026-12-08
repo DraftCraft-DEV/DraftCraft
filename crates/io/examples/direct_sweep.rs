@@ -107,6 +107,8 @@ fn stress_drawing(case: &str, n: usize) -> Drawing {
         style: "Standard".into(),
         halign: HAlign::Left,
         valign: VAlign::Baseline,
+        backwards: false,
+        upside_down: false,
     };
     let mtext = |at: Vec3, contents: String| MText {
         insert: at,

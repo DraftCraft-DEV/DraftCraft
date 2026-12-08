@@ -638,6 +638,8 @@ impl Collector {
             style: "Standard".into(),
             halign: Default::default(),
             valign: Default::default(),
+            backwards: false,
+            upside_down: false,
         };
         self.push(EntityKind::Text(text), run.color, 0.0, ShapeClass::Text);
     }
