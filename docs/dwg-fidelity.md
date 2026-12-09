@@ -156,11 +156,12 @@ Every solid in the corpus stores its modeler data in the 2013-and-later data sto
 reader keeps the bytes and writes them back; with it, the kernel translated every body it was
 given but one solid of one assembly, and computed faces and volume.
 
-One 2018 file (no AppInfo; AutoCAD Mechanical linetypes) has 5 solids of which 3 fail to decode:
-two "BITLONG code 11 is unused", one "truncated". Its exact DXF twin has the same groups for all
-five, and all five records are 37 bytes: the decoder misreads a field common to all, or these
-solids are of a kind (by reference into the data store with a flag the reader does not test) the
-decoder does not know.
+Two files (one of 2018 with AutoCAD Mechanical linetypes, one assembly) hold 11 solids with no
+isolines: AutoCAD writes their wireframe block without its point, and a flag before it says so.
+The reader took the point as always there, so 6 of them failed ("BITLONG code 11 is unused",
+"truncated") and the other 5 were kept with a wrong GUID. Read by that flag, every solid and region
+of the 2013-and-later files decodes to its record's end, with the GUID of its DXF twin, and DraftCraft
+writes its own solids that way. Test: `acis_data_store::a_solid_without_a_wireframe_point_keeps_its_guid`.
 
 ### What the corpus tells about ACIS
 
@@ -243,5 +244,5 @@ By the files each would help:
 4. RAPIDRTRENDERSETTINGS, SUN, PLOTSETTINGS kept and written: 142 files (done).
 5. FIELD and FIELDLIST: 110 files (done).
 6. Name case kept (`CONTINUOUS`, `Standard`) and `$STYLESHEET` (done); `$CMATERIAL` with materials (done).
-7. The 3DSOLID records that fail to decode.
+7. The 3DSOLID records that fail to decode (done).
 8. A reader for R12 DWG: 10 files, a format of its own.

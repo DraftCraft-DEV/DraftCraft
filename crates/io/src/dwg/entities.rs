@@ -2596,15 +2596,17 @@ fn binary_modeler(r: &mut ObjectReader) -> DwgResult<Vec<u8>> {
 /// Most wires, or points of one wire, read from a modeler entity's wireframe block.
 const MAX_WIRES: u32 = 1 << 20;
 
-/// A modeler entity of AutoCAD 2013 and later: two flags, the wireframe block (a point, the
-/// isoline count, the wires and the silhouettes, skipped: DraftCraft keeps the description, and
-/// AutoCAD draws from it), its end, a count, group 290 and the GUID; then, for a 3D solid, its
-/// history (not kept: the history objects aren't).
+/// A modeler entity of AutoCAD 2013 and later: whether a wireframe block follows, the block (a
+/// point when its flag says so, the isoline count, the wires and the silhouettes, skipped:
+/// DraftCraft keeps the description, and AutoCAD draws from it), its end, a count, group 290 and
+/// the GUID; then, for a 3D solid, its history (not kept: the history objects aren't).
+/// AutoCAD leaves the point out of a solid it keeps no isolines for.
 fn modern_modeler(r: &mut ObjectReader, dxf_type: &'static str) -> DwgResult<Shape> {
-    let _described_elsewhere = r.b()?;
     let wireframe = r.b()?;
     if wireframe {
-        let _point = r.bd3()?;
+        if r.b()? {
+            let _point = r.bd3()?;
+        }
         let _isolines = r.bl()?;
         if r.b()? {
             let wires = r.bl()?;
