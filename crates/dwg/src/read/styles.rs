@@ -965,6 +965,8 @@ pub(crate) fn decode(kind: &str, s: &mut Streams, own: u64, d: &Lookup) -> Optio
         "MATERIAL" => decode_material(s),
         "TABLESTYLE" => decode_tablestyle(s, own, d),
         "CELLSTYLEMAP" => decode_cellstylemap(s, own),
+        "FIELD" => super::fields::decode_field(s, own),
+        "FIELDLIST" => super::fields::decode_field_list(s, own),
         "PLOTSETTINGS" => decode_layout(s, own, &layout(kind, s.ver)?).map(|mut items| {
             // The plot view by its name, as DXF gives it.
             for (code, v) in &mut items {
@@ -986,24 +988,24 @@ pub(crate) fn decode(kind: &str, s: &mut Streams, own: u64, d: &Lookup) -> Optio
 // ---------------------------------------------------------------------------
 
 /// The groups of a record, walked in DXF order.
-struct Cur<'a> {
+pub(super) struct Cur<'a> {
     items: &'a [(u16, XrValue)],
     at: usize,
     kind: &'a str,
 }
 
 impl<'a> Cur<'a> {
-    fn new(g: &'a Groups) -> Self {
+    pub(super) fn new(g: &'a Groups) -> Self {
         Cur { items: &g.items, at: 0, kind: &g.kind }
     }
-    fn peek(&self) -> Option<u16> {
+    pub(super) fn peek(&self) -> Option<u16> {
         self.items.get(self.at).map(|x| x.0)
     }
     /// Groups not read yet.
-    fn left(&self) -> usize {
+    pub(super) fn left(&self) -> usize {
         self.items.len().saturating_sub(self.at)
     }
-    fn take(&mut self, code: u16) -> Result<&'a XrValue> {
+    pub(super) fn take(&mut self, code: u16) -> Result<&'a XrValue> {
         match self.items.get(self.at) {
             Some((c, v)) if *c == code => {
                 self.at += 1;
@@ -1012,45 +1014,45 @@ impl<'a> Cur<'a> {
             other => Err(Error::format(format!("{}: group {code} expected at item {}, found {:?}", self.kind, self.at, other.map(|x| x.0)))),
         }
     }
-    fn int(&mut self, code: u16) -> Result<i64> {
+    pub(super) fn int(&mut self, code: u16) -> Result<i64> {
         match from_xr(self.take(code)?) {
             Val::Int(i) => Ok(i),
             Val::Real(f) => Ok(f as i64),
             v => Err(Error::format(format!("{}: group {code}: number expected, {v:?}", self.kind))),
         }
     }
-    fn point(&mut self, code: u16) -> Result<Vec3> {
+    pub(super) fn point(&mut self, code: u16) -> Result<Vec3> {
         match self.take(code)? {
             XrValue::Point(p) => Ok(*p),
             other => Err(Error::format(format!("{}: group {code} is {other:?}, a point expected", self.kind))),
         }
     }
 
-    fn real(&mut self, code: u16) -> Result<f64> {
+    pub(super) fn real(&mut self, code: u16) -> Result<f64> {
         match from_xr(self.take(code)?) {
             Val::Real(f) => Ok(f),
             Val::Int(i) => Ok(i as f64),
             v => Err(Error::format(format!("{}: group {code}: number expected, {v:?}", self.kind))),
         }
     }
-    fn str(&mut self, code: u16) -> Result<String> {
+    pub(super) fn str(&mut self, code: u16) -> Result<String> {
         match self.take(code)? {
             XrValue::Str(s) => Ok(s.clone()),
             v => Err(Error::format(format!("{}: group {code}: text expected, {v:?}", self.kind))),
         }
     }
     /// Group `code` holding the text `want`.
-    fn word(&mut self, code: u16, want: &str) -> Result<()> {
+    pub(super) fn word(&mut self, code: u16, want: &str) -> Result<()> {
         let got = self.str(code)?;
         if got == want { Ok(()) } else { Err(Error::format(format!("{}: {want} expected, {got:?}", self.kind))) }
     }
-    fn handle(&mut self, code: u16) -> Result<Handle> {
+    pub(super) fn handle(&mut self, code: u16) -> Result<Handle> {
         match self.take(code)? {
             XrValue::Handle(h) => Ok(*h),
             v => Err(Error::format(format!("{}: group {code}: handle expected, {v:?}", self.kind))),
         }
     }
-    fn color(&mut self, code: u16) -> Result<u32> {
+    pub(super) fn color(&mut self, code: u16) -> Result<u32> {
         let index = self.int(code)?;
         let tc = true_color_code(code);
         let rgb = if self.peek() == Some(tc) { Some(self.int(tc)?) } else { None };
@@ -1059,7 +1061,7 @@ impl<'a> Cur<'a> {
         }
         Ok(word_of(index, rgb))
     }
-    fn done(&self) -> Result<()> {
+    pub(super) fn done(&self) -> Result<()> {
         match self.items.get(self.at) {
             None => Ok(()),
             Some((c, _)) => Err(Error::format(format!("{}: unexpected group {c} at item {}", self.kind, self.at))),
@@ -1068,7 +1070,7 @@ impl<'a> Cur<'a> {
 }
 
 /// Text AutoCAD ends with a zero byte in 8-bit files (up to 2004) when there is any.
-fn tz(w: &mut ObjW, s: &str) {
+pub(super) fn tz(w: &mut ObjW, s: &str) {
     if s.is_empty() || w.ver.has_string_stream() { w.tv(s) } else { w.tv(&format!("{s}\0")) }
 }
 
@@ -1204,6 +1206,8 @@ pub(crate) fn encode_with(w: &mut ObjW, g: &Groups, lookup: &Lookup) -> Result<(
         "MATERIAL" => encode_material(w, g),
         "TABLESTYLE" => encode_tablestyle(w, g, lookup),
         "CELLSTYLEMAP" => encode_cellstylemap(w, g),
+        "FIELD" => super::fields::encode_field(w, g),
+        "FIELDLIST" => super::fields::encode_field_list(w, g),
         "PLOTSETTINGS" => match layout("PLOTSETTINGS", w.ver) {
             Some(l) if w.ver >= V::R2004 => {
                 // The plot view's handle, from its name.
@@ -1249,7 +1253,15 @@ fn since(kind: &str) -> V {
         "IMAGEDEF" | "IMAGEDEF_REACTOR" | "RASTERVARIABLES" => V::R13,
         // The cell styles came with AutoCAD 2010: its records read as the later ones.
         "TABLESTYLE" => V::R2010,
-        "VISUALSTYLE" | "MATERIAL" | "ACDBSECTIONVIEWSTYLE" | "ACDBDETAILVIEWSTYLE" | "CELLSTYLEMAP" | "SUN" | "PLOTSETTINGS" => V::R2000,
+        "VISUALSTYLE"
+        | "MATERIAL"
+        | "ACDBSECTIONVIEWSTYLE"
+        | "ACDBDETAILVIEWSTYLE"
+        | "CELLSTYLEMAP"
+        | "SUN"
+        | "PLOTSETTINGS"
+        | "FIELD"
+        | "FIELDLIST" => V::R2000,
         _ => V::R2013,
     }
 }

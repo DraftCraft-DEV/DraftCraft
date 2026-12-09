@@ -150,7 +150,7 @@ pub struct Groups {
 
 impl Groups {
     /// The object types kept this way.
-    pub const KINDS: [&'static str; 14] = [
+    pub const KINDS: [&'static str; 16] = [
         "VISUALSTYLE",
         "MATERIAL",
         "TABLESTYLE",
@@ -167,6 +167,9 @@ impl Groups {
         "SUN",
         "RAPIDRTRENDERSETTINGS",
         "PLOTSETTINGS",
+        // Fields and the drawing's list of them.
+        "FIELD",
+        "FIELDLIST",
     ];
 }
 

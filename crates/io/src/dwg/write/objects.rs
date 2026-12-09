@@ -81,7 +81,9 @@ pub(super) fn object(cx: &Cx<'_>, r: &Rec<'_>) -> Option<ObjectWriter> {
         | "RASTERVARIABLES"
         | "SUN"
         | "RAPIDRTRENDERSETTINGS"
-        | "PLOTSETTINGS" => grouped(cx, r)?,
+        | "PLOTSETTINGS"
+        | "FIELD"
+        | "FIELDLIST" => grouped(cx, r)?,
         "MLINESTYLE" => mline_style(cx, r),
         "PDFDEFINITION" => {
             // The file and the page.

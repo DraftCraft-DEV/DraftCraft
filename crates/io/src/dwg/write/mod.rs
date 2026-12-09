@@ -250,6 +250,8 @@ const STANDARD_CLASSES: &[(&str, &str, &str, u16, bool)] = &[
     ("CELLSTYLEMAP", "AcDbCellStyleMap", "ObjectDBX Classes", 1152, false),
     ("DICTIONARYVAR", "AcDbDictionaryVar", "ObjectDBX Classes", 0, false),
     ("DIMASSOC", "AcDbDimAssoc", "AcDbDimAssoc", 0, false),
+    ("FIELD", "AcDbField", "ObjectDBX Classes", 1152, false),
+    ("FIELDLIST", "AcDbFieldList", "ObjectDBX Classes", 1152, false),
     ("HELIX", "AcDbHelix", "ObjectDBX Classes", 4095, true),
     ("IMAGE", "AcDbRasterImage", "ISM", 127, true),
     ("LARGE_RADIAL_DIMENSION", "AcDbRadialDimensionLarge", "ObjectDBX Classes", 1025, true),

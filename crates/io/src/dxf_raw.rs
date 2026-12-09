@@ -782,12 +782,42 @@ impl Map<'_> {
         out.push(Tag::s(102, "}"));
     }
 
+    /// A field list's groups with only the fields that are written, counted again.
+    fn field_list(&self, tags: &[RawTag]) -> Vec<RawTag> {
+        let written = |t: &RawTag| t.code != 330 || self.get(&t.value).is_some_and(|h| h != "0");
+        let Some(at) = tags.iter().position(|t| t.code == 100 && t.value.trim() == "AcDbIdSet") else { return tags.to_vec() };
+        let (head, rest) = tags.split_at(at);
+        let mut out = head.to_vec();
+        let mut fields = false;
+        for t in rest {
+            match t.code {
+                90 => fields = true,
+                330 if fields && !written(t) => continue,
+                100 if t.value.trim() == "AcDbFieldList" => fields = false,
+                _ => {}
+            }
+            out.push(t.clone());
+        }
+        let n = out.iter().skip(at).skip_while(|t| t.code != 90).skip(1).take_while(|t| t.code == 330).count();
+        if let Some(count) = out.iter_mut().skip(at).find(|t| t.code == 90) {
+            count.value = n.to_string();
+        }
+        out
+    }
+
     /// A kept object's groups, remapped.
     fn object(&self, o: &ForeignObject, out: &mut Vec<Tag>) {
         out.push(Tag::s(0, o.kind.clone()));
         let dict = is_dictionary(&o.kind);
+        let pruned;
+        let tags: &[RawTag] = if o.kind == "FIELDLIST" {
+            pruned = self.field_list(&o.tags);
+            &pruned
+        } else {
+            &o.tags
+        };
         let mut i = 0;
-        while let Some(r) = o.tags.get(i) {
+        while let Some(r) = tags.get(i) {
             i += 1;
             if r.code == 102 && r.value.trim().starts_with('{') {
                 // A `{NAME` group is a handle list (`{ACAD_REACTORS 330 … }`) only when every
@@ -797,8 +827,8 @@ impl Map<'_> {
                 // a handle list rewrote the handle under the LAST code read (291, a bool) and
                 // dropped the rest, which strict DXF readers reject. Those are written as read,
                 // references remapped, by the plain path below.
-                let end = (i..o.tags.len()).find(|&k| o.tags[k].code == 102).unwrap_or(o.tags.len());
-                let inner = &o.tags[i..end];
+                let end = (i..tags.len()).find(|&k| tags.get(k).is_some_and(|t| t.code == 102)).unwrap_or(tags.len());
+                let inner = tags.get(i..end).unwrap_or(&[]);
                 if !inner.is_empty() && !inner.iter().all(|n| is_pointer(n.code)) {
                     out.push(tag(r));
                     continue;
@@ -806,7 +836,7 @@ impl Map<'_> {
                 let name = r.value.trim().trim_start_matches('{').to_string();
                 let mut hs = Vec::new();
                 let mut code = 330;
-                while let Some(n) = o.tags.get(i) {
+                while let Some(n) = tags.get(i) {
                     if n.code == 102 {
                         if n.value.trim() == "}" {
                             i += 1;
@@ -820,8 +850,8 @@ impl Map<'_> {
                 self.handle_group(out, &name, code, &hs);
                 continue;
             }
-            if dict && r.code == 3 && o.tags.get(i).is_some_and(|n| matches!(n.code, 350 | 360)) {
-                let target = o.tags.get(i).map(|n| (n.code, self.get(&n.value)));
+            if dict && r.code == 3 && tags.get(i).is_some_and(|n| matches!(n.code, 350 | 360)) {
+                let target = tags.get(i).map(|n| (n.code, self.get(&n.value)));
                 i += 1;
                 if let Some((code, Some(h))) = target.filter(|(_, h)| h.as_deref().is_some_and(|h| h != "0")) {
                     out.push(tag(r));

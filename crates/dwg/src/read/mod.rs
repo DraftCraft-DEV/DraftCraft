@@ -27,6 +27,7 @@ pub(crate) mod classes;
 pub(crate) mod container;
 pub(crate) mod eed;
 pub(crate) mod entities;
+pub(crate) mod fields;
 pub(crate) mod header;
 pub mod hvars;
 pub(crate) mod object;
