@@ -884,11 +884,7 @@ pub(crate) fn finish(tags: &mut Vec<Tag>, d: &Drawing, reactors: &HashMap<Handle
     // doesn't write (appended below, in this order). A kept proxy's group 91 is renumbered to its
     // class's place here; a proxy whose class isn't written is dropped (#1812).
     let class_names: HashSet<String> = recs.iter().filter(|r| r.kind == "CLASS").filter_map(|r| val(body(r), 1)).map(|n| up(&n)).collect();
-    let appended = f.classes.iter().filter_map(|c| c.iter().find(|t| t.code == 1)).map(|n| up(&n.value)).filter(|n| !class_names.contains(n));
-    let mut numbers: HashMap<String, i64> = HashMap::new();
-    for (i, n) in recs.iter().filter(|r| r.kind == "CLASS").filter_map(|r| val(body(r), 1)).map(|n| up(&n)).chain(appended).enumerate() {
-        numbers.entry(n).or_insert(500_i64.saturating_add(i64::try_from(i).unwrap_or(i64::MAX)));
-    }
+    let numbers = class_numbers(&recs, tags, f);
     let renumber = |old: Option<i64>| class_index(old).and_then(|i| f.class_order.get(i)).and_then(|n| numbers.get(n).copied());
     // Entities of types DraftCraft doesn't model, placed among the written ones.
     let mut planned = plan_unknown(d, &recs, tags, &roles, modern);
@@ -1018,6 +1014,10 @@ pub(crate) fn finish(tags: &mut Vec<Tag>, d: &Drawing, reactors: &HashMap<Handle
             record(&map, &ur, ub, x.as_deref(), Some(extra), false, &mut out);
         }
         out.extend(tags.get(r.start).cloned());
+        if r.sec == "HEADER" {
+            header_handles(b, &map.alive, &mut out);
+            continue;
+        }
         let x = extra_for(f, &xd, r, b, &block);
         if x.is_none() && Some(r.start) != root {
             out.extend(b.iter().cloned());
@@ -1033,6 +1033,42 @@ pub(crate) fn finish(tags: &mut Vec<Tag>, d: &Drawing, reactors: &HashMap<Handle
         *t = Tag::s(5, format!("{top:X}"));
     }
     *tags = out;
+}
+
+/// The number of each written class (500 for the first), by name: the writer's own classes, then
+/// the kept ones it doesn't write, in that order.
+fn class_numbers(recs: &[Rec], tags: &[Tag], f: &Foreign) -> HashMap<String, i64> {
+    let body = |r: &Rec| tags.get(r.start + 1..r.end).unwrap_or(&[]);
+    let written: Vec<String> = recs.iter().filter(|r| r.kind == "CLASS").filter_map(|r| val(body(r), 1)).map(|n| up(&n)).collect();
+    let names: HashSet<&String> = written.iter().collect();
+    let appended: Vec<String> =
+        f.classes.iter().filter_map(|c| c.iter().find(|t| t.code == 1)).map(|n| up(&n.value)).filter(|n| !names.contains(n)).collect();
+    let mut numbers: HashMap<String, i64> = HashMap::new();
+    for (i, n) in written.into_iter().chain(appended).enumerate() {
+        numbers.entry(n).or_insert(500_i64.saturating_add(i64::try_from(i).unwrap_or(i64::MAX)));
+    }
+    numbers
+}
+
+/// The header with `$CMATERIAL`, which names a kept material by its handle in the file it came
+/// from, under the handle the material is saved with; left out when the material isn't saved.
+fn header_handles(b: &[Tag], alive: &HashMap<String, String>, out: &mut Vec<Tag>) {
+    let mut i = 0;
+    while let Some(t) = b.get(i) {
+        if t.code == 9
+            && t.str().trim() == "$CMATERIAL"
+            && let Some(h) = b.get(i + 1).filter(|n| n.code == 347)
+        {
+            if let Some(new) = handle(&h.str()).and_then(|h| alive.get(&h.hex())) {
+                out.push(t.clone());
+                out.push(Tag::s(347, new.clone()));
+            }
+            i += 2;
+            continue;
+        }
+        out.push(t.clone());
+        i += 1;
+    }
 }
 
 /// Where the entities of types DraftCraft doesn't model go: each before the next written entity of

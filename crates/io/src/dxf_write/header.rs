@@ -300,6 +300,15 @@ pub(super) fn header_vars(w: &mut W, d: &Drawing) {
             kept_var(w, name, *code, v);
         }
     }
+    // The current material: a kept MATERIAL, by its handle in the file it came from, which
+    // `dxf_raw::finish` turns into the handle it is saved under.
+    let current = d.header.str("CMATERIAL", "");
+    if let Some(h) = draftcraft_doc::Handle::parse_hex(current.trim())
+        && d.foreign.objects.iter().any(|o| o.handle == h && o.kind.eq_ignore_ascii_case("MATERIAL"))
+    {
+        w.s(9, "$CMATERIAL");
+        w.s(347, h.hex());
+    }
     dim_header_vars(w, d);
 }
 

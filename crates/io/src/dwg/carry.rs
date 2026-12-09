@@ -891,6 +891,11 @@ fn keep(src: &Source, dec: &mut Decoded, modelled: &HashSet<u64>, d: &mut Drawin
             foreign.records.insert(key.clone(), x);
         }
     }
+    // A layer's material, as the DXF reader keeps it.
+    let mut layer_materials = Vec::new();
+    for (name, m) in src.tables.layer_materials.iter().filter(|(_, m)| kept.contains(m)) {
+        layer_materials.push((("LAYER".to_string(), name.trim().to_ascii_uppercase()), tag(347, hex(*m))));
+    }
     // The roles of the handles the kept data refers to, for what the drawing writes itself
     // under a new handle.
     let mut refs: Vec<u64> = Vec::new();
@@ -930,6 +935,12 @@ fn keep(src: &Source, dec: &mut Decoded, modelled: &HashSet<u64>, d: &mut Drawin
             e.xdict = x.xdict;
             e.reactors = x.reactors;
             e.xdata = x.xdata;
+        }
+        for (k, t) in layer_materials {
+            let e = f.records.entry(k).or_default();
+            if !e.props.iter().any(|p| p.code == 347) {
+                e.props.push(t);
+            }
         }
         f.targets.extend(foreign.targets);
     }
