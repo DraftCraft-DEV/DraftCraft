@@ -10,6 +10,54 @@ DraftCraft's drawings saved as DWG. This corpus adds what those could not show: 
 programs, older and newer versions, 3D, materials, fields, draw order, and drawings that have been
 edited for years.
 
+## Status (SitRep, 9 December 2026)
+
+The work this map set out is on the `DWG` branch, one pull request per goal, to be merged into
+`main` together. Measured again on the whole corpus with the `DWG` branch and this change:
+
+| | Before | Now |
+|---|---|---|
+| Files that open (DWG and DXF) | 1,585 of 1,604 | **1,604 of 1,604** |
+| DWGs read with nothing left out | 218 of 779 (R12 not read) | **511 of 789** |
+| DWGs with something left out | 561 | **278** |
+| Objects left out, all DWGs | 128,649 | **84,727**, 10,818 of them AutoCAD Architecture's (31 files) |
+| Crashes | 0 | 0 |
+
+| # | Goal | Files | State | Pull request |
+|---|---|---|---|---|
+| – | Draw order, leftovers of deleted owners, CR-ended DXF | 438, 36, 9 | Done | #160 (in `main`) |
+| 1 | MATERIAL with every property, the layer's material, `$CMATERIAL` | 145 | Done | #162 |
+| 2 | Round-trip defects: dimension text and measurement, tilted entities, layer-0 attributes, ~80 settings, name case, table text height, annotative scales | 194+ | Done; 4 smaller ones open (below) | #161 |
+| 3 | SUN, RAPIDRTRENDERSETTINGS, PLOTSETTINGS | 142 | Done | #163 |
+| 4 | FIELD and FIELDLIST | 110 | Done, except fields of table cells and attributes (21 files) | #164 |
+| 5 | Associative arrays and the constraints' network (ACDBASSOC*) | 123 | **Waiting** for AutoCAD DXFs of such drawings | – |
+| 6 | Smaller groups: unused IMAGEDEFs, annotative data | 44, 71 | Done | #165 |
+| 6 | Smaller groups: tables' content, MText attribute context data, proxy objects, AEC | 51, 41, 39, 31 | **Waiting** for AutoCAD DXFs | – |
+| 7 | 3DSOLIDs with no isolines (wireframe block without its point) | 2 (11 solids) | Done | this one |
+| 8 | A reader for R11/R12 DWG | 10 | Done | this one |
+
+What the waiting goals would add, each counted with those above it (the same way as the table in
+"Reading"):
+
+| Next | Files | Objects | DWGs whole after |
+|---|---|---|---|
+| ACDBASSOC* | 123 | 1,610 | 566 |
+| TABLECONTENT, TABLEGEOMETRY, a table cell's block | 51 | 398 | 589 |
+| ACDB_MTEXTATTRIBUTEOBJECTCONTEXTDATA | 41 | 292 | 625 |
+| ACAD_PROXY_OBJECT | 39 | 853 | 660 |
+| AEC_*, AECS_* | 31 | 10,818 | 674 |
+
+The rest, under 25 files each, is listed after the table in "Reading".
+
+**Open in the round trip:** an aligned attribute definition's baseline start, recomputed from
+DraftCraft's fonts; dictionaries trimmed (plot-style names, AEC and ACAD_ASSOCNETWORK entries);
+extension dictionaries of dimensions and layouts (3 files keep a page setup there); IMAGEDEF_REACTOR
+not written. A DXF saved as DWG still loses VISUALSTYLE, proxy objects and, in 14 files, the data
+store.
+
+**What moves the waiting goals:** each needs an AutoCAD DWG together with AutoCAD's DXF of the
+same drawing at the same version, to tell what each field is. Nothing else blocks them.
+
 ## The corpus
 
 | | Files |
@@ -47,16 +95,16 @@ and the round trip is `draftcraft-cli roundtrip DIR --out DIR`.
 
 ## Reading
 
-No file crashed the reader. 1,585 of 1,604 files opened before this work, 1,594 now.
+No file crashed the reader. 1,585 of 1,604 files opened before this work; all 1,604 do now.
 
 | Category | Files | State |
 |---|---|---|
-| DWG R12 and earlier (AC1009) | 10 | **Not read**: "unrecognised version tag". The pre-R13 format is a different file layout (entity sections, table sections, no object map). Missing from the test record entirely. |
+| DWG R11 and R12 (AC1009) | 10 | **Read now** (see "R12 DWG" below): the pre-R13 format is a file layout of its own (entity sections, table sections, no object map). |
 | DXF with lines ended by a carriage return alone, some CR LF among them | 9 | **Fixed**: read (`carriage_return_line_endings_read`). |
-| DWG with nothing left out | 218 of 779 | **357 now** (draw order, and entities of deleted owners); see below |
+| DWG with nothing left out | 218 of 779 | **511 of 789 now** (the R12 files among them); see below |
 
 What a DWG still leaves out, by how many files each would make whole if it were read (each row
-counts the files whole once it and every row above it are read; 357 of 779 are whole today):
+counts the files whole once it and every row above it are read; 511 of 789 are whole today):
 
 | Type | Files | Objects | Whole after, or now |
 |---|---|---|---|
@@ -68,7 +116,7 @@ counts the files whole once it and every row above it are read; 357 of 779 are w
 | IMAGEDEF | 44 | 90 | **read now**: image definitions no image uses, kept and written in `ACAD_IMAGE_DICT` |
 | TABLECONTENT, TABLEGEOMETRY, a table cell's block | 51, 51, 33 | 157, 157, 84 | needs AutoCAD's DXF of such a drawing |
 | ACDB_MTEXTATTRIBUTEOBJECTCONTEXTDATA | 41 | 292 | needs AutoCAD's DXF of such a drawing |
-| ACDBASSOC* (associative arrays, the constraints' network) | 109 | ~1,400 | needs AutoCAD's DXF of such a drawing |
+| ACDBASSOC* (associative arrays, the constraints' network) | 123 | 1,610 | needs AutoCAD's DXF of such a drawing |
 | ACAD_PROXY_OBJECT | 39 | 853 | needs AutoCAD's DXF of such a drawing (the data bits of 2007 and later records hold their text) |
 | AEC_*, AECS_* (AutoCAD Architecture and its steel members) | 31 | | needs AutoCAD's DXF of such a drawing |
 
@@ -181,6 +229,36 @@ these are the files' own bytes):
 So the BinaryFile4 header (ASM 223 and later) is what current AutoCAD writes, and a reader must
 skip the eye-attributes (cached tessellation) and history attributes it does not model.
 
+### R12 DWG
+
+AutoCAD Release 11 and 12 (AC1009) save a DWG of their own layout, read now by
+`crates/io/src/dwg_r12.rs`. It turns the file into the groups a DXF of the same drawing has and
+gives them to the DXF reader, so an R12 DWG gets every rule the DXF reader has. What the reader
+knows of the format comes from the corpus's 10 files and was checked against each record's CRC:
+
+- A header with the version, where the entity section, the block entities and the tables are, and
+  one descriptor per table (record size, count, offset): BLOCK, LAYER, STYLE, LTYPE, VIEW, and
+  after the header variables VPORT, APPID and DIMSTYLE. Each table record and each entity
+  ends with a CRC-16 (seed 0xC0C1).
+- An entity is a type byte, a flag byte, its length, its layer's index and a word of options
+  whose bits say which of its DXF groups follow, in DXF group order. The flags give its colour,
+  linetype, elevation or 2D points, thickness, handle, extended data and whether attributes or
+  vertices follow. Angles are radians; text is in the Windows code page 1252.
+
+Read: layers (colour, linetype), linetypes (description and dashes), text styles, application
+names, dimension style names, blocks, and LINE, POINT, CIRCLE, ARC, TRACE, SOLID, TEXT, ATTDEF,
+ATTRIB, INSERT with its attributes, POLYLINE with its vertices and widths, and DIMENSION, with
+their colour, linetype, thickness, handle and extended data. All 10 files read with nothing left
+out (4 to 338 entities each, every title block, dimension and hatch block among them) and keep
+every entity when saved as DWG 2018. The test drawing is written by the test
+(`dwg_r12::tests`), with a damaged copy of it for every truncation and flipped byte.
+
+Not read yet, and named in the note on opening if a file has them: SHAPE, 3DFACE, 3DLINE and
+VIEWPORT entities, and entities with the flag 0x10 (paper space, it seems; the corpus has none). The header variables, the dimension style settings
+and the VIEW, UCS and VPORT tables take DraftCraft's defaults: their offsets are known, their
+fields are not mapped yet. Writing R12 DWG is not planned; such a drawing is saved as a current
+DWG or as R12 DXF.
+
 ## Draw order
 
 A SORTENTSTABLE gives a space's draw order (DRAWORDER). 438 files had at least one, and DraftCraft
@@ -245,4 +323,7 @@ By the files each would help:
 5. FIELD and FIELDLIST: 110 files (done).
 6. Name case kept (`CONTINUOUS`, `Standard`) and `$STYLESHEET` (done); `$CMATERIAL` with materials (done).
 7. The 3DSOLID records that fail to decode (done).
-8. A reader for R12 DWG: 10 files, a format of its own.
+8. A reader for R12 DWG: 10 files, a format of its own (done).
+9. Associative arrays and the constraints' network (ACDBASSOC*): 123 files, waiting for AutoCAD's
+   DXF of such drawings; then tables' content (51), MText attribute context data (41), proxy
+   objects (39) and AutoCAD Architecture's objects (31).
