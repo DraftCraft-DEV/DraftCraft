@@ -33,8 +33,8 @@ The work this map set out is on the `DWG` branch, one pull request per goal, to 
 | 5 | Associative arrays and the constraints' network (ACDBASSOC*) | 123 | **Waiting** for AutoCAD DXFs of such drawings | – |
 | 6 | Smaller groups: unused IMAGEDEFs, annotative data | 44, 71 | Done | #165 |
 | 6 | Smaller groups: tables' content, MText attribute context data, proxy objects, AEC | 51, 41, 39, 31 | **Waiting** for AutoCAD DXFs | – |
-| 7 | 3DSOLIDs with no isolines (wireframe block without its point) | 2 (11 solids) | Done | this one |
-| 8 | A reader for R11/R12 DWG | 10 | Done | this one |
+| 7 | 3DSOLIDs with no isolines (wireframe block without its point) | 2 (11 solids) | Done | #166 |
+| 8 | A reader for R11/R12 DWG | 10 | Done | #166 |
 
 What the waiting goals would add, each counted with those above it (the same way as the table in
 "Reading"):
