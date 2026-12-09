@@ -7,6 +7,7 @@ mod dxf_raw;
 
 mod anno_ctx;
 pub mod dwg;
+mod dwg_r12;
 pub mod dwg_read;
 /// XCLIP boundaries as SPATIAL_FILTER objects.
 mod dxf_clip;
@@ -111,6 +112,10 @@ impl DwgReader {
 
 /// Read a DWG file with the reader named.
 pub fn read_dwg_with(bytes: &[u8], reader: DwgReader) -> Result<Drawing> {
+    // AutoCAD R11 and R12 files are a format of their own.
+    if dwg_r12::is_r12(bytes) {
+        return dwg_r12::read(bytes);
+    }
     match reader {
         DwgReader::Direct => {
             let (mut d, unread) = dwg::read(bytes)?;

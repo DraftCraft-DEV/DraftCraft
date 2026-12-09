@@ -108,8 +108,17 @@ type BlockDef = (String, Vec3, String, Vec<(Option<String>, bool, Entity)>, i64)
 type LayoutDef = (String, u32, String, PageSetup, Option<(Vec2, Vec2)>);
 
 /// Import DXF sections while sharing one materialized-table-cell budget across blocks and entity sections.
-fn read_budgeted(bytes: &[u8], mut table_cells_left: usize) -> Result<Drawing> {
-    let mut tags = draftcraft_dxf::parse(bytes).map_err(|e| IoError::Format(e.to_string()))?;
+fn read_budgeted(bytes: &[u8], table_cells_left: usize) -> Result<Drawing> {
+    let tags = draftcraft_dxf::parse(bytes).map_err(|e| IoError::Format(e.to_string()))?;
+    read_tags_budgeted(tags, table_cells_left)
+}
+
+/// A drawing from the groups of a DXF file another reader made (an R12 DWG file's).
+pub(crate) fn read_tags(tags: Vec<Tag>) -> Result<Drawing> {
+    read_tags_budgeted(tags, 4_000_000)
+}
+
+fn read_tags_budgeted(mut tags: Vec<Tag>, mut table_cells_left: usize) -> Result<Drawing> {
     crate::legacy_names::upgrade(&mut tags);
     let secs = section_slices(&tags);
     if secs.is_empty() {
