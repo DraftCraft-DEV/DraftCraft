@@ -70,9 +70,13 @@ fn key(s: &str) -> String {
 struct Def {
     name: String,
     path: String,
+    size: Vec2,
     pixel_size: Option<Vec2>,
     units: u8,
 }
+
+/// Most image definitions no image uses kept from one file (hostile files).
+const MAX_UNUSED: usize = 10_000;
 
 fn has_images(store: &EntityStore) -> bool {
     store.iter().any(|e| matches!(e.kind, EntityKind::Image(_)))
@@ -80,7 +84,9 @@ fn has_images(store: &EntityStore) -> bool {
 
 /// Fill in each image's definition (path, name, pixel size) from the IMAGEDEF it points to.
 pub(crate) fn resolve(secs: &[SectionRef<'_>], d: &mut Drawing) {
-    if !has_images(&d.model) && !d.layouts.iter().any(|l| has_images(&l.entities)) && !d.blocks.values().any(|b| has_images(&b.entities)) {
+    let any_image = has_images(&d.model) || d.layouts.iter().any(|l| has_images(&l.entities)) || d.blocks.values().any(|b| has_images(&b.entities));
+    let any_def = secs.iter().filter(|s| s.name == "OBJECTS").any(|s| s.tags.iter().any(|t| t.code == 0 && t.str() == "IMAGEDEF"));
+    if !any_def {
         return;
     }
     // IMAGE handle → IMAGEDEF handle.
@@ -113,7 +119,8 @@ pub(crate) fn resolve(secs: &[SectionRef<'_>], d: &mut Drawing) {
                 };
                 let units = body.iter().find(|t| t.code == 281).and_then(|t| u8::try_from(t.i64()).ok()).unwrap_or(0);
                 let path = body.iter().find(|t| t.code == 1).map(Tag::str).unwrap_or_default();
-                defs.insert(h, Def { path, pixel_size: pixel, units, ..Def::default() });
+                let size = Vec2::new(f(10).unwrap_or(0.0), f(20).unwrap_or(0.0));
+                defs.insert(h, Def { path, size, pixel_size: pixel, units, ..Def::default() });
             }
             "DICTIONARY" => {
                 let mut name: Option<String> = None;
@@ -137,6 +144,10 @@ pub(crate) fn resolve(secs: &[SectionRef<'_>], d: &mut Drawing) {
             def.name = n.clone();
         }
     }
+    unused(&defs, &refs, d);
+    if !any_image {
+        return;
+    }
     let by_image: HashMap<Handle, &Def> = refs.iter().filter_map(|(img, dh)| Some((*img, defs.get(dh)?))).collect();
     if by_image.is_empty() {
         return;
@@ -154,6 +165,28 @@ pub(crate) fn resolve(secs: &[SectionRef<'_>], d: &mut Drawing) {
             fill(&mut Arc::make_mut(b).entities, &by_image, &mut budget);
         }
     }
+}
+
+/// Keep the named image definitions no IMAGE points to (`refs`: IMAGE → IMAGEDEF), by name.
+fn unused(defs: &HashMap<String, Def>, refs: &HashMap<Handle, String>, d: &mut Drawing) {
+    let used: HashSet<&String> = refs.values().collect();
+    let mut out: Vec<draftcraft_doc::foreign::UnusedImage> = defs
+        .iter()
+        .filter(|(h, def)| !used.contains(h) && !def.name.trim().is_empty())
+        .take(MAX_UNUSED)
+        .map(|(_, def)| draftcraft_doc::foreign::UnusedImage {
+            name: def.name.clone(),
+            path: def.path.clone(),
+            size: def.size,
+            pixel_size: def.pixel_size,
+            units: def.units,
+        })
+        .collect();
+    if out.is_empty() {
+        return;
+    }
+    out.sort_by_key(|a| key(&a.name));
+    Arc::make_mut(&mut d.foreign).unused_images = out;
 }
 
 /// Resolve image definitions under a shared copied-string budget.
@@ -222,8 +255,13 @@ fn def_name(i: &Image) -> String {
     if stem.is_empty() { "Image".to_string() } else { stem.to_string() }
 }
 
-/// Allocate the IMAGEDEF, IMAGEDEF_REACTOR and dictionary handles for every image entity.
-pub(crate) fn plan<'a>(entities: impl Iterator<Item = &'a draftcraft_doc::Entity>, mut next: impl FnMut() -> String) -> Plan {
+/// Allocate the IMAGEDEF, IMAGEDEF_REACTOR and dictionary handles for every image entity, and an
+/// IMAGEDEF for each definition no image uses (`unused`).
+pub(crate) fn plan<'a>(
+    entities: impl Iterator<Item = &'a draftcraft_doc::Entity>,
+    unused: &[draftcraft_doc::foreign::UnusedImage],
+    mut next: impl FnMut() -> String,
+) -> Plan {
     let mut p = Plan::default();
     let mut index: HashMap<(String, String), usize> = HashMap::new();
     let mut used: HashSet<String> = HashSet::new();
@@ -269,6 +307,29 @@ pub(crate) fn plan<'a>(entities: impl Iterator<Item = &'a draftcraft_doc::Entity
             def.reactors.push((reactor.clone(), e.handle));
             p.by_entity.insert(e.handle, (def.handle.clone(), reactor));
         }
+    }
+    for u in unused {
+        // An image the drawing has now uses it.
+        if index.contains_key(&(u.path.clone(), u.name.clone())) || p.defs.iter().any(|d| d.path == u.path && key(&d.name) == key(&u.name)) {
+            continue;
+        }
+        let base = u.name.trim().to_string();
+        let mut name = base.clone();
+        let mut n = next_suffix.get(&key(&base)).copied().unwrap_or(2);
+        while !used.insert(key(&name)) {
+            name = format!("{base}_{n}");
+            n = n.saturating_add(1);
+        }
+        next_suffix.insert(key(&base), n);
+        p.defs.push(PlannedDef {
+            handle: next(),
+            name,
+            path: u.path.clone(),
+            size: u.size,
+            pixel_size: u.pixel_size.unwrap_or(Image::default().pixel_size),
+            units: u.units,
+            reactors: Vec::new(),
+        });
     }
     if !p.defs.is_empty() {
         p.dict = next();

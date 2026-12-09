@@ -58,19 +58,19 @@ No file crashed the reader. 1,585 of 1,604 files opened before this work, 1,594 
 What a DWG still leaves out, by how many files each would make whole if it were read (each row
 counts the files whole once it and every row above it are read; 357 of 779 are whole today):
 
-| Type | Files | Objects | Whole after |
+| Type | Files | Objects | Whole after, or now |
 |---|---|---|---|
 | SORTENTSTABLE (draw order) | 438 | 4,486 | **read now** |
 | MATERIAL other than AutoCAD's three defaults | 145 | 438 | **read now** |
 | RAPIDRTRENDERSETTINGS, SUN, PLOTSETTINGS | 142, 71, 74 | 936, 136, 235 | **read now** |
 | FIELD, FIELDLIST | 94, 110 | 3,735, 110 | **read now** (20 files keep fields of table cells and attributes, see below) |
-| Other applications' extended data kept as properties | 71 | 3,405 | 476 |
-| IMAGEDEF | 44 | 90 | 502 |
-| TABLECONTENT, TABLEGEOMETRY, a table cell's block | 51, 51, 33 | 157, 157, 84 | 527 |
-| ACDB_MTEXTATTRIBUTEOBJECTCONTEXTDATA | 41 | 292 | 536 |
-| ACDBASSOC* (associative arrays, the constraints' network) | 109 | ~1,400 | 619 |
-| ACAD_PROXY_OBJECT | 39 | 853 | 654 |
-| AEC_*, AECS_* (AutoCAD Architecture and its steel members) | 31 | | 668 |
+| Other applications' extended data kept as properties | 71 | 3,405 | **not a loss**: all of it is `AcadAnnotative`, an object's annotative flag, which the annotation pass reads as the DXF reader does; the note no longer counts it |
+| IMAGEDEF | 44 | 90 | **read now**: image definitions no image uses, kept and written in `ACAD_IMAGE_DICT` |
+| TABLECONTENT, TABLEGEOMETRY, a table cell's block | 51, 51, 33 | 157, 157, 84 | needs AutoCAD's DXF of such a drawing |
+| ACDB_MTEXTATTRIBUTEOBJECTCONTEXTDATA | 41 | 292 | needs AutoCAD's DXF of such a drawing |
+| ACDBASSOC* (associative arrays, the constraints' network) | 109 | ~1,400 | needs AutoCAD's DXF of such a drawing |
+| ACAD_PROXY_OBJECT | 39 | 853 | needs AutoCAD's DXF of such a drawing (the data bits of 2007 and later records hold their text) |
+| AEC_*, AECS_* (AutoCAD Architecture and its steel members) | 31 | | needs AutoCAD's DXF of such a drawing |
 
 After those: an entity's plot style (23 files), a table cell's field (18), ACDBPERSSUBENTMANAGER
 (17), an attribute whose block reference is gone (16), MENTALRAYRENDERSETTINGS (9), objects of

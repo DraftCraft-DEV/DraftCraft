@@ -91,6 +91,7 @@ mod text_left_justify;
 mod tile_view3d;
 mod tilted_extrusion_roundtrip;
 mod tolerance_roundtrip;
+mod unused_images;
 mod user_lin_pat_roundtrip;
 mod view_tables_roundtrip;
 mod view_target;

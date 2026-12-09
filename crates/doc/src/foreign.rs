@@ -79,6 +79,21 @@ pub struct Foreign {
     /// into a DraftCraft one, by the entity's handle: saving an entity that is still as it was
     /// read writes this back rather than a new description (see [`AcisSource`]).
     pub acis: BTreeMap<Handle, AcisSource>,
+    /// Image definitions no image of the drawing uses, which AutoCAD keeps (External References
+    /// lists them as unreferenced) until they are detached: the writers list them in
+    /// `ACAD_IMAGE_DICT` beside the definitions of the drawing's images.
+    pub unused_images: Vec<UnusedImage>,
+}
+
+/// An image definition no image uses: its name in `ACAD_IMAGE_DICT`, the image file, its size in
+/// pixels, the size of one pixel when the file says, and the resolution unit.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct UnusedImage {
+    pub name: String,
+    pub path: String,
+    pub size: draftcraft_geom::Vec2,
+    pub pixel_size: Option<draftcraft_geom::Vec2>,
+    pub units: u8,
 }
 
 /// A 3DSOLID, BODY or REGION as AutoCAD saved it, kept when the file reader turns it into a
@@ -112,6 +127,7 @@ impl Foreign {
             && self.class_order.is_empty()
             && self.data_store.is_empty()
             && self.acis.is_empty()
+            && self.unused_images.is_empty()
     }
 
     /// The entities with a geometry record in the data store: an `ACDSRECORD` naming the entity
