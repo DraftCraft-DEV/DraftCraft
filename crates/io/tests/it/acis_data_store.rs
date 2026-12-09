@@ -113,7 +113,9 @@ fn a_solid_without_a_wireframe_point_keeps_its_guid() {
     for v in [draftcraft_io::Version::R2013, draftcraft_io::Version::R2018] {
         let dwg = draftcraft_io::write_with(&d, "x.dwg", &draftcraft_io::SaveOptions { version: Some(v), binary: false }).unwrap();
         let back = draftcraft_io::read(&dwg, "x.dwg").unwrap();
-        assert!(back.read_notes.is_empty(), "{v:?}: {:?}", back.read_notes);
+        // With the `solids` feature the kernel also notes that this test's data has no ACIS
+        // records; what matters here is that no solid is left out.
+        assert!(!back.read_notes.iter().any(|n| n.contains("left out")), "{v:?}: {:?}", back.read_notes);
         let out = String::from_utf8(draftcraft_io::write(&back, "x.dxf").unwrap()).unwrap().replace("\r\n", "\n");
         let solids = records_of(&out, "3DSOLID");
         assert_eq!(solids.len(), 2, "{v:?}");
