@@ -173,3 +173,25 @@ fn autocad_context_data_and_annotative_xdata_load_and_roundtrip() {
     assert_eq!(dim_dwg.common.anno_contexts.len(), 2);
     assert!(dim_dwg.common.anno_context_for(50.0).is_some());
 }
+
+#[test]
+fn annotative_objects_inside_blocks_keep_their_scales() {
+    // A title block's annotative text: its scales and the scale it was authored at are kept in
+    // DXF and DWG, like those of an object in model space.
+    let mut d = drawing();
+    let scales = vec![AnnoScale::new("1:50", 1.0, 50.0)];
+    let b = Arc::make_mut(d.blocks.get_mut("TAG").unwrap());
+    b.entities.modify(draftcraft_doc::Handle(0x9000), |e| {
+        e.common.anno_scales = scales.clone();
+        e.common.anno_authored = Some(50.0);
+    });
+    let in_block = |d: &Drawing| {
+        let e = d.block("TAG").unwrap().entities.iter().next().unwrap().clone();
+        (e.common.anno_scales.iter().map(|s| s.name.clone()).collect::<Vec<_>>(), e.common.anno_authored)
+    };
+    let want = (vec!["1:50".to_string()], Some(50.0));
+    let back = read_dxf(write_dxf(&d).as_bytes()).unwrap();
+    assert_eq!(in_block(&back), want, "DXF");
+    let dwg = draftcraft_io::write(&back, "x.dwg").unwrap();
+    assert_eq!(in_block(&draftcraft_io::read(&dwg, "x.dwg").unwrap()), want, "DWG");
+}

@@ -146,17 +146,21 @@ keep draw order as entity order and need none. Test: `dwg_read_applies_the_draw_
 
 661 DWGs saved as DWG and reopened (`draftcraft-cli roundtrip`), with differences grouped:
 
-| Difference | Files | Count |
-|---|---|---|
-| A dimension's text middle point changes, and its stored measurement (−1, "not computed") is replaced by the computed one | 194 | 1,399 dimensions |
-| Anonymous blocks no INSERT uses (`*U`, `*D`, old dimension blocks) are dropped | 167 | 22,085 blocks, ~210,000 entities |
-| A mirrored entity in a block (extrusion −Z) is written with +Z and mirrored points | some | |
-| Title-block attributes: properties and position change | some | |
-| LAYER linetype `CONTINUOUS` becomes `Continuous`; `$CMLSTYLE` and multileader text style `Standard` become `STANDARD` | many | |
-| `$CMATERIAL` and `$STYLESHEET` lost; `$ISOLINES`, `$XCLIPFRAME` changed | many | |
-| A layout's paper units flag set to millimetres | some | |
-| Dictionaries trimmed: plot-style names, AEC and ACAD_ASSOCNETWORK entries | some | |
-| IMAGEDEF_REACTOR not written | 41 objects | |
+| Difference | Files | Count | Now |
+|---|---|---|---|
+| A dimension's text middle point changes, and its stored measurement (−1, "not computed") is replaced by the computed one | 194 | 1,399 dimensions | Fixed: an unedited dimension keeps both |
+| Anonymous blocks no INSERT uses (`*U`, `*D`, old dimension blocks) are dropped | 167 | 22,085 blocks, ~210,000 entities | Deliberate (#495): leftovers of deleted dimensions and blocks, which no program shows and AutoCAD drops too |
+| Circles, arcs, polylines, solids and inserts in a side or tilted plane are written with extrusion +Z | some | | Fixed: written in their OCS with their extrusion |
+| Title-block attributes on layer 0 move to the reference's layer | 130 | | Fixed |
+| Aligned attribute definitions: the baseline start is recomputed from DraftCraft's fonts | some | | Open: needs an "unedited since read" mark like the dimensions' |
+| LAYER linetype `CONTINUOUS` becomes `Continuous`; `$CMLSTYLE` `Standard` becomes `STANDARD` | many | | Fixed |
+| `$STYLESHEET` lost; `$ISOLINES`, `$XCLIPFRAME`, the paper limits and about 80 other settings reset; `$TILEMODE` lost | many | | Fixed (`$CMATERIAL` waits for materials) |
+| A layout's paper units flag set to millimetres | some | | Not a change: units following a metric MEASUREMENT are millimetres; the comparison now says so |
+| A table in a block gets text height 0, read back as 0.18 | some | | Fixed: its style's height |
+| Annotative objects in blocks lose their scales | some | | Fixed |
+| Dictionaries trimmed: plot-style names, AEC and ACAD_ASSOCNETWORK entries | some | | Open |
+| Extension dictionaries of dimensions in layouts | some | | Open |
+| IMAGEDEF_REACTOR not written | 41 objects | | Open |
 
 DXF saved as DWG loses FIELD, FIELDLIST, VISUALSTYLE, MATERIAL, proxy objects,
 RAPIDRTRENDERSETTINGS and SUN, and in 14 files the data store (ACDSDATA).
@@ -187,10 +191,10 @@ By the files each would help:
 
 1. Draw order (done) and orphan entities (done).
 2. MATERIAL with any property, and the layer's material: 145 files.
-3. The round trip's dropped anonymous blocks and changed dimension text: 167 and 194 files, and
-   the most entities.
+3. The round trip's changed dimension text, tilted entities, attributes, settings and names
+   (done; the dropped anonymous blocks are deliberate).
 4. RAPIDRTRENDERSETTINGS, SUN, PLOTSETTINGS kept and written: 142 files.
 5. FIELD and FIELDLIST: 110 files.
-6. Name case kept (`CONTINUOUS`, `Standard`), `$CMATERIAL`, `$STYLESHEET`.
+6. Name case kept (`CONTINUOUS`, `Standard`) and `$STYLESHEET` (done); `$CMATERIAL` with materials.
 7. The 3DSOLID records that fail to decode.
 8. A reader for R12 DWG: 10 files, a format of its own.

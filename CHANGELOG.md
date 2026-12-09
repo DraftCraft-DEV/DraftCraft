@@ -25,6 +25,14 @@ How to write it (see AGENTS.md):
 - DWG files open with their draw order: objects sent to the back or brought to the front with DRAWORDER are drawn in that order, as they already were from DXF.
 - DXF files whose lines end with a carriage return alone, as some programs write them, open instead of failing with "bad group code".
 - The note on what a DWG file left out no longer counts objects left over from deleted blocks and polylines, which no program shows, as something saving would lose.
+- Circles, arcs, polylines, solids and block references drawn in a side or tilted plane keep that plane when the drawing is saved as DXF or DWG, instead of being laid flat in the XY plane.
+- Dimensions not changed since the file was opened keep their text position and measured value when saved again.
+- Settings DraftCraft doesn't use itself, such as ISOLINES, the plot style table, XCLIPFRAME and the paper limits, are saved back as the file had them instead of being reset.
+- A drawing saved while a layout is shown opens in other programs on that layout, as AutoCAD saves it.
+- An attribute on layer 0 in a block reference on another layer stays on layer 0 when the drawing is saved.
+- A table inside a block, such as a title block's, takes its table style's text height from DXF and DWG files, and keeps it when saved.
+- Annotative text and other annotative objects inside blocks keep their annotation scales when the drawing is saved.
+- The current multiline style and the Continuous linetype keep the spelling the file gave them when the drawing is saved again.
 
 ## 3.1.1
 

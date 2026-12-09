@@ -122,3 +122,19 @@ fn hostile_attrib_groups_do_not_panic() {
     assert_eq!((p.layer.as_deref(), p.linetype.as_deref()), (None, None), "empty names are not properties");
     let _ = write_dxf(&d);
 }
+
+#[test]
+fn an_attribute_on_layer_0_of_a_reference_on_another_layer_stays_on_layer_0() {
+    // A file can hold an attribute on layer 0 in a reference on layer INS (the reference was moved
+    // to INS after insertion). Layer 0 is then the attribute's own, not its definition's: it is
+    // written there, in DXF and DWG, instead of moving to the reference's layer.
+    let zero = AttribProps { layer: Some("0".into()), ..AttribProps::default() };
+    let (d, h) = drawing(vec![attrib("OWN", 0.0, zero.clone())]);
+    assert_eq!(reopened_attribs(&d, h)[0].props, zero, "DXF");
+    // The test drawing picks its own handles: the reopened one has a handle seed past them.
+    let d = read_dxf(write_dxf(&d).as_bytes()).expect("reopen");
+    let dwg = draftcraft_io::write(&d, "x.dwg").expect("dwg");
+    let r = draftcraft_io::read(&dwg, "x.dwg").expect("reopen dwg");
+    let i = r.model.iter().find_map(|e| if let EntityKind::Insert(i) = &e.kind { Some(i.clone()) } else { None }).expect("insert kept");
+    assert_eq!(i.attribs[0].props, zero, "DWG");
+}

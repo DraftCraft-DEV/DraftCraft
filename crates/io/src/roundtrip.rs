@@ -977,7 +977,20 @@ fn compare_tables(a: &Drawing, b: &Drawing, out: &mut Out) {
             out.push(Block, Change::Changed, format!("BLOCK {} → {}", x.name, y.name), p.text());
         }
     }
-    compare_named(out, Layout, "LAYOUT", &refs(&a.layouts), &refs(&b.layouts), |x| &x.name);
+    // Paper units that follow a metric MEASUREMENT are millimetres: the writer says so outright
+    // (plot paper units 1), which reads back as millimetres. Compared as the unit they come to.
+    let unit = |d: &Drawing| -> Vec<draftcraft_doc::Layout> {
+        d.layouts
+            .iter()
+            .map(|l| {
+                let mut l = l.clone();
+                l.page.paper_mm = draftcraft_render::paper::page_unit_mm(d, &l.page) == 1.0;
+                l
+            })
+            .collect()
+    };
+    let (la, lb) = (unit(a), unit(b));
+    compare_named(out, Layout, "LAYOUT", &refs(&la), &refs(&lb), |x| &x.name);
     for (place, p) in
         [("CONSTRAINTS", diff_ser(&a.constraints, &b.constraints, &out.norm())), ("PARAMETERS", diff_ser(&a.parametric, &b.parametric, &out.norm()))]
     {

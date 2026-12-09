@@ -91,3 +91,24 @@ fn duplicate_table_handles_keep_each_deferred_style_fixup() {
     assert_eq!((tables[1].1.style.as_str(), tables[1].1.text_height), ("Second", 0.85));
     assert_ne!(tables[0].0, tables[1].0);
 }
+
+#[test]
+fn a_table_inside_a_block_takes_its_style_text_height() {
+    // A title block holding a table from another writer: its text height is its style's, as for a
+    // table in model space, not 0 (written as 0 and read back as the 0.18 default).
+    let text = "0\nSECTION\n2\nOBJECTS\n\
+         0\nDICTIONARY\n5\nD\n3\nACAD_TABLESTYLE\n350\nE\n\
+         0\nDICTIONARY\n5\nE\n3\nTitle\n350\nA\n\
+         0\nTABLESTYLE\n5\nA\n100\nAcDbTableStyle\n70\n0\n280\n0\n281\n0\n7\nStandard\n140\n0.45\n0\nENDSEC\n\
+         0\nSECTION\n2\nBLOCKS\n0\nBLOCK\n5\n300\n8\n0\n2\nTB\n70\n0\n10\n0\n20\n0\n30\n0\n\
+         0\nACAD_TABLE\n5\n400\n100\nAcDbEntity\n8\n0\n100\nAcDbTable\n91\n1\n92\n1\n141\n1\n142\n1\n342\nA\n\
+         0\nENDBLK\n5\n301\n8\n0\n0\nENDSEC\n0\nEOF\n";
+    let height = |d: &draftcraft_doc::Drawing| {
+        let b = d.block("TB").expect("block");
+        b.entities.iter().find_map(|e| if let EntityKind::Table(t) = &e.kind { Some((t.style.clone(), t.text_height)) } else { None }).expect("table")
+    };
+    let d = draftcraft_io::read(text.as_bytes(), "t.dxf").unwrap();
+    assert_eq!(height(&d), ("Title".to_string(), 0.45));
+    let dwg = draftcraft_io::write(&d, "t.dwg").unwrap();
+    assert_eq!(height(&draftcraft_io::read(&dwg, "t.dwg").unwrap()), ("Title".to_string(), 0.45), "DWG");
+}

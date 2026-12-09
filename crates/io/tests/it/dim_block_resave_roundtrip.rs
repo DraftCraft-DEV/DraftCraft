@@ -282,3 +282,43 @@ fn an_unedited_dimension_keeps_the_block_it_was_read_with() {
     let again = draftcraft_io::read_dxf(draftcraft_io::write_dxf(&edited).as_bytes()).unwrap();
     assert_eq!(circles(&again).0, 0);
 }
+
+/// A dimension saved unedited keeps the text position and measurement it was read with, as it
+/// keeps its block: another program's text placement is not replaced by DraftCraft's, and a
+/// paper-space dimension measuring model space through a viewport keeps its scaled measurement
+/// (15 drawn at 1:96 measures 1440). Edited, both are computed again.
+#[test]
+fn unedited_dimension_keeps_its_text_position_and_measurement() {
+    let mut d = Drawing::new_metric();
+    let mut b = Block::new("*D3");
+    let lh = d.new_handle();
+    b.entities.push(Entity::new(lh, EntityKind::Line(Line { a: Vec3::ZERO, b: Vec3::new(15.0, 0.0, 0.0) })));
+    d.blocks.insert("*D3".into(), Arc::new(b));
+    let mut dm = linear([0.0, 0.0], [15.0, 0.0], [7.5, 3.0]);
+    dm.block = Some("*D3".into());
+    dm.text_mid = Vec3::new(2.0, 3.5, 0.0);
+    dm.measurement = 1440.0;
+    let h = d.add(&Space::Model, Common::default(), EntityKind::Dimension(dm)).unwrap();
+    let read = |d: &Drawing| match d.entity(h).map(|e| &e.kind) {
+        Some(EntityKind::Dimension(dm)) => (dm.text_mid, dm.measurement),
+        _ => panic!("dimension lost"),
+    };
+    let dxf = draftcraft_io::read_dxf(draftcraft_io::write_dxf(&d).as_bytes()).unwrap();
+    assert_eq!(read(&dxf), (Vec3::new(2.0, 3.5, 0.0), 1440.0), "DXF");
+    let dwg = draftcraft_io::read(&draftcraft_io::write(&d, "a.dwg").unwrap(), "a.dwg").unwrap();
+    assert_eq!(read(&dwg), (Vec3::new(2.0, 3.5, 0.0), 1440.0), "DWG");
+
+    // Edited: computed from the definition points, the text centred and the length measured.
+    let mut edited = dxf.clone();
+    edited
+        .modify_entity(h, |e| {
+            if let EntityKind::Dimension(dm) = &mut e.kind {
+                dm.block = None;
+            }
+        })
+        .unwrap();
+    let again = draftcraft_io::read_dxf(draftcraft_io::write_dxf(&edited).as_bytes()).unwrap();
+    let (mid, measured) = read(&again);
+    assert!((measured - 15.0).abs() < 1e-9, "{measured}");
+    assert!((mid.x - 7.5).abs() < 1e-9, "{mid:?}");
+}

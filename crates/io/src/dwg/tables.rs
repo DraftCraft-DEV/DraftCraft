@@ -121,12 +121,14 @@ pub(super) fn read(file: &DwgFile, objects: &[ObjectRef], d: &mut Drawing, unrea
         }
     }
     let mut have: HashSet<String> = d.linetypes.iter().map(|x| x.name.to_ascii_lowercase()).collect();
+    let mut own = have.clone();
     for o in of("LTYPE") {
         match file.read_object(o).and_then(|mut r| linetype(&mut r, &t.styles)) {
             Ok(lt) => {
                 t.linetypes.insert(o.handle, lt.name.clone());
                 // A name the drawing already has (ByLayer, ByBlock, Continuous) keeps the
-                // drawing's own record, as the DXF reader does.
+                // drawing's own record, as the DXF reader does, under the file's spelling.
+                crate::own_linetype_spelling(d, &mut own, &lt.name);
                 if !lt.name.is_empty() && have.insert(lt.name.to_ascii_lowercase()) {
                     d.linetypes.push(lt);
                 }

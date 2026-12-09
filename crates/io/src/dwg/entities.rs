@@ -2692,22 +2692,9 @@ fn finish_tables(d: &mut Drawing, tables: Vec<(Handle, Option<String>, Option<Op
         if let Some(b) = block {
             d.blocks.remove(&b);
         }
-        let Some(name) = fix else { continue };
-        let height = {
-            let style = name.as_deref().unwrap_or("Standard");
-            d.table_styles
-                .iter()
-                .find(|s| s.name.eq_ignore_ascii_case(style))
-                .map_or(draftcraft_doc::TableStyle::default().text_height, |s| s.text_height)
-        };
-        let _ = d.modify_entity(h, |e| {
-            if let EntityKind::Table(t) = &mut e.kind {
-                if let Some(name) = name {
-                    t.style = name;
-                }
-                t.text_height = height;
-            }
-        });
+        if let Some(name) = fix {
+            crate::dxf_table::resolve_foreign_style(d, h, name);
+        }
     }
 }
 

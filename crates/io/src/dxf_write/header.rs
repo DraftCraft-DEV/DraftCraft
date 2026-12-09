@@ -62,6 +62,128 @@ const HEADER_VARS: &[(&str, i32)] = &[
     ("NORTHDIRECTION", 40),
 ];
 
+/// Settings DraftCraft keeps as a file has them and writes back unchanged, with their group codes
+/// (DXF Reference, HEADER section): without them a file saved again would reset each to its
+/// default (`$ISOLINES` 4 → 8, `$STYLESHEET` lost, `$XCLIPFRAME`, the paper limits...). Not here:
+/// what is computed on saving (extents, version, handle seed, the save's own dates and user),
+/// handles of objects (written again under new handles), and the `$DIM*` variables, which follow
+/// the current dimension style (#1051). `$TILEMODE` is the space the drawing was saved in: the
+/// app sets it to the one shown when it saves.
+const KEPT_VARS: &[(&str, i32)] = &[
+    ("PLIMMIN", -2),
+    ("PLIMMAX", -2),
+    ("PELEVATION", 40),
+    ("ISOLINES", 70),
+    ("XCLIPFRAME", 280),
+    ("STYLESHEET", 1),
+    ("CHAMFERC", 40),
+    ("CHAMFERD", 40),
+    ("DGNFRAME", 280),
+    ("DWFFRAME", 280),
+    ("SOLIDHIST", 280),
+    ("SHOWHIST", 280),
+    ("MAXACTVP", 70),
+    ("INTERFERECOLOR", 62),
+    ("MENU", 1),
+    ("SORTENTS", 280),
+    ("INDEXCTL", 280),
+    ("VISRETAIN", 70),
+    ("SKETCHINC", 40),
+    ("HALOGAP", 280),
+    ("INTERSECTIONCOLOR", 70),
+    ("INTERSECTIONDISPLAY", 290),
+    ("OBSCOLOR", 70),
+    ("OBSLTYPE", 280),
+    ("PROJECTNAME", 1),
+    ("HYPERLINKBASE", 1),
+    ("USERI1", 70),
+    ("USERI2", 70),
+    ("USERI3", 70),
+    ("USERI4", 70),
+    ("USERI5", 70),
+    ("USERR1", 40),
+    ("USERR2", 40),
+    ("USERR3", 40),
+    ("USERR4", 40),
+    ("USERR5", 40),
+    ("PSVPSCALE", 40),
+    ("CAMERAHEIGHT", 40),
+    ("CAMERADISPLAY", 290),
+    ("LENSLENGTH", 40),
+    ("PLINEGEN", 70),
+    ("DISPSILH", 70),
+    ("PROXYGRAPHICS", 70),
+    ("XEDIT", 290),
+    ("CEPSNTYPE", 380),
+    ("SPLFRAME", 70),
+    ("SPLINESEGS", 70),
+    ("SPLINETYPE", 70),
+    ("SURFTAB1", 70),
+    ("SURFTAB2", 70),
+    ("SURFTYPE", 70),
+    ("SURFU", 70),
+    ("SURFV", 70),
+    ("SHADEDGE", 70),
+    ("SHADEDIF", 70),
+    ("FACETRES", 40),
+    ("QTEXTMODE", 70),
+    ("REGENMODE", 70),
+    ("WORLDVIEW", 70),
+    ("USRTIMER", 70),
+    ("TREEDEPTH", 70),
+    ("UNITMODE", 70),
+    ("LOFTANG1", 40),
+    ("LOFTANG2", 40),
+    ("LOFTMAG1", 40),
+    ("LOFTMAG2", 40),
+    ("LOFTPARAM", 70),
+    ("LOFTNORMALS", 280),
+    ("TIMEZONE", 70),
+    ("LIGHTGLYPHDISPLAY", 280),
+    ("TILEMODE", 70),
+    ("TILEMODELIGHTSYNCH", 280),
+    ("CSHADOW", 280),
+    ("SHADOWPLANELOCATION", 40),
+    ("STEPSPERSEC", 40),
+    ("STEPSIZE", 40),
+    ("3DDWFPREC", 40),
+    ("PSOLWIDTH", 40),
+    ("PSOLHEIGHT", 40),
+    ("ENDCAPS", 280),
+    ("JOINSTYLE", 280),
+    ("EXTNAMES", 290),
+    ("REALWORLDSCALE", 290),
+];
+
+/// One kept variable as read: a point as 10/20, a number or text in its own group. A value of
+/// another kind than the group takes (a hostile file's) is not written.
+fn kept_var(w: &mut W, name: &str, code: i32, v: &HVal) {
+    match (code, v) {
+        (-2, HVal::Point(p)) if p.is_finite() => {
+            w.s(9, format!("${name}"));
+            w.f(10, p.x);
+            w.f(20, p.y);
+        }
+        (40, v) => {
+            if let Some(f) = v.as_f64().filter(|f| f.is_finite()) {
+                w.s(9, format!("${name}"));
+                w.f(40, f);
+            }
+        }
+        (62 | 70 | 280 | 290 | 380, v) => {
+            if let Some(i) = v.as_i64().filter(|i| i16::try_from(*i).is_ok()) {
+                w.s(9, format!("${name}"));
+                w.i(code, i);
+            }
+        }
+        (1, HVal::Str(t)) => {
+            w.s(9, format!("${name}"));
+            w.s(1, t);
+        }
+        _ => {}
+    }
+}
+
 /// Model space's current UCS from the header (UCSORG, UCSXDIR, UCSYDIR, UCSNAME): unusable
 /// values are the World UCS's, so a broken one read from a file isn't written back.
 pub(super) fn model_ucs(d: &Drawing) -> Ucs {
@@ -171,6 +293,11 @@ pub(super) fn header_vars(w: &mut W, d: &Drawing) {
                     w.s(c, t);
                 }
             }
+        }
+    }
+    for (name, code) in KEPT_VARS {
+        if let Some(v) = d.header.get(name) {
+            kept_var(w, name, *code, v);
         }
     }
     dim_header_vars(w, d);
