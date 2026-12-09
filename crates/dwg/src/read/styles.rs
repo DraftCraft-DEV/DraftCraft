@@ -1265,163 +1265,378 @@ fn encode_dimassoc(w: &mut ObjW, g: &Groups) -> Result<()> {
 // MATERIAL
 // ---------------------------------------------------------------------------
 
-/// A field of a material's record held at AutoCAD's default value. AutoCAD's DXF gives a
-/// material's group only when its value is not the default, and the materials AutoCAD puts in
-/// every drawing (ByLayer, ByBlock, Global) leave these at it; a material with one of them set
-/// is not handled.
-#[derive(Clone, Copy)]
-enum Fixed {
-    Rc(u8),
-    Bd(f64),
-    Bl(u32),
+/// A colour of a material (ambient, diffuse, specular): its method (0 the object's colour, 1 its
+/// own), its factor, and its own colour as an AcCmEntityColor word, held only with method 1.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct MatColor {
+    method: u8,
+    factor: f64,
+    value: Option<u32>,
 }
 
-/// The fields before each of the six maps: the ambient and diffuse colours (method 0, the
-/// object's own colour, at factor 1) before the diffuse map, the specular colour before the
-/// specular map, then the gloss (0.5), the opacity (1) and, before the refraction map, the
-/// refraction index (1).
-const MATERIAL_BEFORE: [&[Fixed]; 6] = [
-    &[Fixed::Rc(0), Fixed::Bd(1.0), Fixed::Rc(0), Fixed::Bd(1.0)],
-    &[Fixed::Rc(0), Fixed::Bd(1.0)],
-    &[Fixed::Bd(0.5)],
-    &[Fixed::Bd(1.0)],
-    &[],
-    &[Fixed::Bd(1.0)],
-];
-
-/// What starts each map: its blend factor (1), projection, tiling and automatic transform.
-/// Its transform matrix follows, then its source and, for a map from an image file, the file.
-const MAP_START: [Fixed; 4] = [Fixed::Bd(1.0), Fixed::Rc(2), Fixed::Rc(1), Fixed::Rc(1)];
-
-/// Each map's matrix group, and the group of its source. The refraction map's source has no
-/// group: it is 0 in AutoCAD's files.
-const MATERIAL_MAPS: [(u16, Option<u16>); 6] = [(43, Some(72)), (47, Some(77)), (49, Some(171)), (142, Some(175)), (144, Some(179)), (147, None)];
-
-/// A map's source: 0 for the scene, 1 for an image file (AutoCAD's default, which AutoCAD 2027
-/// gives its own materials, with no file named; older versions gave them 0).
-const SCENE: i64 = 0;
-const IMAGE_FILE: i64 = 1;
-
-/// The channels a material uses (group 94, from AutoCAD 2007): AutoCAD's default, which its DXF
-/// leaves out, is all seven; AutoCAD 2027 gives its own materials 63.
-const ALL_CHANNELS: u32 = 127;
+/// A material's map: its blend factor, projection, tiling, automatic transform, transform matrix,
+/// source (0 the scene, 1 an image file) and the file's name.
+#[derive(Clone, Debug, PartialEq)]
+struct MatMap {
+    blend: f64,
+    projection: u8,
+    tiling: u8,
+    auto_transform: u8,
+    matrix: [f64; 16],
+    source: u8,
+    file: String,
+}
 
 /// A map's matrix when the DXF gives none.
 const IDENTITY: [f64; 16] = [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0];
 
-fn read_fixed(s: &mut Streams, f: Fixed) -> Result<()> {
-    let default = match f {
-        Fixed::Rc(v) => s.dat.rc()? == v,
-        Fixed::Bd(v) => s.dat.bd()?.to_bits() == v.to_bits(),
-        Fixed::Bl(v) => s.dat.bl()? == v,
-    };
-    if default { Ok(()) } else { Err(Error::unsupported("MATERIAL: a property other than AutoCAD's default")) }
+/// A map's source: 0 for the scene, 1 for an image file.
+const SCENE: u8 = 0;
+const IMAGE_FILE: u8 = 1;
+
+/// The groups of one map (DXF Reference, MATERIAL), in DXF order: blend factor, source, file
+/// name, projection, tiling, automatic transform, matrix. Also the source a DXF that leaves it out
+/// means here: an image file (AutoCAD's default, which AutoCAD 2027 gives its own materials, with
+/// no file named), but the scene for the refraction map, as AutoCAD's files have it.
+struct MapGroups {
+    blend: u16,
+    source: u16,
+    file: u16,
+    projection: u16,
+    tiling: u16,
+    auto_transform: u16,
+    matrix: u16,
+    absent_source: u8,
 }
 
-fn write_fixed(w: &mut ObjW, f: Fixed) {
-    match f {
-        Fixed::Rc(v) => w.dat.rc(v),
-        Fixed::Bd(v) => w.dat.bd(v),
-        Fixed::Bl(v) => w.dat.bl(v),
+const fn map_groups(g: [u16; 7], absent_source: u8) -> MapGroups {
+    MapGroups { blend: g[0], source: g[1], file: g[2], projection: g[3], tiling: g[4], auto_transform: g[5], matrix: g[6], absent_source }
+}
+
+/// The diffuse, specular, reflection, opacity, bump and refraction maps.
+const MAPS: [MapGroups; 6] = [
+    map_groups([42, 72, 3, 73, 74, 75, 43], IMAGE_FILE),
+    map_groups([46, 77, 4, 78, 79, 170, 47], IMAGE_FILE),
+    map_groups([48, 171, 6, 172, 173, 174, 49], IMAGE_FILE),
+    map_groups([141, 175, 7, 176, 177, 178, 142], IMAGE_FILE),
+    map_groups([143, 179, 8, 270, 271, 272, 144], IMAGE_FILE),
+    map_groups([146, 273, 9, 274, 275, 276, 147], SCENE),
+];
+
+/// A map a DXF says nothing about: as in the materials AutoCAD puts in every drawing (blend 1,
+/// box projection, tiled, no automatic transform, the identity).
+fn absent_map(g: &MapGroups) -> MatMap {
+    MatMap { blend: 1.0, projection: 2, tiling: 1, auto_transform: 1, matrix: IDENTITY, source: g.absent_source, file: String::new() }
+}
+
+/// What follows the maps from AutoCAD 2007: translucence (148), self-illumination (90),
+/// reflectivity (468), illumination model (93), channels (94) and mode, which has no DXF group.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct MatTail {
+    translucence: f64,
+    self_illumination: f64,
+    reflectivity: f64,
+    model: u32,
+    channels: u32,
+    mode: u32,
+}
+
+/// AutoCAD's default channels (group 94), which its DXF leaves out, is all seven; AutoCAD 2027
+/// gives its own materials 63.
+const ALL_CHANNELS: u32 = 127;
+const ABSENT_TAIL: MatTail = MatTail { translucence: 0.0, self_illumination: 0.0, reflectivity: 0.0, model: 0, channels: ALL_CHANNELS, mode: 0 };
+
+/// A material, its fields in the record's order: the name and description, the ambient and
+/// diffuse colours, the diffuse map, the specular colour and map, the gloss, the reflection map,
+/// the opacity and its map, the bump map, the refraction index and map, then (from 2007) the tail.
+#[derive(Clone, Debug, PartialEq)]
+struct Material {
+    name: String,
+    description: String,
+    ambient: MatColor,
+    diffuse: MatColor,
+    specular: MatColor,
+    gloss: f64,
+    opacity: f64,
+    refraction_index: f64,
+    maps: [MatMap; 6],
+    tail: MatTail,
+}
+
+fn same(a: f64, b: f64) -> bool {
+    a.to_bits() == b.to_bits()
+}
+
+fn read_color(s: &mut Streams) -> Result<MatColor> {
+    let method = s.dat.rc()?;
+    let factor = s.dat.bd()?;
+    let value = match method {
+        0 => None,
+        1 => Some(s.dat.bl()?),
+        m => return Err(Error::unsupported(format!("MATERIAL: colour method {m}"))),
+    };
+    Ok(MatColor { method, factor, value })
+}
+
+fn write_color(w: &mut ObjW, c: MatColor) {
+    w.dat.rc(c.method);
+    w.dat.bd(c.factor);
+    if let Some(v) = c.value.filter(|_| c.method == 1) {
+        w.dat.bl(v);
     }
 }
 
-/// What follows the maps from AutoCAD 2007, around the channels: the translucence,
-/// self-illumination and reflectivity (0) and the illumination model (0) before, the mode (0)
-/// after. Before 2007 the record ends with the last map.
-const BEFORE_CHANNELS: [Fixed; 4] = [Fixed::Bd(0.0), Fixed::Bd(0.0), Fixed::Bd(0.0), Fixed::Bl(0)];
-const AFTER_CHANNELS: Fixed = Fixed::Bl(0);
+fn read_map(s: &mut Streams) -> Result<MatMap> {
+    let blend = s.dat.bd()?;
+    let (projection, tiling, auto_transform) = (s.dat.rc()?, s.dat.rc()?, s.dat.rc()?);
+    let mut matrix = [0.0; 16];
+    for m in &mut matrix {
+        *m = s.dat.bd()?;
+    }
+    let source = s.dat.rc()?;
+    let file = match source {
+        SCENE => String::new(),
+        IMAGE_FILE => s.tv()?,
+        src => return Err(Error::unsupported(format!("MATERIAL: map source {src}"))),
+    };
+    Ok(MatMap { blend, projection, tiling, auto_transform, matrix, source, file })
+}
 
-fn decode_material(s: &mut Streams) -> Result<Vec<(u16, XrValue)>> {
+fn write_map(w: &mut ObjW, m: &MatMap) {
+    w.dat.bd(m.blend);
+    w.dat.rc(m.projection);
+    w.dat.rc(m.tiling);
+    w.dat.rc(m.auto_transform);
+    for v in m.matrix {
+        w.dat.bd(v);
+    }
+    w.dat.rc(m.source);
+    if m.source == IMAGE_FILE {
+        tz(w, &m.file);
+    }
+}
+
+fn read_material(s: &mut Streams) -> Result<Material> {
     let name = s.tv()?;
     let description = s.tv()?;
-    let mut out = vec![(100, XrValue::Str("AcDbMaterial".into())), (1, XrValue::Str(name))];
+    let ambient = read_color(s)?;
+    let diffuse = read_color(s)?;
+    let diffuse_map = read_map(s)?;
+    let specular = read_color(s)?;
+    let specular_map = read_map(s)?;
+    let gloss = s.dat.bd()?;
+    let reflection_map = read_map(s)?;
+    let opacity = s.dat.bd()?;
+    let opacity_map = read_map(s)?;
+    let bump_map = read_map(s)?;
+    let refraction_index = s.dat.bd()?;
+    let refraction_map = read_map(s)?;
+    let tail = if s.ver >= V::R2007 {
+        MatTail {
+            translucence: s.dat.bd()?,
+            self_illumination: s.dat.bd()?,
+            reflectivity: s.dat.bd()?,
+            model: s.dat.bl()?,
+            channels: s.dat.bl()?,
+            mode: s.dat.bl()?,
+        }
+    } else {
+        ABSENT_TAIL
+    };
+    let maps = [diffuse_map, specular_map, reflection_map, opacity_map, bump_map, refraction_map];
+    Ok(Material { name, description, ambient, diffuse, specular, gloss, opacity, refraction_index, maps, tail })
+}
+
+fn write_material(w: &mut ObjW, m: &Material) {
+    tz(w, &m.name);
+    tz(w, &m.description);
+    write_color(w, m.ambient);
+    write_color(w, m.diffuse);
+    let [diffuse_map, specular_map, reflection_map, opacity_map, bump_map, refraction_map] = &m.maps;
+    write_map(w, diffuse_map);
+    write_color(w, m.specular);
+    write_map(w, specular_map);
+    w.dat.bd(m.gloss);
+    write_map(w, reflection_map);
+    w.dat.bd(m.opacity);
+    write_map(w, opacity_map);
+    write_map(w, bump_map);
+    w.dat.bd(m.refraction_index);
+    write_map(w, refraction_map);
+    if w.ver >= V::R2007 {
+        let t = m.tail;
+        w.dat.bd(t.translucence);
+        w.dat.bd(t.self_illumination);
+        w.dat.bd(t.reflectivity);
+        w.dat.bl(t.model);
+        w.dat.bl(t.channels);
+        w.dat.bl(t.mode);
+    }
+}
+
+/// The groups of a material, in DXF order, each only when it is not what its absence means here.
+fn material_groups(m: &Material) -> Result<Vec<(u16, XrValue)>> {
+    let mut out = vec![(100, XrValue::Str("AcDbMaterial".into())), (1, XrValue::Str(m.name.clone()))];
     // DXF gives the description only when there is one.
-    if !description.is_empty() {
-        out.push((2, XrValue::Str(description)));
+    if !m.description.is_empty() {
+        out.push((2, XrValue::Str(m.description.clone())));
     }
-    for ((code, source), before) in MATERIAL_MAPS.iter().zip(MATERIAL_BEFORE) {
-        for f in before.iter().chain(&MAP_START) {
-            read_fixed(s, *f)?;
+    let real = |out: &mut Vec<(u16, XrValue)>, code: u16, v: f64, absent: f64| {
+        if !same(v, absent) {
+            out.push((code, XrValue::Real(v)));
         }
-        let mut matrix = [0.0; 16];
-        for m in &mut matrix {
-            *m = s.dat.bd()?;
+    };
+    let small = |out: &mut Vec<(u16, XrValue)>, code: u16, v: u8, absent: u8| {
+        if v != absent {
+            out.push((code, XrValue::Int16(i16::from(v))));
         }
-        let src = i64::from(s.dat.rc()?);
-        match (src, source) {
-            (IMAGE_FILE, Some(_)) => {
-                if !s.tv()?.is_empty() {
-                    return Err(Error::unsupported("MATERIAL: a map from an image file"));
-                }
-            }
-            (SCENE, Some(group)) => out.push((*group, XrValue::Int16(0))),
-            (SCENE, None) => {}
-            _ => return Err(Error::unsupported(format!("MATERIAL: map source {src}"))),
+    };
+    let color = |out: &mut Vec<(u16, XrValue)>, codes: [u16; 3], c: MatColor| {
+        small(out, codes[0], c.method, 0);
+        real(out, codes[1], c.factor, 1.0);
+        if let Some(v) = c.value {
+            // An AcCmEntityColor word, as a 32-bit DXF integer.
+            out.push((codes[2], XrValue::Int32(i32::from_ne_bytes(v.to_ne_bytes()))));
         }
-        // As AutoCAD's DXF: the source before the matrix, each only when not the default.
-        if matrix.iter().zip(IDENTITY).any(|(a, b)| a.to_bits() != b.to_bits()) {
-            out.extend(matrix.iter().map(|m| (*code, XrValue::Real(*m))));
+    };
+    let map = |out: &mut Vec<(u16, XrValue)>, g: &MapGroups, m: &MatMap| {
+        let absent = absent_map(g);
+        real(out, g.blend, m.blend, absent.blend);
+        small(out, g.source, m.source, absent.source);
+        if !m.file.is_empty() {
+            out.push((g.file, XrValue::Str(m.file.clone())));
         }
-    }
-    if s.ver >= V::R2007 {
-        for f in BEFORE_CHANNELS {
-            read_fixed(s, f)?;
+        small(out, g.projection, m.projection, absent.projection);
+        small(out, g.tiling, m.tiling, absent.tiling);
+        small(out, g.auto_transform, m.auto_transform, absent.auto_transform);
+        if m.matrix.iter().zip(IDENTITY).any(|(a, b)| !same(*a, b)) {
+            out.extend(m.matrix.iter().map(|v| (g.matrix, XrValue::Real(*v))));
         }
-        let channels = s.dat.bl()?;
-        read_fixed(s, AFTER_CHANNELS)?;
-        if channels != ALL_CHANNELS {
-            let n = i32::try_from(channels).map_err(|_| Error::format(format!("MATERIAL: channels {channels}")))?;
-            out.push((94, XrValue::Int32(n)));
+    };
+    let [g0, g1, g2, g3, g4, g5] = &MAPS;
+    let [m0, m1, m2, m3, m4, m5] = &m.maps;
+    color(&mut out, [70, 40, 90], m.ambient);
+    color(&mut out, [71, 41, 91], m.diffuse);
+    map(&mut out, g0, m0);
+    real(&mut out, 44, m.gloss, 0.5);
+    color(&mut out, [76, 45, 92], m.specular);
+    map(&mut out, g1, m1);
+    map(&mut out, g2, m2);
+    real(&mut out, 140, m.opacity, 1.0);
+    map(&mut out, g3, m3);
+    map(&mut out, g4, m4);
+    real(&mut out, 145, m.refraction_index, 1.0);
+    map(&mut out, g5, m5);
+    let t = m.tail;
+    real(&mut out, 148, t.translucence, 0.0);
+    real(&mut out, 90, t.self_illumination, 0.0);
+    real(&mut out, 468, t.reflectivity, 0.0);
+    let int = |out: &mut Vec<(u16, XrValue)>, code: u16, v: u32, absent: u32| -> Result<()> {
+        if v != absent {
+            let n = i32::try_from(v).map_err(|_| Error::format(format!("MATERIAL: group {code} value {v}")))?;
+            out.push((code, XrValue::Int32(n)));
         }
+        Ok(())
+    };
+    int(&mut out, 93, t.model, 0)?;
+    int(&mut out, 94, t.channels, ALL_CHANNELS)?;
+    // The mode has no DXF group: only AutoCAD's default can be carried.
+    if t.mode != 0 {
+        return Err(Error::unsupported(format!("MATERIAL: mode {}", t.mode)));
     }
     Ok(out)
 }
 
-fn encode_material(w: &mut ObjW, g: &Groups) -> Result<()> {
+/// A material from its DXF groups, in DXF order; a group left out means what [`material_groups`]
+/// leaves it out for.
+fn material_from(g: &Groups) -> Result<Material> {
     let mut c = Cur::new(g);
     if c.str(100)? != "AcDbMaterial" {
         return Err(Error::format("MATERIAL: subclass"));
     }
-    tz(w, &c.str(1)?);
-    tz(w, &if c.peek() == Some(2) { c.str(2)? } else { String::new() });
-    for ((code, source), before) in MATERIAL_MAPS.iter().zip(MATERIAL_BEFORE) {
-        for f in before.iter().chain(&MAP_START) {
-            write_fixed(w, *f);
+    let name = c.str(1)?;
+    let description = if c.peek() == Some(2) { c.str(2)? } else { String::new() };
+    let small = |c: &mut Cur<'_>, code: u16, absent: u8| -> Result<u8> {
+        if c.peek() != Some(code) {
+            return Ok(absent);
         }
-        // A group DXF leaves out holds AutoCAD's default.
-        let src = match source {
-            Some(group) if c.peek() == Some(*group) => c.int(*group)?,
-            Some(_) => IMAGE_FILE,
-            None => SCENE,
-        };
-        if c.peek() == Some(*code) {
-            for _ in 0..16 {
-                w.dat.bd(c.real(*code)?);
+        let v = c.int(code)?;
+        u8::try_from(v).map_err(|_| Error::unsupported(format!("MATERIAL: group {code} value {v}")))
+    };
+    let real = |c: &mut Cur<'_>, code: u16, absent: f64| -> Result<f64> { if c.peek() == Some(code) { c.real(code) } else { Ok(absent) } };
+    let color = |c: &mut Cur<'_>, codes: [u16; 3]| -> Result<MatColor> {
+        let method = small(c, codes[0], 0)?;
+        let factor = real(c, codes[1], 1.0)?;
+        let value = if c.peek() == Some(codes[2]) { Some(c.int(codes[2])?) } else { None };
+        match (method, value) {
+            (0, _) => Ok(MatColor { method, factor, value: None }),
+            // The word as a 32-bit integer, either sign.
+            (1, Some(v)) => Ok(MatColor { method, factor, value: Some(u32::try_from(v.rem_euclid(1 << 32)).unwrap_or(0)) }),
+            (1, None) => Err(Error::format("MATERIAL: a colour of its own with no colour")),
+            (m, _) => Err(Error::unsupported(format!("MATERIAL: colour method {m}"))),
+        }
+    };
+    let map = |c: &mut Cur<'_>, g: &MapGroups| -> Result<MatMap> {
+        let absent = absent_map(g);
+        let blend = real(c, g.blend, absent.blend)?;
+        let source = small(c, g.source, absent.source)?;
+        let file = if c.peek() == Some(g.file) { c.str(g.file)? } else { String::new() };
+        let projection = small(c, g.projection, absent.projection)?;
+        let tiling = small(c, g.tiling, absent.tiling)?;
+        let auto_transform = small(c, g.auto_transform, absent.auto_transform)?;
+        let mut matrix = IDENTITY;
+        if c.peek() == Some(g.matrix) {
+            for m in &mut matrix {
+                *m = c.real(g.matrix)?;
             }
-        } else {
-            for m in IDENTITY {
-                w.dat.bd(m);
-            }
         }
-        match src {
-            SCENE => w.dat.rc(0),
-            IMAGE_FILE => {
-                w.dat.rc(1);
-                tz(w, "");
-            }
-            _ => return Err(Error::unsupported(format!("MATERIAL: map source {src}"))),
+        if source != SCENE && source != IMAGE_FILE {
+            return Err(Error::unsupported(format!("MATERIAL: map source {source}")));
         }
-    }
-    let channels = if c.peek() == Some(94) { c.int(94)? } else { i64::from(ALL_CHANNELS) };
-    if w.ver >= V::R2007 {
-        for f in BEFORE_CHANNELS {
-            write_fixed(w, f);
+        if source == SCENE && !file.is_empty() {
+            return Err(Error::format("MATERIAL: a file named for a map from the scene"));
         }
-        w.dat.bl(u32::try_from(channels).map_err(|_| Error::format(format!("MATERIAL: channels {channels}")))?);
-        write_fixed(w, AFTER_CHANNELS);
-    }
-    c.done()
+        Ok(MatMap { blend, projection, tiling, auto_transform, matrix, source, file })
+    };
+    let [g0, g1, g2, g3, g4, g5] = &MAPS;
+    let ambient = color(&mut c, [70, 40, 90])?;
+    let diffuse = color(&mut c, [71, 41, 91])?;
+    let m0 = map(&mut c, g0)?;
+    let gloss = real(&mut c, 44, 0.5)?;
+    let specular = color(&mut c, [76, 45, 92])?;
+    let m1 = map(&mut c, g1)?;
+    let m2 = map(&mut c, g2)?;
+    let opacity = real(&mut c, 140, 1.0)?;
+    let m3 = map(&mut c, g3)?;
+    let m4 = map(&mut c, g4)?;
+    let refraction_index = real(&mut c, 145, 1.0)?;
+    let m5 = map(&mut c, g5)?;
+    let int = |c: &mut Cur<'_>, code: u16, absent: u32| -> Result<u32> {
+        if c.peek() != Some(code) {
+            return Ok(absent);
+        }
+        let v = c.int(code)?;
+        u32::try_from(v).map_err(|_| Error::format(format!("MATERIAL: group {code} value {v}")))
+    };
+    let tail = MatTail {
+        translucence: real(&mut c, 148, 0.0)?,
+        self_illumination: real(&mut c, 90, 0.0)?,
+        reflectivity: real(&mut c, 468, 0.0)?,
+        model: int(&mut c, 93, 0)?,
+        channels: int(&mut c, 94, ALL_CHANNELS)?,
+        mode: 0,
+    };
+    c.done()?;
+    Ok(Material { name, description, ambient, diffuse, specular, gloss, opacity, refraction_index, maps: [m0, m1, m2, m3, m4, m5], tail })
+}
+
+fn decode_material(s: &mut Streams) -> Result<Vec<(u16, XrValue)>> {
+    material_groups(&read_material(s)?)
+}
+
+fn encode_material(w: &mut ObjW, g: &Groups) -> Result<()> {
+    write_material(w, &material_from(g)?);
+    Ok(())
 }
 
 // ---------------------------------------------------------------------------
@@ -2024,11 +2239,12 @@ mod tests {
     #[test]
     fn materials_keep_their_groups_in_every_version() {
         let mut older = vec![text(100, "AcDbMaterial"), text(1, "Global"), text(2, "A description")];
-        for (code, source) in MATERIAL_MAPS {
-            if let Some(source) = source {
-                older.push((source, XrValue::Int16(0)));
+        for g in &MAPS {
+            // Each map's source the scene: the refraction map's already is when DXF says nothing.
+            if g.absent_source != SCENE {
+                older.push((g.source, XrValue::Int16(0)));
             }
-            older.extend((0..16).map(|i| (code, XrValue::Real(if i % 5 == 0 { 1.0 / 48.0 } else { 0.0 }))));
+            older.extend((0..16).map(|i| (g.matrix, XrValue::Real(if i % 5 == 0 { 1.0 / 48.0 } else { 0.0 }))));
         }
         let older = material(older);
         for ver in [V::R2000, V::R2004, V::R2007, V::R2010, V::R2013, V::R2018] {
@@ -2042,6 +2258,55 @@ mod tests {
                 assert_eq!(read_back(w).unwrap(), want, "{ver:?}");
             }
         }
+    }
+
+    /// A material of its own: colours of its own (a true colour word, as AutoCAD's DXF gives it),
+    /// a diffuse map from an image file with planar projection, a bump map from the scene, the
+    /// gloss, opacity and refraction index, and from 2007 the reflectivity, illumination model
+    /// and channels. Every version keeps them; before 2007 the record has no tail.
+    #[test]
+    fn a_material_of_its_own_keeps_its_properties_in_every_version() {
+        let rgb = XrValue::Int32(i32::from_ne_bytes(0xC2CA_D1EE_u32.to_ne_bytes()));
+        let groups = material(vec![
+            text(100, "AcDbMaterial"),
+            text(1, "Painted steel"),
+            text(2, "Blue grey"),
+            (70, XrValue::Int16(1)),
+            (90, rgb.clone()),
+            (71, XrValue::Int16(1)),
+            (41, XrValue::Real(0.75)),
+            (91, rgb.clone()),
+            (42, XrValue::Real(0.5)),
+            text(3, "steel.png"),
+            (73, XrValue::Int16(1)),
+            (75, XrValue::Int16(2)),
+            (44, XrValue::Real(0.1)),
+            (76, XrValue::Int16(1)),
+            (92, rgb),
+            (77, XrValue::Int16(0)),
+            (171, XrValue::Int16(0)),
+            (140, XrValue::Real(0.9)),
+            (175, XrValue::Int16(0)),
+            (143, XrValue::Real(0.55)),
+            (179, XrValue::Int16(0)),
+            (145, XrValue::Real(1.5)),
+            (468, XrValue::Real(0.1)),
+            (93, XrValue::Int32(1)),
+            (94, XrValue::Int32(0)),
+        ]);
+        for ver in [V::R2000, V::R2004, V::R2007, V::R2010, V::R2013, V::R2018] {
+            let mut w = ObjW::new(ver);
+            encode_material(&mut w, &groups).unwrap();
+            let mut want = groups.items.clone();
+            if ver < V::R2007 {
+                want.retain(|(code, _)| !matches!(code, 148 | 468 | 93 | 94));
+            }
+            assert_eq!(read_back(w).unwrap(), want, "{ver:?}");
+        }
+        // A colour of its own needs the colour.
+        let mut no_value = groups.items.clone();
+        no_value.retain(|(code, _)| *code != 90);
+        assert!(encode_material(&mut ObjW::new(V::R2018), &material(no_value)).is_err());
     }
 
     /// A material with a property the codec has no field for is an error, not a guess, both

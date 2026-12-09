@@ -61,7 +61,7 @@ counts the files whole once it and every row above it are read; 357 of 779 are w
 | Type | Files | Objects | Whole after |
 |---|---|---|---|
 | SORTENTSTABLE (draw order) | 438 | 4,486 | **read now** |
-| MATERIAL other than AutoCAD's three defaults | 145 | 438 | 385 |
+| MATERIAL other than AutoCAD's three defaults | 145 | 438 | **read now** |
 | RAPIDRTRENDERSETTINGS, SUN, PLOTSETTINGS | 142, 71, 74 | 936, 136, 235 | 462 |
 | FIELD, FIELDLIST | 94, 110 | 3,735, 110 | 470 |
 | Other applications' extended data kept as properties | 71 | 3,405 | 476 |
@@ -86,12 +86,22 @@ in the note (`dwg_entity_of_a_deleted_owner_is_not_reported_as_left_out`).
 
 ### Materials
 
-The MATERIAL decoder reads a material only when every property AutoCAD's DXF leaves out at its
-default is at that default, as in the three every drawing has (Global, ByLayer, ByBlock); any
-other ("a property other than AutoCAD's default", `crates/dwg/src/read/styles.rs`) is not
-decoded. A layer's material (group 347) then has nothing to name, and is lost compared with
-AutoCAD's own DXF of the same drawing (seen in two drawings with an AutoCAD DXF twin of the same
-version). 145 files, 438 materials.
+The MATERIAL decoder read a material only when every property AutoCAD's DXF leaves out at its
+default was at that default, as in the three every drawing has (Global, ByLayer, ByBlock); any
+other was not decoded. A layer's material (group 347) then had nothing to name, and was lost
+compared with AutoCAD's own DXF of the same drawing (seen in two drawings with an AutoCAD DXF twin
+of the same version). 145 files, 438 materials.
+
+**Read now** (`crates/dwg/src/read/styles.rs`): every property of the DXF Reference's MATERIAL,
+ambient, diffuse and specular colours, gloss, opacity, refraction index, the diffuse, specular,
+reflection, opacity, bump and refraction maps (blend, projection, tiling, auto transform, matrix,
+image file), and from 2007 translucence, self-illumination, reflectivity, the illumination model
+and the channels. Each is written as AutoCAD's DXF writes it, a group only where it differs from
+the value AutoCAD leaves out; the groups match AutoCAD's DXF of the same drawing. A DXF's
+material is written to DWG the same way, so a DXF saved as DWG keeps it. The layer's material and
+`$CMATERIAL` are kept with it (`materials_roundtrip`). 138 of the 139 files with such a
+material now decode every one; the last is a block named MATERIAL1, counted by mistake. A
+material whose mode is not 0 is still left out: the DXF Reference gives that field no group.
 
 ### 3D
 
@@ -154,7 +164,7 @@ keep draw order as entity order and need none. Test: `dwg_read_applies_the_draw_
 | Title-block attributes on layer 0 move to the reference's layer | 130 | | Fixed |
 | Aligned attribute definitions: the baseline start is recomputed from DraftCraft's fonts | some | | Open: needs an "unedited since read" mark like the dimensions' |
 | LAYER linetype `CONTINUOUS` becomes `Continuous`; `$CMLSTYLE` `Standard` becomes `STANDARD` | many | | Fixed |
-| `$STYLESHEET` lost; `$ISOLINES`, `$XCLIPFRAME`, the paper limits and about 80 other settings reset; `$TILEMODE` lost | many | | Fixed (`$CMATERIAL` waits for materials) |
+| `$STYLESHEET` lost; `$ISOLINES`, `$XCLIPFRAME`, the paper limits and about 80 other settings reset; `$TILEMODE` lost | many | | Fixed, `$CMATERIAL` too |
 | A layout's paper units flag set to millimetres | some | | Not a change: units following a metric MEASUREMENT are millimetres; the comparison now says so |
 | A table in a block gets text height 0, read back as 0.18 | some | | Fixed: its style's height |
 | Annotative objects in blocks lose their scales | some | | Fixed |
@@ -162,7 +172,7 @@ keep draw order as entity order and need none. Test: `dwg_read_applies_the_draw_
 | Extension dictionaries of dimensions in layouts | some | | Open |
 | IMAGEDEF_REACTOR not written | 41 objects | | Open |
 
-DXF saved as DWG loses FIELD, FIELDLIST, VISUALSTYLE, MATERIAL, proxy objects,
+DXF saved as DWG loses FIELD, FIELDLIST, VISUALSTYLE, proxy objects,
 RAPIDRTRENDERSETTINGS and SUN, and in 14 files the data store (ACDSDATA).
 
 ## Confirmed by this corpus
@@ -190,11 +200,11 @@ them:
 By the files each would help:
 
 1. Draw order (done) and orphan entities (done).
-2. MATERIAL with any property, and the layer's material: 145 files.
+2. MATERIAL with any property, and the layer's material: 145 files (done).
 3. The round trip's changed dimension text, tilted entities, attributes, settings and names
    (done; the dropped anonymous blocks are deliberate).
 4. RAPIDRTRENDERSETTINGS, SUN, PLOTSETTINGS kept and written: 142 files.
 5. FIELD and FIELDLIST: 110 files.
-6. Name case kept (`CONTINUOUS`, `Standard`) and `$STYLESHEET` (done); `$CMATERIAL` with materials.
+6. Name case kept (`CONTINUOUS`, `Standard`) and `$STYLESHEET` (done); `$CMATERIAL` with materials (done).
 7. The 3DSOLID records that fail to decode.
 8. A reader for R12 DWG: 10 files, a format of its own.

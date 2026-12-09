@@ -33,6 +33,7 @@ How to write it (see AGENTS.md):
 - A table inside a block, such as a title block's, takes its table style's text height from DXF and DWG files, and keeps it when saved.
 - Annotative text and other annotative objects inside blocks keep their annotation scales when the drawing is saved.
 - The current multiline style and the Continuous linetype keep the spelling the file gave them when the drawing is saved again.
+- Materials with colours, maps or other settings of their own are read from DWG files and kept when the drawing is saved, together with the layers that use them and the current material; a DXF's materials are kept when it is saved as DWG.
 
 ## 3.1.1
 

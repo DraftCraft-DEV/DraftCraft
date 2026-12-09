@@ -37,6 +37,8 @@ pub(super) struct Tables {
     pub read: HashSet<u64>,
     /// Each layer's plot style placeholder, named by the plot style dictionary the objects read.
     pub layer_plot_styles: Vec<(String, u64)>,
+    /// Each layer's material (AutoCAD 2007 on), kept as its group 347 when the material is kept.
+    pub layer_materials: Vec<(String, u64)>,
 }
 
 /// A colour of the file as the drawing's colour.
@@ -140,7 +142,7 @@ pub(super) fn read(file: &DwgFile, objects: &[ObjectRef], d: &mut Drawing, unrea
     let mut index = HashMap::new();
     for o in of("LAYER") {
         match file.read_object(o).and_then(|mut r| layer(&mut r, &t)) {
-            Ok((l, plot_style, book)) => {
+            Ok((l, plot_style, material, book)) => {
                 t.layers.insert(o.handle, l.name.clone());
                 let name_of_layer = l.name.clone();
                 if !l.name.is_empty() {
@@ -155,7 +157,10 @@ pub(super) fn read(file: &DwgFile, objects: &[ObjectRef], d: &mut Drawing, unrea
                 }
                 // The plot style is named by the plot style dictionary, read with the objects.
                 if plot_style != 0 {
-                    t.layer_plot_styles.push((name_of_layer, plot_style));
+                    t.layer_plot_styles.push((name_of_layer.clone(), plot_style));
+                }
+                if material != 0 && !name_of_layer.is_empty() {
+                    t.layer_materials.push((name_of_layer, material));
                 }
                 t.read.insert(o.handle);
             }
@@ -297,7 +302,7 @@ fn linetype(r: &mut ObjectReader, styles: &HashMap<u64, String>) -> DwgResult<Li
 }
 
 /// LAYER (specification §20.4.54). Returns the layer and the handle of its plot style.
-fn layer(r: &mut ObjectReader, t: &Tables) -> DwgResult<(Layer, u64, Option<(String, String)>)> {
+fn layer(r: &mut ObjectReader, t: &Tables) -> DwgResult<(Layer, u64, u64, Option<(String, String)>)> {
     let name = record_name(r)?;
     let mut l = Layer { name, ..Layer::default() };
     let before_2000 = r.version() <= V::R14;
@@ -344,15 +349,13 @@ fn layer(r: &mut ObjectReader, t: &Tables) -> DwgResult<(Layer, u64, Option<(Str
     r.common_refs()?;
     let _xref_block = r.reference()?;
     let plot_style = if before_2000 { 0 } else { r.reference()? };
-    if r.version() >= V::R2007 {
-        let _material = r.reference()?;
-    }
+    let material = if r.version() >= V::R2007 { r.reference()? } else { 0 };
     let lt = r.reference()?;
     if let Some(n) = t.linetypes.get(&lt) {
         l.linetype.clone_from(n);
     }
     let book = color_book(l.color, named.name, named.book);
-    Ok((l, plot_style, book))
+    Ok((l, plot_style, material, book))
 }
 
 /// What a colour book colour keeps for saving, as the DXF reader keeps it

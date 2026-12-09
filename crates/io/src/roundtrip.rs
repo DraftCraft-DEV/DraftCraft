@@ -235,6 +235,9 @@ struct Out<'o> {
     /// Anonymous blocks of the first drawing that nothing refers to and that the second one
     /// doesn't have (saving drops them, as PURGE would), upper case: reported in one row.
     orphans: BTreeSet<String>,
+    /// Kept objects that got new handles: the first drawing's handle → the second's, so header
+    /// variables naming one (`$CMATERIAL`) compare equal.
+    moved: HashMap<Handle, Handle>,
 }
 
 /// What values are compared with: the tolerances and the renamed anonymous blocks.
@@ -252,7 +255,14 @@ impl Norm<'_> {
 
 impl<'o> Out<'o> {
     fn new(opts: &'o Options) -> Self {
-        Out { opts, cmp: Comparison::default(), renamed: HashMap::new(), renumbered: BTreeMap::new(), orphans: BTreeSet::new() }
+        Out {
+            opts,
+            cmp: Comparison::default(),
+            renamed: HashMap::new(),
+            renumbered: BTreeMap::new(),
+            orphans: BTreeSet::new(),
+            moved: HashMap::new(),
+        }
     }
     fn norm(&self) -> Norm<'_> {
         Norm { o: self.opts, renamed: &self.renamed }
@@ -1046,6 +1056,7 @@ fn compare_foreign(a: &Foreign, b: &Foreign, out: &mut Out) {
         let ys = un_b.remove(&k).unwrap_or_default();
         let (pairs, lost, added) = pair_up(xs, ys, content);
         for (x, y) in &pairs {
+            out.moved.insert(x.handle, y.handle);
             out.renumber(&format!("{k} objects"), || format!("{} → {}", x.handle.hex(), y.handle.hex()));
             if let Some(d) = tags_diff(&x.tags, &y.tags, o) {
                 out.push(Category::Object, Change::Changed, format!("{k} {}→{}", x.handle.hex(), y.handle.hex()), d);
@@ -1140,6 +1151,11 @@ fn compare_header(a: &Drawing, b: &Drawing, out: &mut Out) {
             continue;
         }
         let place = format!("${k}");
+        // A variable naming a kept object by handle: the handle that object was saved under.
+        let moved = |v: &draftcraft_doc::HVal| {
+            v.as_str().and_then(|s| Handle::parse_hex(s.trim())).and_then(|h| out.moved.get(&h)).map(|h| draftcraft_doc::HVal::Str(h.hex()))
+        };
+        let va = &moved(va).unwrap_or_else(|| va.clone());
         match b.header.vars.get(k) {
             None => out.push(Category::Header, Change::Lost, place, va.display()),
             Some(vb) => {
