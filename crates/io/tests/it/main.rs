@@ -31,6 +31,7 @@ mod dynblock_read;
 mod dynblock_rotate_flip;
 mod entity_props_roundtrip;
 mod exhausted_handseed;
+mod fields_roundtrip;
 mod fit_only_spline;
 mod followups_626;
 mod groups_roundtrip;

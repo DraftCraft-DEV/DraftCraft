@@ -63,7 +63,7 @@ counts the files whole once it and every row above it are read; 357 of 779 are w
 | SORTENTSTABLE (draw order) | 438 | 4,486 | **read now** |
 | MATERIAL other than AutoCAD's three defaults | 145 | 438 | **read now** |
 | RAPIDRTRENDERSETTINGS, SUN, PLOTSETTINGS | 142, 71, 74 | 936, 136, 235 | **read now** |
-| FIELD, FIELDLIST | 94, 110 | 3,735, 110 | 470 |
+| FIELD, FIELDLIST | 94, 110 | 3,735, 110 | **read now** (20 files keep fields of table cells and attributes, see below) |
 | Other applications' extended data kept as properties | 71 | 3,405 | 476 |
 | IMAGEDEF | 44 | 90 | 502 |
 | TABLECONTENT, TABLEGEOMETRY, a table cell's block | 51, 51, 33 | 157, 157, 84 | 527 |
@@ -120,6 +120,25 @@ A sun is owned by the viewport record, view or layout viewport that names it (gr
 readers now keep a sun owned that way, and the link with it. 3 of the 74 files with a page
 setup keep it in a layout's extension dictionary. Those dictionaries are not kept yet (see
 "Extension dictionaries of dimensions in layouts" below). Test: `render_settings_roundtrip`.
+
+### Fields
+
+Read now (`crates/dwg/src/read/fields.rs`), from 2000 on, each as AutoCAD's DXF gives it:
+
+- **FIELD** (§20.4.76): the evaluator and code, the child fields and objects, the evaluation
+  flags, then the field's value, its text, and its data (named values). The DWG record gives the
+  value before the data; DXF gives the data first and marks the value with
+  `7 ACFD_FIELD_VALUE`. A value (§20.4.99) of 2007 and later stores a text as a byte count and
+  UTF-16 bytes ending with a zero, in the data stream, not as a TV as the specification has it;
+  a value whose flags say no data is stored still has `91 0` in AutoCAD's DXF. Before 2007 the
+  field has a format of its own, which later versions keep in the value.
+- **FIELDLIST** (§20.4.77): the drawing's fields. AutoCAD's lists name many fields the drawing no
+  longer has; both writers list only the fields they write.
+
+All 3,735 fields of the corpus (2000, 2010, 2013 and 2018 files) read to their last bit, and the
+94 files keep every field they read when saved as DWG. Still left out: fields of table cells
+(with TABLECONTENT, 18 files) and fields in an attribute's extension dictionary (2 files): both
+readers leave an ATTRIB's extension dictionary out. Test: `fields_roundtrip`.
 
 ### 3D
 
@@ -190,7 +209,7 @@ keep draw order as entity order and need none. Test: `dwg_read_applies_the_draw_
 | Extension dictionaries of dimensions in layouts | some | | Open |
 | IMAGEDEF_REACTOR not written | 41 objects | | Open |
 
-DXF saved as DWG loses FIELD, FIELDLIST, VISUALSTYLE, proxy objects and in 14 files the data
+DXF saved as DWG loses VISUALSTYLE, proxy objects and in 14 files the data
 store (ACDSDATA).
 
 ## Confirmed by this corpus
@@ -222,7 +241,7 @@ By the files each would help:
 3. The round trip's changed dimension text, tilted entities, attributes, settings and names
    (done; the dropped anonymous blocks are deliberate).
 4. RAPIDRTRENDERSETTINGS, SUN, PLOTSETTINGS kept and written: 142 files (done).
-5. FIELD and FIELDLIST: 110 files.
+5. FIELD and FIELDLIST: 110 files (done).
 6. Name case kept (`CONTINUOUS`, `Standard`) and `$STYLESHEET` (done); `$CMATERIAL` with materials (done).
 7. The 3DSOLID records that fail to decode.
 8. A reader for R12 DWG: 10 files, a format of its own.
