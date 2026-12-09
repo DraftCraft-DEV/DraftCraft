@@ -30,6 +30,10 @@ pub(super) struct Tables {
     pub layers: HashMap<u64, String>,
     pub dim_styles: HashMap<u64, String>,
     pub ucss: HashMap<u64, String>,
+    /// The views by handle, which a page setup names its plot view by.
+    pub views: HashMap<u64, String>,
+    /// The viewport records by handle.
+    pub vports: HashMap<u64, String>,
     /// The linetype table's records in its order, without ByLayer and ByBlock (the order a
     /// multiline style's linetype index counts in, before AutoCAD 2018).
     pub linetype_order: Vec<u64>,
@@ -427,6 +431,7 @@ pub(super) fn read_more(file: &DwgFile, objects: &[ObjectRef], blocks: &HashMap<
         match file.read_object(o).and_then(|mut r| view(&mut r, &t.apps)) {
             Ok(v) => {
                 if let Some(v) = v {
+                    t.views.insert(o.handle, v.name.clone());
                     put(&mut d.views, &mut index, v, |x| &x.name);
                 }
                 t.read.insert(o.handle);
@@ -438,6 +443,7 @@ pub(super) fn read_more(file: &DwgFile, objects: &[ObjectRef], blocks: &HashMap<
     for o in of("VPORT") {
         match file.read_object(o).and_then(|mut r| vport(&mut r, &t.apps)) {
             Ok(v) => {
+                t.vports.insert(o.handle, v.name.clone());
                 // The first *Active viewport holds the current snap and grid settings.
                 if !active && v.name.eq_ignore_ascii_case(VportConfig::ACTIVE) {
                     active = true;

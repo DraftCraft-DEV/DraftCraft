@@ -62,7 +62,7 @@ counts the files whole once it and every row above it are read; 357 of 779 are w
 |---|---|---|---|
 | SORTENTSTABLE (draw order) | 438 | 4,486 | **read now** |
 | MATERIAL other than AutoCAD's three defaults | 145 | 438 | **read now** |
-| RAPIDRTRENDERSETTINGS, SUN, PLOTSETTINGS | 142, 71, 74 | 936, 136, 235 | 462 |
+| RAPIDRTRENDERSETTINGS, SUN, PLOTSETTINGS | 142, 71, 74 | 936, 136, 235 | **read now** |
 | FIELD, FIELDLIST | 94, 110 | 3,735, 110 | 470 |
 | Other applications' extended data kept as properties | 71 | 3,405 | 476 |
 | IMAGEDEF | 44 | 90 | 502 |
@@ -102,6 +102,24 @@ material is written to DWG the same way, so a DXF saved as DWG keeps it. The lay
 `$CMATERIAL` are kept with it (`materials_roundtrip`). 138 of the 139 files with such a
 material now decode every one; the last is a block named MATERIAL1, counted by mistake. A
 material whose mode is not 0 is still left out: the DXF Reference gives that field no group.
+
+### The sun, render presets and page setups
+
+Read now (`crates/dwg/src/read/styles.rs`), each as AutoCAD's DXF gives it:
+
+- **SUN** from 2000 on. Its record holds the DXF Reference's groups in their order. Every one of
+  the corpus's suns (2000 to 2018) reads to its last bit, with the values of AutoCAD's DXF of
+  the same sun.
+- **RAPIDRTRENDERSETTINGS** from 2013 on, in the order AutoCAD's DXF writes it. That order
+  differs from the DXF Reference: the "predefined" flag (290) comes last, after the RapidRT part.
+- **PLOTSETTINGS** from 2000 on: the plot settings part of a layout (§20.4.84). The plot view is
+  a view's name in DXF and, from 2004, a handle in DWG, so the reader and writer name it by the
+  drawing's views.
+
+A sun is owned by the viewport record, view or layout viewport that names it (group 361). Both
+readers now keep a sun owned that way, and the link with it. 3 of the 74 files with a page
+setup keep it in a layout's extension dictionary. Those dictionaries are not kept yet (see
+"Extension dictionaries of dimensions in layouts" below). Test: `render_settings_roundtrip`.
 
 ### 3D
 
@@ -172,8 +190,8 @@ keep draw order as entity order and need none. Test: `dwg_read_applies_the_draw_
 | Extension dictionaries of dimensions in layouts | some | | Open |
 | IMAGEDEF_REACTOR not written | 41 objects | | Open |
 
-DXF saved as DWG loses FIELD, FIELDLIST, VISUALSTYLE, proxy objects,
-RAPIDRTRENDERSETTINGS and SUN, and in 14 files the data store (ACDSDATA).
+DXF saved as DWG loses FIELD, FIELDLIST, VISUALSTYLE, proxy objects and in 14 files the data
+store (ACDSDATA).
 
 ## Confirmed by this corpus
 
@@ -203,7 +221,7 @@ By the files each would help:
 2. MATERIAL with any property, and the layer's material: 145 files (done).
 3. The round trip's changed dimension text, tilted entities, attributes, settings and names
    (done; the dropped anonymous blocks are deliberate).
-4. RAPIDRTRENDERSETTINGS, SUN, PLOTSETTINGS kept and written: 142 files.
+4. RAPIDRTRENDERSETTINGS, SUN, PLOTSETTINGS kept and written: 142 files (done).
 5. FIELD and FIELDLIST: 110 files.
 6. Name case kept (`CONTINUOUS`, `Standard`) and `$STYLESHEET` (done); `$CMATERIAL` with materials (done).
 7. The 3DSOLID records that fail to decode.

@@ -299,6 +299,12 @@ impl Keeping<'_> {
             if self.is_xdict(at) {
                 break self.keys(at).iter().any(|(k, _)| !crate::dxf_raw::modelled_xdict_key(k));
             }
+            // The sun of a viewport record, a view or a layout's viewport.
+            if self.ids.get(&owner).is_some_and(|(kind, _)| matches!(kind.as_str(), "VPORT" | "VIEW"))
+                || (o.type_name == "SUN" && self.ents.contains_key(&owner))
+            {
+                break true;
+            }
             break self.ents.get(&owner) == Some(&true);
         };
         for p in path {
@@ -323,6 +329,8 @@ fn identities(src: &Source, objs: &HashMap<u64, Obj>, root_entries: &[(String, u
             "APPID" => record("APPID", &src.tables.apps),
             "DIMSTYLE" => record("DIMSTYLE", &src.tables.dim_styles),
             "UCS" => record("UCS", &src.tables.ucss),
+            "VPORT" => record("VPORT", &src.tables.vports),
+            "VIEW" => record("VIEW", &src.tables.views),
             "BLOCK_HEADER" => record("BLOCK_RECORD", &src.blocks.names),
             "BLOCK_CONTROL" => Some(("TABLE".into(), "BLOCK_RECORD".into())),
             t => t.strip_suffix("_CONTROL").filter(|t| *t != "VX").map(|t| ("TABLE".to_string(), t.to_string())),
@@ -357,18 +365,36 @@ fn entity_types(d: &Drawing) -> HashMap<u64, bool> {
 
 /// What a table record, table or block record carries beyond the model: its extension
 /// dictionary and reactors (those kept are chosen later) and other applications' extended data.
-fn record_extras(src: &Source, ids: &HashMap<u64, ForeignKey>) -> HashMap<u64, (CommonRefs, Vec<RawTag>)> {
+fn record_extras(src: &Source, ids: &HashMap<u64, ForeignKey>) -> HashMap<u64, (CommonRefs, Vec<RawTag>, u64)> {
     let mut out = HashMap::new();
     for o in src.objects.iter().filter(|o| !o.is_entity) {
         let Some((kind, _)) = ids.get(&o.handle).filter(|(kind, _)| !kind.starts_with("NOD")) else { continue };
         let Ok(mut r) = src.file.read_object(o) else { continue };
         let xdata = crate::dxf_raw::foreign_xdata(kind, &super::entities::xdata_tags(&r.xdata(), &src.tables.apps));
         let Ok(refs) = r.common_refs() else { continue };
-        if refs.xdictionary != 0 || !refs.reactors.is_empty() || !xdata.is_empty() {
-            out.insert(o.handle, (refs, xdata));
+        let sun = sun_of(&mut r, kind);
+        if refs.xdictionary != 0 || !refs.reactors.is_empty() || !xdata.is_empty() || sun != 0 {
+            out.insert(o.handle, (refs, xdata, sun));
         }
     }
     out
+}
+
+/// The sun of a viewport or view record (group 361, AutoCAD 2007 on): its fourth reference after
+/// the common ones (the external reference's block, the background, the visual style, the sun),
+/// in the handle stream, which the record's data doesn't need to be read for. 0 for none.
+fn sun_of(r: &mut draftcraft_dwg::file::ObjectReader, kind: &str) -> u64 {
+    if !matches!(kind, "VPORT" | "VIEW") || r.version() < draftcraft_dwg::read::DwgVersion::R2007 {
+        return 0;
+    }
+    let mut sun = 0;
+    for _ in 0..4 {
+        match r.reference() {
+            Ok(h) => sun = h,
+            Err(_) => return 0,
+        }
+    }
+    sun
 }
 
 /// The objects the earlier passes left, decoded.
@@ -390,6 +416,7 @@ struct Decoded {
 fn decode(src: &Source, unread: &mut Unread) -> Decoded {
     let Source { file, objects, tables, root, done, .. } = *src;
     let text_styles: Vec<(String, u64)> = tables.styles.iter().map(|(h, n)| (n.clone(), *h)).collect();
+    let views: Vec<(String, u64)> = tables.views.iter().map(|(h, n)| (n.clone(), *h)).collect();
     let mut objs: HashMap<u64, Obj> = HashMap::new();
     let mut order: Vec<u64> = Vec::new();
     let mut read = HashSet::new();
@@ -419,7 +446,7 @@ fn decode(src: &Source, unread: &mut Unread) -> Decoded {
         };
         let decoded = match own {
             Some(res) => Some(res.map(|(g, refs)| (NonGraphic::Groups(g), refs))),
-            None => r.non_graphic(&text_styles),
+            None => r.non_graphic(&text_styles, &views),
         };
         let (value, refs) = match decoded {
             Some(Ok((value, refs))) => (Some(value), refs),
@@ -825,7 +852,7 @@ fn keep(src: &Source, dec: &mut Decoded, modelled: &HashSet<u64>, d: &mut Drawin
     let ids = identities(src, objs, root_entries);
     let records = record_extras(src, &ids);
     let mut xdict_of: HashMap<u64, u64> = src.links.iter().filter(|(_, l)| l.xdictionary != 0).map(|(h, l)| (*h, l.xdictionary)).collect();
-    xdict_of.extend(records.iter().filter(|(_, (refs, _))| refs.xdictionary != 0).map(|(h, (refs, _))| (*h, refs.xdictionary)));
+    xdict_of.extend(records.iter().filter(|(_, (refs, _, _))| refs.xdictionary != 0).map(|(h, (refs, _, _))| (*h, refs.xdictionary)));
     let keeping = Keeping { objs, root, root_keys: &root_keys, xdict_of: &xdict_of, ents: &ents, ids: &ids };
     let mut memo = HashMap::new();
     let mut foreign = Foreign::default();
@@ -879,22 +906,28 @@ fn keep(src: &Source, dec: &mut Decoded, modelled: &HashSet<u64>, d: &mut Drawin
         if !unknown && l.material != 0 {
             x.props.push(tag(347, hex(l.material)));
         }
+        if !unknown && kept.contains(&l.sun) {
+            x.props.push(tag(361, hex(l.sun)));
+        }
         if !x.is_empty() {
             foreign.entities.insert(Handle(*h), x);
         }
     }
-    for (h, (refs, xdata)) in &records {
+    // A layer's material and a viewport's or view's sun, as the DXF reader keeps them.
+    let mut record_props = Vec::new();
+    for (h, (refs, xdata, sun)) in &records {
         let Some(key) = ids.get(h) else { continue };
         let mut x = extra(refs.xdictionary, &refs.reactors);
         x.xdata.clone_from(xdata);
         if !x.is_empty() {
             foreign.records.insert(key.clone(), x);
         }
+        if kept.contains(sun) {
+            record_props.push((key.clone(), tag(361, hex(*sun))));
+        }
     }
-    // A layer's material, as the DXF reader keeps it.
-    let mut layer_materials = Vec::new();
     for (name, m) in src.tables.layer_materials.iter().filter(|(_, m)| kept.contains(m)) {
-        layer_materials.push((("LAYER".to_string(), name.trim().to_ascii_uppercase()), tag(347, hex(*m))));
+        record_props.push((("LAYER".to_string(), name.trim().to_ascii_uppercase()), tag(347, hex(*m))));
     }
     // The roles of the handles the kept data refers to, for what the drawing writes itself
     // under a new handle.
@@ -936,9 +969,9 @@ fn keep(src: &Source, dec: &mut Decoded, modelled: &HashSet<u64>, d: &mut Drawin
             e.reactors = x.reactors;
             e.xdata = x.xdata;
         }
-        for (k, t) in layer_materials {
+        for (k, t) in record_props {
             let e = f.records.entry(k).or_default();
-            if !e.props.iter().any(|p| p.code == 347) {
+            if !e.props.iter().any(|p| p.code == t.code) {
                 e.props.push(t);
             }
         }

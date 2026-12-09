@@ -205,7 +205,7 @@ fn cell_style_maps(dwg: &[u8]) -> Vec<Vec<(i32, Value)>> {
         .iter()
         .map(|o| {
             let mut r = file.read_object(o).unwrap();
-            let Some(Ok((NonGraphic::Groups(g), _))) = r.non_graphic(&[]) else { panic!("CELLSTYLEMAP {:X} not decoded", o.handle) };
+            let Some(Ok((NonGraphic::Groups(g), _))) = r.non_graphic(&[], &[]) else { panic!("CELLSTYLEMAP {:X} not decoded", o.handle) };
             g.items
                 .iter()
                 .filter(|(code, _)| !(330..=369).contains(code))

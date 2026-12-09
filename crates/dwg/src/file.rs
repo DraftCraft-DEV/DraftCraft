@@ -315,11 +315,13 @@ impl ObjectReader<'_> {
     /// The object as the codec keeps a non-graphical object, when its type is one it decodes:
     /// dictionaries, extension records, placeholders, dictionary variables, scales, layouts and
     /// multiline styles, and the style objects it holds as their DXF groups (a table style names
-    /// its text style by `text_styles`: name, handle). With the references every object starts
+    /// its text style by `text_styles`, a page setup its plot view by `views`: name, handle). With
+    /// the references every object starts
     /// with. `None` for another type, or a style object of a version its codec does not read.
     /// Reads the whole object: nothing else is read of it after this.
-    pub fn non_graphic(&mut self, text_styles: &[(String, u64)]) -> Option<Result<(NonGraphic, CommonRefs)>> {
-        let lookup = crate::read::styles::Lookup::from_text_styles(text_styles.iter().map(|(n, h)| (n.clone(), Handle(*h))).collect());
+    pub fn non_graphic(&mut self, text_styles: &[(String, u64)], views: &[(String, u64)]) -> Option<Result<(NonGraphic, CommonRefs)>> {
+        let named = |list: &[(String, u64)]| list.iter().map(|(n, h)| (n.clone(), Handle(*h))).collect();
+        let lookup = crate::read::styles::Lookup::from_names(named(text_styles), named(views));
         crate::read::nongraphic::decode_opened(&mut self.o, &lookup, true).map(|r| {
             r.map(|(n, (owner, reactors, xdictionary))| (n, CommonRefs { owner, reactors: reactors.into_iter().map(|h| h.0).collect(), xdictionary }))
         })

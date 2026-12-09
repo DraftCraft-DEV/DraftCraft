@@ -36,7 +36,7 @@ pub fn decode(o: &Object, classes: &[ClassDef], codepage: u16) -> Option<Result<
         Ok(op) => op,
         Err(e) => return Some(Err(e)),
     };
-    decode_opened(&mut op, &super::styles::Lookup::from_text_styles(Vec::new()), false).map(|r| r.map(|(n, _)| n))
+    decode_opened(&mut op, &super::styles::Lookup::from_names(Vec::new(), Vec::new()), false).map(|r| r.map(|(n, _)| n))
 }
 
 /// The common handles of an object: its owner, its reactors and its extension dictionary.
