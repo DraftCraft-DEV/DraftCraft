@@ -42,6 +42,8 @@ pub(super) struct Link {
     pub reactors: Vec<u64>,
     pub material: u64,
     pub annotative: Option<bool>,
+    /// A viewport's sun (group 361), 0 for none.
+    pub sun: u64,
 }
 
 /// One entity's place: the block record that owns it, and the entity after it in the chain.
@@ -68,6 +70,8 @@ struct Decoded {
     mleader_attribs: Option<Vec<(String, String)>>,
     /// The sheet viewport DraftCraft's writer adds, which the drawing leaves implicit.
     paper_view: bool,
+    /// A viewport's sun (AutoCAD 2007 on), 0 for none.
+    sun: u64,
     /// Other objects the entity holds in the drawing (an image's definition and reactor).
     held: Vec<u64>,
     /// A table's block (the geometry it is drawn as, which the drawing rebuilds) and, for a
@@ -2152,6 +2156,22 @@ fn table_entity(r: &mut ObjectReader, o: &ObjectRef, n: &Names) -> DwgResult<(De
     Ok((d, refs))
 }
 
+/// A viewport's sun: the last of the six references that follow its clip in 2007 and later files
+/// (§20.4.38); 0 before 2007, or when the references end early.
+fn viewport_sun(r: &mut ObjectReader) -> u64 {
+    if r.version() < V::R2007 {
+        return 0;
+    }
+    let mut last = 0;
+    for _ in 0..6 {
+        match r.reference() {
+            Ok(h) => last = h,
+            Err(_) => return 0,
+        }
+    }
+    last
+}
+
 /// One entity. The type's own fields come first, then its references.
 fn entity(r: &mut ObjectReader, o: &ObjectRef, n: &Names) -> DwgResult<(Decoded, EntityRefs)> {
     if o.type_name == "ACAD_TABLE" {
@@ -2171,6 +2191,7 @@ fn entity(r: &mut ObjectReader, o: &ObjectRef, n: &Names) -> DwgResult<(Decoded,
     let (mut attrib, mut attribs, mut polyline, mut vertex, mut mleader_attribs) = (None, None, None, None, None);
     let mut leader_hook = None;
     let mut paper_view = false;
+    let mut sun = 0;
     let mut held = Vec::new();
     let kind = match body {
         Body::Ready(k) => match *k {
@@ -2309,6 +2330,9 @@ fn entity(r: &mut ObjectReader, o: &ObjectRef, n: &Names) -> DwgResult<(Decoded,
             if r.version() == V::R2000 {
                 let _header = r.reference()?;
             }
+            // The named and base UCSs, then (2007 on) the background, visual style, shade plot
+            // object and sun (§20.4.38); a viewport whose references end early has no sun.
+            sun = viewport_sun(r);
             let tags = xdata_tags(&r.xdata(), &n.tables.apps);
             let named = handles.iter().filter_map(|h| n.tables.layers.get(h)).cloned();
             let mut seen = HashSet::new();
@@ -2418,7 +2442,10 @@ fn entity(r: &mut ObjectReader, o: &ObjectRef, n: &Names) -> DwgResult<(Decoded,
     if entity.as_ref().is_some_and(|e| reads_own_data(&e.kind)) {
         partial.retain(|p| *p != DRAFTCRAFT_DATA);
     }
-    Ok((Decoded { entity, attrib, attribs, polyline, vertex, mleader_attribs, paper_view, held, leader_hook, partial, ..Decoded::default() }, refs))
+    Ok((
+        Decoded { entity, attrib, attribs, polyline, vertex, mleader_attribs, paper_view, sun, held, leader_hook, partial, ..Decoded::default() },
+        refs,
+    ))
 }
 
 /// An entity kept as its DXF groups names its owner, as every entity of a DXF file does.
@@ -2858,8 +2885,11 @@ pub(super) fn read(
         };
         let reopened = file.read_object(o).ok();
         let annotative = reopened.as_ref().and_then(|r| crate::dxf_ext::annotative_xdata(&xdata_tags(&r.xdata(), &names.tables.apps)));
-        if refs.xdictionary != 0 || !refs.reactors.is_empty() || refs.material != 0 || annotative.is_some() {
-            links.insert(o.handle, Link { xdictionary: refs.xdictionary, reactors: refs.reactors.clone(), material: refs.material, annotative });
+        if refs.xdictionary != 0 || !refs.reactors.is_empty() || refs.material != 0 || annotative.is_some() || dec.sun != 0 {
+            links.insert(
+                o.handle,
+                Link { xdictionary: refs.xdictionary, reactors: refs.reactors.clone(), material: refs.material, annotative, sun: dec.sun },
+            );
         }
         let record = match reopened.as_ref().and_then(|r| r.entity()).map(|h| h.space) {
             Some(EntitySpace::Model) => blocks.model,

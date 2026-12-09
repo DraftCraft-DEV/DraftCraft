@@ -111,6 +111,111 @@ fn laid_out(kind: &str, ver: V) -> Option<Layout> {
         "RASTERVARIABLES" => {
             Layout { dxf: vec![M("AcDbRasterVariables"), V(90, Bl), V(70, Bs), V(71, Bs), V(72, Bs)], dwg: vec![W::I(1), W::I(2), W::I(3), W::I(4)] }
         }
+        // The sun (DXF Reference, SUN): its record holds the DXF groups in their order, as
+        // AutoCAD's files from 2000 to 2018 show (each read ends where the record does, and its
+        // values are those of AutoCAD's DXF of the same sun).
+        "SUN" => {
+            let dxf = vec![
+                M("AcDbSun"),
+                V(90, Bl),
+                V(290, B),
+                V(63, Cmc),
+                V(40, Bd),
+                V(291, B),
+                V(91, Bl),
+                V(92, Bl),
+                V(292, B),
+                V(70, Bs),
+                V(71, Bs),
+                V(280, Rc),
+            ];
+            let dwg = (1..dxf.len()).map(W::I).collect();
+            Layout { dxf, dwg }
+        }
+        // A render preset (DXF Reference, RAPIDRTRENDERSETTINGS), in the order AutoCAD's DXF
+        // writes it, which its 2013 and 2018 records hold too: the reference's "predefined" flag
+        // (290) comes last, after the RapidRT part.
+        "RAPIDRTRENDERSETTINGS" => {
+            let dxf = vec![
+                M("AcDbRenderSettings"),
+                V(90, Bl),
+                V(1, Tv),
+                V(290, B),
+                V(290, B),
+                V(290, B),
+                V(290, B),
+                V(1, Tv),
+                V(1, Tv),
+                V(90, Bl),
+                M("AcDbRapidRTRenderSettings"),
+                V(90, Bl),
+                V(70, Bs),
+                V(90, Bl),
+                V(90, Bl),
+                V(70, Bs),
+                V(70, Bs),
+                V(40, Bd),
+                V(40, Bd),
+                V(290, B),
+            ];
+            let dwg = (1..dxf.len()).filter(|&i| i != 10).map(W::I).collect();
+            Layout { dxf, dwg }
+        }
+        // A page setup: the plot settings part of a layout (§20.4.84), its groups in the DXF
+        // Reference's order. The plot view is a name in DXF and, from 2004, a handle in DWG
+        // ([`decode`] names it); 2004 added the shade plot settings, 2007 the shade plot
+        // object (333).
+        "PLOTSETTINGS" => {
+            let r2004 = ver >= super::version::DwgVersion::R2004;
+            let mut dxf = vec![
+                M("AcDbPlotSettings"),
+                V(1, Tv),
+                V(2, Tv),
+                V(4, Tv),
+                V(6, if r2004 { H(5) } else { Tv }),
+                V(40, Bd),
+                V(41, Bd),
+                V(42, Bd),
+                V(43, Bd),
+                V(44, Bd),
+                V(45, Bd),
+                V(46, Bd),
+                V(47, Bd),
+                V(48, Bd),
+                V(49, Bd),
+                V(140, Bd),
+                V(141, Bd),
+                V(142, Bd),
+                V(143, Bd),
+                V(70, Bs),
+                V(72, Bs),
+                V(73, Bs),
+                V(74, Bs),
+                V(7, Tv),
+                V(75, Bs),
+                V(147, Bd),
+            ];
+            if r2004 {
+                dxf.extend([V(76, Bs), V(77, Bs), V(78, Bs)]);
+            }
+            dxf.extend([V(148, Bd), V(149, Bd)]);
+            if ver >= super::version::DwgVersion::R2007 {
+                dxf.push(OptH(333));
+            }
+            let at = |code: u16| dxf.iter().position(|g| matches!(g, V(c, _) | OptH(c) if *c == code)).unwrap_or(0);
+            let mut dwg: Vec<W> = [1, 2, 70, 40, 41, 42, 43, 44, 45, 4, 46, 47, 72, 73, 74, 48, 49, 140, 141].iter().map(|c| W::I(at(*c))).collect();
+            if !r2004 {
+                dwg.push(W::I(at(6)));
+            }
+            dwg.extend([142, 143, 7, 75, 147, 148, 149].iter().map(|c| W::I(at(*c))));
+            if r2004 {
+                dwg.extend([76, 77, 78, 6].iter().map(|c| W::I(at(*c))));
+            }
+            if ver >= super::version::DwgVersion::R2007 {
+                dwg.push(W::I(at(333)));
+            }
+            Layout { dxf, dwg }
+        }
         // The visual style AutoCAD files before 2010, its DXF groups in AutoCAD's order. DXF
         // adds a colour (62, always 5) and, before 2007, a real (45) the record doesn't hold;
         // the record keeps the edge count (175) after the other flags and DXF's real 44 as a
@@ -824,6 +929,7 @@ fn decode_layout(s: &mut Streams, own: u64, l: &Layout) -> Result<Vec<(u16, XrVa
                 Val::Color(w) => out.push((*code, XrValue::Int32(*w as i32))),
                 _ => return Err(Error::format("colour expected")),
             },
+            G::V(code, D::H(_)) => out.push((*code, XrValue::Handle(if let Val::Handle(h) = v { *h } else { Handle::NULL }))),
             G::V(code, _) | G::Tail(code, _, _) => out.push((*code, xr(*code, v))),
             G::OptH(code) => {
                 if let Val::Handle(h) = v
@@ -859,6 +965,17 @@ pub(crate) fn decode(kind: &str, s: &mut Streams, own: u64, d: &Lookup) -> Optio
         "MATERIAL" => decode_material(s),
         "TABLESTYLE" => decode_tablestyle(s, own, d),
         "CELLSTYLEMAP" => decode_cellstylemap(s, own),
+        "PLOTSETTINGS" => decode_layout(s, own, &layout(kind, s.ver)?).map(|mut items| {
+            // The plot view by its name, as DXF gives it.
+            for (code, v) in &mut items {
+                if *code == 6
+                    && let XrValue::Handle(h) = v
+                {
+                    *v = XrValue::Str(d.view_name(*h));
+                }
+            }
+            items
+        }),
         k => decode_layout(s, own, &layout(k, s.ver)?),
     };
     Some(items.map(|items| Groups { kind: kind.to_string(), items }))
@@ -1087,6 +1204,22 @@ pub(crate) fn encode_with(w: &mut ObjW, g: &Groups, lookup: &Lookup) -> Result<(
         "MATERIAL" => encode_material(w, g),
         "TABLESTYLE" => encode_tablestyle(w, g, lookup),
         "CELLSTYLEMAP" => encode_cellstylemap(w, g),
+        "PLOTSETTINGS" => match layout("PLOTSETTINGS", w.ver) {
+            Some(l) if w.ver >= V::R2004 => {
+                // The plot view's handle, from its name.
+                let items = g
+                    .items
+                    .iter()
+                    .map(|(code, v)| match v {
+                        XrValue::Str(name) if *code == 6 => (6, XrValue::Handle(lookup.view_handle(name))),
+                        _ => (*code, v.clone()),
+                    })
+                    .collect();
+                encode_layout(w, &Groups { kind: g.kind.clone(), items }, &l)
+            }
+            Some(l) => encode_layout(w, g, &l),
+            None => Err(Error::unsupported("PLOTSETTINGS is kept for DXF only")),
+        },
         "ACDBSECTIONVIEWSTYLE" | "ACDBDETAILVIEWSTYLE" => {
             let regrouped = regroup_view_style(&g.items, w.ver).map(|items| Groups { kind: g.kind.clone(), items });
             match layout(&g.kind, w.ver) {
@@ -1116,7 +1249,7 @@ fn since(kind: &str) -> V {
         "IMAGEDEF" | "IMAGEDEF_REACTOR" | "RASTERVARIABLES" => V::R13,
         // The cell styles came with AutoCAD 2010: its records read as the later ones.
         "TABLESTYLE" => V::R2010,
-        "VISUALSTYLE" | "MATERIAL" | "ACDBSECTIONVIEWSTYLE" | "ACDBDETAILVIEWSTYLE" | "CELLSTYLEMAP" => V::R2000,
+        "VISUALSTYLE" | "MATERIAL" | "ACDBSECTIONVIEWSTYLE" | "ACDBDETAILVIEWSTYLE" | "CELLSTYLEMAP" | "SUN" | "PLOTSETTINGS" => V::R2000,
         _ => V::R2013,
     }
 }
@@ -1125,17 +1258,19 @@ fn since(kind: &str) -> V {
 /// name for the table style (DXF names its text style, DWG points at it).
 pub(crate) struct Lookup {
     text_styles: Vec<(String, Handle)>,
+    views: Vec<(String, Handle)>,
 }
 
 impl Lookup {
     #[cfg(test)]
     pub(crate) fn empty() -> Lookup {
-        Lookup { text_styles: Vec::new() }
+        Lookup { text_styles: Vec::new(), views: Vec::new() }
     }
 
-    /// The text styles by name and handle, as a reader that has its own tables knows them.
-    pub(crate) fn from_text_styles(text_styles: Vec<(String, Handle)>) -> Lookup {
-        Lookup { text_styles }
+    /// The text styles and views by name and handle, as a reader that has its own tables knows
+    /// them.
+    pub(crate) fn from_names(text_styles: Vec<(String, Handle)>, views: Vec<(String, Handle)>) -> Lookup {
+        Lookup { text_styles, views }
     }
 
     pub fn new(d: &Drawing) -> Lookup {
@@ -1148,7 +1283,24 @@ impl Lookup {
                 _ => None,
             })
             .collect();
-        Lookup { text_styles }
+        let views = d
+            .objects
+            .values()
+            .filter_map(|o| match &o.kind {
+                ObjectKind::NamedRecord(r) if o.type_code == 0x3D => Some((r.name.clone(), o.handle)),
+                _ => None,
+            })
+            .collect();
+        Lookup { text_styles, views }
+    }
+    fn view_handle(&self, name: &str) -> Handle {
+        if name.is_empty() {
+            return Handle::NULL;
+        }
+        self.views.iter().find(|(n, _)| n.eq_ignore_ascii_case(name)).map(|(_, h)| *h).unwrap_or(Handle::NULL)
+    }
+    fn view_name(&self, h: Handle) -> String {
+        self.views.iter().find(|(_, x)| *x == h).map(|(n, _)| n.clone()).unwrap_or_default()
     }
     fn style_handle(&self, name: &str) -> Handle {
         self.text_styles.iter().find(|(n, _)| n.eq_ignore_ascii_case(name)).map(|(_, h)| *h).unwrap_or(Handle::NULL)
@@ -2236,6 +2388,121 @@ mod tests {
     /// Materials of AutoCAD 2027 and of older versions (each map's source the scene, each matrix
     /// given) through a record of every version, back to the same groups. Before 2007 the
     /// record has no channels.
+    /// Read a style object of `kind` whose record `w` holds (one with no handles).
+    fn read_kind(w: ObjW, kind: &str) -> Result<Vec<(u16, XrValue)>> {
+        let ver = w.ver;
+        let (dat, strs, has_strings, _) = w.into_streams();
+        let (dat, strs) = (dat.into_bytes(), strs.into_bytes());
+        let mut s = Streams {
+            ver,
+            codepage: 30,
+            text: crate::records::text::TextDecoding::default(),
+            dat: crate::bits::BitReader::new(&dat),
+            strs: has_strings.then(|| crate::bits::BitReader::new(&strs)),
+            hdl: None,
+        };
+        let items = decode(kind, &mut s, 0, &Lookup::empty()).ok_or_else(|| Error::unsupported("no codec"))??.items;
+        if s.dat.remaining() > 7 {
+            return Err(Error::format(format!("{} bits left", s.dat.remaining())));
+        }
+        Ok(items)
+    }
+
+    /// The sun as AutoCAD's DXF gives it (a true colour after 63), through a record of every
+    /// version from 2000, back to the same groups.
+    #[test]
+    fn the_sun_keeps_its_groups_in_every_version() {
+        let groups = Groups {
+            kind: "SUN".into(),
+            items: vec![
+                text(100, "AcDbSun"),
+                (90, XrValue::Int32(1)),
+                (290, XrValue::Bool(false)),
+                (63, XrValue::Int16(7)),
+                (421, XrValue::Int32(16_777_215)),
+                (40, XrValue::Real(1.0)),
+                (291, XrValue::Bool(true)),
+                (91, XrValue::Int32(2_455_826)),
+                (92, XrValue::Int32(54_000_000)),
+                (292, XrValue::Bool(false)),
+                (70, XrValue::Int16(2)),
+                (71, XrValue::Int16(256)),
+                (280, XrValue::Int8(1)),
+            ],
+        };
+        for ver in [V::R2004, V::R2007, V::R2010, V::R2013, V::R2018] {
+            let mut w = ObjW::new(ver);
+            encode_with(&mut w, &groups, &Lookup::empty()).unwrap();
+            assert_eq!(read_kind(w, "SUN").unwrap(), groups.items, "{ver:?}");
+        }
+        // Before 2004 a colour is its index alone.
+        let mut w = ObjW::new(V::R2000);
+        encode_with(&mut w, &groups, &Lookup::empty()).unwrap();
+        let mut want = groups.items.clone();
+        want.retain(|(code, _)| *code != 421);
+        assert_eq!(read_kind(w, "SUN").unwrap(), want);
+    }
+
+    /// A render preset as AutoCAD's DXF gives it, through a 2013 and a 2018 record, back to the
+    /// same groups; earlier versions have no codec for it.
+    #[test]
+    fn a_render_preset_keeps_its_groups() {
+        let groups = Groups {
+            kind: "RAPIDRTRENDERSETTINGS".into(),
+            items: vec![
+                text(100, "AcDbRenderSettings"),
+                (90, XrValue::Int32(2)),
+                text(1, "Coffee-Break Quality"),
+                (290, XrValue::Bool(true)),
+                (290, XrValue::Bool(false)),
+                (290, XrValue::Bool(true)),
+                (290, XrValue::Bool(true)),
+                text(1, ""),
+                text(1, "Renders for 10 minutes"),
+                (90, XrValue::Int32(3)),
+                text(100, "AcDbRapidRTRenderSettings"),
+                (90, XrValue::Int32(3)),
+                (70, XrValue::Int16(1)),
+                (90, XrValue::Int32(1)),
+                (90, XrValue::Int32(10)),
+                (70, XrValue::Int16(1)),
+                (70, XrValue::Int16(2)),
+                (40, XrValue::Real(3.0)),
+                (40, XrValue::Real(3.0)),
+                (290, XrValue::Bool(true)),
+            ],
+        };
+        for ver in [V::R2013, V::R2018] {
+            let mut w = ObjW::new(ver);
+            encode_with(&mut w, &groups, &Lookup::empty()).unwrap();
+            assert_eq!(read_kind(w, "RAPIDRTRENDERSETTINGS").unwrap(), groups.items, "{ver:?}");
+        }
+        assert!(encode_with(&mut ObjW::new(V::R2010), &groups, &Lookup::empty()).is_err());
+    }
+
+    /// A page setup of a 2000 file, whose record names its plot view (2004 on: a handle, which
+    /// the reader names by the drawing's views), back to the same groups.
+    #[test]
+    fn a_page_setup_keeps_its_groups() {
+        let mut items = vec![text(100, "AcDbPlotSettings"), text(1, "Letter setup"), text(2, "Plotter.pc3"), text(4, "Letter"), text(6, "Detail A")];
+        items.extend([40, 41, 42, 43].map(|c| (c, XrValue::Real(5.0))));
+        items.extend([(44, XrValue::Real(215.9)), (45, XrValue::Real(279.4)), (46, XrValue::Real(1.5)), (47, XrValue::Real(-2.5))]);
+        items.extend([(48, XrValue::Real(0.0)), (49, XrValue::Real(0.0)), (140, XrValue::Real(36.0)), (141, XrValue::Real(24.0))]);
+        items.extend([(142, XrValue::Real(1.0)), (143, XrValue::Real(48.0))]);
+        items.extend([(70, XrValue::Int16(688)), (72, XrValue::Int16(1)), (73, XrValue::Int16(1)), (74, XrValue::Int16(4))]);
+        items.extend([
+            text(7, "monochrome.ctb"),
+            (75, XrValue::Int16(16)),
+            (147, XrValue::Real(0.25)),
+            (148, XrValue::Real(0.0)),
+            (149, XrValue::Real(0.0)),
+        ]);
+        let groups = Groups { kind: "PLOTSETTINGS".into(), items };
+        let mut w = ObjW::new(V::R2000);
+        encode_with(&mut w, &groups, &Lookup::empty()).unwrap();
+        assert_eq!(read_kind(w, "PLOTSETTINGS").unwrap(), groups.items);
+    }
+
     #[test]
     fn materials_keep_their_groups_in_every_version() {
         let mut older = vec![text(100, "AcDbMaterial"), text(1, "Global"), text(2, "A description")];

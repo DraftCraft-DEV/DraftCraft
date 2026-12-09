@@ -747,7 +747,8 @@ fn viewport(cx: &Cx<'_>, r: &Rec<'_>) -> ObjectWriter {
         w.reference(Ref::SoftPointer, cx.known(g.h(332)));
         w.reference(Ref::HardPointer, cx.known(g.h(348)));
         w.reference(Ref::SoftPointer, cx.known(g.h(333)));
-        w.reference(Ref::HardOwner, cx.known(g.h(361)));
+        // The sun, which a kept viewport's properties may hold before AcDbViewport.
+        w.reference(Ref::HardOwner, cx.known(if g.has(361) { g.h(361) } else { r.all().h(361) }));
     }
     w
 }

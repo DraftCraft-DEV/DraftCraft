@@ -72,6 +72,7 @@ mod plot_styles;
 mod polyface_roundtrip;
 mod portable_fonts;
 mod region_roundtrip;
+mod render_settings_roundtrip;
 mod roundtrip;
 mod roundtrip_audit;
 mod skipped_records;

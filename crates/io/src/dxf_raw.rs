@@ -283,8 +283,9 @@ fn extra(kind: &str, tags: &[Tag], entity: bool, unknown: bool, kept: &HashSet<S
         ..ForeignExtra::default()
     };
     // An unknown entity's own groups are written as they are; of table records, layers have a
-    // colour book colour and a material.
-    if !unknown && (entity || kind == "LAYER") {
+    // colour book colour and a material, viewports and views a sun.
+    if !unknown && (entity || matches!(kind, "LAYER" | "VPORT" | "VIEW")) {
+        let own = tags.get(..tags.iter().position(|t| t.code >= 1000).unwrap_or(tags.len())).unwrap_or(&[]);
         let props =
             if entity { entity_groups(tags) } else { tags.get(..tags.iter().position(|t| t.code >= 1000).unwrap_or(tags.len())).unwrap_or(&[]) };
         let book = props.iter().find(|t| t.code == 430).map(Tag::str);
@@ -295,6 +296,11 @@ fn extra(kind: &str, tags: &[Tag], entity: bool, unknown: bool, kept: &HashSet<S
             x.color_book = Some((rgb, book));
         }
         x.props = props.iter().filter(|t| matches!(t.code, 347 | 284)).map(raw).collect();
+        // A viewport's or view's sun, last in its own groups, when the sun is kept.
+        if matches!(kind, "VPORT" | "VIEW" | "VIEWPORT") {
+            let sun = |t: &&Tag| t.code == 361 && handle(&t.str()).is_some_and(|h| kept.contains(&h.hex()));
+            x.props.extend(own.iter().find(sun).map(raw));
+        }
     }
     x
 }
@@ -544,6 +550,12 @@ fn retained_objects(
             }
             if is_xdict(current) {
                 break entries(tags).iter().any(|(key, _)| !MODELLED_XDICT_KEYS.contains(&up(key).as_str()));
+            }
+            // The sun of a viewport or view record, or of a layout's viewport.
+            if records.get(&owner).is_some_and(|(kind, _)| matches!(kind.as_str(), "VPORT" | "VIEW"))
+                || (objects.get(current).is_some_and(|(kind, _, _)| up(kind) == "SUN") && entities.contains_key(&owner))
+            {
+                break true;
             }
             break entities.get(&owner) == Some(&true);
         };
@@ -933,6 +945,11 @@ pub(crate) fn finish(tags: &mut Vec<Tag>, d: &Drawing, reactors: &HashMap<Handle
         .iter()
         .filter_map(|o| Some((o.handle.hex(), head(&o.tags.iter().take_while(|t| t.code < 1000).map(tag).collect::<Vec<_>>()).owner?)))
         .collect();
+    // A sun: of a written viewport or view record, or of a written viewport.
+    let sun_owner = |cur: &str, owner: &str| {
+        handle(owner).and_then(|h| f.targets.get(&h)).is_some_and(|k| matches!(k.0.as_str(), "VPORT" | "VIEW") && roles.contains_key(k))
+            || (objs.get(cur).is_some_and(|o| o.kind == "SUN") && written.contains(owner))
+    };
     let mut alive_memo: HashMap<String, bool> = HashMap::new();
     for o in f.objects.iter().filter(|o| is_proxy(&o.kind) && renumber(class_number(o.tags.iter().map(|r| (r.code, r.value.as_str())))).is_none()) {
         alive_memo.insert(o.handle.hex(), false);
@@ -956,7 +973,7 @@ pub(crate) fn finish(tags: &mut Vec<Tag>, d: &Drawing, reactors: &HashMap<Handle
             if nod.contains(&owner) {
                 break dict_entries.get(&cur).is_some_and(|k| !root_keys.contains(&up(k))) && root.is_some();
             }
-            if attached.contains(&cur) {
+            if attached.contains(&cur) || sun_owner(&cur, &owner) {
                 break true;
             }
             break unknown.contains(&owner) && written.contains(&owner);
@@ -1156,6 +1173,12 @@ fn reactors_to_add(map: &Map, h: &Head, x: Option<&ForeignExtra>, unknown: Optio
 
 /// A written record with its kept extras, remapped references (unknown entities) and kept
 /// dictionary entries (the named object dictionary).
+/// A record's kept properties: with `last`, those that end the record (a viewport's or view's
+/// sun, 361, last in AcDbViewport as AutoCAD writes it), else the others (the end of AcDbEntity).
+fn props(map: &Map, x: &ForeignExtra, last: bool, out: &mut Vec<Tag>) {
+    out.extend(x.props.iter().filter(|p| (p.code == 361) == last).map(|p| map.group(p)));
+}
+
 fn record(map: &Map, r: &Rec, b: &[Tag], x: Option<&ForeignExtra>, unknown: Option<&[String]>, root: bool, out: &mut Vec<Tag>) {
     let h = head(b);
     let adds = reactors_to_add(map, &h, x, unknown);
@@ -1193,11 +1216,12 @@ fn record(map: &Map, r: &Rec, b: &[Tag], x: Option<&ForeignExtra>, unknown: Opti
             {
                 out.push(Tag::s(430, book.clone()));
             }
-            out.extend(x.props.iter().map(|p| map.group(p)));
+            props(map, x, false, out);
         }
         if i == xdata_at
             && let Some(x) = x
         {
+            props(map, x, true, out);
             xdata(map, x, &own_apps, out);
         }
         if t.code == 102 {
@@ -1240,9 +1264,10 @@ fn record(map: &Map, r: &Rec, b: &[Tag], x: Option<&ForeignExtra>, unknown: Opti
             {
                 out.push(Tag::s(430, book.clone()));
             }
-            out.extend(x.props.iter().map(|p| map.group(p)));
+            props(map, x, false, out);
         }
         if xdata_at == b.len() {
+            props(map, x, true, out);
             xdata(map, x, &own_apps, out);
         }
     }

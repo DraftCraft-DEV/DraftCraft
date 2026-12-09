@@ -78,7 +78,10 @@ pub(super) fn object(cx: &Cx<'_>, r: &Rec<'_>) -> Option<ObjectWriter> {
         | "CELLSTYLEMAP"
         | "IMAGEDEF"
         | "IMAGEDEF_REACTOR"
-        | "RASTERVARIABLES" => grouped(cx, r)?,
+        | "RASTERVARIABLES"
+        | "SUN"
+        | "RAPIDRTRENDERSETTINGS"
+        | "PLOTSETTINGS" => grouped(cx, r)?,
         "MLINESTYLE" => mline_style(cx, r),
         "PDFDEFINITION" => {
             // The file and the page.
@@ -748,6 +751,7 @@ fn grouped(cx: &Cx<'_>, r: &Rec<'_>) -> Option<ObjectWriter> {
         items.push((code, value));
     }
     let styles: Vec<(String, u64)> = cx.styles.iter().map(|(n, h)| (n.clone(), *h)).collect();
-    w.grouped(r.kind, items, &styles).ok()?;
+    let views: Vec<(String, u64)> = cx.views.iter().map(|(n, h)| (n.clone(), *h)).collect();
+    w.grouped(r.kind, items, &styles, &views).ok()?;
     Some(w)
 }
