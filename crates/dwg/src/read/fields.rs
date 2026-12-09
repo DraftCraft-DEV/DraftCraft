@@ -135,7 +135,7 @@ fn utf16(bytes: &[u8]) -> Result<String> {
     if !bytes.len().is_multiple_of(2) {
         return Err(Error::format("FIELD: a text of an odd number of bytes"));
     }
-    let units: Vec<u16> = bytes.chunks_exact(2).map(|p| u16::from_le_bytes([p[0], p[1]])).collect();
+    let units: Vec<u16> = bytes.as_chunks::<2>().0.iter().map(|p| u16::from_le_bytes(*p)).collect();
     match units.split_last() {
         None => Ok(String::new()),
         Some((0, text)) if !text.contains(&0) => String::from_utf16(text).map_err(|_| Error::format("FIELD: a text that is not UTF-16")),
