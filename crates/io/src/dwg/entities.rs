@@ -241,6 +241,11 @@ fn xdata(blocks: &[XDataBlock], n: &Names, partial: &mut Vec<&'static str>) -> V
             partial.push(DRAFTCRAFT_DATA);
             continue;
         }
+        // An entity's annotative flag: the annotation pass reads it (`Link::annotative`), as the
+        // DXF reader does.
+        if name.eq_ignore_ascii_case("AcadAnnotative") {
+            continue;
+        }
         if crate::dxf_raw::OWN_APPS.contains(&name.to_ascii_uppercase().as_str()) {
             partial.push("extended data read as properties");
             continue;

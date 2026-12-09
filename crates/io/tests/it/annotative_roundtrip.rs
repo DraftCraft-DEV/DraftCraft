@@ -195,3 +195,17 @@ fn annotative_objects_inside_blocks_keep_their_scales() {
     let dwg = draftcraft_io::write(&back, "x.dwg").unwrap();
     assert_eq!(in_block(&draftcraft_io::read(&dwg, "x.dwg").unwrap()), want, "DWG");
 }
+
+/// An object's annotative flag in AutoCAD's own form (`AcadAnnotative` extended data) is read
+/// from DWG like the rest of its annotation, so the reader does not report it as left out: 71 of
+/// the corpus's DWG files were said to lose it.
+#[test]
+fn autocad_annotative_data_is_not_reported_as_left_out_of_a_dwg() {
+    let mut d = Drawing::new_metric();
+    let tag = |code: i32, value: &str| draftcraft_doc::RawTag { code, value: value.into() };
+    let xdata = vec![tag(1001, "AcadAnnotative"), tag(1000, "AnnotativeData"), tag(1002, "{"), tag(1070, "1"), tag(1070, "1"), tag(1002, "}")];
+    d.add(&Space::Model, Common { xdata, ..Default::default() }, text("ROOM")).unwrap();
+    let dwg = draftcraft_io::write(&d, "x.dwg").unwrap();
+    let back = draftcraft_io::read(&dwg, "x.dwg").unwrap();
+    assert!(back.read_notes.is_empty(), "{:?}", back.read_notes);
+}

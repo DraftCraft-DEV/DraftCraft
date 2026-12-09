@@ -187,6 +187,8 @@ fn book_color(r: &mut ObjectReader) -> DwgResult<Option<BookColor>> {
 pub(super) struct ImageDef {
     pub path: String,
     pub name: String,
+    /// The image's size in pixels.
+    pub size: draftcraft_geom::Vec2,
     pub pixel_size: Option<draftcraft_geom::Vec2>,
     pub units: u8,
 }
@@ -202,13 +204,40 @@ pub(super) struct PdfDef {
 fn image_def(r: &mut ObjectReader) -> DwgResult<ImageDef> {
     r.common_refs()?;
     let _class_version = r.bl()?;
-    let _size = r.rd2()?;
+    let [w, h] = r.rd2()?;
     let path = r.text()?;
     let _loaded = r.b()?;
     let units = r.rc()?;
     let [x, y] = r.rd2()?;
     let pixel_size = (x.is_finite() && y.is_finite() && x > 0.0 && y > 0.0).then(|| draftcraft_geom::Vec2::new(x, y));
-    Ok(ImageDef { path, name: String::new(), pixel_size, units })
+    let size = if w.is_finite() && h.is_finite() { draftcraft_geom::Vec2::new(w, h) } else { draftcraft_geom::Vec2::ZERO };
+    Ok(ImageDef { path, name: String::new(), size, pixel_size, units })
+}
+
+/// Most image definitions no image uses kept from one file (hostile files).
+const MAX_UNUSED_IMAGES: usize = 10_000;
+
+/// The named image definitions no image uses (none of them is `done`), by name, with their
+/// handles: AutoCAD keeps them until they are detached.
+pub(super) fn unused_images(n: &Named, done: &HashSet<u64>) -> (Vec<draftcraft_doc::foreign::UnusedImage>, Vec<u64>) {
+    let mut out: Vec<(u64, draftcraft_doc::foreign::UnusedImage)> = n
+        .images
+        .iter()
+        .filter(|(h, def)| !done.contains(h) && !def.name.trim().is_empty())
+        .take(MAX_UNUSED_IMAGES)
+        .map(|(h, def)| {
+            let image = draftcraft_doc::foreign::UnusedImage {
+                name: def.name.clone(),
+                path: def.path.clone(),
+                size: def.size,
+                pixel_size: def.pixel_size,
+                units: def.units,
+            };
+            (*h, image)
+        })
+        .collect();
+    out.sort_by_key(|a| a.1.name.to_ascii_uppercase());
+    out.into_iter().map(|(h, i)| (i, h)).unzip()
 }
 
 /// PDFDEFINITION (an underlay definition): the file and the page.
