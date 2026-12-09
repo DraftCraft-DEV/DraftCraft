@@ -434,10 +434,15 @@ pub(crate) fn plan<'a>(d: &Drawing, every: impl Iterator<Item = &'a Entity>, mut
 }
 
 /// The `ACAD_MLINESTYLE` dictionary (owned by the root dictionary `root`) and its styles.
-pub(crate) fn objects(plan: &Plan, root: &str) -> Vec<Tag> {
+/// `current` is `$CMLSTYLE`, the current style's key in the dictionary as read: AutoCAD keys
+/// STANDARD as "Standard", other programs as "STANDARD", and the header names the style by its
+/// key, so the current style keeps the spelling the header gives it.
+pub(crate) fn objects(plan: &Plan, root: &str, current: &str) -> Vec<Tag> {
     let mut t = vec![Tag::s(0, "DICTIONARY"), Tag::s(5, plan.dict.clone()), Tag::s(330, root), Tag::s(100, "AcDbDictionary"), Tag::i(281, 1)];
     for (s, h) in &plan.styles {
-        t.push(Tag::s(3, s.name.trim()));
+        let name = s.name.trim();
+        let key = if name.eq_ignore_ascii_case(current.trim()) { current.trim() } else { name };
+        t.push(Tag::s(3, key));
         t.push(Tag::s(350, h.clone()));
     }
     for (s, h) in &plan.styles {

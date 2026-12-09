@@ -141,18 +141,31 @@ fn write_basic_entity(w: &mut W, d: &Drawing, e: &Entity, owner: &str, paper: bo
             w.s(0, "CIRCLE");
             common(w, e, owner, paper, "AcDbCircle");
             thickness(w, e);
-            w.p(10, c.center);
+            // A circle in another plane: its centre in that plane's OCS, the plane as 210.
+            let n = tilt(e);
+            w.p(10, n.map_or(c.center, |n| to_ocs(n, c.center)));
             w.f(40, c.radius);
+            extrusion(w, e);
         }
         EntityKind::Arc(a) => {
             w.s(0, "ARC");
             common(w, e, owner, paper, "AcDbCircle");
             thickness(w, e);
-            w.p(10, a.center);
+            let n = tilt(e);
+            w.p(10, n.map_or(a.center, |n| to_ocs(n, a.center)));
             w.f(40, a.radius);
+            extrusion(w, e);
             w.s(100, "AcDbArc");
-            w.f(50, a.start.to_degrees());
-            w.f(51, a.end.to_degrees());
+            // The reader runs the angles the other way in a mirrored OCS (extrusion z < 0); this
+            // is its inverse, which has the same form.
+            let (start, end) = match n {
+                Some(n) if n.z < 0.0 => {
+                    (draftcraft_geom::norm_angle(std::f64::consts::PI - a.end), draftcraft_geom::norm_angle(std::f64::consts::PI - a.start))
+                }
+                _ => (a.start, a.end),
+            };
+            w.f(50, start.to_degrees());
+            w.f(51, end.to_degrees());
         }
         EntityKind::Ellipse(el) => {
             w.s(0, "ELLIPSE");
@@ -175,16 +188,20 @@ fn write_basic_entity(w: &mut W, d: &Drawing, e: &Entity, owner: &str, paper: bo
                 w.f(38, p.elevation);
             }
             thickness(w, e);
+            // The vertices are kept in the OCS they were read in, but the reader mirrors x and the
+            // bulge when the extrusion points down: mirrored back here.
+            let m = if tilt(e).is_some_and(|n| n.z < 0.0) { -1.0 } else { 1.0 };
             for v in &p.vertices {
-                w.p2(10, v.p);
+                w.p2(10, Vec2::new(m * v.p.x, v.p.y));
                 if v.start_width != 0.0 || v.end_width != 0.0 {
                     w.f(40, v.start_width);
                     w.f(41, v.end_width);
                 }
                 if v.bulge != 0.0 {
-                    w.f(42, v.bulge);
+                    w.f(42, m * v.bulge);
                 }
             }
+            extrusion(w, e);
         }
         EntityKind::MLine(m) => {
             w.s(0, "MLINE");
@@ -403,17 +420,30 @@ fn write_insert_entity(w: &mut W, d: &Drawing, e: &Entity, owner: &str, paper: b
             w.i(66, 1);
         }
         w.s(2, &i.block);
-        w.p(10, i.insert);
-        w.f(41, i.scale.x);
+        // The inverse of the reader: a mirrored reference (extrusion down the Z axis) was turned
+        // into world values (mirrored point, negative x scale, opposite rotation and column
+        // spacing) and goes back to its OCS; a truly tilted one was kept as read, in its OCS.
+        let n = tilt(e);
+        let mirrored = n.is_some_and(|n| n.z < 0.0 && n.x.hypot(n.y) <= 1e-3 * n.z.abs());
+        let m = if mirrored { -1.0 } else { 1.0 };
+        w.p(
+            10,
+            match n {
+                Some(n) if mirrored => to_ocs(n, i.insert),
+                _ => i.insert,
+            },
+        );
+        w.f(41, m * i.scale.x);
         w.f(42, i.scale.y);
         w.f(43, i.scale.z);
-        w.f(50, i.rotation.to_degrees());
+        w.f(50, (m * i.rotation).to_degrees());
         if i.cols > 1 || i.rows > 1 {
             w.i(70, i64::from(i.cols));
             w.i(71, i64::from(i.rows));
-            w.f(44, i.col_spacing);
+            w.f(44, m * i.col_spacing);
             w.f(45, i.row_spacing);
         }
+        extrusion(w, e);
         if !i.attribs.is_empty() {
             for a in &i.attribs {
                 let ah = w.h();
@@ -461,7 +491,12 @@ fn write_dimension_entity(w: &mut W, d: &Drawing, e: &Entity, owner: &str, paper
         w.p(10, dm.defpt);
         let style = d.dim_style(&dm.style).cloned().unwrap_or_default();
         let g = draftcraft_render::dimension_geometry(dm, &style, d.header.f64("DIMSCALE", 1.0));
-        w.p(11, if dm.user_text_pos { dm.text_mid } else { g.text_pos.to3(0.0) });
+        // A dimension still linked to the block it was read with hasn't changed since (every
+        // edit drops the link): its text position and measurement are written as read, as its
+        // block is. Recomputed, they would move text AutoCAD placed and lose a measurement
+        // scaled across viewports.
+        let as_read = dm.block.is_some();
+        w.p(11, if dm.user_text_pos || as_read { dm.text_mid } else { g.text_pos.to3(0.0) });
         // Group 12: a block read from a file keeps the dimension's moved-by offset (AutoCAD
         // draws the block translated by it); regenerated geometry already sits where the
         // definition points place it, so it writes no offset.
@@ -482,7 +517,8 @@ fn write_dimension_entity(w: &mut W, d: &Drawing, e: &Entity, owner: &str, paper
         };
         w.i(70, ty | 32 | if dm.user_text_pos { 128 } else { 0 });
         // The actual measurement (read-only in DXF): AutoLISP's entget shows it.
-        w.f(42, g.measurement);
+        // A file with no measurement (group 42 absent) leaves it 0: the computed one is written.
+        w.f(42, if as_read && dm.measurement != 0.0 { dm.measurement } else { g.measurement });
         if !dm.text.is_empty() {
             w.s(1, crate::dxf_read::mtext_dxf::encode_line(&dm.text));
         }
@@ -677,11 +713,13 @@ fn write_annotations_entity(w: &mut W, d: &Drawing, e: &Entity, owner: &str, pap
             let solid = matches!(e.kind, EntityKind::Solid(_));
             w.s(0, if solid { "SOLID" } else { "TRACE" });
             common(w, e, owner, paper, "AcDbTrace");
-            w.p(10, s.corners[0]);
-            w.p(11, s.corners[1]);
-            w.p(12, s.corners[2]);
-            w.p(13, s.corners[3]);
+            // Corners in the OCS of a tilted solid, as the reader converted them from.
+            let n = tilt(e);
+            for (code, p) in (10..).zip(s.corners) {
+                w.p(code, n.map_or(p, |n| to_ocs(n, p)));
+            }
             thickness(w, e);
+            extrusion(w, e);
         }
         EntityKind::Face3d(f) => {
             w.s(0, "3DFACE");
@@ -990,20 +1028,34 @@ fn thickness(w: &mut W, e: &Entity) {
 
 /// The extrusion (210) of an entity whose points are world coordinates, when it is not the Z axis.
 fn extrusion(w: &mut W, e: &Entity) {
-    // Zero and non-finite vectors are not a direction: nothing is written. `Vec3::normalized` would
-    // also drop a tiny one (its zero threshold is the drawing tolerance) and turn infinity into NaN.
+    if let Some(n) = tilt(e) {
+        w.p(210, n);
+    }
+}
+
+/// The entity's extrusion as a unit vector, when it is a direction other than the Z axis. Zero and
+/// non-finite vectors are not a direction: `None`. `Vec3::normalized` would also drop a tiny one
+/// (its zero threshold is the drawing tolerance) and turn infinity into NaN.
+fn tilt(e: &Entity) -> Option<Vec3> {
     let v = e.common.extrusion;
     let max = v.x.abs().max(v.y.abs()).max(v.z.abs());
     if !v.is_finite() || max == 0.0 {
-        return;
+        return None;
     }
     // Scaled by the largest component first: the length of a huge one would overflow to infinity.
     let v = Vec3::new(v.x / max, v.y / max, v.z / max);
     let len = v.len();
     let n = Vec3::new(v.x / len, v.y / len, v.z / len);
-    if n != Vec3::Z {
-        w.p(210, n);
-    }
+    // The reader's test for "no OCS" (`ocs_n`): anything else was converted on read.
+    (!(n.x.abs() < 1e-12 && n.y.abs() < 1e-12 && n.z > 0.0)).then_some(n)
+}
+
+/// A world point in the OCS of extrusion `n`: the inverse of the reader's OCS → WCS conversion.
+/// The arbitrary-axis frame is orthonormal, so the inverse is three dot products.
+fn to_ocs(n: Vec3, p: Vec3) -> Vec3 {
+    let m = draftcraft_geom::Mat4::ocs(n).m;
+    let col = |j: usize| Vec3::new(m[0][j], m[1][j], m[2][j]);
+    Vec3::new(p.dot(col(0)), p.dot(col(1)), p.dot(col(2)))
 }
 
 /// Hatch origin and background colour as `DRAFTCRAFT` xdata: `1000 HATCH`, the origin as a

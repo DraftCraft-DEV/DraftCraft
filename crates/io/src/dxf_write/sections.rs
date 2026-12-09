@@ -698,7 +698,7 @@ fn write_style_objects(w: &mut W, plan: &ObjectWritePlan<'_>, mleader_dict: &str
         mleader_style_obj(w, s, h, mleader_dict, byblock_ltype.as_deref(), cx.style(&s.text_style));
     }
     // Multiline styles.
-    w.t.extend(crate::dxf_mline::objects(&cx.mlines, root_dict));
+    w.t.extend(crate::dxf_mline::objects(&cx.mlines, root_dict, &plan.d.header.str("CMLSTYLE", "")));
     // Table styles.
     w.s(0, "DICTIONARY");
     w.s(5, table_style_dict.clone());
