@@ -17,6 +17,9 @@ How to write it (see AGENTS.md):
 - New drawings can be in meters or feet, for construction and civil work: the Start page, Options and NEW offer them beside millimeters, centimeters and inches, with text, dimensions, hatches and linetypes sized to plot at 1:100 in meters and at 1" = 20' in feet.
 - DWG files from AutoCAD Release 11 and 12 open, with their layers, linetypes, text styles, blocks, lines, arcs, circles, text, attributes, polylines, solids, block references, dimensions and extended data; their drawing settings take DraftCraft's defaults, and the note on opening names anything left out.
 
+### Improved
+- Drawings are saved as DWG by default; Options ▸ Open and Save or File ▸ Default Save Format switches back to DXF.
+
 ### Fixed
 - HATCH by picking an internal point keeps the arcs of its boundary: a hatch in a circle is two half circles, not 100 short lines, so AREA and the pattern origin are exact. BOUNDARY keeps the arcs too, and an associative hatch keeps them when its objects move.
 - One hatch picked both inside a shape and around it fills both, and AREA on a hatch measures what is filled, also where an island touches the outer boundary.
