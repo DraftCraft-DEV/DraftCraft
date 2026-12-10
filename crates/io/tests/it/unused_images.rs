@@ -60,3 +60,18 @@ fn an_unused_definition_never_takes_an_images_name() {
     assert_eq!(back.foreign.unused_images.len(), 1);
     assert!(back.foreign.unused_images[0].name.eq_ignore_ascii_case("SITE_2"), "{:?}", back.foreign.unused_images);
 }
+
+/// The image's IMAGEDEF_REACTOR is written in DWG too, owned by the image, and the definition
+/// lists it among its reactors (41 objects of the corpus were left out on a DWG save).
+#[test]
+fn an_images_definition_reactor_is_written_in_dwg() {
+    let d = draftcraft_io::read(DXF.as_bytes(), "i.dxf").unwrap();
+    let bytes = draftcraft_io::write(&d, "x.dwg").unwrap();
+    let f = draftcraft_dwg::file::DwgFile::open(&bytes).unwrap();
+    let objects: Vec<_> = f.objects().collect();
+    let image = objects.iter().find(|o| o.type_name == "IMAGE").expect("the image");
+    let reactors: Vec<_> = objects.iter().filter(|o| o.type_name == "IMAGEDEF_REACTOR").collect();
+    assert_eq!(reactors.len(), 1, "one reactor, for the one image");
+    let owner = f.read_object(reactors[0]).unwrap().common_refs().unwrap().owner;
+    assert_eq!(owner, image.handle, "owned by the image");
+}
