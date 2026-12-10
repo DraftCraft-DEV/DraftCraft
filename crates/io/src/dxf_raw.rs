@@ -220,11 +220,20 @@ fn identities(tables: &Recs, blocks: &Recs, objects: &Recs) -> HashMap<String, F
             && is_dictionary(k)
         {
             for (name, eh) in entries(t) {
-                put(Some(eh), (format!("NOD/{}", up(&key)), up(&name)));
+                let scale = by_handle.get(&eh).filter(|(k, _)| up(&key) == "ACAD_SCALELIST" && *k == "SCALE").and_then(|(_, t)| val(t, 300));
+                put(Some(eh), scale_role(scale.as_deref()).unwrap_or_else(|| (format!("NOD/{}", up(&key)), up(&name))));
             }
         }
     }
     out
+}
+
+/// The role of an annotation scale (a SCALE of `ACAD_SCALELIST`): its name, not its dictionary
+/// key, which DraftCraft doesn't keep (AutoCAD's `A0`, `A1`… are written as `S0`, `S1`…), so
+/// that kept data naming a scale, such as an annotative object's scale list, still names it.
+pub(crate) fn scale_role(name: Option<&str>) -> Option<ForeignKey> {
+    let n = name?.trim();
+    (!n.is_empty()).then(|| ("SCALE".to_string(), up(n)))
 }
 
 /// Other applications' xdata of a record of type `kind`: whole applications, each with valid

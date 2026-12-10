@@ -282,6 +282,7 @@ keep draw order as entity order and need none. Test: `dwg_read_applies_the_draw_
 | Annotative objects in blocks lose their scales | some | | Fixed |
 | Dictionaries trimmed: plot-style names, AEC and ACAD_ASSOCNETWORK entries | some | | Plot style names fixed: every name of the file is kept in its order, also those nothing uses (`unused_plot_style_names_survive_dxf_and_dwg`). AEC and ACAD_ASSOCNETWORK entries are kept when their objects are: an entry holding an XRECORD survives DXF and DWG, and the trimmed ones hold AEC_* and ACDBASSOC* objects, which wait for goals 5 and 6 |
 | Extension dictionaries of dimensions in layouts | some | | Fixed: a layout is an object, and both readers dropped its extension dictionary; it is kept now as a table record's is (`a_layouts_extension_dictionary_survives_dxf_and_dwg`). A paper space dimension's was kept already |
+| Kept records that name an annotation scale (AutoCAD's scale lists of annotative objects, XRECORDs) have it replaced by the null handle: the scale list is rewritten under DraftCraft's keys (`S0`…) and AutoCAD's (`A0`…) no longer name a written scale | 272 | 1,500 records | Fixed: a scale is known by its name, not its key (`a_reference_to_an_annotation_scale_survives_dxf_and_dwg`) |
 | IMAGEDEF_REACTOR not written | 41 objects | | Fixed: its DXF 330 (the image) is the DWG record's owner, and the encoder refused the extra group (`an_images_definition_reactor_is_written_in_dwg`) |
 
 DXF saved as DWG loses VISUALSTYLE, proxy objects and in 14 files the data
