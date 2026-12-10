@@ -217,7 +217,12 @@ these are the files' own bytes):
   (2025–2026). Product string "Autodesk AutoCAD".
 - Topology records: body, lump, shell, face, loop, coedge, edge, vertex, point, transform.
 - Geometry: plane-surface, cone-surface (also cylinders), straight-curve, ellipse-curve (also
-  circles). No spline surfaces or curves anywhere in the corpus: these are plate and tube parts.
+  circles) in all 16 files with solids. 4 of them (2 drawings, each as DWG and DXF) also hold
+  spline geometry: 184 spline-surfaces, nearly all procedural (`cyl_spl_sur` 176, `exact_spl_sur`
+  8, `nurbs` 8), 388 intcurve-curves (`exact_int_cur`, `int_int_cur`, `par_int_cur`) with their
+  pcurves, and `null_surface`/`nullbs` placeholders. A reader or exporter that handles only
+  planes, cones and lines refuses these solids (the drawing-export plugin does: "face … is a
+  spline surface").
 - Attributes: DXID-attrib, rgb_color-st-attrib, persubent-acadSolidHistory-attrib, and the
   faceting attributes ptlist-eye-attrib, ref_vt-eye-attrib, fmesh-eye-attrib, eye_refinement,
   vertex_template.
