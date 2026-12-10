@@ -128,7 +128,8 @@ fn read_tags_budgeted(mut tags: Vec<Tag>, mut table_cells_left: usize) -> Result
     d.layouts.clear();
     // A file without $INSUNITS declares no units (#1209); only new drawings take the template's.
     d.header.set_i64("INSUNITS", 0);
-    let mut rx = Rx { pstyles: plot_style_names(&secs), ..Rx::default() };
+    let pstyle_list = plot_style_names(&secs);
+    let mut rx = Rx { pstyles: pstyle_list.iter().cloned().collect(), ..Rx::default() };
     let mut blocks: Vec<BlockDef> = Vec::new();
     let mut layout_objs: Vec<LayoutDef> = Vec::new();
     let mut entities = Vec::new();
@@ -221,6 +222,7 @@ fn read_tags_budgeted(mut tags: Vec<Tag>, mut table_cells_left: usize) -> Result
         d.layers.insert(0, Layer::default());
     }
     crate::dxf_raw::read(&secs, &mut d);
+    crate::dxf_ext::keep_plot_style_names(&mut d, pstyle_list.into_iter().map(|(_, n)| n));
     crate::dxf_clip::read(&mut d);
     #[cfg(feature = "solids")]
     crate::solid_file::recover(&mut d);

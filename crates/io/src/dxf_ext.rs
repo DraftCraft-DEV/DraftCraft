@@ -36,6 +36,24 @@ pub(crate) const ANNOTATION_KEY: &str = "DRAFTCRAFT_ANNOTATION";
 /// Named-object-dictionary key of the plot style names dictionary (DXF Reference): its entries
 /// name `ACDBPLACEHOLDER` objects, and layers and objects point at them with group 390.
 pub(crate) const PLOT_STYLE_NAMES_KEY: &str = "ACAD_PLOTSTYLENAME";
+
+/// Keep a file's plot style names, in its order, for saving (see
+/// [`draftcraft_doc::foreign::Foreign::plot_style_names`]): each once, none empty, at most
+/// [`MAX_PLOT_STYLE_NAMES`]. Nothing is kept for a file with only Normal, which every saved
+/// file has.
+pub(crate) fn keep_plot_style_names(d: &mut draftcraft_doc::Drawing, names: impl Iterator<Item = String>) {
+    let mut list: Vec<String> = Vec::new();
+    for n in names {
+        let n: String = n.trim().chars().take(255).collect();
+        if !n.is_empty() && list.len() < MAX_PLOT_STYLE_NAMES && !list.iter().any(|x| x.eq_ignore_ascii_case(&n)) {
+            list.push(n);
+        }
+    }
+    if list.iter().all(|n| n.eq_ignore_ascii_case(draftcraft_doc::NORMAL_STYLE)) {
+        return;
+    }
+    std::sync::Arc::make_mut(&mut d.foreign).plot_style_names = list;
+}
 /// Named-object-dictionary key of the XRECORD holding the drawing's next entity handle (hex).
 pub(crate) const HANDSEED_KEY: &str = "DRAFTCRAFT_HANDSEED";
 /// Named-object-dictionary key of the XRECORD holding the current multileader style.

@@ -83,6 +83,9 @@ pub struct Foreign {
     /// lists them as unreferenced) until they are detached: the writers list them in
     /// `ACAD_IMAGE_DICT` beside the definitions of the drawing's images.
     pub unused_images: Vec<UnusedImage>,
+    /// The file's plot style names (its `ACAD_PLOTSTYLENAME` dictionary), in file order. Saving
+    /// writes them all, also those no layer or object uses, as AutoCAD keeps them.
+    pub plot_style_names: Vec<String>,
 }
 
 /// An image definition no image uses: its name in `ACAD_IMAGE_DICT`, the image file, its size in
@@ -128,6 +131,7 @@ impl Foreign {
             && self.data_store.is_empty()
             && self.acis.is_empty()
             && self.unused_images.is_empty()
+            && self.plot_style_names.is_empty()
     }
 
     /// The entities with a geometry record in the data store: an `ACDSRECORD` naming the entity

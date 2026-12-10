@@ -50,7 +50,7 @@ What the waiting goals would add, each counted with those above it (the same way
 The rest, under 25 files each, is listed after the table in "Reading".
 
 **Open in the round trip:** an aligned attribute definition's baseline start, recomputed from
-DraftCraft's fonts; dictionaries trimmed (plot-style names, AEC and ACAD_ASSOCNETWORK entries). A DXF saved as DWG still loses VISUALSTYLE, proxy objects and, in 14 files, the data
+DraftCraft's fonts; AEC and ACAD_ASSOCNETWORK dictionary entries, which go with their objects (goals 5 and 6). A DXF saved as DWG still loses VISUALSTYLE, proxy objects and, in 14 files, the data
 store.
 
 **What moves the waiting goals:** each needs an AutoCAD DWG together with AutoCAD's DXF of the
@@ -281,7 +281,7 @@ keep draw order as entity order and need none. Test: `dwg_read_applies_the_draw_
 | A layout's paper units flag set to millimetres | some | | Not a change: units following a metric MEASUREMENT are millimetres; the comparison now says so |
 | A table in a block gets text height 0, read back as 0.18 | some | | Fixed: its style's height |
 | Annotative objects in blocks lose their scales | some | | Fixed |
-| Dictionaries trimmed: plot-style names, AEC and ACAD_ASSOCNETWORK entries | some | | Open |
+| Dictionaries trimmed: plot-style names, AEC and ACAD_ASSOCNETWORK entries | some | | Plot style names fixed: every name of the file is kept in its order, also those nothing uses (`unused_plot_style_names_survive_dxf_and_dwg`). AEC and ACAD_ASSOCNETWORK entries are kept when their objects are: an entry holding an XRECORD survives DXF and DWG, and the trimmed ones hold AEC_* and ACDBASSOC* objects, which wait for goals 5 and 6 |
 | Extension dictionaries of dimensions in layouts | some | | Fixed: a layout is an object, and both readers dropped its extension dictionary; it is kept now as a table record's is (`a_layouts_extension_dictionary_survives_dxf_and_dwg`). A paper space dimension's was kept already |
 | IMAGEDEF_REACTOR not written | 41 objects | | Fixed: its DXF 330 (the image) is the DWG record's owner, and the encoder refused the extra group (`an_images_definition_reactor_is_written_in_dwg`) |
 
