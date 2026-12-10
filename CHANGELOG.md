@@ -46,6 +46,7 @@ How to write it (see AGENTS.md):
 - Centred, right-aligned and other justified text, attribute definitions and attributes in DWG and DXF files no longer move when the drawing is saved without changing them; some moved because AutoCAD's fonts are wider or narrower than DraftCraft's.
 - References to annotation scales that DraftCraft keeps without modelling, such as the scale lists of annotative objects from AutoCAD, still name their scales after saving as DWG or DXF; they were cleared.
 - Visual styles in DXF files of AutoCAD 2010 from some other programs are kept when the drawing is saved as DWG; they were left out.
+- More of a drawing's settings are kept when a DWG or DXF drawing is saved as DXF, among them paper space's UCS, the orthographic UCS origins, text quality and stacking, limit checking and some dimension settings; they were reset to their defaults.
 
 ## 3.1.1
 
