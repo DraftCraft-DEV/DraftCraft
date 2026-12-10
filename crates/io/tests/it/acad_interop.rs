@@ -294,3 +294,51 @@ fn an_insertion_point_from_autocad_is_kept() {
     let x: f64 = t[i..].iter().find(|(c, _)| *c == 10).unwrap().1.parse().unwrap();
     assert!((x - (ours + 2.5)).abs() < 1e-9, "kept: {x}");
 }
+
+/// The group 10 of the first TEXT of a DXF.
+fn first_text_start(dxf: &str) -> f64 {
+    let t = tags(dxf);
+    let at = t.iter().position(|(c, v)| *c == 0 && v == "TEXT").unwrap();
+    t[at..].iter().find(|(c, _)| *c == 10).unwrap().1.parse().unwrap()
+}
+
+/// A justified text keeps the baseline start its file stored while it is unedited, also one far
+/// from where DraftCraft's font puts it: AutoCAD's fonts are wider or narrower than DraftCraft's,
+/// and such texts moved on every save. Edited, it is computed again.
+#[test]
+fn an_unedited_justified_text_keeps_its_stored_baseline_start() {
+    let mut d = Drawing::new_metric();
+    let h = d.add(&Space::Model, Common::default(), text("TITLE", Vec3::new(100.0, 50.0, 0.0), HAlign::Center, VAlign::Middle)).unwrap();
+    let computed = first_text_start(&write_dxf(&d));
+    // The file stores a start 20 units further left: a font twice as wide (DraftCraft's test
+    // keeps only points within a tenth of the width and half a height of its own).
+    let stored = computed - 20.0;
+    let mut first = true;
+    let src: String = tags(&write_dxf(&d))
+        .into_iter()
+        .scan(false, |in_text, (c, v)| {
+            if c == 0 {
+                *in_text = v == "TEXT";
+            }
+            let v = if *in_text && c == 10 && std::mem::take(&mut first) { stored.to_string() } else { v };
+            Some(format!("{c}\n{v}\n"))
+        })
+        .collect();
+    let read_back = read(src.as_bytes(), "t.dxf").unwrap();
+    assert!((first_text_start(&write_dxf(&read_back)) - stored).abs() < 1e-9, "DXF keeps it");
+    let once = dwg_roundtrip(&read_back);
+    assert!((first_text_start(&write_dxf(&once)) - stored).abs() < 1e-9, "DWG keeps it");
+    assert!((first_text_start(&write_dxf(&dwg_roundtrip(&once))) - stored).abs() < 1e-9, "DWG saved twice keeps it");
+    // Edited, the text is placed by DraftCraft's font again.
+    let mut edited = read_back.clone();
+    edited
+        .modify_entity(h, |e| {
+            if let EntityKind::Text(t) = &mut e.kind {
+                t.value = "T".into();
+            }
+        })
+        .unwrap();
+    let width = draftcraft_fonts::line_width("T", 5.0, 1.0);
+    let got = first_text_start(&write_dxf(&edited));
+    assert!((got - (100.0 - width / 2.0)).abs() < 1e-6, "edited: computed, got {got}, stored {stored}, want {}", 100.0 - width / 2.0);
+}

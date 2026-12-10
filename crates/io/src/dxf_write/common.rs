@@ -273,14 +273,17 @@ fn computed_text_insert(d: &Drawing, t: &Text) -> Vec3 {
 }
 
 /// `attdef_prompt` is `Some` for an ATTDEF (its prompt, which may be empty) and `None` for an ATTRIB.
-pub(super) fn text_tags(w: &mut W, d: &Drawing, t: &Text, attrib: Option<(&Attrib, Version)>, attdef_prompt: Option<&str>) {
+/// `as_read`: the text's entity is unchanged since it was read (`text_marks`), and its stored
+/// baseline start is written as it is.
+pub(super) fn text_tags(w: &mut W, d: &Drawing, t: &Text, attrib: Option<(&Attrib, Version)>, attdef_prompt: Option<&str>, as_read: bool) {
     let attdef = attdef_prompt.is_some();
     // An attribute definition with no default value is drawn as its tag, whatever its prompt: the
     // baseline start AutoCAD stored is judged against the tag's width too. A stored point that is
     // close to the empty text's own start is kept as it is, so the font's width of the tag never
     // moves it.
-    let own = text_insert(d, t);
+    let own = if as_read { t.insert } else { text_insert(d, t) };
     let insert = match attrib {
+        _ if as_read => own,
         Some((a, _)) if attdef && t.value.is_empty() && own != t.insert => text_insert(d, &Text { value: a.tag.clone(), ..t.clone() }),
         _ => own,
     };

@@ -49,8 +49,7 @@ What the waiting goals would add, each counted with those above it (the same way
 
 The rest, under 25 files each, is listed after the table in "Reading".
 
-**Open in the round trip:** an aligned attribute definition's baseline start, recomputed from
-DraftCraft's fonts; AEC and ACAD_ASSOCNETWORK dictionary entries, which go with their objects (goals 5 and 6). A DXF saved as DWG still loses VISUALSTYLE, proxy objects and, in 14 files, the data
+**Open in the round trip:** AEC and ACAD_ASSOCNETWORK dictionary entries, which go with their objects (goals 5 and 6). A DXF saved as DWG still loses VISUALSTYLE, proxy objects and, in 14 files, the data
 store.
 
 **What moves the waiting goals:** each needs an AutoCAD DWG together with AutoCAD's DXF of the
@@ -275,7 +274,7 @@ keep draw order as entity order and need none. Test: `dwg_read_applies_the_draw_
 | Anonymous blocks no INSERT uses (`*U`, `*D`, old dimension blocks) are dropped | 167 | 22,085 blocks, ~210,000 entities | Deliberate (#495): leftovers of deleted dimensions and blocks, which no program shows and AutoCAD drops too |
 | Circles, arcs, polylines, solids and inserts in a side or tilted plane are written with extrusion +Z | some | | Fixed: written in their OCS with their extrusion |
 | Title-block attributes on layer 0 move to the reference's layer | 130 | | Fixed |
-| Aligned attribute definitions: the baseline start is recomputed from DraftCraft's fonts | some | | Open: needs an "unedited since read" mark like the dimensions' |
+| Aligned attribute definitions: the baseline start is recomputed from DraftCraft's fonts | some | | Fixed: the readers mark each justified text, attribute definition and reference with attributes with a fingerprint of what it held (`Foreign::texts_as_read`); while it holds the same, its stored baseline start is written as read (`an_unedited_justified_text_keeps_its_stored_baseline_start`) |
 | LAYER linetype `CONTINUOUS` becomes `Continuous`; `$CMLSTYLE` `Standard` becomes `STANDARD` | many | | Fixed |
 | `$STYLESHEET` lost; `$ISOLINES`, `$XCLIPFRAME`, the paper limits and about 80 other settings reset; `$TILEMODE` lost | many | | Fixed, `$CMATERIAL` too |
 | A layout's paper units flag set to millimetres | some | | Not a change: units following a metric MEASUREMENT are millimetres; the comparison now says so |

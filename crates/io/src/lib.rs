@@ -29,6 +29,7 @@ pub mod raster;
 pub mod roundtrip;
 pub mod svg;
 mod svg_read;
+mod text_marks;
 
 /// Multilines and their styles (MLINE, MLINESTYLE).
 mod dxf_mline;
