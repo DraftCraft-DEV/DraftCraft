@@ -226,6 +226,7 @@ fn read_tags_budgeted(mut tags: Vec<Tag>, mut table_cells_left: usize) -> Result
     crate::dxf_clip::read(&mut d);
     #[cfg(feature = "solids")]
     crate::solid_file::recover(&mut d);
+    crate::text_marks::record(&mut d);
     d.skipped_records = skipped;
     // Every record is placed now, and an object holding a reserved handle keeps it from new
     // objects by itself. Kept, the set would be copied with every undo step of the drawing.

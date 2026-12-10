@@ -231,6 +231,7 @@ pub fn read(bytes: &[u8]) -> Result<(Drawing, Unread)> {
     #[cfg(feature = "solids")]
     crate::solid_file::recover(&mut d);
     let left: Vec<&draftcraft_dwg::file::ObjectRef> = objects.iter().filter(|o| !done.contains(&o.handle) && !carried.contains(&o.handle)).collect();
+    crate::text_marks::record(&mut d);
     let orphans = orphans(&file, &objects, &left);
     for o in left {
         if orphans.contains(&o.handle) {
