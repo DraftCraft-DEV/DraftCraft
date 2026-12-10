@@ -209,3 +209,66 @@ fn autocad_annotative_data_is_not_reported_as_left_out_of_a_dwg() {
     let back = draftcraft_io::read(&dwg, "x.dwg").unwrap();
     assert!(back.read_notes.is_empty(), "{:?}", back.read_notes);
 }
+
+/// Lines of a DXF file as (code, value) pairs.
+fn pairs(text: &str) -> Vec<(String, String)> {
+    let lines: Vec<&str> = text.lines().map(str::trim).collect();
+    lines.chunks(2).filter_map(|c| Some((c.first()?.to_string(), c.get(1)?.to_string()))).collect()
+}
+
+/// The record (from its `5` group to the next `0`) with handle `h`, and its type.
+fn record_of(p: &[(String, String)], h: &str) -> Option<(String, Vec<(String, String)>)> {
+    let i = p.iter().position(|(c, v)| c == "5" && v == h)?;
+    let end = p.get(i..)?.iter().position(|(c, _)| c == "0").map_or(p.len(), |e| i + e);
+    Some((p.get(i - 1)?.1.clone(), p.get(i..end)?.to_vec()))
+}
+
+/// The name of the SCALE the XRECORD under the named object dictionary's `ACME_SCALE` names.
+fn named_scale(text: &str) -> Option<String> {
+    let p = pairs(text);
+    let at = p.iter().position(|(c, v)| c == "3" && v == "ACME_SCALE")?;
+    let (_, x) = record_of(&p, &p.get(at + 1)?.1)?;
+    let target = x.iter().find(|(c, _)| c == "340")?.1.clone();
+    let (kind, s) = record_of(&p, &target)?;
+    (kind == "SCALE").then(|| s.iter().find(|(c, _)| c == "300").map(|r| r.1.clone()))?
+}
+
+/// Kept data that names an annotation scale (here an XRECORD; in AutoCAD's files the scale lists
+/// of annotative objects) still names it after saving: AutoCAD keys the scale list `A0`, `A1`…,
+/// DraftCraft writes it under keys of its own, and the reference used to become null (272 files
+/// of the corpus, 1,500 records).
+#[test]
+fn a_reference_to_an_annotation_scale_survives_dxf_and_dwg() {
+    let text = String::from_utf8(draftcraft_io::write(&Drawing::new_imperial(), "x.dxf").unwrap()).unwrap();
+    let mut p = pairs(&text);
+    // AutoCAD's keys for the scale list, and the second scale's handle and name.
+    let list = p.iter().position(|(c, v)| c == "3" && v == "ACAD_SCALELIST").unwrap();
+    let list = p[list + 1].1.clone();
+    let start = p.iter().position(|(c, v)| c == "5" && *v == list).unwrap();
+    let mut n = 0;
+    for (c, v) in p[start..].iter_mut().take_while(|(c, _)| c != "0") {
+        if c == "3" {
+            *v = format!("A{n}");
+            n += 1;
+        }
+    }
+    assert!(n >= 2, "the new drawing's scale list");
+    let entry = p[start..].iter().position(|(c, v)| c == "3" && v == "A1").unwrap() + start;
+    let scale = p[entry + 1].1.clone();
+    let name = record_of(&p, &scale).unwrap().1.iter().find(|(c, _)| c == "300").unwrap().1.clone();
+    // An entry of the named object dictionary, an XRECORD naming that scale.
+    let nod = p.iter().position(|(c, v)| c == "0" && v == "DICTIONARY").unwrap();
+    let root = p[nod + 1].1.clone();
+    let end = p[nod + 1..].iter().position(|(c, _)| c == "0").unwrap() + nod + 1;
+    p.splice(end..end, [("3", "ACME_SCALE"), ("350", "2001")].map(|(c, v)| (c.to_string(), v.to_string())));
+    let mut src: String = p.iter().map(|(c, v)| format!("{c}\n{v}\n")).collect();
+    let objects = src.rfind("0\nENDSEC").unwrap();
+    src.insert_str(objects, &format!("0\nXRECORD\n5\n2001\n330\n{root}\n100\nAcDbXrecord\n280\n1\n340\n{scale}\n"));
+    assert_eq!(named_scale(&src).as_deref(), Some(name.as_str()), "the fixture");
+
+    let d = draftcraft_io::read(src.as_bytes(), "x.dxf").unwrap();
+    let dxf = |d: &Drawing| String::from_utf8(draftcraft_io::write(d, "x.dxf").unwrap()).unwrap();
+    assert_eq!(named_scale(&dxf(&d)).as_deref(), Some(name.as_str()), "DXF");
+    let dwg = draftcraft_io::read(&draftcraft_io::write(&d, "x.dwg").unwrap(), "x.dwg").unwrap();
+    assert_eq!(named_scale(&dxf(&dwg)).as_deref(), Some(name.as_str()), "DWG");
+}

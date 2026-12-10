@@ -354,7 +354,11 @@ fn identities(src: &Source, objs: &HashMap<u64, Obj>, root_entries: &[(String, u
         out.entry(*h).or_insert(("NOD".into(), up(key)));
         if let Some(NonGraphic::Dictionary(dict)) = objs.get(h).and_then(|o| o.value.as_ref()) {
             for (name, e) in &dict.entries {
-                out.entry(e.0).or_insert((format!("NOD/{}", up(key)), up(name)));
+                let scale = match objs.get(&e.0).and_then(|o| o.value.as_ref()) {
+                    Some(NonGraphic::Scale(s)) if key.eq_ignore_ascii_case("ACAD_SCALELIST") => Some(s.name.as_str()),
+                    _ => None,
+                };
+                out.entry(e.0).or_insert_with(|| crate::dxf_raw::scale_role(scale).unwrap_or_else(|| (format!("NOD/{}", up(key)), up(name))));
             }
         }
     }

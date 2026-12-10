@@ -44,6 +44,7 @@ How to write it (see AGENTS.md):
 - Data other programs keep with a layout (its extension dictionary, such as a page setup) is kept when a DWG or DXF drawing is saved; it was left out.
 - Plot style names that no layer or object uses are kept when a DWG or DXF drawing is saved, in the file's order; only the names in use were saved.
 - Centred, right-aligned and other justified text, attribute definitions and attributes in DWG and DXF files no longer move when the drawing is saved without changing them; some moved because AutoCAD's fonts are wider or narrower than DraftCraft's.
+- References to annotation scales that DraftCraft keeps without modelling, such as the scale lists of annotative objects from AutoCAD, still name their scales after saving as DWG or DXF; they were cleared.
 
 ## 3.1.1
 
