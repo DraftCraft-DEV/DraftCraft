@@ -153,6 +153,51 @@ const KEPT_VARS: &[(&str, i32)] = &[
     ("JOINSTYLE", 280),
     ("EXTNAMES", 290),
     ("REALWORLDSCALE", 290),
+    // Dimension settings that are not a style's (AutoCAD's own and those of earlier versions).
+    ("DIMASO", 70),
+    ("DIMSHO", 70),
+    ("DIMSAH", 70),
+    ("DIMUPT", 70),
+    ("DIMALTTD", 70),
+    ("DIMALTTZ", 70),
+    ("DIMTXTDIRECTION", 70),
+    ("DIMMZF", 40),
+    ("DIMMZS", 6),
+    ("DIMALTMZF", 40),
+    ("DIMALTMZS", 6),
+    ("LIMCHECK", 70),
+    ("PLIMCHECK", 70),
+    ("PELLIPSE", 70),
+    ("SKPOLY", 70),
+    ("TEXTQLTY", 70),
+    ("OLESTARTUP", 290),
+    ("TSTACKALIGN", 70),
+    ("TSTACKSIZE", 70),
+    ("PINSBASE", -3),
+    // Paper space's current UCS, and the origins of the orthographic UCSs of both spaces. A
+    // name (group 2) is written only when it is empty or names a UCS the drawing has.
+    ("PUCSBASE", 2),
+    ("PUCSNAME", 2),
+    ("PUCSORG", -3),
+    ("PUCSXDIR", -3),
+    ("PUCSYDIR", -3),
+    ("PUCSORTHOREF", 2),
+    ("PUCSORTHOVIEW", 70),
+    ("PUCSORGTOP", -3),
+    ("PUCSORGBOTTOM", -3),
+    ("PUCSORGLEFT", -3),
+    ("PUCSORGRIGHT", -3),
+    ("PUCSORGFRONT", -3),
+    ("PUCSORGBACK", -3),
+    ("UCSBASE", 2),
+    ("UCSORTHOREF", 2),
+    ("UCSORTHOVIEW", 70),
+    ("UCSORGTOP", -3),
+    ("UCSORGBOTTOM", -3),
+    ("UCSORGLEFT", -3),
+    ("UCSORGRIGHT", -3),
+    ("UCSORGFRONT", -3),
+    ("UCSORGBACK", -3),
 ];
 
 /// One kept variable as read: a point as 10/20, a number or text in its own group. A value of
@@ -176,9 +221,13 @@ fn kept_var(w: &mut W, name: &str, code: i32, v: &HVal) {
                 w.i(code, i);
             }
         }
-        (1, HVal::Str(t)) => {
+        (-3, HVal::Point(p)) if p.is_finite() => {
             w.s(9, format!("${name}"));
-            w.s(1, t);
+            w.p(10, *p);
+        }
+        (1 | 2 | 6, HVal::Str(t)) => {
+            w.s(9, format!("${name}"));
+            w.s(code, t);
         }
         _ => {}
     }
@@ -299,9 +348,12 @@ pub(super) fn header_vars(w: &mut W, d: &Drawing) {
         }
     }
     for (name, code) in KEPT_VARS {
-        if let Some(v) = d.header.get(name) {
-            kept_var(w, name, *code, v);
+        let Some(v) = d.header.get(name) else { continue };
+        let ucs_name = |t: &str| t.trim().is_empty() || d.ucss.iter().any(|u| u.name.eq_ignore_ascii_case(t.trim()));
+        if *code == 2 && !matches!(v, HVal::Str(t) if ucs_name(t)) {
+            continue;
         }
+        kept_var(w, name, *code, v);
     }
     // The current material: a kept MATERIAL, by its handle in the file it came from, which
     // `dxf_raw::finish` turns into the handle it is saved under.

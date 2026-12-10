@@ -47,6 +47,7 @@ How to write it (see AGENTS.md):
 - References to annotation scales that DraftCraft keeps without modelling, such as the scale lists of annotative objects from AutoCAD, still name their scales after saving as DWG or DXF; they were cleared.
 - Visual styles in DXF files of AutoCAD 2010 from some other programs are kept when the drawing is saved as DWG; they were left out.
 - Dimension settings a drawing overrides without saving them in its dimension style (in AutoCAD, the style shown as "<style overrides>") are kept when the drawing is saved as DWG or DXF, so AutoCAD draws new dimensions at the same size as before; the style's own values were saved instead. Editing the style in DraftCraft still makes its values current.
+- More of a drawing's settings are kept when a DWG or DXF drawing is saved as DXF, among them paper space's UCS, the orthographic UCS origins, text quality and stacking, limit checking and some dimension settings; they were reset to their defaults.
 
 ## 3.1.1
 

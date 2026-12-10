@@ -63,3 +63,42 @@ fn an_older_files_continuous_linetype_keeps_its_spelling() {
         assert_eq!(names(&b), want, "{how}");
     }
 }
+
+/// Header variables the DWG reader keeps that the DXF writer had no entry for: AutoCAD's
+/// dimension settings that are not a style's, the limit checks, text quality and stacking, and
+/// paper space's UCS with the orthographic origins. A DWG saved as DXF lost them (all 661
+/// DWGs of the corpus). A UCS name is written only when the drawing has that UCS.
+#[test]
+fn more_header_settings_survive_dxf_and_dwg() {
+    let mut d = Drawing::new_metric();
+    d.header.set_i64("DIMASO", 0);
+    d.header.set_i64("DIMUPT", 1);
+    d.header.set_f64("DIMMZF", 25.0);
+    d.header.set_str("DIMMZS", "mm");
+    d.header.set_i64("LIMCHECK", 1);
+    d.header.set_i64("TEXTQLTY", 75);
+    d.header.set_i64("TSTACKSIZE", 60);
+    d.header.set("PUCSORG", HVal::Point(Vec3::new(10.0, 20.0, 0.0)));
+    d.header.set("UCSORGTOP", HVal::Point(Vec3::new(0.0, 0.0, 5.0)));
+    d.header.set_i64("PUCSORTHOVIEW", 1);
+    d.header.set_str("PUCSNAME", "NO SUCH UCS");
+    for (how, b) in both(&d) {
+        assert_eq!(b.header.i64("DIMASO", 1), 0, "{how}");
+        assert_eq!(b.header.i64("DIMUPT", 0), 1, "{how}");
+        assert_eq!(b.header.get("DIMMZF").and_then(HVal::as_f64), Some(25.0), "{how}");
+        assert_eq!(b.header.str("DIMMZS", ""), "mm", "{how}");
+        assert_eq!(b.header.i64("LIMCHECK", 0), 1, "{how}");
+        assert_eq!(b.header.i64("TEXTQLTY", 0), 75, "{how}");
+        assert_eq!(b.header.i64("TSTACKSIZE", 0), 60, "{how}");
+        assert_eq!(b.header.i64("PUCSORTHOVIEW", 0), 1, "{how}");
+        assert!(matches!(b.header.get("PUCSORG"), Some(HVal::Point(p)) if (p.x, p.y) == (10.0, 20.0)), "{how}");
+        assert!(matches!(b.header.get("UCSORGTOP"), Some(HVal::Point(p)) if p.z == 5.0), "{how}");
+    }
+    let text = write_dxf(&d);
+    assert!(!text.contains("NO SUCH UCS"), "a UCS name the drawing has no UCS for");
+    // And a DWG saved as DXF.
+    let dwg = read(&write(&d, "x.dwg").unwrap(), "x.dwg").unwrap();
+    let back = read_dxf(write_dxf(&dwg).as_bytes()).unwrap();
+    assert_eq!(back.header.i64("TEXTQLTY", 0), 75, "DWG, then DXF");
+    assert_eq!(back.header.i64("DIMASO", 1), 0, "DWG, then DXF");
+}
