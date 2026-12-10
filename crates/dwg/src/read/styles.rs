@@ -573,6 +573,18 @@ fn default_prop(kind: i64, i: usize) -> VisualProp {
     VisualProp { value, rgb, op: default_op(kind, i) }
 }
 
+/// A 2010 visual style's groups without the colour 62 (5) some programs' 2010 DXF (not
+/// AutoCAD's) keep before the edge colour (63), as in the layout before 2010: left out, the
+/// rest is AutoCAD's 2010 layout. `None` when there is none.
+fn without_stray_colour(items: &[(u16, XrValue)]) -> Option<Vec<(u16, XrValue)>> {
+    let code_at = |i: usize| items.get(i).map(|x| x.0);
+    if code_at(3) != Some(177) || code_at(5) == Some(70) {
+        return None;
+    }
+    let stray = |i: usize| i >= 5 && code_at(i) == Some(62) && code_at(i + 1) == Some(63);
+    (0..items.len()).any(stray).then(|| items.iter().enumerate().filter(|(i, _)| !stray(*i)).map(|(_, x)| x.clone()).collect())
+}
+
 /// A visual style's groups laid out for files of version `ver`, when they are laid out for
 /// another version: `None` when they already fit or aren't a visual style's.
 fn regroup_visual_style(items: &[(u16, XrValue)], ver: V) -> Option<Vec<(u16, XrValue)>> {
@@ -1232,7 +1244,11 @@ pub(crate) fn encode_with(w: &mut ObjW, g: &Groups, lookup: &Lookup) -> Result<(
             }
         }
         "VISUALSTYLE" => {
-            let regrouped = regroup_visual_style(&g.items, w.ver).map(|items| Groups { kind: g.kind.clone(), items });
+            let regrouped = match without_stray_colour(&g.items) {
+                Some(cleaned) => Some(regroup_visual_style(&cleaned, w.ver).unwrap_or(cleaned)),
+                None => regroup_visual_style(&g.items, w.ver),
+            }
+            .map(|items| Groups { kind: g.kind.clone(), items });
             match layout("VISUALSTYLE", w.ver) {
                 Some(l) => encode_layout(w, regrouped.as_ref().unwrap_or(g), &l),
                 None => Err(Error::unsupported("VISUALSTYLE is kept for DXF only")),
