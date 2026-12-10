@@ -49,8 +49,8 @@ What the waiting goals would add, each counted with those above it (the same way
 
 The rest, under 25 files each, is listed after the table in "Reading".
 
-**Open in the round trip:** AEC and ACAD_ASSOCNETWORK dictionary entries, which go with their objects (goals 5 and 6). A DXF saved as DWG still loses VISUALSTYLE, proxy objects and, in 14 files, the data
-store.
+**Open in the round trip:** AEC and ACAD_ASSOCNETWORK dictionary entries, which go with their objects (goals 5 and 6). A DXF saved as DWG still loses proxy objects, MENTALRAYRENDERSETTINGS and, in 14 files, the
+data store (VISUALSTYLE is kept now).
 
 **What moves the waiting goals:** each needs an AutoCAD DWG together with AutoCAD's DXF of the
 same drawing at the same version, to tell what each field is. Nothing else blocks them.
@@ -285,8 +285,12 @@ keep draw order as entity order and need none. Test: `dwg_read_applies_the_draw_
 | Kept records that name an annotation scale (AutoCAD's scale lists of annotative objects, XRECORDs) have it replaced by the null handle: the scale list is rewritten under DraftCraft's keys (`S0`…) and AutoCAD's (`A0`…) no longer name a written scale | 272 | 1,500 records | Fixed: a scale is known by its name, not its key (`a_reference_to_an_annotation_scale_survives_dxf_and_dwg`) |
 | IMAGEDEF_REACTOR not written | 41 objects | | Fixed: its DXF 330 (the image) is the DWG record's owner, and the encoder refused the extra group (`an_images_definition_reactor_is_written_in_dwg`) |
 
-DXF saved as DWG loses VISUALSTYLE, proxy objects and in 14 files the data
-store (ACDSDATA).
+DXF saved as DWG lost VISUALSTYLE in 45 files (864 visual styles), all 2010 DXFs from a program
+other than AutoCAD that keeps the colour 62 (5) of the layout before 2010 ahead of the edge colour
+(63): the regrouping for the DWG's version refused them. That group is now left out and the
+rest is AutoCAD's 2010 layout (`a_2010_visual_style_with_the_older_colour_group_goes_through_dwg`).
+Still lost DXF → DWG: proxy objects (7 R14 DXFs, 168 objects), MENTALRAYRENDERSETTINGS (14), and
+in 14 files the data store (ACDSDATA).
 
 ## Confirmed by this corpus
 
