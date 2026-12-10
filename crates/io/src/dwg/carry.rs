@@ -556,10 +556,12 @@ fn model(src: &Source, dec: &Decoded, d: &mut Drawing, unread: &mut Unread) -> H
     }
 
     // The layers' plot styles, named by the plot style dictionary's placeholders.
-    let plot_styles: HashMap<u64, String> = entry(crate::dxf_ext::PLOT_STYLE_NAMES_KEY)
+    let plot_style_list: Vec<(u64, String)> = entry(crate::dxf_ext::PLOT_STYLE_NAMES_KEY)
         .and_then(dictionary)
-        .map(|dict| dict.entries.iter().map(|(name, h)| (h.0, name.clone())).collect())
+        .map(|dict| dict.entries.iter().take(crate::dxf_ext::MAX_PLOT_STYLE_NAMES).map(|(name, h)| (h.0, name.clone())).collect())
         .unwrap_or_default();
+    let plot_styles: HashMap<u64, String> = plot_style_list.iter().cloned().collect();
+    crate::dxf_ext::keep_plot_style_names(d, plot_style_list.into_iter().map(|(_, n)| n));
     for (layer, h) in &tables.layer_plot_styles {
         match (plot_styles.get(h), d.layers.iter_mut().find(|l| &l.name == layer)) {
             (Some(name), Some(l)) => l.plot_style.clone_from(name),
