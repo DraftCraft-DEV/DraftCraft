@@ -343,7 +343,9 @@ pub(crate) fn read(secs: &[SectionRef<'_>], d: &mut Drawing) {
     let ents = entity_types(d);
     let ids = identities(&tables, &blocks, &objects);
     // Extension dictionaries of entities and records: owner → dictionary.
-    let xdict_of = extension_dictionaries(&tables, &blocks, &entities);
+    let xdict_of = extension_dictionaries(&tables, &blocks, &entities, &objects);
+    // Layouts: objects whose extension dictionary is kept as a record's.
+    let layouts: HashSet<String> = objects.iter().filter(|(k, _, _)| k == "LAYOUT").filter_map(|(_, _, t)| head(t).handle).collect();
     // Objects by handle: the first of each, and none that has an entity's handle.
     let mut by_handle: HashMap<String, usize> = HashMap::new();
     for (i, (_, _, t)) in objects.iter().enumerate() {
@@ -359,7 +361,7 @@ pub(crate) fn read(secs: &[SectionRef<'_>], d: &mut Drawing) {
         let Some((_, _, t)) = objects.get(k) else { return false };
         let hd = head(t);
         let (Some(h), Some(o)) = (hd.handle, hd.owner) else { return false };
-        !by_handle.contains_key(&o) && xdict_of.get(&o) == Some(&h) && (ents.contains_key(&o) || ids.contains_key(&o))
+        (!by_handle.contains_key(&o) || layouts.contains(&o)) && xdict_of.get(&o) == Some(&h) && (ents.contains_key(&o) || ids.contains_key(&o))
     };
     let memo = retained_objects(&objects, &ents, &ids, &by_handle, root.as_deref(), &root_entries, &xdict_of);
     let mut f = Foreign::default();
@@ -401,7 +403,8 @@ pub(crate) fn read(secs: &[SectionRef<'_>], d: &mut Drawing) {
         }
     }
     put_xdata(d, xdata_of);
-    for (kind, _, t) in tables.iter().chain(blocks.iter().filter(|(k, _, _)| k == "BLOCK")) {
+    let layout_records = objects.iter().filter(|(k, _, _)| k == "LAYOUT");
+    for (kind, _, t) in tables.iter().chain(blocks.iter().filter(|(k, _, _)| k == "BLOCK")).chain(layout_records) {
         let Some(key) = head(t).handle.and_then(|h| ids.get(&h).cloned()) else { continue };
         let x = extra(kind, t, kind == "BLOCK", false, &kept);
         if !x.is_empty() {
@@ -482,9 +485,11 @@ fn extension_dictionaries(
     tables: &[(String, usize, &[Tag])],
     blocks: &[(String, usize, &[Tag])],
     entities: &[(String, usize, &[Tag])],
+    objects: &[(String, usize, &[Tag])],
 ) -> HashMap<String, String> {
     let mut dictionaries = HashMap::new();
-    for (kind, _, tags) in tables.iter().chain(blocks).chain(entities) {
+    let layouts = objects.iter().filter(|(k, _, _)| k == "LAYOUT");
+    for (kind, _, tags) in tables.iter().chain(blocks).chain(entities).chain(layouts) {
         if kind == "ENDBLK" {
             continue;
         }
@@ -507,11 +512,15 @@ fn retained_objects(
     xdict_of: &HashMap<String, String>,
 ) -> HashMap<usize, bool> {
     let root_key = |handle: &str| root_entries.iter().find(|(_, entry_handle)| entry_handle == handle).map(|(key, _)| key);
+    // Layouts: objects whose extension dictionary is kept as a record's.
+    let layouts: HashSet<String> = objects.iter().filter(|(k, _, _)| k == "LAYOUT").filter_map(|(_, _, t)| head(t).handle).collect();
     let is_xdict = |index: usize| {
         let Some((_, _, tags)) = objects.get(index) else { return false };
         let header = head(tags);
         let (Some(handle), Some(owner)) = (header.handle, header.owner) else { return false };
-        !by_handle.contains_key(&owner) && xdict_of.get(&owner) == Some(&handle) && (entities.contains_key(&owner) || records.contains_key(&owner))
+        (!by_handle.contains_key(&owner) || layouts.contains(&owner))
+            && xdict_of.get(&owner) == Some(&handle)
+            && (entities.contains_key(&owner) || records.contains_key(&owner))
     };
     let modelled_entry = |tags: &[Tag], handle: &str| {
         entries(tags).iter().any(|(key, entry_handle)| entry_handle == handle && MODELLED_XDICT_KEYS.contains(&up(key).as_str()))
@@ -540,6 +549,10 @@ fn retained_objects(
             }
             if root == Some(owner.as_str()) {
                 break root_key(&handle).is_some_and(|key| !modelled_key(key));
+            }
+            // A layout's extension dictionary: the layout is an object, kept as a record.
+            if layouts.contains(&owner) && is_xdict(current) {
+                break entries(tags).iter().any(|(key, _)| !MODELLED_XDICT_KEYS.contains(&up(key).as_str()));
             }
             if let Some(&parent) = by_handle.get(&owner) {
                 if is_xdict(parent) && objects.get(parent).is_some_and(|object| modelled_entry(object.2, &handle)) {
@@ -877,6 +890,11 @@ fn extra_for<'a>(f: &'a Foreign, xd: &XdataOf, rec: &Rec, body: &[Tag], block: &
         ("TABLES", kind) => {
             let name = up(&val(body, 2).unwrap_or_default());
             f.records.get(&(kind.to_string(), name)).map(Cow::Borrowed)
+        }
+        // A layout, by its name in the layout dictionary (its group 1 after AcDbLayout).
+        ("OBJECTS", "LAYOUT") => {
+            let name = body.iter().skip_while(|t| !(t.code == 100 && t.str().trim() == "AcDbLayout")).find(|t| t.code == 1).map(Tag::str)?;
+            f.records.get(&("NOD/ACAD_LAYOUT".to_string(), up(&name))).map(Cow::Borrowed)
         }
         _ => None,
     }

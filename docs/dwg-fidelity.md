@@ -50,8 +50,7 @@ What the waiting goals would add, each counted with those above it (the same way
 The rest, under 25 files each, is listed after the table in "Reading".
 
 **Open in the round trip:** an aligned attribute definition's baseline start, recomputed from
-DraftCraft's fonts; dictionaries trimmed (plot-style names, AEC and ACAD_ASSOCNETWORK entries);
-extension dictionaries of dimensions and layouts (3 files keep a page setup there). A DXF saved as DWG still loses VISUALSTYLE, proxy objects and, in 14 files, the data
+DraftCraft's fonts; dictionaries trimmed (plot-style names, AEC and ACAD_ASSOCNETWORK entries). A DXF saved as DWG still loses VISUALSTYLE, proxy objects and, in 14 files, the data
 store.
 
 **What moves the waiting goals:** each needs an AutoCAD DWG together with AutoCAD's DXF of the
@@ -165,8 +164,7 @@ Read now (`crates/dwg/src/read/styles.rs`), each as AutoCAD's DXF gives it:
 
 A sun is owned by the viewport record, view or layout viewport that names it (group 361). Both
 readers now keep a sun owned that way, and the link with it. 3 of the 74 files with a page
-setup keep it in a layout's extension dictionary. Those dictionaries are not kept yet (see
-"Extension dictionaries of dimensions in layouts" below). Test: `render_settings_roundtrip`.
+setup keep it in a layout's extension dictionary, which is kept now (see "Round trip"). Test: `render_settings_roundtrip`.
 
 ### Fields
 
@@ -284,7 +282,7 @@ keep draw order as entity order and need none. Test: `dwg_read_applies_the_draw_
 | A table in a block gets text height 0, read back as 0.18 | some | | Fixed: its style's height |
 | Annotative objects in blocks lose their scales | some | | Fixed |
 | Dictionaries trimmed: plot-style names, AEC and ACAD_ASSOCNETWORK entries | some | | Open |
-| Extension dictionaries of dimensions in layouts | some | | Open |
+| Extension dictionaries of dimensions in layouts | some | | Fixed: a layout is an object, and both readers dropped its extension dictionary; it is kept now as a table record's is (`a_layouts_extension_dictionary_survives_dxf_and_dwg`). A paper space dimension's was kept already |
 | IMAGEDEF_REACTOR not written | 41 objects | | Fixed: its DXF 330 (the image) is the DWG record's owner, and the encoder refused the extra group (`an_images_definition_reactor_is_written_in_dwg`) |
 
 DXF saved as DWG loses VISUALSTYLE, proxy objects and in 14 files the data

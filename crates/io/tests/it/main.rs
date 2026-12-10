@@ -43,6 +43,7 @@ mod layout_limits_roundtrip;
 mod layout_paper_placement;
 mod layout_paper_units;
 mod layout_plot_window;
+mod layout_xdict_roundtrip;
 mod leader_vertex_elevation;
 #[cfg(not(target_arch = "wasm32"))]
 mod low_handseed;

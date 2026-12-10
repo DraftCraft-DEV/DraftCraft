@@ -251,6 +251,8 @@ struct Keeping<'a> {
     xdict_of: &'a HashMap<u64, u64>,
     ents: &'a HashMap<u64, bool>,
     ids: &'a HashMap<u64, ForeignKey>,
+    /// Layouts: objects whose extension dictionary is kept as a record's.
+    layouts: &'a HashSet<u64>,
 }
 
 impl Keeping<'_> {
@@ -258,7 +260,9 @@ impl Keeping<'_> {
     fn is_xdict(&self, h: u64) -> bool {
         let Some(o) = self.objs.get(&h) else { return false };
         let owner = o.refs.owner;
-        !self.objs.contains_key(&owner) && self.xdict_of.get(&owner) == Some(&h) && (self.ents.contains_key(&owner) || self.ids.contains_key(&owner))
+        (!self.objs.contains_key(&owner) || self.layouts.contains(&owner))
+            && self.xdict_of.get(&owner) == Some(&h)
+            && (self.ents.contains_key(&owner) || self.ids.contains_key(&owner))
     }
 
     /// The keys of a dictionary's entries.
@@ -288,6 +292,10 @@ impl Keeping<'_> {
             let owner = o.refs.owner;
             if owner == self.root {
                 break self.root_keys.get(&at).is_some_and(|key| !crate::dxf_raw::modelled_key(key));
+            }
+            // A layout's extension dictionary: the layout is an object, kept as a record.
+            if self.layouts.contains(&owner) && self.is_xdict(at) {
+                break self.keys(at).iter().any(|(k, _)| !crate::dxf_raw::modelled_xdict_key(k));
             }
             if self.objs.contains_key(&owner) {
                 if self.is_xdict(owner) && self.keys(owner).iter().any(|(k, e)| *e == at && crate::dxf_raw::modelled_xdict_key(k)) {
@@ -368,7 +376,9 @@ fn entity_types(d: &Drawing) -> HashMap<u64, bool> {
 fn record_extras(src: &Source, ids: &HashMap<u64, ForeignKey>) -> HashMap<u64, (CommonRefs, Vec<RawTag>, u64)> {
     let mut out = HashMap::new();
     for o in src.objects.iter().filter(|o| !o.is_entity) {
-        let Some((kind, _)) = ids.get(&o.handle).filter(|(kind, _)| !kind.starts_with("NOD")) else { continue };
+        // A layout is a record here too, by its key in the layout dictionary.
+        let layout = o.type_name == "LAYOUT";
+        let Some((kind, _)) = ids.get(&o.handle).filter(|(kind, _)| layout || !kind.starts_with("NOD")) else { continue };
         let Ok(mut r) = src.file.read_object(o) else { continue };
         let xdata = crate::dxf_raw::foreign_xdata(kind, &super::entities::xdata_tags(&r.xdata(), &src.tables.apps));
         let Ok(refs) = r.common_refs() else { continue };
@@ -853,7 +863,8 @@ fn keep(src: &Source, dec: &mut Decoded, modelled: &HashSet<u64>, d: &mut Drawin
     let records = record_extras(src, &ids);
     let mut xdict_of: HashMap<u64, u64> = src.links.iter().filter(|(_, l)| l.xdictionary != 0).map(|(h, l)| (*h, l.xdictionary)).collect();
     xdict_of.extend(records.iter().filter(|(_, (refs, _, _))| refs.xdictionary != 0).map(|(h, (refs, _, _))| (*h, refs.xdictionary)));
-    let keeping = Keeping { objs, root, root_keys: &root_keys, xdict_of: &xdict_of, ents: &ents, ids: &ids };
+    let layouts: HashSet<u64> = src.objects.iter().filter(|o| o.type_name == "LAYOUT").map(|o| o.handle).collect();
+    let keeping = Keeping { objs, root, root_keys: &root_keys, xdict_of: &xdict_of, ents: &ents, ids: &ids, layouts: &layouts };
     let mut memo = HashMap::new();
     let mut foreign = Foreign::default();
     let mut classes: HashSet<String> = HashSet::new();
