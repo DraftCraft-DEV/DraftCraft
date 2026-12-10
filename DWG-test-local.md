@@ -189,4 +189,27 @@ Two other sessions ran each step against DraftCraft's consumers, one step behind
   - the exporter writes no layer colours;
   - both plugins pin `DWG`: **repin them to `main` once `DWG` merges**.
 
-**SteelCraft** (imports through the `draftcraft-dwg` codec): STEELCRAFT
+**SteelCraft** (imports through the `draftcraft-dwg` codec). Draft PRs to its `main`, none merged yet. **Merge #20 first**; #22 and #25 merge cleanly after it.
+- The PRs:
+  - #20: brings #17–#19 to `main` (AutoCAD 2000–2010 solids, R11/R12 DWG into sketches, the DXF solid fix);
+  - #21: the CI fix (`steelcraft-gpu` → `solidcraft-gpu`), approved by the owner;
+  - #22: a drawing is read by its contents, not its name;
+  - #23: lone-CR DXFs;
+  - #24: the ACIS producer is SteelCraft;
+  - #25: anonymous blocks numbered as DraftCraft numbers them;
+  - #26: the repin.
+- `draftcraft-dwg` is pinned at `DWG` 276ecfe; it was `main` ba02947. Nothing SteelCraft reads changed between 276ecfe and the final `DWG`.
+- The import, 1,604 files, before → after:
+  - read: **1,569 → 1,604**, with 0 panics and 0 timeouts both times;
+  - DWG 2018: 583 → 609. The 26 "too complex" refusals are gone: small 2018 DWGs store every anonymous block as plain `*U`, so the blocks merged into one that inserted itself. Depth limit and work budget are unchanged.
+  - DXF: 762 → 771 (the 9 lone-CR files);
+  - the 44 binary DXFs named `.dwg` are read in the app (#22);
+  - R12 to 2013 DWGs: all read, before and after;
+  - solids → STEP: 32 from DWG and 5 from DXF, unchanged; 4 of the 5 files keep their B-spline surfaces, and none is faceted.
+- Open items:
+  - **GitHub Actions has run no job for SteelCraft since about 16:08 UTC on 10 December** (no runner): billing or runner settings need the owner, so none of these PRs has CI yet;
+  - the engine tests of #16 and #22 run out of memory in the cloud containers and need CI or a local run;
+  - #18 and #22 have no screenshots;
+  - `ci.yml` has 3 `steelcraft-cli` package checks that skip the reference tests;
+  - File ▸ Open of a `.dxf` doesn't open its solids;
+  - dimension text, hatches and other annotations aren't imported to sketches.
