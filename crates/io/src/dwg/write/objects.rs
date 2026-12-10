@@ -733,6 +733,11 @@ fn grouped(cx: &Cx<'_>, r: &Rec<'_>) -> Option<ObjectWriter> {
     while let Some(t) = tags.get(i) {
         i += 1;
         let Some(code) = u16::try_from(t.code).ok() else { continue };
+        // An image definition reactor's 330 names its image, which the DWG record holds as its
+        // owner (§20.4.82): its fields are the class version alone.
+        if r.kind == "IMAGEDEF_REACTOR" && code == 330 {
+            continue;
+        }
         let value = match xr_type(code)? {
             XrType::Str => XrValue::Str(text(t).to_string()),
             XrType::Point => {

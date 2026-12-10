@@ -51,8 +51,7 @@ The rest, under 25 files each, is listed after the table in "Reading".
 
 **Open in the round trip:** an aligned attribute definition's baseline start, recomputed from
 DraftCraft's fonts; dictionaries trimmed (plot-style names, AEC and ACAD_ASSOCNETWORK entries);
-extension dictionaries of dimensions and layouts (3 files keep a page setup there); IMAGEDEF_REACTOR
-not written. A DXF saved as DWG still loses VISUALSTYLE, proxy objects and, in 14 files, the data
+extension dictionaries of dimensions and layouts (3 files keep a page setup there). A DXF saved as DWG still loses VISUALSTYLE, proxy objects and, in 14 files, the data
 store.
 
 **What moves the waiting goals:** each needs an AutoCAD DWG together with AutoCAD's DXF of the
@@ -286,7 +285,7 @@ keep draw order as entity order and need none. Test: `dwg_read_applies_the_draw_
 | Annotative objects in blocks lose their scales | some | | Fixed |
 | Dictionaries trimmed: plot-style names, AEC and ACAD_ASSOCNETWORK entries | some | | Open |
 | Extension dictionaries of dimensions in layouts | some | | Open |
-| IMAGEDEF_REACTOR not written | 41 objects | | Open |
+| IMAGEDEF_REACTOR not written | 41 objects | | Fixed: its DXF 330 (the image) is the DWG record's owner, and the encoder refused the extra group (`an_images_definition_reactor_is_written_in_dwg`) |
 
 DXF saved as DWG loses VISUALSTYLE, proxy objects and in 14 files the data
 store (ACDSDATA).
