@@ -41,6 +41,7 @@ How to write it (see AGENTS.md):
 - The note on what a DWG file left out no longer counts the annotative setting of objects, which is read.
 - 3D solids AutoCAD saved without isolines open from DWG 2013 and later instead of being left out, and every solid keeps its identifier when the drawing is saved.
 - Saving as DWG keeps the link between each raster image and its image definition (the image definition reactor), which was left out.
+- Data other programs keep with a layout (its extension dictionary, such as a page setup) is kept when a DWG or DXF drawing is saved; it was left out.
 
 ## 3.1.1
 
