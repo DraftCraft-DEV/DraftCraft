@@ -110,6 +110,7 @@ pub(super) fn entity(cx: &Cx<'_>, r: &Rec<'_>) -> Option<ObjectWriter> {
         "ACAD_TABLE" => super::table::table(cx, r)?,
         "REGION" => super::solid::modeler(cx, r, 0x25)?,
         "3DSOLID" => super::solid::modeler(cx, r, 0x26)?,
+        "PLANESURFACE" => super::solid::surface(cx, r)?,
         "BODY" => super::solid::modeler(cx, r, 0x27)?,
         _ => return None,
     })

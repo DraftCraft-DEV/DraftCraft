@@ -310,6 +310,7 @@ fn reads(type_name: &str) -> bool {
             | "3DSOLID"
             | "REGION"
             | "BODY"
+            | "PLANESURFACE"
             | "POINT"
             | "CIRCLE"
             | "ARC"
@@ -2123,8 +2124,30 @@ fn more_shapes(r: &mut ObjectReader, type_name: &str) -> DwgResult<Option<Shape>
         "3DSOLID" => modeler(r, "3DSOLID"),
         "REGION" => modeler(r, "REGION"),
         "BODY" => modeler(r, "BODY"),
+        "PLANESURFACE" => surface(r, "PLANESURFACE"),
         _ => Ok(None),
     }
+}
+
+/// A surface of AutoCAD 2013 and later (PLANESURFACE): a modeler entity, its description in the
+/// data store, then the surface's own fields. The modeler part ends with a BITLONG (0 in every
+/// file, as DraftCraft's writer writes it); the surface adds its U and V isolines (groups 71 and
+/// 72, AcDbSurface). As AutoCAD's DWG and DXF of the same surfaces show, a plane surface has no
+/// more: its record ends there. Earlier versions, whose modeler data the entity carries, and the
+/// other surfaces, which add their creation options, are left out (counted in the read note).
+fn surface(r: &mut ObjectReader, dxf_type: &'static str) -> DwgResult<Option<Shape>> {
+    if r.version() < V::R2013 {
+        return Ok(None);
+    }
+    let mut shape = modern_modeler(r, dxf_type)?;
+    let _end = r.bl()?;
+    let u = r.bs()?;
+    let v = r.bs()?;
+    if let Body::Unknown(_, t) = &mut shape.body {
+        let tag = |code: i32, value: String| RawTag { code, value };
+        t.extend([tag(100, "AcDbSurface".into()), tag(71, u.to_string()), tag(72, v.to_string())]);
+    }
+    Ok(Some(shape))
 }
 
 /// A table (ACAD_TABLE): its block reference's fields, then its own, read with its references

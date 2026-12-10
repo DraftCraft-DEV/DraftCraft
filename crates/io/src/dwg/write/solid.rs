@@ -73,6 +73,22 @@ pub(super) fn modeler(cx: &Cx<'_>, r: &Rec<'_>, code: u16) -> Option<ObjectWrite
     Some(w)
 }
 
+/// A plane surface (PLANESURFACE) of AutoCAD 2013 and later: the modeler entity, then its U and V
+/// isolines (groups 71 and 72), as AutoCAD writes it (`super::super::entities::surface` reads
+/// it). `None` for earlier versions, whose surface layout DraftCraft hasn't checked, and for a
+/// surface without a description in the data store.
+pub(super) fn surface(cx: &Cx<'_>, r: &Rec<'_>) -> Option<ObjectWriter> {
+    if cx.ver < V::R2013 {
+        return None;
+    }
+    let mut w = modeler(cx, r, cx.class(r.kind)?)?;
+    let s = r.sub("AcDbSurface");
+    let isolines = |code: i32| u16::try_from(s.i_or(code, 6)).unwrap_or(6);
+    w.bs(isolines(71));
+    w.bs(isolines(72));
+    Some(w)
+}
+
 /// A modeler entity of AutoCAD 2013 and later, as AutoCAD writes it: its description in the data
 /// store, a wireframe block with no point, isolines, wires or silhouettes (AutoCAD draws from the
 /// description), no further modeler data, no materials, group 290 and the GUID of group 2, then

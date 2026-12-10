@@ -341,3 +341,33 @@ fn a_solid_from_a_dwg_file_is_written_to_dxf_with_its_entity_marker() {
         }
     }
 }
+
+/// A plane surface's groups, from the modeler part on.
+fn plane_surface(d: &draftcraft_doc::Drawing) -> Option<Vec<(i32, String)>> {
+    d.model.iter().find_map(|e| match &e.kind {
+        EntityKind::Unknown(u) if u.dxf_type == "PLANESURFACE" => {
+            Some(u.tags.iter().skip_while(|t| t.value != "AcDbModelerGeometry").map(|t| (t.code, t.value.clone())).collect())
+        }
+        _ => None,
+    })
+}
+
+/// A plane surface of AutoCAD 2013 and later is read from DWG with the groups AutoCAD's DXF of
+/// the same drawing gives it, and is saved in DWG with its data store record, from DWG and from
+/// DXF. Both readers left it out (`surfaces-2018`, AutoCAD's own DWG and DXF of one drawing).
+#[test]
+fn a_plane_surface_survives_dwg() {
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/acad-solids");
+    let open = |name: &str| draftcraft_io::read(&std::fs::read(format!("{dir}/{name}")).unwrap(), name).unwrap();
+    let (dwg, dxf) = (open("surfaces-2018.dwg"), open("surfaces-2018.dxf"));
+    let groups = plane_surface(&dxf).expect("the DXF's plane surface");
+    assert!(groups.contains(&(71, "6".into())) && groups.contains(&(72, "6".into())), "{groups:?}");
+    assert_eq!(plane_surface(&dwg), Some(groups.clone()), "AutoCAD's DWG reads as its DXF");
+    let via_dwg = |d: &draftcraft_doc::Drawing| draftcraft_io::read(&draftcraft_io::write(d, "x.dwg").unwrap(), "x.dwg").unwrap();
+    for (how, d) in [("DWG", &dwg), ("DXF", &dxf)] {
+        let back = via_dwg(d);
+        assert_eq!(plane_surface(&back), Some(groups.clone()), "{how} saved as DWG");
+        let h = back.model.iter().find(|e| matches!(&e.kind, EntityKind::Unknown(u) if u.dxf_type == "PLANESURFACE")).unwrap().handle;
+        assert!(back.foreign.data_store_entities().contains(&h), "{how}: its description is in the data store");
+    }
+}

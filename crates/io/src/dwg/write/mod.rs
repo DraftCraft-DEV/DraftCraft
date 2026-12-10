@@ -262,6 +262,7 @@ const STANDARD_CLASSES: &[(&str, &str, &str, u16, bool)] = &[
     ("MLEADERSTYLE", "AcDbMLeaderStyle", "ACDB_MLEADERSTYLE_CLASS", 4095, false),
     ("MULTILEADER", "AcDbMLeader", "ACDB_MLEADER_CLASS", 3071, true),
     ("PDFDEFINITION", "AcDbPdfDefinition", "ObjectDBX Classes", 1153, false),
+    ("PLANESURFACE", "AcDbPlaneSurface", "ObjectDBX Classes", 4095, true),
     ("PDFUNDERLAY", "AcDbPdfReference", "ObjectDBX Classes", 4095, true),
     ("PLOTSETTINGS", "AcDbPlotSettings", "ObjectDBX Classes", 0, false),
     ("RAPIDRTRENDERSETTINGS", "AcDbRapidRTRenderSettings", "ObjectDBX Classes", 1024, false),
@@ -517,7 +518,7 @@ pub fn write(tags: &[Tag], ver: V, info: &FileInfo<'_>) -> Result<(Vec<u8>, Unwr
         encoded
             .objects
             .iter()
-            .filter(|o| matches!(o.kind.as_str(), "3DSOLID" | "REGION" | "BODY"))
+            .filter(|o| matches!(o.kind.as_str(), "3DSOLID" | "REGION" | "BODY" | "PLANESURFACE"))
             .filter_map(|o| Some((o.handle, doc.data_store.get(&o.handle)?.as_slice())))
             .collect()
     } else {
