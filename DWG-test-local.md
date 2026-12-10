@@ -52,7 +52,33 @@ Out of scope: WebAssembly size and limits. They get their own session; the branc
 
 ## Measured on the corpus
 
-ROUNDTRIP_TABLE
+Measured with `DWG` at 276ecfe (#175 merged), against the step-1 baseline at c85596b (#170).
+
+Reading (survey, `dwg_corpus`), unchanged by the last steps, which are about saving:
+
+| | Start of the work | Final |
+|---|---|---|
+| Files that open (DWG and DXF) | 1,585 of 1,604 | **1,604 of 1,604** |
+| DWGs read with nothing left out | 218 of 779 (R12 not read) | **511 of 789** |
+| Objects left out, all DWGs | 128,649 | **84,724**; most are entity plot style references (40,447) and leftovers of deleted owners (25,607), then the waiting goals |
+| Crashes | 0 | **0** |
+
+Saving (round trip, `draftcraft-cli roundtrip`, 1,435 files, 4 routes each):
+
+| | c85596b | 276ecfe |
+|---|---|---|
+| Open, save or reopen errors | 0 | **0** |
+| Records lost, DXF → DXF | 7,929 | **1,646** |
+| Records lost, DXF → DWG | 3,649 | **1,011** |
+| Records lost, DWG → DXF | 276,123 | **248,930** |
+| Records lost, DWG → DWG | 244,869 | 244,869 (mostly anonymous blocks nothing uses, dropped on purpose) |
+| DXF → DWG routes with nothing lost or left unwritten | 634 of 764 | **663 of 764** |
+| Objects not written, DXF → DWG | VISUALSTYLE 864, proxy 168, MENTALRAYRENDERSETTINGS 14 | proxy 168, MENTALRAYRENDERSETTINGS 14 |
+| XRECORDs with a scale reference nulled (DWG → DWG) | ~1,500 in 272 files | PENDING |
+| Header DIM* values replaced on save (DWG → DWG) | up to 90 files | 0 |
+| Header variables lost DWG → DXF | ~45 variables in up to 661 files | 0 of those |
+
+VISUALSTYLE "changed" counts went up in DXF → DWG: those styles were lost before and are written now, regrouped into AutoCAD's 2010 layout, so their group order differs from the source DXF.
 
 ## Testing locally
 
