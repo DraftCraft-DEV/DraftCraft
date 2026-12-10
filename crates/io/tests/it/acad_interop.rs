@@ -6,7 +6,7 @@
 use draftcraft_color::Color;
 use draftcraft_doc::{Common, DimKind, DimStyle, Dimension, Drawing, EntityKind, HAlign, Space, Text, VAlign};
 use draftcraft_geom::Vec3;
-use draftcraft_io::{SaveOptions, Version, read, write_dxf, write_with};
+use draftcraft_io::{SaveOptions, Version, read, read_dxf, write_dxf, write_with};
 
 fn dwg_roundtrip(d: &Drawing) -> Drawing {
     let dwg = write_with(d, "case.dwg", &SaveOptions { version: Some(Version::R2018), binary: false }).unwrap();
@@ -367,4 +367,30 @@ fn the_headers_dimension_overrides_survive_dxf_and_dwg() {
     // Edited, the style is current again.
     d.sync_dim_vars();
     assert_eq!(var(&write_dxf(&d), "$DIMTXT").and_then(|v| v.parse::<f64>().ok()), Some(0.25), "after an edit");
+}
+
+/// The header's dimension linetypes (`$DIMLTYPE`, `$DIMLTEX1`, `$DIMLTEX2`) are written by name,
+/// as AutoCAD's DXF has them, and reach the DWG header: a DWG whose header names the ByBlock
+/// linetype lost the reference when saved again. A name the drawing has no linetype for isn't
+/// written.
+#[test]
+fn the_headers_dimension_linetypes_survive_dxf_and_dwg() {
+    let mut d = linear(0.0);
+    d.header.set("DIMLTYPE", draftcraft_doc::HVal::Str("ByBlock".into()));
+    d.header.set("DIMLTEX1", draftcraft_doc::HVal::Str("Continuous".into()));
+    d.header.set("DIMLTEX2", draftcraft_doc::HVal::Str("NO SUCH LINETYPE".into()));
+    let var = |text: &str, name: &str| {
+        let t = tags(text);
+        t.windows(2).find(|w| w[0] == (9, name.to_string())).map(|w| (w[1].0, w[1].1.clone()))
+    };
+    let dxf = write_dxf(&d);
+    assert_eq!(var(&dxf, "$DIMLTYPE"), Some((6, "ByBlock".to_string())), "DXF");
+    assert_eq!(var(&dxf, "$DIMLTEX1"), Some((6, "Continuous".to_string())), "DXF");
+    assert!(var(&dxf, "$DIMLTEX2").is_none_or(|(_, v)| v.is_empty()), "a linetype the drawing doesn't have");
+    let from_dxf = read_dxf(dxf.as_bytes()).unwrap();
+    assert_eq!(from_dxf.header.str("DIMLTEX1", ""), "Continuous", "DXF read back");
+    let back = dwg_roundtrip(&d);
+    let name = |v: &str| back.header.str(v, "");
+    assert!(name("DIMLTYPE").eq_ignore_ascii_case("ByBlock"), "DWG: {:?}", name("DIMLTYPE"));
+    assert!(name("DIMLTEX1").eq_ignore_ascii_case("Continuous"), "DWG: {:?}", name("DIMLTEX1"));
 }

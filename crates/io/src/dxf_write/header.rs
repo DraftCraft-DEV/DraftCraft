@@ -279,7 +279,24 @@ fn dim_header_vars(w: &mut W, d: &Drawing) {
                 w.s(9, format!("${var}"));
                 w.s(if *kind == K::TextStyle { 7 } else { 1 }, n);
             }
-            K::Linetype => {}
+            // By name, as AutoCAD writes them (empty: none, which is ByBlock); the header's
+            // own spelling when it means the same linetype, so a reference to the ByBlock record
+            // stays one. Only a linetype the drawing has: AutoCAD would refuse another.
+            K::Linetype => {
+                let Some(n) = value.as_str() else { continue };
+                let byblock = |s: &str| s.trim().is_empty() || s.eq_ignore_ascii_case("BYBLOCK");
+                let own = d.header.str(var, "");
+                let same = own.eq_ignore_ascii_case(n) || (byblock(&own) && byblock(n));
+                let name = if same { own } else { n.to_string() };
+                let known = name.trim().is_empty()
+                    || name.eq_ignore_ascii_case("BYBLOCK")
+                    || name.eq_ignore_ascii_case("BYLAYER")
+                    || d.linetypes.iter().any(|l| l.name.eq_ignore_ascii_case(&name));
+                if known {
+                    w.s(9, format!("${var}"));
+                    w.s(6, name);
+                }
+            }
             _ => match dxf_ext::encode(*kind, value, &none, &none, &none) {
                 Some(DimVal::Real(x)) => {
                     w.s(9, format!("${var}"));
