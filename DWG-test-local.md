@@ -48,11 +48,12 @@ Out of scope: WebAssembly size and limits. They get their own session; the branc
 | 173 | 2010 visual styles with the older colour group go through DWG (45 files, 864 styles) |
 | 174 | The DXF writer keeps about 45 more header variables (dimension, UCS, limits and others) |
 | 175 | The header's dimension overrides kept: new dimensions drawn after a save keep the drawing's sizes; editing a dimension style clears the overrides, as before |
-| this | Final measurement, fidelity map, this file |
+| 176 | The header's dimension linetypes (`$DIMLTYPE`, `$DIMLTEX1`, `$DIMLTEX2`) kept: 46 DWGs lost a reference to the ByBlock linetype |
+| this | Final measurement, fidelity map, this file (stacked on #176) |
 
 ## Measured on the corpus
 
-Measured with `DWG` at 276ecfe (#175 merged), against the step-1 baseline at c85596b (#170).
+Measured with `DWG` at 276ecfe (#175 merged; #176's effect counted by hand), against the step-1 baseline at c85596b (#170).
 
 Reading (survey, `dwg_corpus`), unchanged by the last steps, which are about saving:
 
@@ -74,8 +75,8 @@ Saving (round trip, `draftcraft-cli roundtrip`, 1,435 files, 4 routes each):
 | Records lost, DWG → DWG | 244,869 | 244,869 (mostly anonymous blocks nothing uses, dropped on purpose) |
 | DXF → DWG routes with nothing lost or left unwritten | 634 of 764 | **663 of 764** |
 | Objects not written, DXF → DWG | VISUALSTYLE 864, proxy 168, MENTALRAYRENDERSETTINGS 14 | proxy 168, MENTALRAYRENDERSETTINGS 14 |
-| XRECORDs with a scale reference nulled (DWG → DWG) | ~1,500 in 272 files | PENDING |
-| Header DIM* values replaced on save (DWG → DWG) | up to 90 files | 0 |
+| XRECORDs with a reference nulled (DWG → DWG) | 1,500 in 272 files (annotation scales) | 309 in 118 files, none a scale: each names an entity the drawing doesn't have (see Open items) |
+| DWGs whose header DIM* variables change (DWG → DWG) | 245 | 86 before #176, 40 after: R12 and R14 drawings saved at a newer version gain that version's variables, and 21 R2000 drawings gain `$DIMASSOC` |
 | Header variables lost DWG → DXF | ~45 variables in up to 661 files | 0 of those |
 
 VISUALSTYLE "changed" counts went up in DXF → DWG: those styles were lost before and are written now, regrouped into AutoCAD's 2010 layout, so their group order differs from the source DXF.
@@ -150,6 +151,7 @@ The automated round trip compares DraftCraft with itself. These checks need a pe
   - proxy objects (39);
   - AutoCAD Architecture objects (31 files, 10,818 objects).
 - **Objects lost in DWG → DWG.** Dictionaries, fields, XRECORDs and assoc data in 71 files. All sampled ones belong to the unread objects above (AEC objects, table cells, the associative network), so they go with those goals.
+- **References to entities that aren't there** (309 XRECORDs in 118 files, written with a null handle): AutoCAD's ASE block hierarchy index (`ASEBlockHierarchyIndexRecord`) and tables' round-trip records name entities that were deleted, sat in anonymous blocks nothing uses (dropped on purpose), or belong to a table's unread content. Null is right for the first two; the third waits for tables' content.
 - **A clip entity named by a block's VIEWPORT that exists nowhere in the file** (32 files): a dangling reference. Dropping it is right.
 - **DXF → DWG:**
   - proxy objects in 7 R14 DXFs (168 objects);
@@ -170,4 +172,21 @@ The automated round trip compares DraftCraft with itself. These checks need a pe
 
 ## The consumers
 
-CONSUMERS
+Two other sessions ran each step against DraftCraft's consumers, one step behind this one.
+
+**Drawing plugins** (`drawing-import-plugin`, `drawing-export-plugin`). The owner's rule there: plugin work goes straight to `main` until the first release, after the full local CI.
+- Both pin DraftCraft at `DWG` 276ecfe: the importer at `main` 190a68e, the exporter at `main` c1fa075.
+- Corpus results, unchanged from the first measurement to 276ecfe:
+  - import: 1,602 opened, 2 failed (no geometry), 0 panics;
+  - R12: 10 of 10;
+  - solids: 23 imported, from 4 files;
+  - exports: 6,400 of 6,400 (1,600 sketches × DWG/DXF × 2018/2000) read back with equal entity counts, with no read notes and no null references.
+- 190a68e makes the importer refuse a drawing too large for SolidCraft to open from a plugin, and say how many curves it has. Expect 1,593 opened and 11 refused: the 9 drawings of 165k–175k curves move from "SolidCraft can't read the design" to the plugin's own message.
+- Open items:
+  - the exporter refuses solids with spline faces, and every corpus solid has one;
+  - large designs need a SolidCraft-side fix (a typed upgrade path or a streaming importer);
+  - solids in blocks are counted, not placed;
+  - the exporter writes no layer colours;
+  - both plugins pin `DWG`: **repin them to `main` once `DWG` merges**.
+
+**SteelCraft** (imports through the `draftcraft-dwg` codec): STEELCRAFT

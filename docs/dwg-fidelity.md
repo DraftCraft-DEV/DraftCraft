@@ -10,7 +10,7 @@ DraftCraft's drawings saved as DWG. This corpus adds what those could not show: 
 programs, older and newer versions, 3D, materials, fields, draw order, and drawings that have been
 edited for years.
 
-## Status (SitRep, 9 December 2026)
+## Status (SitRep, 10 December 2026)
 
 The work this map set out is on the `DWG` branch, one pull request per goal, to be merged into
 `main` together. Measured again on the whole corpus with the `DWG` branch and this change:
@@ -35,6 +35,23 @@ The work this map set out is on the `DWG` branch, one pull request per goal, to 
 | 6 | Smaller groups: tables' content, MText attribute context data, proxy objects, AEC | 51, 41, 39, 31 | **Waiting** for AutoCAD DXFs | – |
 | 7 | 3DSOLIDs with no isolines (wireframe block without its point) | 2 (11 solids) | Done | #166 |
 | 8 | A reader for R11/R12 DWG | 10 | Done | #166 |
+
+Saving, measured on 1,435 of the files with `draftcraft-cli roundtrip` (each saved as DXF and as
+DWG and reopened) on `DWG` at #175, against the same run at #170:
+
+| | At #170 | Now |
+|---|---|---|
+| Open, save or reopen errors | 0 | 0 |
+| Records lost, DXF → DXF / DXF → DWG | 7,929 / 3,649 | **1,646 / 1,011** |
+| Records lost, DWG → DXF / DWG → DWG | 276,123 / 244,869 | **248,930** / 244,869 (mostly anonymous blocks nothing uses, dropped on purpose) |
+| Objects not written, DXF → DWG | VISUALSTYLE 864, proxy 168, MENTALRAYRENDERSETTINGS 14 | proxy 168, MENTALRAYRENDERSETTINGS 14 |
+| XRECORDs with a reference nulled, DWG → DWG | 1,500 (272 files) | 309 (118 files), each naming an entity the drawing doesn't have |
+| DWGs whose header DIM* variables change, DWG → DWG | 245 | 40 with #176: R12 and R14 drawings gain the newer version's variables, 21 R2000 drawings gain `$DIMASSOC` |
+
+The pull requests after #170: #171 (annotation scale references), #173 (2010 visual styles from
+other programs), #174 (header variables in DXF), #175 (the header's dimension overrides), #176
+(the header's dimension linetypes). `DWG-test-local.md` at the top of the repository is the
+handoff for testing the branch before it merges.
 
 What the waiting goals would add, each counted with those above it (the same way as the table in
 "Reading"):
@@ -291,6 +308,20 @@ keep draw order as entity order and need none. Test: `dwg_read_applies_the_draw_
 | The header's DIM* variables that differ from the current style (AutoCAD's style overrides) are replaced by the style's values, so new dimensions drawn in AutoCAD after the save change size (text 0.18 → 10, arrows 0.18 → 5) | up to 90 | | Fixed: the header gets the style with the overrides, which is also what DraftCraft draws new dimensions with; editing the style clears the overrides as before (`the_headers_dimension_overrides_survive_dxf_and_dwg`) |
 | Header variables the DXF writer had no entry for are lost when a DWG is saved as DXF: `$DIMASO`, `$DIMSHO`, `$DIMSAH`, `$DIMUPT`, `$DIMALTTD`, `$DIMALTTZ`, `$DIMTXTDIRECTION`, `$DIM(ALT)MZF/MZS`, `$LIMCHECK`, `$PLIMCHECK`, `$PELLIPSE`, `$SKPOLY`, `$TEXTQLTY`, `$OLESTARTUP`, `$TSTACKALIGN`, `$TSTACKSIZE`, `$PINSBASE`, paper space's UCS and both spaces' orthographic UCS origins | 661 (DWG → DXF), 193 (DXF → DXF) | | Fixed: kept and written as read; a UCS name only when the drawing has that UCS (`more_header_settings_survive_dxf_and_dwg`). `$DIMLTYPE`/`$DIMLTEX1`/`$DIMLTEX2` are written by name as AutoCAD writes them, only a linetype the drawing has, and reach the DWG header (46 DWGs named the ByBlock linetype and lost it; `the_headers_dimension_linetypes_survive_dxf_and_dwg`). Still not kept: the paper extents (computed), `$LASTSAVEDBY`, `$INTERFEREOBJVS`/`$INTERFEREVPVS` (handles), and the drawing properties (`$AUTHOR`, `$KEYWORDS`… in 2 DXFs) |
 | IMAGEDEF_REACTOR not written | 41 objects | | Fixed: its DXF 330 (the image) is the DWG record's owner, and the encoder refused the extra group (`an_images_definition_reactor_is_written_in_dwg`) |
+
+Not defects, though the comparison lists them:
+
+- **A block's VIEWPORT whose clip entity isn't in the file** (32 files): the viewport names a
+  handle that no object of the file has. It is written without the clip, which is what the
+  reference means.
+- **XRECORDs naming entities that aren't there** (309 in 118 files): AutoCAD's ASE block hierarchy
+  index (`ASEBlockHierarchyIndexRecord`) and tables' round-trip records list entities that were
+  deleted or sat in anonymous blocks nothing uses; those references are written null. The ones
+  naming a table's content wait for goal 6.
+- **Objects lost DWG → DWG** (71 files: DICTIONARY 516, FIELD 108, XRECORD 76,
+  BLOCKPARAMDEPENDENCYBODY 13, ACAD_EVALUATION_GRAPH 6): the sampled ones are owned by objects
+  DraftCraft doesn't read yet (AutoCAD Architecture's, table cells', the associative network's), and
+  go with goals 5 and 6.
 
 DXF saved as DWG lost VISUALSTYLE in 45 files (864 visual styles), all 2010 DXFs from a program
 other than AutoCAD that keeps the colour 62 (5) of the layout before 2010 ahead of the edge colour
