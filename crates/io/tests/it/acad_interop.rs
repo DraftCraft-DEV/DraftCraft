@@ -342,3 +342,29 @@ fn an_unedited_justified_text_keeps_its_stored_baseline_start() {
     let got = first_text_start(&write_dxf(&edited));
     assert!((got - (100.0 - width / 2.0)).abs() < 1e-6, "edited: computed, got {got}, stored {stored}, want {}", 100.0 - width / 2.0);
 }
+
+/// The header's DIM* values that differ from the current style (AutoCAD's style overrides) are
+/// saved as they are, in DXF and DWG: writing the style's values instead resized every dimension
+/// AutoCAD draws after the save (in up to 90 files of the corpus, text 0.18 became 10). Editing
+/// the style makes it current again (`sync_dim_vars`), and its values are written.
+#[test]
+fn the_headers_dimension_overrides_survive_dxf_and_dwg() {
+    let mut d = linear(0.0);
+    d.header.set_f64("DIMTXT", 0.18);
+    d.header.set_i64("DIMDEC", 4);
+    let var = |text: &str, name: &str| {
+        let t = tags(text);
+        t.windows(2).find(|w| w[0] == (9, name.to_string())).map(|w| w[1].1.clone())
+    };
+    let dxf = write_dxf(&d);
+    assert_eq!(var(&dxf, "$DIMTXT").and_then(|v| v.parse::<f64>().ok()), Some(0.18), "DXF");
+    assert_eq!(var(&dxf, "$DIMDEC").as_deref(), Some("4"), "DXF");
+    assert_eq!(var(&dxf, "$DIMCLRT").as_deref(), Some("3"), "the style's where the header has none");
+    let back = dwg_roundtrip(&d);
+    assert_eq!(back.header.get("DIMTXT").and_then(draftcraft_doc::HVal::as_f64), Some(0.18), "DWG");
+    let dxf = write_dxf(&back);
+    assert_eq!(var(&dxf, "$DIMTXT").and_then(|v| v.parse::<f64>().ok()), Some(0.18), "DWG, then DXF");
+    // Edited, the style is current again.
+    d.sync_dim_vars();
+    assert_eq!(var(&write_dxf(&d), "$DIMTXT").and_then(|v| v.parse::<f64>().ok()), Some(0.25), "after an edit");
+}

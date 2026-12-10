@@ -206,11 +206,14 @@ pub(super) fn model_ucs(d: &Drawing) -> Ucs {
 /// The current dimension style's variables as header variables (`$DIMTXT`, `$DIMDEC`…), after
 /// `$DIMSTYLE`: AutoCAD draws new and updated dimensions with the header's DIM* values, which
 /// otherwise stay its defaults (0.18 text, 4 decimals) whatever the current style says (#1051).
-/// `$DIMSCALE` is a header variable of its own.
+/// The header's own values that differ from the style (AutoCAD's style overrides, which
+/// DraftCraft draws new dimensions with too) are written as they are: writing the style's
+/// instead changed the size of every dimension drawn after the save. `$DIMSCALE` is a header
+/// variable of its own.
 fn dim_header_vars(w: &mut W, d: &Drawing) {
     let name = d.header.str("DIMSTYLE", "Standard");
     let Some(style) = d.dim_styles.iter().find(|s| s.name.eq_ignore_ascii_case(&name)) else { return };
-    let v = serde_json::to_value(style).unwrap_or_default();
+    let v = serde_json::to_value(style.with_overrides(&d.dim_overrides())).unwrap_or_default();
     let none = |_: &str| None;
     for (var, field) in draftcraft_doc::DIMVARS {
         if *var == "DIMSCALE" {
