@@ -181,7 +181,12 @@ fn save_options(cmd: &str, p: &Value) -> Result<SaveAs> {
 /// (as deep as [`draftcraft_doc::MAX_BLOCK_DEPTH`]). STEP and ACIS files hold only solids.
 pub fn has_3d_solids(d: &Drawing) -> bool {
     use draftcraft_doc::EntityKind;
-    fn any<'a>(d: &Drawing, entities: impl Iterator<Item = &'a std::sync::Arc<draftcraft_doc::Entity>>, depth: usize, seen: &mut std::collections::HashSet<String>) -> bool {
+    fn any<'a>(
+        d: &Drawing,
+        entities: impl Iterator<Item = &'a std::sync::Arc<draftcraft_doc::Entity>>,
+        depth: usize,
+        seen: &mut std::collections::HashSet<String>,
+    ) -> bool {
         if depth > draftcraft_doc::MAX_BLOCK_DEPTH {
             return false;
         }
@@ -210,14 +215,8 @@ pub fn has_3d_solids(d: &Drawing) -> bool {
 /// them): they hold nothing else. Files other commands write (NC1OUT's plate, ETRANSMIT's
 /// package, ATTOUT's text...) aren't drawings and aren't offered.
 pub fn save_as_types(d: &Drawing) -> Vec<(&'static str, &'static str)> {
-    let mut types = vec![
-        ("Drawing (DWG)", "dwg"),
-        ("Drawing (DXF)", "dxf"),
-        ("Drawing Template (DWT)", "dwt"),
-        ("SVG", "svg"),
-        ("PNG", "png"),
-        ("PDF", "pdf"),
-    ];
+    let mut types =
+        vec![("Drawing (DWG)", "dwg"), ("Drawing (DXF)", "dxf"), ("Drawing Template (DWT)", "dwt"), ("SVG", "svg"), ("PNG", "png"), ("PDF", "pdf")];
     if cfg!(feature = "solids") && has_3d_solids(d) {
         types.push(("STEP model (STEP)", "step"));
         types.push(("ACIS model (SAB)", "sab"));
