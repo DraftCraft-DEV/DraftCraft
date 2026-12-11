@@ -8,9 +8,14 @@
 //!   can't be built, each face is drawn flat (its outline, cut-outs, slots and holes), the faces
 //!   one above the other. What the drawing does not say the way the file did is a read note.
 //!
-//! Writing a plate as NC1 is the engine's NC1OUT (`draftcraft-engine`, `cmd/nc1out.rs`).
+//! - **Keeping the part.** The file's text is kept as xdata (application [`APP`]) on the first
+//!   entity the part opens as, so it travels with the drawing in DWG and DXF. Save As `.nc1`
+//!   ([`write`]) writes it back while the drawing is still the part as it opened.
+//!
+//! Writing a plate drawn in DraftCraft as NC1 is the engine's NC1OUT (`draftcraft-engine`,
+//! `cmd/nc1out.rs`).
 
-use draftcraft_doc::{Drawing, Entity, EntityKind};
+use draftcraft_doc::{Drawing, Entity, EntityKind, RawTag};
 use draftcraft_dstv::{Corner, Member, member, read_nc1_bytes};
 use draftcraft_geom::{PolyVertex, Vec2, Vec3};
 
@@ -39,17 +44,115 @@ pub fn read(bytes: &[u8]) -> Result<Drawing> {
     for l in &m.losses {
         d.read_notes.push(format!("NC1 ({}): {}: {}. {}", l.severity.word(), l.title, l.subject, l.message));
     }
+    build(&mut d, &m);
+    match keep_tags(bytes) {
+        Some(tags) => {
+            let first = d.model.iter().next().map(|e| e.handle);
+            if let Some(h) = first {
+                d.model.modify(h, |e| e.common.xdata = tags);
+            }
+        }
+        None => d.read_notes.push(format!(
+            "NC1: the file is too long (or has lines too long) to keep in the drawing, so Save As .nc1 can't write it back; NC1OUT writes a plate (at most {MAX_KEPT} bytes and {MAX_LINE} characters a line are kept)"
+        )),
+    }
+    Ok(d)
+}
+
+/// The member drawn into `d`: a 3D solid (with 3D solids), else its faces flat.
+fn build(d: &mut Drawing, m: &Member) {
     #[cfg(feature = "solids")]
-    match solid::member_solid(&m) {
+    match solid::member_solid(m) {
         Ok(so) => {
             let e = Entity::new(d.new_handle(), EntityKind::Solid3d(so));
             d.model.push(e);
-            return Ok(d);
+            return;
         }
         Err(e) => d.read_notes.push(format!("NC1: the 3D solid couldn't be built ({e}); the faces are drawn flat")),
     }
-    draw_flat(&mut d, &m);
-    Ok(d)
+    draw_flat(d, m);
+}
+
+/// The xdata application that keeps an opened part's NC1 text.
+pub const APP: &str = "DRAFTCRAFT_NC1";
+/// Longest NC1 text kept: AutoCAD keeps at most 16 KB of xdata on an object.
+pub const MAX_KEPT: usize = 15_000;
+/// Longest line kept (a DXF string group holds 255 characters).
+pub const MAX_LINE: usize = 250;
+/// The version of the kept form.
+const KEPT_FORM: &str = "NC1 1";
+
+/// The NC1 text as xdata groups: the application, the form, whether lines end in CR LF (1070),
+/// whether the text ends with a line end (1070), then one string (1000) a line. `None` when it
+/// can't be kept exactly: too long, a line too long, not UTF-8, or a control character.
+fn keep_tags(bytes: &[u8]) -> Option<Vec<RawTag>> {
+    if bytes.len() > MAX_KEPT {
+        return None;
+    }
+    let text = std::str::from_utf8(bytes).ok()?;
+    let crlf = text.contains("\r\n");
+    let ends = text.ends_with('\n');
+    let body = text.strip_suffix('\n').unwrap_or(text);
+    let body = if crlf { body.strip_suffix('\r').unwrap_or(body) } else { body };
+    let sep = if crlf { "\r\n" } else { "\n" };
+    let mut tags = vec![
+        RawTag { code: 1001, value: APP.to_string() },
+        RawTag { code: 1000, value: KEPT_FORM.to_string() },
+        RawTag { code: 1070, value: i32::from(crlf).to_string() },
+        RawTag { code: 1070, value: i32::from(ends).to_string() },
+    ];
+    for line in body.split(sep) {
+        if line.chars().count() > MAX_LINE || line.chars().any(char::is_control) {
+            return None;
+        }
+        tags.push(RawTag { code: 1000, value: line.to_string() });
+    }
+    // Kept only when it gives back exactly what was read.
+    (unkeep(&tags).as_deref() == Some(bytes)).then_some(tags)
+}
+
+/// The NC1 text kept in an entity's xdata ([`keep_tags`]).
+fn unkeep(xdata: &[RawTag]) -> Option<Vec<u8>> {
+    let start = xdata.iter().position(|t| t.code == 1001 && t.value.trim().eq_ignore_ascii_case(APP))?;
+    let mut it = xdata.get(start + 1..)?.iter().take_while(|t| t.code != 1001);
+    if it.next().map(|t| t.value.as_str()) != Some(KEPT_FORM) {
+        return None;
+    }
+    let flag = |t: Option<&RawTag>| t.and_then(|t| t.value.trim().parse::<i32>().ok()).map(|v| v != 0);
+    let (crlf, ends) = (flag(it.next())?, flag(it.next())?);
+    let lines: Vec<&str> = it.filter(|t| t.code == 1000).map(|t| t.value.as_str()).collect();
+    let mut text = lines.join(if crlf { "\r\n" } else { "\n" });
+    if ends {
+        text.push_str(if crlf { "\r\n" } else { "\n" });
+    }
+    Some(text.into_bytes())
+}
+
+/// The NC1 text of the part the drawing was opened from, if it keeps one.
+pub fn kept_part(d: &Drawing) -> Option<Vec<u8>> {
+    d.model.iter().find_map(|e| unkeep(&e.common.xdata))
+}
+
+/// Save As `.nc1`: the kept part written back as it was read. Refused when the drawing doesn't
+/// keep a part, or when its model space is no longer what the part opens as (it was edited:
+/// writing an edited part is a later step of `docs/nc1-plan.md`).
+pub fn write(d: &Drawing) -> Result<Vec<u8>> {
+    let bytes = kept_part(d).ok_or_else(|| {
+        IoError::Format(
+            "NC1: this drawing wasn't opened from an NC1 file, so it has no steel part to save; NC1OUT writes a plate drawn here".to_string(),
+        )
+    })?;
+    let part = read_nc1_bytes(&bytes).map_err(IoError::Format)?;
+    let m = member(&part, None, None).map_err(IoError::Format)?;
+    let mut fresh = Drawing::new_metric();
+    build(&mut fresh, &m);
+    let same = fresh.model.len() == d.model.len() && fresh.model.iter().zip(d.model.iter()).all(|(a, b)| a.kind == b.kind);
+    if !same {
+        return Err(IoError::Format(
+            "NC1: the part was edited after it was opened, and saving an edited part as NC1 isn't available yet; NC1OUT writes a plate from its outline".to_string(),
+        ));
+    }
+    Ok(bytes)
 }
 
 /// Most entities a flat drawing of a member makes.

@@ -18,6 +18,7 @@ How to write it (see AGENTS.md):
 - DWG files from AutoCAD Release 11 and 12 open, with their layers, linetypes, text styles, blocks, lines, arcs, circles, text, attributes, polylines, solids, block references, dimensions and extended data; their drawing settings take DraftCraft's defaults, and the note on opening names anything left out.
 
 ### Improved
+- A steel part opened from an NC1 file keeps its part data, also when saved as DWG or DXF, and Save As offers NC1 to write the part back as it was read.
 - Drawings are saved as DWG by default; Options ▸ Open and Save or File ▸ Default Save Format switches back to DXF.
 
 ### Fixed

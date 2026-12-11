@@ -13,9 +13,9 @@ the work, one pull request per step into `NC1`, merged by the owner in ascending
 | | Today |
 |---|---|
 | Open, import | Done. With 3D solids (every package) the part opens as **one 3D solid**: each face extruded through its thickness, the faces joined, holes, slots and cut-outs cut through. Without solids, or when the solid can't be built, each face is drawn flat (polylines and circles), the faces stacked. |
-| What the drawing keeps of the part | Nothing but geometry. The header (order, drawing, phase, piece, grade, quantity, profile, sizes), markings (`SI`), scribing (`KO`, `PU`, `KA`), bevels and other blocks go to read notes. |
+| What the drawing keeps of the part | Step 1: the file's whole text, as XDATA (`DRAFTCRAFT_NC1`) on the part's first entity, kept in DWG and DXF (files up to 15 000 bytes, AutoCAD's xdata limit). Before it: nothing but geometry. The header (order, drawing, phase, piece, grade, quantity, profile, sizes), markings (`SI`), scribing (`KO`, `PU`, `KA`), bevels and other blocks go to read notes. |
 | Write | NC1OUT only: a **flat plate** from 2D: the largest closed polyline (or the one picked) is the outline, closed polylines inside it the cut-outs, circles inside it the holes; the thickness and the header fields are asked for. Profiles (beams, channels, angles, tubes) can't be written. |
-| Save As `.nc1` | Refused with a reason pointing to NC1OUT (`main`, the Save As pull request). |
+| Save As `.nc1` | Step 1: offered for a drawing that keeps a part, and writes the file back byte for byte while model space is still what the part opens as; an edited part is refused (step 4 rebuilds it). Other drawings are refused with a reason pointing to NC1OUT. |
 | Code | `crates/dstv` (reader, writer, plate and member, the same code as D.E.V.'s NC1 plugins for SolidCraft), `crates/io/src/nc1.rs`, `crates/engine/src/cmd/nc1out.rs`. |
 
 ## The idea: a part knows it is a part

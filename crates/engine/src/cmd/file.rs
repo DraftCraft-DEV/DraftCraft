@@ -210,6 +210,13 @@ pub fn has_3d_solids(d: &Drawing) -> bool {
     any(d, d.model.iter(), 0, &mut std::collections::HashSet::new())
 }
 
+/// Whether the drawing keeps the steel part it was opened from as NC1 (xdata application
+/// `DRAFTCRAFT_NC1`, which the file reader puts on the part's first entity): Save As `.nc1`
+/// writes it back.
+pub fn has_nc1_part(d: &Drawing) -> bool {
+    d.model.iter().any(|e| e.common.xdata.iter().any(|t| t.code == 1001 && t.value.trim().eq_ignore_ascii_case("DRAFTCRAFT_NC1")))
+}
+
 /// The file types Save As offers for this drawing, as (label, extension), the drawing formats
 /// first. STEP and ACIS are offered only for a drawing with 3D solids (and in a build with
 /// them): they hold nothing else. Files other commands write (NC1OUT's plate, ETRANSMIT's
@@ -221,6 +228,9 @@ pub fn save_as_types(d: &Drawing) -> Vec<(&'static str, &'static str)> {
         types.push(("STEP model (STEP)", "step"));
         types.push(("ACIS model (SAB)", "sab"));
         types.push(("ACIS model (SAT)", "sat"));
+    }
+    if has_nc1_part(d) {
+        types.push(("Steel part (NC1)", "nc1"));
     }
     types
 }
@@ -236,7 +246,8 @@ pub fn save_as_refusal(d: &Drawing, path: &str) -> Option<String> {
         "step" | "stp" | "sat" | "sab" if !has_3d_solids(d) => Some(format!(
             "{upper} is not a valid save format for a 2D drawing: it holds only 3D solids, and this drawing has none. Save it as DWG or DXF, or make solids first (EXTRUDE, PRESSPULL)."
         )),
-        "nc1" | "nc" => Some("NC1 is not a drawing format: it holds one steel plate. Use File ▸ Export NC1 Plate (NC1OUT), which asks for the plate's outline and thickness.".to_string()),
+        "nc" => Some("Steel parts are saved as .nc1: a .nc name is also used for other machines' programs.".to_string()),
+        "nc1" if !has_nc1_part(d) => Some("NC1 is not a drawing format: it holds one steel part, and this drawing wasn't opened from one. Use File ▸ Export NC1 Plate (NC1OUT), which asks for the plate's outline and thickness.".to_string()),
         "dcss" | "zip" | "txt" | "toml" => Some(format!("{upper} is not a drawing format; Save As writes DWG, DXF, DWT, SVG, PNG, PDF and, for 3D solids, STEP and ACIS.")),
         _ => None,
     }
@@ -1348,6 +1359,20 @@ mod tests {
     /// Save As offers STEP and ACIS only for a drawing with 3D solids, and refuses them, NC1 and
     /// other commands' files with a reason before anything is written: they used to fail on
     /// the command line only, so choosing one looked like nothing happened.
+    /// A drawing opened from an NC1 file keeps its part (xdata the file reader adds), and Save As
+    /// offers `.nc1` for it; `.nc` is refused, being other machines' programs too.
+    #[test]
+    fn save_as_offers_nc1_for_a_kept_steel_part() {
+        let mut d = Drawing::new_metric();
+        let mut e = draftcraft_doc::Entity::new(d.new_handle(), draftcraft_doc::EntityKind::Point(Default::default()));
+        e.common.xdata = vec![draftcraft_doc::RawTag { code: 1001, value: "DRAFTCRAFT_NC1".to_string() }];
+        d.model.push(e);
+        assert!(super::has_nc1_part(&d));
+        assert!(super::save_as_types(&d).iter().any(|(_, e)| *e == "nc1"));
+        assert_eq!(super::save_as_refusal(&d, "plate.nc1"), None);
+        assert!(super::save_as_refusal(&d, "plate.nc").is_some_and(|w| w.contains(".nc1")));
+    }
+
     #[test]
     fn save_as_offers_and_refuses_only_what_the_drawing_can_be_saved_as() {
         let mut s = Session::new();
