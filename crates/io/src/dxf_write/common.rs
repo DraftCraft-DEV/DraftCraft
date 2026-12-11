@@ -164,14 +164,15 @@ pub(super) fn layer_and_props(w: &mut W, c: &Common, base: Option<&Common>) {
 
 /// The properties attribute `a` of block reference `e` (of `ins`) is drawn with: its own, else its
 /// definition's; an attribute defined on layer 0 is on the reference's layer. Also the
-/// definition's properties.
+/// definition's properties. An attribute read on layer 0 itself (`props.layer` is "0": the file
+/// had it there, on a reference on another layer) stays there.
 pub(super) fn attrib_common(d: &Drawing, e: &Entity, ins: &Insert, a: &Attrib) -> (Common, Common) {
     let def = d
         .block(&ins.block)
         .and_then(|b| b.entities.iter().find(|be| matches!(&be.kind, EntityKind::AttDef(ad) if ad.tag.eq_ignore_ascii_case(&a.tag))));
     let base = def.map(|de| de.common.clone()).unwrap_or_default();
     let mut c = a.props.over(&base);
-    if c.layer == "0" {
+    if c.layer == "0" && a.props.layer.is_none() {
         c.layer.clone_from(&e.common.layer);
     }
     (c, base)
@@ -272,14 +273,17 @@ fn computed_text_insert(d: &Drawing, t: &Text) -> Vec3 {
 }
 
 /// `attdef_prompt` is `Some` for an ATTDEF (its prompt, which may be empty) and `None` for an ATTRIB.
-pub(super) fn text_tags(w: &mut W, d: &Drawing, t: &Text, attrib: Option<(&Attrib, Version)>, attdef_prompt: Option<&str>) {
+/// `as_read`: the text's entity is unchanged since it was read (`text_marks`), and its stored
+/// baseline start is written as it is.
+pub(super) fn text_tags(w: &mut W, d: &Drawing, t: &Text, attrib: Option<(&Attrib, Version)>, attdef_prompt: Option<&str>, as_read: bool) {
     let attdef = attdef_prompt.is_some();
     // An attribute definition with no default value is drawn as its tag, whatever its prompt: the
     // baseline start AutoCAD stored is judged against the tag's width too. A stored point that is
     // close to the empty text's own start is kept as it is, so the font's width of the tag never
     // moves it.
-    let own = text_insert(d, t);
+    let own = if as_read { t.insert } else { text_insert(d, t) };
     let insert = match attrib {
+        _ if as_read => own,
         Some((a, _)) if attdef && t.value.is_empty() && own != t.insert => text_insert(d, &Text { value: a.tag.clone(), ..t.clone() }),
         _ => own,
     };

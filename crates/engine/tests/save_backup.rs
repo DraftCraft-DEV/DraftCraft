@@ -304,3 +304,30 @@ fn drawings_sharing_a_name_keep_their_own_backups() {
     assert_eq!(name("x/plan.dxf"), "x/plan.dxf.bak");
     assert_eq!(name("x/plan.dwt"), "x/plan.dwt.bak");
 }
+
+#[test]
+fn a_save_records_the_space_shown() {
+    // Saved in a layout: TILEMODE 0 and that layout active, as AutoCAD saves it; back in model
+    // space: TILEMODE 1.
+    hooks();
+    let _saving = Saving(SAVES.lock().unwrap_or_else(|e| e.into_inner()));
+    let dir = temp_dir("space");
+    let mut s = Session::new();
+    s.execute("layout", &json!({"option": "new", "name": "Sheet A"})).unwrap();
+    s.execute("layout", &json!({"option": "set", "name": "Sheet A"})).unwrap();
+    for ext in ["dxf", "dwg"] {
+        let path = dir.join(format!("paper.{ext}"));
+        s.execute("saveas", &json!({ "path": path.to_string_lossy() })).unwrap();
+        let d = draftcraft_io::read(&std::fs::read(&path).unwrap(), &*path.to_string_lossy()).unwrap();
+        assert_eq!(d.header.i64("TILEMODE", 1), 0, "{ext}");
+        assert_eq!(d.paper_space_layouts().first().map(|l| l.name.as_str()), Some("Sheet A"), "{ext}");
+    }
+    // The file saved in the layout (TILEMODE 0), saved again from model space.
+    s.execute("open", &json!({ "path": dir.join("paper.dxf").to_string_lossy() })).unwrap();
+    s.execute("layout", &json!({"option": "set", "name": "Model"})).unwrap();
+    let path = dir.join("model.dxf");
+    s.execute("saveas", &json!({ "path": path.to_string_lossy() })).unwrap();
+    let d = draftcraft_io::read(&std::fs::read(&path).unwrap(), &*path.to_string_lossy()).unwrap();
+    assert_eq!(d.header.i64("TILEMODE", 0), 1);
+    let _ = std::fs::remove_dir_all(&dir);
+}

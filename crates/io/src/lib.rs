@@ -7,6 +7,7 @@ mod dxf_raw;
 
 mod anno_ctx;
 pub mod dwg;
+mod dwg_r12;
 pub mod dwg_read;
 /// XCLIP boundaries as SPATIAL_FILTER objects.
 mod dxf_clip;
@@ -28,6 +29,7 @@ pub mod raster;
 pub mod roundtrip;
 pub mod svg;
 mod svg_read;
+mod text_marks;
 
 /// Multilines and their styles (MLINE, MLINESTYLE).
 mod dxf_mline;
@@ -41,6 +43,23 @@ pub use draftcraft_dxf::Version;
 pub use dxf_read::entity_from_groups;
 pub use dxf_write::entity_groups;
 pub use pdf::{PdfOptions, pdf, plot};
+
+/// A file's LTYPE record with the name of a linetype every drawing has (`CONTINUOUS` from older
+/// AutoCAD): the drawing's own record takes the file's spelling, which its layers and objects use,
+/// so a save names it as read. ByLayer and ByBlock keep the drawing's. `own`: the lower-case names
+/// of the drawing's own linetypes not yet named by the file; only the file's first record counts.
+pub(crate) fn own_linetype_spelling(d: &mut Drawing, own: &mut std::collections::HashSet<String>, name: &str) {
+    if !own.remove(&name.to_ascii_lowercase()) || name.eq_ignore_ascii_case("ByLayer") || name.eq_ignore_ascii_case("ByBlock") {
+        return;
+    }
+    if let Some(own) = d.linetypes.iter_mut().find(|x| x.name.eq_ignore_ascii_case(name)) {
+        own.name = name.to_string();
+    }
+    // The drawing's own layers (0, Defpoints) the file may not define name it the same way.
+    for l in d.layers.iter_mut().filter(|l| l.linetype.eq_ignore_ascii_case(name)) {
+        l.linetype = name.to_string();
+    }
+}
 
 /// How a drawing is saved as DXF or DWG.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -94,6 +113,10 @@ impl DwgReader {
 
 /// Read a DWG file with the reader named.
 pub fn read_dwg_with(bytes: &[u8], reader: DwgReader) -> Result<Drawing> {
+    // AutoCAD R11 and R12 files are a format of their own.
+    if dwg_r12::is_r12(bytes) {
+        return dwg_r12::read(bytes);
+    }
     match reader {
         DwgReader::Direct => {
             let (mut d, unread) = dwg::read(bytes)?;

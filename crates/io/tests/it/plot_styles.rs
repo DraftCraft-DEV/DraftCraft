@@ -116,3 +116,34 @@ fn pdf_applies_a_named_table_from_the_drawing() {
     let text = pdf_text(&d, json!({}));
     assert!(text.contains("0 0 1 RG") && !text.contains("1 0 0 RG"), "{text}");
 }
+
+/// The plot style names of a file, in its order, from the written plot style dictionary.
+fn plot_style_names_of(text: &str) -> Vec<String> {
+    let lines: Vec<&str> = text.lines().map(str::trim).collect();
+    let pairs: Vec<(&str, &str)> = lines.chunks(2).filter_map(|c| Some((*c.first()?, *c.get(1)?))).collect();
+    let start = pairs.iter().position(|p| *p == ("0", "ACDBDICTIONARYWDFLT")).expect("the plot style dictionary");
+    let end = pairs.get(start + 1..).and_then(|r| r.iter().position(|p| p.0 == "0")).map_or(pairs.len(), |e| start + 1 + e);
+    pairs.get(start..end).unwrap_or(&[]).iter().filter(|p| p.0 == "3").map(|p| p.1.to_string()).collect()
+}
+
+/// A file's plot style names that no layer or object uses are kept, in its order, through DXF
+/// and DWG: AutoCAD keeps them, and DraftCraft wrote only the names in use.
+#[test]
+fn unused_plot_style_names_survive_dxf_and_dwg() {
+    let mut d = layout_with_red_line();
+    d.layers.push(draftcraft_doc::Layer { plot_style: "Black".into(), ..draftcraft_doc::Layer::new("Walls") });
+    let text = write_dxf(&d);
+    assert_eq!(plot_style_names_of(&text), ["Normal", "Black"]);
+    // The file names two more that nothing uses.
+    let text: String = text.lines().map(|l| format!("{}\n", l.trim())).collect();
+    let text = text.replacen("3\nBlack\n", "3\nHatch Grey\n350\n7FFF0\n3\nScreened 50%\n350\n7FFF1\n3\nBlack\n", 1);
+    let wanted = ["Normal", "Hatch Grey", "Screened 50%", "Black"];
+    assert_eq!(plot_style_names_of(&text), wanted, "the fixture");
+    let d = read_dxf(text.as_bytes()).unwrap();
+    assert_eq!(plot_style_names_of(&write_dxf(&d)), wanted, "DXF");
+    let via_dwg = |d: &Drawing| draftcraft_io::read(&draftcraft_io::write(d, "x.dwg").unwrap(), "x.dwg").unwrap();
+    let once = via_dwg(&d);
+    assert_eq!(plot_style_names_of(&write_dxf(&once)), wanted, "DWG");
+    assert_eq!(plot_style_names_of(&write_dxf(&via_dwg(&once))), wanted, "DWG saved twice");
+    assert_eq!(once.layer("Walls").unwrap().plot_style, "Black");
+}

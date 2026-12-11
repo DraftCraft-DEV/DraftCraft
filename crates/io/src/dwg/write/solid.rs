@@ -74,22 +74,20 @@ pub(super) fn modeler(cx: &Cx<'_>, r: &Rec<'_>, code: u16) -> Option<ObjectWrite
 }
 
 /// A modeler entity of AutoCAD 2013 and later, as AutoCAD writes it: its description in the data
-/// store, a wireframe block with no wires (AutoCAD draws from the description), no further
-/// modeler data, no materials, group 290 and the GUID of group 2, then (a 3D solid) its history.
+/// store, a wireframe block with no point, isolines, wires or silhouettes (AutoCAD draws from the
+/// description), no further modeler data, no materials, group 290 and the GUID of group 2, then
+/// (a 3D solid) its history.
 fn modern(cx: &Cx<'_>, r: &Rec<'_>, code: u16, g: &Groups<'_>) -> ObjectWriter {
     // The entity tells AutoCAD its description is in the data store.
     let mut w = cx.writer(code, r);
     let mut start = super::common::entity_start(cx, r);
     start.data_store = true;
     w.entity(&start);
-    // The description is elsewhere; a wireframe block follows.
+    // A wireframe block follows: no point, no isolines, no silhouettes.
     w.b(true);
-    w.b(true);
-    w.bd3([0.0; 3]);
-    w.bl(4);
-    w.b(true);
-    // No wires, no silhouettes.
+    w.b(false);
     w.bl(0);
+    w.b(false);
     w.bl(0);
     w.b(true);
     w.bl(0);

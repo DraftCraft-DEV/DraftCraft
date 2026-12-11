@@ -225,6 +225,32 @@ pub(crate) fn read_table_xdata(tags: &[Tag], t: &mut Table) {
     t.data_link = x.link.filter(|l| !l.path.trim().is_empty() && l.path.len() <= 4096);
 }
 
+/// A table from another writer, once the styles are read: its style's name (`None`: Standard)
+/// and that style's text height, as such a table has no scale of its own and every cell style
+/// height applies as it is. The table can be in model space, a layout or a block (a title
+/// block's table).
+pub(crate) fn resolve_foreign_style(d: &mut draftcraft_doc::Drawing, h: draftcraft_doc::Handle, name: Option<String>) {
+    let height = {
+        let style = name.as_deref().unwrap_or("Standard");
+        d.table_styles.iter().find(|s| s.name.eq_ignore_ascii_case(style)).map_or(TableStyle::default().text_height, |s| s.text_height)
+    };
+    let fix = |e: &mut draftcraft_doc::Entity| {
+        if let draftcraft_doc::EntityKind::Table(t) = &mut e.kind {
+            if let Some(name) = &name {
+                t.style.clone_from(name);
+            }
+            t.text_height = height;
+        }
+    };
+    if d.modify_entity(h, fix).is_ok() {
+        return;
+    }
+    let block = d.blocks.iter().find(|(_, b)| b.entities.contains(h)).map(|(k, _)| k.clone());
+    if let Some(b) = block.and_then(|k| d.blocks.get_mut(&k)) {
+        std::sync::Arc::make_mut(b).entities.modify(h, fix);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
