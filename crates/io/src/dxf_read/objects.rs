@@ -1,7 +1,7 @@
 use super::common::T;
 use super::dimassoc::dimassoc;
 use super::document::sortents_table;
-use super::{Drawing, Group, Handle, HashMap, MLeaderStyle, PageSetup, Rx, Tag, Ucs, Vec2, Vec3};
+use super::{Drawing, Group, Handle, HashMap, MLeaderStyle, PageSetup, Rx, Tag, Vec2, Vec3};
 
 /// Non-graphical objects applied once every entity is placed.
 #[derive(Default)]
@@ -198,24 +198,13 @@ impl Objects {
         }
     }
 
-    /// Layouts' UCSs: the World UCS, unusable axes or no such layout leave it unset.
+    /// Layouts' UCSs, by the rule DWG reading shares ([`crate::dxf_ext::layout_ucs`]).
     fn apply_layout_ucss(&self, d: &mut Drawing, rx: &Rx) {
         for (name, origin, x, y, named) in &self.layout_ucss {
-            let usable = origin.is_finite() && crate::dxf_ext::usable_axes(*x, *y);
-            // The named UCS group 345 points at, only while the layout's frame is still that
-            // record's: a valid frame with a stale reference is kept, unnamed.
-            let ucs_name = named
-                .as_ref()
-                .and_then(|h| rx.ucss.get(&h.trim().to_ascii_uppercase()))
-                .and_then(|n| crate::dxf_ext::named_ucs(&d.ucss, n, *origin, *x, *y))
-                .map(|u| u.name.clone())
-                .unwrap_or_default();
-            let world = origin.len() <= 1e-12 && (*x - Vec3::new(1.0, 0.0, 0.0)).len() <= 1e-12 && (*y - Vec3::new(0.0, 1.0, 0.0)).len() <= 1e-12;
-            if !usable || (world && ucs_name.is_empty()) {
-                continue;
-            }
+            let record = named.as_ref().and_then(|h| rx.ucss.get(&h.trim().to_ascii_uppercase())).map(String::as_str);
+            let Some(ucs) = crate::dxf_ext::layout_ucs(&d.ucss, *origin, *x, *y, record) else { continue };
             if let Some(l) = d.layouts.iter_mut().find(|l| l.name == *name) {
-                l.ucs = Some(Ucs { name: ucs_name, origin: *origin, x_axis: *x, y_axis: *y });
+                l.ucs = Some(ucs);
             }
         }
     }
