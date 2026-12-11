@@ -498,9 +498,8 @@ pub fn open(app: &mut CadApp, query: Option<&str>) -> Result<Value, String> {
     if !first {
         return Ok(r);
     }
-    let area = app.canvas.rect.unwrap_or(egui::Rect::from_min_size(egui::pos2(220.0, 80.0), vec2(1000.0, 800.0)));
-    let (w, h) = (360.0, (area.height() - 40.0).clamp(300.0, 680.0));
-    let rect = [area.right() - w - 16.0, area.top() + 24.0, w, h];
+    // Beside the ViewCube and the navigation bar, not over them.
+    let rect = crate::docking::visible_float_rect(app, 360.0, 680.0);
     crate::docking::command(app, false, &json!({ "operation": "float", "panel": panel.id(), "rect": rect }))
 }
 

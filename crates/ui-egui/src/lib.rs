@@ -343,6 +343,9 @@ pub struct CadApp {
     /// A panel opened from a menu or command, whose floating window comes to the front on the
     /// next frame (craft-ui's `DockArea::raise_panel`).
     pub raise_panel: Option<docking::Panel>,
+    /// The on-demand palettes opened this session; one saved over the ViewCube is moved aside
+    /// only the first time (`docking::open_on_demand`).
+    pub(crate) palettes_placed: Vec<docking::Panel>,
     /// An on-demand palette whose tab/title × was clicked this frame, closed after the dock is drawn.
     pub(crate) pending_palette_close: Option<docking::Panel>,
     /// One synthetic batch has been put into `RawInput` and is waiting for a real `App::ui` call.
@@ -453,6 +456,7 @@ impl CadApp {
             forwarded_modifiers: None,
             restore_modifiers: None,
             raise_panel: None,
+            palettes_placed: Vec::new(),
             pending_palette_close: None,
             synthetic_injected: false,
             synthetic_held: egui::Modifiers::NONE,
