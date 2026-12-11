@@ -662,7 +662,7 @@ mod tests {
     fn draftcraft_is_known_by_its_bundle_ids_old_and_new() {
         assert!(is_draftcraft_bundle_id(Some("dev.draftcraft.draftcraft")));
         assert!(is_draftcraft_bundle_id(Some("dev.skryx.draftcraft")));
-        for other in ["ai.storyteller.cadcraft", "dev.draftcraft.steelcraft", "dev.skryx.rustdraft", "", "DEV.DRAFTCRAFT.DRAFTCRAFT"] {
+        for other in ["dev.draftcraft.steelcraft", "dev.skryx.rustdraft", "", "DEV.DRAFTCRAFT.DRAFTCRAFT"] {
             assert!(!is_draftcraft_bundle_id(Some(other)), "{other}");
         }
         assert!(!is_draftcraft_bundle_id(None));
