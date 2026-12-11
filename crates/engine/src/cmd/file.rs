@@ -1343,18 +1343,18 @@ mod tests {
         let mut s = Session::new();
         s.execute("line", &json!({ "points": [[0, 0], [10, 0]] })).unwrap();
         let d = s.state().unwrap().drawing().clone();
-        let exts: Vec<&str> = save_as_types(&d).into_iter().map(|(_, e)| e).collect();
+        let exts: Vec<&str> = super::save_as_types(&d).into_iter().map(|(_, e)| e).collect();
         assert_eq!(exts, ["dwg", "dxf", "dwt", "svg", "png", "pdf"], "a 2D drawing");
         for name in ["part.step", "part.STP", "part.sat", "part.sab"] {
-            let why = save_as_refusal(&d, name).unwrap_or_default();
+            let why = super::save_as_refusal(&d, name).unwrap_or_default();
             assert!(why.contains("not a valid save format for a 2D drawing") || why.contains("this build"), "{name}: {why}");
         }
-        assert!(save_as_refusal(&d, "plate.nc1").is_some_and(|w| w.contains("NC1OUT")));
+        assert!(super::save_as_refusal(&d, "plate.nc1").is_some_and(|w| w.contains("NC1OUT")));
         for name in ["set.dcss", "package.zip", "values.txt", "settings.toml"] {
-            assert!(save_as_refusal(&d, name).is_some_and(|w| w.contains("not a drawing format")), "{name}");
+            assert!(super::save_as_refusal(&d, name).is_some_and(|w| w.contains("not a drawing format")), "{name}");
         }
         for name in ["a.dwg", "a.dxf", "a.dwt", "a.svg", "a.png", "a.pdf", "noextension"] {
-            assert_eq!(save_as_refusal(&d, name), None, "{name}");
+            assert_eq!(super::save_as_refusal(&d, name), None, "{name}");
         }
         // Refused before anything is written: no file, and the drawing keeps its name.
         let dir = TempDir::new("saveas-refused");
@@ -1372,13 +1372,13 @@ mod tests {
         let mut s = Session::new();
         s.execute("box", &json!({ "corner1": [0, 0, 0], "corner2": [10, 10], "height": 10 })).unwrap();
         let d = s.state().unwrap().drawing().clone();
-        assert!(has_3d_solids(&d));
-        let exts: Vec<&str> = save_as_types(&d).into_iter().map(|(_, e)| e).collect();
+        assert!(super::has_3d_solids(&d));
+        let exts: Vec<&str> = super::save_as_types(&d).into_iter().map(|(_, e)| e).collect();
         assert!(["step", "sab", "sat"].iter().all(|e| exts.contains(e)), "{exts:?}");
-        assert_eq!(save_as_refusal(&d, "part.step"), None);
+        assert_eq!(super::save_as_refusal(&d, "part.step"), None);
         s.execute("block", &json!({ "name": "B", "base": [0, 0], "all": true })).ok();
         s.execute("insert", &json!({ "name": "B", "at": [50, 0] })).ok();
-        assert!(has_3d_solids(s.state().unwrap().drawing()), "in a block placed in model space");
+        assert!(super::has_3d_solids(s.state().unwrap().drawing()), "in a block placed in model space");
     }
 
     #[test]
