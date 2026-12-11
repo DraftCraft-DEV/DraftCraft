@@ -11,6 +11,11 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+## 3.2.1
+
+### Improved
+- DraftCraft now names DraftCraft Engineering Ventures as its maker in its installers, packages and About window, with SkryxDev and WithShalom Studios credited as its founders; your settings carry over.
+
 ## 3.2.0
 
 ### New

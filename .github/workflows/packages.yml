@@ -114,15 +114,15 @@ jobs:
           sudo apt-get install -y "./$deb"
           # The menu entry, its icon, and the file manager's DXF/DWG handler list.
           test -x /usr/bin/draftcraft
-          desktop-file-validate /usr/share/applications/dev.skryx.draftcraft.desktop
-          test -f /usr/share/icons/hicolor/256x256/apps/dev.skryx.draftcraft.png
-          test -f /usr/share/mime/packages/dev.skryx.draftcraft.xml
-          grep -E '^image/vnd\.dxf=.*dev\.skryx\.draftcraft\.desktop' /usr/share/applications/mimeinfo.cache
-          grep -E '^image/vnd\.dwg=.*dev\.skryx\.draftcraft\.desktop' /usr/share/applications/mimeinfo.cache
+          desktop-file-validate /usr/share/applications/dev.draftcraft.draftcraft.desktop
+          test -f /usr/share/icons/hicolor/256x256/apps/dev.draftcraft.draftcraft.png
+          test -f /usr/share/mime/packages/dev.draftcraft.draftcraft.xml
+          grep -E '^image/vnd\.dxf=.*dev\.draftcraft\.draftcraft\.desktop' /usr/share/applications/mimeinfo.cache
+          grep -E '^image/vnd\.dwg=.*dev\.draftcraft\.draftcraft\.desktop' /usr/share/applications/mimeinfo.cache
           draftcraft-cli --version
           sudo apt-get remove -y draftcraft
           test ! -e /usr/bin/draftcraft
-          if grep -q dev.skryx.draftcraft.desktop /usr/share/applications/mimeinfo.cache; then
+          if grep -q dev.draftcraft.draftcraft.desktop /usr/share/applications/mimeinfo.cache; then
             echo "removing the package left DraftCraft as a DXF/DWG handler" >&2
             exit 1
           fi
@@ -136,9 +136,9 @@ jobs:
             dnf install -y --setopt=install_weak_deps=False "/pkg/draftcraft-linux-$ARCH.rpm"
             test "$(rpm -q --qf "%{ARCH}" draftcraft)" = "$ARCH"
             test -x /usr/bin/draftcraft
-            test -f /usr/share/applications/dev.skryx.draftcraft.desktop
-            test -f /usr/share/mime/packages/dev.skryx.draftcraft.xml
-            test -f /usr/share/icons/hicolor/256x256/apps/dev.skryx.draftcraft.png
+            test -f /usr/share/applications/dev.draftcraft.draftcraft.desktop
+            test -f /usr/share/mime/packages/dev.draftcraft.draftcraft.xml
+            test -f /usr/share/icons/hicolor/256x256/apps/dev.draftcraft.draftcraft.png
             draftcraft-cli --version
             dnf remove -y draftcraft
             test ! -e /usr/bin/draftcraft
@@ -154,9 +154,9 @@ jobs:
             pacman -U --noconfirm /pkg/draftcraft-linux-x86_64.pkg.tar.zst
             pacman -Qi draftcraft
             test -x /usr/bin/draftcraft
-            test -f /usr/share/applications/dev.skryx.draftcraft.desktop
-            test -f /usr/share/mime/packages/dev.skryx.draftcraft.xml
-            test -f /usr/share/icons/hicolor/256x256/apps/dev.skryx.draftcraft.png
+            test -f /usr/share/applications/dev.draftcraft.draftcraft.desktop
+            test -f /usr/share/mime/packages/dev.draftcraft.draftcraft.xml
+            test -f /usr/share/icons/hicolor/256x256/apps/dev.draftcraft.draftcraft.png
             draftcraft-cli --version
             pacman -R --noconfirm draftcraft
             test ! -e /usr/bin/draftcraft

@@ -4,7 +4,7 @@
 //!
 //! | Installed as | Download | Put in place |
 //! |---|---|---|
-//! | macOS `DraftCraft.app` (bundle id `dev.skryx.draftcraft`) | `draftcraft-macos-{arm64,x86_64}.dmg` | the new app copied out of the disk image beside the old one, then swapped in by renaming (fine while it runs) |
+//! | macOS `DraftCraft.app` (bundle id `dev.draftcraft.draftcraft`) | `draftcraft-macos-{arm64,x86_64}.dmg` | the new app copied out of the disk image beside the old one, then swapped in by renaming (fine while it runs) |
 //! | Windows folder with `DraftCraft.exe` | `draftcraft-windows-{x64,arm64}.zip` | unzipped beside it; each running file renamed to `*.old` (Windows allows that) and the new one moved in |
 //! | Linux AppImage (`$APPIMAGE`) | `draftcraft-linux-{x86_64,aarch64}.AppImage` | renamed over the old one (fine while it runs) |
 //! | Windows copy installed by the setup (its exe named in `App Paths`) | `draftcraft-windows-{x64,arm64}-setup.exe` | run once DraftCraft has quit: `/passive` in the same context (this account or everyone), it waits for this process to end, installs over it and starts DraftCraft again (`apps/draftcraft-setup`) |
@@ -24,8 +24,18 @@ use std::sync::Mutex;
 use craft_update::http::{Stop, Transfer};
 use craft_update::{Asset, Http, Release};
 
-/// macOS bundle identifier of DraftCraft.app (`apps/draftcraft/Info.plist.in`).
-const BUNDLE_ID: &str = "dev.skryx.draftcraft";
+/// macOS bundle identifier of DraftCraft.app (`packaging/macos/Info.plist.in`).
+const BUNDLE_ID: &str = "dev.draftcraft.draftcraft";
+
+/// The bundle identifiers DraftCraft.app had before [`BUNDLE_ID`] (until its maker became
+/// DraftCraft Engineering Ventures). A copy carrying one is still DraftCraft, and is replaced by an
+/// update like any other.
+const OLD_BUNDLE_IDS: [&str; 1] = ["dev.skryx.draftcraft"];
+
+/// Whether `id` (a bundle's `CFBundleIdentifier`) names DraftCraft.app, today's or an earlier one.
+fn is_draftcraft_bundle_id(id: Option<&str>) -> bool {
+    id.is_some_and(|id| id == BUNDLE_ID || OLD_BUNDLE_IDS.contains(&id))
+}
 
 /// The largest download accepted (a release file is about 75 MB).
 const MAX_DOWNLOAD: u64 = 600 * 1024 * 1024;
@@ -116,7 +126,7 @@ pub fn detect() -> Option<Install> {
 fn detect_at(exe: &Path, appimage: Option<PathBuf>) -> Option<Install> {
     if cfg!(target_os = "macos") {
         let bundle = exe.ancestors().find(|p| p.extension().is_some_and(|e| e == "app"))?;
-        return (bundle_value(bundle, "CFBundleIdentifier").as_deref() == Some(BUNDLE_ID)).then(|| Install::MacApp(bundle.to_path_buf()));
+        return is_draftcraft_bundle_id(bundle_value(bundle, "CFBundleIdentifier").as_deref()).then(|| Install::MacApp(bundle.to_path_buf()));
     }
     if cfg!(windows) {
         let named = exe.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.eq_ignore_ascii_case("DraftCraft.exe"));
@@ -308,7 +318,7 @@ fn install_mac(dmg: &Path, bundle: &Path, version: &str) -> Result<(), String> {
     let staged = parent.join(MAC_STAGED);
     let copied = (|| {
         let new = mount.join("DraftCraft.app");
-        if bundle_value(&new, "CFBundleIdentifier").as_deref() != Some(BUNDLE_ID) {
+        if !is_draftcraft_bundle_id(bundle_value(&new, "CFBundleIdentifier").as_deref()) {
             return Err("the disk image doesn't hold DraftCraft".to_string());
         }
         let found = bundle_value(&new, "CFBundleShortVersionString").unwrap_or_default();
@@ -644,6 +654,18 @@ mod tests {
         for value in [other.to_str().unwrap(), dir.join("missing.exe").to_str().unwrap(), "", "\"\""] {
             assert!(!registered_exe_is(value, &canonical), "{value}");
         }
+    }
+
+    /// A DraftCraft.app with the bundle id it had before DraftCraft Engineering Ventures is still
+    /// DraftCraft, so an update replaces it; another app's bundle is not.
+    #[test]
+    fn draftcraft_is_known_by_its_bundle_ids_old_and_new() {
+        assert!(is_draftcraft_bundle_id(Some("dev.draftcraft.draftcraft")));
+        assert!(is_draftcraft_bundle_id(Some("dev.skryx.draftcraft")));
+        for other in ["ai.storyteller.cadcraft", "dev.draftcraft.steelcraft", "dev.skryx.rustdraft", "", "DEV.DRAFTCRAFT.DRAFTCRAFT"] {
+            assert!(!is_draftcraft_bundle_id(Some(other)), "{other}");
+        }
+        assert!(!is_draftcraft_bundle_id(None));
     }
 
     #[test]

@@ -13,7 +13,7 @@
   <key>CFBundleExecutable</key>
   <string>DraftCraft</string>
   <key>CFBundleIdentifier</key>
-  <string>dev.skryx.draftcraft</string>
+  <string>dev.draftcraft.draftcraft</string>
   <key>CFBundleInfoDictionaryVersion</key>
   <string>6.0</string>
   <key>CFBundlePackageType</key>
@@ -47,14 +47,14 @@
   <key>NSRequiresAquaSystemAppearance</key>
   <false/>
   <key>NSHumanReadableCopyright</key>
-  <string>Copyright © 2026 Skryx Dev and WithShalom Studios. MIT OR Apache-2.0.</string>
+  <string>Copyright © 2026 DraftCraft Engineering Ventures, founded by SkryxDev and WithShalom Studios. MIT OR Apache-2.0.</string>
 
   <!-- Drawing files DraftCraft opens (declared here in case macOS has no type for them). -->
   <key>UTImportedTypeDeclarations</key>
   <array>
     <dict>
       <key>UTTypeIdentifier</key>
-      <string>dev.skryx.draftcraft.dxf</string>
+      <string>dev.draftcraft.draftcraft.dxf</string>
       <key>UTTypeDescription</key>
       <string>Drawing Exchange Format</string>
       <key>UTTypeConformsTo</key>
@@ -69,7 +69,7 @@
     </dict>
     <dict>
       <key>UTTypeIdentifier</key>
-      <string>dev.skryx.draftcraft.dwg</string>
+      <string>dev.draftcraft.draftcraft.dwg</string>
       <key>UTTypeDescription</key>
       <string>Drawing</string>
       <key>UTTypeConformsTo</key>
@@ -93,7 +93,7 @@
       <key>LSHandlerRank</key>
       <string>Alternate</string>
       <key>LSItemContentTypes</key>
-      <array><string>dev.skryx.draftcraft.dxf</string></array>
+      <array><string>dev.draftcraft.draftcraft.dxf</string></array>
       <key>CFBundleTypeIconFile</key>
       <string>DraftCraft</string>
     </dict>
@@ -105,7 +105,7 @@
       <key>LSHandlerRank</key>
       <string>Alternate</string>
       <key>LSItemContentTypes</key>
-      <array><string>dev.skryx.draftcraft.dwg</string></array>
+      <array><string>dev.draftcraft.draftcraft.dwg</string></array>
       <key>CFBundleTypeIconFile</key>
       <string>DraftCraft</string>
     </dict>

@@ -149,7 +149,7 @@ func draw(scale: CGFloat) -> NSBitmapImageRep {
     navy.withAlphaComponent(0.85).setFill()
     pivot.fill()
 
-    text("Free software · MIT or Apache 2.0 · github.com/SkryxDev/DraftCraft", font: "Inter-Regular", size: 12, color: rgb(0x7389a3), centreY: 374)
+    text("Free software · MIT or Apache 2.0 · draftcraft.dev", font: "Inter-Regular", size: 12, color: rgb(0x7389a3), centreY: 374)
 
     NSGraphicsContext.restoreGraphicsState()
     return rep

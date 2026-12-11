@@ -354,6 +354,8 @@ fn about(ctx: &egui::Context, open: &mut bool) {
                 });
                 ui.label(crate::tl!("Computer-aided design and drafting: an open-source, clean-room CAD application written in pure Rust."));
                 ui.add_space(6.0);
+                ui.label(crate::tl!("Copyright (c) 2026 DraftCraft Engineering Ventures, founded by SkryxDev and WithShalom Studios."));
+                ui.hyperlink_to("draftcraft.dev", "https://draftcraft.dev");
                 ui.hyperlink_to("github.com/DraftCraft-DEV/DraftCraft", "https://github.com/DraftCraft-DEV/DraftCraft");
                 ui.hyperlink_to("Discord", "https://discord.gg/YgRK8Eww9x");
                 ui.add_space(6.0);
