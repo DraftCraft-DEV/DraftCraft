@@ -1363,8 +1363,9 @@ mod tests {
     /// offers `.nc1` for it; `.nc` is refused, being other machines' programs too.
     #[test]
     fn save_as_offers_nc1_for_a_kept_steel_part() {
-        let mut d = Drawing::new_metric();
-        let mut e = draftcraft_doc::Entity::new(d.new_handle(), draftcraft_doc::EntityKind::Point(Default::default()));
+        let mut d = draftcraft_doc::Drawing::new_metric();
+        let circle = draftcraft_doc::Circle { center: draftcraft_geom::Vec3::new(0.0, 0.0, 0.0), radius: 1.0 };
+        let mut e = draftcraft_doc::Entity::new(d.new_handle(), draftcraft_doc::EntityKind::Circle(circle));
         e.common.xdata = vec![draftcraft_doc::RawTag { code: 1001, value: "DRAFTCRAFT_NC1".to_string() }];
         d.model.push(e);
         assert!(super::has_nc1_part(&d));
