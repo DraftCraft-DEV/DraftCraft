@@ -130,7 +130,7 @@ fn main() {
 
 #[cfg(windows)]
 mod windows {
-    use super::*;
+    use super::{MSI, Options, OsStr, Path, PathBuf, Ui, lists_process, msiexec_args, parse};
     use std::os::windows::process::CommandExt;
     use std::process::Command;
     use std::time::{Duration, Instant};
