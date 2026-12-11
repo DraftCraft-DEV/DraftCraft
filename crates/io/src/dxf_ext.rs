@@ -118,6 +118,26 @@ pub(crate) fn layout_ucs(
     Some(draftcraft_doc::Ucs { name, origin, x_axis: x, y_axis: y })
 }
 
+/// The active layout's UCS from the header ($PUCSORG, $PUCSXDIR, $PUCSYDIR, $PUCSNAME), by the rule
+/// DXF and DWG reading share. AutoCAD keeps the current layout's UCS in the header and writes it to
+/// the layout's own record only when another layout becomes current, so where the two differ the
+/// header is the newer: files saved by AutoCAD carry a LAYOUT record still in the World UCS beside
+/// a header UCS set since, and the other way round. The other layouts keep their records' UCS. A
+/// header without a usable paper space UCS (older files) leaves the layout's record as read.
+pub(crate) fn apply_header_paper_ucs(d: &mut draftcraft_doc::Drawing) {
+    let h = &d.header;
+    let (Some(origin), Some(x), Some(y)) = (h.point("PUCSORG"), h.point("PUCSXDIR"), h.point("PUCSYDIR")) else { return };
+    if !(origin.is_finite() && usable_axes(x, y)) {
+        return;
+    }
+    let name = h.str("PUCSNAME", "");
+    let ucs = layout_ucs(&d.ucss, origin, x, y, Some(name.as_str()));
+    let Some(active) = d.paper_space_layouts().first().map(|l| l.name.clone()) else { return };
+    if let Some(l) = d.layouts.iter_mut().find(|l| l.name == active) {
+        l.ucs = ucs;
+    }
+}
+
 /// Most plot style tables and plot style names read from a file.
 pub(crate) const MAX_PLOT_STYLE_TABLES: usize = 1000;
 pub(crate) const MAX_PLOT_STYLE_NAMES: usize = 100_000;

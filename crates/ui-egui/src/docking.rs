@@ -531,8 +531,10 @@ fn panel_limits(panel: &Panel) -> PanelLimits {
 
 /// Open an on-demand palette (Blocks, QuickCalc, DesignCenter, Tool Palettes, Sheet Set Manager)
 /// and make it visible. The Blocks palette opens docked by Properties; the others first float by
-/// the right edge of the drawing; one that is already floating stays floating, moved onto the
-/// drawing if its window would sit off-screen, and is raised. An already-open palette is
+/// the right edge of the drawing, beside the ViewCube and the navigation bar rather than over
+/// them; one that is already floating stays floating, moved onto the drawing if its window would
+/// sit off-screen, or moved beside the ViewCube, keeping its size and its group, the first time it
+/// is opened in a session over it (one saved there by an earlier version), and is raised. An already-open palette is
 /// brought forward, never closed.
 pub(crate) fn open_on_demand(app: &mut crate::CadApp, panel: Panel, width: f32) -> Result<Value, String> {
     let first = !app.ui.docking.layout.contains(&panel) && !app.ui.docking.hidden.iter().any(|(p, _)| *p == panel);
@@ -540,14 +542,22 @@ pub(crate) fn open_on_demand(app: &mut crate::CadApp, panel: Panel, width: f32) 
     // The Blocks palette docks by Properties; the others (QuickCalc, DesignCenter, Tool
     // Palettes, Sheet Set Manager) first float by the right edge of the drawing, as in LT.
     if first && panel != Panel::Blocks {
-        let rect = visible_float_rect(app, width);
+        let rect = visible_float_rect(app, width, PALETTE_HEIGHT);
         command(app, false, &json!({ "operation": "float", "panel": panel.id(), "rect": rect }))?;
     } else if let Some(window) = app.ui.docking.layout.floating.iter().find(|w| w.contains(&panel)).cloned() {
         let cur = egui::Rect::from_min_size(egui::pos2(window.rect[0], window.rect[1]), egui::vec2(window.rect[2], window.rect[3]));
         if !float_is_on_screen(app, cur) {
-            let rect = visible_float_rect(app, width);
+            let rect = visible_float_rect(app, width, PALETTE_HEIGHT);
             command(app, false, &json!({ "operation": "float", "panel": panel.id(), "rect": rect }))?;
+        } else if covers_navigation(app, cur) && !app.palettes_placed.contains(&panel) {
+            // Move the whole window, its other palettes and its size with it. Only once a
+            // session, so a palette the user puts back over the ViewCube stays there.
+            let [x, y, _, _] = visible_float_rect(app, cur.width(), cur.height());
+            command(app, false, &json!({ "operation": "moveFloating", "panel": panel.id(), "rect": [x, y, cur.width(), cur.height()] }))?;
         }
+    }
+    if !app.palettes_placed.contains(&panel) {
+        app.palettes_placed.push(panel);
     }
     app.raise_panel = Some(panel);
     Ok(r)
@@ -557,14 +567,43 @@ fn visible_area(app: &crate::CadApp) -> egui::Rect {
     app.canvas.rect.unwrap_or(egui::Rect::from_min_size(egui::pos2(220.0, 80.0), egui::vec2(1000.0, 800.0)))
 }
 
-/// A rectangle over the drawing, `width` wide, used when a floating palette would otherwise
-/// open off-screen or behind the main window.
-fn visible_float_rect(app: &crate::CadApp, width: f32) -> [f32; 4] {
+/// How far the ViewCube (its bounds reach 185 px in from the drawing's right edge) and the
+/// navigation bar under it (to about 340 px below the top in the 3D view) reach into the drawing,
+/// with a margin.
+const NAVIGATION_CORNER: egui::Vec2 = egui::vec2(200.0, 372.0);
+
+/// The top-right corner of the drawing that the ViewCube, its WCS/UCS button and the navigation bar
+/// use, in the plan and the 3D view alike.
+fn navigation_corner(area: egui::Rect) -> egui::Rect {
+    egui::Rect::from_min_max(egui::pos2(area.right() - NAVIGATION_CORNER.x, area.top()), egui::pos2(area.right(), area.top() + NAVIGATION_CORNER.y))
+}
+
+/// Whether a floating window would hide the ViewCube or the navigation bar. Floating palettes are
+/// windows of their own, above the drawing, so one placed there hides them completely.
+fn covers_navigation(app: &crate::CadApp, rect: egui::Rect) -> bool {
+    app.ui.show_viewcube && navigation_corner(visible_area(app)).intersects(rect)
+}
+
+/// The tallest an on-demand palette opens.
+const PALETTE_HEIGHT: f32 = 560.0;
+
+/// A rectangle over the drawing, `width` wide and at most `max_height` tall, for a palette that
+/// opens floating, or one that would otherwise sit off-screen or behind the main window: by the
+/// right edge, left of the ViewCube and the navigation bar, or under them when the drawing is too
+/// narrow for that.
+pub(crate) fn visible_float_rect(app: &crate::CadApp, width: f32, max_height: f32) -> [f32; 4] {
     let area = visible_area(app);
-    let h = (area.height() - 40.0).clamp(200.0, 560.0).min(area.height().max(120.0));
+    let corner = navigation_corner(area);
     let w = width.min(area.width().max(160.0) - 24.0).max(160.0);
-    let x = (area.right() - w - 16.0).clamp(area.left() + 8.0, (area.right() - 80.0).max(area.left() + 8.0));
-    let y = area.top() + 24.0;
+    let beside = corner.left() - w - 8.0;
+    let (x, top) = if beside >= area.left() + 8.0 {
+        (beside, area.top() + 24.0)
+    } else {
+        ((area.right() - w - 16.0).max(area.left() + 8.0), corner.bottom() + 8.0)
+    };
+    let room = area.bottom() - top - 16.0;
+    let h = room.clamp(120.0, max_height.max(120.0));
+    let y = if room < 120.0 { (area.bottom() - h - 8.0).max(area.top()) } else { top };
     [x, y, w, h]
 }
 
@@ -579,5 +618,81 @@ pub(crate) fn toggle_on_demand(app: &mut crate::CadApp, panel: Panel, width: f32
         command(app, false, &json!({ "operation": "close", "panel": panel.id() }))
     } else {
         open_on_demand(app, panel, width)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn app_with_drawing(rect: egui::Rect) -> crate::CadApp {
+        let mut app = crate::CadApp::new(draftcraft_engine::Session::default(), crate::Services::default());
+        app.canvas.rect = Some(rect);
+        app
+    }
+
+    fn floating_rect(app: &crate::CadApp, panel: Panel) -> egui::Rect {
+        let window = app.ui.docking.layout.floating.iter().find(|w| w.contains(&panel));
+        let r = window.map(|w| w.rect).unwrap_or_default();
+        egui::Rect::from_min_size(egui::pos2(r[0], r[1]), egui::vec2(r[2], r[3]))
+    }
+
+    /// The on-demand palettes float in windows of their own, above the drawing. They used to open
+    /// on its top-right corner, right over the ViewCube and the navigation bar, so the cube seemed
+    /// to vanish whenever Tool Palettes, QuickCalc, DesignCenter or the Sheet Set Manager opened.
+    #[test]
+    fn a_floating_palette_opens_beside_the_viewcube_not_over_it() {
+        for area in [
+            egui::Rect::from_min_size(egui::pos2(0.0, 214.0), egui::vec2(2560.0, 800.0)),
+            egui::Rect::from_min_size(egui::pos2(220.0, 120.0), egui::vec2(900.0, 600.0)),
+        ] {
+            for (panel, width) in [(Panel::ToolPalettes, 240.0), (Panel::QuickCalc, 300.0), (Panel::DesignCenter, 340.0), (Panel::SheetSet, 320.0)] {
+                let mut app = app_with_drawing(area);
+                assert!(open_on_demand(&mut app, panel, width).is_ok());
+                let rect = floating_rect(&app, panel);
+                assert!(rect.width() > 0.0, "{panel:?} floats");
+                assert!(!navigation_corner(area).intersects(rect), "{panel:?} at {rect:?} covers the ViewCube in {area:?}");
+                assert!(area.contains_rect(rect), "{panel:?} at {rect:?} is on the drawing {area:?}");
+            }
+        }
+    }
+
+    /// A narrow drawing has no room beside the cube: the palette goes under the navigation bar.
+    #[test]
+    fn in_a_narrow_drawing_a_floating_palette_opens_under_the_navigation_bar() {
+        let area = egui::Rect::from_min_size(egui::pos2(0.0, 100.0), egui::vec2(380.0, 900.0));
+        let mut app = app_with_drawing(area);
+        assert!(open_on_demand(&mut app, Panel::ToolPalettes, 240.0).is_ok());
+        let rect = floating_rect(&app, Panel::ToolPalettes);
+        assert!(!navigation_corner(area).intersects(rect), "{rect:?}");
+    }
+
+    /// A palette saved over the cube by an earlier version is moved beside it, keeping its size,
+    /// the first time it is opened; put back there, it stays.
+    #[test]
+    fn reopening_a_palette_saved_over_the_viewcube_moves_it_aside_once() {
+        let area = egui::Rect::from_min_size(egui::pos2(0.0, 214.0), egui::vec2(2560.0, 800.0));
+        let mut app = app_with_drawing(area);
+        let old = [area.right() - 316.0, area.top() + 24.0, 300.0, 500.0];
+        assert!(command(&mut app, false, &json!({ "operation": "open", "panel": Panel::ToolPalettes.id() })).is_ok());
+        assert!(command(&mut app, false, &json!({ "operation": "float", "panel": Panel::ToolPalettes.id(), "rect": old })).is_ok());
+        assert!(navigation_corner(area).intersects(floating_rect(&app, Panel::ToolPalettes)));
+        assert!(open_on_demand(&mut app, Panel::ToolPalettes, 240.0).is_ok());
+        let moved = floating_rect(&app, Panel::ToolPalettes);
+        assert!(!navigation_corner(area).intersects(moved), "{moved:?}");
+        assert_eq!((moved.width(), moved.height()), (300.0, 500.0), "the size is kept");
+        assert!(command(&mut app, false, &json!({ "operation": "moveFloating", "panel": Panel::ToolPalettes.id(), "rect": old })).is_ok());
+        assert!(open_on_demand(&mut app, Panel::ToolPalettes, 240.0).is_ok());
+        assert_eq!(floating_rect(&app, Panel::ToolPalettes).min, egui::pos2(old[0], old[1]), "put back by the user, it stays");
+    }
+
+    /// Help opens floating beside the ViewCube too.
+    #[test]
+    fn help_opens_beside_the_viewcube() {
+        let area = egui::Rect::from_min_size(egui::pos2(0.0, 214.0), egui::vec2(2560.0, 800.0));
+        let mut app = app_with_drawing(area);
+        assert!(crate::help::open(&mut app, None).is_ok());
+        let rect = floating_rect(&app, Panel::Help);
+        assert!(rect.width() > 0.0 && !navigation_corner(area).intersects(rect), "{rect:?}");
     }
 }

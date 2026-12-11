@@ -177,6 +177,7 @@ pub fn read(bytes: &[u8]) -> Result<(Drawing, Unread)> {
     }
     // Each layout's UCS, by the rule the DXF reader applies.
     blocks::apply_layout_ucss(&mut d, &block_table.layout_ucss, &tables.ucss);
+    crate::dxf_ext::apply_header_paper_ucs(&mut d);
     // What entities need from the objects: multileader style names, image and underlay
     // definitions, by the named-object dictionary.
     let root = refs.as_ref().and_then(|r| r.roots.get("DICTIONARY_NAMED_OBJECTS")).copied().unwrap_or(0);
