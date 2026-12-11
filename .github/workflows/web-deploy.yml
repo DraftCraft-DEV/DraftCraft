@@ -1,7 +1,7 @@
 # Builds DraftCraft's browser version (apps/draftcraft-web, wasm via Trunk) from `main` and publishes it to
 # GitHub Pages at https://app.draftcraft.dev/ (Settings › Pages › Source: GitHub Actions) on every push to
 # `main`, so the site is always the live main. Only in withshalom/draftcraft-app (WithShalom Studios' fork of
-# SkryxDev/DraftCraft); any other branch or repository builds nothing. This file is the fork's own: it is
+# DraftCraft-DEV/DraftCraft); any other branch or repository builds nothing. This file is the fork's own: it is
 # not part of the pull requests sent upstream.
 name: web-deploy
 

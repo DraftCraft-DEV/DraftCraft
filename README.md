@@ -59,7 +59,8 @@
 > **DraftCraft™ is a fork.** It's [CADCraft](https://github.com/storytold/cadcraft), the ArtCraft team's
 > open-source CAD application, grown toward native, lossless DWG by [WithShalom Studios](https://github.com/withshalom)
 > (originally as DWGCraft) and given the Windows-style ribbon you know from AutoCAD by
-> [SkryxDev](https://github.com/SkryxDev) (originally as RustDraft).
+> [SkryxDev](https://skryxdev.com) (originally as RustDraft), the founders of
+> [DraftCraft Engineering Ventures](https://draftcraft.dev), which makes it.
 > It is not made, endorsed or supported by the ArtCraft team, and it is not affiliated with Autodesk, Inc.
 > AutoCAD and DWG are Autodesk's trademarks, used only to say which files and workflows DraftCraft works with.
 
@@ -367,10 +368,14 @@ Pull requests are welcome too: fork the repository, make your change on a branch
 
 ## Made by
 
-DraftCraft™ is made by **[DraftCraft Engineering Ventures](https://github.com/DraftCraft-DEV)**:
-**[SkryxDev](https://github.com/SkryxDev)** and **[WithShalom Studios](https://github.com/withshalom)** together. SkryxDev built the program as RustDraft (versions 1.0 and
-1.1): the Windows-style ribbon, CONIC's conic arcs and DWG files that AutoCAD opens. WithShalom Studios brought the
-DraftCraft name and its work toward native, lossless DWG, which joins the main build as it lands. Both started from
+DraftCraft™ is made by **[DraftCraft Engineering Ventures](https://draftcraft.dev)** {D.E.V.}
+([GitHub](https://github.com/DraftCraft-DEV)), founded by **[SkryxDev](https://skryxdev.com)** and
+**[WithShalom Studios](https://github.com/withshalom)**. Copyright (c) 2026 DraftCraft Engineering Ventures, founded by
+SkryxDev and WithShalom Studios.
+
+SkryxDev built RustDraft (versions 1.0 and 1.1), from which DraftCraft grew: the Windows-style ribbon, CONIC's
+conic arcs and DWG files that AutoCAD opens. WithShalom Studios brought the DraftCraft name and its work toward
+native, lossless DWG, which joins the main build as it lands. Both started from
 [CADCraft](https://github.com/storytold/cadcraft) by the ArtCraft Team and the CADCraft contributors, credited in
 [NOTICE](NOTICE).
 

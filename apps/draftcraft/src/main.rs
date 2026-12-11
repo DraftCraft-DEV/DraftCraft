@@ -299,12 +299,15 @@ fn window_options(restoring: bool) -> eframe::NativeOptions {
     }
 }
 
-const APP_ID: &str = "dev.skryx.draftcraft";
-/// The app ID before 2.0, when DraftCraft was called RustDraft: its window state and preferences.
-const OLD_APP_ID: &str = "dev.skryx.rustdraft";
+const APP_ID: &str = "dev.draftcraft.draftcraft";
+/// The app IDs DraftCraft had before, newest first: the first start under [`APP_ID`] adopts the
+/// eframe storage (window state and preferences) of the newest one found. `dev.skryx.draftcraft`
+/// until DraftCraft's maker became DraftCraft Engineering Ventures; `dev.skryx.rustdraft` before
+/// 2.0, when DraftCraft was called RustDraft.
+const OLD_APP_IDS: [&str; 2] = ["dev.skryx.draftcraft", "dev.skryx.rustdraft"];
 
-/// The first time 2.0 starts, the settings folder and eframe's storage (window state, options)
-/// from before move to today's names.
+/// The first start under today's names adopts the settings folder and eframe's storage (window
+/// state, options) from before. Nothing that exists already is overwritten; a failure is logged.
 fn adopt_old_folders(config_dir: Option<&std::path::Path>) {
     if let Some(dir) = config_dir {
         match draftcraft_engine::settings_dir::adopt_old_folder(dir) {
@@ -313,13 +316,31 @@ fn adopt_old_folders(config_dir: Option<&std::path::Path>) {
             Err(e) => log::warn!("could not move the RustDraft settings to {}: {e}", dir.display()),
         }
     }
-    if let (Some(new), Some(old)) = (eframe::storage_dir(APP_ID), eframe::storage_dir(OLD_APP_ID))
-        && !new.exists()
-        && old.is_dir()
-        && let Err(e) = std::fs::rename(&old, &new)
-    {
-        log::warn!("could not move the RustDraft window state to {}: {e}", new.display());
+    let Some(new) = eframe::storage_dir(APP_ID) else { return };
+    let olds: Vec<std::path::PathBuf> = OLD_APP_IDS.iter().copied().filter_map(eframe::storage_dir).collect();
+    if let Some(old) = storage_to_adopt(new.exists(), &olds, std::path::Path::is_dir) {
+        // On Windows the storage is %APPDATA%<id>data: the new <id> folder must exist first.
+        if let Some(parent) = new.parent()
+            && let Err(e) = std::fs::create_dir_all(parent)
+        {
+            log::warn!("could not create {} for the window state and preferences: {e}", parent.display());
+            return;
+        }
+        match std::fs::rename(old, &new) {
+            Ok(()) => log::info!("window state and preferences moved from {} to {}", old.display(), new.display()),
+            Err(e) => log::warn!("could not move the window state and preferences from {} to {}: {e}", old.display(), new.display()),
+        }
     }
+}
+
+/// Which earlier eframe storage folder the first start under [`APP_ID`] adopts: none when today's
+/// folder exists already (it is never overwritten), else the first of `olds` (newest first) that
+/// `is_dir`.
+fn storage_to_adopt(new_exists: bool, olds: &[std::path::PathBuf], is_dir: impl Fn(&std::path::Path) -> bool) -> Option<&std::path::Path> {
+    if new_exists {
+        return None;
+    }
+    olds.iter().map(std::path::PathBuf::as_path).find(|&p| is_dir(p))
 }
 
 /// The key eframe saves the main window state under in its storage.
@@ -551,7 +572,22 @@ mod tests {
         assert!(!super::is_bundle_executable(Path::new("DraftCraft")));
     }
 
-    use super::{filters_for_save, follow_desktop, saved_window, window_options};
+    use super::{filters_for_save, follow_desktop, saved_window, storage_to_adopt, window_options};
+
+    /// The window state and preferences of the newest earlier app ID are adopted, never over a
+    /// folder today's app ID has already.
+    #[test]
+    fn the_newest_earlier_storage_is_adopted_once() {
+        use std::path::{Path, PathBuf};
+        let olds = [PathBuf::from("dev.skryx.draftcraft"), PathBuf::from("dev.skryx.rustdraft")];
+        let all = |_: &Path| true;
+        assert_eq!(storage_to_adopt(false, &olds, all), Some(Path::new("dev.skryx.draftcraft")));
+        let only_rustdraft = |p: &Path| p == Path::new("dev.skryx.rustdraft");
+        assert_eq!(storage_to_adopt(false, &olds, only_rustdraft), Some(Path::new("dev.skryx.rustdraft")));
+        assert_eq!(storage_to_adopt(false, &olds, |_: &Path| false), None);
+        assert_eq!(storage_to_adopt(true, &olds, all), None, "today's folder is never overwritten");
+        assert_eq!(storage_to_adopt(false, &[], all), None);
+    }
 
     #[test]
     fn save_dialog_offers_dwg_with_the_drawing_format_first() {
