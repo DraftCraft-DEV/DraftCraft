@@ -11,6 +11,8 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+## 3.2.0
+
 ### New
 - Multiline text keeps its background mask from DXF and DWG files and draws it: the text sits on a filled box, in its own colour or the drawing background's, that covers what is behind it, and the box is saved again in DXF and DWG.
 - Text and attribute definitions have their own Backwards and Upside down, as in AutoCAD: new text takes them from its text style, changing the style later leaves existing text as it is, and the Properties palette shows and sets them. Text read from DXF and DWG files with its own flags is drawn mirrored as saved.
