@@ -308,6 +308,7 @@ impl Objects {
             }
         }
         self.apply_layout_ucss(d, rx);
+        crate::dxf_ext::apply_header_paper_ucs(d);
         self.apply_groups(d);
         // Standard associativity, for dimensions without DraftCraft's exact links.
         for tags in &self.dimassocs {
