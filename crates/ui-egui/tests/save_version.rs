@@ -78,3 +78,30 @@ fn default_save_format_applies_to_opened_drawings() {
     }
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// Save As offers a 2D drawing only the types it can be saved as, and a refused type (STEP,
+/// ACIS, NC1 for a drawing without solids or a plate) is shown in a message box instead of only
+/// on the command line, with nothing written.
+#[test]
+fn save_as_offers_the_drawings_types_and_shows_a_refusal() {
+    set_io(IoHooks { read: |_, _| Ok(Drawing::new_metric()), write: |_, _| Ok(b"plain".to_vec()), plot: None });
+    let target = std::env::temp_dir().join(format!("draftcraft-ui-save-refused-{}.step", std::process::id()));
+    let offered = std::sync::Arc::new(std::sync::Mutex::new(Vec::<String>::new()));
+    let (seen, to) = (offered.clone(), target.clone());
+    let pick = move |_: &str, types: &[(&'static str, &'static str)]| {
+        seen.lock().unwrap().extend(types.iter().map(|(_, e)| e.to_string()));
+        Some(to.to_string_lossy().to_string())
+    };
+    let mut app = CadApp::new(Session::new(), Services { pick_save_as: Some(Box::new(pick)), ..Services::default() });
+    app.run("line", json!({ "points": [[0, 0], [10, 0]] })).unwrap();
+    assert!(app.run("ui.saveas", Value::Null).is_err());
+    let offered = offered.lock().unwrap().clone();
+    assert!(offered.contains(&"dwg".to_string()) && offered.contains(&"dxf".to_string()), "{offered:?}");
+    for not in ["step", "sat", "sab", "nc1", "zip", "txt", "toml", "dcss"] {
+        assert!(!offered.contains(&not.to_string()), "{not} offered for a 2D drawing: {offered:?}");
+    }
+    let why = app.save_refused.clone().unwrap_or_default();
+    assert!(why.contains("2D drawing") || why.contains("this build"), "{why}");
+    assert!(!why.starts_with("invalid parameters"), "{why}");
+    assert!(!target.exists(), "nothing written");
+}

@@ -177,6 +177,71 @@ fn save_options(cmd: &str, p: &Value) -> Result<SaveAs> {
     Ok(SaveAs { version, binary, portable_fonts })
 }
 
+/// Whether the drawing holds a 3D solid: in model space, or in a block a reference there places
+/// (as deep as [`draftcraft_doc::MAX_BLOCK_DEPTH`]). STEP and ACIS files hold only solids.
+pub fn has_3d_solids(d: &Drawing) -> bool {
+    use draftcraft_doc::EntityKind;
+    fn any<'a>(
+        d: &Drawing,
+        entities: impl Iterator<Item = &'a std::sync::Arc<draftcraft_doc::Entity>>,
+        depth: usize,
+        seen: &mut std::collections::HashSet<String>,
+    ) -> bool {
+        if depth > draftcraft_doc::MAX_BLOCK_DEPTH {
+            return false;
+        }
+        for e in entities {
+            match &e.kind {
+                EntityKind::Solid3d(_) => return true,
+                EntityKind::Insert(ins) => {
+                    // Each block is looked into once, so a drawing of many references stays quick.
+                    if seen.insert(ins.block.to_uppercase())
+                        && let Some(b) = d.blocks.get(&ins.block)
+                        && any(d, b.entities.iter(), depth + 1, seen)
+                    {
+                        return true;
+                    }
+                }
+                _ => {}
+            }
+        }
+        false
+    }
+    any(d, d.model.iter(), 0, &mut std::collections::HashSet::new())
+}
+
+/// The file types Save As offers for this drawing, as (label, extension), the drawing formats
+/// first. STEP and ACIS are offered only for a drawing with 3D solids (and in a build with
+/// them): they hold nothing else. Files other commands write (NC1OUT's plate, ETRANSMIT's
+/// package, ATTOUT's text...) aren't drawings and aren't offered.
+pub fn save_as_types(d: &Drawing) -> Vec<(&'static str, &'static str)> {
+    let mut types =
+        vec![("Drawing (DWG)", "dwg"), ("Drawing (DXF)", "dxf"), ("Drawing Template (DWT)", "dwt"), ("SVG", "svg"), ("PNG", "png"), ("PDF", "pdf")];
+    if cfg!(feature = "solids") && has_3d_solids(d) {
+        types.push(("STEP model (STEP)", "step"));
+        types.push(("ACIS model (SAB)", "sab"));
+        types.push(("ACIS model (SAT)", "sat"));
+    }
+    types
+}
+
+/// Why Save As can't write this drawing to `path`, in words for the user; `None` when it can.
+/// Checked before anything is written, so a refused save leaves the drawing and its file as
+/// they were.
+pub fn save_as_refusal(d: &Drawing, path: &str) -> Option<String> {
+    let ext = std::path::Path::new(path).extension().map(|e| e.to_string_lossy().to_ascii_lowercase()).unwrap_or_default();
+    let upper = ext.to_ascii_uppercase();
+    match ext.as_str() {
+        "step" | "stp" | "sat" | "sab" if !cfg!(feature = "solids") => Some(format!("{upper} files hold 3D solids, which this build of DraftCraft doesn't have.")),
+        "step" | "stp" | "sat" | "sab" if !has_3d_solids(d) => Some(format!(
+            "{upper} is not a valid save format for a 2D drawing: it holds only 3D solids, and this drawing has none. Save it as DWG or DXF, or make solids first (EXTRUDE, PRESSPULL)."
+        )),
+        "nc1" | "nc" => Some("NC1 is not a drawing format: it holds one steel plate. Use File ▸ Export NC1 Plate (NC1OUT), which asks for the plate's outline and thickness.".to_string()),
+        "dcss" | "zip" | "txt" | "toml" => Some(format!("{upper} is not a drawing format; Save As writes DWG, DXF, DWT, SVG, PNG, PDF and, for 3D solids, STEP and ACIS.")),
+        _ => None,
+    }
+}
+
 /// Whether `path` names a DXF file (or has no extension, which saves as DXF).
 fn is_dxf(path: &str) -> bool {
     Format::from_path(path) == Some(Format::Dxf)
@@ -816,6 +881,9 @@ fn run_save(s: &mut Session, p: &Value) -> Result<Value> {
 fn run_saveas(s: &mut Session, p: &Value) -> Result<Value> {
     let path = str_param(p, "path").ok_or_else(|| bad("saveas", "`path` is required"))?.to_string();
     let opts = save_options("saveas", p)?;
+    if let Some(why) = save_as_refusal(s.state()?.drawing(), &path) {
+        return Err(bad("saveas", why));
+    }
     let n = save_as(s, "saveas", &path, &opts)?;
     let mut r = saved(&path, n);
     if is_drawing_file(&path) {
@@ -1275,6 +1343,52 @@ mod tests {
         let r = s.execute("script", &json!({ "path": path })).unwrap();
         assert_eq!(r["lines"], 3);
         assert_eq!(s.state().unwrap().doc.model.len(), 2, "the comment is skipped, circle and rectang draw");
+    }
+
+    /// Save As offers STEP and ACIS only for a drawing with 3D solids, and refuses them, NC1 and
+    /// other commands' files with a reason before anything is written: they used to fail on
+    /// the command line only, so choosing one looked like nothing happened.
+    #[test]
+    fn save_as_offers_and_refuses_only_what_the_drawing_can_be_saved_as() {
+        let mut s = Session::new();
+        s.execute("line", &json!({ "points": [[0, 0], [10, 0]] })).unwrap();
+        let d = s.state().unwrap().drawing().clone();
+        let exts: Vec<&str> = super::save_as_types(&d).into_iter().map(|(_, e)| e).collect();
+        assert_eq!(exts, ["dwg", "dxf", "dwt", "svg", "png", "pdf"], "a 2D drawing");
+        for name in ["part.step", "part.STP", "part.sat", "part.sab"] {
+            let why = super::save_as_refusal(&d, name).unwrap_or_default();
+            assert!(why.contains("not a valid save format for a 2D drawing") || why.contains("this build"), "{name}: {why}");
+        }
+        assert!(super::save_as_refusal(&d, "plate.nc1").is_some_and(|w| w.contains("NC1OUT")));
+        for name in ["set.dcss", "package.zip", "values.txt", "settings.toml"] {
+            assert!(super::save_as_refusal(&d, name).is_some_and(|w| w.contains("not a drawing format")), "{name}");
+        }
+        for name in ["a.dwg", "a.dxf", "a.dwt", "a.svg", "a.png", "a.pdf", "noextension"] {
+            assert_eq!(super::save_as_refusal(&d, name), None, "{name}");
+        }
+        // Refused before anything is written: no file, and the drawing keeps its name.
+        let dir = TempDir::new("saveas-refused");
+        let path = dir.path_str("part.step");
+        let e = s.execute("saveas", &json!({ "path": path })).unwrap_err().to_string();
+        assert!(e.contains("2D drawing") || e.contains("this build"), "{e}");
+        assert!(!std::path::Path::new(&path).exists());
+        assert_eq!(s.state().unwrap().path, None);
+    }
+
+    /// A drawing with a 3D solid, also one placed by a block reference, is offered STEP and ACIS.
+    #[cfg(feature = "solids")]
+    #[test]
+    fn save_as_offers_step_and_acis_for_3d_solids() {
+        let mut s = Session::new();
+        s.execute("box", &json!({ "corner1": [0, 0, 0], "corner2": [10, 10], "height": 10 })).unwrap();
+        let d = s.state().unwrap().drawing().clone();
+        assert!(super::has_3d_solids(&d));
+        let exts: Vec<&str> = super::save_as_types(&d).into_iter().map(|(_, e)| e).collect();
+        assert!(["step", "sab", "sat"].iter().all(|e| exts.contains(e)), "{exts:?}");
+        assert_eq!(super::save_as_refusal(&d, "part.step"), None);
+        s.execute("block", &json!({ "name": "B", "base": [0, 0], "all": true })).ok();
+        s.execute("insert", &json!({ "name": "B", "at": [50, 0] })).ok();
+        assert!(super::has_3d_solids(s.state().unwrap().drawing()), "in a block placed in model space");
     }
 
     #[test]

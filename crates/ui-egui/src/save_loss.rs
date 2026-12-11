@@ -158,3 +158,26 @@ pub fn prompt(app: &mut CadApp, ctx: &egui::Context) {
         ctx.request_repaint();
     }
 }
+
+/// Why a Save As chosen in a dialog wrote nothing (a format the drawing can't be saved in, a
+/// file that couldn't be written), in front of the user: the command line alone looked as if
+/// nothing happened. OK or Escape closes it.
+pub fn refused(app: &mut CadApp, ctx: &egui::Context) {
+    let Some(why) = app.save_refused.clone() else { return };
+    let mut close = false;
+    crate::modal::instant(ctx, egui::Id::unique("cc_save_refused")).show(ctx, |ui| {
+        ui.set_width(420.0);
+        ui.label(RichText::new(crate::tl!("Not saved")).strong());
+        ui.add_space(4.0);
+        ui.label(why.chars().take(600).collect::<String>());
+        ui.add_space(10.0);
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            close |= ui.add(egui::Button::new(crate::tl!("OK")).min_size(vec2(96.0, 22.0))).clicked();
+        });
+        close |= ui.input(|i| i.key_pressed(egui::Key::Escape) || i.key_pressed(egui::Key::Enter));
+    });
+    if close {
+        app.save_refused = None;
+        ctx.request_repaint();
+    }
+}

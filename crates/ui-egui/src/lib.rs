@@ -265,6 +265,11 @@ impl Default for UiState {
 pub struct Services {
     pub pick_open: Option<Box<dyn Fn() -> Option<String>>>,
     pub pick_save: Option<Box<dyn Fn(&str) -> Option<String>>>,
+    /// Save As's file dialog: the suggested name and the file types to offer, as (label,
+    /// extension) (`draftcraft_engine::cmd::file::save_as_types`). `None` falls back to
+    /// [`Self::pick_save`].
+    #[allow(clippy::type_complexity)]
+    pub pick_save_as: Option<Box<dyn Fn(&str, &[(&'static str, &'static str)]) -> Option<String>>>,
     /// Pick a `.lsp` file for APPLOAD, starting in the given folder (empty for the default one).
     /// `None` where there is no native file dialog: the desktop without one asks for the name,
     /// and the web (no file system) says to drop the file (`no_file_system`).
@@ -373,6 +378,8 @@ pub struct CadApp {
     pub closing: Option<closing::Closing>,
     /// A save waiting for an answer about the content the file can't keep ([`save_loss`]).
     pub save_loss: Option<save_loss::Pending>,
+    /// Why the last Save As from a dialog wrote nothing, shown until dismissed ([`save_loss::refused`]).
+    pub save_refused: Option<String>,
     /// The loss the user last agreed to, so saving again doesn't ask again ([`save_loss`]).
     pub save_loss_accepted: Option<save_loss::Accepted>,
     /// Autosave (desktop; `None` until [`Self::enable_autosave`]).
@@ -461,6 +468,7 @@ impl CadApp {
             quit_confirmed: false,
             closing: None,
             save_loss: None,
+            save_refused: None,
             save_loss_accepted: None,
             autosave: None,
             recovery: autosave::Recovery::default(),
@@ -1153,6 +1161,7 @@ impl CadApp {
         palettes::patterns::prompt_picker(self, ui.ctx());
         closing::prompt(self, ui.ctx());
         save_loss::prompt(self, ui.ctx());
+        save_loss::refused(self, ui.ctx());
         autosave::show(self, ui.ctx());
         autosave::gpu_notice(self, ui.ctx());
         autosave::failure_notice(self, ui.ctx());
