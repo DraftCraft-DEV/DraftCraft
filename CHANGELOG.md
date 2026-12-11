@@ -21,6 +21,7 @@ How to write it (see AGENTS.md):
 - Drawings are saved as DWG by default; Options ▸ Open and Save or File ▸ Default Save Format switches back to DXF.
 
 ### Fixed
+- Save As no longer seems to do nothing for STEP, ACIS or NC1: it offers STEP and ACIS only for drawings with 3D solids, no longer lists other commands' file types, and says in a message why a chosen type can't be saved.
 - HATCH by picking an internal point keeps the arcs of its boundary: a hatch in a circle is two half circles, not 100 short lines, so AREA and the pattern origin are exact. BOUNDARY keeps the arcs too, and an associative hatch keeps them when its objects move.
 - One hatch picked both inside a shape and around it fills both, and AREA on a hatch measures what is filled, also where an island touches the outer boundary.
 - SPLINE leaves out a second click on the same point, so the spline gets no kink there, and the preview no longer shows one with the cursor on the last point.
