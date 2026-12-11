@@ -21,6 +21,13 @@ How to write it (see AGENTS.md):
 - Drawings are saved as DWG by default; Options ▸ Open and Save or File ▸ Default Save Format switches back to DXF.
 
 ### Fixed
+- DWG files from AutoCAD Release 11 and 12 open with their linetypes' real dash patterns; every linetype read with twelve wrong dashes before.
+- Page setups are kept when a DWG is saved at another DWG version, for example a 2000 drawing saved as 2018.
+- Fields are kept intact when a 2007 or later drawing is saved as a 2000 or 2004 DWG, and a DWG no longer lists fields it doesn't hold.
+- A material's self-illumination is kept when a DWG is saved again.
+- After renaming a text style or a block, a saved drawing no longer names the old one as its dimension text style or arrowhead, and the separate-arrowheads setting follows the current dimension style.
+- Justified text is placed again when its text style's font changes, not left where the old font put it.
+- Save As from the warning that a DWG save would leave things out now suggests DXF, which keeps them.
 - Save As no longer seems to do nothing for STEP, ACIS or NC1: it offers STEP and ACIS only for drawings with 3D solids, no longer lists other commands' file types, and says in a message why a chosen type can't be saved.
 - HATCH by picking an internal point keeps the arcs of its boundary: a hatch in a circle is two half circles, not 100 short lines, so AREA and the pattern origin are exact. BOUNDARY keeps the arcs too, and an associative hatch keeps them when its objects move.
 - One hatch picked both inside a shape and around it fills both, and AREA on a hatch measures what is filled, also where an island touches the outer boundary.

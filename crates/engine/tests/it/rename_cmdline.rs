@@ -86,3 +86,32 @@ fn rename_prompts_type_old_and_new_name() {
     assert!(s.log[n..].iter().any(|l| l.contains("not available yet")), "{:?}", &s.log[n..]);
     assert_eq!(s.doc().unwrap().model.iter().filter(|e| matches!(e.kind, EntityKind::Line(_))).count(), 2);
 }
+
+/// A drawing read from a DWG carries the current dimension style's text style and arrowheads in
+/// its header (DIMTXSTY, DIMBLK...): renaming the text style or the block renames them there too,
+/// so the saved header doesn't name a style or block the drawing no longer has, read back as an
+/// override.
+#[test]
+fn renames_follow_into_the_header_dimension_variables() {
+    let mut s = drawing();
+    s.execute("style", &json!({ "name": "Notes" })).unwrap();
+    s.execute("dimstyle", &json!({ "name": "Dims", "textStyle": "Notes", "arrowBlock1": "Valve", "leaderArrowBlock": "Valve", "current": true }))
+        .unwrap();
+    {
+        let d = s.doc_mut().unwrap();
+        for (var, value) in [("DIMTXSTY", "Notes"), ("DIMBLK", ""), ("DIMBLK1", "Valve"), ("DIMBLK2", ""), ("DIMLDRBLK", "valve")] {
+            d.header.set_str(var, value);
+        }
+        assert!(d.dim_overrides().is_empty(), "{:?}", d.dim_overrides());
+    }
+    s.execute("style.rename", &json!({ "from": "notes", "to": "Labels" })).unwrap();
+    s.execute("rename", &json!({ "table": "block", "from": "Valve", "to": "Pump" })).unwrap();
+    let d = s.doc().unwrap();
+    assert_eq!(d.header.str("DIMTXSTY", ""), "Labels");
+    assert_eq!(d.header.str("DIMBLK1", ""), "Pump");
+    assert_eq!(d.header.str("DIMLDRBLK", ""), "Pump");
+    assert_eq!(d.header.str("DIMBLK", "x"), "");
+    let st = d.dim_style("Dims").unwrap();
+    assert_eq!((st.text_style.as_str(), st.arrow_block1.as_str(), st.leader_arrow_block.as_str()), ("Labels", "Pump", "Pump"));
+    assert!(d.dim_overrides().is_empty(), "{:?}", d.dim_overrides());
+}
