@@ -102,6 +102,31 @@ fn dwg_keeps_the_solids_geometry() {
     assert_eq!(again.foreign.data_store_entities().len(), 2);
 }
 
+/// A solid AutoCAD keeps no isolines for leaves the wireframe block's point out, and a flag says
+/// so. Read as if the point were there, such a solid of a 2013 or later DWG was left out of the
+/// drawing ("BITLONG code 11 is unused", "truncated"), or kept with a wrong GUID.
+#[test]
+fn a_solid_without_a_wireframe_point_keeps_its_guid() {
+    let guid = "{8fd0f9b4-88af-0141-ab63-6b963272a58d}";
+    let text = dxf().replacen("290\n0\n2\n{00000000-0000-0000-0000-000000000000}", &format!("290\n1\n2\n{guid}"), 1);
+    let d = draftcraft_io::read_dxf(text.as_bytes()).unwrap();
+    for v in [draftcraft_io::Version::R2013, draftcraft_io::Version::R2018] {
+        let dwg = draftcraft_io::write_with(&d, "x.dwg", &draftcraft_io::SaveOptions { version: Some(v), binary: false }).unwrap();
+        let back = draftcraft_io::read(&dwg, "x.dwg").unwrap();
+        // With the `solids` feature the kernel also notes that this test's data has no ACIS
+        // records; what matters here is that no solid is left out.
+        assert!(!back.read_notes.iter().any(|n| n.contains("left out")), "{v:?}: {:?}", back.read_notes);
+        let out = String::from_utf8(draftcraft_io::write(&back, "x.dxf").unwrap()).unwrap().replace("\r\n", "\n");
+        let solids = records_of(&out, "3DSOLID");
+        assert_eq!(solids.len(), 2, "{v:?}");
+        let group = |s: &[(String, String)], code: &str| s.iter().find(|(c, _)| c == code).map(|(_, v)| v.trim().to_string());
+        assert_eq!(group(&solids[0], "2").as_deref(), Some(guid), "{v:?}");
+        assert_eq!(group(&solids[0], "290").as_deref(), Some("1"), "{v:?}");
+        assert_eq!(group(&solids[1], "2").as_deref(), Some("{00000000-0000-0000-0000-000000000000}"), "{v:?}");
+        assert_eq!(group(&solids[1], "290").as_deref(), Some("0"), "{v:?}");
+    }
+}
+
 /// In DWG 2013 and 2018 a solid tells AutoCAD its description is in the data store: the "has
 /// data store data" bit of its common entity data. Without it AutoCAD opens the file with every
 /// solid's body missing (AUDIT: "ASM body missing"), though the section holds them.

@@ -265,6 +265,17 @@ fn write_bytes(s: &Session, cmd: &str, path: &str, opts: &SaveAs) -> Result<Vec<
         if let Some(vports) = super::view::shown_vports(s.state()?, s.viewport_px, d) {
             copy.get_or_insert_with(|| d.clone()).vports = vports;
         }
+        // The space shown now (TILEMODE 1 model space, 0 a layout, which is then the active one),
+        // as AutoCAD saves it.
+        let layout = s.state()?.space.layout();
+        let tilemode = i64::from(layout.is_none());
+        if d.header.i64("TILEMODE", 1) != tilemode || layout.is_some_and(|l| d.active_layout.as_deref() != Some(l)) {
+            let c = copy.get_or_insert_with(|| d.clone());
+            c.header.set_i64("TILEMODE", tilemode);
+            if let Some(l) = layout {
+                c.active_layout = Some(l.to_string());
+            }
+        }
     }
     let d = copy.as_ref().unwrap_or(d);
     let r = if opts.version.is_none() && !opts.binary {

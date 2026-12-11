@@ -575,11 +575,18 @@ impl ObjectWriter {
     /// multileader styles, materials, visual styles, section and detail view styles, dimension
     /// associations, image definitions): `items` are its groups from the first subclass marker
     /// on, in DXF order, a point as one item; `text_styles` names the text styles a table style
-    /// refers to. An error for a type or a version the codec has no layout for, or groups that
+    /// refers to, `views` the views a page setup plots. An error for a type or a version the codec has no layout for, or groups that
     /// don't fit the layout: nothing usable has been written then, and the object is left out.
-    pub fn grouped(&mut self, kind: &str, items: Vec<(u16, crate::file::XrValue)>, text_styles: &[(String, u64)]) -> crate::records::Result<()> {
+    pub fn grouped(
+        &mut self,
+        kind: &str,
+        items: Vec<(u16, crate::file::XrValue)>,
+        text_styles: &[(String, u64)],
+        views: &[(String, u64)],
+    ) -> crate::records::Result<()> {
         use crate::read::model::{Groups, Handle};
-        let lookup = crate::read::styles::Lookup::from_text_styles(text_styles.iter().map(|(n, h)| (n.clone(), Handle(*h))).collect());
+        let named = |list: &[(String, u64)]| list.iter().map(|(n, h)| (n.clone(), Handle(*h))).collect();
+        let lookup = crate::read::styles::Lookup::from_names(named(text_styles), named(views));
         let mut w = super::ObjW::new(self.ver);
         crate::read::styles::encode_with(&mut w, &Groups { kind: kind.to_string(), items }, &lookup)?;
         let (dat, strs, has_strings, hdl) = w.into_streams();

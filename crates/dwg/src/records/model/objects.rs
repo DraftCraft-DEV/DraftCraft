@@ -135,8 +135,9 @@ pub struct Scale {
 /// An object kept as its DXF groups, for the style objects whose fields
 /// the program carries without interpreting them: visual styles,
 /// materials, table styles and their cell style maps, multileader, section
-/// and detail view styles, dimension associations, and the objects raster
-/// images use (image definitions, their reactors, raster variables). `items` are the
+/// and detail view styles, dimension associations, the objects raster
+/// images use (image definitions, their reactors, raster variables), the
+/// sun, the render presets and the page setups. `items` are the
 /// groups after the common part (from the first subclass marker, 100,
 /// which is kept), in DXF order, points as one item. The DWG reader and
 /// writer convert them with a codec per type (`dwg::styles`).
@@ -149,7 +150,7 @@ pub struct Groups {
 
 impl Groups {
     /// The object types kept this way.
-    pub const KINDS: [&'static str; 11] = [
+    pub const KINDS: [&'static str; 16] = [
         "VISUALSTYLE",
         "MATERIAL",
         "TABLESTYLE",
@@ -162,6 +163,13 @@ impl Groups {
         "IMAGEDEF",
         "IMAGEDEF_REACTOR",
         "RASTERVARIABLES",
+        // The sun, the render presets and the page setups.
+        "SUN",
+        "RAPIDRTRENDERSETTINGS",
+        "PLOTSETTINGS",
+        // Fields and the drawing's list of them.
+        "FIELD",
+        "FIELDLIST",
     ];
 }
 

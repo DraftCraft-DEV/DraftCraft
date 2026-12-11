@@ -36,6 +36,24 @@ pub(crate) const ANNOTATION_KEY: &str = "DRAFTCRAFT_ANNOTATION";
 /// Named-object-dictionary key of the plot style names dictionary (DXF Reference): its entries
 /// name `ACDBPLACEHOLDER` objects, and layers and objects point at them with group 390.
 pub(crate) const PLOT_STYLE_NAMES_KEY: &str = "ACAD_PLOTSTYLENAME";
+
+/// Keep a file's plot style names, in its order, for saving (see
+/// [`draftcraft_doc::foreign::Foreign::plot_style_names`]): each once, none empty, at most
+/// [`MAX_PLOT_STYLE_NAMES`]. Nothing is kept for a file with only Normal, which every saved
+/// file has.
+pub(crate) fn keep_plot_style_names(d: &mut draftcraft_doc::Drawing, names: impl Iterator<Item = String>) {
+    let mut list: Vec<String> = Vec::new();
+    for n in names {
+        let n: String = n.trim().chars().take(255).collect();
+        if !n.is_empty() && list.len() < MAX_PLOT_STYLE_NAMES && !list.iter().any(|x| x.eq_ignore_ascii_case(&n)) {
+            list.push(n);
+        }
+    }
+    if list.iter().all(|n| n.eq_ignore_ascii_case(draftcraft_doc::NORMAL_STYLE)) {
+        return;
+    }
+    std::sync::Arc::make_mut(&mut d.foreign).plot_style_names = list;
+}
 /// Named-object-dictionary key of the XRECORD holding the drawing's next entity handle (hex).
 pub(crate) const HANDSEED_KEY: &str = "DRAFTCRAFT_HANDSEED";
 /// Named-object-dictionary key of the XRECORD holding the current multileader style.
@@ -900,6 +918,8 @@ pub(crate) fn anno_chunks(d: &draftcraft_doc::Drawing) -> Option<Vec<String>> {
         .model
         .iter()
         .chain(d.layouts.iter().flat_map(|l| l.entities.iter()))
+        // Annotative objects in blocks too (a title block's annotative text).
+        .chain(d.blocks.values().flat_map(|b| b.entities.iter()))
         .filter(|e| draftcraft_doc::is_annotative(e))
         .map(|e| AnnoObject {
             handle: e.handle.hex(),
@@ -941,6 +961,8 @@ pub(crate) fn apply_anno(d: &mut draftcraft_doc::Drawing, p: AnnoPayload) {
             std::sync::Arc::make_mut(b).annotative = true;
         }
     }
+    // Objects in blocks, by handle: looked up only for the objects no space holds.
+    let mut in_blocks: Option<std::collections::HashMap<Handle, String>> = None;
     for o in p.objects {
         let Some(h) = Handle::parse_hex(&o.handle) else { continue };
         let mut scales: Vec<draftcraft_doc::AnnoScale> = Vec::new();
@@ -949,18 +971,26 @@ pub(crate) fn apply_anno(d: &mut draftcraft_doc::Drawing, p: AnnoPayload) {
                 scales.push(s);
             }
         }
-        let _ = d.modify_entity(h, |e| {
+        let (authored, contexts) = (o.authored, o.contexts);
+        let apply = |e: &mut draftcraft_doc::Entity| {
             if draftcraft_doc::can_be_annotative(&e.kind) {
                 e.common.anno_scales = scales;
-                e.common.anno_authored = o.authored.filter(|a| a.is_finite() && *a > 0.0);
-                e.common.anno_contexts = o
-                    .contexts
+                e.common.anno_authored = authored.filter(|a| a.is_finite() && *a > 0.0);
+                e.common.anno_contexts = contexts
                     .into_iter()
                     .filter(|c| crate::anno_ctx::context_matches_kind(&e.kind, &c.data))
                     .take(draftcraft_doc::MAX_SCALES)
                     .collect();
             }
-        });
+        };
+        if d.space_of(h).is_some() {
+            let _ = d.modify_entity(h, apply);
+            continue;
+        }
+        let map = in_blocks.get_or_insert_with(|| d.blocks.iter().flat_map(|(k, b)| b.entities.iter().map(move |e| (e.handle, k.clone()))).collect());
+        if let Some(b) = map.get(&h).and_then(|k| d.blocks.get_mut(k)) {
+            std::sync::Arc::make_mut(b).entities.modify(h, apply);
+        }
     }
 }
 

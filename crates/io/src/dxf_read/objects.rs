@@ -1,7 +1,7 @@
 use super::common::T;
 use super::dimassoc::dimassoc;
 use super::document::sortents_table;
-use super::{Drawing, EntityKind, Group, Handle, HashMap, MLeaderStyle, PageSetup, Rx, Tag, Ucs, Vec2, Vec3};
+use super::{Drawing, Group, Handle, HashMap, MLeaderStyle, PageSetup, Rx, Tag, Ucs, Vec2, Vec3};
 
 /// Non-graphical objects applied once every entity is placed.
 #[derive(Default)]
@@ -234,24 +234,7 @@ impl Objects {
 
     fn apply_table_style_fixes(&self, d: &mut Drawing, rx: &Rx) {
         for (h, sh) in &rx.table_style_fix {
-            let name = self.names.get(sh).cloned();
-            // A table from another writer has no scale of its own: its text height is its
-            // style's, so every cell style height applies as it is.
-            let height = {
-                let style = name.as_deref().unwrap_or("Standard");
-                d.table_styles
-                    .iter()
-                    .find(|s| s.name.eq_ignore_ascii_case(style))
-                    .map_or(draftcraft_doc::TableStyle::default().text_height, |s| s.text_height)
-            };
-            let _ = d.modify_entity(*h, |e| {
-                if let EntityKind::Table(t) = &mut e.kind {
-                    if let Some(name) = name {
-                        t.style = name;
-                    }
-                    t.text_height = height;
-                }
-            });
+            crate::dxf_table::resolve_foreign_style(d, *h, self.names.get(sh).cloned());
         }
     }
 

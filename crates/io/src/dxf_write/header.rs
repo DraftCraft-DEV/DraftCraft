@@ -62,6 +62,177 @@ const HEADER_VARS: &[(&str, i32)] = &[
     ("NORTHDIRECTION", 40),
 ];
 
+/// Settings DraftCraft keeps as a file has them and writes back unchanged, with their group codes
+/// (DXF Reference, HEADER section): without them a file saved again would reset each to its
+/// default (`$ISOLINES` 4 → 8, `$STYLESHEET` lost, `$XCLIPFRAME`, the paper limits...). Not here:
+/// what is computed on saving (extents, version, handle seed, the save's own dates and user),
+/// handles of objects (written again under new handles), and the `$DIM*` variables, which follow
+/// the current dimension style (#1051). `$TILEMODE` is the space the drawing was saved in: the
+/// app sets it to the one shown when it saves.
+const KEPT_VARS: &[(&str, i32)] = &[
+    ("PLIMMIN", -2),
+    ("PLIMMAX", -2),
+    ("PELEVATION", 40),
+    ("ISOLINES", 70),
+    ("XCLIPFRAME", 280),
+    ("STYLESHEET", 1),
+    ("CHAMFERC", 40),
+    ("CHAMFERD", 40),
+    ("DGNFRAME", 280),
+    ("DWFFRAME", 280),
+    ("SOLIDHIST", 280),
+    ("SHOWHIST", 280),
+    ("MAXACTVP", 70),
+    ("INTERFERECOLOR", 62),
+    ("MENU", 1),
+    ("SORTENTS", 280),
+    ("INDEXCTL", 280),
+    ("VISRETAIN", 70),
+    ("SKETCHINC", 40),
+    ("HALOGAP", 280),
+    ("INTERSECTIONCOLOR", 70),
+    ("INTERSECTIONDISPLAY", 290),
+    ("OBSCOLOR", 70),
+    ("OBSLTYPE", 280),
+    ("PROJECTNAME", 1),
+    ("HYPERLINKBASE", 1),
+    ("USERI1", 70),
+    ("USERI2", 70),
+    ("USERI3", 70),
+    ("USERI4", 70),
+    ("USERI5", 70),
+    ("USERR1", 40),
+    ("USERR2", 40),
+    ("USERR3", 40),
+    ("USERR4", 40),
+    ("USERR5", 40),
+    ("PSVPSCALE", 40),
+    ("CAMERAHEIGHT", 40),
+    ("CAMERADISPLAY", 290),
+    ("LENSLENGTH", 40),
+    ("PLINEGEN", 70),
+    ("DISPSILH", 70),
+    ("PROXYGRAPHICS", 70),
+    ("XEDIT", 290),
+    ("CEPSNTYPE", 380),
+    ("SPLFRAME", 70),
+    ("SPLINESEGS", 70),
+    ("SPLINETYPE", 70),
+    ("SURFTAB1", 70),
+    ("SURFTAB2", 70),
+    ("SURFTYPE", 70),
+    ("SURFU", 70),
+    ("SURFV", 70),
+    ("SHADEDGE", 70),
+    ("SHADEDIF", 70),
+    ("FACETRES", 40),
+    ("QTEXTMODE", 70),
+    ("REGENMODE", 70),
+    ("WORLDVIEW", 70),
+    ("USRTIMER", 70),
+    ("TREEDEPTH", 70),
+    ("UNITMODE", 70),
+    ("LOFTANG1", 40),
+    ("LOFTANG2", 40),
+    ("LOFTMAG1", 40),
+    ("LOFTMAG2", 40),
+    ("LOFTPARAM", 70),
+    ("LOFTNORMALS", 280),
+    ("TIMEZONE", 70),
+    ("LIGHTGLYPHDISPLAY", 280),
+    ("TILEMODE", 70),
+    ("TILEMODELIGHTSYNCH", 280),
+    ("CSHADOW", 280),
+    ("SHADOWPLANELOCATION", 40),
+    ("STEPSPERSEC", 40),
+    ("STEPSIZE", 40),
+    ("3DDWFPREC", 40),
+    ("PSOLWIDTH", 40),
+    ("PSOLHEIGHT", 40),
+    ("ENDCAPS", 280),
+    ("JOINSTYLE", 280),
+    ("EXTNAMES", 290),
+    ("REALWORLDSCALE", 290),
+    // Dimension settings that are not a style's (AutoCAD's own and those of earlier versions).
+    ("DIMASO", 70),
+    ("DIMSHO", 70),
+    ("DIMSAH", 70),
+    ("DIMUPT", 70),
+    ("DIMALTTD", 70),
+    ("DIMALTTZ", 70),
+    ("DIMTXTDIRECTION", 70),
+    ("DIMMZF", 40),
+    ("DIMMZS", 6),
+    ("DIMALTMZF", 40),
+    ("DIMALTMZS", 6),
+    ("LIMCHECK", 70),
+    ("PLIMCHECK", 70),
+    ("PELLIPSE", 70),
+    ("SKPOLY", 70),
+    ("TEXTQLTY", 70),
+    ("OLESTARTUP", 290),
+    ("TSTACKALIGN", 70),
+    ("TSTACKSIZE", 70),
+    ("PINSBASE", -3),
+    // Paper space's current UCS, and the origins of the orthographic UCSs of both spaces. A
+    // name (group 2) is written only when it is empty or names a UCS the drawing has.
+    ("PUCSBASE", 2),
+    ("PUCSNAME", 2),
+    ("PUCSORG", -3),
+    ("PUCSXDIR", -3),
+    ("PUCSYDIR", -3),
+    ("PUCSORTHOREF", 2),
+    ("PUCSORTHOVIEW", 70),
+    ("PUCSORGTOP", -3),
+    ("PUCSORGBOTTOM", -3),
+    ("PUCSORGLEFT", -3),
+    ("PUCSORGRIGHT", -3),
+    ("PUCSORGFRONT", -3),
+    ("PUCSORGBACK", -3),
+    ("UCSBASE", 2),
+    ("UCSORTHOREF", 2),
+    ("UCSORTHOVIEW", 70),
+    ("UCSORGTOP", -3),
+    ("UCSORGBOTTOM", -3),
+    ("UCSORGLEFT", -3),
+    ("UCSORGRIGHT", -3),
+    ("UCSORGFRONT", -3),
+    ("UCSORGBACK", -3),
+];
+
+/// One kept variable as read: a point as 10/20, a number or text in its own group. A value of
+/// another kind than the group takes (a hostile file's) is not written.
+fn kept_var(w: &mut W, name: &str, code: i32, v: &HVal) {
+    match (code, v) {
+        (-2, HVal::Point(p)) if p.is_finite() => {
+            w.s(9, format!("${name}"));
+            w.f(10, p.x);
+            w.f(20, p.y);
+        }
+        (40, v) => {
+            if let Some(f) = v.as_f64().filter(|f| f.is_finite()) {
+                w.s(9, format!("${name}"));
+                w.f(40, f);
+            }
+        }
+        (62 | 70 | 280 | 290 | 380, v) => {
+            if let Some(i) = v.as_i64().filter(|i| i16::try_from(*i).is_ok()) {
+                w.s(9, format!("${name}"));
+                w.i(code, i);
+            }
+        }
+        (-3, HVal::Point(p)) if p.is_finite() => {
+            w.s(9, format!("${name}"));
+            w.p(10, *p);
+        }
+        (1 | 2 | 6, HVal::Str(t)) => {
+            w.s(9, format!("${name}"));
+            w.s(code, t);
+        }
+        _ => {}
+    }
+}
+
 /// Model space's current UCS from the header (UCSORG, UCSXDIR, UCSYDIR, UCSNAME): unusable
 /// values are the World UCS's, so a broken one read from a file isn't written back.
 pub(super) fn model_ucs(d: &Drawing) -> Ucs {
@@ -84,11 +255,14 @@ pub(super) fn model_ucs(d: &Drawing) -> Ucs {
 /// The current dimension style's variables as header variables (`$DIMTXT`, `$DIMDEC`…), after
 /// `$DIMSTYLE`: AutoCAD draws new and updated dimensions with the header's DIM* values, which
 /// otherwise stay its defaults (0.18 text, 4 decimals) whatever the current style says (#1051).
-/// `$DIMSCALE` is a header variable of its own.
+/// The header's own values that differ from the style (AutoCAD's style overrides, which
+/// DraftCraft draws new dimensions with too) are written as they are: writing the style's
+/// instead changed the size of every dimension drawn after the save. `$DIMSCALE` is a header
+/// variable of its own.
 fn dim_header_vars(w: &mut W, d: &Drawing) {
     let name = d.header.str("DIMSTYLE", "Standard");
     let Some(style) = d.dim_styles.iter().find(|s| s.name.eq_ignore_ascii_case(&name)) else { return };
-    let v = serde_json::to_value(style).unwrap_or_default();
+    let v = serde_json::to_value(style.with_overrides(&d.dim_overrides())).unwrap_or_default();
     let none = |_: &str| None;
     for (var, field) in draftcraft_doc::DIMVARS {
         if *var == "DIMSCALE" {
@@ -105,7 +279,24 @@ fn dim_header_vars(w: &mut W, d: &Drawing) {
                 w.s(9, format!("${var}"));
                 w.s(if *kind == K::TextStyle { 7 } else { 1 }, n);
             }
-            K::Linetype => {}
+            // By name, as AutoCAD writes them (empty: none, which is ByBlock); the header's
+            // own spelling when it means the same linetype, so a reference to the ByBlock record
+            // stays one. Only a linetype the drawing has: AutoCAD would refuse another.
+            K::Linetype => {
+                let Some(n) = value.as_str() else { continue };
+                let byblock = |s: &str| s.trim().is_empty() || s.eq_ignore_ascii_case("BYBLOCK");
+                let own = d.header.str(var, "");
+                let same = own.eq_ignore_ascii_case(n) || (byblock(&own) && byblock(n));
+                let name = if same { own } else { n.to_string() };
+                let known = name.trim().is_empty()
+                    || name.eq_ignore_ascii_case("BYBLOCK")
+                    || name.eq_ignore_ascii_case("BYLAYER")
+                    || d.linetypes.iter().any(|l| l.name.eq_ignore_ascii_case(&name));
+                if known {
+                    w.s(9, format!("${var}"));
+                    w.s(6, name);
+                }
+            }
             _ => match dxf_ext::encode(*kind, value, &none, &none, &none) {
                 Some(DimVal::Real(x)) => {
                     w.s(9, format!("${var}"));
@@ -172,6 +363,23 @@ pub(super) fn header_vars(w: &mut W, d: &Drawing) {
                 }
             }
         }
+    }
+    for (name, code) in KEPT_VARS {
+        let Some(v) = d.header.get(name) else { continue };
+        let ucs_name = |t: &str| t.trim().is_empty() || d.ucss.iter().any(|u| u.name.eq_ignore_ascii_case(t.trim()));
+        if *code == 2 && !matches!(v, HVal::Str(t) if ucs_name(t)) {
+            continue;
+        }
+        kept_var(w, name, *code, v);
+    }
+    // The current material: a kept MATERIAL, by its handle in the file it came from, which
+    // `dxf_raw::finish` turns into the handle it is saved under.
+    let current = d.header.str("CMATERIAL", "");
+    if let Some(h) = draftcraft_doc::Handle::parse_hex(current.trim())
+        && d.foreign.objects.iter().any(|o| o.handle == h && o.kind.eq_ignore_ascii_case("MATERIAL"))
+    {
+        w.s(9, "$CMATERIAL");
+        w.s(347, h.hex());
     }
     dim_header_vars(w, d);
 }

@@ -78,7 +78,12 @@ pub(super) fn object(cx: &Cx<'_>, r: &Rec<'_>) -> Option<ObjectWriter> {
         | "CELLSTYLEMAP"
         | "IMAGEDEF"
         | "IMAGEDEF_REACTOR"
-        | "RASTERVARIABLES" => grouped(cx, r)?,
+        | "RASTERVARIABLES"
+        | "SUN"
+        | "RAPIDRTRENDERSETTINGS"
+        | "PLOTSETTINGS"
+        | "FIELD"
+        | "FIELDLIST" => grouped(cx, r)?,
         "MLINESTYLE" => mline_style(cx, r),
         "PDFDEFINITION" => {
             // The file and the page.
@@ -728,6 +733,11 @@ fn grouped(cx: &Cx<'_>, r: &Rec<'_>) -> Option<ObjectWriter> {
     while let Some(t) = tags.get(i) {
         i += 1;
         let Some(code) = u16::try_from(t.code).ok() else { continue };
+        // An image definition reactor's 330 names its image, which the DWG record holds as its
+        // owner (§20.4.82): its fields are the class version alone.
+        if r.kind == "IMAGEDEF_REACTOR" && code == 330 {
+            continue;
+        }
         let value = match xr_type(code)? {
             XrType::Str => XrValue::Str(text(t).to_string()),
             XrType::Point => {
@@ -748,6 +758,7 @@ fn grouped(cx: &Cx<'_>, r: &Rec<'_>) -> Option<ObjectWriter> {
         items.push((code, value));
     }
     let styles: Vec<(String, u64)> = cx.styles.iter().map(|(n, h)| (n.clone(), *h)).collect();
-    w.grouped(r.kind, items, &styles).ok()?;
+    let views: Vec<(String, u64)> = cx.views.iter().map(|(n, h)| (n.clone(), *h)).collect();
+    w.grouped(r.kind, items, &styles, &views).ok()?;
     Some(w)
 }

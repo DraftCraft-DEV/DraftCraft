@@ -177,9 +177,10 @@ pub use draftcraft_engine::cmd::file::Version as SaveVersion;
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum SaveFormat {
-    /// DraftCraft's native format, and the default.
-    #[default]
     Dxf,
+    /// The default: AutoCAD's own format, which DraftCraft reads and writes with as little loss
+    /// as DXF (see `docs/dwg-fidelity.md`).
+    #[default]
     Dwg,
 }
 
@@ -1424,22 +1425,26 @@ mod tests {
     #[test]
     fn default_save_format_persists_and_names_new_drawings() {
         let mut a = app();
-        assert_eq!(a.ui.save_format, SaveFormat::Dxf, "default keeps DXF, DraftCraft's native format");
-        assert!(a.run("ui.saveformat", json!({ "format": "pdf" })).is_err());
-        assert_eq!(a.run("ui.saveformat", json!({ "format": "DWG" })).ok(), Some(json!({ "saveFormat": "dwg" })));
+        assert_eq!(a.ui.save_format, SaveFormat::Dwg, "new drawings save as DWG by default");
         assert_eq!(a.run("ui.saveformat", json!({})).ok(), Some(json!({ "saveFormat": "dwg" })), "no format: report it");
-        // Saved and restored by the host; bad values are ignored.
+        assert!(a.run("ui.saveformat", json!({ "format": "pdf" })).is_err());
+        assert_eq!(a.run("ui.saveformat", json!({ "format": "DXF" })).ok(), Some(json!({ "saveFormat": "dxf" })));
+        // Saved and restored by the host; bad values are ignored. A user who chose DXF keeps it.
         let mut b = app();
         b.load_prefs(&a.prefs_json());
-        assert_eq!(b.ui.save_format, SaveFormat::Dwg);
-        b.load_prefs(r#"{"saveFormat": "svg"}"#);
-        assert_eq!(b.ui.save_format, SaveFormat::Dwg);
-        // The menu items reach the same setting, and resetting the palettes keeps it.
-        b.start("ui.saveformat.dxf");
         assert_eq!(b.ui.save_format, SaveFormat::Dxf);
+        b.load_prefs(r#"{"saveFormat": "svg"}"#);
+        assert_eq!(b.ui.save_format, SaveFormat::Dxf);
+        // The menu items reach the same setting, and resetting the palettes keeps it.
         b.start("ui.saveformat.dwg");
-        b.start("ui.resetpalettes");
         assert_eq!(b.ui.save_format, SaveFormat::Dwg);
+        b.start("ui.saveformat.dxf");
+        b.start("ui.resetpalettes");
+        assert_eq!(b.ui.save_format, SaveFormat::Dxf);
+        // Settings with no save format (older or fresh) get the default.
+        let mut c = app();
+        c.load_prefs("{}");
+        assert_eq!(c.ui.save_format, SaveFormat::Dwg);
         // Untitled drawings get the format's extension, and so do opened drawings (#2199).
         assert_eq!(SaveFormat::Dwg.suggested_name(Some("Drawing1")), "Drawing1.dwg");
         assert_eq!(SaveFormat::Dxf.suggested_name(Some("Drawing1")), "Drawing1.dxf");
