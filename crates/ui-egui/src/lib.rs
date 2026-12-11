@@ -12,9 +12,9 @@
 /// newest release [`updates_ui`] offers, with its 128 px icon and accent colour.
 #[cfg(not(target_arch = "wasm32"))]
 pub const UPDATE_APP: craft_update::app::App = craft_update::app::App {
-    icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/dev.skryx.draftcraft.png")),
+    icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/dev.draftcraft.draftcraft.png")),
     accent: Some([0x3e, 0xa6, 0xe8]),
-    developer: "SkryxDev",
+    developer: "DraftCraft Engineering Ventures",
     ..craft_update::app::App::new("draftcraft", "DraftCraft", "Computer-aided design and drafting", "DraftCraft-DEV/DraftCraft")
 };
 

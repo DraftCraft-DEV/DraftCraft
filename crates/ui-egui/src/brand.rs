@@ -6,7 +6,7 @@
 use egui::{Align2, Color32, FontId, Rect, pos2};
 
 /// The icon at 64 px, for marks up to about 32 px tall.
-const ICON_SMALL: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/64x64/apps/dev.skryx.draftcraft.png");
+const ICON_SMALL: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/64x64/apps/dev.draftcraft.draftcraft.png");
 /// The icon at 256 px, for larger marks.
 const ICON_LARGE: &[u8] = include_bytes!("../../../assets/app-icon/draftcraft-256.png");
 
