@@ -3,9 +3,9 @@ use super::hatch::hatch;
 use super::mtext_dxf;
 use super::text::{attdef, attrib_modes, attrib_props, mtext_from, multiline_attrib, split_embedded, text_from};
 use super::{
-    Arc, Attrib, Circle, Common, DimKind, Dimension, Ellipse, EntityKind, Face3d, Handle, HashMap, Helix, HelixConstrain, Insert, Leader, Line,
-    LwPolyline, MAX_FRAME_CHARS, Point, PolyVertex, Polyline3d, RawTag, RayLine, Rx, Solid, Spline, Table, TableCell, Tag, Tolerance, Unknown, Vec2,
-    Vec3, Viewport, Wipeout, record_slices,
+    Arc, Attrib, Circle, Common, DimKind, Dimension, Ellipse, EntityKind, Face3d, Handle, Helix, HelixConstrain, Insert, Leader, Line, LwPolyline,
+    MAX_FRAME_CHARS, Point, PolyVertex, Polyline3d, RawTag, RayLine, Rx, Solid, Spline, Table, TableCell, Tag, Tolerance, Unknown, Vec2, Vec3,
+    Viewport, Wipeout, record_slices,
 };
 use draftcraft_doc::PolyfaceMesh;
 
@@ -496,9 +496,9 @@ pub(crate) fn table_from(insert: Vec3, col_widths: Vec<f64>, row_heights: Vec<f6
 }
 
 /// The plot style names of a file: the entries of the `ACAD_PLOTSTYLENAME` dictionary of the
-/// named object dictionary (the first object), by placeholder handle.
-pub(super) fn plot_style_names(secs: &[draftcraft_dxf::SectionRef<'_>]) -> HashMap<String, String> {
-    let mut out = HashMap::new();
+/// named object dictionary (the first object), as (placeholder handle, name) in file order.
+pub(super) fn plot_style_names(secs: &[draftcraft_dxf::SectionRef<'_>]) -> Vec<(String, String)> {
+    let mut out = Vec::new();
     let Some(objects) = secs.iter().find(|s| s.name == "OBJECTS") else { return out };
     let recs = record_slices(objects.tags);
     let entries = |tags: &[Tag]| {
@@ -527,7 +527,7 @@ pub(super) fn plot_style_names(secs: &[draftcraft_dxf::SectionRef<'_>]) -> HashM
     };
     for (n, h) in entries(tags).into_iter().take(crate::dxf_ext::MAX_PLOT_STYLE_NAMES) {
         if !n.trim().is_empty() {
-            out.insert(h, n.chars().take(255).collect());
+            out.push((h, n.chars().take(255).collect()));
         }
     }
     out

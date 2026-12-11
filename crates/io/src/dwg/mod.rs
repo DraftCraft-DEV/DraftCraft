@@ -201,8 +201,14 @@ pub fn read(bytes: &[u8]) -> Result<(Drawing, Unread)> {
     let (entities, links) = entities::read(&file, &objects, &tables, &block_table, &named, &mut d, &mut unread);
     let others = objects::read(&file, &objects, &tables, &named, &mut d, &mut unread);
     let ordered = blocks::draw_order(&file, &objects, &block_table, &mut d, &mut unread);
-    let done: std::collections::HashSet<u64> =
+    let mut done: std::collections::HashSet<u64> =
         tables.read.iter().chain(&block_table.read).chain(&entities).chain(&others).chain(&ordered).copied().collect();
+    // Image definitions no image uses, which the model keeps beside its images'.
+    let (unused, kept) = objects::unused_images(&named, &done);
+    if !unused.is_empty() {
+        std::sync::Arc::make_mut(&mut d.foreign).unused_images = unused;
+        done.extend(kept);
+    }
     let carried = carry::read(
         &carry::Source { file: &file, objects: &objects, tables: &tables, blocks: &block_table, named: &named, links: &links, root, done: &done },
         &mut d,
@@ -225,6 +231,7 @@ pub fn read(bytes: &[u8]) -> Result<(Drawing, Unread)> {
     #[cfg(feature = "solids")]
     crate::solid_file::recover(&mut d);
     let left: Vec<&draftcraft_dwg::file::ObjectRef> = objects.iter().filter(|o| !done.contains(&o.handle) && !carried.contains(&o.handle)).collect();
+    crate::text_marks::record(&mut d);
     let orphans = orphans(&file, &objects, &left);
     for o in left {
         if orphans.contains(&o.handle) {

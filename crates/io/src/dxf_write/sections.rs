@@ -698,7 +698,7 @@ fn write_style_objects(w: &mut W, plan: &ObjectWritePlan<'_>, mleader_dict: &str
         mleader_style_obj(w, s, h, mleader_dict, byblock_ltype.as_deref(), cx.style(&s.text_style));
     }
     // Multiline styles.
-    w.t.extend(crate::dxf_mline::objects(&cx.mlines, root_dict));
+    w.t.extend(crate::dxf_mline::objects(&cx.mlines, root_dict, &plan.d.header.str("CMLSTYLE", "")));
     // Table styles.
     w.s(0, "DICTIONARY");
     w.s(5, table_style_dict.clone());
@@ -1072,7 +1072,7 @@ pub(super) fn tags_for(d: &Drawing, version: Version, target: Version, frozen_34
     let mut arrow_defs = arrow_block_definitions(d, &every, &user_blocks, &mut w, &mut cx);
     let mut table_defs = table_block_definitions(d, &every, &mut w, &mut cx);
     // Image definitions (IMAGEDEF objects) of raster images anywhere in the drawing.
-    cx.images = crate::dxf_image::plan(every.iter().copied(), || w.h());
+    cx.images = crate::dxf_image::plan(every.iter().copied(), &d.foreign.unused_images, || w.h());
     cx.underlays = crate::dxf_underlay::plan(every.iter().copied(), || w.h());
     cx.mlines = crate::dxf_mline::plan(d, every.iter().copied(), || w.h());
     plan_dimension_associations(d, &all_spaces, &mut w, &mut cx);
@@ -1120,10 +1120,17 @@ pub(super) fn tags_for(d: &Drawing, version: Version, target: Version, frozen_34
     // The annotation scale list: the ACAD_SCALELIST dictionary of SCALE objects.
     let scale_dict = w.h();
     let scales: Vec<(&draftcraft_doc::AnnoScale, String)> = d.scales.iter().filter(|s| s.is_valid()).map(|s| (s, w.h())).collect();
-    // Plot style names used by layers and objects (Normal always), each a placeholder object.
+    // Plot style names (Normal always): the file's, then those layers and objects use, each a
+    // placeholder object.
     let pstyle_dict = w.h();
     let mut pstyle_names: Vec<String> = vec![draftcraft_doc::NORMAL_STYLE.to_string()];
-    let named = d.layers.iter().map(|l| l.plot_style.as_str()).chain(every.iter().map(|e| e.common.plot_style.as_str()));
+    let named = d
+        .foreign
+        .plot_style_names
+        .iter()
+        .map(String::as_str)
+        .chain(d.layers.iter().map(|l| l.plot_style.as_str()))
+        .chain(every.iter().map(|e| e.common.plot_style.as_str()));
     for n in named {
         let n = n.trim();
         let logical = n.is_empty() || n.eq_ignore_ascii_case("bylayer") || n.eq_ignore_ascii_case("byblock");

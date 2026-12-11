@@ -205,7 +205,7 @@ fn cell_style_maps(dwg: &[u8]) -> Vec<Vec<(i32, Value)>> {
         .iter()
         .map(|o| {
             let mut r = file.read_object(o).unwrap();
-            let Some(Ok((NonGraphic::Groups(g), _))) = r.non_graphic(&[]) else { panic!("CELLSTYLEMAP {:X} not decoded", o.handle) };
+            let Some(Ok((NonGraphic::Groups(g), _))) = r.non_graphic(&[], &[]) else { panic!("CELLSTYLEMAP {:X} not decoded", o.handle) };
             g.items
                 .iter()
                 .filter(|(code, _)| !(330..=369).contains(code))
@@ -248,4 +248,36 @@ fn cell_style_map(tags: &[draftcraft_dxf::Tag]) -> Vec<(i32, Value)> {
             (t.code, value)
         })
         .collect()
+}
+
+/// Some programs' 2010 DXF (not AutoCAD's) put the colour `62` (5) of the layout before 2010
+/// ahead of a visual style's edge colour (63). Such a style was left out of every DWG (45 DXF
+/// files of the corpus, 864 visual styles); it is now saved as AutoCAD's own 2010 one.
+#[test]
+fn a_2010_visual_style_with_the_older_colour_group_goes_through_dwg() {
+    let text = String::from_utf8_lossy(DXF[2].2).replace('\r', "");
+    let mut lines: Vec<&str> = text.lines().collect();
+    let mut in_style = false;
+    let mut i = 0;
+    let mut added = 0;
+    while i + 1 < lines.len() {
+        if lines[i].trim() == "0" {
+            in_style = lines[i + 1].trim() == "VISUALSTYLE";
+        }
+        if in_style && lines[i].trim() == "63" {
+            lines.splice(i..i, [" 62", "5"]);
+            added += 1;
+            i += 2;
+        }
+        i += 2;
+    }
+    assert_eq!(added, 24, "the fixture");
+    let src = lines.join("\n");
+    let d = read_dxf(src.as_bytes()).unwrap();
+    for (target, version, reference) in [("2010", Version::R2010, DXF[2].2), ("2018", Version::R2018, DXF[4].2)] {
+        let (dwg, unwritten) = draftcraft_io::write_dwg_own(&d, version).unwrap();
+        assert!(!unwritten.contains_key("VISUALSTYLE"), "{target}: {unwritten:?}");
+        let back = read_dwg_with(&dwg, DwgReader::Direct).unwrap();
+        same(&objects(&back, "VISUALSTYLE"), &objects(&read_dxf(reference).unwrap(), "VISUALSTYLE"), target);
+    }
 }
