@@ -3,7 +3,7 @@
 //! the current multiline style's name as the file spells it, and the spelling of the Continuous
 //! linetype (`CONTINUOUS` in older files). Each used to come back as the default.
 
-use draftcraft_doc::{Drawing, HVal};
+use draftcraft_doc::{Drawing, HVal, Ucs};
 use draftcraft_geom::Vec3;
 use draftcraft_io::{read, read_dxf, write, write_dxf};
 
@@ -79,6 +79,8 @@ fn more_header_settings_survive_dxf_and_dwg() {
     d.header.set_i64("TEXTQLTY", 75);
     d.header.set_i64("TSTACKSIZE", 60);
     d.header.set("PUCSORG", HVal::Point(Vec3::new(10.0, 20.0, 0.0)));
+    d.layouts[0].ucs =
+        Some(Ucs { name: String::new(), origin: Vec3::new(10.0, 20.0, 0.0), x_axis: Vec3::new(1.0, 0.0, 0.0), y_axis: Vec3::new(0.0, 1.0, 0.0) });
     d.header.set("UCSORGTOP", HVal::Point(Vec3::new(0.0, 0.0, 5.0)));
     d.header.set_i64("PUCSORTHOVIEW", 1);
     d.header.set_str("PUCSNAME", "NO SUCH UCS");
@@ -101,4 +103,115 @@ fn more_header_settings_survive_dxf_and_dwg() {
     let back = read_dxf(write_dxf(&dwg).as_bytes()).unwrap();
     assert_eq!(back.header.i64("TEXTQLTY", 0), 75, "DWG, then DXF");
     assert_eq!(back.header.i64("DIMASO", 1), 0, "DWG, then DXF");
+}
+
+fn ucs(name: &str, origin: Vec3, x: Vec3, y: Vec3) -> Ucs {
+    Ucs { name: name.to_string(), origin, x_axis: x, y_axis: y }
+}
+
+fn near(a: Option<&HVal>, b: Vec3) -> bool {
+    matches!(a, Some(HVal::Point(p)) if (*p - b).len() < 1e-9)
+}
+
+/// Paper space's current UCS in the header ($PUCSORG, $PUCSXDIR, $PUCSYDIR, $PUCSNAME) is the
+/// active layout's when saved, not the one read: after a UCS change in the layout, or a change of
+/// active layout, the values read described a UCS that is no longer current. A DWG keeps each
+/// layout's UCS too, so the header and the layouts agree after a round trip.
+#[test]
+fn paper_space_ucs_in_the_header_is_the_active_layouts() {
+    let rotated = ucs("SITE", Vec3::new(5.0, 7.0, 0.0), Vec3::new(0.0, 1.0, 0.0), Vec3::new(-1.0, 0.0, 0.0));
+    let mut d = Drawing::new_metric();
+    d.ucss.push(rotated.clone());
+    // As read: Layout1 was active in SITE; then the user went to World in it.
+    d.header.set("PUCSORG", HVal::Point(rotated.origin));
+    d.header.set("PUCSXDIR", HVal::Point(rotated.x_axis));
+    d.header.set("PUCSYDIR", HVal::Point(rotated.y_axis));
+    d.header.set_str("PUCSNAME", "SITE");
+    d.active_layout = Some("Layout1".to_string());
+    for (how, b) in both(&d) {
+        assert!(near(b.header.get("PUCSORG"), Vec3::ZERO), "{how}: World's origin");
+        assert!(near(b.header.get("PUCSXDIR"), Vec3::new(1.0, 0.0, 0.0)), "{how}");
+        assert_eq!(b.header.str("PUCSNAME", ""), "", "{how}: World is unnamed");
+    }
+    // Layout2, in SITE, made active: the header follows it, and each layout keeps its own UCS.
+    d.layouts[1].ucs = Some(rotated.clone());
+    d.active_layout = Some("Layout2".to_string());
+    for (how, b) in both(&d) {
+        assert!(near(b.header.get("PUCSORG"), rotated.origin), "{how}");
+        assert!(near(b.header.get("PUCSXDIR"), rotated.x_axis), "{how}");
+        assert!(near(b.header.get("PUCSYDIR"), rotated.y_axis), "{how}");
+        assert_eq!(b.header.str("PUCSNAME", ""), "SITE", "{how}");
+        let l2 = b.layouts.iter().find(|l| l.name == "Layout2").and_then(|l| l.ucs.clone());
+        assert_eq!(l2.map(|u| (u.name, u.origin)), Some(("SITE".to_string(), rotated.origin)), "{how}: the layout's UCS");
+        assert!(b.layouts.iter().find(|l| l.name == "Layout1").is_some_and(|l| l.ucs.is_none()), "{how}");
+    }
+    // A layout UCS that is no longer the named one's frame is written unnamed.
+    if let Some(u) = d.layouts[1].ucs.as_mut() {
+        u.origin = Vec3::new(9.0, 9.0, 0.0);
+    }
+    for (how, b) in both(&d) {
+        assert_eq!(b.header.str("PUCSNAME", ""), "", "{how}");
+        assert!(near(b.header.get("PUCSORG"), Vec3::new(9.0, 9.0, 0.0)), "{how}");
+    }
+}
+
+/// $UCSORTHOVIEW and $PUCSORTHOVIEW say the current UCS is an orthographic one (Top, Front...):
+/// kept while it still is, 0 once the UCS has changed.
+#[test]
+fn an_orthographic_ucs_view_is_kept_only_while_it_is_still_true() {
+    let (x, y, z) = (Vec3::new(1.0, 0.0, 0.0), Vec3::new(0.0, 1.0, 0.0), Vec3::new(0.0, 0.0, 1.0));
+    let mut d = Drawing::new_metric();
+    // Model space in Front (X along X, Y along Z), paper space in Top (the World UCS).
+    d.header.set("UCSORG", HVal::Point(Vec3::ZERO));
+    d.header.set("UCSXDIR", HVal::Point(x));
+    d.header.set("UCSYDIR", HVal::Point(z));
+    d.header.set_i64("UCSORTHOVIEW", 3);
+    d.header.set_i64("PUCSORTHOVIEW", 1);
+    d.header.set("PUCSORG", HVal::Point(Vec3::ZERO));
+    for (how, b) in both(&d) {
+        assert_eq!(b.header.i64("UCSORTHOVIEW", -1), 3, "{how}: still Front");
+        assert_eq!(b.header.i64("PUCSORTHOVIEW", -1), 1, "{how}: still Top");
+    }
+    // The user rotates both UCSs: neither is orthographic any more.
+    let tilted = Vec3::new(1.0, 1.0, 0.0);
+    d.header.set("UCSXDIR", HVal::Point(tilted));
+    d.header.set("UCSYDIR", HVal::Point(Vec3::new(-1.0, 1.0, 0.0)));
+    d.layouts[0].ucs = Some(ucs("", Vec3::ZERO, tilted, Vec3::new(-1.0, 1.0, 0.0)));
+    for (how, b) in both(&d) {
+        assert_eq!(b.header.i64("UCSORTHOVIEW", -1), 0, "{how}");
+        assert_eq!(b.header.i64("PUCSORTHOVIEW", -1), 0, "{how}");
+    }
+    // Relative to a base UCS: Top of a base turned 90 degrees is that base's own axes.
+    d.ucss.push(ucs("BASE", Vec3::ZERO, y, Vec3::new(-1.0, 0.0, 0.0)));
+    d.header.set_str("UCSORTHOREF", "BASE");
+    d.header.set_i64("UCSORTHOVIEW", 1);
+    d.header.set("UCSXDIR", HVal::Point(y));
+    d.header.set("UCSYDIR", HVal::Point(Vec3::new(-1.0, 0.0, 0.0)));
+    for (how, b) in both(&d) {
+        assert_eq!(b.header.i64("UCSORTHOVIEW", -1), 1, "{how}");
+        assert_eq!(b.header.str("UCSORTHOREF", ""), "BASE", "{how}: the base goes through DWG as a handle");
+    }
+    // A hostile view number is not one.
+    d.header.set_i64("UCSORTHOVIEW", 99);
+    for (how, b) in both(&d) {
+        assert_eq!(b.header.i64("UCSORTHOVIEW", -1), 0, "{how}");
+    }
+}
+
+/// A drawing started in DraftCraft has no paper space UCS in its header: once a layout has a UCS of
+/// its own, the header says so too, as AutoCAD reads it for the active layout.
+#[test]
+fn a_new_drawings_layout_ucs_reaches_the_header() {
+    let mut d = Drawing::new_metric();
+    assert!(d.header.get("PUCSXDIR").is_none(), "a new drawing has none");
+    // Nothing to say while every layout is in the World UCS: nothing is added.
+    assert!(!write_dxf(&d).contains("$PUCSXDIR"));
+    let turned = ucs("", Vec3::new(2.0, 3.0, 0.0), Vec3::new(0.0, 1.0, 0.0), Vec3::new(-1.0, 0.0, 0.0));
+    d.layouts[0].ucs = Some(turned.clone());
+    d.active_layout = Some(d.layouts[0].name.clone());
+    for (how, b) in both(&d) {
+        assert!(near(b.header.get("PUCSORG"), turned.origin), "{how}");
+        assert!(near(b.header.get("PUCSXDIR"), turned.x_axis), "{how}");
+        assert!(near(b.header.get("PUCSYDIR"), turned.y_axis), "{how}");
+    }
 }
