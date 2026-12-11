@@ -59,7 +59,7 @@ From 2.0.2, **Update Now** in the app's update window downloads the new release 
 top folder is `DraftCraft/`), a copy the setup installed by running
 `draftcraft-windows-{x64,arm64}-setup.exe /passive` once DraftCraft has quit, the AppImage from `draftcraft-linux-{x86_64,aarch64}.AppImage`, each for
 the processor it runs on. Each file is checked
-against `SHA256SUMS.txt`, and the DMG's app must have the bundle id `dev.skryx.draftcraft` and the
+against `SHA256SUMS.txt`, and the DMG's app must have the bundle id `dev.draftcraft.draftcraft` and the
 release's version. Keep those names, that folder and `SHA256SUMS.txt`, or installed copies can no
 longer update themselves (they then offer the release page instead).
 
@@ -73,7 +73,7 @@ and the package manager's record of the installed version right.
 | --- | --- |
 | Windows (MSI) | `DraftCraft.Drawing` ProgId, `OpenWithProgids` of `.dxf`/`.dwg`, `Applications\draftcraft.exe\SupportedTypes`, and `Capabilities` in `RegisteredApplications` (`packaging/windows/draftcraft.wxs`), in the install's own context. It appears in **Open with** and in **Settings › Apps › Default apps**; Windows lets only the user make it the default. The zip registers nothing. |
 | macOS | `CFBundleDocumentTypes` and `UTImportedTypeDeclarations` in `packaging/macos/Info.plist.in`, with `LSHandlerRank` `Alternate`: Finder lists it in **Open With**, and **Get Info › Open with › Change All…** makes it the default. |
-| Linux (`.deb`) | `MimeType=` in `dev.skryx.draftcraft.desktop` and the `image/vnd.dxf`/`image/vnd.dwg` types in `dev.skryx.draftcraft.mime.xml`; the package's scripts refresh the desktop, MIME and icon caches. The AppImage registers nothing. |
+| Linux (`.deb`) | `MimeType=` in `dev.draftcraft.draftcraft.desktop` and the `image/vnd.dxf`/`image/vnd.dwg` types in `dev.draftcraft.draftcraft.mime.xml`; the package's scripts refresh the desktop, MIME and icon caches. The AppImage registers nothing. |
 
 The app opens the files it is given on its command line (`draftcraft [files…]`), which is how Windows
 and Linux hand them over. macOS hands them over as an Apple event instead, which the app does not
