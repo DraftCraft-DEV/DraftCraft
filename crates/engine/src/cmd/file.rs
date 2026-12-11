@@ -1379,16 +1379,24 @@ mod tests {
     #[cfg(feature = "solids")]
     #[test]
     fn save_as_offers_step_and_acis_for_3d_solids() {
+        use draftcraft_doc::EntityKind;
         let mut s = Session::new();
-        s.execute("box", &json!({ "corner1": [0, 0, 0], "corner2": [10, 10], "height": 10 })).unwrap();
+        let r = s.execute("box", &json!({ "corner1": [0, 0, 0], "corner2": [10, 10], "height": 10 })).unwrap();
+        let h = r["handle"].clone();
         let d = s.state().unwrap().drawing().clone();
         assert!(super::has_3d_solids(&d));
         let exts: Vec<&str> = super::save_as_types(&d).into_iter().map(|(_, e)| e).collect();
         assert!(["step", "sab", "sat"].iter().all(|e| exts.contains(e)), "{exts:?}");
         assert_eq!(super::save_as_refusal(&d, "part.step"), None);
-        s.execute("block", &json!({ "name": "B", "base": [0, 0], "all": true })).ok();
-        s.execute("insert", &json!({ "name": "B", "at": [50, 0] })).ok();
-        assert!(super::has_3d_solids(s.state().unwrap().drawing()), "in a block placed in model space");
+        // The box goes into block B (and leaves model space); a reference to B is placed.
+        s.execute("block", &json!({ "name": "B", "base": [0, 0], "handles": [h], "keep": "delete" })).unwrap();
+        s.execute("insert", &json!({ "name": "B", "at": [50, 0] })).unwrap();
+        let d = s.state().unwrap().drawing().clone();
+        assert_eq!(d.model.len(), 1, "model space holds only the reference");
+        assert!(d.model.iter().all(|e| matches!(e.kind, EntityKind::Insert(_))), "no solid left in model space");
+        assert!(super::has_3d_solids(&d), "in a block placed in model space");
+        let exts: Vec<&str> = super::save_as_types(&d).into_iter().map(|(_, e)| e).collect();
+        assert!(["step", "sab", "sat"].iter().all(|e| exts.contains(e)), "{exts:?}");
     }
 
     #[test]

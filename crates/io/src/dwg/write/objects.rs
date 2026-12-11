@@ -738,7 +738,11 @@ fn grouped(cx: &Cx<'_>, r: &Rec<'_>) -> Option<ObjectWriter> {
         if r.kind == "IMAGEDEF_REACTOR" && code == 330 {
             continue;
         }
-        let value = match xr_type(code)? {
+        // A material's self-illumination is a real in an integer group (90), which it shares with
+        // the ambient colour's value: kept as a real, it is not cut to a whole number (the codec
+        // takes a whole number from a real where the colour wants one).
+        let kind = if r.kind == "MATERIAL" && code == 90 { Some(XrType::Real) } else { xr_type(code) };
+        let value = match kind? {
             XrType::Str => XrValue::Str(text(t).to_string()),
             XrType::Point => {
                 let y = tags.get(i).filter(|n| n.code == t.code + 10).map(Tag::f64);
@@ -753,6 +757,9 @@ fn grouped(cx: &Cx<'_>, r: &Rec<'_>) -> Option<ObjectWriter> {
             XrType::Int64 => XrValue::Int64(t.i64()),
             XrType::Bool => XrValue::Bool(t.i64() != 0),
             XrType::Bytes => XrValue::Bytes(bytes_of(text(t))),
+            // A field, and the drawing's list of them, name only the objects the file holds: one
+            // the writer leaves out becomes a null, which the codec leaves out of the list.
+            XrType::Handle if matches!(r.kind, "FIELD" | "FIELDLIST") => XrValue::Handle(Handle(cx.known(hex(text(t))))),
             XrType::Handle => XrValue::Handle(Handle(hex(text(t)))),
         };
         items.push((code, value));

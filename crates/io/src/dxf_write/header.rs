@@ -153,10 +153,12 @@ const KEPT_VARS: &[(&str, i32)] = &[
     ("JOINSTYLE", 280),
     ("EXTNAMES", 290),
     ("REALWORLDSCALE", 290),
-    // Dimension settings that are not a style's (AutoCAD's own and those of earlier versions).
+    // Dimension settings DraftCraft's dimension styles don't hold: AutoCAD's own and those of
+    // earlier versions (DIMASO, DIMSHO), and DIMSTYLE settings the model lacks (DIMUPT, DIMALTTD,
+    // DIMALTTZ, DIMTXTDIRECTION, the sub-unit ones), so they stay as read whatever style is
+    // current. `$DIMSAH` is written with the other `$DIM*` variables, from the current style.
     ("DIMASO", 70),
     ("DIMSHO", 70),
-    ("DIMSAH", 70),
     ("DIMUPT", 70),
     ("DIMALTTD", 70),
     ("DIMALTTZ", 70),
@@ -257,12 +259,32 @@ pub(super) fn model_ucs(d: &Drawing) -> Ucs {
 /// otherwise stay its defaults (0.18 text, 4 decimals) whatever the current style says (#1051).
 /// The header's own values that differ from the style (AutoCAD's style overrides, which
 /// DraftCraft draws new dimensions with too) are written as they are: writing the style's
-/// instead changed the size of every dimension drawn after the save. `$DIMSCALE` is a header
-/// variable of its own.
+/// instead changed the size of every dimension drawn after the save. An override naming a text
+/// style or block the drawing doesn't have (a header left behind by a rename or a deletion) is
+/// not one: the style's own is written. `$DIMSCALE` is a header variable of its own. `$DIMSAH`
+/// follows the arrowheads written, as the DIMSTYLE record's group 173 does.
 fn dim_header_vars(w: &mut W, d: &Drawing) {
     let name = d.header.str("DIMSTYLE", "Standard");
-    let Some(style) = d.dim_styles.iter().find(|s| s.name.eq_ignore_ascii_case(&name)) else { return };
-    let v = serde_json::to_value(style.with_overrides(&d.dim_overrides())).unwrap_or_default();
+    let Some(style) = d.dim_styles.iter().find(|s| s.name.eq_ignore_ascii_case(&name)) else {
+        // No style to follow: `$DIMSAH` as read.
+        if let Some(v) = d.header.get("DIMSAH") {
+            kept_var(w, "DIMSAH", 70, v);
+        }
+        return;
+    };
+    let mut overrides = d.dim_overrides();
+    overrides.retain(|field, value| {
+        let Some(n) = value.as_str() else { return true };
+        match field.as_str() {
+            "textStyle" => d.text_style(n).is_some(),
+            "arrowBlock" | "arrowBlock1" | "arrowBlock2" | "leaderArrowBlock" => {
+                n.trim().is_empty() || dxf_ext::arrow_block_name(n).is_some() || d.block(n.trim()).is_some()
+            }
+            _ => true,
+        }
+    });
+    let effective = style.with_overrides(&overrides);
+    let v = serde_json::to_value(&effective).unwrap_or_default();
     let none = |_: &str| None;
     for (var, field) in draftcraft_doc::DIMVARS {
         if *var == "DIMSCALE" {
@@ -314,6 +336,9 @@ fn dim_header_vars(w: &mut W, d: &Drawing) {
             },
         }
     }
+    let separate = !effective.arrow_block1.trim().is_empty() || !effective.arrow_block2.trim().is_empty();
+    w.s(9, "$DIMSAH");
+    w.i(70, i64::from(separate));
 }
 
 pub(super) fn header_vars(w: &mut W, d: &Drawing) {
