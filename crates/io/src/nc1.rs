@@ -146,13 +146,74 @@ pub fn write(d: &Drawing) -> Result<Vec<u8>> {
     let m = member(&part, None, None).map_err(IoError::Format)?;
     let mut fresh = Drawing::new_metric();
     build(&mut fresh, &m);
-    let same = fresh.model.len() == d.model.len() && fresh.model.iter().zip(d.model.iter()).all(|(a, b)| a.kind == b.kind);
+    let same = fresh.model.len() == d.model.len() && fresh.model.iter().zip(d.model.iter()).all(|(a, b)| same_geometry(&a.kind, &b.kind));
     if !same {
         return Err(IoError::Format(
             "NC1: the part was edited after it was opened, and saving an edited part as NC1 isn't available yet; NC1OUT writes a plate from its outline".to_string(),
         ));
     }
     Ok(bytes)
+}
+
+/// Whether two entities are the same geometry, to within what a DWG or DXF round trip changes:
+/// a solid's body is stored again in another encoding and its look worked out again, so a solid
+/// is compared by its placement, face and edge counts, volume and the corners of its look; other
+/// entities by their numbers, each to within a millionth of its size.
+fn same_geometry(a: &EntityKind, b: &EntityKind) -> bool {
+    match (a, b) {
+        (EntityKind::Solid3d(x), EntityKind::Solid3d(y)) => {
+            let corners = |s: &draftcraft_doc::Solid3d| {
+                let mut lo = [f64::INFINITY; 3];
+                let mut hi = [f64::NEG_INFINITY; 3];
+                for p in &s.look.positions {
+                    let w = s.world(*p);
+                    for (i, v) in [w.x, w.y, w.z].into_iter().enumerate() {
+                        if let (Some(l), Some(h)) = (lo.get_mut(i), hi.get_mut(i)) {
+                            *l = l.min(v);
+                            *h = h.max(v);
+                        }
+                    }
+                }
+                lo.into_iter().chain(hi).collect::<Vec<f64>>()
+            };
+            x.faces == y.faces
+                && x.edges == y.edges
+                && close(x.volume, y.volume)
+                && numbers_close(&format!("{:?}", x.placement), &format!("{:?}", y.placement))
+                && corners(x).iter().zip(corners(y).iter()).all(|(p, q)| close(*p, *q) || (!p.is_finite() && !q.is_finite()))
+        }
+        _ => std::mem::discriminant(a) == std::mem::discriminant(b) && numbers_close(&format!("{a:?}"), &format!("{b:?}")),
+    }
+}
+
+/// Whether two numbers agree to within a millionth of their size (at least of 1).
+fn close(a: f64, b: f64) -> bool {
+    (a - b).abs() <= 1e-6 * a.abs().max(b.abs()).max(1.0)
+}
+
+/// Whether two debug texts are the same but for numbers that are [`close`].
+fn numbers_close(a: &str, b: &str) -> bool {
+    fn split(s: &str) -> Vec<&str> {
+        let mut out = Vec::new();
+        let mut start = 0;
+        let mut in_num = false;
+        for (i, c) in s.char_indices() {
+            let num = c.is_ascii_digit() || matches!(c, '.' | '-' | 'e' | 'E' | '+') && in_num || (c == '-' && !in_num);
+            if num != in_num {
+                if let Some(t) = s.get(start..i) {
+                    out.push(t);
+                }
+                start = i;
+                in_num = num;
+            }
+        }
+        if let Some(t) = s.get(start..) {
+            out.push(t);
+        }
+        out
+    }
+    let (x, y) = (split(a), split(b));
+    x.len() == y.len() && x.iter().zip(&y).all(|(p, q)| p == q || matches!((p.parse::<f64>(), q.parse::<f64>()), (Ok(m), Ok(n)) if close(m, n)))
 }
 
 /// Most entities a flat drawing of a member makes.
