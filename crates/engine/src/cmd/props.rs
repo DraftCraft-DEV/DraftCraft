@@ -993,8 +993,12 @@ fn run_style_rename(s: &mut Session, p: &Value) -> Result<Value> {
             *n = to.clone();
         }
     };
-    if d.header.str("TEXTSTYLE", "Standard").eq_ignore_ascii_case(&from) {
-        d.header.set_str("TEXTSTYLE", &to);
+    // The current text style, and the current dimension text style (a header left naming the
+    // old style would be saved as an override to a style the drawing no longer has).
+    for var in ["TEXTSTYLE", "DIMTXSTY"] {
+        if d.header.str(var, "").eq_ignore_ascii_case(&from) {
+            d.header.set_str(var, &to);
+        }
     }
     d.dim_styles.iter_mut().for_each(|x| fix(&mut x.text_style));
     d.mleader_styles.iter_mut().for_each(|x| fix(&mut x.text_style));

@@ -300,6 +300,10 @@ impl<'o> Out<'o> {
 pub const VOLATILE_HEADER: &[&str] =
     &["HANDSEED", "TDCREATE", "TDUCREATE", "TDUPDATE", "TDUUPDATE", "TDINDWG", "TDUSRTIMER", "VERSIONGUID", "FINGERPRINTGUID"];
 
+/// Header variables that hold an object's handle rather than a name (as the DWG reader and
+/// writer keep them): compared through the handles kept objects were saved under.
+const HANDLE_HEADER: &[&str] = &["CMATERIAL", "INTERFEREOBJVS", "INTERFEREVPVS", "DRAGVS"];
+
 /// Compare `before` (the drawing as first opened) with `after` (the same drawing saved and
 /// reopened). Differences are reported as what `after` lost, gained or changed.
 pub fn compare(before: &Drawing, after: &Drawing, opts: &Options) -> Comparison {
@@ -1152,10 +1156,11 @@ fn compare_header(a: &Drawing, b: &Drawing, out: &mut Out) {
         }
         let place = format!("${k}");
         // A variable naming a kept object by handle: the handle that object was saved under.
+        // Only the variables that hold a handle; the others hold names, which may look like one.
         let moved = |v: &draftcraft_doc::HVal| {
             v.as_str().and_then(|s| Handle::parse_hex(s.trim())).and_then(|h| out.moved.get(&h)).map(|h| draftcraft_doc::HVal::Str(h.hex()))
         };
-        let va = &moved(va).unwrap_or_else(|| va.clone());
+        let va = &HANDLE_HEADER.contains(&k.as_str()).then(|| moved(va)).flatten().unwrap_or_else(|| va.clone());
         match b.header.vars.get(k) {
             None => out.push(Category::Header, Change::Lost, place, va.display()),
             Some(vb) => {
@@ -1175,3 +1180,37 @@ fn compare_header(a: &Drawing, b: &Drawing, out: &mut Out) {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod header_handle_tests {
+    use super::*;
+
+    /// Header changes `compare_header` reports when the kept object 1A3 was saved as 2F0.
+    fn header_changes(a: &Drawing, b: &Drawing) -> Vec<Difference> {
+        let opts = Options::default();
+        let mut out = Out::new(&opts);
+        out.moved.insert(Handle(0x1A3), Handle(0x2F0));
+        compare_header(a, b, &mut out);
+        out.cmp.differences.into_iter().filter(|d| d.category == Category::Header).collect()
+    }
+
+    #[test]
+    fn a_name_that_looks_like_a_moved_handle_is_not_changed() {
+        let mut a = Drawing::new_imperial();
+        a.header.set_str("CLAYER", "1A3");
+        a.header.set_str("TEXTSTYLE", "1A3");
+        let b = a.clone();
+        let c = header_changes(&a, &b);
+        assert!(c.is_empty(), "{c:#?}");
+    }
+
+    #[test]
+    fn a_handle_variable_follows_the_moved_object() {
+        let mut a = Drawing::new_imperial();
+        a.header.set_str("CMATERIAL", "1A3");
+        let mut b = a.clone();
+        b.header.set_str("CMATERIAL", "2F0");
+        let c = header_changes(&a, &b);
+        assert!(c.is_empty(), "{c:#?}");
+    }
+}

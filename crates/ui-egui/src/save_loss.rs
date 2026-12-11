@@ -11,7 +11,7 @@
 use std::collections::BTreeMap;
 
 use egui::{RichText, vec2};
-use serde_json::{Value, json};
+use serde_json::json;
 
 use draftcraft_engine::autosave::isavebak;
 use draftcraft_engine::cmd::file::{backup_path, loss_on_save, save_keeps_current};
@@ -91,7 +91,9 @@ impl CadApp {
             (Choice::Cancel, _) | (_, None) => self.session.echo(crate::tf!("Save cancelled: {path} was not changed.", path = loss.path)),
             (Choice::SaveAs, Some(i)) => {
                 self.activate_doc(i);
-                let _ = self.run("ui.saveas", Value::Null);
+                // The warning says DXF keeps what this save would remove, so Save As suggests a
+                // DXF name with the DXF type first, whatever the default save format is.
+                let _ = self.run("ui.saveas", json!({ "format": crate::SaveFormat::Dxf.as_str() }));
             }
             (Choice::SaveAnyway, Some(i)) => {
                 self.activate_doc(i);
@@ -179,5 +181,57 @@ pub fn refused(app: &mut CadApp, ctx: &egui::Context) {
     if close {
         app.save_refused = None;
         ctx.request_repaint();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::cell::RefCell;
+    use std::collections::BTreeMap;
+    use std::rc::Rc;
+
+    use draftcraft_engine::Session;
+
+    use super::{Accepted, Choice, Pending};
+    use crate::{CadApp, SaveFormat, Services};
+
+    type Offered = Rc<RefCell<Vec<(String, Vec<&'static str>)>>>;
+
+    /// An app whose Save As dialog records the suggested name and the offered types, then cancels.
+    fn app_with_save_as_picker() -> (CadApp, Offered) {
+        let offered: Offered = Rc::new(RefCell::new(Vec::new()));
+        let log = Rc::clone(&offered);
+        let pick = move |name: &str, types: &[(&'static str, &'static str)]| {
+            log.borrow_mut().push((name.to_string(), types.iter().map(|(_, e)| *e).collect()));
+            None
+        };
+        (CadApp::new(Session::new(), Services { pick_save_as: Some(Box::new(pick)), ..Services::default() }), offered)
+    }
+
+    /// The warning's Save As... offers DXF, the format it says keeps the objects, even when the
+    /// default save format is DWG; Save As from the menu still suggests the default format.
+    #[test]
+    fn save_as_from_the_warning_suggests_dxf() {
+        let (mut app, offered) = app_with_save_as_picker();
+        app.ui.save_format = SaveFormat::Dwg;
+        let uid = app.session.state().unwrap().uid;
+        let lost = BTreeMap::from([("MLINE".to_string(), 2)]);
+        app.save_loss = Some(Pending { loss: Accepted { uid, path: "plan.dwg".into(), lost } });
+        app.answer_save_loss(Choice::SaveAs);
+        assert!(app.save_loss.is_none());
+        {
+            let offered = offered.borrow();
+            let (name, types) = offered.first().expect("the Save As dialog opened");
+            assert!(name.ends_with(".dxf"), "{name}");
+            assert_eq!(types.first(), Some(&"dxf"), "{types:?}");
+            assert!(types.contains(&"dwg"), "DWG is still offered: {types:?}");
+        }
+        assert!(app.save_loss_accepted.is_none(), "Save As agrees to nothing");
+
+        app.run("ui.saveas", serde_json::Value::Null).unwrap();
+        let offered = offered.borrow();
+        let (name, types) = offered.get(1).expect("the Save As dialog opened again");
+        assert!(name.ends_with(".dwg"), "{name}");
+        assert_eq!(types.first(), Some(&"dwg"), "{types:?}");
     }
 }

@@ -579,7 +579,7 @@ fn run_ui_command_inner(app: &mut CadApp, id: &str, params: &Value) -> Option<Re
             }
             Ok(Value::Null)
         }
-        "ui.saveas" | "saveas" if no_path => return user_saveas(app),
+        "ui.saveas" | "saveas" if no_path => return user_saveas(app, params),
         "qsave" if no_path => return user_qsave(app),
         // EXPORTPDF from the menu or typed: ask where to save the PDF (PLOT and PRINT open the Plot
         // dialog, `managers::route`). JSON calls (scripts, control channel, MCP) always carry
@@ -739,11 +739,14 @@ fn run_ui_command_inner(app: &mut CadApp, id: &str, params: &Value) -> Option<Re
 /// in the default save version; one opened from a file keeps that file's version.
 /// Save As from the menu or typed: the file dialog with the types this drawing can be saved as,
 /// then SAVEAS. A refusal is shown in a message box ([`crate::save_loss::refused`]) as well as on
-/// the command line.
-fn user_saveas(app: &mut CadApp) -> Option<Result<Value, String>> {
+/// the command line. `params` may carry `format` ("dxf" or "dwg"), which the dialog suggests in
+/// place of the default save format: the save-loss warning's Save As... asks for DXF, the format
+/// it says keeps what the save would remove.
+fn user_saveas(app: &mut CadApp, params: &Value) -> Option<Result<Value, String>> {
+    let format = params.get("format").and_then(Value::as_str).and_then(crate::SaveFormat::parse).unwrap_or(app.ui.save_format);
     let title = app.session.state().map(|s| s.title.clone()).ok();
-    let name = app.ui.save_format.suggested_name(title.as_deref());
     let types = app.session.state().map(|st| draftcraft_engine::cmd::file::save_as_types(st.drawing())).unwrap_or_default();
+    let (name, types) = save_as_offer(format, title.as_deref(), types);
     let picked = match (&app.services.pick_save_as, &app.services.pick_save) {
         (Some(f), _) => f(&name, &types),
         (None, Some(f)) => f(&name),
@@ -755,6 +758,20 @@ fn user_saveas(app: &mut CadApp) -> Option<Result<Value, String>> {
         app.save_refused = Some(e.strip_prefix("invalid parameters for `saveas`: ").unwrap_or(e).to_string());
     }
     Some(r)
+}
+
+/// What the Save As dialog offers for `format`: the suggested name and the file types, with
+/// `format`'s type moved first (the dialog's selected filter); the others keep their order.
+fn save_as_offer(
+    format: crate::SaveFormat,
+    title: Option<&str>,
+    mut types: Vec<(&'static str, &'static str)>,
+) -> (String, Vec<(&'static str, &'static str)>) {
+    if let Some(i) = types.iter().position(|(_, e)| e.eq_ignore_ascii_case(format.as_str())) {
+        let t = types.remove(i);
+        types.insert(0, t);
+    }
+    (format.suggested_name(title), types)
 }
 
 fn saveas_params(ui: &crate::UiState, session: &draftcraft_engine::Session, path: &str) -> Value {
@@ -1232,6 +1249,22 @@ mod tests {
             }
         }
         Some(egui::KeyboardShortcut::new(m, egui::Key::from_name(key)?))
+    }
+
+    /// Save As puts the asked-for format's type first and names the file in it; the rest keep
+    /// their order.
+    #[test]
+    fn save_as_offer_puts_the_asked_for_format_first() {
+        use crate::SaveFormat;
+        let types = vec![("Drawing (DWG)", "dwg"), ("Drawing (DXF)", "dxf"), ("SVG", "svg")];
+        let (name, offered) = super::save_as_offer(SaveFormat::Dxf, Some("plan.dwg"), types.clone());
+        assert_eq!(name, "plan.dxf");
+        assert_eq!(offered, vec![("Drawing (DXF)", "dxf"), ("Drawing (DWG)", "dwg"), ("SVG", "svg")]);
+        let (name, offered) = super::save_as_offer(SaveFormat::Dwg, Some("plan.dxf"), types.clone());
+        assert_eq!(name, "plan.dwg");
+        assert_eq!(offered, types);
+        let (_, offered) = super::save_as_offer(SaveFormat::Dxf, None, vec![("PNG", "png")]);
+        assert_eq!(offered, vec![("PNG", "png")], "a format not offered changes nothing");
     }
 
     #[test]
