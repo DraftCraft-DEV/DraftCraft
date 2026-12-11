@@ -18,7 +18,7 @@ How to write it (see AGENTS.md):
 - DWG files from AutoCAD Release 11 and 12 open, with their layers, linetypes, text styles, blocks, lines, arcs, circles, text, attributes, polylines, solids, block references, dimensions and extended data; their drawing settings take DraftCraft's defaults, and the note on opening names anything left out.
 
 ### Improved
-- Drawings are saved as DWG by default; Options ▸ Open and Save or File ▸ Default Save Format switches back to DXF.
+- Drawings are saved as DWG by default, also for those updating from an earlier version; Options ▸ Open and Save or File ▸ Default Save Format switches back to DXF, and that choice is kept.
 
 ### Fixed
 - DWG files from AutoCAD Release 11 and 12 open with their linetypes' real dash patterns; every linetype read with twelve wrong dashes before.

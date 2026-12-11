@@ -98,6 +98,10 @@ pub use control::{ControlRequest, ControlResponse, PendingReply};
 /// The host storage key for [`CadApp::prefs_json`].
 pub const PREFS_KEY: &str = "draftcraft.prefs";
 
+/// Marks stored settings whose `saveFormat` is the user's own. Settings without it come from builds
+/// that stored the old DXF default for everyone, and get DWG once ([`CadApp::load_prefs`]).
+const SAVE_FORMAT_SET: u64 = 2;
+
 /// How many recently opened drawings are kept (AutoCAD's default for its file history).
 pub const RECENT_FILES: usize = 9;
 
@@ -622,6 +626,7 @@ impl CadApp {
             "interfaceLanguage": self.ui.interface_language.code(),
             "interfaceFallback": self.ui.interface_fallback,
             "saveFormat": self.ui.save_format.as_str(),
+            "saveFormatSet": SAVE_FORMAT_SET,
             "saveVersion": self.ui.save_version,
             "quickcalc": self.quickcalc.prefs(),
             "toolPalettes": self.side_palettes.tool_palettes.prefs(),
@@ -680,7 +685,11 @@ impl CadApp {
                 }
             }
         }
-        if let Some(f) = v.get("saveFormat").and_then(Value::as_str).and_then(SaveFormat::parse) {
+        // Settings written before DWG became the default stored DXF for everyone, chosen or not, so
+        // they switch to DWG once; from then on the stored format is the user's own.
+        if let Some(f) = v.get("saveFormat").and_then(Value::as_str).and_then(SaveFormat::parse)
+            && v.get("saveFormatSet").and_then(Value::as_u64).is_some_and(|n| n >= SAVE_FORMAT_SET)
+        {
             self.ui.save_format = f;
         }
         if let Some(v) = v.get("saveVersion").and_then(Value::as_str).and_then(SaveVersion::parse) {
@@ -1445,6 +1454,18 @@ mod tests {
         let mut c = app();
         c.load_prefs("{}");
         assert_eq!(c.ui.save_format, SaveFormat::Dwg);
+        // Settings from before DWG was the default stored DXF for everyone: they switch to DWG once,
+        // and a later choice of DXF is kept from then on.
+        let mut d = app();
+        d.load_prefs(r#"{"saveFormat": "dxf", "saveVersion": "2018"}"#);
+        assert_eq!(d.ui.save_format, SaveFormat::Dwg, "an upgrade switches to DWG once");
+        d.start("ui.saveformat.dxf");
+        let mut e = app();
+        e.load_prefs(&d.prefs_json());
+        assert_eq!(e.ui.save_format, SaveFormat::Dxf, "the user's own choice after the switch is kept");
+        let mut f = app();
+        f.load_prefs(&e.prefs_json());
+        assert_eq!(f.ui.save_format, SaveFormat::Dxf, "and on every start after that");
         // Untitled drawings get the format's extension, and so do opened drawings (#2199).
         assert_eq!(SaveFormat::Dwg.suggested_name(Some("Drawing1")), "Drawing1.dwg");
         assert_eq!(SaveFormat::Dxf.suggested_name(Some("Drawing1")), "Drawing1.dxf");
