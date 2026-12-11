@@ -61,15 +61,14 @@ itself so it survives saving as DWG and DXF and other programs (SteelCraft) can 
 Each step lands with its tests and a CHANGELOG line. Hostile input rules hold throughout: part data
 read from a DWG or DXF is checked like any file data.
 
-## Decisions for the owner
+## Decisions (owner, 2026-12-11)
 
-- **Where part data lives:** XDATA on the entity (proposed: travels with it in DWG and DXF, simple), or
-  an object the entity points to (more room, more machinery).
-- **The layer map's defaults:** which layer names mean holes, markings, scribing, and whether an
-  opened NC1 file creates those layers.
-- **Profiles in the first release of `NC1`,** or plates first (steps 1–4) and profiles (5) after.
-- **Edited parts:** when an opened part is edited, whether Save As `.nc1` writes the edited geometry
-  (step 4 for plates) or refuses until step 4/5 covers that kind of part.
+- **Part data lives in XDATA** on the part's entities, so it travels with them in DWG and DXF.
+- **Layer map:** default layer names (`NC1-OUTLINE`, `NC1-HOLES`, `NC1-MARK`, `NC1-SCRIBE`), editable
+  in the CAM options; an opened NC1 file puts its features on those layers.
+- **Plates first:** steps 1–4 make the first release; profiles (step 5) follow as their own step.
+- **Edited parts:** Save As `.nc1` keeps the header and part data and rebuilds the outline and holes
+  from the edited geometry.
 
 ## Out of scope here
 
