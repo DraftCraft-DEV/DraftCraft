@@ -11,7 +11,9 @@ The code is in three places:
   what can't be carried over); and a whole member (`member`), a rolled profile built as the plates of
   its faces.
 - `crates/io/src/nc1.rs`: OPEN and IMPORT (one 3D solid with the `solids` feature, else each face drawn
-  flat), and `write_plate` for NC1OUT.
+  flat), `write_plate` for NC1OUT, and Save As `.nc1`: the opened file's text is kept as xdata
+  (`DRAFTCRAFT_NC1`: the form `NC1 1`, CR LF and final line end flags, one string a line) on the part's
+  first entity and written back while the drawing is unedited.
 - `crates/engine/src/cmd/exchange.rs`: NC1OUT, and IMPORT bringing a part's millimetres to the drawing's
   units.
 

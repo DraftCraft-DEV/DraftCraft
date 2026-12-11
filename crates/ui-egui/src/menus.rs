@@ -579,14 +579,7 @@ fn run_ui_command_inner(app: &mut CadApp, id: &str, params: &Value) -> Option<Re
             }
             Ok(Value::Null)
         }
-        "ui.saveas" | "saveas" if no_path => {
-            let title = app.session.state().map(|s| s.title.clone()).ok();
-            let name = app.ui.save_format.suggested_name(title.as_deref());
-            if let Some(p) = app.services.pick_save.as_ref().and_then(|f| f(&name)) {
-                return Some(app.session.execute("saveas", &saveas_params(&app.ui, &app.session, &p)).map_err(|e| e.to_string()));
-            }
-            Ok(Value::Null)
-        }
+        "ui.saveas" | "saveas" if no_path => return user_saveas(app),
         "qsave" if no_path => return user_qsave(app),
         // EXPORTPDF from the menu or typed: ask where to save the PDF (PLOT and PRINT open the Plot
         // dialog, `managers::route`). JSON calls (scripts, control channel, MCP) always carry
@@ -744,6 +737,26 @@ fn run_ui_command_inner(app: &mut CadApp, id: &str, params: &Value) -> Option<Re
 
 /// SAVEAS parameters for a path picked in the Save dialog: a drawing that has no file yet is saved
 /// in the default save version; one opened from a file keeps that file's version.
+/// Save As from the menu or typed: the file dialog with the types this drawing can be saved as,
+/// then SAVEAS. A refusal is shown in a message box ([`crate::save_loss::refused`]) as well as on
+/// the command line.
+fn user_saveas(app: &mut CadApp) -> Option<Result<Value, String>> {
+    let title = app.session.state().map(|s| s.title.clone()).ok();
+    let name = app.ui.save_format.suggested_name(title.as_deref());
+    let types = app.session.state().map(|st| draftcraft_engine::cmd::file::save_as_types(st.drawing())).unwrap_or_default();
+    let picked = match (&app.services.pick_save_as, &app.services.pick_save) {
+        (Some(f), _) => f(&name, &types),
+        (None, Some(f)) => f(&name),
+        (None, None) => None,
+    };
+    let Some(p) = picked else { return Some(Ok(Value::Null)) };
+    let r = app.session.execute("saveas", &saveas_params(&app.ui, &app.session, &p)).map_err(|e| e.to_string());
+    if let Err(e) = &r {
+        app.save_refused = Some(e.strip_prefix("invalid parameters for `saveas`: ").unwrap_or(e).to_string());
+    }
+    Some(r)
+}
+
 fn saveas_params(ui: &crate::UiState, session: &draftcraft_engine::Session, path: &str) -> Value {
     let untitled = session.state().is_ok_and(|s| s.path.is_none());
     match crate::SaveVersion::parse(&ui.save_version) {

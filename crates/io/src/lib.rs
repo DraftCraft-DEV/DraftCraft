@@ -305,6 +305,10 @@ pub fn write_framed(d: &Drawing, name: impl AsRef<Path>, window: Option<Bounds2>
     if acis_file::is_acis_name(&name.to_string_lossy()) {
         return acis_file::write(d, acis_file::is_sab_name(&name.to_string_lossy()));
     }
+    // A steel part opened from an NC1 file, written back.
+    if draftcraft_dstv::is_nc1_name(&name.to_string_lossy()) {
+        return nc1::write(d);
+    }
     // A drawing template (.dwt) is DWG content.
     let format = Format::from_path(name);
     if format == Some(Format::Dwt) {
