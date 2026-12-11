@@ -193,6 +193,18 @@ fn services() -> Services {
                 .save_file()
                 .map(|p| p.to_string_lossy().to_string())
         })),
+        // Save As: the types this drawing can be saved as, the suggested name's first (see
+        // `filters_for_save` for why the order matters).
+        pick_save_as: Some(Box::new(|name: &str, types: &[(&'static str, &'static str)]| {
+            let lower = name.to_ascii_lowercase();
+            let mut types = types.to_vec();
+            types.sort_by_key(|(_, ext)| !lower.ends_with(&format!(".{ext}")));
+            types
+                .iter()
+                .fold(rfd::FileDialog::new().set_file_name(name), |d, (label, ext)| d.add_filter(i18n::t(label), &[*ext]))
+                .save_file()
+                .map(|p| p.to_string_lossy().to_string())
+        })),
         // APPLOAD: AutoLISP routines only, starting where the last one was loaded from.
         pick_lisp: Some(Box::new(|dir: &str| {
             let dialog = rfd::FileDialog::new().add_filter(i18n::t("AutoLISP (LSP)"), &["lsp"]).add_filter(i18n::t("All files"), &["*"]);

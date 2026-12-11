@@ -582,8 +582,18 @@ fn run_ui_command_inner(app: &mut CadApp, id: &str, params: &Value) -> Option<Re
         "ui.saveas" | "saveas" if no_path => {
             let title = app.session.state().map(|s| s.title.clone()).ok();
             let name = app.ui.save_format.suggested_name(title.as_deref());
-            if let Some(p) = app.services.pick_save.as_ref().and_then(|f| f(&name)) {
-                return Some(app.session.execute("saveas", &saveas_params(&app.ui, &app.session, &p)).map_err(|e| e.to_string()));
+            let types = app.session.state().map(|st| draftcraft_engine::cmd::file::save_as_types(st.drawing())).unwrap_or_default();
+            let picked = match (&app.services.pick_save_as, &app.services.pick_save) {
+                (Some(f), _) => f(&name, &types),
+                (None, Some(f)) => f(&name),
+                (None, None) => None,
+            };
+            if let Some(p) = picked {
+                let r = app.session.execute("saveas", &saveas_params(&app.ui, &app.session, &p)).map_err(|e| e.to_string());
+                if let Err(e) = &r {
+                    app.save_refused = Some(e.strip_prefix("invalid parameters for `saveas`: ").unwrap_or(e).to_string());
+                }
+                return Some(r);
             }
             Ok(Value::Null)
         }
