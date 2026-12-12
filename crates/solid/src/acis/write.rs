@@ -15,7 +15,7 @@
 //! | EDGE_CURVE | edge, its parameters those of its vertices on its curve |
 //! | VERTEX_POINT | vertex and point |
 //! | LINE, CIRCLE, ELLIPSE | straight-curve, ellipse-curve |
-//! | B_SPLINE_CURVE | intcurve-curve holding an `exactcur` |
+//! | B_SPLINE_CURVE | intcurve-curve holding an `exactcur`; straight- or ellipse-curve when it is a line or an ellipse (`exact.rs`) |
 //! | PLANE, CYLINDRICAL_ and CONICAL_SURFACE, SPHERICAL_, TOROIDAL_SURFACE | plane-, cone-, sphere-, torus-surface |
 //! | B_SPLINE_SURFACE | spline-surface holding an `exactsur` |
 //! | PCURVE of a SURFACE_CURVE or SEAM_CURVE, on a B-spline face | pcurve holding an `exppc` |
@@ -91,7 +91,7 @@ pub(super) enum ACurve {
 }
 
 impl ACurve {
-    fn param(&self, p: P3) -> f64 {
+    pub(super) fn param(&self, p: P3) -> f64 {
         match self {
             ACurve::Straight { root, dir } => dot(sub(p, *root), *dir),
             ACurve::Ellipse { center, normal, major, ratio } => {
@@ -288,7 +288,8 @@ fn curve(c: &Curve) -> Result<ACurve> {
         }
         Curve::SurfaceCurve { curve_3d, .. } => curve(curve_3d),
         Curve::Trimmed { basis, .. } => curve(basis),
-        Curve::BSpline(b) => spline_curve(b),
+        // A B-spline that is a line or an ellipse is written as one (`exact.rs`).
+        Curve::BSpline(b) => spline_curve(b).map(|s| super::exact::exact(b).unwrap_or(s)),
         _ => Err(err("an edge curve ACIS has no exact form for here")),
     }
 }
@@ -810,6 +811,27 @@ impl Model {
         Some(if u.reversed { (e.end, e.start) } else { (e.start, e.end) })
     }
 
+    /// `uses` chained into closed loops, each use's end the next one's start; `None` where they
+    /// don't all close up.
+    fn chained(&self, uses: &[Use]) -> Option<Vec<Vec<Use>>> {
+        let mut left: Vec<Use> = uses.to_vec();
+        let mut out = Vec::new();
+        while let Some(first) = left.first().copied() {
+            left.remove(0);
+            let start = self.ends(first)?.0;
+            let mut at = self.ends(first)?.1;
+            let mut current = vec![first];
+            while at != start {
+                let i = left.iter().position(|u| self.ends(*u).is_some_and(|e| e.0 == at))?;
+                let u = left.remove(i);
+                at = self.ends(u)?.1;
+                current.push(u);
+            }
+            out.push(current);
+        }
+        (!out.is_empty()).then_some(out)
+    }
+
     /// A face's loops without the seams STEP needs and ACIS doesn't: the edges one face uses
     /// twice, the rest of each loop split where it closes. A loop that doesn't close without its
     /// seams keeps them.
@@ -825,27 +847,11 @@ impl Model {
                 out.push(l);
                 continue;
             }
-            let mut split: Vec<Vec<Use>> = Vec::new();
-            let mut current: Vec<Use> = Vec::new();
-            let mut closes = true;
-            for (i, u) in kept.iter().enumerate() {
-                if let (Some(prev), Some(here)) = (current.last().and_then(|p| self.ends(*p)), self.ends(*u))
-                    && prev.1 != here.0
-                {
-                    closes = false;
-                }
-                current.push(*u);
-                let first = current.first().and_then(|f| self.ends(*f)).map(|e| e.0);
-                if first.is_some() && first == self.ends(*u).map(|e| e.1) {
-                    split.push(std::mem::take(&mut current));
-                } else if i + 1 == kept.len() {
-                    closes = false;
-                }
-            }
-            if closes && current.is_empty() {
-                out.extend(split);
-            } else {
-                out.push(l);
+            // The rest chained end to start into closed loops, in whatever order the seams left
+            // them (a seam can run between two holes and back).
+            match self.chained(&kept) {
+                Some(split) => out.extend(split),
+                None => out.push(l),
             }
         }
         out

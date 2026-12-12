@@ -912,13 +912,16 @@ const TABS: &[RibbonTab] = &[
     },
     RibbonTab {
         name: "Add-ins",
-        panels: &[RibbonPanel {
-            title: "Applications",
-            cols: &[
-                Large(b(Icon::Open, "appload", "Load Application")),
-                Small(&[b(Icon::Text, "script", "Run Script"), b(Icon::Text, "lisp", "AutoLISP")]),
-            ],
-        }],
+        panels: &[
+            RibbonPanel {
+                title: "Applications",
+                cols: &[
+                    Large(b(Icon::Open, "appload", "Load Application")),
+                    Small(&[b(Icon::Text, "script", "Run Script"), b(Icon::Text, "lisp", "AutoLISP")]),
+                ],
+            },
+            RibbonPanel { title: "AI", cols: &[Large(b(Icon::Agents, "ui.dialog.agents", "Connect AI"))] },
+        ],
     },
     RibbonTab {
         name: "Collaborate",

@@ -42,7 +42,7 @@ fn yes() -> bool {
 mod region;
 pub use region::*;
 mod solid3d;
-pub use solid3d::{Solid3d, SolidLook};
+pub use solid3d::{SOLID_MAX_COORD, SOLID_MIN_SIZE, Solid3d, SolidLook};
 
 mod block;
 mod common;

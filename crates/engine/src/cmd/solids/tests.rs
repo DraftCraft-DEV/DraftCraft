@@ -779,3 +779,28 @@ fn the_gizmo_sits_in_the_middle_of_what_is_selected_in_space() {
     assert!(s.middle3d(&[]).is_none());
     assert!(s.middle3d(&[Handle(0xFFFF_FFF0)]).is_none());
 }
+
+#[test]
+/// The 3D stress test scaled a 20-unit solid by 1e-9 and by 1e9 with 3DSCALE: the solid left the
+/// sizes the kernel and the files work in, and the one shrunk to 2e-8 came back from DWG and DXF
+/// as a mesh. Such an edit is refused before anything changes; one within the limits still runs,
+/// and a solid already outside them can still be brought back.
+fn transforms_keep_solids_within_the_sizes_they_can_be_saved_at() {
+    let mut s = Session::new();
+    let b = h(&s.execute("box", &json!({"corner1": [0, 0], "corner2": [20, 20], "height": 20})).unwrap());
+    for (cmd, p) in [
+        ("3dscale", json!({"handles": [b], "base": [0, 0, 0], "factor": 1e-9})),
+        ("3dscale", json!({"handles": [b], "base": [0, 0, 0], "factor": 1e9})),
+        ("scale", json!({"handles": [b], "base": [0, 0], "factor": 1e-9})),
+        ("3dmove", json!({"handles": [b], "delta": [0, 0, 2e7]})),
+        ("move", json!({"handles": [b], "from": [0, 0], "to": [3e7, 0]})),
+        ("3dscale", json!({"handles": [b], "base": [0, 0, 0], "factor": 1e-9, "copy": true})),
+    ] {
+        let e = s.execute(cmd, &p).unwrap_err().to_string();
+        assert!(e.contains("too large or too small"), "{cmd}: {e}");
+        assert!(near(solid(&s, &b).volume, 8000.0, 1e-9), "{cmd} changed the solid");
+        assert_eq!(count(&s, "3D Solid"), 1, "{cmd}");
+    }
+    s.execute("3dscale", &json!({"handles": [b], "base": [0, 0, 0], "factor": 1000})).unwrap();
+    assert!(near(solid(&s, &b).volume, 8e12, 1e-6));
+}

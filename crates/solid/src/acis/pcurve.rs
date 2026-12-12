@@ -131,7 +131,7 @@ impl<'a> Surf<'a> {
 }
 
 /// A point of a 3D B-spline curve on its own parameter.
-fn spline_point(b: &BSplineCurve, t: f64) -> Option<P3> {
+pub(super) fn spline_point(b: &BSplineCurve, t: f64) -> Option<P3> {
     let knots = full_knots(&b.knots, &b.multiplicities)?;
     let (first, nb) = basis(&knots, b.degree, t)?;
     let mut acc = [0.0; 4];

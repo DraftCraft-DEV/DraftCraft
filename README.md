@@ -252,16 +252,18 @@ tag is pushed; see [docs/releasing.md](docs/releasing.md).
 
 ## Drive it from agents, MCP and the CLI
 
-DraftCraft ships an [MCP](https://modelcontextprotocol.io) server. Add it to Claude Desktop, Claude Code or
-any MCP client, and the agent draws in the open DraftCraft window while you watch (on macOS it opens the app
-when needed):
+DraftCraft ships an [MCP](https://modelcontextprotocol.io) server. In DraftCraft, open **Tools ▸ Connect AI
+(MCP)** (or **Add-ins ▸ Connect AI**), turn it on and click your AI app: Claude Desktop, Cursor and Codex
+(ChatGPT) are set up in one click, Claude Code and any other MCP client with a copied command or setting.
+The agent draws in the open DraftCraft window while you watch, and opens the app when it's needed. By hand,
+the setting is:
 
 ```json
 {
   "mcpServers": {
     "draftcraft": {
       "command": "/Applications/DraftCraft.app/Contents/MacOS/draftcraft-cli",
-      "args": ["mcp", "--connect", "127.0.0.1:7982", "--launch"]
+      "args": ["mcp", "--connect", "127.0.0.1:7979", "--launch"]
     }
   }
 }

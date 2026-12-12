@@ -204,6 +204,20 @@ const KEPT_VARS: &[(&str, i32)] = &[
     ("UCSORGBACK", -3),
 ];
 
+/// The first DXF version that knows the header variable `name`, for those written in a group
+/// AutoCAD 2000 can't skip: an older file leaves them out. AutoCAD 2000 passes over a variable it
+/// doesn't know in most groups (DraftCraft keeps the rest for its own round trip), but stops at one
+/// in group 290 or 440: `$INTERSECTIONDISPLAY` kept from a newer drawing ended the reading of the
+/// whole file ("Error 50 in drawing header... DXF input invalid", AutoCAD 2027).
+fn since(name: &str) -> Version {
+    match name {
+        "INTERSECTIONDISPLAY" => Version::R2004,
+        "CAMERADISPLAY" | "REALWORLDSCALE" => Version::R2007,
+        "CETRANSPARENCY" => Version::R2010,
+        _ => Version::R2000,
+    }
+}
+
 /// One kept variable as read: a point as 10/20, a number or text in its own group. A value of
 /// another kind than the group takes (a hostile file's) is not written.
 fn kept_var(w: &mut W, name: &str, code: i32, v: &HVal) {
@@ -387,8 +401,11 @@ fn dim_header_vars(w: &mut W, d: &Drawing) {
     w.i(70, i64::from(separate));
 }
 
-pub(super) fn header_vars(w: &mut W, d: &Drawing) {
+pub(super) fn header_vars(w: &mut W, d: &Drawing, version: Version) {
     for (name, code) in HEADER_VARS {
+        if version < since(name) {
+            continue;
+        }
         let Some(v) = d.header.get(name) else { continue };
         match (*code, v) {
             (-2 | -3, HVal::Point(p)) => {
@@ -439,6 +456,9 @@ pub(super) fn header_vars(w: &mut W, d: &Drawing) {
     // of its own (a drawing started here, whose header never had it).
     let own_paper = d.layouts.iter().any(|l| l.ucs.is_some()).then(|| paper_ucs(d));
     for (name, code) in KEPT_VARS {
+        if version < since(name) {
+            continue;
+        }
         // Paper space's current UCS is the active layout's, and an orthographic view is named
         // only while the current UCS still is that view: the values read go stale once the UCS
         // or the active layout changes.

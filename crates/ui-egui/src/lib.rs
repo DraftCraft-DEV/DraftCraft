@@ -18,6 +18,8 @@ pub const UPDATE_APP: craft_update::app::App = craft_update::app::App {
     ..craft_update::app::App::new("draftcraft", "DraftCraft", "Computer-aided design and drafting", "DraftCraft-DEV/DraftCraft")
 };
 
+#[cfg(not(target_arch = "wasm32"))]
+pub mod agents;
 pub mod aliasdlg;
 pub mod animation;
 pub mod autosave;
@@ -154,6 +156,8 @@ pub struct UiState {
     pub animations: animation::AnimationPref,
     /// The format Save As suggests: "dxf" or "dwg", for new drawings and opened files alike.
     pub save_format: SaveFormat,
+    /// Connect AI (MCP): AI apps may reach DraftCraft (its control channel opens at every start).
+    pub agents: bool,
     /// The version Save As writes for a drawing that has no file yet ("2000" … "2018"); a
     /// drawing opened from a file keeps that file's version.
     pub save_version: String,
@@ -252,6 +256,7 @@ impl Default for UiState {
             theme: theme::ThemePref::default(),
             animations: animation::AnimationPref::default(),
             save_format: SaveFormat::default(),
+            agents: false,
             save_version: SaveVersion::default().year().to_string(),
             recent_files: Vec::new(),
             last_lisp_dir: None,
@@ -320,6 +325,9 @@ pub struct CadApp {
     /// DraftCraft draws the window's title bar, with the menu bar in it ([`window_frame`]): Windows.
     pub own_window_frame: bool,
     control_rx: Option<Receiver<ControlRequest>>,
+    /// Connect AI (MCP): the control channel opened from the app ([`agents`]).
+    #[cfg(not(target_arch = "wasm32"))]
+    pub agents: agents::State,
     /// Fresh surface and identity snapshot (see [`capture`]).
     pub(crate) capture_geometry: Option<capture::CaptureGeometry>,
     /// Monotonic surface epoch, bumped whenever the window/viewport geometry changes.
@@ -446,6 +454,8 @@ impl CadApp {
             integrated_titlebar: false,
             own_window_frame: false,
             control_rx: None,
+            #[cfg(not(target_arch = "wasm32"))]
+            agents: agents::State::default(),
             capture_geometry: None,
             capture_epoch: 0,
             capture_identity_epoch: 0,
@@ -524,6 +534,11 @@ impl CadApp {
 
     pub fn with_control(mut self, rx: Receiver<ControlRequest>) -> Self {
         self.control_rx = Some(rx);
+        // Opened by the host (`--control`): it answers whatever the Connect AI switch says.
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            self.agents.from_flag = true;
+        }
         self
     }
 
@@ -636,6 +651,7 @@ impl CadApp {
             "toolPalettes": self.side_palettes.tool_palettes.prefs(),
             "blocksPalette": self.side_palettes.blocks.prefs(),
             "blocksExplode": self.ui.blocks_explode,
+            "agents": self.ui.agents,
         });
         if self.spacemouse.settings != spacemouse::Settings::default() {
             prefs["spacemouse"] = json!(self.spacemouse.settings);
@@ -663,6 +679,9 @@ impl CadApp {
         }
         if let Some(bp) = v.get("blocksPalette") {
             self.side_palettes.blocks.load_prefs(bp);
+        }
+        if let Some(on) = v.get("agents").and_then(Value::as_bool) {
+            self.ui.agents = on;
         }
         if let Some(be) = v.get("blocksExplode").and_then(Value::as_bool) {
             self.ui.blocks_explode = be;
@@ -1194,6 +1213,12 @@ impl CadApp {
                 continue;
             }
             let reply = req.reply.clone();
+            // Opened from Connect AI and switched off since: AI apps are told so.
+            #[cfg(not(target_arch = "wasm32"))]
+            if !agents::answering(self) {
+                let _ = reply.send(json!({"ok": false, "error": agents::OFF}));
+                continue;
+            }
             match control::handle(self, ctx, &req) {
                 control::Outcome::Done(v) => {
                     let _ = reply.send(v);

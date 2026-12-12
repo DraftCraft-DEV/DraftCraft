@@ -56,9 +56,6 @@ const SECTIONS: [(&str, u64, usize, bool); 13] = [
     ("AcDb:Header", 0x32B8_03D9, 0x800, false),
 ];
 
-/// The most a compressed page holds before the section goes on in another (AutoCAD's first page
-/// of objects).
-const PAGE_CHUNK: usize = 0xF480;
 /// The size of the file header and of its copy at the end.
 const HEADER_PAGE: usize = 0x400;
 /// Where the file header's check data is in it.
@@ -279,12 +276,14 @@ pub(super) fn compose(input: &Input<'_>) -> Result<Vec<u8>> {
     // where the data pages start) is known before the preview, which records its own address.
     let preview_len = (input.preview)(0).len();
     let content = |name: &str| input.sections.iter().find(|(n, _)| *n == name).map_or(&[][..], |(_, d)| d.as_slice());
-    let chunk = |max: usize| max.min(PAGE_CHUNK);
+    // Every page of a section but its last holds exactly `max` bytes: AutoCAD finds the page an
+    // object is in from its offset over `max`, so a shorter page puts every object after it in the
+    // wrong page ("errors while opening", objects not valid in the handle table).
     let count: usize = SECTIONS
         .iter()
         .map(|&(name, _, max, plain)| {
             let len = if name == "AcDb:Preview" { preview_len } else { content(name).len() };
-            if plain { 1 } else { len.div_ceil(chunk(max)) }
+            if plain { 1 } else { len.div_ceil(max) }
         })
         .sum();
     let page_count = count + 4;
@@ -318,12 +317,12 @@ pub(super) fn compose(input: &Input<'_>) -> Result<Vec<u8>> {
             (n, max)
         } else {
             let data = content(name);
-            for (i, raw) in data.chunks(chunk(max)).enumerate() {
+            for (i, raw) in data.chunks(max).enumerate() {
                 let (bytes, stored) = data_page(raw, r);
                 offset += bytes.len();
                 pages.push(Page {
                     id,
-                    start: (i * chunk(max)) as u64,
+                    start: (i * max) as u64,
                     uncompressed: raw.len() as u64,
                     compressed: stored.len() as u64,
                     checksum: u64::from(codes::page_checksum(raw)),

@@ -11,6 +11,19 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+## 3.3.0
+
+### New
+- Connect AI (MCP), in the Tools menu and on the Add-ins tab: one switch lets AI apps such as Claude, ChatGPT and Cursor draw and edit in DraftCraft, with no command-line options, and one click adds DraftCraft to Claude Desktop, Cursor or Codex, or copies the setup for Claude Code and other apps. The AI app opens DraftCraft when it needs it, on macOS, Windows and Linux.
+
+### Fixed
+- SWEEP along a path with sharp corners (a polyline or 3D polyline with corners) makes the solid, mitered at each corner, instead of failing.
+- A ball cut by two or more flat faces (a sphere intersected with a box, for example) opens again from DWG and DXF files, and is saved without its seam so it reads back whatever side the cuts are on.
+- Solids with round edges that are not plain cylinders, such as a tapered extrusion, an extruded arc, a partial revolve, a filleted box or a sweep round a corner, open in AutoCAD again from DWG and DXF files saved by DraftCraft, instead of being dropped as damaged.
+- DWG 2007 files with many objects open in AutoCAD without errors or recovery: AutoCAD looked for some objects in the wrong storage page, which in 3D drawings could lose every solid.
+- DXF 2000 files saved from a drawing that came from a newer AutoCAD open in AutoCAD again, instead of being refused with an error in the drawing header.
+- 3DSCALE, SCALE, MOVE and the other transforms refuse to make a solid larger than 10,000,000 or smaller than 0.000001 units, which couldn't be saved exactly, instead of making one that came back from the file as a mesh.
+
 ## 3.2.1
 
 ### Improved

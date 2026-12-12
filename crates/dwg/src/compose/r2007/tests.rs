@@ -198,3 +198,26 @@ fn map_pages_are_sized_as_autocads() {
     assert_eq!(page.repeat, 4 * 239 / (page.stored.len().div_ceil(8) * 8));
     assert_eq!(decompress(&stored(&page.page, 0, 4, Code::System, page.stored.len()), raw.len()).unwrap(), raw);
 }
+
+/// Every page of objects but the last holds the section's whole page size: AutoCAD 2027 finds an
+/// object's page from its offset over that size, and with shorter pages it found 20 of a 2000-line
+/// drawing's objects in the wrong page ("errors while opening", recovered on RECOVER).
+#[test]
+fn pages_of_objects_are_full_ones() {
+    // Three full pages of 0xF800: four with pages any shorter.
+    let objects: Vec<u8> = (0..3 * 0xF800usize).map(|i| (i * 7 % 251) as u8).collect();
+    let preview = |_: u64| Vec::new();
+    let input = super::Input {
+        codepage: 30,
+        maintenance: 0,
+        seed: 7,
+        sections: vec![("AcDb:AcDbObjects", objects.clone()), ("AcDb:Handles", vec![0, 2])],
+        preview: &preview,
+        map_order: &crate::compose::file::MAP_ORDER,
+    };
+    let file = super::compose(&input).unwrap();
+    let read = crate::read::r2007::read(&file, crate::DwgVersion::R2007).unwrap();
+    let section = read.sections.iter().find(|s| s.name == "AcDb:AcDbObjects").unwrap();
+    assert_eq!(section.pages, 3);
+    assert_eq!(read.objects, objects);
+}

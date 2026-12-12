@@ -215,3 +215,26 @@ fn a_new_drawings_layout_ucs_reaches_the_header() {
         assert!(near(b.header.get("PUCSYDIR"), turned.y_axis), "{how}");
     }
 }
+
+/// AutoCAD 2000 stops reading a DXF file at a header variable it doesn't know in group 290
+/// (`$INTERSECTIONDISPLAY` kept from a 2018 drawing: "Error 50 in drawing header"), so a DXF 2000
+/// leaves such variables out; a newer DXF keeps them.
+#[test]
+fn dxf_2000_leaves_out_the_newer_boolean_variables() {
+    use draftcraft_io::{SaveOptions, write_with};
+    let mut d = Drawing::new_metric();
+    d.header.set_i64("INTERSECTIONDISPLAY", 0);
+    d.header.set_i64("CAMERADISPLAY", 1);
+    d.header.set_i64("REALWORLDSCALE", 1);
+    d.header.set_i64("ISOLINES", 12);
+    let old = write_dxf(&d);
+    for name in ["$INTERSECTIONDISPLAY", "$CAMERADISPLAY", "$REALWORLDSCALE"] {
+        assert!(!old.contains(name), "{name} in DXF 2000");
+    }
+    assert!(old.contains("$ISOLINES"));
+    let opts = SaveOptions { version: Some(draftcraft_io::Version::R2018), ..Default::default() };
+    let new = String::from_utf8(write_with(&d, "x.dxf", &opts).unwrap()).unwrap();
+    for name in ["$INTERSECTIONDISPLAY", "$CAMERADISPLAY", "$REALWORLDSCALE"] {
+        assert!(new.contains(name), "{name} missing from DXF 2018");
+    }
+}

@@ -1976,3 +1976,20 @@ menu	CAD Standards	CAD 標準
 	Imperial (feet)	英制（英尺）
 	Metric (metres)	公制（公尺）
 	Not saved	未儲存
+	Connect AI (MCP)...	連接 AI (MCP)...
+	Connect AI (MCP)	連接 AI (MCP)
+	Connect AI	連接 AI
+	AI	AI
+	AI apps such as Claude, ChatGPT and Cursor can draw and edit in DraftCraft through MCP.	Claude、ChatGPT 和 Cursor 等 AI 應用程式可以透過 MCP 在 DraftCraft 中繪圖和編輯。
+	Allow AI apps to connect	允許 AI 應用程式連接
+	On: AI apps reach DraftCraft at {address}.	已開啟：AI 應用程式透過 {address} 連接 DraftCraft。
+	Off: AI apps can't reach DraftCraft.	已關閉：AI 應用程式無法連接 DraftCraft。
+	Add DraftCraft to an AI app	將 DraftCraft 加入 AI 應用程式
+	One click adds DraftCraft to the app's MCP settings. Restart the app afterwards: it opens DraftCraft when it needs it.	按一下即可將 DraftCraft 加入該應用程式的 MCP 設定。之後重新啟動該應用程式：它會在需要時開啟 DraftCraft。
+	Copy Claude Code command	複製 Claude Code 指令
+	Copy MCP settings	複製 MCP 設定
+	DraftCraft can't listen for AI apps: {error}	DraftCraft 無法接聽 AI 應用程式：{error}
+	Added to {app}. Restart {app} to use DraftCraft.	已加入 {app}。重新啟動 {app} 即可使用 DraftCraft。
+	Couldn't add DraftCraft to {app}: {error}	無法將 DraftCraft 加入 {app}：{error}
+	Copied. Paste it in a terminal and press Return.	已複製。貼到終端機並按 Return 鍵。
+	Copied. Paste it into your AI app's MCP settings.	已複製。貼到你的 AI 應用程式的 MCP 設定中。

@@ -969,7 +969,8 @@ fn grow(lo: &mut [f64; 3], hi: &mut [f64; 3], p: P3) {
 }
 
 /// The decoded B-rep's solids as STEP text.
-fn step(v: &Value, mm: f64) -> Result<(String, Vec<Owner>, Vec<FacePcurves>)> {
+/// `turn` picks the parameterization of a sphere face with several loops ([`turned_sphere`]).
+fn step(v: &Value, mm: f64, turn: usize) -> Result<(String, Vec<Owner>, Vec<FacePcurves>)> {
     let unplaced = Geometry::new(mm);
     let faces = by_id(v, "faces");
     if faces.len() > MAX_FACES {
@@ -1024,7 +1025,10 @@ fn step(v: &Value, mm: f64) -> Result<(String, Vec<Owner>, Vec<FacePcurves>)> {
                     let Some(face) = member.get("id").and_then(Value::as_str).and_then(|f| faces.get(f)) else { continue };
                     let surface =
                         face.get("surface").and_then(Value::as_str).and_then(|s| surfaces.get(s)).ok_or_else(|| err("a face without its surface"))?;
-                    let surface_geometry = geometry.surface(surface)?;
+                    let mut surface_geometry = geometry.surface(surface)?;
+                    if turn > 0 && ids(face.get("loops").and_then(|l| l.get("loops"))).len() >= 2 {
+                        surface_geometry = turned_sphere(surface_geometry, turn);
+                    }
                     let surface = GeomWriter::new(&mut w).surface(&surface_geometry);
                     let mut bounds = Vec::new();
                     let spline = matches!(surface_geometry, Surface::BSpline(_));
@@ -1434,8 +1438,51 @@ const MAX_LUMPS: usize = 10_000;
 
 /// One kernel body per body of the data: its lumps (a 3DSOLID made of separate pieces, as
 /// AutoCAD's UNION of solids apart leaves it) are put together into one body.
+/// How many sphere parameterizations [`to_bodies`] tries.
+const SPHERE_TURNS: usize = 5;
+
+/// The sphere `s` with its poles and seam put elsewhere (`turn` 1 to 4), the same surface; any
+/// other surface as it is. The kernel can't bound some sphere faces with several holes (a ball
+/// cut by two planes at an angle) whose seam falls where ACIS's does: elsewhere it can.
+fn turned_sphere(s: Surface, turn: usize) -> Surface {
+    let Surface::Sphere { position, radius } = &s else { return s };
+    let (Some(z), Some(x)) = (unit(position.axis), unit(position.ref_direction)) else { return s };
+    let y = cross(z, x);
+    let diagonal = unit(add(add(x, y, 1.0), z, 1.0));
+    let (axis, reference) = match (turn, diagonal) {
+        (1, _) => (x, y),
+        (2, _) => (y, z),
+        (3, _) => (z, y),
+        (4, Some(d)) => (d, unit(add(x, y, -1.0)).unwrap_or(x)),
+        _ => return s,
+    };
+    Surface::Sphere { position: Placement { origin: position.origin, axis, ref_direction: reference }, radius: *radius }
+}
+
 fn to_bodies(v: &Value, mm: f64) -> Result<Vec<Body>> {
-    let (text, owners, faces) = step(v, mm)?;
+    // Where there is a sphere, the kernel can take a face's hole for its outer bound and read
+    // the ball inside out, or not read it: each solid must hold a volume, and another
+    // parameterization of the spheres is tried where one doesn't.
+    let spheres =
+        by_id(v, "surfaces").values().any(|s| solved(s.get("geometry")).and_then(|g| g.get("kind")).and_then(Value::as_str) == Some("sphere"));
+    let turns = if spheres { SPHERE_TURNS } else { 1 };
+    let mut first = None;
+    for turn in 0..turns {
+        match bodies_of(v, mm, turn) {
+            Ok(b) if !spheres || b.iter().all(|b| b.mass().is_ok_and(|m| m.volume > 0.0)) => return Ok(b),
+            Ok(_) => {
+                first.get_or_insert_with(|| err("the solid can't be read (its faces don't enclose a volume)"));
+            }
+            Err(e) => {
+                first.get_or_insert(e);
+            }
+        }
+    }
+    Err(first.unwrap_or_else(|| err("the ACIS data holds no solid")))
+}
+
+fn bodies_of(v: &Value, mm: f64, turn: usize) -> Result<Vec<Body>> {
+    let (text, owners, faces) = step(v, mm, turn)?;
     if owners.is_empty() {
         return Err(err("the ACIS data holds no solid"));
     }

@@ -18,6 +18,8 @@ const RECENT_CLEAR: &str = "ui.recent.clear";
 /// UI-only commands: (id, label, menu path, shortcut).
 pub const UI_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
     ("ui.spacemouse", "3D Mouse...", &["Tools", "3D Mouse..."], None),
+    #[cfg(not(target_arch = "wasm32"))]
+    ("ui.dialog.agents", "Connect AI (MCP)...", &["Tools", "Connect AI (MCP)..."], None),
     ("ui.spacemouse.calibrate", "Calibrate 3D Mouse", &[], None),
     ("ui.spacemouse.navigate", "3D Mouse Navigation", &[], None),
     ("ui.dock", "Arrange Panel", &[], None),
@@ -656,6 +658,7 @@ fn run_ui_command_inner(app: &mut CadApp, id: &str, params: &Value) -> Option<Re
         | "ui.dialog.blocks"
         | "ui.dialog.dsettings"
         | "ui.dialog.about"
+        | "ui.dialog.agents"
         | "ui.dialog.commands"
         | "ui.dialog.qselect"
         | "ui.dialog.parameters"

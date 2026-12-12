@@ -45,6 +45,7 @@ pub(crate) fn at_elevation(s: &Session, p: Vec2) -> Vec3 {
 /// Apply `edit` to each of `hs` still in the drawing, or to a copy of each when `copy`; an object
 /// on a locked layer is left alone unless it is copied. The handles edited or made.
 fn edit_entities(s: &mut Session, hs: &[Handle], copy: bool, edit: impl Fn(&mut Entity)) -> Result<Vec<Handle>> {
+    crate::cmd::modify3d::solids_stay_in_limits(s, hs, |e| edit(e))?;
     let d = s.doc_mut()?;
     let mut out = Vec::new();
     for h in hs {

@@ -520,9 +520,16 @@ fn main() -> eframe::Result {
             if let Some(rs) = &cc.wgpu_render_state {
                 app.set_wgpu(rs, eframe::egui_wgpu::depth_format_from_bits(0, STENCIL_BITS));
             }
+            // Connect AI (MCP) opens the control channel from the app; `--control` opens it at once.
+            let ctx = cc.egui_ctx.clone();
+            app.set_control_starter(Box::new(move |port| control_server::try_start(port, ctx.clone())));
             if let Some(port) = control_port {
                 let rx = control_server::start(port, cc.egui_ctx.clone());
-                app = app.with_control(rx);
+                app = app.with_control_port(rx, port);
+            } else if app.agents_on()
+                && let Err(e) = draftcraft_ui_egui::agents::start(&mut app)
+            {
+                log::warn!("AI connection not opened: {e}");
             }
             if sample {
                 let _ = app.run("ui.sample", serde_json::json!({}));

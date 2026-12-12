@@ -1772,3 +1772,20 @@
 	Metric	Метрическая
 	Imperial	Британская
 	Not saved	Не сохранено
+	Connect AI (MCP)...	Подключить ИИ (MCP)...
+	Connect AI (MCP)	Подключить ИИ (MCP)
+	Connect AI	Подключить ИИ
+	AI	ИИ
+	AI apps such as Claude, ChatGPT and Cursor can draw and edit in DraftCraft through MCP.	ИИ-приложения, такие как Claude, ChatGPT и Cursor, могут чертить и редактировать в DraftCraft через MCP.
+	Allow AI apps to connect	Разрешить подключение ИИ-приложений
+	On: AI apps reach DraftCraft at {address}.	Включено: ИИ-приложения подключаются к DraftCraft по адресу {address}.
+	Off: AI apps can't reach DraftCraft.	Выключено: ИИ-приложения не могут подключиться к DraftCraft.
+	Add DraftCraft to an AI app	Добавить DraftCraft в ИИ-приложение
+	One click adds DraftCraft to the app's MCP settings. Restart the app afterwards: it opens DraftCraft when it needs it.	Один щелчок добавляет DraftCraft в настройки MCP приложения. Затем перезапустите приложение: оно само откроет DraftCraft, когда понадобится.
+	Copy Claude Code command	Копировать команду для Claude Code
+	Copy MCP settings	Копировать настройки MCP
+	DraftCraft can't listen for AI apps: {error}	DraftCraft не может принимать подключения ИИ-приложений: {error}
+	Added to {app}. Restart {app} to use DraftCraft.	Добавлено в {app}. Перезапустите {app}, чтобы использовать DraftCraft.
+	Couldn't add DraftCraft to {app}: {error}	Не удалось добавить DraftCraft в {app}: {error}
+	Copied. Paste it in a terminal and press Return.	Скопировано. Вставьте в терминал и нажмите Return.
+	Copied. Paste it into your AI app's MCP settings.	Скопировано. Вставьте в настройки MCP вашего ИИ-приложения.

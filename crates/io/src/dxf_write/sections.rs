@@ -330,7 +330,7 @@ fn write_header(w: &mut W, d: &Drawing, version: Version) -> usize {
         w.s(9, "$EXTMAX");
         w.p(10, ext.max.to3(0.0));
     }
-    header_vars(w, d);
+    header_vars(w, d, version);
     let seed_pos = w.t.len();
     w.s(9, "$HANDSEED");
     w.s(5, "0");

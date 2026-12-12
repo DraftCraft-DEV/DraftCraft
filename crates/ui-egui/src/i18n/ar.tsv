@@ -1824,3 +1824,20 @@ menu	View	عرض
 	Metric	متري
 	Imperial	إنجليزي
 	Not saved	لم يُحفظ
+	Connect AI (MCP)...	ربط الذكاء الاصطناعي (MCP)...
+	Connect AI (MCP)	ربط الذكاء الاصطناعي (MCP)
+	Connect AI	ربط الذكاء الاصطناعي
+	AI	ذكاء اصطناعي
+	AI apps such as Claude, ChatGPT and Cursor can draw and edit in DraftCraft through MCP.	يمكن لتطبيقات الذكاء الاصطناعي مثل Claude وChatGPT وCursor الرسم والتحرير في DraftCraft عبر MCP.
+	Allow AI apps to connect	السماح لتطبيقات الذكاء الاصطناعي بالاتصال
+	On: AI apps reach DraftCraft at {address}.	مفعّل: تصل تطبيقات الذكاء الاصطناعي إلى DraftCraft على {address}.
+	Off: AI apps can't reach DraftCraft.	متوقف: لا يمكن لتطبيقات الذكاء الاصطناعي الوصول إلى DraftCraft.
+	Add DraftCraft to an AI app	إضافة DraftCraft إلى تطبيق ذكاء اصطناعي
+	One click adds DraftCraft to the app's MCP settings. Restart the app afterwards: it opens DraftCraft when it needs it.	نقرة واحدة تضيف DraftCraft إلى إعدادات MCP في التطبيق. أعد تشغيل التطبيق بعد ذلك: سيفتح DraftCraft عند الحاجة.
+	Copy Claude Code command	نسخ أمر Claude Code
+	Copy MCP settings	نسخ إعدادات MCP
+	DraftCraft can't listen for AI apps: {error}	لا يستطيع DraftCraft استقبال تطبيقات الذكاء الاصطناعي: {error}
+	Added to {app}. Restart {app} to use DraftCraft.	تمت الإضافة إلى {app}. أعد تشغيل {app} لاستخدام DraftCraft.
+	Couldn't add DraftCraft to {app}: {error}	تعذّرت إضافة DraftCraft إلى {app}: {error}
+	Copied. Paste it in a terminal and press Return.	تم النسخ. الصقه في نافذة الطرفية واضغط Return.
+	Copied. Paste it into your AI app's MCP settings.	تم النسخ. الصقه في إعدادات MCP لتطبيق الذكاء الاصطناعي.

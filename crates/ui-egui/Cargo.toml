@@ -35,6 +35,8 @@ solids = ["draftcraft-engine/solids"]
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 craft-update = { workspace = true }
+# Codex's MCP settings are TOML (agents.rs).
+toml = { workspace = true }
 # Unpacks the Windows update zip (self_update.rs); the same version and features craft-update uses.
 zip = { version = "9", default-features = false, features = ["deflate"] }
 

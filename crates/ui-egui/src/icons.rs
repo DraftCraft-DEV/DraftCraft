@@ -25,6 +25,8 @@ pub enum Icon {
     Attach,
     Pdf,
     Share,
+    /// Connect AI (MCP): a speech bubble with a stroke being drawn in it.
+    Agents,
     ZoomWindow,
     Pan,
     Orbit,
@@ -814,6 +816,13 @@ fn paint_file_view(pen: &Pen<'_>, icon: Icon, b: Color32, a: Color32, dim: bool)
         Share => {
             pen.poly(&[(4.0, 12.0), (20.0, 4.0), (14.0, 20.0), (11.0, 13.0)], true, a);
             pen.l(11.0, 13.0, 20.0, 4.0);
+        }
+        Agents => {
+            pen.poly(&[(3.0, 4.0), (21.0, 4.0), (21.0, 16.0), (11.0, 16.0), (6.0, 20.0), (7.0, 16.0), (3.0, 16.0)], true, b);
+            pen.la(7.0, 12.5, 12.0, 8.0);
+            pen.la(12.0, 8.0, 17.0, 11.0);
+            pen.dot(7.0, 12.5);
+            pen.dot(17.0, 11.0);
         }
         ZoomWindow => {
             pen.rect(3.0, 3.0, 12.0, 12.0, b);

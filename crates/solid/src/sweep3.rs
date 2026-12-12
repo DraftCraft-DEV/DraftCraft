@@ -8,7 +8,7 @@
 use draftcraft_geom::Vec3;
 use solidcore_ops as ops;
 
-use crate::body::{Body, Frame, Profile, Result, SolidError, arr, unit};
+use crate::body::{Body, Frame, Profile, Result, Seg, SolidError, arr, unit};
 
 /// Most curves in one path or one loft section.
 pub const MAX_CURVES: usize = 10_000;
@@ -82,6 +82,21 @@ impl Curve3 {
                 unit(axis.cross(p - *center))
             }
             Curve3::Nurbs { points, .. } => points.iter().skip(1).find_map(|q| unit(q.0 - points.first().map_or(q.0, |p| p.0))),
+        }
+    }
+
+    /// Its direction where it ends (unit), if it has one.
+    pub fn end_tangent(&self) -> Option<Vec3> {
+        match self {
+            Curve3::Line { a, b } => unit(*b - *a),
+            Curve3::Arc { center, axis, reference, radius, end, .. } => {
+                let p = arc_point(*center, *axis, *reference, *radius, *end);
+                unit(unit(*axis)?.cross(p - *center))
+            }
+            Curve3::Nurbs { points, .. } => {
+                let last = points.last()?.0;
+                points.iter().rev().skip(1).find_map(|q| unit(last - q.0))
+            }
         }
     }
 
@@ -225,8 +240,22 @@ fn placed_loops(frame: &Frame, profile: &Profile) -> Result<Vec<Vec<ops::sweep::
 }
 
 /// `profile`, lying on `frame` where the path starts, swept along `path`: a closed solid, its
-/// holes swept and taken away.
+/// holes swept and taken away. A path with sharp corners (a polyline's or 3D polyline's vertices)
+/// is swept a smooth run at a time and the runs are joined on each corner's miter plane, as
+/// AutoCAD's SWEEP does; the kernel sweeps only along a path that turns smoothly.
 pub fn sweep(frame: &Frame, profile: &Profile, path: &[Curve3], carry: Carry) -> Result<Body> {
+    if path.is_empty() || path.len() > MAX_CURVES {
+        return Err(err(format!("a path must have 1 to {MAX_CURVES} curves")));
+    }
+    let corners = corners(path);
+    if corners.is_empty() {
+        return sweep_smooth(frame, profile, path, carry);
+    }
+    mitered(frame, profile, path, carry, &corners)
+}
+
+/// [`sweep`] along a path that turns smoothly.
+fn sweep_smooth(frame: &Frame, profile: &Profile, path: &[Curve3], carry: Carry) -> Result<Body> {
     let loops = placed_loops(frame, profile)?;
     let path = kernel_curves(path, "a path")?;
     let how = match carry {
@@ -241,6 +270,258 @@ pub fn sweep(frame: &Frame, profile: &Profile, path: &[Curve3], carry: Carry) ->
         body = ops::boolean::boolean(body, cut, ops::BooleanOp::Subtract)?.ok_or_else(|| err("the holes leave no solid"))?;
     }
     Ok(Body(body))
+}
+
+/// The smallest turn between two curves counted as a corner, in radians.
+const CORNER: f64 = 1e-6;
+/// The sharpest corner a sweep goes round: past it the profile would fold back on itself.
+const MAX_TURN: f64 = 175.0 * std::f64::consts::PI / 180.0;
+
+/// The indices `i` where the path turns sharply between curve `i` and curve `i + 1`.
+fn corners(path: &[Curve3]) -> Vec<usize> {
+    path.windows(2)
+        .enumerate()
+        .filter_map(|(i, w)| match w {
+            [a, b] => {
+                let (Some(t0), Some(t1)) = (a.end_tangent(), b.start_tangent()) else { return None };
+                (t0.dot(t1).clamp(-1.0, 1.0).acos() > CORNER).then_some(i)
+            }
+            _ => None,
+        })
+        .collect()
+}
+
+/// `v` turned by `angle` (radians, right-handed) about the unit `axis`.
+fn rotated(v: Vec3, axis: Vec3, angle: f64) -> Vec3 {
+    let (s, c) = angle.sin_cos();
+    v * c + axis.cross(v) * s + axis * (axis.dot(v) * (1.0 - c))
+}
+
+/// The point of a NURBS curve at `t` (de Boor on the weighted points); `None` for a curve that
+/// doesn't evaluate there.
+fn nurbs_point(degree: usize, points: &[(Vec3, f64)], knots: &[f64], t: f64) -> Option<Vec3> {
+    let n = points.len();
+    if degree == 0 || n <= degree {
+        return None;
+    }
+    // The span: knots[k] <= t < knots[k + 1], kept inside the curve's own spans.
+    let mut k = degree;
+    while k + 1 < n && knots.get(k + 1).is_some_and(|kn| *kn <= t) {
+        k += 1;
+    }
+    let mut d: Vec<(Vec3, f64)> = (0..=degree).map(|j| points.get(j + k - degree).map(|(p, w)| (*p * *w, *w))).collect::<Option<Vec<_>>>()?;
+    for r in 1..=degree {
+        for j in (r..=degree).rev() {
+            let lo = *knots.get(j + k - degree)?;
+            let hi = *knots.get(j + 1 + k - r)?;
+            let alpha = if hi - lo > 1e-300 { (t - lo) / (hi - lo) } else { 0.0 };
+            let (a, b) = (*d.get(j - 1)?, *d.get(j)?);
+            *d.get_mut(j)? = (a.0 * (1.0 - alpha) + b.0 * alpha, a.1 * (1.0 - alpha) + b.1 * alpha);
+        }
+    }
+    let (p, w) = *d.get(degree)?;
+    (w.abs() > 1e-300).then(|| p * (1.0 / w))
+}
+
+/// `vs` carried along `c` the way a profile following the path turns: not at all along a line,
+/// about the axis along an arc, and by double reflection (a rotation-minimizing frame) along a
+/// spline.
+fn transport(c: &Curve3, vs: &mut [Vec3]) {
+    match c {
+        Curve3::Line { .. } => {}
+        Curve3::Arc { axis, start, end, .. } => {
+            if let Some(ax) = unit(*axis) {
+                for v in vs.iter_mut() {
+                    *v = rotated(*v, ax, end - start);
+                }
+            }
+        }
+        Curve3::Nurbs { degree, points, knots } => {
+            let (Some(lo), Some(hi)) = (knots.get(*degree).copied(), knots.get(points.len()).copied()) else { return };
+            const SAMPLES: usize = 256;
+            let at = |i: usize| nurbs_point(*degree, points, knots, lo + (hi - lo) * i as f64 / SAMPLES as f64);
+            let Some(xs) = (0..=SAMPLES).map(at).collect::<Option<Vec<_>>>() else { return };
+            let tangent = |i: usize| -> Option<Vec3> {
+                let a = xs.get(i.saturating_sub(1))?;
+                let b = xs.get((i + 1).min(SAMPLES))?;
+                unit(*b - *a)
+            };
+            for i in 0..SAMPLES {
+                let (Some(x0), Some(x1), Some(t0), Some(t1)) = (xs.get(i), xs.get(i + 1), tangent(i), tangent(i + 1)) else { continue };
+                let v1 = *x1 - *x0;
+                let c1 = v1.dot(v1);
+                if c1 <= 1e-300 {
+                    continue;
+                }
+                let reflect = |v: Vec3, by: Vec3, cc: f64| v - by * (2.0 / cc * by.dot(v));
+                let tl = reflect(t0, v1, c1);
+                let v2 = t1 - tl;
+                let c2 = v2.dot(v2);
+                for v in vs.iter_mut() {
+                    let r = reflect(*v, v1, c1);
+                    *v = if c2 > 1e-300 { reflect(r, v2, c2) } else { r };
+                }
+            }
+        }
+    }
+}
+
+/// How far the profile reaches from its origin, in its plane.
+fn reach(profile: &Profile) -> f64 {
+    let seg = |s: &crate::body::Seg| match s {
+        crate::body::Seg::Line { a, b } => a.len().max(b.len()),
+        crate::body::Seg::Arc { center, radius, .. } => center.len() + radius.abs(),
+    };
+    profile.outer.iter().chain(profile.holes.iter().flatten()).map(seg).fold(0.0, f64::max)
+}
+
+/// [`sweep`] along a path with sharp corners: each smooth run swept on its own, lengthened past
+/// its corners along its own direction, cut on each corner's miter plane (the plane halving the
+/// turn) and joined to the runs before it.
+fn mitered(frame: &Frame, profile: &Profile, path: &[Curve3], carry: Carry, corners: &[usize]) -> Result<Body> {
+    let start = path.first().map(Curve3::start).ok_or_else(|| err("the path has no length"))?;
+    // The profile's frame as vectors carried along the path: its axes and where its origin
+    // sits from the path.
+    let mut basis = [frame.x, frame.y, frame.origin - start];
+    let size = reach(profile).max(1e-6);
+    // The runs between corners, and each corner's directions in and out.
+    let mut runs: Vec<&[Curve3]> = Vec::with_capacity(corners.len() + 1);
+    let mut from = 0;
+    for &c in corners {
+        runs.push(path.get(from..=c).ok_or_else(|| err("the path's corners are out of order"))?);
+        from = c + 1;
+    }
+    runs.push(path.get(from..).ok_or_else(|| err("the path's corners are out of order"))?);
+    // (point, direction in, direction out, how far the profile reaches past it)
+    let mut turns: Vec<(Vec3, Vec3, Vec3, f64)> = Vec::with_capacity(corners.len());
+    for w in runs.windows(2) {
+        let [a, b] = w else { continue };
+        let (Some(last), Some(first)) = (a.last(), b.first()) else { return Err(err("a run of the path is empty")) };
+        let (Some(t_in), Some(t_out)) = (last.end_tangent(), first.start_tangent()) else {
+            return Err(err("the path has no direction at a corner"));
+        };
+        let turn = t_in.dot(t_out).clamp(-1.0, 1.0).acos();
+        if turn > MAX_TURN {
+            return Err(err("the path turns back on itself at a corner: the profile would fold over (round the corner or make it less sharp)"));
+        }
+        // Past the corner, the profile's far side reaches size × tan(turn / 2) along the path.
+        let past = size * ((turn * 0.5).tan() + 0.25) + 1e-6;
+        turns.push((last.end(), t_in, t_out, past));
+    }
+    let mut whole: Option<Body> = None;
+    for (k, run) in runs.iter().enumerate() {
+        let first = run.first().ok_or_else(|| err("a run of the path is empty"))?;
+        let mut piece: Vec<Curve3> = Vec::with_capacity(run.len() + 2);
+        let mut origin = first.start();
+        if let Some(&(at, t_in, t_out, past)) = k.checked_sub(1).and_then(|i| turns.get(i)) {
+            // Round the corner: the profile turns the least that takes the direction in to the
+            // direction out, as a profile following the path does.
+            if carry == Carry::Follow
+                && let Some(ax) = unit(t_in.cross(t_out))
+            {
+                let turn = t_in.dot(t_out).clamp(-1.0, 1.0).acos();
+                for v in basis.iter_mut() {
+                    *v = rotated(*v, ax, turn);
+                }
+            }
+            origin = at - t_out * past;
+            piece.push(Curve3::Line { a: origin, b: at });
+        }
+        let [bx, by, offset] = basis;
+        let piece_frame = Frame { origin: origin + offset, x: bx, y: by };
+        let run_frame = Frame { origin: first.start() + offset, x: bx, y: by };
+        for c in run.iter() {
+            piece.push(c.clone());
+            if carry == Carry::Follow {
+                transport(c, &mut basis);
+            }
+        }
+        let [ex, ey, end_offset] = basis;
+        let after = turns.get(k).copied();
+        if let Some((at, t_in, _, past)) = after {
+            piece.push(Curve3::Line { a: at, b: at + t_in * past });
+        }
+        let before = k.checked_sub(1).and_then(|i| turns.get(i)).copied();
+        let miter = |t_in: Vec3, t_out: Vec3| unit(t_in + t_out).ok_or_else(|| err("the path turns back on itself at a corner"));
+        let short = || err("a run of the path is shorter than the profile is wide at its corner");
+        let body = if let Some(mut body) = straight(&piece_frame, profile, &piece)? {
+            // Straight: one extrusion past both corners, cut on their miter planes.
+            if let Some((at, t_in, t_out, _)) = before {
+                body = crate::body::slice(&body, at, miter(t_in, t_out)?)?.0.ok_or_else(short)?;
+            }
+            if let Some((at, t_in, t_out, _)) = after {
+                body = crate::body::slice(&body, at, miter(t_in, t_out)?)?.1.ok_or_else(short)?;
+            }
+            body
+        } else {
+            // Curved: the run swept from corner to corner, and at each corner a straight piece
+            // past it cut on the miter plane, so the cut falls on exact faces.
+            let mut body = sweep_smooth(&run_frame, &halved(profile), run, carry)?;
+            let lead = |frame: &Frame, a: Vec3, b: Vec3| -> Result<Body> {
+                let line = [Curve3::Line { a, b }];
+                straight(frame, profile, &line)?.map_or_else(|| sweep_smooth(frame, profile, &line, carry), Ok)
+            };
+            if let Some((at, t_in, t_out, past)) = before {
+                let lead_in = lead(&piece_frame, at - t_out * past, at)?;
+                let lead_in = crate::body::slice(&lead_in, at, miter(t_in, t_out)?)?.0.ok_or_else(short)?;
+                body = crate::body::join(&lead_in, &body)?;
+            }
+            if let Some((at, t_in, t_out, past)) = after {
+                let lead_out = lead(&Frame { origin: at + end_offset, x: ex, y: ey }, at, at + t_in * past)?;
+                let lead_out = crate::body::slice(&lead_out, at, miter(t_in, t_out)?)?.1.ok_or_else(short)?;
+                body = crate::body::join(&body, &lead_out)?;
+            }
+            body
+        };
+        whole = Some(match whole {
+            None => body,
+            Some(w) => crate::body::join(&w, &body)?,
+        });
+    }
+    whole.ok_or_else(|| err("the path has no length"))
+}
+
+/// `p` with each whole circle as two half circles: the same region, but its swept face has no
+/// seam, where a curve that crosses one couldn't be read back from a file.
+fn halved(p: &Profile) -> Profile {
+    let halve = |segs: &[Seg]| -> Vec<Seg> {
+        segs.iter()
+            .flat_map(|s| match *s {
+                Seg::Arc { center, radius, start, sweep } if (sweep.abs() - std::f64::consts::TAU).abs() < 1e-12 => {
+                    vec![
+                        Seg::Arc { center, radius, start, sweep: sweep * 0.5 },
+                        Seg::Arc { center, radius, start: start + sweep * 0.5, sweep: sweep * 0.5 },
+                    ]
+                }
+                _ => vec![*s],
+            })
+            .collect()
+    };
+    Profile { outer: halve(&p.outer), holes: p.holes.iter().map(|h| halve(h)).collect() }
+}
+
+/// A straight piece of a path (lines one after the other along one direction) with the profile
+/// square to it, as an extrusion: a disc makes a cylinder and the miter cuts ellipses, exact
+/// faces and edges where a sweep's are splines. `None` where the piece isn't such.
+fn straight(frame: &Frame, profile: &Profile, piece: &[Curve3]) -> Result<Option<Body>> {
+    let mut length = 0.0;
+    let mut along: Option<Vec3> = None;
+    for c in piece {
+        let Curve3::Line { a, b } = c else { return Ok(None) };
+        let Some(d) = unit(*b - *a) else { return Ok(None) };
+        if along.is_some_and(|w| w.dot(d) < 1.0 - 1e-12) {
+            return Ok(None);
+        }
+        along.get_or_insert(d);
+        length += (*b - *a).len();
+    }
+    let (Some(d), Some(normal)) = (along, unit(frame.x.cross(frame.y))) else { return Ok(None) };
+    if normal.dot(d) < 1.0 - 1e-12 {
+        return Ok(None);
+    }
+    let mut bodies = crate::body::extrude(frame, profile, length, 0.0)?.into_iter();
+    let Some(first) = bodies.next() else { return Ok(None) };
+    bodies.try_fold(first, |w, b| crate::body::join(&w, &b)).map(Some)
 }
 
 /// A loft cross section: one closed loop of curves, in order, end to end.
@@ -455,6 +736,64 @@ mod tests {
         let v = sweep(&f, &disc(5.0), &path, Carry::Follow).map(|b| vol(&b));
         // Pappus: area x path length of the centroid.
         assert!(v.as_ref().is_ok_and(|v| near(*v, PI * 25.0 * (PI / 2.0 * 40.0))), "{v:?}");
+    }
+
+    #[test]
+    fn a_path_with_sharp_corners_sweeps_mitered() {
+        // An L and a 3D zigzag of lines: each piece is a prism cut on the corner's miter plane,
+        // so the volume is the profile's area times the path's length.
+        let l = [
+            Curve3::Line { a: Vec3::ZERO, b: Vec3::new(0.0, 0.0, 60.0) },
+            Curve3::Line { a: Vec3::new(0.0, 0.0, 60.0), b: Vec3::new(60.0, 0.0, 60.0) },
+        ];
+        let zig = [
+            Curve3::Line { a: Vec3::ZERO, b: Vec3::new(0.0, 0.0, 60.0) },
+            Curve3::Line { a: Vec3::new(0.0, 0.0, 60.0), b: Vec3::new(60.0, 50.0, 90.0) },
+            Curve3::Line { a: Vec3::new(60.0, 50.0, 90.0), b: Vec3::new(60.0, 120.0, 90.0) },
+        ];
+        let length = |p: &[Curve3]| p.iter().map(|c| (c.end() - c.start()).len()).sum::<f64>();
+        let f = frame_square_to(Vec3::ZERO, Vec3::Z, &Frame::xy(0.0)).unwrap_or(Frame::xy(0.0));
+        for (path, name) in [(&l[..], "L"), (&zig[..], "zigzag")] {
+            for (profile, area) in [(disc(5.0), PI * 25.0), (square(5.0), 100.0)] {
+                let b = sweep(&f, &profile, path, Carry::Follow);
+                assert!(b.is_ok(), "{name}: {:?}", b.as_ref().err());
+                let v = b.map(|b| vol(&b)).unwrap_or(f64::NAN);
+                assert!((v - area * length(path)).abs() <= 1e-4 * v.abs(), "{name}: {v} vs {}", area * length(path));
+            }
+        }
+        // A line and an arc meeting at an angle: a run that ends on an arc.
+        let bend = [
+            Curve3::Line { a: Vec3::ZERO, b: Vec3::new(0.0, 0.0, 40.0) },
+            Curve3::Arc {
+                center: Vec3::new(30.0, 30.0, 40.0),
+                axis: Vec3::Z,
+                reference: Vec3::new(-1.0, -1.0, 0.0),
+                radius: 30.0 * 2f64.sqrt(),
+                start: 0.0,
+                end: PI / 2.0,
+            },
+        ];
+        let v = sweep(&f, &disc(3.0), &bend, Carry::Follow).map(|b| vol(&b));
+        let want = PI * 9.0 * (40.0 + 30.0 * 2f64.sqrt() * PI / 2.0);
+        assert!(v.as_ref().is_ok_and(|v| (v - want).abs() <= 1e-4 * want), "{v:?} vs {want}");
+        // Turning straight back is refused, not a crash.
+        let back = [
+            Curve3::Line { a: Vec3::ZERO, b: Vec3::new(0.0, 0.0, 60.0) },
+            Curve3::Line { a: Vec3::new(0.0, 0.0, 60.0), b: Vec3::new(0.0, 0.1, 0.0) },
+        ];
+        assert!(sweep(&f, &disc(5.0), &back, Carry::Follow).is_err());
+    }
+
+    #[test]
+    fn nurbs_points_match_the_curve() {
+        // A quadratic Bezier from (0,0,0) through control (1,2,0) to (2,0,0): the middle is (1,1,0).
+        let pts = [(Vec3::ZERO, 1.0), (Vec3::new(1.0, 2.0, 0.0), 1.0), (Vec3::new(2.0, 0.0, 0.0), 1.0)];
+        let knots = [0.0, 0.0, 0.0, 1.0, 1.0, 1.0];
+        let mid = nurbs_point(2, &pts, &knots, 0.5).unwrap_or(Vec3::ZERO);
+        assert!((mid - Vec3::new(1.0, 1.0, 0.0)).len() < 1e-12, "{mid:?}");
+        let end = nurbs_point(2, &pts, &knots, 1.0).unwrap_or(Vec3::ZERO);
+        assert!((end - Vec3::new(2.0, 0.0, 0.0)).len() < 1e-12, "{end:?}");
+        assert!(nurbs_point(2, &pts[..2], &knots, 0.5).is_none());
     }
 
     #[test]

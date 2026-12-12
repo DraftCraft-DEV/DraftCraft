@@ -3,7 +3,7 @@
 //! points, 3D polylines, faces, meshes, circles, arcs, ellipses, polylines and solids into the
 //! plane they go to (the kinds that can't leave it yet are left as they were, and said so).
 
-use draftcraft_doc::{Entity, Handle};
+use draftcraft_doc::{Entity, EntityKind, Handle};
 use draftcraft_geom::{Mat4, Vec2, Vec3};
 use serde_json::{Value, json};
 
@@ -89,6 +89,32 @@ fn set_gizmo(s: &mut Session, g: u8) -> Result<Value> {
 
 // ---------------- the operation ----------------
 
+/// Refuse an edit that would put a solid of `hs` beyond the sizes the 3D commands take
+/// (`Solid3d::within_limits`), before anything changes: such a solid couldn't be modelled or
+/// saved exactly (3DSCALE by 1e-9 left one that came back from the file as a mesh).
+pub(crate) fn solids_stay_in_limits(s: &Session, hs: &[Handle], edit: impl Fn(&mut Entity)) -> Result<()> {
+    let d = s.doc()?;
+    for h in hs {
+        let Some(e) = d.entity(*h) else { continue };
+        let EntityKind::Solid3d(before) = &e.kind else { continue };
+        if !before.within_limits() {
+            continue;
+        }
+        let mut after = (**e).clone();
+        edit(&mut after);
+        if let EntityKind::Solid3d(so) = &after.kind
+            && !so.within_limits()
+        {
+            return Err(EngineError::Other(format!(
+                "That would make a solid larger than {} or smaller than {} drawing units, too large or too small to model and save exactly.",
+                draftcraft_doc::SOLID_MAX_COORD,
+                draftcraft_doc::SOLID_MIN_SIZE
+            )));
+        }
+    }
+    Ok(())
+}
+
 /// Apply `m` to each of `hs` (or to a copy of each when `copy`). Objects on locked layers are
 /// left alone unless copied; objects that can't leave the XY plane yet are left as they were.
 /// The handles edited or made, and how many were left.
@@ -96,6 +122,12 @@ pub(crate) fn transform3_entities(s: &mut Session, hs: &[Handle], m: &Mat4, copy
     if !m.is_affine() || m.det3().abs() <= 1e-300 || m.det3().is_nan() {
         return Err(EngineError::Other("That transform flattens the objects.".into()));
     }
+    solids_stay_in_limits(s, hs, |e| {
+        let mut common = e.common.clone();
+        if e.kind.transform3(&mut common, m).is_ok() {
+            e.common = common;
+        }
+    })?;
     let d = s.doc_mut()?;
     let mut out = Vec::new();
     let mut left = 0;

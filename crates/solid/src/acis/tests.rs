@@ -242,3 +242,99 @@ fn an_acis_file_gives_its_unit() {
     let (_, mm) = read_with_units(&sab).expect("read SAB");
     assert!((mm - 1.0).abs() < 1e-12, "{mm}");
 }
+
+#[test]
+fn a_sphere_cut_by_planes_reads_back_wherever_its_seam_falls() {
+    // A ball cut by two or three box sides, the cuts on every side of its seam (the +x meridian)
+    // and over its poles: each sphere face has several holes, or a seam the writer leaves out
+    // between two of them.
+    let s = sphere(Vec3::new(400.0, 200.0, 0.0), 40.0).expect("sphere");
+    let at = |x: f64, y: f64, z: f64| Vec3::new(400.0 + x, 200.0 + y, z);
+    let cases = [
+        ("x- y-", at(-30.0, -30.0, -50.0), at(50.0, 50.0, 50.0)),
+        ("x- y-, touching", at(-30.0, -30.0, -40.0), at(40.0, 40.0, 40.0)),
+        ("x+ y-", at(-50.0, -30.0, -50.0), at(30.0, 50.0, 50.0)),
+        ("x- z+", at(-30.0, -50.0, -50.0), at(50.0, 50.0, 30.0)),
+        ("x+ z+", at(-50.0, -50.0, -50.0), at(30.0, 50.0, 30.0)),
+        ("y- y+ x-", at(-30.0, -30.0, -50.0), at(50.0, 30.0, 50.0)),
+    ];
+    for (name, a, b) in cases {
+        let bx = box_solid(a, b).expect("box");
+        let body = boolean(&s, &bx, BoolOp::Intersect).expect("intersect").expect("solid");
+        let want = body.mass().expect("mass").volume;
+        for (form, data) in [("SAT", write_sat(&body).expect("sat").into_bytes()), ("SAB", write_sab(&body).expect("sab"))] {
+            let back = read(&data).unwrap_or_else(|e| panic!("{name} {form}: {}", e.0));
+            let [b] = back.as_slice() else { panic!("{name} {form}: {} bodies", back.len()) };
+            let got = b.mass().unwrap_or_else(|e| panic!("{name} {form}: {}", e.0)).volume;
+            assert!((got - want).abs() <= 1e-6 * want, "{name} {form}: {got} vs {want}");
+        }
+    }
+}
+
+#[test]
+fn a_sweep_round_sharp_corners_reads_back() {
+    use crate::{Carry, Curve3, Frame, Profile, Seg, sweep};
+    use draftcraft_geom::Vec2;
+    let disc = Profile { outer: vec![Seg::Arc { center: Vec2::ZERO, radius: 8.0, start: 0.0, sweep: std::f64::consts::TAU }], holes: Vec::new() };
+    let up = Frame { origin: Vec3::new(300.0, 330.0, 0.0), x: Vec3::new(1.0, 0.0, 0.0), y: Vec3::new(0.0, 1.0, 0.0) };
+    let a = Vec3::new(300.0, 330.0, 0.0);
+    let b = Vec3::new(300.0, 330.0, 60.0);
+    let paths = [
+        ("3D polyline", vec![Curve3::Line { a, b }, Curve3::Line { a: b, b: Vec3::new(360.0, 380.0, 90.0) }]),
+        (
+            "line and arc",
+            vec![
+                Curve3::Line { a, b },
+                Curve3::Arc {
+                    center: Vec3::new(330.0, 360.0, 60.0),
+                    axis: Vec3::Z,
+                    reference: Vec3::new(-1.0, -1.0, 0.0),
+                    radius: 30.0 * 2f64.sqrt(),
+                    start: 0.0,
+                    end: std::f64::consts::FRAC_PI_2,
+                },
+            ],
+        ),
+    ];
+    let q = [Vec2::new(-6.0, -6.0), Vec2::new(6.0, -6.0), Vec2::new(6.0, 6.0), Vec2::new(-6.0, 6.0)];
+    let square = Profile { outer: (0..4).map(|i| Seg::Line { a: q[i], b: q[(i + 1) % 4] }).collect(), holes: Vec::new() };
+    for ((name, path), profile) in paths.iter().flat_map(|p| [(p, &disc), (p, &square)]) {
+        let body = sweep(&up, profile, path, Carry::Follow).unwrap_or_else(|e| panic!("{name}: {}", e.0));
+        let want = body.mass().expect("mass").volume;
+        for (form, data) in [("SAT", write_sat(&body).expect("sat").into_bytes()), ("SAB", write_sab(&body).expect("sab"))] {
+            let back = read(&data).unwrap_or_else(|e| panic!("{name} {form}: {}", e.0));
+            let [b] = back.as_slice() else { panic!("{name} {form}: {} bodies", back.len()) };
+            let got = b.mass().unwrap_or_else(|e| panic!("{name} {form}: {}", e.0)).volume;
+            assert!((got - want).abs() <= 1e-6 * want, "{name} {form}: {got} vs {want}");
+        }
+    }
+}
+
+#[test]
+/// The solids AutoCAD 2027 refused (75004/75005) while their round edges were B-spline
+/// `intcurve`s: they are written with exact circles and lines now (`exact.rs`) and must still read
+/// back. A tapered extrusion's circles came out of the fit 1e-15 off round and read back as
+/// nothing until they were written round.
+fn solids_with_round_spline_edges_read_back() {
+    use crate::{Frame, Profile, Seg, extrude};
+    use draftcraft_geom::Vec2;
+    let up = Frame { origin: Vec3::new(0.0, 350.0, 0.0), x: Vec3::new(1.0, 0.0, 0.0), y: Vec3::new(0.0, 1.0, 0.0) };
+    let disc = Profile { outer: vec![Seg::Arc { center: Vec2::ZERO, radius: 20.0, start: 0.0, sweep: std::f64::consts::TAU }], holes: Vec::new() };
+    let bulged = Profile {
+        outer: vec![
+            Seg::Line { a: Vec2::new(0.0, 0.0), b: Vec2::new(40.0, 0.0) },
+            Seg::Arc { center: Vec2::new(40.0, 15.0), radius: 15.0, start: -std::f64::consts::FRAC_PI_2, sweep: std::f64::consts::PI },
+            Seg::Line { a: Vec2::new(40.0, 30.0), b: Vec2::new(0.0, 30.0) },
+            Seg::Line { a: Vec2::new(0.0, 30.0), b: Vec2::new(0.0, 0.0) },
+        ],
+        holes: Vec::new(),
+    };
+    for (name, profile, taper) in [("tapered disc", &disc, 5f64.to_radians()), ("tapered bulge", &bulged, 10f64.to_radians())] {
+        let bodies = extrude(&up, profile, 60.0, taper).unwrap_or_else(|e| panic!("{name}: {}", e.0));
+        for b in &bodies {
+            let sat = write_sat(b).expect("sat");
+            assert!(!sat.contains("intcurve"), "{name}: a spline edge is left\n{sat}");
+            round_trip(name, b);
+        }
+    }
+}
