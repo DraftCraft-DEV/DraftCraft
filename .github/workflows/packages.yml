@@ -52,11 +52,11 @@ jobs:
       ARCH: ${{ matrix.arch }}
       NFPM_VERSION: 2.48.0
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           ref: ${{ inputs.ref || github.ref }}
       - name: Check out craft-fonts
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           repository: storytold/craft-fonts
           ref: ${{ env.CRAFT_FONTS_REF }}
@@ -161,7 +161,7 @@ jobs:
             pacman -R --noconfirm draftcraft
             test ! -e /usr/bin/draftcraft
           '
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: linux-${{ matrix.arch }}
           path: dist/upload/*
@@ -177,11 +177,11 @@ jobs:
           - { arch: x64, target: x86_64-pc-windows-msvc }
           - { arch: arm64, target: aarch64-pc-windows-msvc }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           ref: ${{ inputs.ref || github.ref }}
       - name: Check out craft-fonts
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           repository: storytold/craft-fonts
           ref: ${{ env.CRAFT_FONTS_REF }}
@@ -309,7 +309,7 @@ jobs:
             if ($left -and ($left.PSObject.Properties.Name -contains 'DraftCraft.Drawing')) { throw "uninstall left $ext in DraftCraft's Open with list" }
           }
           Write-Output 'installed, registered for .dxf and .dwg, and uninstalled cleanly'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: windows-${{ matrix.arch }}
           path: dist/upload/*
@@ -327,11 +327,11 @@ jobs:
           - { arch: arm64, target: aarch64-apple-darwin, package: aarch64 }
           - { arch: x86_64, target: x86_64-apple-darwin, package: x86_64 }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           ref: ${{ inputs.ref || github.ref }}
       - name: Check out craft-fonts
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           repository: storytold/craft-fonts
           ref: ${{ env.CRAFT_FONTS_REF }}
@@ -379,7 +379,7 @@ jobs:
             plutil -extract "CFBundleDocumentTypes.$i.LSItemContentTypes.0" raw -o - "$plist"
             plutil -extract "UTImportedTypeDeclarations.$i.UTTypeIdentifier" raw -o - "$plist"
           done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: macos-${{ matrix.arch }}
           path: dist/upload/*
