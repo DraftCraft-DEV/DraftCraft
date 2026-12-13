@@ -204,25 +204,59 @@ pub fn prompt(app: &mut CadApp, ctx: &egui::Context) {
     };
     let t = Tokens::get();
     let mut choice = None;
-    crate::modal::instant(ctx, egui::Id::unique("cc_close_prompt")).show(ctx, |ui| {
-        ui.set_width(360.0);
-        ui.label(RichText::new(crate::tl!("DraftCraft")).strong());
-        ui.add_space(4.0);
-        ui.label(crate::tf!("Save changes to {name}?", name = title));
-        ui.label(RichText::new(crate::tl!("Your changes will be lost if you don't save them.")).color(t.text_dim));
-        ui.add_space(10.0);
-        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            let size = vec2(84.0, 22.0);
-            let save = ui.add(egui::Button::new(RichText::new(crate::tl!("Save")).color(t.text)).fill(t.accent).min_size(size));
-            if save.clicked() {
-                choice = Some(Choice::Save);
-            }
-            if ui.add(egui::Button::new(crate::tl!("Cancel")).min_size(size)).clicked() {
-                choice = Some(Choice::Cancel);
-            }
-            if ui.add(egui::Button::new(crate::tl!("Don't Save")).min_size(size)).clicked() {
-                choice = Some(Choice::Discard);
-            }
+    let frame = egui::Frame::popup(&ctx.global_style()).inner_margin(egui::Margin::ZERO).corner_radius(12);
+    crate::modal::instant(ctx, egui::Id::unique("cc_close_prompt")).frame(frame).show(ctx, |ui| {
+        ui.set_width(420.0);
+        ui.spacing_mut().item_spacing = vec2(8.0, 6.0);
+        // The question, beside a document with unsaved changes.
+        egui::Frame::new().inner_margin(egui::Margin { left: 20, right: 20, top: 20, bottom: 16 }).show(ui, |ui| {
+            crate::rtl::body(ui, |ui| {
+                ui.horizontal_top(|ui| {
+                    ui.spacing_mut().item_spacing.x = 14.0;
+                    let (rect, _) = ui.allocate_exact_size(vec2(40.0, 48.0), egui::Sense::hover());
+                    unsaved_document(ui.painter(), rect, &t);
+                    ui.vertical(|ui| {
+                        ui.add(
+                            egui::Label::new(RichText::new(crate::tf!("Save changes to {name}?", name = title)).size(15.0).strong().color(t.text))
+                                .wrap(),
+                        );
+                        ui.add(
+                            egui::Label::new(RichText::new(crate::tl!("Your changes will be lost if you don't save them.")).color(t.text_dim)).wrap(),
+                        );
+                    });
+                });
+            });
+        });
+        // The answers on a darker strip: Don't Save apart on the left, as it loses work.
+        let footer = egui::Frame::new()
+            .fill(t.chrome_dark)
+            .corner_radius(egui::CornerRadius { nw: 0, ne: 0, sw: 12, se: 12 })
+            .inner_margin(egui::Margin::symmetric(16, 12));
+        footer.show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.horizontal(|ui| {
+                let discard = egui::Button::new(RichText::new(crate::tl!("Don't Save")).color(t.warn)).corner_radius(6).min_size(vec2(96.0, 28.0));
+                if ui.add(discard).clicked() {
+                    choice = Some(Choice::Discard);
+                }
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    let save = egui::Button::new(RichText::new(crate::tl!("Save")).strong().color(egui::Color32::WHITE))
+                        .fill(t.accent)
+                        .corner_radius(6)
+                        .min_size(vec2(96.0, 28.0));
+                    let save = ui.add(save);
+                    if save.clicked() {
+                        choice = Some(Choice::Save);
+                    }
+                    if ui.add(egui::Button::new(crate::tl!("Cancel")).corner_radius(6).min_size(vec2(96.0, 28.0))).clicked() {
+                        choice = Some(Choice::Cancel);
+                    }
+                    // Return saves, as the button drawn as the default says.
+                    if ui.input(|i| i.key_pressed(egui::Key::Enter)) && !ui.ctx().egui_wants_keyboard_input() {
+                        choice = Some(Choice::Save);
+                    }
+                });
+            });
         });
         if ui.input(|i| i.key_pressed(egui::Key::Escape)) {
             choice = Some(Choice::Cancel);
@@ -232,6 +266,21 @@ pub fn prompt(app: &mut CadApp, ctx: &egui::Context) {
         app.answer_close(c);
         ctx.request_repaint();
     }
+}
+
+/// A sheet of paper with a folded corner and an accent dot: a drawing with unsaved changes.
+fn unsaved_document(p: &egui::Painter, r: egui::Rect, t: &Tokens) {
+    let fold = 11.0;
+    let (l, top, rt, b) = (r.left() + 4.0, r.top() + 2.0, r.right() - 4.0, r.bottom() - 2.0);
+    let outline = vec![egui::pos2(l, top), egui::pos2(rt - fold, top), egui::pos2(rt, top + fold), egui::pos2(rt, b), egui::pos2(l, b)];
+    p.add(egui::Shape::convex_polygon(outline.clone(), t.control, egui::Stroke::new(1.5, t.text_dim)));
+    p.line(vec![egui::pos2(rt - fold, top), egui::pos2(rt - fold, top + fold), egui::pos2(rt, top + fold)], egui::Stroke::new(1.5, t.text_dim));
+    for i in 0..3 {
+        let y = top + 18.0 + i as f32 * 7.0;
+        p.line_segment([egui::pos2(l + 6.0, y), egui::pos2(rt - 8.0 - i as f32 * 4.0, y)], egui::Stroke::new(1.5, t.text_faint));
+    }
+    p.circle_filled(egui::pos2(rt, b), 6.5, t.accent);
+    p.circle_stroke(egui::pos2(rt, b), 6.5, egui::Stroke::new(1.5, t.panel));
 }
 
 #[cfg(test)]

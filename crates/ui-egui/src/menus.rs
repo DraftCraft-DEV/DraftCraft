@@ -448,7 +448,8 @@ fn should_pick_file_path(id: &str, params: &Value) -> bool {
 /// content asks first. `None` lets the engine save. JSON calls carry params and never get here;
 /// they report the loss in their result instead.
 fn user_qsave(app: &mut CadApp) -> Option<Result<Value, String>> {
-    if app.session.state().is_ok_and(|s| s.path.is_none()) {
+    // No file yet, or opened read-only: Save asks where to save, as Save As does.
+    if app.session.state().is_ok_and(|s| s.path.is_none() || s.read_only) {
         return run_ui_command(app, "ui.saveas", &Value::Null);
     }
     app.hold_lossy_save().then_some(Ok(Value::Null))

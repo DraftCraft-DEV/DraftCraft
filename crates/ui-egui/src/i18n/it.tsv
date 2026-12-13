@@ -1981,3 +1981,36 @@ menu	Workspaces	Aree di lavoro
 	Couldn't add DraftCraft to {app}: {error}	Impossibile aggiungere DraftCraft a {app}: {error}
 	Copied. Paste it in a terminal and press Return.	Copiato. Incollalo in un terminale e premi Invio.
 	Copied. Paste it into your AI app's MCP settings.	Copiato. Incollalo nelle impostazioni MCP della tua app di IA.
+	Y	Y
+	Grid	Griglia
+	Polar Angle Settings	Impostazioni angolo polare
+	Clear All	Deseleziona tutto
+	Object snap modes	Modalità snap ad oggetto
+	Show in Finder	Mostra nel Finder
+	Show in Explorer	Mostra in Esplora file
+	Open Containing Folder	Apri cartella
+	Open Read-Only	Apri in sola lettura
+	Unpin from List	Rimuovi dai fissati
+	Pin to List	Fissa in cima
+	Copy Full Path	Copia percorso completo
+	Remove from List	Rimuovi dall'elenco
+	Just now	Adesso
+	{n} min ago	{n} min fa
+	{n} h ago	{n} h fa
+	Yesterday	Ieri
+	{n} days ago	{n} giorni fa
+	DWG drawing	Disegno DWG
+	DXF drawing	Disegno DXF
+	{ext} file	File {ext}
+	Previews	Anteprime
+	{name} was not found: it was moved, renamed or deleted.	{name} non trovato: è stato spostato, rinominato o eliminato.
+	Path copied.	Percorso copiato.
+	More	Altro
+	File not found	File non trovato
+	{name} Properties	Proprietà di {name}
+	Size	Dimensione
+	Modified	Modificato
+	Created	Creato
+	Save changes to {name}?	Salvare le modifiche a {name}?
+	Your changes will be lost if you don't save them.	Se non le salvi, le modifiche andranno perse.
+	Don't Save	Non salvare

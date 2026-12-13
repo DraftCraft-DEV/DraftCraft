@@ -320,47 +320,72 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
         .collapsible(false)
         .show(ctx, |ui| {
             crate::rtl::body(ui, |ui| {
-                ui.label(crate::tl!("AI apps such as Claude, ChatGPT and Cursor can draw and edit in DraftCraft through MCP."));
-                ui.add_space(6.0);
-                // Opened with `--control`: on whatever the switch says, until DraftCraft quits.
-                let mut on = answering(app);
-                let flag = app.agents.from_flag;
-                if ui.add_enabled(!flag, egui::Checkbox::new(&mut on, crate::tl!("Allow AI apps to connect"))).changed() {
-                    switch = Some(on);
-                }
-                let status = match (answering(app), app.agents.port) {
-                    (true, Some(port)) => crate::tf!("On: AI apps reach DraftCraft at {address}.", address = format!("127.0.0.1:{port}")),
-                    _ => crate::tl!("Off: AI apps can't reach DraftCraft.").to_string(),
-                };
-                ui.label(egui::RichText::new(status).small().color(t.text_faint));
-                ui.separator();
-                ui.label(egui::RichText::new(crate::tl!("Add DraftCraft to an AI app")).strong());
-                ui.label(
-                    egui::RichText::new(crate::tl!(
-                        "One click adds DraftCraft to the app's MCP settings. Restart the app afterwards: it opens DraftCraft when it needs it."
-                    ))
-                    .small()
-                    .color(t.text_faint),
+                use crate::ui_kit;
+                ui.set_width(470.0);
+                ui.add(
+                    egui::Label::new(crate::tl!("AI apps such as Claude, ChatGPT and Cursor can draw and edit in DraftCraft through MCP.")).wrap(),
                 );
-                ui.add_space(4.0);
-                ui.horizontal_wrapped(|ui| {
-                    for client in Client::ALL {
-                        if ui.button(client.name()).clicked() {
-                            action = Some(Action::Add(client));
+                ui.add_space(6.0);
+                ui_kit::section(ui, "", |ui| {
+                    ui.horizontal(|ui| {
+                        // Opened with `--control`: on whatever the switch says, until DraftCraft quits.
+                        let mut on = answering(app);
+                        let flag = app.agents.from_flag;
+                        if ui.add_enabled_ui(!flag, |ui| ui_kit::toggle(ui, &mut on, crate::tl!("Allow AI apps to connect"))).inner.changed() {
+                            switch = Some(on);
                         }
-                    }
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            if answering(app) {
+                                ui_kit::pill(ui, crate::tl!("On"), t.snap);
+                            } else {
+                                ui_kit::pill(ui, crate::tl!("Off"), t.text_faint);
+                            }
+                        });
+                    });
+                    let status = match (answering(app), app.agents.port) {
+                        (true, Some(port)) => crate::tf!("On: AI apps reach DraftCraft at {address}.", address = format!("127.0.0.1:{port}")),
+                        _ => crate::tl!("Off: AI apps can't reach DraftCraft.").to_string(),
+                    };
+                    ui_kit::hint(ui, &status);
                 });
-                ui.horizontal_wrapped(|ui| {
-                    if ui.button(crate::tl!("Copy Claude Code command")).clicked() {
-                        action = Some(Action::CopyClaudeCode);
-                    }
-                    if ui.button(crate::tl!("Copy MCP settings")).clicked() {
-                        action = Some(Action::CopySettings);
-                    }
+                ui_kit::section(ui, crate::tl!("Add DraftCraft to an AI app"), |ui| {
+                    ui_kit::hint(
+                        ui,
+                        crate::tl!(
+                            "One click adds DraftCraft to the app's MCP settings. Restart the app afterwards: it opens DraftCraft when it needs it."
+                        ),
+                    );
+                    ui.add_space(2.0);
+                    let width = (ui.available_width() - 2.0 * 8.0) / 3.0;
+                    ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 8.0;
+                        for client in Client::ALL {
+                            if app_tile(ui, client.name(), width).clicked() {
+                                action = Some(Action::Add(client));
+                            }
+                        }
+                    });
+                    ui_kit::divider(ui);
+                    ui.horizontal_wrapped(|ui| {
+                        if ui.button(crate::tl!("Copy Claude Code command")).clicked() {
+                            action = Some(Action::CopyClaudeCode);
+                        }
+                        if ui.button(crate::tl!("Copy MCP settings")).clicked() {
+                            action = Some(Action::CopySettings);
+                        }
+                    });
                 });
                 if let Some((ok, text)) = &app.agents.message {
-                    ui.add_space(6.0);
-                    ui.label(egui::RichText::new(text).color(if *ok { t.accent } else { t.warn }));
+                    let color = if *ok { t.snap } else { t.warn };
+                    egui::Frame::new()
+                        .fill(color.gamma_multiply(0.12))
+                        .stroke(egui::Stroke::new(1.0, color.gamma_multiply(0.5)))
+                        .corner_radius(ui_kit::RADIUS)
+                        .inner_margin(egui::Margin::symmetric(12, 8))
+                        .show(ui, |ui| {
+                            ui.set_width(ui.available_width());
+                            ui.add(egui::Label::new(egui::RichText::new(text).color(color)).wrap());
+                        });
                 }
             })
         });
@@ -370,6 +395,35 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
     if let Some(a) = action {
         act(app, ctx, a);
     }
+}
+
+/// An AI app to add DraftCraft to: a tile with its name and "Add".
+fn app_tile(ui: &mut egui::Ui, name: &str, width: f32) -> egui::Response {
+    let t = crate::theme::Tokens::get();
+    let (rect, resp) = ui.allocate_exact_size(egui::vec2(width, 54.0), egui::Sense::click());
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, name));
+    let p = ui.painter();
+    let fill = if resp.is_pointer_button_down_on() {
+        t.accent.gamma_multiply(0.3)
+    } else if resp.hovered() {
+        t.control_hover
+    } else {
+        t.control
+    };
+    p.rect_filled(rect, crate::ui_kit::RADIUS, fill);
+    if resp.hovered() {
+        p.rect_stroke(rect, crate::ui_kit::RADIUS, egui::Stroke::new(1.0, t.accent.gamma_multiply(0.7)), egui::StrokeKind::Inside);
+    }
+    let clip = p.with_clip_rect(rect.shrink(4.0));
+    clip.text(rect.center_top() + egui::vec2(0.0, 18.0), egui::Align2::CENTER_CENTER, name, crate::theme::body(), t.text);
+    clip.text(
+        rect.center_top() + egui::vec2(0.0, 37.0),
+        egui::Align2::CENTER_CENTER,
+        format!("+ {}", crate::tl!("Add")),
+        crate::theme::small(),
+        t.accent,
+    );
+    resp
 }
 
 #[cfg(test)]

@@ -11,6 +11,7 @@ use crate::theme::Tokens;
 pub fn show(app: &mut CadApp, ctx: &egui::Context) {
     crate::mtext_editor::show(app, ctx);
     crate::quick::quick_properties(app, ctx);
+    crate::start_recent::properties(app, ctx);
     let Some(d) = app.ui.dialog.clone() else { return };
     let mut open = true;
     match d.as_str() {
@@ -49,113 +50,38 @@ pub fn show(app: &mut CadApp, ctx: &egui::Context) {
     }
 }
 
-/// Drafting Settings window: snap/grid modes and spacing, isometric snap, polar tracking and object snaps, editing the session settings directly.
+/// Drafting Settings window: snap/grid modes and spacing, isometric snap, polar tracking, object
+/// snaps and dynamic input, on four tabs as AutoCAD's, editing the session settings directly.
 fn dsettings(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
+    use crate::ui_kit;
     let settings = app.session.drafting_settings();
     let (mut snapunit, mut gridunit) = (settings.snapunit, settings.gridunit);
-    egui::Window::new(crate::tl!("Drafting Settings")).id(egui::Id::unique("Drafting Settings")).open(open).resizable(false).show(ctx, |ui| {
-        crate::rtl::body(ui, |ui| {
-            let s = &mut app.session.settings;
-            ui.heading(crate::tl!("Snap and Grid"));
-            ui.checkbox(&mut s.snapmode, crate::tl!("Snap On (F9)"));
-            // SNAPSTYL: the isometric snap and grid (ISODRAFT).
-            ui.horizontal(|ui| {
-                ui.radio_value(&mut s.isodraft, false, crate::tl!("Rectangular snap"));
-                ui.radio_value(&mut s.isodraft, true, crate::tl!("Isometric snap"));
-            });
-            ui.horizontal(|ui| {
-                let x_label = ui.label(crate::tl!("Snap X spacing"));
-                ui.add(egui::DragValue::new(&mut snapunit.x).speed(0.05).range(0.0001..=1e6).clamp_existing_to_range(false)).labelled_by(x_label.id);
-                let y_label = ui.label(crate::tl!("Y"));
-                ui.add(egui::DragValue::new(&mut snapunit.y).speed(0.05).range(0.0001..=1e6).clamp_existing_to_range(false)).labelled_by(y_label.id);
-            });
-            // SNAPTYPE and POLARDIST.
-            ui.horizontal(|ui| {
-                ui.label(crate::tl!("Snap type"));
-                ui.radio_value(&mut s.polarsnap, false, crate::tl!("Grid snap"));
-                ui.radio_value(&mut s.polarsnap, true, crate::tl!("PolarSnap"));
-            });
-            ui.add_enabled_ui(s.polarsnap, |ui| {
-                ui.horizontal(|ui| {
-                    let label = ui.label(crate::tl!("Polar distance"));
-                    ui.add(egui::DragValue::new(&mut s.polardist).speed(0.05).range(0.0..=1e6)).labelled_by(label.id);
-                });
-            });
-            ui.checkbox(&mut s.gridmode, crate::tl!("Grid On (F7)"));
-            ui.horizontal(|ui| {
-                let grid_label = ui.label(crate::tl!("Grid spacing"));
-                ui.add(egui::DragValue::new(&mut gridunit.x).speed(0.05).range(0.0..=1e6).clamp_existing_to_range(false)).labelled_by(grid_label.id);
-                let major_label = ui.label(crate::tl!("Major line every"));
-                ui.add(egui::DragValue::new(&mut s.gridmajor).range(1..=100)).labelled_by(major_label.id);
-            });
-            ui.separator();
-            ui.heading(crate::tl!("Polar Tracking"));
-            ui.checkbox(&mut s.polarmode, crate::tl!("Polar Tracking On (F10)"));
-            // POLARANG is held in radians and 15 or 30 come back as 14.999999999999998: round like
-            // the additional angles, and write back only a newly picked angle.
-            let current = (s.polarang.to_degrees() * 1e6).round() / 1e6;
-            let mut deg = current;
-            ui.horizontal(|ui| {
-                let label = ui.label(crate::tl!("Increment angle"));
-                let combo = craft_ui::ComboBox::from_id_salt("polarang").selected_text(format!("{deg}")).show_ui(ui, |ui| {
-                    for a in [90.0, 45.0, 30.0, 22.5, 18.0, 15.0, 10.0, 5.0] {
-                        ui.selectable_value(&mut deg, a, format!("{a}"));
-                    }
-                });
-                combo.response.labelled_by(label.id);
-            });
-            if deg != current {
-                s.polarang = deg.to_radians();
-            }
-            tracking_options(ui, s);
-            ui.separator();
-            ui.heading(crate::tl!("Object Snap"));
-            let mut on = s.osmode & draftcraft_engine::snap::mode::OFF == 0;
-            if ui.checkbox(&mut on, crate::tl!("Object Snap On (F3)")).changed() {
-                if on {
-                    s.osmode &= !draftcraft_engine::snap::mode::OFF;
-                } else {
-                    s.osmode |= draftcraft_engine::snap::mode::OFF;
+    egui::Window::new(crate::tl!("Drafting Settings")).id(egui::Id::unique("Drafting Settings")).open(open).resizable(false).collapsible(false).show(
+        ctx,
+        |ui| {
+            crate::rtl::body(ui, |ui| {
+                ui.set_width(500.0);
+                let tab_id = egui::Id::unique("dsettings_tab");
+                let mut tab = ui_kit::tab_state(ui, tab_id);
+                ui_kit::tabs(
+                    ui,
+                    &mut tab,
+                    &[crate::tl!("Snap and Grid"), crate::tl!("Polar Tracking"), crate::tl!("Object Snap"), crate::tl!("Dynamic Input")],
+                );
+                ui_kit::set_tab_state(ui, tab_id, tab);
+                ui.add_space(8.0);
+                // The tallest tab's height for all, so the window doesn't jump between tabs.
+                ui.set_min_height(430.0);
+                let s = &mut app.session.settings;
+                match tab {
+                    0 => snap_and_grid(ui, s, &mut snapunit, &mut gridunit),
+                    1 => polar_tracking(ui, s),
+                    2 => object_snap(ui, s),
+                    _ => dynamic_input(ui, s),
                 }
-            }
-            crate::rtl::grid(ui, |ui| {
-                egui::Grid::new("osnap_grid").num_columns(2).show(ui, |ui| {
-                    for (i, (bit, name)) in draftcraft_engine::snap::mode::ALL.iter().enumerate() {
-                        let mut v = s.osmode & bit != 0;
-                        if ui.checkbox(&mut v, crate::i18n::t(name)).changed() {
-                            if v {
-                                s.osmode |= bit;
-                            } else {
-                                s.osmode &= !bit;
-                            }
-                        }
-                        if i % 2 == 1 {
-                            ui.end_row();
-                        }
-                    }
-                })
-            });
-            ui.separator();
-            ui.checkbox(&mut s.dynmode, crate::tl!("Enable Dynamic Input (F12)"));
-            // Pointer input format for second and next points (DYNPIFORMAT, DYNPICOORDS).
-            ui.indent("dynpi", |ui| {
-                ui.add_enabled_ui(s.dynmode, |ui| {
-                    ui.label(crate::tl!("Second and next points:"));
-                    ui.horizontal(|ui| {
-                        ui.radio_value(&mut s.dynpi_cartesian, false, crate::tl!("Polar (distance < angle)"));
-                        ui.radio_value(&mut s.dynpi_cartesian, true, crate::tl!("Cartesian (x, y)"));
-                    });
-                    ui.horizontal(|ui| {
-                        ui.radio_value(&mut s.dynpi_absolute, false, crate::tl!("Relative"));
-                        ui.radio_value(&mut s.dynpi_absolute, true, crate::tl!("Absolute"));
-                    });
-                    // DYNPROMPT: the prompt and its options (Down Arrow) beside the cursor.
-                    ui.checkbox(&mut s.dynprompt, crate::tl!("Show command prompting near the crosshairs"));
-                });
-            });
-            ui.checkbox(&mut s.orthomode, crate::tl!("Ortho (F8)"));
-        })
-    });
+            })
+        },
+    );
     // Drawing edits go through the same command as the CLI, including dirty state and undo.
     for (name, before, after) in [("SNAPUNIT", settings.snapunit, snapunit), ("GRIDUNIT", settings.gridunit, gridunit)] {
         if before != after {
@@ -164,10 +90,60 @@ fn dsettings(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
     }
 }
 
-/// The polar and object snap tracking options of Drafting Settings: additional angles
-/// (POLARMODE bit 4, POLARADDANG), tracking on every polar angle (bit 2) and angles relative to
-/// the last segment (bit 1).
-fn tracking_options(ui: &mut egui::Ui, s: &mut draftcraft_engine::Settings) {
+/// A number field for a distance.
+fn distance(ui: &mut egui::Ui, value: &mut f64, min: f64, label: egui::Id) {
+    ui.add(egui::DragValue::new(value).speed(0.05).range(min..=1e6).clamp_existing_to_range(false).min_decimals(1)).labelled_by(label);
+}
+
+/// Drafting Settings, Snap and Grid: SNAPMODE, SNAPSTYL, SNAPUNIT, SNAPTYPE, POLARDIST, GRIDMODE,
+/// GRIDUNIT and GRIDMAJOR.
+fn snap_and_grid(ui: &mut egui::Ui, s: &mut draftcraft_engine::Settings, snapunit: &mut draftcraft_geom::Vec2, gridunit: &mut draftcraft_geom::Vec2) {
+    use crate::ui_kit;
+    ui_kit::section(ui, crate::tl!("Snap"), |ui| {
+        ui_kit::toggle(ui, &mut s.snapmode, crate::tl!("Snap On (F9)"));
+        ui_kit::divider(ui);
+        ui.horizontal(|ui| {
+            let x_label = ui.label(crate::tl!("Snap X spacing"));
+            distance(ui, &mut snapunit.x, 0.0001, x_label.id);
+            ui.add_space(8.0);
+            let y_label = ui.label(crate::tl!("Y"));
+            distance(ui, &mut snapunit.y, 0.0001, y_label.id);
+        });
+        // SNAPSTYL: the isometric snap and grid (ISODRAFT).
+        ui.horizontal(|ui| {
+            ui.radio_value(&mut s.isodraft, false, crate::tl!("Rectangular snap"));
+            ui.radio_value(&mut s.isodraft, true, crate::tl!("Isometric snap"));
+        });
+        // SNAPTYPE and POLARDIST.
+        ui.horizontal(|ui| {
+            ui.label(crate::tl!("Snap type"));
+            ui.radio_value(&mut s.polarsnap, false, crate::tl!("Grid snap"));
+            ui.radio_value(&mut s.polarsnap, true, crate::tl!("PolarSnap"));
+        });
+        ui.add_enabled_ui(s.polarsnap, |ui| {
+            ui.horizontal(|ui| {
+                let label = ui.label(crate::tl!("Polar distance"));
+                ui.add(egui::DragValue::new(&mut s.polardist).speed(0.05).range(0.0..=1e6).min_decimals(1)).labelled_by(label.id);
+            });
+        });
+    });
+    ui_kit::section(ui, crate::tl!("Grid"), |ui| {
+        ui_kit::toggle(ui, &mut s.gridmode, crate::tl!("Grid On (F7)"));
+        ui_kit::divider(ui);
+        ui.horizontal(|ui| {
+            let grid_label = ui.label(crate::tl!("Grid spacing"));
+            distance(ui, &mut gridunit.x, 0.0, grid_label.id);
+            ui.add_space(8.0);
+            let major_label = ui.label(crate::tl!("Major line every"));
+            ui.add(egui::DragValue::new(&mut s.gridmajor).range(1..=100)).labelled_by(major_label.id);
+        });
+    });
+}
+
+/// Drafting Settings, Polar Tracking: POLARMODE, POLARANG, the additional angles and the
+/// tracking options, and Ortho, which Polar Tracking turns off.
+fn polar_tracking(ui: &mut egui::Ui, s: &mut draftcraft_engine::Settings) {
+    use crate::ui_kit;
     use draftcraft_engine::snap::tracking::polarmode;
     /// A radio button for POLARMODE `bit` being `on`.
     fn flag(ui: &mut egui::Ui, flags: &mut u32, bit: u32, on: bool, label: &str) {
@@ -175,37 +151,167 @@ fn tracking_options(ui: &mut egui::Ui, s: &mut draftcraft_engine::Settings) {
             *flags = if on { *flags | bit } else { *flags & !bit };
         }
     }
-    let mut additional = s.polar_flags & polarmode::ADDITIONAL != 0;
-    ui.horizontal(|ui| {
-        let additional_label = ui.checkbox(&mut additional, crate::tl!("Additional angles"));
-        if additional_label.changed() {
-            s.polar_flags ^= polarmode::ADDITIONAL;
-        }
-        // The list as typed (degrees separated by `;`), kept while it doesn't parse yet.
-        let id = ui.scope_id().with("polaraddang");
-        let shown = draftcraft_engine::sysvars::format_angle_list(&s.polaraddang);
-        let mut text = ui.data_mut(|d| d.get_temp::<String>(id)).unwrap_or_else(|| shown.clone());
-        let resp = ui.add_enabled(additional, egui::TextEdit::singleline(&mut text).desired_width(140.0)).labelled_by(additional_label.id);
-        if resp.changed()
-            && let Some(angles) = draftcraft_engine::sysvars::parse_angle_list(&text)
-        {
-            s.polaraddang = angles;
-        }
-        if resp.has_focus() {
-            ui.data_mut(|d| d.insert_temp(id, text));
-        } else {
-            ui.data_mut(|d| d.remove::<String>(id));
-        }
+    ui_kit::section(ui, "", |ui| {
+        ui_kit::toggle(ui, &mut s.polarmode, crate::tl!("Polar Tracking On (F10)"));
+        ui_kit::toggle(ui, &mut s.orthomode, crate::tl!("Ortho (F8)"));
     });
-    ui.label(crate::tl!("Object Snap Tracking Settings"));
-    ui.horizontal(|ui| {
+    ui_kit::section(ui, crate::tl!("Polar Angle Settings"), |ui| {
+        // POLARANG is held in radians and 15 or 30 come back as 14.999999999999998: round like
+        // the additional angles, and write back only a newly picked angle.
+        let current = (s.polarang.to_degrees() * 1e6).round() / 1e6;
+        let mut deg = current;
+        ui.horizontal(|ui| {
+            let label = ui.label(crate::tl!("Increment angle"));
+            let combo = craft_ui::ComboBox::from_id_salt("polarang").width(110.0).selected_text(format!("{deg}")).show_ui(ui, |ui| {
+                for a in [90.0, 45.0, 30.0, 22.5, 18.0, 15.0, 10.0, 5.0] {
+                    ui.selectable_value(&mut deg, a, format!("{a}"));
+                }
+            });
+            combo.response.labelled_by(label.id);
+        });
+        if deg != current {
+            s.polarang = deg.to_radians();
+        }
+        ui_kit::divider(ui);
+        let mut additional = s.polar_flags & polarmode::ADDITIONAL != 0;
+        ui.horizontal(|ui| {
+            let additional_label = ui.checkbox(&mut additional, crate::tl!("Additional angles"));
+            if additional_label.changed() {
+                s.polar_flags ^= polarmode::ADDITIONAL;
+            }
+            // The list as typed (degrees separated by `;`), kept while it doesn't parse yet.
+            let id = ui.scope_id().with("polaraddang");
+            let shown = draftcraft_engine::sysvars::format_angle_list(&s.polaraddang);
+            let mut text = ui.data_mut(|d| d.get_temp::<String>(id)).unwrap_or_else(|| shown.clone());
+            let resp = ui
+                .add_enabled(additional, egui::TextEdit::singleline(&mut text).desired_width(ui.available_width()).hint_text("45; 135"))
+                .labelled_by(additional_label.id);
+            if resp.changed()
+                && let Some(angles) = draftcraft_engine::sysvars::parse_angle_list(&text)
+            {
+                s.polaraddang = angles;
+            }
+            if resp.has_focus() {
+                ui.data_mut(|d| d.insert_temp(id, text));
+            } else {
+                ui.data_mut(|d| d.remove::<String>(id));
+            }
+        });
+    });
+    ui_kit::section(ui, crate::tl!("Object Snap Tracking Settings"), |ui| {
         flag(ui, &mut s.polar_flags, polarmode::TRACK_POLAR, false, crate::tl!("Track orthogonally only"));
         flag(ui, &mut s.polar_flags, polarmode::TRACK_POLAR, true, crate::tl!("Track using all polar angle settings"));
     });
-    ui.label(crate::tl!("Polar angle measurement"));
-    ui.horizontal(|ui| {
-        flag(ui, &mut s.polar_flags, polarmode::RELATIVE, false, crate::tl!("Absolute"));
-        flag(ui, &mut s.polar_flags, polarmode::RELATIVE, true, crate::tl!("Relative to last segment"));
+    ui_kit::section(ui, crate::tl!("Polar angle measurement"), |ui| {
+        ui.horizontal(|ui| {
+            flag(ui, &mut s.polar_flags, polarmode::RELATIVE, false, crate::tl!("Absolute"));
+            flag(ui, &mut s.polar_flags, polarmode::RELATIVE, true, crate::tl!("Relative to last segment"));
+        });
+    });
+}
+
+/// Drafting Settings, Object Snap: OSMODE, one tile per mode with the symbol it is marked with.
+fn object_snap(ui: &mut egui::Ui, s: &mut draftcraft_engine::Settings) {
+    use crate::ui_kit;
+    use draftcraft_engine::snap::mode;
+    ui_kit::section(ui, "", |ui| {
+        ui.horizontal(|ui| {
+            let mut on = s.osmode & mode::OFF == 0;
+            if ui_kit::toggle(ui, &mut on, crate::tl!("Object Snap On (F3)")).changed() {
+                if on {
+                    s.osmode &= !mode::OFF;
+                } else {
+                    s.osmode |= mode::OFF;
+                }
+            }
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if ui.button(crate::tl!("Clear All")).clicked() {
+                    for (bit, _) in mode::ALL {
+                        s.osmode &= !bit;
+                    }
+                }
+                if ui.button(crate::tl!("Select All")).clicked() {
+                    for (bit, _) in mode::ALL {
+                        s.osmode |= bit;
+                    }
+                }
+            });
+        });
+    });
+    ui_kit::section(ui, crate::tl!("Object snap modes"), |ui| {
+        let enabled = s.osmode & mode::OFF == 0;
+        let width = (ui.available_width() - 8.0) / 2.0;
+        for pair in mode::ALL.chunks(2) {
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 8.0;
+                for (bit, name) in pair {
+                    let mut v = s.osmode & bit != 0;
+                    if snap_tile(ui, &mut v, *bit, crate::i18n::t(name), width, enabled).changed() {
+                        if v {
+                            s.osmode |= bit;
+                        } else {
+                            s.osmode &= !bit;
+                        }
+                    }
+                }
+            });
+        }
+    });
+}
+
+/// One object snap mode: its symbol, its name and a check mark when on. Dim while object snaps
+/// are off (F3), when the modes are kept but not used.
+fn snap_tile(ui: &mut egui::Ui, on: &mut bool, mode: u32, name: &str, width: f32, enabled: bool) -> egui::Response {
+    let t = Tokens::get();
+    let (rect, mut resp) = ui.allocate_exact_size(vec2(width, 28.0), egui::Sense::click());
+    if resp.clicked() {
+        *on = !*on;
+        resp.mark_changed();
+    }
+    let value = *on;
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::CheckBox, true, value, name));
+    let p = ui.painter();
+    let fade = |c: egui::Color32| if enabled { c } else { c.gamma_multiply(0.55) };
+    if *on {
+        p.rect_filled(rect, 6.0, fade(t.accent.gamma_multiply(0.16)));
+        p.rect_stroke(rect, 6.0, egui::Stroke::new(1.0, fade(t.accent.gamma_multiply(0.5))), egui::StrokeKind::Inside);
+    } else if resp.hovered() {
+        p.rect_filled(rect, 6.0, t.control_hover.gamma_multiply(0.35));
+    }
+    let symbol = rect.left_center() + vec2(16.0, 0.0);
+    let color = if *on { fade(t.snap) } else { t.text_faint.gamma_multiply(0.7) };
+    crate::ui_kit::snap_symbol(p, symbol, mode, 5.0, egui::Stroke::new(1.6, color));
+    let text = if *on { fade(t.text) } else { t.text_dim };
+    p.with_clip_rect(rect.shrink(2.0)).text(rect.left_center() + vec2(32.0, 0.0), egui::Align2::LEFT_CENTER, name, crate::theme::body(), text);
+    if *on {
+        let c = rect.right_center() + vec2(-14.0, 0.0);
+        p.line(vec![c + vec2(-4.5, 0.0), c + vec2(-1.5, 3.5), c + vec2(4.5, -3.5)], egui::Stroke::new(1.8, fade(t.accent)));
+    }
+    resp
+}
+
+/// Drafting Settings, Dynamic Input: DYNMODE, the format of second points (DYNPIFORMAT,
+/// DYNPICOORDS) and the prompt beside the cursor (DYNPROMPT).
+fn dynamic_input(ui: &mut egui::Ui, s: &mut draftcraft_engine::Settings) {
+    use crate::ui_kit;
+    ui_kit::section(ui, "", |ui| {
+        ui_kit::toggle(ui, &mut s.dynmode, crate::tl!("Enable Dynamic Input (F12)"));
+    });
+    ui.add_enabled_ui(s.dynmode, |ui| {
+        ui_kit::section(ui, crate::tl!("Second and next points:"), |ui| {
+            ui.horizontal(|ui| {
+                ui.radio_value(&mut s.dynpi_cartesian, false, crate::tl!("Polar (distance < angle)"));
+                ui.radio_value(&mut s.dynpi_cartesian, true, crate::tl!("Cartesian (x, y)"));
+            });
+            ui.horizontal(|ui| {
+                ui.radio_value(&mut s.dynpi_absolute, false, crate::tl!("Relative"));
+                ui.radio_value(&mut s.dynpi_absolute, true, crate::tl!("Absolute"));
+            });
+        });
+        ui_kit::section(ui, "", |ui| {
+            // DYNPROMPT: the prompt and its options (Down Arrow) beside the cursor.
+            ui_kit::toggle(ui, &mut s.dynprompt, crate::tl!("Show command prompting near the crosshairs"));
+        });
     });
 }
 

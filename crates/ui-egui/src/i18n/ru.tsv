@@ -1789,3 +1789,36 @@
 	Couldn't add DraftCraft to {app}: {error}	Не удалось добавить DraftCraft в {app}: {error}
 	Copied. Paste it in a terminal and press Return.	Скопировано. Вставьте в терминал и нажмите Return.
 	Copied. Paste it into your AI app's MCP settings.	Скопировано. Вставьте в настройки MCP вашего ИИ-приложения.
+	Y	Y
+	Grid	Сетка
+	Polar Angle Settings	Настройки полярных углов
+	Clear All	Очистить все
+	Object snap modes	Режимы объектной привязки
+	Show in Finder	Показать в Finder
+	Show in Explorer	Показать в проводнике
+	Open Containing Folder	Открыть папку с файлом
+	Open Read-Only	Открыть только для чтения
+	Unpin from List	Открепить от списка
+	Pin to List	Закрепить в списке
+	Copy Full Path	Копировать полный путь
+	Remove from List	Удалить из списка
+	Just now	Только что
+	{n} min ago	{n} мин назад
+	{n} h ago	{n} ч назад
+	Yesterday	Вчера
+	{n} days ago	{n} дн. назад
+	DWG drawing	Чертеж DWG
+	DXF drawing	Чертеж DXF
+	{ext} file	Файл {ext}
+	Previews	Миниатюры
+	{name} was not found: it was moved, renamed or deleted.	{name} не найден: файл перемещен, переименован или удален.
+	Path copied.	Путь скопирован.
+	More	Еще
+	File not found	Файл не найден
+	{name} Properties	Свойства: {name}
+	Size	Размер
+	Modified	Изменен
+	Created	Создан
+	Save changes to {name}?	Сохранить изменения в {name}?
+	Your changes will be lost if you don't save them.	Если не сохранить изменения, они будут потеряны.
+	Don't Save	Не сохранять

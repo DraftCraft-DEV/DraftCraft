@@ -2018,3 +2018,32 @@ menu	CAD Standards	CAD 标准
 	Couldn't add DraftCraft to {app}: {error}	无法将 DraftCraft 添加到 {app}：{error}
 	Copied. Paste it in a terminal and press Return.	已复制。粘贴到终端并按回车键。
 	Copied. Paste it into your AI app's MCP settings.	已复制。粘贴到你的 AI 应用的 MCP 设置中。
+	Grid	栅格
+	Polar Angle Settings	极轴角设置
+	Clear All	全部清除
+	Object snap modes	对象捕捉模式
+	Show in Finder	在访达中显示
+	Show in Explorer	在资源管理器中显示
+	Open Containing Folder	打开所在文件夹
+	Open Read-Only	以只读方式打开
+	Unpin from List	从列表取消固定
+	Pin to List	固定到列表
+	Copy Full Path	复制完整路径
+	Remove from List	从列表中删除
+	Just now	刚刚
+	{n} min ago	{n} 分钟前
+	{n} h ago	{n} 小时前
+	Yesterday	昨天
+	{n} days ago	{n} 天前
+	DWG drawing	DWG 图形
+	DXF drawing	DXF 图形
+	{ext} file	{ext} 文件
+	Previews	预览
+	{name} was not found: it was moved, renamed or deleted.	找不到 {name}：它已被移动、重命名或删除。
+	Path copied.	已复制路径。
+	More	更多
+	File not found	找不到文件
+	{name} Properties	{name} 属性
+	Size	大小
+	Modified	修改时间
+	Created	创建时间

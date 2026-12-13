@@ -1841,3 +1841,35 @@ menu	View	عرض
 	Couldn't add DraftCraft to {app}: {error}	تعذّرت إضافة DraftCraft إلى {app}: {error}
 	Copied. Paste it in a terminal and press Return.	تم النسخ. الصقه في نافذة الطرفية واضغط Return.
 	Copied. Paste it into your AI app's MCP settings.	تم النسخ. الصقه في إعدادات MCP لتطبيق الذكاء الاصطناعي.
+	Grid	الشبكة
+	Polar Angle Settings	إعدادات الزاوية القطبية
+	Clear All	مسح الكل
+	Object snap modes	أوضاع التقاط الكائنات
+	Show in Finder	إظهار في Finder
+	Show in Explorer	إظهار في مستكشف الملفات
+	Open Containing Folder	فتح المجلد الذي يحتويه
+	Open Read-Only	فتح للقراءة فقط
+	Unpin from List	إلغاء التثبيت من القائمة
+	Pin to List	تثبيت في القائمة
+	Copy Full Path	نسخ المسار الكامل
+	Remove from List	إزالة من القائمة
+	Just now	الآن
+	{n} min ago	منذ {n} دقيقة
+	{n} h ago	منذ {n} ساعة
+	Yesterday	أمس
+	{n} days ago	منذ {n} أيام
+	DWG drawing	رسم DWG
+	DXF drawing	رسم DXF
+	{ext} file	ملف {ext}
+	Previews	معاينات
+	{name} was not found: it was moved, renamed or deleted.	لم يُعثر على {name}: ربما نُقل أو أُعيدت تسميته أو حُذف.
+	Path copied.	تم نسخ المسار.
+	More	المزيد
+	File not found	الملف غير موجود
+	{name} Properties	خصائص {name}
+	Size	الحجم
+	Modified	تاريخ التعديل
+	Created	تاريخ الإنشاء
+	Save changes to {name}?	هل تريد حفظ التغييرات في {name}؟
+	Your changes will be lost if you don't save them.	ستفقد تغييراتك إذا لم تحفظها.
+	Don't Save	عدم الحفظ

@@ -32,6 +32,10 @@ pub struct DocState {
     pub uid: u64,
     /// The drawing is saved as binary DXF (it was opened from one, or last saved as one).
     pub binary_dxf: bool,
+    /// Opened read-only (OPEN `readOnly`, or Open Read-Only on the Start page): saving never
+    /// writes over its file, only to another one with SAVEAS, which then makes it an ordinary
+    /// drawing.
+    pub read_only: bool,
     /// A tilted UCS has been noted at the command line this session (once, not on every use).
     pub(crate) ucs_tilted_noted: bool,
     /// The Block Editor (BEDIT), when it is open: `doc` is then the editor's drawing, and the
@@ -70,6 +74,7 @@ impl DocState {
             view_history: Vec::new(),
             uid: NEXT_UID.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
             binary_dxf: false,
+            read_only: false,
             ucs_tilted_noted: false,
             block_edit: None,
             erased: Default::default(),

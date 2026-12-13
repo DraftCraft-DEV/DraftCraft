@@ -1341,8 +1341,23 @@ fn visuals(theme: Theme) -> Visuals {
     v.window_stroke = egui::Stroke::new(1.0, t.border);
     let shadow = Color32::from_black_alpha(if theme == Theme::Dark { 90 } else { 40 });
     v.popup_shadow = egui::epaint::Shadow { offset: [0, 4], blur: 12, spread: 0, color: shadow };
-    v.window_corner_radius = egui::CornerRadius::same(6);
-    v.menu_corner_radius = egui::CornerRadius::same(5);
+    // Windows and menus with rounder corners and a soft shadow; controls with slightly round
+    // corners and an accent edge on hover, the same in every window.
+    v.window_shadow = egui::epaint::Shadow { offset: [0, 10], blur: 28, spread: 0, color: shadow };
+    v.window_corner_radius = egui::CornerRadius::same(10);
+    v.menu_corner_radius = egui::CornerRadius::same(8);
+    for w in [&mut v.widgets.noninteractive, &mut v.widgets.inactive, &mut v.widgets.hovered, &mut v.widgets.active, &mut v.widgets.open] {
+        w.corner_radius = egui::CornerRadius::same(5);
+    }
+    v.widgets.hovered.bg_stroke = egui::Stroke::new(1.0, t.accent.gamma_multiply(0.55));
+    v.widgets.open.bg_fill = t.control_hover;
+    // The focused window's title bar is a darker strip (egui paints it with this fill), so every
+    // window reads as a window: title above, content below.
+    v.widgets.open.weak_bg_fill = t.chrome_dark;
+    // Separators and frames a little softer than the controls' edges.
+    v.widgets.noninteractive.bg_stroke = egui::Stroke::new(1.0, t.border.gamma_multiply(0.75));
+    // Collapsing groups get a frame, like the cards of the settings windows.
+    v.collapsing_header_frame = true;
     v
 }
 
@@ -1357,9 +1372,15 @@ pub fn apply(ctx: &egui::Context, theme: Theme, follow_system: bool) {
     // window appearance (winit then stops reporting OS changes) and the app would never follow again.
     ctx.set_theme(if follow_system { egui::ThemePreference::System } else { egui::ThemePreference::from(theme) });
     ctx.all_styles_mut(|s| {
-        s.spacing.item_spacing = egui::vec2(6.0, 4.0);
-        s.spacing.button_padding = egui::vec2(6.0, 3.0);
-        s.spacing.interact_size.y = 20.0;
+        s.spacing.item_spacing = egui::vec2(6.0, 5.0);
+        s.spacing.button_padding = egui::vec2(9.0, 4.0);
+        s.spacing.interact_size.y = 22.0;
+        s.spacing.window_margin = egui::Margin::same(12);
+        s.spacing.menu_margin = egui::Margin::same(5);
+        s.spacing.icon_width = 15.0;
+        s.spacing.icon_width_inner = 9.0;
+        // Window titles and headings: a little smaller and bolder than egui's 18 points.
+        s.text_styles.insert(egui::TextStyle::Heading, egui::FontId::proportional(15.0));
         s.text_styles.insert(egui::TextStyle::Body, body());
         s.text_styles.insert(egui::TextStyle::Button, body());
         s.text_styles.insert(egui::TextStyle::Small, small());

@@ -75,7 +75,9 @@ pub mod save_loss;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod self_update;
 pub mod shortcut_menus;
+pub mod start_recent;
 pub mod theme;
+pub mod ui_kit;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod updates_ui;
 pub mod viewcube;
@@ -163,6 +165,11 @@ pub struct UiState {
     pub save_version: String,
     /// Drawings opened from a path, newest first (File ▸ Open Recent and the Start page).
     pub recent_files: Vec<String>,
+    /// Drawings pinned to the top of the Start page's list; they stay when newer files push
+    /// them off the recent ones.
+    pub pinned_files: Vec<String>,
+    /// The Start page lists recent drawings as rows instead of preview cards.
+    pub start_list_view: bool,
     /// The folder the last APPLOAD file came from: the next pick starts there.
     pub last_lisp_dir: Option<String>,
     /// The Quick Access Toolbar's commands (CUI); `None`: the standard ones.
@@ -259,6 +266,8 @@ impl Default for UiState {
             agents: false,
             save_version: SaveVersion::default().year().to_string(),
             recent_files: Vec::new(),
+            pinned_files: Vec::new(),
+            start_list_view: false,
             last_lisp_dir: None,
             qat: None,
             hidden_tabs: Vec::new(),
@@ -321,6 +330,8 @@ pub struct CadApp {
     pub objscale_dlg: Option<crate::objscale::State>,
     /// Drawings being read on worker threads ([`opening`]).
     pub opening: opening::Opening,
+    /// The Start page's previews of recent drawings and its Properties window ([`start_recent`]).
+    pub start_recent: start_recent::Recent,
     pub integrated_titlebar: bool,
     /// DraftCraft draws the window's title bar, with the menu bar in it ([`window_frame`]): Windows.
     pub own_window_frame: bool,
@@ -451,6 +462,7 @@ impl CadApp {
             status: None,
             objscale_dlg: None,
             opening: opening::Opening::default(),
+            start_recent: start_recent::Recent::default(),
             integrated_titlebar: false,
             own_window_frame: false,
             control_rx: None,
@@ -659,6 +671,12 @@ impl CadApp {
         if !self.ui.recent_files.is_empty() {
             prefs["recentFiles"] = json!(self.ui.recent_files);
         }
+        if !self.ui.pinned_files.is_empty() {
+            prefs["pinnedFiles"] = json!(self.ui.pinned_files);
+        }
+        if self.ui.start_list_view {
+            prefs["startListView"] = json!(true);
+        }
         if let Some(dir) = &self.ui.last_lisp_dir {
             prefs["lispDir"] = json!(dir);
         }
@@ -721,6 +739,13 @@ impl CadApp {
         if let Some(files) = v.get("recentFiles").and_then(Value::as_array) {
             self.ui.recent_files = files.iter().filter_map(Value::as_str).filter(|p| !p.is_empty()).take(RECENT_FILES).map(str::to_string).collect();
         }
+        if let Some(files) = v.get("pinnedFiles").and_then(Value::as_array) {
+            self.ui.pinned_files =
+                files.iter().filter_map(Value::as_str).filter(|p| !p.is_empty()).take(start_recent::MAX_PINNED).map(str::to_string).collect();
+        }
+        if let Some(list) = v.get("startListView").and_then(Value::as_bool) {
+            self.ui.start_list_view = list;
+        }
         if let Some(dir) = v.get("lispDir").and_then(Value::as_str).filter(|d| !d.is_empty()) {
             self.ui.last_lisp_dir = Some(dir.to_string());
         }
@@ -773,6 +798,23 @@ impl CadApp {
         }
     }
 
+    /// Open `path` read-only: it is never saved over (Open Read-Only on the Start page).
+    pub fn open_path_read_only(&mut self, path: &Path) {
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            self.start_recent.mark_read_only(path);
+            self.opening.start(path);
+        }
+        #[cfg(target_arch = "wasm32")]
+        {
+            let r = match path.to_str() {
+                Some(text) => self.run("open", json!({ "path": text, "readOnly": true })),
+                None => Err(format!("open: {}: the path is not valid Unicode", path.display())),
+            };
+            self.opened(r);
+        }
+    }
+
     /// Add the files whose background read has finished; report the ones that failed as a failed
     /// OPEN is reported. Called every frame.
     pub fn finish_opening(&mut self) {
@@ -783,10 +825,22 @@ impl CadApp {
                 let path = path.to_string_lossy();
                 self.ui.recent_files.retain(|p| *p != path);
             }
+            let read_only = self.start_recent.take_read_only(&path);
             let r = match outcome {
                 Ok(f) => self.session.finish_open(f).map_err(|e| e.to_string()),
                 Err(e) => Err(e),
             };
+            // Open Read-Only on the Start page: the drawing is never saved over its file.
+            if read_only
+                && let Some(st) = r
+                    .as_ref()
+                    .ok()
+                    .and_then(|v| v.get("index"))
+                    .and_then(Value::as_u64)
+                    .and_then(|i| self.session.docs.get_mut(usize::try_from(i).ok()?))
+            {
+                st.read_only = true;
+            }
             if let Err(e) = &r {
                 self.session.echo(e.clone());
             }

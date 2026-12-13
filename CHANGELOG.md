@@ -11,6 +11,18 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+## 3.3.1
+
+### New
+- The Start page shows a preview of each recent drawing, as cards or as a list with the date and size; pinned drawings stay at the top.
+- Right-click a recent drawing on the Start page, or click its "⋯" button, to open it, open it read-only, pin it, copy its full path, show it in Finder or Explorer, see its properties, or remove it from the list. A drawing that was moved or deleted says so.
+- A drawing opened read-only is never saved over its file: Save asks for a new name, and the tab and title bar say "Read-only".
+
+### Improved
+- Drafting Settings has tabs: Snap and Grid, Polar Tracking, Object Snap and Dynamic Input, with switches, and each object snap mode shows the symbol it is marked with; Select All and Clear All set every mode at once.
+- Connect AI and the "Save changes?" box have a clearer layout, and the "Save changes?" box is fully translated.
+- Every window has a darker title bar, rounder corners and a soft shadow, and buttons, fields and menus are a little roomier.
+
 ## 3.3.0
 
 ### New

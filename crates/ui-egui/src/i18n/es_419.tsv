@@ -2032,3 +2032,32 @@
 	Couldn't add DraftCraft to {app}: {error}	No se pudo agregar DraftCraft a {app}: {error}
 	Copied. Paste it in a terminal and press Return.	Copiado. Pégalo en una terminal y presiona Enter.
 	Copied. Paste it into your AI app's MCP settings.	Copiado. Pégalo en la configuración MCP de tu app de IA.
+	Grid	Rejilla
+	Polar Angle Settings	Parámetros de ángulo polar
+	Clear All	Borrar todo
+	Object snap modes	Modos de referencia a objetos
+	Show in Finder	Mostrar en Finder
+	Show in Explorer	Mostrar en el Explorador
+	Open Containing Folder	Abrir carpeta contenedora
+	Open Read-Only	Abrir como solo lectura
+	Unpin from List	Desanclar de la lista
+	Pin to List	Anclar a la lista
+	Copy Full Path	Copiar ruta completa
+	Remove from List	Quitar de la lista
+	Just now	Justo ahora
+	{n} min ago	hace {n} min
+	{n} h ago	hace {n} h
+	Yesterday	Ayer
+	{n} days ago	hace {n} días
+	DWG drawing	Dibujo DWG
+	DXF drawing	Dibujo DXF
+	{ext} file	Archivo {ext}
+	Previews	Vistas previas
+	{name} was not found: it was moved, renamed or deleted.	No se encontró {name}: se movió, se cambió de nombre o se eliminó.
+	Path copied.	Ruta copiada.
+	More	Más
+	File not found	Archivo no encontrado
+	{name} Properties	Propiedades de {name}
+	Size	Tamaño
+	Modified	Modificado
+	Created	Creado
