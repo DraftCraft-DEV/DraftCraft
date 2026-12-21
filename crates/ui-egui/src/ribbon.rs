@@ -1641,6 +1641,32 @@ pub(crate) fn flip(rtl: bool, within: Rect, r: Rect) -> Rect {
     Rect::from_min_size(pos2(left, r.top()), r.size())
 }
 
+/// A click on a ribbon tab (`tab`) or the empty tab row (`None`). A single click selects the tab, and
+/// opens a collapsed ribbon on it; it never collapses. A double-click, as in AutoCAD, toggles the
+/// collapse once: the first click of the pair may already have opened the ribbon, so the state from
+/// before that click is remembered and the toggle goes from there.
+fn tab_click(app: &mut CadApp, ui: &egui::Ui, resp: &egui::Response, tab: Option<&'static str>) {
+    let id = egui::Id::unique("ribbon_minimized_before_click");
+    if resp.triple_clicked() {
+        return;
+    }
+    if resp.double_clicked() {
+        let before = ui.ctx().data_mut(|d| d.remove_temp::<bool>(id)).unwrap_or(app.ui.ribbon_minimized);
+        app.ui.ribbon_minimized = !before;
+        if let Some(name) = tab {
+            app.ui.ribbon_tab = name.to_string();
+        }
+    } else if resp.clicked() {
+        let now = app.ui.ribbon_minimized;
+        ui.ctx().data_mut(|d| d.insert_temp(id, now));
+        if let Some(name) = tab {
+            // A minimized ribbon opens again from any of its tabs, on that tab.
+            app.ui.ribbon_tab = name.to_string();
+            app.ui.ribbon_minimized = false;
+        }
+    }
+}
+
 fn ribbon_tabs(app: &mut CadApp, ui: &mut egui::Ui, area: Rect, tabs: &[&'static RibbonTab], active: usize) {
     let t = Tokens::get();
     let p = ui.painter().clone();
@@ -1648,6 +1674,10 @@ fn ribbon_tabs(app: &mut CadApp, ui: &mut egui::Ui, area: Rect, tabs: &[&'static
     // Tabs, from the right in a right-to-left interface.
     let rtl = ui.style().right_to_left;
     let mut tx = area.left() + 6.0;
+    // The whole tab row first, so the tabs and the switch above it take their own clicks and the
+    // empty part answers a double-click.
+    let strip = ui.interact(Rect::from_min_size(area.min, vec2(area.width(), TAB_ROW)), ui.scope_id().with("ribbon_strip"), Sense::click());
+    tab_click(app, ui, &strip, None);
     for (i, tab) in tabs.iter().enumerate() {
         let name = crate::i18n::t(tab.name);
         let w = text_w(&p, name) + 22.0;
@@ -1677,21 +1707,7 @@ fn ribbon_tabs(app: &mut CadApp, ui: &mut egui::Ui, area: Rect, tabs: &[&'static
         };
         p.text(tr.center(), Align2::CENTER_CENTER, name, FontId::proportional(12.5), color);
         icons::describe_control(ui, &resp, tab.name, Some(selected), true);
-        if resp.clicked() {
-            if app.ui.ribbon_minimized {
-                // A minimized ribbon opens again from any of its tabs, on that tab.
-                app.ui.ribbon_tab = tab.name.to_string();
-                app.ui.ribbon_minimized = false;
-            } else if selected {
-                app.ui.ribbon_minimized = true;
-            } else {
-                app.ui.ribbon_tab = tab.name.to_string();
-            }
-        }
-        // A double-click's two clicks toggle twice; the double-click itself makes it one toggle.
-        if resp.double_clicked() {
-            app.ui.ribbon_minimized = !app.ui.ribbon_minimized;
-        }
+        tab_click(app, ui, &resp, Some(tab.name));
         tx += w + 1.0;
     }
     // The ribbon's minimize switch after the tabs.

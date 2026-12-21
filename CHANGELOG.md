@@ -11,6 +11,9 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+### Improved
+- Double-click a ribbon tab, or the empty part of the tab row, to collapse the ribbon to its tabs, and double-click again to bring it back; a single click on a tab now only selects it.
+
 ### Fixed
 - The grid and the command line now stay visible after you orbit into a 3D view: the grid lies on the current UCS, behind your model, follows the snap base, snap angle and isometric grid, and turns on and off with F7 as in the plan view.
 

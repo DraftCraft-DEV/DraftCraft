@@ -29,6 +29,7 @@ mod parameters_rename;
 mod pickdrag;
 mod properties_units;
 mod rapid_clicks;
+mod ribbon_double_click;
 mod rtl_window;
 mod selection_cycling;
 mod shared_controls;
