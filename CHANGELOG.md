@@ -63,6 +63,7 @@ How to write it (see AGENTS.md):
 - Tool Palettes, QuickCalc, DesignCenter, the Sheet Set Manager and Help open beside the ViewCube and the navigation bar instead of on top of them, so the ViewCube no longer seems to vanish when one of them opens; a palette left over the ViewCube is moved aside when it is opened again.
 - Each layout keeps its own UCS when a DWG is opened, and a saved drawing's paper space UCS is the current layout's, so AutoCAD no longer opens a layout in a UCS it was changed from; an orthographic UCS (Top, Front…) is no longer named after the UCS was turned away from it.
 - Save As no longer seems to do nothing for STEP, ACIS or NC1: it offers STEP and ACIS only for drawings with 3D solids, no longer lists other commands' file types, and says in a message why a chosen type can't be saved.
+- Some STEP files with curved spline faces open again instead of being refused with "unordered knots".
 - HATCH by picking an internal point keeps the arcs of its boundary: a hatch in a circle is two half circles, not 100 short lines, so AREA and the pattern origin are exact. BOUNDARY keeps the arcs too, and an associative hatch keeps them when its objects move.
 - One hatch picked both inside a shape and around it fills both, and AREA on a hatch measures what is filled, also where an island touches the outer boundary.
 - SPLINE leaves out a second click on the same point, so the spline gets no kink there, and the preview no longer shows one with the cursor on the last point.

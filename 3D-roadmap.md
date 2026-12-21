@@ -9,7 +9,7 @@ every 3D pull request**: add the PR to the log, move finished items out of "Left
   works is `docs/solids.md`; the rules are `AGENTS.md` (they outrank both).
 - **Each pull request carries this file updated as if it were merged**, so every PR replaces the same
   document and the newest merged one is the record.
-- Last updated: 12 Dec 2026, with DraftCraft 3.3.0.
+- Last updated: 19 Dec 2026, with PR #197 (on DraftCraft 3.3.0).
 
 ## Where we are
 
@@ -22,7 +22,7 @@ every 3D pull request**: add the PR to the log, move finished items out of "Left
   (`cargo xtask layers`).
 - **Test sets** (customer files, kept outside the repository; only counts go in reports):
   - DSTV NC1: 705 of 705 in one set; 13,555 of 13,575 in the large set.
-  - STEP: **118 of 159** open (75 before PR #105).
+  - STEP: **122 of 159** open (75 before PR #105); 98 of them re-read our own saved copy with the same volume.
 
 ## Finished
 
@@ -63,6 +63,7 @@ every 3D pull request**: add the PR to the log, move finished items out of "Left
 | #105 | STEP: pcurves traced for spline edges on spline faces (75 → 92 files open) |
 | #106 | STEP: solids healed when the kernel's healing build refuses them; errors say why (92 → 118) |
 | #107 | This roadmap; the older 3D handoffs folded into it and removed |
+| #197 | STEP: traced pcurves end exactly at their edge's end, so their knots stay in order (118 → 122) |
 | #112, #113, #115 | PRESSPULL height by click; ViewCube works from the plan view; 3.0.1 |
 | next | 3D interface plan, step 1: the Solid and Visualize tabs in 2D Drafting |
 | next | 3D interface plan, step 2: Home tab shows Sweep, Loft, Cone, Subtract, Intersect, Chamfer Edge |
@@ -113,10 +114,12 @@ In order of priority. Letters refer to Appendix B.
   pcurves as periodic, check the SAB tail. Needs an AutoCAD check.
 - **STEP files still refused (41 of 159):**
   - 27: the kernel's heal changes the topology and the gaps are wider than 0.01 mm, or the check fails.
-  - 12: a given pcurve's knots end up out of order inside the kernel (not caught by checking the file's
-    pcurve; the reorder happens in remapping or reversal).
+  - 12: a given pcurve's knots end up out of order. #197 fixes one cause: the tracer's last knot could round
+    past the interval's end (4 files opened in its own run; count to be measured again on main).
   - 2: other pcurve failures.
-  - Re-reading our own written copy works for only 4 of the 26 files #106 added.
+- **Move SolidCore forward** from `ffcd96e` to the latest, validated on the NC1 and STEP sets. The
+  latest adds `Body::from_record_bare` (the kernel makes missing trims itself), which may replace our
+  tracer (`traced` in `crates/solid/src/acis/read.rs`).
 - A1b transparency in DWG 2000; A3 SOLIDEDIT on multi-lump solids; A4 writing mirrored transforms;
   A5 ACIS geometry still refused (conical helix, some pcurves); A6 regions off the XY plane;
   A7 BODY check in AutoCAD; A8 solid history; A9 face colours and materials; A10 surface entities;
