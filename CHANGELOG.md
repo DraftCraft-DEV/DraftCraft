@@ -11,6 +11,9 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+### Improved
+- A ribbon button with a drop-down list, such as Circle, Arc, Rectangle, Trim, Fillet or Array, now shows the tool you last picked from its list, and clicking the button runs that tool again; each button keeps its pick when DraftCraft restarts. Dimension, Measure and Visual Styles still show and run their own command.
+
 ## 3.3.2
 
 ### Improved

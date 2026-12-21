@@ -1049,10 +1049,51 @@ fn text_w(p: &egui::Painter, s: &str) -> f32 {
     p.layout_no_wrap(s.to_string(), label_font(), Color32::WHITE).size().x
 }
 
+/// The tool each split button last ran from its list, by the button's own command: the button
+/// then shows that tool's picture and name and runs it when its main part is clicked.
+pub type Picks = std::collections::BTreeMap<String, String>;
+
+/// Whether a split button takes on the tool last picked from its list: only when the list offers
+/// the button's own tool as well, so that picking it again brings the button back. Dimension (DIM),
+/// Measure (MEASUREGEOM) and Visual Styles (VSCURRENT) don't list their own tool: they keep
+/// showing and running it, or one pick would take it off the ribbon for good.
+fn follows(btn: &Btn) -> bool {
+    btn.more.iter().any(|(_, cmd, _)| *cmd == btn.cmd)
+}
+
+/// A split button as it shows now: the tool picked from its list last (its icon, command and
+/// label) once there is one, and whether that is so. A pick the list no longer offers is ignored,
+/// and so is any pick for a button that keeps its own tool ([`follows`]).
+fn shown(btn: &Btn, picks: &Picks) -> (Btn, bool) {
+    let picked = picks
+        .get(btn.cmd)
+        .filter(|_| follows(btn))
+        .and_then(|c| btn.more.iter().find(|(_, cmd, _)| *cmd != SEP.1 && cmd.eq_ignore_ascii_case(c) && known(cmd)));
+    match picked {
+        Some(&(icon, cmd, label)) => (Btn { icon, cmd, label, more: btn.more }, true),
+        None => (*btn, false),
+    }
+}
+
+/// The pick to remember when `tool` is chosen from the list of the split button `own` (as it is
+/// defined, before [`shown`]): none for a button that keeps its own tool ([`follows`]).
+fn pick_of(own: &Btn, tool: &'static str) -> Option<(&'static str, &'static str)> {
+    follows(own).then_some((own.cmd, tool))
+}
+
+/// Remember the tool picked from a split button's list (and keep the list's first tool, which is
+/// the button's own, as a pick too: the button then names it).
+fn remember_pick(app: &mut CadApp, pick: Option<(&'static str, &'static str)>) {
+    if let Some((button, tool)) = pick {
+        app.ui.ribbon_picks.insert(button.to_string(), tool.to_string());
+    }
+}
+
 /// A column's width; `compact` drops the small buttons' labels.
-fn col_width(p: &egui::Painter, col: &Col, compact: bool) -> f32 {
+fn col_width(p: &egui::Painter, col: &Col, compact: bool, picks: &Picks) -> f32 {
     match col {
         Large(btn) => {
+            let btn = &shown(btn, picks).0;
             let (a, b) = large_lines(crate::i18n::t(btn.label));
             let w = text_w(p, &a).max(b.as_deref().map(|b| text_w(p, b) + if btn.more.is_empty() { 0.0 } else { ARROW }).unwrap_or(0.0));
             w.max(LARGE_ICON) + 14.0
@@ -1062,7 +1103,7 @@ fn col_width(p: &egui::Painter, col: &Col, compact: bool) -> f32 {
             if compact {
                 MINI + arrow + 2.0
             } else {
-                btns.iter().map(|b| text_w(p, crate::i18n::t(b.label))).fold(0.0, f32::max) + SMALL_ICON + 16.0 + arrow
+                btns.iter().map(|b| text_w(p, crate::i18n::t(shown(b, picks).0.label))).fold(0.0, f32::max) + SMALL_ICON + 16.0 + arrow
             }
         }
         Icons(btns) => MINI + if btns.iter().any(|b| !b.more.is_empty()) { ARROW } else { 0.0 } + 2.0,
@@ -1076,8 +1117,8 @@ fn col_width(p: &egui::Painter, col: &Col, compact: bool) -> f32 {
     }
 }
 
-fn panel_width(p: &egui::Painter, panel: &RibbonPanel, compact: bool) -> f32 {
-    let cols: f32 = panel.cols.iter().map(|c| col_width(p, c, compact)).sum();
+fn panel_width(p: &egui::Painter, panel: &RibbonPanel, compact: bool, picks: &Picks) -> f32 {
+    let cols: f32 = panel.cols.iter().map(|c| col_width(p, c, compact, picks)).sum();
     let title = text_w(p, crate::i18n::t(panel.title)) + 34.0;
     (cols + 12.0).max(title)
 }
@@ -1319,6 +1360,9 @@ struct Out {
     prop: Option<Prop>,
     run: Option<(&'static str, serde_json::Value)>,
     typed: Option<String>,
+    /// A tool picked from a split button's list: the button's own command and the picked one
+    /// (see [`shown`]).
+    pick: Option<(&'static str, &'static str)>,
 }
 
 /// A property picked from a list of the Layers or Properties panel: `key` and `value` as CHPROP
@@ -1445,6 +1489,7 @@ pub(crate) fn property_lists(app: &mut CadApp, ui: &mut egui::Ui, r: Rect) {
 
 /// Do what the ribbon (or a toolbar's lists) asked for this frame.
 fn finish(app: &mut CadApp, out: Out) {
+    remember_pick(app, out.pick);
     if let Some(prop) = out.prop {
         set_property(app, prop);
     }
@@ -1623,18 +1668,18 @@ fn app_bar(app: &mut CadApp, ui: &mut egui::Ui, bar: Rect, out: &mut Out) {
 /// Fit a tab's panels in `available` points: full panels, then small buttons without labels
 /// (from the right), then panels collapsed to one button (from the right). Returns each panel's
 /// compact flag, full width, collapsed width and collapsed flag.
-fn fit_panels(p: &egui::Painter, tab: &RibbonTab, available: f32) -> (Vec<bool>, Vec<f32>, Vec<f32>, Vec<bool>) {
+fn fit_panels(p: &egui::Painter, tab: &RibbonTab, available: f32, picks: &Picks) -> (Vec<bool>, Vec<f32>, Vec<f32>, Vec<bool>) {
     // Fit: full panels, then small buttons without labels, then panels collapsed from the right.
     // Panels give up their small buttons' labels one at a time from the right, as on Windows.
     let mut compacts = vec![false; tab.panels.len()];
-    let mut widths: Vec<f32> = tab.panels.iter().map(|panel| panel_width(p, panel, false)).collect();
+    let mut widths: Vec<f32> = tab.panels.iter().map(|panel| panel_width(p, panel, false, picks)).collect();
     for i in (0..tab.panels.len()).rev() {
         if widths.iter().sum::<f32>() <= available {
             break;
         }
         if let (Some(c), Some(w), Some(panel)) = (compacts.get_mut(i), widths.get_mut(i), tab.panels.get(i)) {
             *c = true;
-            *w = panel_width(p, panel, true);
+            *w = panel_width(p, panel, true, picks);
         }
     }
     let small: Vec<f32> = tab.panels.iter().map(|panel| collapsed_width(p, panel)).collect();
@@ -1823,7 +1868,7 @@ fn ribbon(app: &mut CadApp, ui: &mut egui::Ui, area: Rect, out: &mut Out) {
         return;
     }
 
-    let (compacts, widths, small, collapsed) = fit_panels(&p, tab, area.width() - 8.0);
+    let (compacts, widths, small, collapsed) = fit_panels(&p, tab, area.width() - 8.0, &app.ui.ribbon_picks);
     let clip = p.with_clip_rect(body);
     // Panels, and the columns and buttons in them, from the right in a right-to-left interface.
     let rtl = ui.style().right_to_left;
@@ -1892,7 +1937,7 @@ fn ribbon(app: &mut CadApp, ui: &mut egui::Ui, area: Rect, out: &mut Out) {
         let top = prect.top() + 3.0;
         let body_h = title_r.top() - top - 1.0;
         for (ci, col) in panel.cols.iter().enumerate() {
-            let cw = col_width(&p, col, compact);
+            let cw = col_width(&p, col, compact, &app.ui.ribbon_picks);
             let id = ui.scope_id().with(("ribbon", tab.name, pi, ci));
             match col {
                 Large(btn) => {
@@ -1976,6 +2021,9 @@ fn paint_lit(p: &egui::Painter, r: Rect) {
 
 fn large_button(app: &CadApp, ui: &mut egui::Ui, p: &egui::Painter, br: Rect, btn: &Btn, id: egui::Id, out: &mut Out) {
     let t = Tokens::get();
+    let own = *btn;
+    let (btn, picked) = shown(btn, &app.ui.ribbon_picks);
+    let btn = &btn;
     let enabled = known(btn.cmd);
     if lit(app, btn.cmd) {
         paint_lit(p, br);
@@ -1998,10 +2046,14 @@ fn large_button(app: &CadApp, ui: &mut egui::Ui, p: &egui::Painter, br: Rect, bt
         egui::Popup::menu(&mresp).show(|ui| {
             if let Some(c) = tool_menu(ui, btn.more) {
                 out.command = Some(c);
+                out.pick = pick_of(&own, c);
             }
         });
     }
-    icons::paint(p, Rect::from_center_size(pos2(br.center().x, br.top() + 4.0 + LARGE_ICON / 2.0), vec2(LARGE_ICON, LARGE_ICON)), btn.icon, !enabled);
+    let icon_box = Rect::from_center_size(pos2(br.center().x, br.top() + 4.0 + LARGE_ICON / 2.0), vec2(LARGE_ICON, LARGE_ICON));
+    if !(picked && enabled && paint_variant(p, icon_box, btn.cmd)) {
+        icons::paint(p, icon_box, btn.icon, !enabled);
+    }
     let y1 = br.top() + LARGE_ICON + 9.0;
     p.text(pos2(br.center().x, y1), Align2::CENTER_TOP, &a, label_font(), color);
     match (b2, split) {
@@ -2021,6 +2073,9 @@ fn large_button(app: &CadApp, ui: &mut egui::Ui, p: &egui::Painter, br: Rect, bt
 #[allow(clippy::too_many_arguments)]
 fn small_button(app: &CadApp, ui: &mut egui::Ui, p: &egui::Painter, r: Rect, btn: &Btn, labelled: bool, id: egui::Id, out: &mut Out) {
     let t = Tokens::get();
+    let own = *btn;
+    let (btn, picked) = shown(btn, &app.ui.ribbon_picks);
+    let btn = &btn;
     let enabled = known(btn.cmd);
     if lit(app, btn.cmd) {
         paint_lit(p, r);
@@ -2038,7 +2093,9 @@ fn small_button(app: &CadApp, ui: &mut egui::Ui, p: &egui::Painter, r: Rect, btn
     } else {
         Rect::from_center_size(main_r.center(), vec2(SMALL_ICON + 2.0, SMALL_ICON + 2.0))
     };
-    icons::paint(p, icon_r, btn.icon, !enabled);
+    if !(picked && enabled && paint_variant(p, icon_r, btn.cmd)) {
+        icons::paint(p, icon_r, btn.icon, !enabled);
+    }
     let color = if enabled { t.text } else { t.text_faint };
     if labelled {
         let label = crate::i18n::t(btn.label);
@@ -2055,6 +2112,7 @@ fn small_button(app: &CadApp, ui: &mut egui::Ui, p: &egui::Painter, r: Rect, btn
         egui::Popup::menu(&aresp).show(|ui| {
             if let Some(c) = tool_menu(ui, btn.more) {
                 out.command = Some(c);
+                out.pick = pick_of(&own, c);
             }
         });
     }
@@ -2539,6 +2597,78 @@ mod tests {
             }
         }
         assert!(missing.is_empty(), "unknown ribbon commands: {missing:?}");
+    }
+
+    #[test]
+    fn a_split_button_shows_the_tool_last_picked() {
+        let circle = d(Icon::Circle, "circle", "Circle", CIRCLE_MORE);
+        let mut picks = Picks::new();
+        let (b0, picked) = shown(&circle, &picks);
+        assert!(!picked && b0.cmd == "circle" && b0.label == "Circle", "nothing picked: the button as defined");
+        picks.insert("circle".into(), "circle.2p".into());
+        let (b1, picked) = shown(&circle, &picks);
+        assert!(picked && b1.cmd == "circle.2p" && b1.label == "2-Point" && b1.more.len() == CIRCLE_MORE.len());
+        // The first tool of the list is a pick too, and names itself.
+        picks.insert("circle".into(), "circle".into());
+        assert_eq!(shown(&circle, &picks).0.label, "Center, Radius");
+        // A pick the list doesn't offer, a separator and another button's pick change nothing.
+        for bad in ["arc.sce", "-", "nosuchtool"] {
+            picks.insert("circle".into(), bad.into());
+            assert!(!shown(&circle, &picks).1, "{bad}");
+        }
+        picks.clear();
+        picks.insert("arc".into(), "arc.sce".into());
+        assert!(!shown(&circle, &picks).1);
+        assert_eq!(pick_of(&circle, "circle.ttr"), Some(("circle", "circle.ttr")), "a pick from its list is remembered");
+    }
+
+    /// Dimension runs DIM and lists only the dimension types: a pick from that list runs once, is
+    /// not remembered, and a saved one is ignored, so DIM never leaves the ribbon. Linear, with the
+    /// same list, lists its own tool and takes on the pick.
+    #[test]
+    fn a_split_button_whose_list_lacks_its_own_tool_keeps_it() {
+        let dimension = d(Icon::DimLinear, "dim", "Dimension", DIM_MORE);
+        let linear = d(Icon::DimLinear, "dimlinear", "Linear", DIM_MORE);
+        assert!(!follows(&dimension) && follows(&linear));
+        assert_eq!(pick_of(&dimension, "dimaligned"), None);
+        assert_eq!(pick_of(&linear, "dimaligned"), Some(("dimlinear", "dimaligned")));
+        let picks = Picks::from([("dim".to_string(), "dimaligned".to_string()), ("dimlinear".to_string(), "dimaligned".to_string())]);
+        let (shown_dim, picked) = shown(&dimension, &picks);
+        assert!(!picked && shown_dim.cmd == "dim" && shown_dim.label == "Dimension");
+        let (shown_linear, picked) = shown(&linear, &picks);
+        assert!(picked && shown_linear.cmd == "dimaligned" && shown_linear.label == "Aligned");
+    }
+
+    /// Every split button on the ribbon takes on the tool last picked from its list, except those
+    /// whose list lacks their own tool. A new split button lands here when its list leaves its own
+    /// tool out, so that this is a choice.
+    #[test]
+    fn only_dimension_measure_and_visual_styles_keep_their_own_tool() {
+        let mut keep: Vec<&str> = Vec::new();
+        for tab in tabs().chain(context::CONTEXT_TABS) {
+            for panel in tab.panels {
+                for col in panel.cols {
+                    let btns: Vec<&Btn> = match col {
+                        Large(b) => vec![b],
+                        Small(bs) | Icons(bs) => bs.iter().collect(),
+                        Layers(rows, labelled) => rows.iter().flat_map(|r| r.iter()).chain(labelled.iter()).collect(),
+                        Props => Vec::new(),
+                    };
+                    for b in btns.into_iter().filter(|b| !b.more.is_empty() && !follows(b)) {
+                        if !keep.contains(&b.cmd) {
+                            keep.push(b.cmd);
+                        }
+                    }
+                }
+            }
+        }
+        keep.sort_unstable();
+        let mut expected = vec!["dim", "measuregeom"];
+        if cfg!(feature = "solids") {
+            expected.push("vscurrent");
+        }
+        expected.sort_unstable();
+        assert_eq!(keep, expected);
     }
 
     #[test]

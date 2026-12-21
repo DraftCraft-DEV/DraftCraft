@@ -110,6 +110,12 @@ const SAVE_FORMAT_SET: u64 = 2;
 /// How many recently opened drawings are kept (AutoCAD's default for its file history).
 pub const RECENT_FILES: usize = 9;
 
+/// The most ribbon split-button picks read back from the preferences (the ribbon has a few dozen
+/// split buttons).
+const RIBBON_PICKS: usize = 64;
+/// The longest command name either side of a saved pick may have.
+const RIBBON_PICK_LEN: usize = 64;
+
 /// Persisted UI state (serde, so automation can read and set it).
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
@@ -177,6 +183,9 @@ pub struct UiState {
     pub qat: Option<Vec<String>>,
     /// Ribbon tabs the user hid (CUI).
     pub hidden_tabs: Vec<String>,
+    /// The tool each ribbon split button last ran from its list: the button's own command to the
+    /// picked command. The button shows (and runs) that tool; saved with the preferences.
+    pub ribbon_picks: ribbon::Picks,
     /// Saved workspaces (WORKSPACE); the built-in ones (2D Drafting, Classic, 3D Modeling,
     /// Command Line) aren't among them.
     pub workspaces: Vec<workspaces::SavedWorkspace>,
@@ -287,6 +296,7 @@ impl Default for UiState {
             last_lisp_dir: None,
             qat: None,
             hidden_tabs: Vec::new(),
+            ribbon_picks: ribbon::Picks::new(),
             workspaces: Vec::new(),
             current_workspace: String::new(),
             pending_workspace: None,
@@ -740,6 +750,9 @@ impl CadApp {
         if let Some(dir) = &self.ui.last_lisp_dir {
             prefs["lispDir"] = json!(dir);
         }
+        if !self.ui.ribbon_picks.is_empty() {
+            prefs["ribbonPicks"] = json!(self.ui.ribbon_picks);
+        }
         if !self.cmd.usage.is_empty() {
             prefs["cmdlineUsage"] = self.cmd.usage.to_json();
         }
@@ -805,6 +818,16 @@ impl CadApp {
         }
         if let Some(list) = v.get("startListView").and_then(Value::as_bool) {
             self.ui.start_list_view = list;
+        }
+        if let Some(picks) = v.get("ribbonPicks").and_then(Value::as_object) {
+            // Command names only, and no more than the ribbon could have made: the file is input.
+            self.ui.ribbon_picks = picks
+                .iter()
+                .filter_map(|(button, tool)| Some((button, tool.as_str()?)))
+                .filter(|(button, tool)| button.len() <= RIBBON_PICK_LEN && tool.len() <= RIBBON_PICK_LEN)
+                .take(RIBBON_PICKS)
+                .map(|(button, tool)| (button.clone(), tool.to_string()))
+                .collect();
         }
         if let Some(dir) = v.get("lispDir").and_then(Value::as_str).filter(|d| !d.is_empty()) {
             self.ui.last_lisp_dir = Some(dir.to_string());
@@ -1588,6 +1611,30 @@ mod tests {
         assert_eq!(ctx.theme(), egui::Theme::Dark);
         let ui: UiState = serde_json::from_value(json!({ "theme": "system" })).unwrap_or_default();
         assert_eq!(ui.theme, ThemePref::System);
+    }
+
+    /// The saved split-button picks are input: a file with thousands of them, or a name thousands
+    /// of characters long, keeps no more than the ribbon could have made.
+    #[test]
+    fn saved_ribbon_picks_are_capped() {
+        let mut many = serde_json::Map::new();
+        // Too long on either side: passed over, not kept. They come first, sorted or as written.
+        many.insert("a".repeat(5000), json!("circle.2p"));
+        many.insert("arc".into(), json!("x".repeat(5000)));
+        for i in 0..5000 {
+            many.insert(format!("button{i}"), json!("circle.2p"));
+        }
+        let mut a = app();
+        a.load_prefs(&json!({ "ribbonPicks": many }).to_string());
+        assert_eq!(a.ui.ribbon_picks.len(), RIBBON_PICKS);
+        assert!(!a.ui.ribbon_picks.contains_key("arc"));
+        assert!(a.ui.ribbon_picks.iter().all(|(b, t)| b.len() <= RIBBON_PICK_LEN && t.len() <= RIBBON_PICK_LEN));
+        // Ordinary picks read back as they were saved.
+        let mut b = app();
+        b.ui.ribbon_picks.insert("circle".into(), "circle.ttr".into());
+        let mut c = app();
+        c.load_prefs(&b.prefs_json());
+        assert_eq!(c.ui.ribbon_picks, b.ui.ribbon_picks);
     }
 
     #[test]
