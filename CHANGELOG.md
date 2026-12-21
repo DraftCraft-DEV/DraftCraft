@@ -11,6 +11,8 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+## 3.3.2
+
 ### Improved
 - Double-click a ribbon tab, or the empty part of the tab row, to collapse the ribbon to its tabs, and double-click again to bring it back; a single click on a tab now only selects it.
 
