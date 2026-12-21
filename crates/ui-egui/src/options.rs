@@ -20,6 +20,7 @@
 //! | `systemCursor` | keep the system cursor visible over the drawing area |
 //! | `historyLines` | command-line history lines, 0–12 |
 //! | `modelBackground`, `paperBackground` | `"#rrggbb"`, or `null` for the default |
+//! | `colors` | per workspace mode, `{"Classic": {"gridMinor": "#ffffff40"}}` or a preset `{"Classic": "ARES"}` (`Default`, `DraftSight`, `ARES`): `titleBar`, `ribbon`, `panel`, `tabActive`, `tabInactive`, `text`, `accent`, `modelBackground`, `paperBackground`, `gridMinor`, `gridMajor`, `crosshair`, `selection` as `"#rrggbb"`, `"#rrggbbaa"` or `null` (the mode's default); a mode `null`, or `colors: null`, resets them all |
 //! | `selectionColor` | the colour selected objects are highlighted in: `"#rrggbb"`, or `null` for the theme's |
 //! | `snapMarkerSize` | object snap marker size in points, 5–31 |
 //! | `interfaceScale` | the interface's size, 0.5–3 (1: the system's own) |
@@ -115,6 +116,132 @@ pub fn parse_hex(s: &str) -> Option<Color32> {
     Some(Color32::from_rgb(byte(0)?, byte(2)?, byte(4)?))
 }
 
+/// `"#rrggbb"`, or `"#rrggbbaa"` for a colour that is not opaque.
+pub fn hex_alpha(c: Color32) -> String {
+    let [r, g, b, a] = c.to_srgba_unmultiplied();
+    if a == 255 { format!("#{r:02x}{g:02x}{b:02x}") } else { format!("#{r:02x}{g:02x}{b:02x}{a:02x}") }
+}
+
+/// Parse `"#rrggbb"` or `"#rrggbbaa"` (the `#` is optional).
+pub fn parse_hex_alpha(s: &str) -> Option<Color32> {
+    let h = s.trim().trim_start_matches('#');
+    if !matches!(h.len(), 6 | 8) || !h.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return None;
+    }
+    let byte = |i: usize| h.get(i..i + 2).and_then(|b| u8::from_str_radix(b, 16).ok());
+    let a = if h.len() == 8 { byte(6)? } else { 255 };
+    Some(Color32::from_rgba_unmultiplied(byte(0)?, byte(2)?, byte(4)?, a))
+}
+
+/// The user's colours for workspace mode `mode` ([`crate::UiState::mode_colors`]).
+pub fn mode_colors(app: &CadApp, mode: crate::workspaces::Mode) -> theme::ModeColors {
+    let mut out = theme::ModeColors::default();
+    if let Some(m) = app.ui.mode_colors.get(mode.name()) {
+        for (slot, key) in out.0.iter_mut().zip(theme::COLOR_KEYS) {
+            *slot = m.get(key).and_then(|h| parse_hex_alpha(h));
+        }
+    }
+    out
+}
+
+/// Colour changes per mode, checked: mode name → key → colour (`None`: back to the default).
+type ColorChanges = Vec<(&'static str, Vec<(&'static str, Option<Color32>)>)>;
+
+/// Parse `colors`: `{mode: {key: "#rrggbb[aa]" | null} | null}`, or `null` for every default.
+fn parse_colors(v: &Value) -> Result<Option<ColorChanges>, String> {
+    let Some(m) = v.as_object() else {
+        return if v.is_null() { Ok(None) } else { Err("colors must be {mode: {key: \"#rrggbb\"}} or null".into()) };
+    };
+    let mut out = ColorChanges::new();
+    for (mode_name, keys) in m {
+        let mode = crate::workspaces::Mode::parse(mode_name)
+            .filter(|m| crate::workspaces::Mode::all().contains(m))
+            .ok_or_else(|| format!("no workspace mode \"{mode_name}\" (2D Drafting, Classic, 3D Modeling, Command Line)"))?;
+        let mut changes = Vec::new();
+        match keys {
+            // Every colour of this mode back to its default.
+            Value::Null => changes.extend(theme::COLOR_KEYS.iter().map(|k| (*k, None))),
+            // A colour preset: every colour it names, the others back to the mode's default.
+            Value::String(preset) => {
+                let colors =
+                    theme::color_preset(preset).ok_or_else(|| format!("no colour preset \"{preset}\" ({})", theme::preset_names().join(", ")))?;
+                changes.extend(theme::COLOR_KEYS.iter().map(|k| (*k, colors.iter().find(|(pk, _)| pk == k).and_then(|(_, h)| parse_hex_alpha(h)))));
+            }
+            Value::Object(km) => {
+                for (k, c) in km {
+                    let key = theme::COLOR_KEYS
+                        .iter()
+                        .find(|x| x.eq_ignore_ascii_case(k))
+                        .ok_or_else(|| format!("no colour \"{k}\" ({})", theme::COLOR_KEYS.join(", ")))?;
+                    let color = match c {
+                        Value::Null => None,
+                        Value::String(s) => Some(parse_hex_alpha(s).ok_or_else(|| format!("{k} must be \"#rrggbb\", \"#rrggbbaa\" or null"))?),
+                        _ => return Err(format!("{k} must be \"#rrggbb\", \"#rrggbbaa\" or null")),
+                    };
+                    changes.push((*key, color));
+                }
+            }
+            _ => return Err(format!("colors.{mode_name} must be an object, a preset name or null")),
+        }
+        out.push((mode.name(), changes));
+    }
+    Ok(Some(out))
+}
+
+fn apply_colors(app: &mut CadApp, changes: Option<ColorChanges>) {
+    let Some(changes) = changes else {
+        app.ui.mode_colors.clear();
+        return;
+    };
+    for (mode, keys) in changes {
+        let entry = app.ui.mode_colors.entry(mode.to_string()).or_default();
+        for (k, c) in keys {
+            match c {
+                Some(c) => entry.insert(k.to_string(), hex_alpha(c)),
+                None => entry.remove(k),
+            };
+        }
+        if entry.is_empty() {
+            app.ui.mode_colors.remove(mode);
+        }
+    }
+}
+
+/// Set the colours from saved preferences (the form [`crate::UiState::mode_colors`] is saved in),
+/// leniently, one colour at a time: a mode this build lacks ("3D Modeling" without solids, or a
+/// later one), an unknown key or a bad value drops only itself, never the user's other colours.
+/// The OPTIONS command keeps its all-or-nothing check ([`parse_colors`]).
+pub fn load_mode_colors_json(app: &mut CadApp, v: &Value) {
+    let Some(m) = v.as_object() else { return };
+    for (mode_name, keys) in m.iter().take(16) {
+        let Some(mode) = crate::workspaces::Mode::parse(mode_name) else { continue };
+        let Some(km) = keys.as_object() else { continue };
+        for (k, c) in km.iter().take(64) {
+            let Some(key) = theme::COLOR_KEYS.iter().find(|x| x.eq_ignore_ascii_case(k)) else { continue };
+            let Some(color) = c.as_str().and_then(parse_hex_alpha) else { continue };
+            app.ui.mode_colors.entry(mode.name().to_string()).or_default().insert((*key).to_string(), hex_alpha(color));
+        }
+    }
+}
+
+/// Every mode's colours, as OPTIONS reports them: mode → key → the colour shown (the user's or
+/// the default), and which ones are the user's.
+pub fn colors_json(app: &CadApp) -> Value {
+    let mut out = Map::new();
+    for mode in crate::workspaces::Mode::all() {
+        let user = mode_colors(app, *mode);
+        let black = *mode == crate::workspaces::Mode::Classic;
+        let base = theme::Tokens::mode_default(if black { egui::Theme::Dark } else { app.shown_theme() }, black);
+        let mut m = Map::new();
+        for (key, u) in theme::COLOR_KEYS.iter().zip(user.0) {
+            let d = base.color_of(key).unwrap_or_default();
+            m.insert((*key).into(), json!({ "color": hex_alpha(u.unwrap_or(d)), "default": hex_alpha(d), "custom": u.is_some() }));
+        }
+        out.insert(mode.name().into(), Value::Object(m));
+    }
+    Value::Object(out)
+}
+
 fn color_json(c: Option<Color32>) -> Value {
     c.map_or(Value::Null, |c| json!(hex(c)))
 }
@@ -151,6 +278,7 @@ struct UiChanges {
     isavebak: Option<bool>,
     time_sensitive_right_click: Option<bool>,
     interface_scale: Option<f32>,
+    colors: Option<Option<ColorChanges>>,
 }
 
 fn color_param(key: &str, v: &Value) -> Result<Option<Color32>, String> {
@@ -164,7 +292,7 @@ fn color_param(key: &str, v: &Value) -> Result<Option<Color32>, String> {
 fn parse_ui(key: &str, v: &Value, c: &mut UiChanges) -> Result<bool, String> {
     let text = || v.as_str().ok_or_else(|| format!("{key} must be text"));
     match key {
-        "theme" => c.theme = Some(ThemePref::parse(text()?).ok_or("theme must be system, light or dark")?),
+        "theme" => c.theme = Some(ThemePref::parse(text()?).ok_or("theme must be system, light, dark or black")?),
         "animations" => c.animations = Some(AnimationPref::parse(text()?).ok_or("animations must be system, on or off")?),
         "interfaceLanguage" => {
             c.language = Some(
@@ -180,6 +308,7 @@ fn parse_ui(key: &str, v: &Value, c: &mut UiChanges) -> Result<bool, String> {
         "modelBackground" => c.model_background = Some(color_param(key, v)?),
         "paperBackground" => c.paper_background = Some(color_param(key, v)?),
         "selectionColor" => c.selection_color = Some(color_param(key, v)?),
+        "colors" => c.colors = Some(parse_colors(v)?),
         "snapMarkerSize" => {
             let n = v.as_f64().filter(|n| SNAP_MARKER_SIZES.contains(&(*n as f32)) && n.is_finite()).ok_or("snapMarkerSize must be from 5 to 31")?;
             c.snap_marker_size = Some(n as f32);
@@ -240,6 +369,7 @@ fn ui_json(app: &CadApp) -> Map<String, Value> {
 /// Every preference: the interface's and the engine's profile variables.
 pub fn report(app: &CadApp) -> Value {
     let mut m = ui_json(app);
+    m.insert("colors".into(), colors_json(app));
     if let Value::Object(engine) = draftcraft_engine::cmd::options::profile(&app.session) {
         m.extend(engine);
     }
@@ -312,6 +442,9 @@ fn apply_ui(app: &mut CadApp, ui: UiChanges) {
     }
     if let Some(b) = ui.isavebak {
         draftcraft_engine::autosave::set_isavebak(b);
+    }
+    if let Some(c) = ui.colors {
+        apply_colors(app, c);
     }
     if let Some(b) = ui.time_sensitive_right_click {
         app.options.time_sensitive_right_click = b;
@@ -468,6 +601,7 @@ fn reset_ui(app: &mut CadApp) {
     app.ui.system_cursor = app.system_cursor_default;
     app.ui.history_lines = d.history_lines;
     app.options = UiOptions::default();
+    app.ui.mode_colors.clear();
 }
 
 impl CadApp {

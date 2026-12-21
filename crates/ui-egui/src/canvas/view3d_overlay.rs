@@ -143,10 +143,12 @@ impl Cube {
 /// the cube into degrees.
 pub(super) fn show(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, v: &View3d, orbit_per_point: f64) {
     viewport_controls(app, ui, rect, v);
-    if app.ui.show_viewcube {
-        viewcube(app, ui, rect, v, orbit_per_point, false);
+    if crate::workspaces::shows_navigation(app) {
+        if app.ui.show_viewcube {
+            viewcube(app, ui, rect, v, orbit_per_point, false);
+        }
+        navigation_bar(app, ui, rect, v);
     }
-    navigation_bar(app, ui, rect, v);
 }
 
 /// The ViewCube in the plan view: the 3D cube turned to a top view, so a click on a face, edge or
@@ -242,7 +244,9 @@ fn controls_strip(rect: Rect) -> Rect {
 
 /// Whether screen point `p` is on one of the overlays (so the drawing area leaves it alone).
 pub(super) fn covers(app: &CadApp, rect: Rect, v: &View3d, p: Pos2) -> bool {
-    controls_strip(rect).contains(p) || nav_rect(rect).contains(p) || (app.ui.show_viewcube && Cube::new(rect, v).bounds.contains(p))
+    controls_strip(rect).contains(p)
+        || (crate::workspaces::shows_navigation(app)
+            && (nav_rect(rect).contains(p) || (app.ui.show_viewcube && Cube::new(rect, v).bounds.contains(p))))
 }
 
 /// `[-][view][style]` at the top left, each bracket a menu.

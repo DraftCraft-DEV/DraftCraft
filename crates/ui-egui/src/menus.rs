@@ -7,6 +7,8 @@ use crate::CadApp;
 
 /// The top-level menus, in order.
 pub const MENUS: &[&str] = &["File", "Edit", "View", "Insert", "Format", "Tools", "Draw", "Dimension", "Modify", "Window", "Help"];
+/// The menu bar's order in the Classic workspace (the classic drafting order).
+pub const DRAFTING_MENUS: &[&str] = &["File", "Edit", "View", "Insert", "Format", "Draw", "Dimension", "Modify", "Tools", "Window", "Help"];
 
 /// File ▸ Open Recent: one `ui.recent.<n>` item per recent file, then Clear Recent Files.
 pub const OPEN_RECENT: &str = "Open Recent";
@@ -65,6 +67,7 @@ pub const UI_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
     ("ui.theme.system", "Use System Setting", &["View", "Interface Theme", "Use System Setting"], None),
     ("ui.theme.light", "Light", &["View", "Interface Theme", "Light"], None),
     ("ui.theme.dark", "Dark", &["View", "Interface Theme", "Dark"], None),
+    ("ui.theme.black", "Black", &["View", "Interface Theme", "Black"], None),
     ("ui.theme", "Interface Theme", &[], None),
     ("ui.saveformat.dxf", "DXF", &["File", "Default Save Format", "DXF"], None),
     ("ui.saveformat.dwg", "DWG", &["File", "Default Save Format", "DWG"], None),
@@ -226,7 +229,7 @@ fn run_recent_file_command(app: &mut CadApp, id: &str) -> Option<Result<Value, S
 
 fn run_preference_command(app: &mut CadApp, id: &str, params: &Value) -> Option<Result<Value, String>> {
     let r = match id {
-        "ui.theme.system" | "ui.theme.light" | "ui.theme.dark" => {
+        "ui.theme.system" | "ui.theme.light" | "ui.theme.dark" | "ui.theme.black" => {
             let pref = crate::theme::ThemePref::parse(id.trim_start_matches("ui.theme.")).unwrap_or_default();
             set_theme(app, pref)
         }
@@ -234,7 +237,7 @@ fn run_preference_command(app: &mut CadApp, id: &str, params: &Value) -> Option<
         "ui.theme" => match params.get("theme").and_then(Value::as_str) {
             Some(name) => match crate::theme::ThemePref::parse(name) {
                 Some(pref) => set_theme(app, pref),
-                None => Err(format!("unknown theme \"{name}\" (system, light or dark)")),
+                None => Err(format!("unknown theme \"{name}\" (system, light, dark or black)")),
             },
             None => Ok(theme_json(app)),
         },
@@ -621,6 +624,14 @@ fn run_ui_command_inner(app: &mut CadApp, id: &str, params: &Value) -> Option<Re
             let (menu, theme, interface_language, save_format) = (app.ui.in_window_menu, app.ui.theme, app.ui.interface_language, app.ui.save_format);
             let (animations, save_version) = (app.ui.animations, std::mem::take(&mut app.ui.save_version));
             let system_cursor = app.system_cursor_default;
+            // The workspaces, their modes, colours and toolbars are the user's customizations,
+            // not palette layout: they stay, and the current mode keeps its bars and theme.
+            let ws = std::mem::take(&mut app.ui.workspaces);
+            let (current_workspace, default_workspace) =
+                (std::mem::take(&mut app.ui.current_workspace), std::mem::take(&mut app.ui.default_workspace));
+            let theme_before = app.ui.theme_before;
+            let (toolbars, mode_colors) = (app.ui.toolbars.take(), std::mem::take(&mut app.ui.mode_colors));
+            let (qat, hidden_tabs) = (app.ui.qat.take(), std::mem::take(&mut app.ui.hidden_tabs));
             app.ui = crate::UiState {
                 in_window_menu: menu,
                 theme,
@@ -629,8 +640,17 @@ fn run_ui_command_inner(app: &mut CadApp, id: &str, params: &Value) -> Option<Re
                 save_format,
                 save_version,
                 system_cursor,
+                workspaces: ws,
+                current_workspace,
+                default_workspace,
+                theme_before,
+                toolbars,
+                mode_colors,
+                qat,
+                hidden_tabs,
                 ..Default::default()
             };
+            crate::workspaces::reset_layout(app);
             Ok(Value::Null)
         }
         "ui.start" => {
@@ -804,7 +824,14 @@ fn theme_json(app: &CadApp) -> Value {
         crate::theme::ThemePref::System => app.shown_theme(),
         p => p.resolve(None),
     };
-    json!({ "theme": app.ui.theme.as_str(), "shown": if shown == egui::Theme::Light { "light" } else { "dark" } })
+    let shown = if shown == egui::Theme::Light {
+        "light"
+    } else if app.ui.theme.is_black() {
+        "black"
+    } else {
+        "dark"
+    };
+    json!({ "theme": app.ui.theme.as_str(), "shown": shown })
 }
 
 fn set_animations(app: &mut CadApp, pref: crate::animation::AnimationPref) -> Value {
@@ -972,7 +999,11 @@ const WEB_TOP_ROW_H: f32 = 30.0;
 
 /// The menu titles (File, Edit … Help) and their menus, in `ui`. Returns the command chosen.
 pub fn menu_titles(app: &CadApp, ui: &mut egui::Ui) -> Option<String> {
-    let tree = tree(app);
+    let mut tree = tree(app);
+    if crate::workspaces::shows_toolbars(app) {
+        // Classic's classic menu bar: Draw, Dimension and Modify before Tools.
+        tree.sort_by_key(|(name, _)| DRAFTING_MENUS.iter().position(|m| m == name).unwrap_or(DRAFTING_MENUS.len()));
+    }
     let mut clicked = None;
     egui::MenuBar::new().ui(ui, |ui| {
         // Right to left, the titles start at the right edge: File rightmost, Help leftmost.

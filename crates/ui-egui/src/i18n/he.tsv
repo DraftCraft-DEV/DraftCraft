@@ -2015,49 +2015,171 @@
 	Imperial (feet)	אימפריאלי (רגל)
 	Metric (metres)	מטרי (מטרים)
 	Not saved	לא נשמר
-	Connect AI (MCP)...	חיבור בינה מלאכותית (MCP)...
-	Connect AI (MCP)	חיבור בינה מלאכותית (MCP)
-	Connect AI	חיבור בינה מלאכותית
 	AI	בינה מלאכותית
 	AI apps such as Claude, ChatGPT and Cursor can draw and edit in DraftCraft through MCP.	יישומי בינה מלאכותית כמו Claude,‏ ChatGPT ו-Cursor יכולים לשרטט ולערוך ב-DraftCraft באמצעות MCP.
-	Allow AI apps to connect	לאפשר ליישומי בינה מלאכותית להתחבר
-	On: AI apps reach DraftCraft at {address}.	פועל: יישומי בינה מלאכותית מגיעים ל-DraftCraft בכתובת {address}.
-	Off: AI apps can't reach DraftCraft.	כבוי: יישומי בינה מלאכותית אינם יכולים להגיע ל-DraftCraft.
+	Accent	צבע הדגשה
+	Active tab	כרטיסייה פעילה
 	Add DraftCraft to an AI app	הוספת DraftCraft ליישום בינה מלאכותית
-	One click adds DraftCraft to the app's MCP settings. Restart the app afterwards: it opens DraftCraft when it needs it.	לחיצה אחת מוסיפה את DraftCraft להגדרות ה-MCP של היישום. לאחר מכן יש להפעיל מחדש את היישום: הוא יפתח את DraftCraft כשיצטרך.
-	Copy Claude Code command	העתקת הפקודה ל-Claude Code
-	Copy MCP settings	העתקת הגדרות MCP
-	DraftCraft can't listen for AI apps: {error}	DraftCraft אינו יכול להאזין ליישומי בינה מלאכותית: {error}
 	Added to {app}. Restart {app} to use DraftCraft.	נוסף ל-{app}. יש להפעיל מחדש את {app} כדי להשתמש ב-DraftCraft.
-	Couldn't add DraftCraft to {app}: {error}	לא ניתן להוסיף את DraftCraft ל-{app}: {error}
+	Allow AI apps to connect	לאפשר ליישומי בינה מלאכותית להתחבר
+	Bevels the corner between two lines	יוצר שיפוע בפינה בין שני קווים
+	Black	שחור
+	Breaks a compound object into its parts	מפרק אובייקט מורכב לחלקיו
+	Browses drawings for content	מעיין בשרטוטים לאיתור תוכן
+	Calculates values	מחשב ערכים
+	Changes the length of lines and arcs	משנה את אורך הקווים והקשתות
+	Changes which objects show in front	משנה אילו אובייקטים מוצגים בחזית
+	Classic	קלאסי
+	Clear All	נקה הכול
+	Colors	צבעים
+	Command names separated by commas; - is a separator.	שמות פקודות מופרדים בפסיקים; - הוא מפריד.
+	Connect AI	חיבור בינה מלאכותית
+	Connect AI (MCP)	חיבור בינה מלאכותית (MCP)
+	Connect AI (MCP)...	חיבור בינה מלאכותית (MCP)...
 	Copied. Paste it in a terminal and press Return.	הועתק. יש להדביק במסוף וללחוץ Return.
 	Copied. Paste it into your AI app's MCP settings.	הועתק. יש להדביק בהגדרות ה-MCP של יישום הבינה המלאכותית.
-	Grid	רשת
-	Polar Angle Settings	הגדרות זווית קוטבית
-	Clear All	נקה הכול
-	Object snap modes	מצבי הצמדה לאובייקטים
-	Show in Finder	הצג ב-Finder
-	Show in Explorer	הצג בסייר הקבצים
-	Open Containing Folder	פתח את התיקייה
-	Open Read-Only	פתח לקריאה בלבד
-	Unpin from List	בטל הצמדה לרשימה
-	Pin to List	הצמד לרשימה
+	Copies objects	מעתיק אובייקטים
+	Copies objects in a pattern	מעתיק אובייקטים בתבנית
+	Copies objects nested in blocks and references	מעתיק אובייקטים המקוננים בבלוקים ובהפניות
+	Copies objects to the clipboard	מעתיק אובייקטים ללוח
+	Copies properties from one object to others	מעתיק מאפיינים מאובייקט אחד לאחרים
+	Copy Claude Code command	העתקת הפקודה ל-Claude Code
 	Copy Full Path	העתק נתיב מלא
-	Remove from List	הסר מהרשימה
-	Just now	הרגע
-	{n} min ago	לפני {n} דק׳
-	{n} h ago	לפני {n} שע׳
-	Yesterday	אתמול
-	{n} days ago	לפני {n} ימים
+	Copy MCP settings	העתקת הגדרות MCP
+	Couldn't add DraftCraft to {app}: {error}	לא ניתן להוסיף את DraftCraft ל-{app}: {error}
+	Covers objects with a blank area	מכסה אובייקטים באזור ריק
+	Created	נוצר
+	Crosshair	צלב סמן
+	Cuts objects to the clipboard	גוזר אובייקטים ללוח
 	DWG drawing	שרטוט DWG
 	DXF drawing	שרטוט DXF
-	{ext} file	קובץ {ext}
-	Previews	תצוגות מקדימות
-	{name} was not found: it was moved, renamed or deleted.	{name} לא נמצא: הוא הועבר, שונה שמו או נמחק.
-	Path copied.	הנתיב הועתק.
-	More	עוד
+	Deletes duplicate and overlapping objects	מוחק אובייקטים כפולים וחופפים
+	Dimensions a diameter	מוסיף מידה לקוטר
+	Dimensions a distance along its direction	מוסיף מידה למרחק לאורך כיוונו
+	Dimensions a horizontal or vertical distance	מוסיף מידה למרחק אופקי או אנכי
+	Dimensions a radius	מוסיף מידה לרדיוס
+	Dimensions an angle	מוסיף מידה לזווית
+	DraftCraft can't listen for AI apps: {error}	DraftCraft אינו יכול להאזין ליישומי בינה מלאכותית: {error}
+	Draws a centerline between two lines	משרטט קו מרכז בין שני קווים
+	Draws a circle	משרטט עיגול
+	Draws a freehand revision cloud	משרטט ענן עדכון ביד חופשית
+	Draws a line of infinite length	משרטט קו באורך אינסופי
+	Draws a polygonal revision cloud	משרטט ענן עדכון מצולע
+	Draws a rectangle	משרטט מלבן
+	Draws a regular polygon	משרטט מצולע משוכלל
+	Draws a revision cloud	משרטט ענן עדכון
+	Draws a smooth curve from control vertices	משרטט עקומה חלקה מקודקודי בקרה
+	Draws a smooth curve through fit points	משרטט עקומה חלקה דרך נקודות התאמה
+	Draws a spiral	משרטט ספירלה
+	Draws an arc	משרטט קשת
+	Draws an ellipse	משרטט אליפסה
+	Draws an elliptical arc	משרטט קשת אליפטית
+	Draws connected lines and arcs as one object	משרטט קווים וקשתות מחוברים כאובייקט אחד
+	Draws straight line segments	משרטט מקטעי קו ישר
+	Each workspace has its own colours; icons are the same in every workspace.	לכל סביבת עבודה צבעים משלה; הסמלים זהים בכל סביבות העבודה.
+	Edit Polyline	עריכת קו מרובה
+	Edit Spline	עריכת עקומת ספליין
+	Edits a hatch or a fill	עורך קווקוו או מילוי
+	Edits a spline	עורך עקומת ספליין
+	Edits polylines	עורך קווים מרובים
+	Enlarges or reduces objects	מגדיל או מקטין אובייקטים
+	Extends objects to meet others	מאריך אובייקטים עד לאחרים
 	File not found	הקובץ לא נמצא
-	{name} Properties	מאפייני {name}
-	Size	גודל
+	Fills an area with a pattern or a fill	ממלא אזור בתבנית או במילוי
+	Freehand Revision Cloud	ענן עדכון ביד חופשית
+	Grid	רשת
+	Grid lines	קווי רשת
+	Grid major lines	קווי רשת ראשיים
+	Inactive tabs and buttons	כרטיסיות ולחצנים לא פעילים
+	Inserts blocks from a palette	מוסיף בלוקים מלוח
+	Joins objects into one	מצרף אובייקטים לאחד
+	Just now	הרגע
+	Layers and Properties	שכבות ומאפיינים
+	Locates a point at an offset from a base point	מאתר נקודה בהיסט מנקודת בסיס
+	Make This My Default	הגדר כברירת המחדל שלי
+	Makes a block from objects	יוצר בלוק מאובייקטים
+	Makes a mirrored copy of objects	יוצר העתק משוקף של אובייקטים
+	Makes a parallel copy at a distance	יוצר העתק מקביל במרחק
+	Manages layers	מנהל שכבות
+	Manages sheet sets	מנהל ערכות גיליונות
 	Modified	שונה
-	Created	נוצר
+	More	עוד
+	Moves objects	מזיז אובייקטים
+	No object snap for the next point	ללא הצמדה לאובייקט עבור הנקודה הבאה
+	Object Snap Settings	הגדרות הצמדה לאובייקט
+	Object snap modes	מצבי הצמדה לאובייקטים
+	Object snap overrides work at a point prompt	עקיפות הצמדה פועלות כשמתבקשת נקודה
+	Off: AI apps can't reach DraftCraft.	כבוי: יישומי בינה מלאכותית אינם יכולים להגיע ל-DraftCraft.
+	On: AI apps reach DraftCraft at {address}.	פועל: יישומי בינה מלאכותית מגיעים ל-DraftCraft בכתובת {address}.
+	One click adds DraftCraft to the app's MCP settings. Restart the app afterwards: it opens DraftCraft when it needs it.	לחיצה אחת מוסיפה את DraftCraft להגדרות ה-MCP של היישום. לאחר מכן יש להפעיל מחדש את היישום: הוא יפתח את DraftCraft כשיצטרך.
+	Open Containing Folder	פתח את התיקייה
+	Open Read-Only	פתח לקריאה בלבד
+	Opens a drawing	פותח שרטוט
+	Panels	חלוניות
+	Pastes from the clipboard	מדביק מהלוח
+	Path copied.	הנתיב הועתק.
+	Pin to List	הצמד לרשימה
+	Places point objects	ממקם אובייקטי נקודה
+	Polar Angle Settings	הגדרות זווית קוטבית
+	Polygonal Revision Cloud	ענן עדכון מצולע
+	Presets:	הגדרות מוכנות:
+	Previews	תצוגות מקדימות
+	Prints or plots the drawing	מדפיס או משרטט את השרטוט
+	Rectangular Revision Cloud	ענן עדכון מלבני
+	Redoes the last undone action	מבצע שוב את הפעולה האחרונה שבוטלה
+	Remove from List	הסר מהרשימה
+	Removes objects from the drawing	מסיר אובייקטים מהשרטוט
+	Removes part of an object between two points	מסיר חלק מאובייקט בין שתי נקודות
+	Reset All to Default	אפס הכול לברירת המחדל
+	Reset Toolbars	אפס סרגלי כלים
+	Reset to Default	אפס לברירת המחדל
+	Ribbon and toolbars	רצועת כלים וסרגלי כלים
+	Rotates objects around a base point	מסובב אובייקטים סביב נקודת בסיס
+	Rounds the corner between two objects	מעגל את הפינה בין שני אובייקטים
+	Saves the drawing	שומר את השרטוט
+	Sets the running object snaps	מגדיר הצמדות קבועות לאובייקטים
+	Show in Explorer	הצג בסייר הקבצים
+	Show in Finder	הצג ב-Finder
+	Shows and edits object properties	מציג ועורך מאפייני אובייקטים
+	Shows the Layers palette	מציג את לוח השכבות
+	Shows the tool palettes	מציג את לוחות הכלים
+	Size	גודל
+	Snaps along the extension of a line or arc	נצמד להמשך של קו או קשת
+	Snaps parallel to a line	נצמד במקביל לקו
+	Snaps perpendicular to an object	נצמד בניצב לאובייקט
+	Snaps to a point object	נצמד לאובייקט נקודה
+	Snaps to a quadrant point	נצמד לנקודת רביע
+	Snaps to a tangent point	נצמד לנקודת השקה
+	Snaps to the center of an arc, circle or ellipse	נצמד למרכז של קשת, עיגול או אליפסה
+	Snaps to the centroid of a closed polyline	נצמד למרכז הגיאומטרי של קו מרובה סגור
+	Snaps to the closest endpoint	נצמד לנקודת הקצה הקרובה ביותר
+	Snaps to the insertion point of a block or text	נצמד לנקודת ההכנסה של בלוק או טקסט
+	Snaps to the midpoint	נצמד לנקודת האמצע
+	Snaps to the nearest point on an object	נצמד לנקודה הקרובה ביותר על אובייקט
+	Snaps to where two objects appear to cross	נצמד למקום שבו שני אובייקטים נראים חוצים
+	Snaps to where two objects cross	נצמד למקום שבו שני אובייקטים נחתכים
+	Splits an object at a point	מפצל אובייקט בנקודה
+	Starts a new drawing	מתחיל שרטוט חדש
+	Stretches objects crossed by a window	מותח אובייקטים שחלון חוצה
+	Title bar	שורת כותרת
+	Toolbars (Classic)	סרגלי כלים (קלאסי)
+	Tracks from a temporary point	עוקב מנקודה זמנית
+	Trims objects at cutting edges	גוזם אובייקטים בקצוות חיתוך
+	Turns closed shapes into regions	הופך צורות סגורות לאזורים
+	Undoes the last action	מבטל את הפעולה האחרונה
+	Unpin from List	בטל הצמדה לרשימה
+	Use this preset's colours	השתמש בצבעים של הגדרה זו
+	Writes multiline text	כותב טקסט מרובה שורות
+	Writes single-line text	כותב טקסט בשורה אחת
+	Yesterday	אתמול
+	{ext} file	קובץ {ext}
+	{name} Properties	מאפייני {name}
+	{name} was not found: it was moved, renamed or deleted.	{name} לא נמצא: הוא הועבר, שונה שמו או נמחק.
+	{n} days ago	לפני {n} ימים
+	{n} h ago	לפני {n} שע׳
+	{n} min ago	לפני {n} דק׳
+	Switch to Command Line?	לעבור לשורת הפקודה?
+	Command Line shows only the drawing, the command line and the status bar. To bring the toolbars back, type WORKSPACE at the command line, press Enter, and enter 2D Drafting, Classic or 3D Modeling. You can also click Workspace in the status bar.	שורת הפקודה מציגה רק את השרטוט, את שורת הפקודה ואת שורת המצב. כדי להחזיר את סרגלי הכלים, הקלידו WORKSPACE בשורת הפקודה, לחצו Enter והזינו שרטוט דו-ממדי, קלאסי או מידול תלת-ממדי. אפשר גם ללחוץ על סביבת עבודה בשורת המצב.
+	Command Line shows only the drawing, the command line and the status bar. To bring the toolbars back, type WORKSPACE at the command line, press Enter, and enter 2D Drafting or Classic. You can also click Workspace in the status bar.	שורת הפקודה מציגה רק את השרטוט, את שורת הפקודה ואת שורת המצב. כדי להחזיר את סרגלי הכלים, הקלידו WORKSPACE בשורת הפקודה, לחצו Enter והזינו שרטוט דו-ממדי או קלאסי. אפשר גם ללחוץ על סביבת עבודה בשורת המצב.
+	Switch	עבור
+	Enter workspace name	הזינו את שם סביבת העבודה

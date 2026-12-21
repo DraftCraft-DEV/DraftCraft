@@ -400,7 +400,11 @@ pub fn status_bar(app: &mut CadApp, ui: &mut egui::Ui) {
             let left = x + 8.0;
             let width = (coord_right - left).max(0.0);
             if width > 4.0 {
-                let color = if message.is_some() { t.warn } else { t.text };
+                let color = match message {
+                    Some(_) if app.status_is_info => t.accent,
+                    Some(_) => t.warn,
+                    None => t.text,
+                };
                 let mut job = egui::text::LayoutJob::simple_singleline(text.clone(), crate::theme::body(), color);
                 job.wrap.max_width = width;
                 job.wrap.max_rows = 1;
@@ -535,10 +539,8 @@ pub fn start_page(app: &mut CadApp, ui: &mut egui::Ui) {
         let name = crate::i18n::t("Workspace").to_string();
         combo.response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, &name));
     });
-    if let Some(name) = chosen
-        && let Err(e) = crate::workspaces::set_current(app, &name)
-    {
-        app.status = Some((e, crate::now_ms()));
+    if let Some(name) = chosen {
+        crate::workspaces::request_switch(app, &name);
     }
     let main = Rect::from_min_max(pos2(left.right() + 36.0, r.top() + 32.0), r.max);
     crate::start_recent::show(app, ui, main);
@@ -551,7 +553,7 @@ pub fn start_page(app: &mut CadApp, ui: &mut egui::Ui) {
             if let Some(&(units, ..)) = START_NEW.iter().find(|n| n.3 == cmd)
                 && let Err(e) = start_new(app, units)
             {
-                app.status = Some((e, crate::now_ms()));
+                app.set_status(e);
             }
         }
         None => {}

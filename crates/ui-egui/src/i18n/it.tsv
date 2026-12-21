@@ -1964,53 +1964,173 @@ menu	Workspaces	Aree di lavoro
 	Imperial (feet)	Imperiale (piedi)
 	Metric (metres)	Metrico (metri)
 	Not saved	Non salvato
-	Connect AI (MCP)...	Connetti IA (MCP)...
-	Connect AI (MCP)	Connetti IA (MCP)
-	Connect AI	Connetti IA
 	AI	IA
 	AI apps such as Claude, ChatGPT and Cursor can draw and edit in DraftCraft through MCP.	App di IA come Claude, ChatGPT e Cursor possono disegnare e modificare in DraftCraft tramite MCP.
-	Allow AI apps to connect	Consenti alle app di IA di connettersi
-	On: AI apps reach DraftCraft at {address}.	Attivo: le app di IA raggiungono DraftCraft su {address}.
-	Off: AI apps can't reach DraftCraft.	Spento: le app di IA non possono raggiungere DraftCraft.
+	Accent	Accento
+	Active tab	Scheda attiva
 	Add DraftCraft to an AI app	Aggiungi DraftCraft a un'app di IA
-	One click adds DraftCraft to the app's MCP settings. Restart the app afterwards: it opens DraftCraft when it needs it.	Un clic aggiunge DraftCraft alle impostazioni MCP dell'app. Poi riavvia l'app: aprirà DraftCraft quando serve.
-	Copy Claude Code command	Copia il comando per Claude Code
-	Copy MCP settings	Copia le impostazioni MCP
-	DraftCraft can't listen for AI apps: {error}	DraftCraft non riesce ad ascoltare le app di IA: {error}
 	Added to {app}. Restart {app} to use DraftCraft.	Aggiunto a {app}. Riavvia {app} per usare DraftCraft.
-	Couldn't add DraftCraft to {app}: {error}	Impossibile aggiungere DraftCraft a {app}: {error}
+	Allow AI apps to connect	Consenti alle app di IA di connettersi
+	Bevels the corner between two lines	Smussa l'angolo tra due linee
+	Black	Nero
+	Breaks a compound object into its parts	Scompone un oggetto composto nelle sue parti
+	Browses drawings for content	Esplora i disegni alla ricerca di contenuti
+	Calculates values	Calcola valori
+	Changes the length of lines and arcs	Modifica la lunghezza di linee e archi
+	Changes which objects show in front	Cambia quali oggetti appaiono davanti
+	Classic	Classico
+	Clear All	Deseleziona tutto
+	Colors	Colori
+	Command names separated by commas; - is a separator.	Nomi dei comandi separati da virgole; - è un separatore.
+	Connect AI	Connetti IA
+	Connect AI (MCP)	Connetti IA (MCP)
+	Connect AI (MCP)...	Connetti IA (MCP)...
 	Copied. Paste it in a terminal and press Return.	Copiato. Incollalo in un terminale e premi Invio.
 	Copied. Paste it into your AI app's MCP settings.	Copiato. Incollalo nelle impostazioni MCP della tua app di IA.
-	Y	Y
-	Grid	Griglia
-	Polar Angle Settings	Impostazioni angolo polare
-	Clear All	Deseleziona tutto
-	Object snap modes	Modalità snap ad oggetto
-	Show in Finder	Mostra nel Finder
-	Show in Explorer	Mostra in Esplora file
-	Open Containing Folder	Apri cartella
-	Open Read-Only	Apri in sola lettura
-	Unpin from List	Rimuovi dai fissati
-	Pin to List	Fissa in cima
+	Copies objects	Copia oggetti
+	Copies objects in a pattern	Copia oggetti secondo uno schema
+	Copies objects nested in blocks and references	Copia oggetti nidificati in blocchi e riferimenti
+	Copies objects to the clipboard	Copia oggetti negli appunti
+	Copies properties from one object to others	Copia le proprietà da un oggetto ad altri
+	Copy Claude Code command	Copia il comando per Claude Code
 	Copy Full Path	Copia percorso completo
-	Remove from List	Rimuovi dall'elenco
-	Just now	Adesso
-	{n} min ago	{n} min fa
-	{n} h ago	{n} h fa
-	Yesterday	Ieri
-	{n} days ago	{n} giorni fa
+	Copy MCP settings	Copia le impostazioni MCP
+	Couldn't add DraftCraft to {app}: {error}	Impossibile aggiungere DraftCraft a {app}: {error}
+	Covers objects with a blank area	Copre gli oggetti con un'area vuota
+	Created	Creato
+	Crosshair	Mirino
+	Cuts objects to the clipboard	Taglia oggetti negli appunti
 	DWG drawing	Disegno DWG
 	DXF drawing	Disegno DXF
-	{ext} file	File {ext}
-	Previews	Anteprime
-	{name} was not found: it was moved, renamed or deleted.	{name} non trovato: è stato spostato, rinominato o eliminato.
-	Path copied.	Percorso copiato.
-	More	Altro
-	File not found	File non trovato
-	{name} Properties	Proprietà di {name}
-	Size	Dimensione
-	Modified	Modificato
-	Created	Creato
-	Save changes to {name}?	Salvare le modifiche a {name}?
-	Your changes will be lost if you don't save them.	Se non le salvi, le modifiche andranno perse.
+	Deletes duplicate and overlapping objects	Elimina oggetti duplicati e sovrapposti
+	Dimensions a diameter	Quota un diametro
+	Dimensions a distance along its direction	Quota una distanza lungo la sua direzione
+	Dimensions a horizontal or vertical distance	Quota una distanza orizzontale o verticale
+	Dimensions a radius	Quota un raggio
+	Dimensions an angle	Quota un angolo
 	Don't Save	Non salvare
+	DraftCraft can't listen for AI apps: {error}	DraftCraft non riesce ad ascoltare le app di IA: {error}
+	Draws a centerline between two lines	Disegna una linea d'asse tra due linee
+	Draws a circle	Disegna un cerchio
+	Draws a freehand revision cloud	Disegna una nuvola di revisione a mano libera
+	Draws a line of infinite length	Disegna una linea di lunghezza infinita
+	Draws a polygonal revision cloud	Disegna una nuvola di revisione poligonale
+	Draws a rectangle	Disegna un rettangolo
+	Draws a regular polygon	Disegna un poligono regolare
+	Draws a revision cloud	Disegna una nuvola di revisione
+	Draws a smooth curve from control vertices	Disegna una curva morbida dai vertici di controllo
+	Draws a smooth curve through fit points	Disegna una curva morbida attraverso punti di adattamento
+	Draws a spiral	Disegna una spirale
+	Draws an arc	Disegna un arco
+	Draws an ellipse	Disegna un'ellisse
+	Draws an elliptical arc	Disegna un arco ellittico
+	Draws connected lines and arcs as one object	Disegna linee e archi collegati come un unico oggetto
+	Draws straight line segments	Disegna segmenti di linea retta
+	Each workspace has its own colours; icons are the same in every workspace.	Ogni area di lavoro ha i suoi colori; le icone sono le stesse in tutte.
+	Edits a hatch or a fill	Modifica un tratteggio o un riempimento
+	Edits a spline	Modifica una spline
+	Edits polylines	Modifica polilinee
+	Enlarges or reduces objects	Ingrandisce o riduce oggetti
+	Extends objects to meet others	Estende oggetti fino ad altri
+	File not found	File non trovato
+	Fills an area with a pattern or a fill	Riempie un'area con un motivo o un riempimento
+	Freehand Revision Cloud	Nuvola di revisione a mano libera
+	Grid	Griglia
+	Grid lines	Linee della griglia
+	Grid major lines	Linee principali della griglia
+	Inactive tabs and buttons	Schede e pulsanti inattivi
+	Inserts blocks from a palette	Inserisce blocchi da una tavolozza
+	Joins objects into one	Unisce oggetti in uno solo
+	Just now	Adesso
+	Layers and Properties	Layer e proprietà
+	Locates a point at an offset from a base point	Individua un punto a una distanza da un punto base
+	Make This My Default	Imposta come predefinito
+	Makes a block from objects	Crea un blocco da oggetti
+	Makes a mirrored copy of objects	Crea una copia speculare degli oggetti
+	Makes a parallel copy at a distance	Crea una copia parallela a una distanza
+	Manages layers	Gestisce i layer
+	Manages sheet sets	Gestisce gruppi di fogli
+	Modified	Modificato
+	More	Altro
+	Moves objects	Sposta oggetti
+	No object snap for the next point	Nessuno snap ad oggetto per il punto successivo
+	Object Snap Settings	Impostazioni snap ad oggetto
+	Object snap modes	Modalità snap ad oggetto
+	Object snap overrides work at a point prompt	Gli snap temporanei funzionano alla richiesta di un punto
+	Off: AI apps can't reach DraftCraft.	Spento: le app di IA non possono raggiungere DraftCraft.
+	On: AI apps reach DraftCraft at {address}.	Attivo: le app di IA raggiungono DraftCraft su {address}.
+	One click adds DraftCraft to the app's MCP settings. Restart the app afterwards: it opens DraftCraft when it needs it.	Un clic aggiunge DraftCraft alle impostazioni MCP dell'app. Poi riavvia l'app: aprirà DraftCraft quando serve.
+	Open Containing Folder	Apri cartella
+	Open Read-Only	Apri in sola lettura
+	Opens a drawing	Apre un disegno
+	Panels	Pannelli
+	Pastes from the clipboard	Incolla dagli appunti
+	Path copied.	Percorso copiato.
+	Pin to List	Fissa in cima
+	Places point objects	Inserisce oggetti punto
+	Polar Angle Settings	Impostazioni angolo polare
+	Polygonal Revision Cloud	Nuvola di revisione poligonale
+	Presets:	Preimpostazioni:
+	Previews	Anteprime
+	Prints or plots the drawing	Stampa o traccia il disegno
+	Rectangular Revision Cloud	Nuvola di revisione rettangolare
+	Redoes the last undone action	Ripete l'ultima azione annullata
+	Remove from List	Rimuovi dall'elenco
+	Removes objects from the drawing	Rimuove oggetti dal disegno
+	Removes part of an object between two points	Rimuove la parte di un oggetto tra due punti
+	Reset All to Default	Ripristina tutto ai valori predefiniti
+	Reset Toolbars	Ripristina barre degli strumenti
+	Reset to Default	Ripristina predefinito
+	Ribbon and toolbars	Barra multifunzione e barre degli strumenti
+	Rotates objects around a base point	Ruota oggetti attorno a un punto base
+	Rounds the corner between two objects	Raccorda l'angolo tra due oggetti
+	Save changes to {name}?	Salvare le modifiche a {name}?
+	Saves the drawing	Salva il disegno
+	Sets the running object snaps	Imposta gli snap ad oggetto attivi
+	Show in Explorer	Mostra in Esplora file
+	Show in Finder	Mostra nel Finder
+	Shows and edits object properties	Mostra e modifica le proprietà degli oggetti
+	Shows the Layers palette	Mostra la tavolozza Layer
+	Shows the tool palettes	Mostra le tavolozze strumenti
+	Size	Dimensione
+	Snaps along the extension of a line or arc	Aggancia il prolungamento di una linea o di un arco
+	Snaps parallel to a line	Aggancia in parallelo a una linea
+	Snaps perpendicular to an object	Aggancia in perpendicolare a un oggetto
+	Snaps to a point object	Aggancia un oggetto punto
+	Snaps to a quadrant point	Aggancia un punto di quadrante
+	Snaps to a tangent point	Aggancia un punto di tangenza
+	Snaps to the center of an arc, circle or ellipse	Aggancia il centro di un arco, cerchio o ellisse
+	Snaps to the centroid of a closed polyline	Aggancia il baricentro di una polilinea chiusa
+	Snaps to the closest endpoint	Aggancia l'estremità più vicina
+	Snaps to the insertion point of a block or text	Aggancia il punto di inserimento di un blocco o testo
+	Snaps to the midpoint	Aggancia il punto medio
+	Snaps to the nearest point on an object	Aggancia il punto più vicino su un oggetto
+	Snaps to where two objects appear to cross	Aggancia dove due oggetti sembrano incrociarsi
+	Snaps to where two objects cross	Aggancia dove due oggetti si incrociano
+	Splits an object at a point	Divide un oggetto in un punto
+	Starts a new drawing	Avvia un nuovo disegno
+	Stretches objects crossed by a window	Stira gli oggetti attraversati da una finestra
+	Title bar	Barra del titolo
+	Toolbars (Classic)	Barre degli strumenti (Classico)
+	Tracks from a temporary point	Effettua il puntamento da un punto temporaneo
+	Trims objects at cutting edges	Taglia oggetti sui bordi di taglio
+	Turns closed shapes into regions	Trasforma forme chiuse in regioni
+	Undoes the last action	Annulla l'ultima azione
+	Unpin from List	Rimuovi dai fissati
+	Use this preset's colours	Usa i colori di questa preimpostazione
+	Writes multiline text	Scrive testo multilinea
+	Writes single-line text	Scrive testo a riga singola
+	Y	Y
+	Yesterday	Ieri
+	Your changes will be lost if you don't save them.	Se non le salvi, le modifiche andranno perse.
+	{ext} file	File {ext}
+	{name} Properties	Proprietà di {name}
+	{name} was not found: it was moved, renamed or deleted.	{name} non trovato: è stato spostato, rinominato o eliminato.
+	{n} days ago	{n} giorni fa
+	{n} h ago	{n} h fa
+	{n} min ago	{n} min fa
+	Switch to Command Line?	Passare alla riga di comando?
+	Command Line shows only the drawing, the command line and the status bar. To bring the toolbars back, type WORKSPACE at the command line, press Enter, and enter 2D Drafting, Classic or 3D Modeling. You can also click Workspace in the status bar.	La riga di comando mostra solo il disegno, la riga di comando e la barra di stato. Per riavere le barre degli strumenti, digita WORKSPACE nella riga di comando, premi Invio e inserisci Disegno 2D, Classico o Modellazione 3D. Puoi anche fare clic su Area di lavoro nella barra di stato.
+	Command Line shows only the drawing, the command line and the status bar. To bring the toolbars back, type WORKSPACE at the command line, press Enter, and enter 2D Drafting or Classic. You can also click Workspace in the status bar.	La riga di comando mostra solo il disegno, la riga di comando e la barra di stato. Per riavere le barre degli strumenti, digita WORKSPACE nella riga di comando, premi Invio e inserisci Disegno 2D o Classico. Puoi anche fare clic su Area di lavoro nella barra di stato.
+	Switch	Passa
+	Enter workspace name	Inserisci il nome dell'area di lavoro

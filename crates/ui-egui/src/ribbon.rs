@@ -91,9 +91,9 @@ const ARC_MORE: &[Tool] = &[
 ];
 const RECT_MORE: &[Tool] = &[(Icon::Rectangle, "rectang", "Rectangle"), (Icon::Polygon, "polygon", "Polygon")];
 const ELLIPSE_MORE: &[Tool] =
-    &[(Icon::Ellipse, "ellipse", "Center"), (Icon::Ellipse, "ellipse.axis", "Axis, End"), (Icon::Ellipse, "ellipse.arc", "Elliptical Arc")];
+    &[(Icon::Ellipse, "ellipse", "Center"), (Icon::Ellipse, "ellipse.axis", "Axis, End"), (Icon::EllipseArc, "ellipse.arc", "Elliptical Arc")];
 const SPLINE_MORE: &[Tool] =
-    &[(Icon::Spline, "spline", "Spline Fit"), (Icon::Spline, "spline.cv", "Spline CV"), SEP, (Icon::Conic, "conic", "Conic")];
+    &[(Icon::Spline, "spline", "Spline Fit"), (Icon::SplineCv, "spline.cv", "Spline CV"), SEP, (Icon::Conic, "conic", "Conic")];
 const HATCH_MORE: &[Tool] = &[(Icon::Hatch, "hatch", "Hatch"), (Icon::Gradient, "gradient", "Gradient"), (Icon::Boundary, "boundary", "Boundary")];
 const TRIM_MORE: &[Tool] = &[(Icon::Trim, "trim", "Trim"), (Icon::Extend, "extend", "Extend")];
 const FILLET_MORE: &[Tool] = &[(Icon::Fillet, "fillet", "Fillet"), (Icon::Chamfer, "chamfer", "Chamfer"), (Icon::Spline, "blend", "Blend Curves")];
@@ -170,14 +170,14 @@ const SLIDE_OUTS: &[(&str, &str, &[Tool])] = &[
         "Modify",
         &[
             (Icon::Break, "break", "Break"),
-            (Icon::Break, "breakatpoint", "Break at Point"),
+            (Icon::BreakAtPoint, "breakatpoint", "Break at Point"),
             (Icon::Join, "join", "Join"),
             (Icon::Lengthen, "lengthen", "Lengthen"),
             (Icon::Chamfer, "chamfer", "Chamfer"),
             (Icon::Spline, "blend", "Blend Curves"),
             SEP,
-            (Icon::Polyline, "pedit", "Edit Polyline"),
-            (Icon::Spline, "splinedit", "Edit Spline"),
+            (Icon::EditPolyline, "pedit", "Edit Polyline"),
+            (Icon::EditSpline, "splinedit", "Edit Spline"),
             (Icon::Move, "align", "Align"),
             (Icon::Redo, "reverse", "Reverse"),
             (Icon::Erase, "overkill", "Delete Duplicate Objects"),
@@ -246,7 +246,7 @@ pub const WORKSPACE_3D: &str = "3D Modeling";
 /// The tabs of the current workspace, in order: in 3D Modeling the 3D tabs take the place of
 /// 2D Drafting's Home tab; every other workspace has 2D Drafting's tabs.
 pub(crate) fn workspace_tabs(app: &CadApp) -> Vec<&'static RibbonTab> {
-    let in_3d = !SOLID_TABS.is_empty() && crate::workspaces::current(app) == WORKSPACE_3D;
+    let in_3d = !SOLID_TABS.is_empty() && crate::workspaces::mode(app) == crate::workspaces::Mode::Modeling3D;
     if in_3d {
         SOLID_TABS.iter().chain(TABS.iter().skip(1)).collect()
     } else {
@@ -958,7 +958,7 @@ const TABS: &[RibbonTab] = &[
                 cols: &[Small(&[
                     b(Icon::Join, "overkill", "Delete Duplicate Objects"),
                     b(Icon::Break, "breakline", "Break-line Symbol"),
-                    b(Icon::Copy, "ncopy", "Copy Nested Objects"),
+                    b(Icon::CopyNested, "ncopy", "Copy Nested Objects"),
                 ])],
             },
             RibbonPanel {
@@ -1100,9 +1100,15 @@ fn first_icon(panel: &RibbonPanel) -> Icon {
 }
 
 /// Every command a panel reaches, for its collapsed button and its title menu.
-/// The icon the ribbon shows for `cmd`, if it has a button there.
+/// The icon the ribbon (or the Quick Access Toolbar, or the application menu) shows for `cmd`, if
+/// it has a button there.
 pub(crate) fn icon_for(cmd: &str) -> Option<Icon> {
-    tabs().flat_map(|t| t.panels.iter()).flat_map(all_tools).find(|(_, c, _)| c.eq_ignore_ascii_case(cmd)).map(|(icon, _, _)| icon)
+    QAT.iter()
+        .chain(APP_MENU)
+        .copied()
+        .chain(tabs().flat_map(|t| t.panels.iter()).flat_map(all_tools))
+        .find(|(_, c, _)| c.eq_ignore_ascii_case(cmd))
+        .map(|(icon, _, _)| icon)
 }
 
 pub(crate) fn all_tools(panel: &RibbonPanel) -> Vec<Tool> {
@@ -1372,7 +1378,17 @@ fn paint_app_button(p: &egui::Painter, r: Rect, hovered: bool) {
 /// Application bar, ribbon tabs and the active tab's panels.
 pub fn title_and_ribbon(app: &mut CadApp, ui: &mut egui::Ui) {
     let t = Tokens::get();
-    let ribbon_h = if app.ui.show_toolbar { TAB_ROW + if app.ui.ribbon_minimized { 0.0 } else { BODY + PANEL_TITLE + 4.0 } } else { 0.0 };
+    // The ribbon shows in the 2D Drafting and 3D Modeling workspaces; the application bar everywhere
+    // but Command Line (where a macOS integrated title bar still needs it to move the window).
+    let ribbon_h = if app.ui.show_toolbar && crate::workspaces::shows_ribbon(app) {
+        TAB_ROW + if app.ui.ribbon_minimized { 0.0 } else { BODY + PANEL_TITLE + 4.0 }
+    } else {
+        0.0
+    };
+    if !crate::workspaces::shows_app_bar(app) && !app.integrated_titlebar {
+        context::update(app);
+        return;
+    }
     let mut out = Out::default();
     context::update(app);
     egui::Panel::top("cc_title_ribbon").exact_size(APP_BAR + ribbon_h).frame(egui::Frame::NONE.fill(bar_color(&t))).show(ui, |ui| {
@@ -1382,6 +1398,53 @@ pub fn title_and_ribbon(app: &mut CadApp, ui: &mut egui::Ui) {
             ribbon(app, ui, Rect::from_min_max(pos2(r.left(), r.top() + APP_BAR), r.max), &mut out);
         }
     });
+    finish(app, out);
+}
+
+/// The Classic Layers and Properties toolbar's lists, in one row: the layer list, then the
+/// colour, linetype and lineweight lists (each after its small symbol), the same controls as the
+/// ribbon's Layers and Properties panels. Widths in points.
+pub(crate) const LAYER_LIST_W: f32 = 200.0;
+pub(crate) const PROPERTY_LIST_WS: [f32; 3] = [130.0, 140.0, 130.0];
+/// The room in front of a property list for its symbol, and between two lists.
+const PROPERTY_SYMBOL_W: f32 = 22.0;
+const PROPERTY_GAP: f32 = 6.0;
+pub(crate) const PROPERTY_LISTS_W: f32 =
+    LAYER_LIST_W + PROPERTY_GAP + PROPERTY_SYMBOL_W * 3.0 + PROPERTY_LIST_WS[0] + PROPERTY_LIST_WS[1] + PROPERTY_LIST_WS[2] + PROPERTY_GAP * 2.0;
+/// The lists' height: a toolbar row's.
+pub(crate) const PROPERTY_LISTS_H: f32 = 22.0;
+
+/// Draw the layer and property lists in one row in `r` (see [`PROPERTY_LISTS_W`]) and act on a pick.
+pub(crate) fn property_lists(app: &mut CadApp, ui: &mut egui::Ui, r: Rect) {
+    let mut out = Out::default();
+    let id = ui.scope_id().with("dc_property_lists");
+    let h = PROPERTY_LISTS_H.min(r.height());
+    let top = r.center().y - h / 2.0;
+    // Right to left, the row is laid out left to right and each rect reflected inside `r`: the
+    // layer list at the right.
+    let rtl = ui.style().right_to_left;
+    let lr = Rect::from_min_size(pos2(r.left(), top), vec2(LAYER_LIST_W, h));
+    match layer_list(app, ui, flip(rtl, r, lr), id.with("list")) {
+        Some(LayerPick::Layer(name)) => {
+            out.prop = Some(Prop { key: "layer", value: json!(name), current: ("layer.current", json!({ "name": name })) });
+        }
+        Some(LayerPick::Toggle(params)) => out.run = Some(("layer.set", params)),
+        None => {}
+    }
+    let mut x = lr.right() + PROPERTY_GAP;
+    let rows = PROPERTY_LIST_WS.map(|w| {
+        let icon = pos2(x + PROPERTY_SYMBOL_W / 2.0 - 1.0, lr.center().y);
+        let list = Rect::from_min_size(pos2(x + PROPERTY_SYMBOL_W, top), vec2(w, h));
+        x = list.right() + PROPERTY_GAP;
+        let icon = flip(rtl, r, Rect::from_center_size(icon, egui::Vec2::ZERO)).center();
+        (icon, flip(rtl, r, list))
+    });
+    props_lists_at(app, ui, rows, id, &mut out);
+    finish(app, out);
+}
+
+/// Do what the ribbon (or a toolbar's lists) asked for this frame.
+fn finish(app: &mut CadApp, out: Out) {
     if let Some(prop) = out.prop {
         set_property(app, prop);
     }
@@ -1471,30 +1534,34 @@ fn app_bar(app: &mut CadApp, ui: &mut egui::Ui, bar: Rect, out: &mut Out) {
             x += 8.0;
         }
     }
-    // Workspace switcher.
-    x += 8.0;
-    let ws_ltr = Rect::from_min_size(pos2(x, cy - 11.0), vec2(170.0, 22.0));
-    let ws = f(ws_ltr);
-    let wresp = ui.interact(ws, ui.scope_id().with("workspace"), Sense::click());
-    p.rect_filled(ws, 2.0, if wresp.hovered() { t.control } else { t.chrome_dark });
-    p.rect_stroke(ws, 2.0, Stroke::new(1.0, t.border), egui::StrokeKind::Inside);
-    let current = crate::workspaces::current(app);
-    let shown = match crate::workspaces::built_in(&current) {
-        Some(b) => crate::i18n::t(b).to_string(),
-        None => current.clone(),
-    };
-    let (text_at, text_align, arrow_x) = if rtl {
-        (pos2(ws.right() - 7.0, cy), Align2::RIGHT_CENTER, ws.left() + 9.0)
-    } else {
-        (pos2(ws.left() + 7.0, cy), Align2::LEFT_CENTER, ws.right() - 9.0)
-    };
-    p.with_clip_rect(ws.shrink(2.0)).text(text_at, text_align, shown, label_font(), t.text);
-    arrow(&p, pos2(arrow_x, cy), t.text);
-    icons::describe_control(ui, &wresp, "Workspace", None, false);
-    if let Some(c) = crate::workspaces::switch_menu(app, &wresp) {
-        out.command = Some(c);
+    // Workspace switcher: not in Command Line, whose way back is the status bar.
+    let mut qat_end = x;
+    if crate::workspaces::shows_app_bar(app) {
+        x += 8.0;
+        let ws_ltr = Rect::from_min_size(pos2(x, cy - 11.0), vec2(170.0, 22.0));
+        let ws = f(ws_ltr);
+        let wresp = ui.interact(ws, ui.scope_id().with("workspace"), Sense::click());
+        p.rect_filled(ws, 2.0, if wresp.hovered() { t.control } else { t.chrome_dark });
+        p.rect_stroke(ws, 2.0, Stroke::new(1.0, t.border), egui::StrokeKind::Inside);
+        let current = crate::workspaces::current(app);
+        let shown = match crate::workspaces::built_in(&current) {
+            Some(b) => crate::i18n::t(b).to_string(),
+            None => current.clone(),
+        };
+        let (text_at, text_align, arrow_x) = if rtl {
+            (pos2(ws.right() - 7.0, cy), Align2::RIGHT_CENTER, ws.left() + 9.0)
+        } else {
+            (pos2(ws.left() + 7.0, cy), Align2::LEFT_CENTER, ws.right() - 9.0)
+        };
+        p.with_clip_rect(ws.shrink(2.0)).text(text_at, text_align, shown, label_font(), t.text);
+        arrow(&p, pos2(arrow_x, cy), t.text);
+        icons::describe_control(ui, &wresp, "Workspace", None, false);
+        let wresp = wresp.on_hover_text(crate::tl!("Workspace"));
+        if let Some(c) = crate::workspaces::switch_menu(app, &wresp) {
+            out.command = Some(c);
+        }
+        qat_end = ws_ltr.right() + 14.0;
     }
-    let qat_end = ws_ltr.right() + 14.0;
     // Search box on the right: typed text runs as a command, like the command line.
     let search_w = 220.0;
     let sr_ltr = Rect::from_min_size(pos2(within.right() - search_w - 14.0, cy - 11.0), vec2(search_w, 22.0));
@@ -2042,6 +2109,18 @@ fn lweight_name(code: i64) -> String {
 
 /// Current colour, linetype and lineweight, each with its list (Properties panel).
 fn props_lists(app: &CadApp, ui: &mut egui::Ui, r: Rect, id: egui::Id, out: &mut Out) {
+    let list_x = r.left() + 26.0;
+    let w = r.right() - list_x;
+    let rows = [0.0f32, 1.0, 2.0].map(|row| {
+        let y = r.top() + 1.0 + row * (ROW + 1.0);
+        let lr = Rect::from_min_size(pos2(list_x, y), vec2(w, ROW - 1.0));
+        (pos2(r.left() + 11.0, lr.center().y), lr)
+    });
+    props_lists_at(app, ui, rows, id, out);
+}
+
+/// The colour, linetype and lineweight lists, each at its (icon centre, list rect).
+fn props_lists_at(app: &CadApp, ui: &mut egui::Ui, rows: [(egui::Pos2, Rect); 3], id: egui::Id, out: &mut Out) {
     let t = Tokens::get();
     let Ok(d) = app.session.doc() else { return };
     // The selected objects' properties (none shown where they differ), else the current ones.
@@ -2063,12 +2142,8 @@ fn props_lists(app: &CadApp, ui: &mut egui::Ui, r: Rect, id: egui::Id, out: &mut
         .chain(d.linetypes.iter().map(|l| l.name.clone()).filter(|n| !n.eq_ignore_ascii_case("bylayer") && !n.eq_ignore_ascii_case("byblock")))
         .collect();
     let p = ui.painter().clone();
-    let list_x = r.left() + 26.0;
-    let w = r.right() - list_x;
-    for row in 0..3 {
-        let y = r.top() + 1.0 + row as f32 * (ROW + 1.0);
-        let lr = Rect::from_min_size(pos2(list_x, y), vec2(w, ROW - 1.0));
-        let icon_c = pos2(r.left() + 11.0, lr.center().y);
+    for (row, (icon_c, lr)) in rows.into_iter().enumerate() {
+        let w = lr.width();
         match row {
             0 => {
                 paint_color_wheel(&p, icon_c, 8.0);

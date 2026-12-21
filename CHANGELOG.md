@@ -17,6 +17,12 @@ How to write it (see AGENTS.md):
 ### Fixed
 - The grid and the command line now stay visible after you orbit into a 3D view: the grid lies on the current UCS, behind your model, follows the snap base, snap angle and isometric grid, and turns on and off with F7 as in the plan view.
 
+### New
+- Workspace modes: the workspace list on the Quick Access Toolbar and the status bar now offers 2D Drafting (the ribbon, as before, and still the default), Classic (a menu bar in the style of the early-2000s AutoCAD layout with docked toolbars: Standard and Layers and Properties across the top, Draw and Object Snap down the left, Modify and a palette launcher down the right beside the Properties palette, every button with a tooltip giving its name, what it does and its command, a command window docked at the bottom with three lines of history, in a pitch-black look with a white grid), 3D Modeling, and Command Line (only the drawing, the command line and the status bar: no menus, toolbars, file tabs, ViewCube or navigation bar, and choosing it in the interface asks you to confirm first, telling you how to get back). "Make This My Default" starts DraftCraft in the chosen mode, WORKSPACE (or WSCURRENT) typed at the command line switches by name or by the start of a name, and never asks, and a saved workspace remembers the mode it came from.
+- Saved workspaces, the Quick Access Toolbar, hidden ribbon tabs and customized toolbars are now kept when DraftCraft restarts, and it reopens in the workspace you left when that is your default.
+- New icons tell apart the variants that shared one: Elliptical Arc, Spline CV, Helix, Centerline, Polygonal and Freehand Revision Cloud, Copy Nested Objects, Break at Point, Edit Polyline and Edit Spline, and the From, Temporary Track and None snap overrides; the Extension, Parallel and Geometric Center snap markers are drawn on their own.
+- Every workspace mode has its own colours, each one changeable in Options ▸ Colors (title bar, ribbon and toolbars, panels, tabs, text, accent, model and paper backgrounds, grid lines, crosshair, selection) with Reset to Default, and two colour presets for Classic; the Classic toolbars can be shown, hidden, docked left, right or top and filled with your own commands in Customize User Interface. A new Black interface theme comes with them.
+
 ## 3.3.1
 
 ### New

@@ -22,19 +22,23 @@ pub enum ThemePref {
     /// The default: DraftCraft's original look.
     #[default]
     Dark,
+    /// Pitch-black chrome and drawing area with a white grid: the Classic workspace's default look
+    /// (`workspaces::Mode`). egui shows it as a dark theme with [`Tokens::BLACK`].
+    Black,
 }
 
 /// The theme `System` uses when the OS (or browser) reports no appearance.
 pub const SYSTEM_FALLBACK: Theme = Theme::Dark;
 
 impl ThemePref {
-    pub const ALL: [ThemePref; 3] = [ThemePref::System, ThemePref::Light, ThemePref::Dark];
+    pub const ALL: [ThemePref; 4] = [ThemePref::System, ThemePref::Light, ThemePref::Dark, ThemePref::Black];
 
     pub fn as_str(self) -> &'static str {
         match self {
             ThemePref::System => "system",
             ThemePref::Light => "light",
             ThemePref::Dark => "dark",
+            ThemePref::Black => "black",
         }
     }
 
@@ -47,14 +51,21 @@ impl ThemePref {
         match self {
             ThemePref::System => system.unwrap_or(SYSTEM_FALLBACK),
             ThemePref::Light => Theme::Light,
-            ThemePref::Dark => Theme::Dark,
+            ThemePref::Dark | ThemePref::Black => Theme::Dark,
         }
+    }
+
+    /// Whether this choice shows the black palette ([`Tokens::BLACK`]).
+    pub fn is_black(self) -> bool {
+        self == ThemePref::Black
     }
 }
 
 thread_local! {
     /// The theme in use on the UI thread (set by [`set_active`] each frame).
     static ACTIVE: Cell<Theme> = const { Cell::new(Theme::Dark) };
+    /// The black palette is in use on the UI thread (set by [`set_black`] each frame).
+    static BLACK: Cell<bool> = const { Cell::new(false) };
 }
 
 /// The theme [`Tokens::get`] returns colours for.
@@ -64,6 +75,16 @@ pub fn active() -> Theme {
 
 pub fn set_active(theme: Theme) {
     ACTIVE.with(|a| a.set(theme));
+}
+
+/// Whether [`Tokens::get`] returns the black palette ([`ThemePref::Black`]) for the dark theme.
+pub fn black() -> bool {
+    BLACK.with(Cell::get)
+}
+
+/// Show the black palette in place of the dark one (or not), on this thread.
+pub fn set_black(on: bool) {
+    BLACK.with(|b| b.set(on));
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -205,6 +226,43 @@ impl Tokens {
         ..Tokens::DARK
     };
 
+    /// Pitch-black chrome, ribbon and panels, a pure black drawing area with a white grid, crisp
+    /// white text and a cool blue accent: the Classic workspace's default look ([`ThemePref::Black`]).
+    pub const BLACK: Tokens = Tokens {
+        chrome: Color32::from_rgb(0x00, 0x00, 0x00),
+        chrome_dark: Color32::from_rgb(0x00, 0x00, 0x00),
+        panel: Color32::from_rgb(0x05, 0x05, 0x06),
+        tab_active: Color32::from_rgb(0x1c, 0x1e, 0x22),
+        control: Color32::from_rgb(0x14, 0x15, 0x17),
+        control_hover: Color32::from_rgb(0x2a, 0x2d, 0x33),
+        border: Color32::from_rgb(0x33, 0x35, 0x3a),
+        canvas: Color32::from_rgb(0x00, 0x00, 0x00),
+        // White over black, kept low (white at about 22 % and 45 %) so the drawing reads over it.
+        grid_minor: Color32::from_rgb(0x38, 0x38, 0x38),
+        grid_major: Color32::from_rgb(0x73, 0x73, 0x73),
+        axis_x: Color32::from_rgb(0x8a, 0x2c, 0x2c),
+        axis_y: Color32::from_rgb(0x2c, 0x80, 0x3a),
+        text: Color32::from_rgb(0xff, 0xff, 0xff),
+        text_dim: Color32::from_rgb(0xd2, 0xd4, 0xd8),
+        text_faint: Color32::from_rgb(0xa0, 0xa3, 0xa8),
+        icon: Color32::from_rgb(0xf2, 0xf3, 0xf5),
+        icon_accent: Color32::from_rgb(0x4c, 0xa8, 0xff),
+        accent: Color32::from_rgb(0x2e, 0x9b, 0xff),
+        cmd_bg: Color32::from_rgba_premultiplied(0x00, 0x00, 0x00, 0xf0),
+        toggle_on: Color32::from_rgb(0x2e, 0x9b, 0xff),
+        field: Color32::from_rgb(0x0c, 0x0c, 0x0e),
+        select_bg: Color32::from_rgb(0x1f, 0x6f, 0xd0),
+        canvas_ink: Color32::from_rgb(0xd2, 0xd4, 0xd8),
+        cmd_history: Color32::from_rgba_unmultiplied_const(0x00, 0x00, 0x00, 190),
+        cmd_border: Color32::from_rgb(0x3a, 0x3d, 0x44),
+        cmd_keyword: Color32::from_rgb(0x7c, 0xc0, 0xff),
+        cmd_keyword_hover: Color32::from_rgb(0x1f, 0x4f, 0x8f),
+        list_bg: Color32::from_rgb(0x08, 0x08, 0x0a),
+        list_row: Color32::from_rgb(0x1c, 0x1e, 0x22),
+        crosshair: Color32::from_rgb(0xff, 0xff, 0xff),
+        ..Tokens::DARK
+    };
+
     /// The palette of `theme`.
     pub fn of(theme: Theme) -> Tokens {
         match theme {
@@ -215,7 +273,156 @@ impl Tokens {
 
     /// The palette of the theme in use, with the user's drawing-area colours ([`set_canvas`]).
     pub fn get() -> Tokens {
-        CANVAS.with(Cell::get).over(Tokens::of(active()))
+        let theme = active();
+        let base = if black() && theme == Theme::Dark { Tokens::BLACK } else { Tokens::of(theme) };
+        let t = CANVAS.with(Cell::get).over(base);
+        MODE_COLORS.with(Cell::get).over(t)
+    }
+
+    /// The colour `key` (one of [`COLOR_KEYS`]) of these tokens.
+    pub fn color_of(&self, key: &str) -> Option<Color32> {
+        Some(match key {
+            "titleBar" => self.chrome_dark,
+            "ribbon" => self.chrome,
+            "panel" => self.panel,
+            "tabActive" => self.tab_active,
+            "tabInactive" => self.control,
+            "text" => self.text,
+            "accent" => self.accent,
+            "modelBackground" => self.canvas,
+            "paperBackground" => self.paper,
+            "gridMinor" => self.grid_minor,
+            "gridMajor" => self.grid_major,
+            "crosshair" => self.crosshair,
+            "selection" => self.selection,
+            _ => return None,
+        })
+    }
+}
+
+/// The interface colours a workspace mode lets the user change (Options ▸ Display ▸ Colors and
+/// `options {"colors": {mode: {key: "#rrggbb[aa]"}}}`).
+pub const COLOR_KEYS: [&str; 13] = [
+    "titleBar",
+    "ribbon",
+    "panel",
+    "tabActive",
+    "tabInactive",
+    "text",
+    "accent",
+    "modelBackground",
+    "paperBackground",
+    "gridMinor",
+    "gridMajor",
+    "crosshair",
+    "selection",
+];
+
+/// Colour presets a mode's colours can be set from (Options ▸ Colors, `options {colors: {mode:
+/// "ARES"}}`): every colour each one names, by [`COLOR_KEYS`] key. "Default" names none (every
+/// colour back to the mode's own). "DraftSight" is a black drawing area with mid-grey toolbars
+/// and light text; "ARES" charcoal chrome with an orange accent and a grey grid on black. They are
+/// our own approximations of those looks: colours only, nothing else of those programs.
+pub const COLOR_PRESETS: &[(&str, &[(&str, &str)])] = &[
+    ("Default", &[]),
+    (
+        "DraftSight",
+        &[
+            ("titleBar", "#3a3a3a"),
+            ("ribbon", "#4b4b4b"),
+            ("panel", "#454545"),
+            ("tabActive", "#5e5e5e"),
+            ("tabInactive", "#3d3d3d"),
+            ("text", "#f0f0f0"),
+            ("accent", "#4a90d9"),
+            ("modelBackground", "#000000"),
+            ("gridMinor", "#3c3c3c"),
+            ("gridMajor", "#6a6a6a"),
+            ("crosshair", "#ffffff"),
+        ],
+    ),
+    (
+        "ARES",
+        &[
+            ("titleBar", "#1a1a1a"),
+            ("ribbon", "#1e1e1e"),
+            ("panel", "#252526"),
+            ("tabActive", "#3a3a3a"),
+            ("tabInactive", "#2a2a2a"),
+            ("text", "#e8e8e8"),
+            ("accent", "#f28a1e"),
+            ("modelBackground", "#000000"),
+            ("gridMinor", "#2c2c2c"),
+            ("gridMajor", "#505050"),
+            ("crosshair", "#ffffff"),
+        ],
+    ),
+];
+
+/// The preset named `name` (any case): its colours.
+pub fn color_preset(name: &str) -> Option<&'static [(&'static str, &'static str)]> {
+    COLOR_PRESETS.iter().find(|(n, _)| n.eq_ignore_ascii_case(name.trim())).map(|(_, c)| *c)
+}
+
+/// The presets' names, in order.
+pub fn preset_names() -> Vec<&'static str> {
+    COLOR_PRESETS.iter().map(|(n, _)| *n).collect()
+}
+
+/// The current workspace mode's colour overrides, in [`COLOR_KEYS`] order; `None` keeps the
+/// mode's default (the theme's colour).
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct ModeColors(pub [Option<Color32>; 13]);
+
+impl ModeColors {
+    fn get(&self, key: &str) -> Option<Color32> {
+        let i = COLOR_KEYS.iter().position(|k| *k == key)?;
+        self.0.get(i).copied().flatten()
+    }
+
+    fn over(self, t: Tokens) -> Tokens {
+        let mut t = match self.get("modelBackground") {
+            Some(bg) => t.with_model_background(bg),
+            None => t,
+        };
+        let set = |slot: &mut Color32, key: &str| {
+            if let Some(c) = self.get(key) {
+                *slot = c;
+            }
+        };
+        set(&mut t.chrome_dark, "titleBar");
+        set(&mut t.chrome, "ribbon");
+        set(&mut t.panel, "panel");
+        set(&mut t.tab_active, "tabActive");
+        set(&mut t.control, "tabInactive");
+        set(&mut t.text, "text");
+        set(&mut t.accent, "accent");
+        set(&mut t.toggle_on, "accent");
+        set(&mut t.paper, "paperBackground");
+        set(&mut t.grid_minor, "gridMinor");
+        set(&mut t.grid_major, "gridMajor");
+        set(&mut t.crosshair, "crosshair");
+        set(&mut t.selection, "selection");
+        t
+    }
+}
+
+thread_local! {
+    /// The current mode's colour overrides on the UI thread (set by [`set_mode_colors`] each frame).
+    static MODE_COLORS: Cell<ModeColors> = Cell::new(ModeColors::default());
+}
+
+/// Use `c` as the current workspace mode's colours on this thread.
+pub fn set_mode_colors(c: ModeColors) {
+    MODE_COLORS.with(|v| v.set(c));
+}
+
+impl Tokens {
+    /// The tokens a mode shows with no colour of its own: the theme's (black for `black`), with
+    /// the user's drawing-area options ([`set_canvas`]).
+    pub fn mode_default(theme: Theme, black: bool) -> Tokens {
+        let base = if black && theme == Theme::Dark { Tokens::BLACK } else { Tokens::of(theme) };
+        CANVAS.with(Cell::get).over(base)
     }
 
     /// These tokens with `bg` as the model-space background: the grid, axes, crosshair and the
@@ -1315,9 +1522,10 @@ fn any_script<'a>(faces: impl IntoIterator<Item = &'a draftcraft_fonts::CraftFon
     faces.into_iter().any(|f| f.style == "Regular" && f.scripts.contains(&script))
 }
 
-/// egui's visuals for `theme`, from its tokens.
-fn visuals(theme: Theme) -> Visuals {
-    let t = Tokens::of(theme);
+/// egui's visuals for `theme`, from its tokens (the black ones for the dark theme when `black`).
+fn visuals(theme: Theme, black: bool) -> Visuals {
+    let black = black && theme == Theme::Dark;
+    let t = MODE_COLORS.with(Cell::get).over(if black { Tokens::BLACK } else { Tokens::of(theme) });
     let mut v = match theme {
         Theme::Dark => Visuals::dark(),
         Theme::Light => Visuals::light(),
@@ -1364,10 +1572,11 @@ fn visuals(theme: Theme) -> Visuals {
 /// Install the styles of both themes and show `theme` (egui's own widgets, popups and menus
 /// follow it; our own painting follows [`Tokens::get`]). `follow_system` is true for the
 /// [`ThemePref::System`] choice, whose `theme` was resolved from the OS report.
+/// The dark theme's visuals are the black palette's while [`set_black`] is on.
 pub fn apply(ctx: &egui::Context, theme: Theme, follow_system: bool) {
     set_active(theme);
-    ctx.set_visuals_of(Theme::Dark, visuals(Theme::Dark));
-    ctx.set_visuals_of(Theme::Light, visuals(Theme::Light));
+    ctx.set_visuals_of(Theme::Dark, visuals(Theme::Dark, black()));
+    ctx.set_visuals_of(Theme::Light, visuals(Theme::Light, false));
     // A System choice keeps egui's own System preference: a concrete Light/Dark would pin the native
     // window appearance (winit then stops reporting OS changes) and the app would never follow again.
     ctx.set_theme(if follow_system { egui::ThemePreference::System } else { egui::ThemePreference::from(theme) });

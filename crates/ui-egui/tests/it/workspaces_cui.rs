@@ -19,10 +19,11 @@ fn app() -> CadApp {
 
 /// The built-in workspaces, then `more`.
 fn listed(more: &[&str]) -> serde_json::Value {
-    let mut v = vec!["2D Drafting"];
+    let mut v = vec!["2D Drafting", "Classic"];
     if cfg!(feature = "solids") {
         v.push("3D Modeling");
     }
+    v.push("Command Line");
     v.extend_from_slice(more);
     json!(v)
 }

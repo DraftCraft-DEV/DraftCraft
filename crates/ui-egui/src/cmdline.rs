@@ -598,15 +598,33 @@ pub fn submit(app: &mut CadApp) {
     }
 }
 
+/// The command window docked across the bottom of the drawing (Classic): full width, at
+/// least [`DOCKED_LINES`] history lines high and always showing them, rather than the floating bar.
+pub fn docked(app: &CadApp) -> bool {
+    crate::workspaces::mode(app) == crate::workspaces::Mode::Classic
+}
+
+/// The history lines the docked command window shows at least (with the input line, 3-4 lines).
+const DOCKED_LINES: usize = 3;
+
 fn visible_lines(app: &CadApp, canvas: Rect, bar: Rect) -> usize {
     let available = ((bar.top() - canvas.top() - 8.0).max(0.0) / LINE_H) as usize;
-    app.ui.history_lines.min(MAX_LINES).min(available)
+    let n = if docked(app) { app.ui.history_lines.max(DOCKED_LINES) } else { app.ui.history_lines };
+    n.min(MAX_LINES).min(available)
 }
 
 /// The inline history lines on screen now: none while the history window is open or once they
-/// have faded.
+/// have faded; docked, always the window's height (empty rows until the log fills them).
 fn shown_lines(app: &CadApp, canvas: Rect, bar: Rect) -> usize {
-    if app.cmd.expanded || app.cmd.lines_alpha <= 0.0 { 0 } else { visible_lines(app, canvas, bar).min(app.session.log.len()) }
+    if app.cmd.expanded {
+        0
+    } else if docked(app) {
+        visible_lines(app, canvas, bar)
+    } else if app.cmd.lines_alpha <= 0.0 {
+        0
+    } else {
+        visible_lines(app, canvas, bar).min(app.session.log.len())
+    }
 }
 
 /// Keep the inline history while the command line is in use (new output, a command running,
@@ -615,6 +633,11 @@ fn shown_lines(app: &CadApp, canvas: Rect, bar: Rect) -> usize {
 /// drawing can be picked and edited; they come back when it leaves (if still in use). Their top
 /// edge stays the resize grip.
 fn wake_lines(app: &mut CadApp, ui: &egui::Ui, canvas: Rect, bar: Rect) {
+    if docked(app) {
+        // Docked, the lines stay: the window is the command line's own strip.
+        app.cmd.lines_alpha = 1.0;
+        return;
+    }
     let now = ui.input(|i| i.time);
     let pointer = ui.input(|i| i.pointer.hover_pos());
     let n = if app.cmd.expanded { 0 } else { visible_lines(app, canvas, bar).min(app.session.log.len()) };
@@ -640,32 +663,49 @@ fn wake_lines(app: &mut CadApp, ui: &egui::Ui, canvas: Rect, bar: Rect) {
     };
 }
 
-/// The floating command bar over the bottom-centre of `canvas` (see [`show`]).
-fn bar_rect(canvas: Rect) -> Rect {
-    let w = (canvas.width() * 0.48).clamp(360.0, 760.0).min((canvas.width() - 8.0).max(0.0));
+/// The command bar over `canvas` (see [`show`]): floating at the bottom-centre, or docked across
+/// the whole bottom edge in Classic.
+fn bar_rect(canvas: Rect, docked: bool) -> Rect {
     let h = 24.0;
+    if docked {
+        let w = canvas.width().max(0.0);
+        return Rect::from_min_size(pos2(canvas.left(), canvas.bottom() - h), vec2(w, h));
+    }
+    let w = (canvas.width() * 0.48).clamp(360.0, 760.0).min((canvas.width() - 8.0).max(0.0));
     Rect::from_min_size(pos2(canvas.center().x - w / 2.0, canvas.bottom() - h - 10.0), vec2(w, h))
 }
 
 /// Whether `p` is on the command line shown over `canvas` (its bar, history and AutoComplete
 /// list), so that a view drawn underneath leaves it alone.
 pub fn covers(app: &CadApp, canvas: Rect, p: Pos2) -> bool {
-    app.ui.show_command_line && zones(app, canvas, bar_rect(canvas)).all.contains(p)
+    crate::workspaces::shows_command_line(app) && zones(app, canvas, bar_rect(canvas, docked(app))).all.contains(p)
 }
 
 /// Draw the floating command bar and its history over the bottom-centre of `canvas`; the bar is 48 % of the canvas width, clamped to 360–760 points and never wider than the canvas minus 8 points.
 pub fn show(app: &mut CadApp, ui: &mut egui::Ui, canvas: Rect) {
     let t = Tokens::get();
-    let bar = bar_rect(canvas);
+    let docked = docked(app);
+    let bar = bar_rect(canvas, docked);
     let w = bar.width();
     let h = bar.height();
+    let round = if docked { 0.0 } else { 3.0 };
     let p = ui.painter_at(canvas);
     wake_lines(app, ui, canvas, bar);
     history(app, ui, canvas, bar);
     // History lines above the bar (the expanded window replaces them; they fade when idle).
     let n = shown_lines(app, canvas, bar);
     let lines: Vec<String> = app.session.log.iter().rev().take(n).rev().cloned().collect();
-    if !lines.is_empty() {
+    if docked && n > 0 {
+        // The docked window's rows, the newest line at the bottom, opaque like a panel.
+        let hr = Rect::from_min_max(pos2(bar.left(), bar.top() - LINE_H * n as f32 - 4.0), pos2(bar.right(), bar.top()));
+        p.rect_filled(hr, 0.0, t.panel);
+        p.line_segment([hr.left_top(), hr.right_top()], Stroke::new(1.0, t.border));
+        let (hx, align) = history_anchor(ui.style().right_to_left, hr.x_range(), 8.0, egui::Align2::LEFT_TOP);
+        let first = n.saturating_sub(lines.len());
+        for (i, l) in lines.iter().enumerate() {
+            p.text(pos2(hx, hr.top() + 3.0 + LINE_H * (first + i) as f32), align, l, crate::theme::small(), t.text_dim);
+        }
+    } else if !lines.is_empty() {
         let a = app.cmd.lines_alpha;
         let hr = Rect::from_min_size(pos2(bar.left(), bar.top() - LINE_H * lines.len() as f32 - 4.0), vec2(w, LINE_H * lines.len() as f32 + 2.0));
         p.rect_filled(hr, 3.0, t.cmd_history.gamma_multiply(a));
@@ -677,8 +717,8 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui, canvas: Rect) {
     }
     // What sits above the bar (history lines or window): the AutoComplete list goes above it.
     let above = zones(app, canvas, bar).above;
-    p.rect_filled(bar, 3.0, t.cmd_bg);
-    p.rect_stroke(bar, 3.0, Stroke::new(1.0, t.cmd_border), egui::StrokeKind::Inside);
+    p.rect_filled(bar, round, t.cmd_bg);
+    p.rect_stroke(bar, round, Stroke::new(1.0, t.cmd_border), egui::StrokeKind::Inside);
     // Prompt glyph.
     p.text(pos2(bar.left() + 8.0, bar.center().y), egui::Align2::LEFT_CENTER, ">_", crate::theme::mono(), t.text_dim);
     let mut x = bar.left() + 30.0;

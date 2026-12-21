@@ -186,7 +186,7 @@ The drawing area paints the 3D view on the CPU with egui's painter:
 
 The interface follows the structure of AutoCAD's 3D Modeling workspace on Windows. Only the structure is taken from it: the names of tabs, panels and commands and where they sit. Every icon is drawn in code (`crates/ui-egui/src/icons.rs`); no artwork, icons or help text come from AutoCAD.
 
-- **Workspaces.** With `solids` on, there are two built-in workspaces, *2D Drafting* and *3D Modeling*. You pick one from the workspace switch in the Quick Access Toolbar, from the Workspace Switching button in the status bar, or with WSCURRENT. Neither can be renamed, deleted or overwritten (`crates/ui-egui/src/workspaces.rs`).
+- **Workspaces.** With `solids` on, there are four built-in workspaces, *2D Drafting* (the ribbon), *Classic* (a menu bar and docked toolbars), *3D Modeling* and *Command Line*. You pick one from the workspace switch in the Quick Access Toolbar, from the Workspace Switching button in the status bar, or with WSCURRENT. None of them can be renamed, deleted or overwritten (`crates/ui-egui/src/workspaces.rs`).
 - **Ribbon in 3D Modeling** (`SOLID_TABS` in `crates/ui-egui/src/ribbon.rs`). Then come the shared tabs (Insert, Annotate, View, Manage, Output and so on).
   - **Home:** Modeling, Solid Editing, Draw, Modify, Section, View (visual style, preset views, orbit, plan) and Layers.
   - **Solid:** Primitive, Solid, Boolean, Solid Editing, Modify (3D Move, 3D Rotate, 3D Scale, 3D Align, 3D Mirror, 3D Array), Selection (the gizmo, the one in use lit) and Section.

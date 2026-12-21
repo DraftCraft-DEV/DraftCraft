@@ -678,7 +678,10 @@ fn segment_halves(right: f32, top: f32, all_width: f32, my_width: f32) -> (Rect,
 /// Quick Select buttons.
 fn properties_header(app: &mut CadApp, ui: &mut egui::Ui) {
     let t = Tokens::get();
-    let hr = section_header(ui, "Properties");
+    // In Classic the palette sits alone in its dock, whose tab (and the launcher strip beside
+    // it) already says "Properties": the row keeps its All / My control without repeating it.
+    let titled = crate::workspaces::mode(app) != crate::workspaces::Mode::Classic;
+    let hr = section_header(ui, if titled { "Properties" } else { "" });
     // All | My segmented control ("My" property sets don't exist yet).
     let (all_label, my_label) = (crate::tl!("All"), crate::tl!("My"));
     let width = |text: &str| ui.painter().layout_no_wrap(text.to_owned(), crate::theme::small(), t.text).size().x;

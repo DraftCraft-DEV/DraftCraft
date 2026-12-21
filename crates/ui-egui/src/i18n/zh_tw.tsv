@@ -1579,7 +1579,7 @@ menu	View	視圖
 	Manage Tool Palettes	管理工具選項板
 	Palettes	選項板
 menu	Palettes	選項板
-	2D Drafting	二維草圖與註解
+	2D Drafting	二維繪圖
 	2D Wireframe	二維線框
 	Top	俯視
 	CAD Standards	CAD 標準
@@ -1976,49 +1976,171 @@ menu	CAD Standards	CAD 標準
 	Imperial (feet)	英制（英尺）
 	Metric (metres)	公制（公尺）
 	Not saved	未儲存
-	Connect AI (MCP)...	連接 AI (MCP)...
-	Connect AI (MCP)	連接 AI (MCP)
-	Connect AI	連接 AI
 	AI	AI
 	AI apps such as Claude, ChatGPT and Cursor can draw and edit in DraftCraft through MCP.	Claude、ChatGPT 和 Cursor 等 AI 應用程式可以透過 MCP 在 DraftCraft 中繪圖和編輯。
-	Allow AI apps to connect	允許 AI 應用程式連接
-	On: AI apps reach DraftCraft at {address}.	已開啟：AI 應用程式透過 {address} 連接 DraftCraft。
-	Off: AI apps can't reach DraftCraft.	已關閉：AI 應用程式無法連接 DraftCraft。
+	Accent	強調色
+	Active tab	作用中索引標籤
 	Add DraftCraft to an AI app	將 DraftCraft 加入 AI 應用程式
-	One click adds DraftCraft to the app's MCP settings. Restart the app afterwards: it opens DraftCraft when it needs it.	按一下即可將 DraftCraft 加入該應用程式的 MCP 設定。之後重新啟動該應用程式：它會在需要時開啟 DraftCraft。
-	Copy Claude Code command	複製 Claude Code 指令
-	Copy MCP settings	複製 MCP 設定
-	DraftCraft can't listen for AI apps: {error}	DraftCraft 無法接聽 AI 應用程式：{error}
 	Added to {app}. Restart {app} to use DraftCraft.	已加入 {app}。重新啟動 {app} 即可使用 DraftCraft。
-	Couldn't add DraftCraft to {app}: {error}	無法將 DraftCraft 加入 {app}：{error}
+	Allow AI apps to connect	允許 AI 應用程式連接
+	Bevels the corner between two lines	在兩條直線之間倒角
+	Black	黑色
+	Breaks a compound object into its parts	將複合物件分解為其組成部分
+	Browses drawings for content	瀏覽圖面中的內容
+	Calculates values	計算數值
+	Changes the length of lines and arcs	變更直線和圓弧的長度
+	Changes which objects show in front	變更哪些物件顯示在前方
+	Classic	經典
+	Clear All	全部清除
+	Colors	顏色
+	Command names separated by commas; - is a separator.	命令名稱以逗號分隔；- 表示分隔符號。
+	Connect AI	連接 AI
+	Connect AI (MCP)	連接 AI (MCP)
+	Connect AI (MCP)...	連接 AI (MCP)...
 	Copied. Paste it in a terminal and press Return.	已複製。貼到終端機並按 Return 鍵。
 	Copied. Paste it into your AI app's MCP settings.	已複製。貼到你的 AI 應用程式的 MCP 設定中。
-	Grid	格線
-	Polar Angle Settings	極座標角度設定
-	Clear All	全部清除
-	Object snap modes	物件鎖點模式
-	Show in Finder	在 Finder 中顯示
-	Show in Explorer	在檔案總管中顯示
-	Open Containing Folder	開啟所在資料夾
-	Open Read-Only	以唯讀方式開啟
-	Unpin from List	從清單取消釘選
-	Pin to List	釘選到清單
+	Copies objects	複製物件
+	Copies objects in a pattern	依陣列複製物件
+	Copies objects nested in blocks and references	複製巢狀於圖塊和參考中的物件
+	Copies objects to the clipboard	將物件複製到剪貼簿
+	Copies properties from one object to others	將一個物件的性質複製到其他物件
+	Copy Claude Code command	複製 Claude Code 指令
 	Copy Full Path	複製完整路徑
-	Remove from List	從清單中移除
-	Just now	剛剛
-	{n} min ago	{n} 分鐘前
-	{n} h ago	{n} 小時前
-	Yesterday	昨天
-	{n} days ago	{n} 天前
+	Copy MCP settings	複製 MCP 設定
+	Couldn't add DraftCraft to {app}: {error}	無法將 DraftCraft 加入 {app}：{error}
+	Covers objects with a blank area	以空白區域遮蓋物件
+	Created	建立日期
+	Crosshair	十字游標
+	Cuts objects to the clipboard	將物件剪下至剪貼簿
 	DWG drawing	DWG 圖面
 	DXF drawing	DXF 圖面
-	{ext} file	{ext} 檔案
-	Previews	預覽
-	{name} was not found: it was moved, renamed or deleted.	找不到 {name}：它已被移動、重新命名或刪除。
-	Path copied.	已複製路徑。
-	More	更多
+	Deletes duplicate and overlapping objects	刪除重複和重疊的物件
+	Dimensions a diameter	標註直徑
+	Dimensions a distance along its direction	沿方向標註距離
+	Dimensions a horizontal or vertical distance	標註水平或垂直距離
+	Dimensions a radius	標註半徑
+	Dimensions an angle	標註角度
+	DraftCraft can't listen for AI apps: {error}	DraftCraft 無法接聽 AI 應用程式：{error}
+	Draws a centerline between two lines	在兩條直線之間繪製中心線
+	Draws a circle	繪製圓
+	Draws a freehand revision cloud	繪製手繪修訂雲形
+	Draws a line of infinite length	繪製無限長的直線
+	Draws a polygonal revision cloud	繪製多邊形修訂雲形
+	Draws a rectangle	繪製矩形
+	Draws a regular polygon	繪製正多邊形
+	Draws a revision cloud	繪製修訂雲形
+	Draws a smooth curve from control vertices	透過控制點繪製平滑曲線
+	Draws a smooth curve through fit points	透過擬合點繪製平滑曲線
+	Draws a spiral	繪製螺旋線
+	Draws an arc	繪製圓弧
+	Draws an ellipse	繪製橢圓
+	Draws an elliptical arc	繪製橢圓弧
+	Draws connected lines and arcs as one object	將相連的直線和圓弧繪製為一個物件
+	Draws straight line segments	繪製直線段
+	Each workspace has its own colours; icons are the same in every workspace.	每個工作區都有自己的顏色；圖示在所有工作區中都相同。
+	Edit Polyline	編輯聚合線
+	Edit Spline	編輯雲形線
+	Edits a hatch or a fill	編輯填充線或填滿
+	Edits a spline	編輯雲形線
+	Edits polylines	編輯聚合線
+	Enlarges or reduces objects	放大或縮小物件
+	Extends objects to meet others	延伸物件以與其他物件相交
 	File not found	找不到檔案
-	{name} Properties	{name} 內容
-	Size	大小
+	Fills an area with a pattern or a fill	以圖案或填滿填滿區域
+	Freehand Revision Cloud	手繪修訂雲形
+	Grid	格線
+	Grid lines	格線
+	Grid major lines	主格線
+	Inactive tabs and buttons	非作用中索引標籤和按鈕
+	Inserts blocks from a palette	從選項板插入圖塊
+	Joins objects into one	將物件接合為一個
+	Just now	剛剛
+	Layers and Properties	圖層和性質
+	Locates a point at an offset from a base point	定位相對於基準點偏移的點
+	Make This My Default	設為我的預設值
+	Makes a block from objects	從物件建立圖塊
+	Makes a mirrored copy of objects	建立物件的鏡射副本
+	Makes a parallel copy at a distance	在指定距離建立平行副本
+	Manages layers	管理圖層
+	Manages sheet sets	管理圖紙集
 	Modified	修改日期
-	Created	建立日期
+	More	更多
+	Moves objects	移動物件
+	No object snap for the next point	下一點不使用物件鎖點
+	Object Snap Settings	物件鎖點設定
+	Object snap modes	物件鎖點模式
+	Object snap overrides work at a point prompt	物件鎖點取代僅在指定點提示時有效
+	Off: AI apps can't reach DraftCraft.	已關閉：AI 應用程式無法連接 DraftCraft。
+	On: AI apps reach DraftCraft at {address}.	已開啟：AI 應用程式透過 {address} 連接 DraftCraft。
+	One click adds DraftCraft to the app's MCP settings. Restart the app afterwards: it opens DraftCraft when it needs it.	按一下即可將 DraftCraft 加入該應用程式的 MCP 設定。之後重新啟動該應用程式：它會在需要時開啟 DraftCraft。
+	Open Containing Folder	開啟所在資料夾
+	Open Read-Only	以唯讀方式開啟
+	Opens a drawing	開啟圖面
+	Panels	面板
+	Pastes from the clipboard	從剪貼簿貼上
+	Path copied.	已複製路徑。
+	Pin to List	釘選到清單
+	Places point objects	放置點物件
+	Polar Angle Settings	極座標角度設定
+	Polygonal Revision Cloud	多邊形修訂雲形
+	Presets:	預設集：
+	Previews	預覽
+	Prints or plots the drawing	列印或出圖
+	Rectangular Revision Cloud	矩形修訂雲形
+	Redoes the last undone action	重做上一個復原的動作
+	Remove from List	從清單中移除
+	Removes objects from the drawing	從圖面中移除物件
+	Removes part of an object between two points	移除物件在兩點之間的部分
+	Reset All to Default	全部重設為預設值
+	Reset Toolbars	重設工具列
+	Reset to Default	重設為預設值
+	Ribbon and toolbars	功能區和工具列
+	Rotates objects around a base point	繞基準點旋轉物件
+	Rounds the corner between two objects	在兩個物件之間圓角
+	Saves the drawing	儲存圖面
+	Sets the running object snaps	設定執行中的物件鎖點
+	Show in Explorer	在檔案總管中顯示
+	Show in Finder	在 Finder 中顯示
+	Shows and edits object properties	顯示和編輯物件性質
+	Shows the Layers palette	顯示圖層選項板
+	Shows the tool palettes	顯示工具選項板
+	Size	大小
+	Snaps along the extension of a line or arc	鎖點至直線或圓弧的延伸線
+	Snaps parallel to a line	鎖點平行於直線
+	Snaps perpendicular to an object	鎖點垂直於物件
+	Snaps to a point object	鎖點至點物件
+	Snaps to a quadrant point	鎖點至四分點
+	Snaps to a tangent point	鎖點至切點
+	Snaps to the center of an arc, circle or ellipse	鎖點至圓弧、圓或橢圓的中心
+	Snaps to the centroid of a closed polyline	鎖點至封閉聚合線的形心
+	Snaps to the closest endpoint	鎖點至最近的端點
+	Snaps to the insertion point of a block or text	鎖點至圖塊或文字的插入點
+	Snaps to the midpoint	鎖點至中點
+	Snaps to the nearest point on an object	鎖點至物件上最近的點
+	Snaps to where two objects appear to cross	鎖點至兩個物件看似相交處
+	Snaps to where two objects cross	鎖點至兩個物件的交點
+	Splits an object at a point	在一點處切斷物件
+	Starts a new drawing	開始新圖面
+	Stretches objects crossed by a window	拉伸與視窗相交的物件
+	Title bar	標題列
+	Toolbars (Classic)	工具列（經典）
+	Tracks from a temporary point	從暫時點追蹤
+	Trims objects at cutting edges	在切割邊處修剪物件
+	Turns closed shapes into regions	將封閉形狀轉換為面域
+	Undoes the last action	復原上一個動作
+	Unpin from List	從清單取消釘選
+	Use this preset's colours	使用此預設集的顏色
+	Writes multiline text	書寫多行文字
+	Writes single-line text	書寫單行文字
+	Yesterday	昨天
+	{ext} file	{ext} 檔案
+	{name} Properties	{name} 內容
+	{name} was not found: it was moved, renamed or deleted.	找不到 {name}：它已被移動、重新命名或刪除。
+	{n} days ago	{n} 天前
+	{n} h ago	{n} 小時前
+	{n} min ago	{n} 分鐘前
+	Switch to Command Line?	切換到指令行？
+	Command Line shows only the drawing, the command line and the status bar. To bring the toolbars back, type WORKSPACE at the command line, press Enter, and enter 2D Drafting, Classic or 3D Modeling. You can also click Workspace in the status bar.	指令行模式只顯示圖面、指令行和狀態列。要恢復工具列，請在指令行中輸入 WORKSPACE，按 Enter，然後輸入二維繪圖、經典或三維建模。您也可以按一下狀態列中的「工作空間」。
+	Command Line shows only the drawing, the command line and the status bar. To bring the toolbars back, type WORKSPACE at the command line, press Enter, and enter 2D Drafting or Classic. You can also click Workspace in the status bar.	指令行模式只顯示圖面、指令行和狀態列。要恢復工具列，請在指令行中輸入 WORKSPACE，按 Enter，然後輸入二維繪圖或經典。您也可以按一下狀態列中的「工作空間」。
+	Switch	切換
+	Enter workspace name	輸入工作空間名稱
