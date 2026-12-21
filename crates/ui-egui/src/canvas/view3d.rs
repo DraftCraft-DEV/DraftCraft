@@ -25,6 +25,7 @@ use crate::CadApp;
 use crate::theme::Tokens;
 
 mod gizmo;
+mod grid;
 
 /// The most 2D segments, solid edge segments and triangles a scene keeps (the screen stays
 /// responsive; past them the rest is left out).
@@ -671,7 +672,7 @@ fn shade(style: VisualStyle, base: Rgb, n: Vec3, pr: &Proj) -> Color32 {
 
 /// Draw the 3D view and handle its input. Returns false (and does nothing) when the drawing
 /// area shows the plan view.
-pub(super) fn show(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, resp: &egui::Response) -> bool {
+pub(super) fn show(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, full: Rect, resp: &egui::Response) -> bool {
     let Some(mut v) = app.session.view3d() else { return false };
     let t = Tokens::get();
     let painter = ui.painter_at(rect);
@@ -688,9 +689,11 @@ pub(super) fn show(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, resp: &egui:
             i.pointer.delta(),
         )
     });
-    let inside = hover.is_some_and(|p| rect.contains(p) && !super::view3d_overlay::covers(app, rect, &v, p));
-    // The navigation bar's hand: left-drag pans; Escape puts it down.
-    if super::view3d_overlay::pan_tool(ui.ctx()) && ui.input(|i| i.key_pressed(egui::Key::Escape)) {
+    // Not over the 3D controls, nor over the command line, which sits on top of the view.
+    let inside = hover.is_some_and(|p| rect.contains(p) && !super::view3d_overlay::covers(app, rect, &v, p) && !crate::cmdline::covers(app, full, p));
+    // The navigation bar's hand: left-drag pans; Escape puts it down, and only that (the command
+    // line, which reads the keys after this, does not also cancel the command with it).
+    if super::view3d_overlay::pan_tool(ui.ctx()) && ui.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape)) {
         super::view3d_overlay::set_pan_tool(ui.ctx(), false);
     }
     let hand = super::view3d_overlay::pan_tool(ui.ctx());
@@ -736,6 +739,8 @@ pub(super) fn show(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, resp: &egui:
 
     // ---- paint ----
     painter.rect_filled(rect, 0.0, t.canvas);
+    // The grid on the UCS's XY plane (F7), behind the model.
+    grid::draw(app, ui.ctx(), egui::Id::unique("draftcraft-view3d-grid"), &painter, &pr, rect, &v);
     let Some(scene) = scene(app, ui.ctx()) else { return true };
     if let Some(m) = scene.middle() {
         ui.data_mut(|d| d.insert_temp(pivot_id(), m));
@@ -795,6 +800,12 @@ pub(super) fn show(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, resp: &egui:
             color,
         );
     }
+
+    // The point under the crosshair, as the running command would take it (the plan view keeps
+    // the same): a typed Dynamic Input entry such as `40,` or a typed distance is completed
+    // from it, and the status bar shows it.
+    let under = hover.filter(|_| inside && !orbiting_cmd && !hand);
+    set_cursor(app, &scene, painted.occ.as_deref(), &pr, &v, under, snapped.map(|s| s.p));
 
     // ---- the running command's rubber band and preview, at the point under the cursor ----
     let mut height = None;
@@ -944,8 +955,9 @@ pub(super) fn paint_tile(app: &CadApp, ui: &egui::Ui, rect: Rect, v: &View3d, in
     let t = Tokens::get();
     let painter = ui.painter_at(rect);
     painter.rect_filled(rect, 0.0, t.canvas);
-    let Some(scene) = scene(app, ui.ctx()) else { return };
     let pr = Proj::new(v, rect);
+    grid::draw(app, ui.ctx(), egui::Id::unique("draftcraft-view3d-grid-tile").with(index), &painter, &pr, rect, v);
+    let Some(scene) = scene(app, ui.ctx()) else { return };
     let selected: std::collections::HashSet<Handle> = app.session.state().map(|s| s.selection.iter().copied().collect()).unwrap_or_default();
     let highlight = Color32::from_rgb(0x4d, 0xa3, 0xff);
     let key = PaintKey { scene: scene.key, view: *v, rect, selection: selection_key(&selected), bg: t.canvas };
@@ -1592,6 +1604,20 @@ fn world_point(app: &CadApp, pr: &Proj, v: &View3d, at: Pos2) -> Option<Vec3> {
     match app.session.ucs_run_frame() {
         Some(f) => v.on_plane(pr.plane(at), f.origin, f.z()),
         None => v.on_xy(pr.plane(at)).map(|q| q.to3(0.0)),
+    }
+}
+
+/// Keep the drawing area's cursor at the point under screen point `at` (the object snap `snapped`,
+/// a solid's face, or the drawing plane), as the running command takes it; none while `at` is
+/// `None` (off the view, orbiting or panning).
+fn set_cursor(app: &mut CadApp, scene: &Scene, occ: Option<&Occluders>, pr: &Proj, v: &View3d, at: Option<Pos2>, snapped: Option<Vec3>) {
+    let under = at
+        .and_then(|at| snapped.or_else(|| face_point(scene, occ, pr, at)).or_else(|| world_point(app, pr, v, at)))
+        .map(|p| flat_point(app, p).0)
+        .filter(|p| p.is_finite());
+    app.canvas.cursor = under;
+    if let Some(p) = under {
+        app.session.cursor = p;
     }
 }
 
@@ -2282,5 +2308,100 @@ mod tests {
         let mut out = Vec::new();
         pieces([Vec3::new(f64::NAN, 0.0, 0.0), Vec3::new(1e300, 0.0, 0.0), Vec3::new(0.0, 1e300, 0.0)], &pr, &mut b, &mut out);
         assert!(out.len() <= 11);
+    }
+
+    /// Whether any painted text in `shapes` is `text`.
+    fn paints_text(shapes: &[egui::epaint::ClippedShape], text: &str) -> bool {
+        fn walk(s: &Shape, text: &str) -> bool {
+            match s {
+                Shape::Text(t) => t.galley.text() == text,
+                Shape::Vec(v) => v.iter().any(|s| walk(s, text)),
+                _ => false,
+            }
+        }
+        shapes.iter().any(|c| walk(&c.shape, text))
+    }
+
+    /// Orbiting out of the plan view keeps the command line: it is drawn over the 3D view, takes
+    /// typing and starts the command typed. The grid (F7) shows in the 3D view too.
+    #[test]
+    fn the_command_line_and_the_grid_stay_after_an_orbit() {
+        use egui::{Event, Modifiers, PointerButton};
+        use egui_kittest::Harness;
+
+        let mut app = crate::CadApp::new(draftcraft_engine::Session::new(), crate::Services::default());
+        app.canvas.zoom_pending = false;
+        app.session.execute("box", &serde_json::json!({"corner1": [0, 0], "corner2": [10, 10], "height": 10})).unwrap();
+        app.session.execute("vpoint.seiso", &serde_json::json!({})).unwrap();
+        app.session.settings.gridmode = true;
+        app.ui.show_command_line = true;
+        let mut hs = Harness::builder().with_size(egui::vec2(1400.0, 900.0)).build_ui_state(
+            |ui, app: &mut crate::CadApp| {
+                app.logic(ui.ctx());
+                app.ui(ui);
+            },
+            app,
+        );
+        hs.run_steps(4);
+        let rect = hs.state().canvas.rect.expect("the drawing area is laid out");
+        let before = hs.state().session.view3d().expect("a 3D view");
+        // Shift + middle drag across the middle of the view orbits it.
+        let from = rect.center() + egui::vec2(-60.0, -40.0);
+        hs.event(Event::ModifiersChanged(Modifiers::SHIFT));
+        hs.event(Event::PointerMoved(from));
+        hs.run_steps(1);
+        hs.event(Event::PointerButton { pos: from, button: PointerButton::Middle, pressed: true, modifiers: Modifiers::SHIFT });
+        hs.run_steps(1);
+        for k in 1..=6 {
+            hs.event(Event::PointerMoved(from + egui::vec2(20.0 * k as f32, 8.0 * k as f32)));
+            hs.run_steps(1);
+            // During the orbit the command bar is drawn.
+            assert!(paints_text(&hs.output().shapes, ">_"), "the command line shows while orbiting");
+        }
+        let to = from + egui::vec2(120.0, 48.0);
+        hs.event(Event::PointerButton { pos: to, button: PointerButton::Middle, pressed: false, modifiers: Modifiers::SHIFT });
+        hs.event(Event::ModifiersChanged(Modifiers::NONE));
+        hs.run_steps(2);
+        let after = hs.state().session.view3d().expect("still a 3D view");
+        assert_ne!(before.dir, after.dir, "the drag orbited the view");
+        assert!(paints_text(&hs.output().shapes, ">_"), "the command line shows after orbiting");
+        // The grid is drawn behind the model.
+        let pr = Proj::new(&after, rect);
+        assert!(
+            !grid::lines(
+                &pr,
+                rect,
+                &after,
+                &draftcraft_engine::ucs::UcsFrame::WORLD,
+                &grid::Rule { unit: 10.0, major: 5, iso: false, minor_color: Color32::GRAY, major_color: Color32::WHITE }
+            )
+            .is_empty()
+        );
+        // Typing reaches the command line and Enter starts the command.
+        hs.event(Event::PointerMoved(rect.center()));
+        hs.event(Event::Text("line".into()));
+        hs.run_steps(1);
+        assert_eq!(hs.state().cmd.buffer, "line");
+        hs.key_press(egui::Key::Enter);
+        hs.run_steps(2);
+        assert_eq!(hs.state().session.running.as_ref().map(|r| r.id.as_str()), Some("line"));
+        assert!(paints_text(&hs.output().shapes, ">_"));
+        // The crosshair's point is the one a typed partial entry is completed from.
+        hs.event(Event::PointerMoved(rect.center() + egui::vec2(5.0, 5.0)));
+        hs.run_steps(1);
+        let under = hs.state().canvas.cursor.expect("a point under the crosshair in the 3D view");
+        assert!(under.is_finite());
+        assert_eq!(hs.state().session.cursor, under);
+        // With the navigation bar's hand up, Escape puts the hand down and leaves the command running.
+        let ctx = hs.ctx.clone();
+        crate::canvas::view3d_overlay::set_pan_tool(&ctx, true);
+        hs.key_press(egui::Key::Escape);
+        hs.run_steps(1);
+        assert!(!crate::canvas::view3d_overlay::pan_tool(&ctx));
+        assert_eq!(hs.state().session.running.as_ref().map(|r| r.id.as_str()), Some("line"));
+        // A second Escape cancels it, as in the plan view.
+        hs.key_press(egui::Key::Escape);
+        hs.run_steps(2);
+        assert!(hs.state().session.running.is_none());
     }
 }

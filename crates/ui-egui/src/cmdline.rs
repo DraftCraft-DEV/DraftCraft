@@ -640,12 +640,25 @@ fn wake_lines(app: &mut CadApp, ui: &egui::Ui, canvas: Rect, bar: Rect) {
     };
 }
 
+/// The floating command bar over the bottom-centre of `canvas` (see [`show`]).
+fn bar_rect(canvas: Rect) -> Rect {
+    let w = (canvas.width() * 0.48).clamp(360.0, 760.0).min((canvas.width() - 8.0).max(0.0));
+    let h = 24.0;
+    Rect::from_min_size(pos2(canvas.center().x - w / 2.0, canvas.bottom() - h - 10.0), vec2(w, h))
+}
+
+/// Whether `p` is on the command line shown over `canvas` (its bar, history and AutoComplete
+/// list), so that a view drawn underneath leaves it alone.
+pub fn covers(app: &CadApp, canvas: Rect, p: Pos2) -> bool {
+    app.ui.show_command_line && zones(app, canvas, bar_rect(canvas)).all.contains(p)
+}
+
 /// Draw the floating command bar and its history over the bottom-centre of `canvas`; the bar is 48 % of the canvas width, clamped to 360–760 points and never wider than the canvas minus 8 points.
 pub fn show(app: &mut CadApp, ui: &mut egui::Ui, canvas: Rect) {
     let t = Tokens::get();
-    let w = (canvas.width() * 0.48).clamp(360.0, 760.0).min((canvas.width() - 8.0).max(0.0));
-    let h = 24.0;
-    let bar = Rect::from_min_size(pos2(canvas.center().x - w / 2.0, canvas.bottom() - h - 10.0), vec2(w, h));
+    let bar = bar_rect(canvas);
+    let w = bar.width();
+    let h = bar.height();
     let p = ui.painter_at(canvas);
     wake_lines(app, ui, canvas, bar);
     history(app, ui, canvas, bar);
