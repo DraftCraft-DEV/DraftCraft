@@ -450,22 +450,47 @@ fn an_entry_belongs_to_the_drawing_and_command_that_asked() {
 }
 
 #[test]
-fn two_definitions_with_one_tag_are_both_asked_once() {
-    // INSERT counted its answers by tag: the second X was asked for ever.
+fn two_definitions_with_one_tag_are_both_asked_once_and_keep_their_own_values() {
+    // INSERT counted its answers by tag: the second X was asked for ever. Then it kept them by
+    // tag: both X took the last answer. AutoCAD gives each definition its own value.
     let mut d = draftcraft_engine::doc::Drawing::new_imperial();
     let mut b = Block::new("DUP");
-    for (prompt, y) in [("first", 0.0), ("second", 2.0)] {
+    let none = AttribModes::default();
+    for (prompt, y, modes) in
+        [("first", 0.0, none), ("middle", 1.0, AttribModes { preset: true, ..none }), ("second", 2.0, AttribModes { verify: true, ..none })]
+    {
         let h = d.new_handle();
-        b.entities.push(Entity::new(h, EntityKind::AttDef(def("X", prompt, "d", y, false, AttribModes::default()))));
+        b.entities.push(Entity::new(h, EntityKind::AttDef(def("X", prompt, "d", y, false, modes))));
     }
     d.blocks.insert("DUP".into(), Arc::new(b));
     let mut s = Session::empty();
     s.open_drawing(d, "dup", None);
+    // A script asks at the command line.
     s.script("-INSERT DUP 0,0 1 1 0\na\nb\n").unwrap();
+    // Verify asks for the second X again with its own value; Enter keeps it.
+    assert_eq!(s.prompt_text(), "INSERT second <b>:");
+    s.input(Input::Enter).unwrap();
     assert!(s.running.is_none(), "{}", s.prompt_text());
-    assert_eq!(values(&s).len(), 2);
-    // The dialog lists both.
+    assert_eq!(values(&s), pairs(&[("X", "a"), ("X", "d"), ("X", "b")]), "the Preset one keeps its default");
+    // At the command line (ATTDIA 0), a value typed at Verify replaces only the second X's.
+    set_attdia(&mut s, 0);
     s.cmdline("-INSERT DUP 0,0 1 1 0").unwrap();
-    assert_eq!(s.attribute_entry().map(|e| e.rows.len()), Some(2));
-    s.cancel();
+    assert_eq!(s.prompt_text(), "INSERT first <d>:");
+    s.input(Input::Text("a".into())).unwrap();
+    assert_eq!(s.prompt_text(), "INSERT second <d>:");
+    s.input(Input::Text("b".into())).unwrap();
+    assert_eq!(s.prompt_text(), "INSERT second <b>:");
+    s.input(Input::Text("c".into())).unwrap();
+    assert!(s.running.is_none(), "{}", s.prompt_text());
+    assert_eq!(values(&s), pairs(&[("X", "a"), ("X", "d"), ("X", "c")]));
+    // The dialog lists both, and its answers give each definition its own row's value.
+    set_attdia(&mut s, 1);
+    s.cmdline("-INSERT DUP 0,0 1 1 0").unwrap();
+    let e = s.attribute_entry().expect("the person's INSERT asks in the dialog");
+    assert_eq!(e.rows.len(), 2);
+    for a in e.answers(&["p".into(), "q".into()]) {
+        s.input(Input::Text(a)).unwrap();
+    }
+    assert!(s.running.is_none(), "{}", s.prompt_text());
+    assert_eq!(values(&s), pairs(&[("X", "p"), ("X", "d"), ("X", "q")]));
 }

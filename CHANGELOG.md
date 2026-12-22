@@ -19,6 +19,7 @@ How to write it (see AGENTS.md):
 ### Improved
 - ATTREQ and ATTDIA are kept between sessions and are the same in every drawing: set ATTREQ to 0 once to insert blocks without being asked for attribute values, or ATTDIA to 0 to be asked at the command line.
 - A click in the drawing while INSERT asks for an attribute value no longer takes the default value: press Enter for that.
+- INSERT of a block with two attribute definitions that share a tag asks for each value once and gives each its own value, at the command line and in the Edit Attributes dialog, instead of asking for ever.
 - Before its options were ever changed, the Blocks palette started INSERT with a scale of 0, which INSERT refused; it now starts at scale 1, with the point, scale and rotation specified in the drawing.
 
 ## 3.4.1
