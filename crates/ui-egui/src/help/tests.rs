@@ -97,6 +97,8 @@ fn everyday_questions_find_the_right_command() {
         ("how long is this line", "dist"),
         ("add an arrow with text", "mleader"),
         ("undo a mistake", "undo"),
+        ("how do I change the justification of text", "justifytext"),
+        ("change the height of several texts", "scaletext"),
     ] {
         assert_eq!(best(q), want, "{q:?}");
     }

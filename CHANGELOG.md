@@ -11,6 +11,13 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+### New
+- JUSTIFYTEXT (Modify > Object > Text > Justify, or Justify on the Annotate tab's Text panel) changes the justification of single-line text, multiline text and attributes without moving them on the drawing.
+- SCALETEXT (Modify > Object > Text > Scale, or Scale on the Annotate tab's Text panel) changes the height of single-line text, multiline text and attributes, each about its own base point: to a height you type, to another text's height, or by a scale factor.
+
+### Improved
+- The Properties palette shows Style and Justify for single-line and multiline text, and Obliquing for single-line text, also when several texts of one type are selected (*VARIES* where they differ); Justify keeps the point the text is placed by, as in AutoCAD.
+
 ## 3.4.0
 
 ### New

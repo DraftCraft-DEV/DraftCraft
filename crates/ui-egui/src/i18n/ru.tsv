@@ -1987,3 +1987,18 @@
 	Copies objects in rows and columns	Копирует объекты по строкам и столбцам
 	Copies objects along a path	Копирует объекты вдоль траектории
 	Copies objects around a center point	Копирует объекты вокруг центральной точки
+	Justify Text	Выровнять текст
+	Scale Text	Масштабировать текст
+	Style	Стиль
+	Obliquing	Угол наклона
+	Middle	Середина
+	Fit	По ширине
+	Top center	Вверху по центру
+	Middle left	Посередине слева
+	Middle center	Посередине по центру
+	Middle right	Посередине справа
+	Bottom center	Внизу по центру
+	Enter a justification option	Введите вариант выравнивания
+	Enter a base point option for scaling	Введите вариант базовой точки для масштабирования
+	Specify new height	Укажите новую высоту
+	Select a text object with the height to match	Выберите текстовый объект, высоту которого нужно взять

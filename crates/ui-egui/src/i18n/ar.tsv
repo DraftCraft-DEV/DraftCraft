@@ -2037,3 +2037,18 @@ menu	View	عرض
 	Copies objects in rows and columns	ينسخ الكائنات في صفوف وأعمدة
 	Copies objects along a path	ينسخ الكائنات على طول مسار
 	Copies objects around a center point	ينسخ الكائنات حول نقطة مركزية
+	Justify Text	ضبط محاذاة النص
+	Scale Text	تحجيم النص
+	Style	النمط
+	Obliquing	زاوية الميل
+	Middle	منتصف
+	Fit	ملاءمة
+	Top center	أعلى الوسط
+	Middle left	منتصف اليسار
+	Middle center	منتصف الوسط
+	Middle right	منتصف اليمين
+	Bottom center	أسفل الوسط
+	Enter a justification option	أدخل خيار ضبط المحاذاة
+	Enter a base point option for scaling	أدخل خيار نقطة الأساس للتحجيم
+	Specify new height	حدد الارتفاع الجديد
+	Select a text object with the height to match	حدد كائن نص لمطابقة ارتفاعه

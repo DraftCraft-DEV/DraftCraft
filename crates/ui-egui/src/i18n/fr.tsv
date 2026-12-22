@@ -1987,3 +1987,18 @@
 	Copies objects in rows and columns	Copie des objets en lignes et en colonnes
 	Copies objects along a path	Copie des objets le long d'une trajectoire
 	Copies objects around a center point	Copie des objets autour d'un point central
+	Justify Text	Justifier le texte
+	Scale Text	Mettre le texte à l'échelle
+	Style	Style
+	Obliquing	Inclinaison
+	Middle	Milieu
+	Fit	Ajusté
+	Top center	En haut au centre
+	Middle left	Au milieu à gauche
+	Middle center	Au milieu au centre
+	Middle right	Au milieu à droite
+	Bottom center	En bas au centre
+	Enter a justification option	Entrez une option de justification
+	Enter a base point option for scaling	Entrez une option de point de base pour la mise à l'échelle
+	Specify new height	Spécifiez la nouvelle hauteur
+	Select a text object with the height to match	Sélectionnez l'objet texte dont reprendre la hauteur

@@ -563,6 +563,7 @@ const TABS: &[RibbonTab] = &[
                         b(Icon::Search, "find", "Find Text"),
                         b(Icon::Text, "txt2mtxt", "Text to MText"),
                     ]),
+                    Small(&[b(Icon::ScaleText, "scaletext", "Scale"), b(Icon::JustifyText, "justifytext", "Justify")]),
                 ],
             },
             RibbonPanel {

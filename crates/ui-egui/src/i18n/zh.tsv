@@ -2208,3 +2208,18 @@ menu	CAD Standards	CAD 标准
 	Copies objects in rows and columns	按行和列复制对象
 	Copies objects along a path	沿路径复制对象
 	Copies objects around a center point	绕中心点复制对象
+	Justify Text	文字对正
+	Scale Text	文字缩放
+	Style	样式
+	Obliquing	倾斜角度
+	Middle	中间
+	Fit	布满
+	Top center	中上
+	Middle left	左中
+	Middle center	正中
+	Middle right	右中
+	Bottom center	中下
+	Enter a justification option	输入对正选项
+	Enter a base point option for scaling	输入缩放的基点选项
+	Specify new height	指定新高度
+	Select a text object with the height to match	选择要匹配其高度的文字对象

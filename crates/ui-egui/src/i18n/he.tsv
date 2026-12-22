@@ -2223,3 +2223,18 @@
 	Copies objects in rows and columns	מעתיק אובייקטים בשורות ובעמודות
 	Copies objects along a path	מעתיק אובייקטים לאורך מסלול
 	Copies objects around a center point	מעתיק אובייקטים סביב נקודת מרכז
+	Justify Text	יישור טקסט
+	Scale Text	שינוי קנה מידה של טקסט
+	Style	סגנון
+	Obliquing	זווית הטיה
+	Middle	אמצע
+	Fit	התאמה
+	Top center	מרכז למעלה
+	Middle left	שמאל באמצע
+	Middle center	מרכז באמצע
+	Middle right	ימין באמצע
+	Bottom center	מרכז למטה
+	Enter a justification option	הזן אפשרות יישור
+	Enter a base point option for scaling	הזן אפשרות נקודת בסיס לשינוי קנה מידה
+	Specify new height	ציין גובה חדש
+	Select a text object with the height to match	בחר אובייקט טקסט שאת גובהו יש להתאים
