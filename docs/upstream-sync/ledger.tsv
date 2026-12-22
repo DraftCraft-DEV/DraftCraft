@@ -42,3 +42,13 @@ c6016720	2026-10-14	model	feat	ADAPTED	#159	TEXT own Backwards/Upside down; merg
 7ecf836d	2026-11-20	ui	fix	ADAPTED	-	a draft is kept by object and drawing (DocState uid) in our editor's state, with its test
 afcf5d34	2026-11-20	ui	fix	ADAPTED	-	each box starts with no undo history (clear_undoer) in our editor, with its test
 1e02e6f2	2026-10-28	engine+ui	fix	ADAPTED	-	only the long-text check (Formatted::fits, fits_plain), with #3345's port: TEXTEDIT asks for such text at the command line; relative heights written back as relative and the focus rule are not taken here, for a later text-editor sync
+03328362	2026-10-27	engine+ui	feat	ADAPTED	-	the Edit Attributes dialog and ATTDIA (storytold/cadcraft#3411, merge storytold/cadcraft@603852d4): AttribEntry, AttribAsk, Interactive::attribute_entry and the dialog (ui attentry.rs) taken; Verify, Preset and ATTREQ were ours already; ATTDIA is kept with the drawing (a HEADER variable) instead of the user settings; tests in insert_attrib_entry.rs and the kittest insert_attrib_dialog.rs
+d3ec8efe	2026-10-29	engine	fix	SKIPPED	-	ATTDIA 0 by default was turned back to 1 by d759668f; ours starts at 1, AutoCAD's documented initial value
+5b00e362	2026-11-23	engine+ui	fix	ADAPTED	-	a dialog draft belongs to the drawing (DocState uid) and the command (Session::commands_started) that asked; the window and its fields are keyed by them; tests
+ed012ca3	2026-11-23	engine	fix	ADAPTED	-	a command a script starts is the program's (Origin::Program) and asks at the command line; test
+21cd2844	2026-11-23	ui	fix	ADAPTED	-	a replacement dialog takes no answer in its first frame and drops the input queued for the old one; kittest
+d3419d15	2026-11-23	engine	fix	ADAPTED	-	Session::command_origin and start_programmatic (LISP's command and ssget): only an INSERT or MINSERT a person started opens the dialog; tests
+b244b59e	2026-11-23	engine	fix	ADAPTED	-	Session::program_input during a LISP slice, so a token that replaces a running command is the program's; tests
+df5063f5	2026-11-23	engine	fix	ADAPTED	-	the origin and number are set after the running command is cancelled, so a cancel handler's command never takes the person's; last_finished not taken (we have none), the tests check the origin and the entry's number
+d759668f	2026-11-24	engine	fix	ADAPTED	-	a point at an attribute prompt is no answer, only Enter keeps the default; ATTDIA starts at 1; tests
+2017653a	2026-11-24	engine	docs	ADAPTED	-	the comment on ATTDIA's initial value, written for our HEADER row

@@ -2223,3 +2223,9 @@
 	Copies objects in rows and columns	Copia objetos en filas y columnas
 	Copies objects along a path	Copia objetos a lo largo de una trayectoria
 	Copies objects around a center point	Copia objetos alrededor de un punto central
+	Block name:	Nombre del bloque:
+	Tag: {tag}	Etiqueta: {tag}
+	Values typed at the command line work too	Los valores escritos en la línea de comandos también funcionan
+	Enter drawing file name	Ingrese el nombre del archivo de dibujo
+	Browse for a drawing to insert	Buscar un dibujo para insertar
+	Whole drawing: {file}	Dibujo completo: {file}

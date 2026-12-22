@@ -2173,3 +2173,9 @@ menu	Workspaces	Aree di lavoro
 	Copies objects in rows and columns	Copia gli oggetti in righe e colonne
 	Copies objects along a path	Copia gli oggetti lungo un percorso
 	Copies objects around a center point	Copia gli oggetti attorno a un punto centrale
+	Block name:	Nome blocco:
+	Tag: {tag}	Etichetta: {tag}
+	Values typed at the command line work too	Funzionano anche i valori digitati nella riga di comando
+	Enter drawing file name	Digitare il nome del file di disegno
+	Browse for a drawing to insert	Sfoglia per un disegno da inserire
+	Whole drawing: {file}	Disegno intero: {file}

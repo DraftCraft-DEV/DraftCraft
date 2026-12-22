@@ -1987,3 +1987,10 @@
 	Copies objects in rows and columns	Копирует объекты по строкам и столбцам
 	Copies objects along a path	Копирует объекты вдоль траектории
 	Copies objects around a center point	Копирует объекты вокруг центральной точки
+	Block name:	Имя блока:
+	Tag: {tag}	Тег: {tag}
+	Values typed at the command line work too	Значения, введённые в командной строке, тоже принимаются
+	Enter drawing file name	Введите имя файла чертежа
+	Browse for a drawing to insert	Выбрать чертёж для вставки
+	Whole drawing: {file}	Весь чертёж: {file}
+	Type the drawing's path, then press Enter.	Введите путь к чертежу и нажмите Enter.

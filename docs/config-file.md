@@ -22,7 +22,7 @@ follow its `noun + IMPORT/EXPORT` commands such as PDFIMPORT.
 | Section | Holds | Applies to |
 |---|---|---|
 | `[interface]` | The app's own preferences: theme, colours, interface language and size, autosave | the app |
-| `[profile]` | The Options profile: object snaps, polar tracking, grid and snap spacing, selection, grips, MEASUREINIT | the app, kept across restarts |
+| `[profile]` | The Options profile: object snaps, polar tracking, grid and snap spacing, selection, grips, MEASUREINIT, ATTREQ | the app, kept across restarts |
 | `[drawing]` | MEASUREMENT, INSUNITS, LUNITS, LUPREC, AUNITS, AUPREC, ANGBASE, LTSCALE, CELWEIGHT, LWDEFAULT, DIMSCALE, TEXTSIZE, CANNOSCALE | the current drawing (one undo step) |
 | `[plot]` | `plotStyleTable`, `displayPlotStyles`, `plotTransparency`, `lineweights` | every layout of the current drawing |
 | `[aliases]` | Command aliases, `ALIAS = "command"` | this session, as ALIASEDIT's |

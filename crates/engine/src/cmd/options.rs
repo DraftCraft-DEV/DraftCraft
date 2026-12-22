@@ -59,6 +59,9 @@ pub const PROFILE_VARS: &[&str] = &[
     "MAXARRAY",
     "MEASUREINIT",
     "MEASUREINITUNITS",
+    // INSERT asks for attribute values (1) or gives each its default (0); AutoCAD keeps it in
+    // the registry. ATTDIA, the Edit Attributes dialog, is kept with the drawing instead.
+    "ATTREQ",
 ];
 
 /// The most profile entries [`restore`] reads (a saved profile is untrusted input).
@@ -156,6 +159,7 @@ pub fn reset(s: &mut Session) {
     st.layerdlgmode = d.layerdlgmode;
     st.mbuttonpan = d.mbuttonpan;
     st.maxarray = d.maxarray;
+    st.attreq = d.attreq;
 }
 
 fn run_options(s: &mut Session, p: &Value) -> Result<Value> {

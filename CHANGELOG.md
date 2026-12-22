@@ -11,6 +11,16 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+### New
+- INSERT asks for a block's attribute values all at once in the Edit Attributes dialog: OK places the block straight away with the values shown, which you can change later. Values typed at the command line still work, scripts and LISP routines are still asked at the command line, and ATTDIA 0 asks there every time.
+- A Browse button at the top of the Blocks palette chooses a DWG or DXF drawing: Libraries shows it, first the whole drawing and then the blocks in it, and Recent remembers it. With FILEDIA 0, or where there is no file dialog, you type the drawing's path instead.
+- Typing ~ at -INSERT's block name prompt opens the file dialog to choose a drawing to insert.
+
+### Improved
+- ATTREQ is kept between sessions: set it to 0 once to insert blocks without being asked for attribute values.
+- A click in the drawing while INSERT asks for an attribute value no longer takes the default value: press Enter for that.
+- Before its options were ever changed, the Blocks palette started INSERT with a scale of 0, which INSERT refused; it now starts at scale 1, with the point, scale and rotation specified in the drawing.
+
 ## 3.4.1
 
 ### Fixed
