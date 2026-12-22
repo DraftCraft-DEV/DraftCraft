@@ -11,6 +11,8 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+## 3.4.0
+
 ### New
 - The Attach Image and Attach PDF Underlay dialogs now let you choose how the file's path is saved with the drawing: the full path, a path relative to the drawing's folder (so the drawing still finds the file when you move the whole project folder), or no path (the file is looked for next to the drawing).
 - "Specify on screen" in the Attach Image and Attach PDF Underlay dialogs: turn off Fit to view and pick the insertion point, the size and the rotation in the drawing after OK, each one on its own; the dialog fills in the rest.
