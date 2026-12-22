@@ -78,17 +78,17 @@ pub fn specs() -> Vec<CommandSpec> {
         CommandSpec::new("pagesetup", "Page Setup Manager...", run_pagesetup)
             .menu(&["File", "Page Setup Manager..."])
             .params(
-                "{layout?: current, device?: plotter name (PLOTTERMANAGER) | \"None\", paper?: the device's paper | \"A4\"|\"A3\"|\"Letter\"|\"ANSI B\"|…, width?, height? (mm), landscape?, margins?: [l,b,r,t] mm, lineweights?, plotArea?, scale?, scaleToFit?, center?, plotStyleTable?: \"monochrome.ctb\"|\"grayscale.ctb\"|\"default.ctb\"|\"None\"|…, displayPlotStyles?: bool, plotTransparency?: bool}",
+                "{layout?: current, device?: plotter name (PLOTTERMANAGER) | \"None\", paper?: the device's paper | \"A4\"|\"A3\"|\"Letter\"|\"ANSI B\"|…, width?, height? (mm), landscape?, margins?: [l,b,r,t] mm, lineweights?, plotArea?: layout|extents|display|window (display keeps what the layout shows now), window?: [[x1,y1],[x2,y2]] paper units (alone: plot area window), scale?, scaleToFit?, center?: bool (every plot area but layout), offset?: [x,y] mm from the printable corner when not centred, plotStyleTable?: \"monochrome.ctb\"|\"grayscale.ctb\"|\"default.ctb\"|\"None\"|…, displayPlotStyles?: bool, plotTransparency?: bool}",
             ),
         CommandSpec::new("plot", "Print...", |s, p| run_plot(s, &super::plotters::plot_options(s, p, "plot")?, "plot"))
             .menu(&["File", "Print..."])
             .key("Cmd+P")
             .alias(&["print"])
-            .params("{path? (else returns base64 `data`), layout?: current|\"Model\", device?: \"DraftCraft PDF\"|\"DraftCraft PNG\"|\"DraftCraft SVG\" | a plotter from PLOTTERMANAGER | \"None\" (default: a layout's page setup device; Model, or \"None\": no device, PDF; a device sets the output format and the papers), paper?: the device's paper (default: a layout keeps its page setup's; Model takes the device's default), landscape?, fit?: bool, scale?: number | \"1:50\", center?: bool (Model, default true), offset?: [x,y] mm (Model, when center is false; each within ±100000), lineweights?: bool, plotTransparency?: bool (default: the page setup's; PLOTTRANSPARENCYOVERRIDE 0/2 overrides it), plotArea?: extents|display|limits|window (Model) | layout, window?: [[x1,y1],[x2,y2]]} (typed or from the menu: the Plot dialog)")
+            .params("{path? (else returns base64 `data`), layout?: current|\"Model\", device?: \"DraftCraft PDF\"|\"DraftCraft PNG\"|\"DraftCraft SVG\" | a plotter from PLOTTERMANAGER | \"None\" (default: a layout's page setup device; Model, or \"None\": no device, PDF; a device sets the output format and the papers), paper?: the device's paper (default: a layout keeps its page setup's; Model takes the device's default), landscape?, fit?: bool, scale?: number | \"1:50\", center?: bool (Model: default true; a layout: its page setup's, for every plot area but layout), offset?: [x,y] mm (when center is false; each within ±100000), lineweights?: bool, plotTransparency?: bool (default: the page setup's; PLOTTRANSPARENCYOVERRIDE 0/2 overrides it), plotArea?: extents|display|limits|window (Model) | layout|extents|display|window (a layout; not with `layouts`), window?: [[x1,y1],[x2,y2]] (drawing units; paper units on a layout)} (typed or from the menu: the Plot dialog)")
             .noundo(),
         CommandSpec::new("exportpdf", "Export to PDF...", |s, p| run_plot(s, &super::plotters::plot_options(s, p, "exportpdf")?, "exportpdf"))
             .menu(&["File", "Export to PDF..."])
-            .params("{path? (else returns base64 `data`), layout?, device? (its papers; the output stays PDF), paper?, landscape?, fit?, scale?, center?: bool (Model, default true), offset?: [x,y] mm (Model, when center is false; each within ±100000), lineweights?, plotTransparency?, plotArea?, window?} (as PLOT)")
+            .params("{path? (else returns base64 `data`), layout?, device? (its papers; the output stays PDF), paper?, landscape?, fit?, scale?, center?: bool, offset?: [x,y] mm (when center is false; each within ±100000), lineweights?, plotTransparency?, plotArea?, window?} (as PLOT)")
             .noundo(),
         CommandSpec::new("mspace", "Model Space (in viewport)", run_mspace)
             .alias(&["ms"])
@@ -659,6 +659,8 @@ fn run_pagesetup(s: &mut Session, p: &Value) -> Result<Value> {
         "plotStyleTable",
         "displayPlotStyles",
         "plotTransparency",
+        "window",
+        "offset",
     ];
     let changes = keys.iter().any(|k| p.get(k).is_some());
     let name = match str_param(p, "layout") {
@@ -723,16 +725,35 @@ fn run_pagesetup(s: &mut Session, p: &Value) -> Result<Value> {
     if let Some(v) = p.get("scale") {
         page.scale = parse_scale(v).ok_or_else(|| bad(cmd, "`scale` must be positive"))?;
     }
-    if let Some(v) = str_param(p, "plotArea") {
-        let v = v.to_ascii_lowercase();
-        if !["layout", "extents", "display", "window", "limits"].contains(&v.as_str()) {
-            return Err(bad(cmd, "`plotArea` must be layout, extents, display, window or limits"));
+    if let Some(w) = p.get("window") {
+        // The window's corners, in the layout's paper units; a window alone plots it.
+        let w = window_corners(w).ok_or_else(|| bad(cmd, "`window` must be [[x1, y1], [x2, y2]] with a width and a height"))?;
+        page.plot_window = [w.min.x, w.min.y, w.max.x, w.max.y];
+        if p.get("plotArea").is_none() {
+            page.plot_area = "window".into();
         }
-        // Layout plotting always prints the whole sheet; the other areas are only stored for DXF round trips.
-        if v != "layout" && v != page.plot_area {
-            return Err(bad(cmd, format!("plot area `{v}` is not available yet; layouts plot the whole sheet (`layout`)")));
+    }
+    if let Some(v) = p.get("plotArea") {
+        let v = v.as_str().map(str::to_ascii_lowercase).unwrap_or_default();
+        // A layout plots its sheet, its extents, the display or a window (limits only as a file had it).
+        if !(LAYOUT_PLOT_AREAS.contains(&v.as_str()) || (v == "limits" && page.plot_area == "limits")) {
+            return Err(bad(cmd, "`plotArea` must be layout, extents, display or window"));
+        }
+        match v.as_str() {
+            // What the layout shows now is the display it plots.
+            "display" => {
+                let r = display_rect(s, &Space::Paper(name.clone()))?;
+                page.plot_window = [r.min.x, r.min.y, r.max.x, r.max.y];
+            }
+            "window" if draftcraft_render::paper::saved_plot(&PageSetup { plot_area: "window".into(), ..page.clone() }).window.is_none() => {
+                return Err(bad(cmd, "`plotArea` window needs `window`: [[x1, y1], [x2, y2]] in paper units"));
+            }
+            _ => {}
         }
         page.plot_area = v;
+    }
+    if let Some(raw) = p.get("offset") {
+        page.plot_offset_mm = offset_mm(raw).ok_or_else(|| bad(cmd, "`offset` must contain exactly two finite millimetre values within ±100000"))?;
     }
     if let Some(v) = str_param(p, "plotStyleTable") {
         page.plot_style_table = v.chars().take(260).collect();
@@ -800,6 +821,12 @@ fn run_plot(s: &mut Session, p: &Value, cmd: &str) -> Result<Value> {
         Some(n) => Space::Paper(layout_name(cmd, s.doc()?, n)?),
         None => s.space(),
     };
+    // The plot area's rectangle: model units, or paper units on a layout.
+    let window = plot_window(s, p, cmd, &space)?;
+    let layout_area = str_param(p, "plotArea").filter(|a| space.is_paper() && !a.eq_ignore_ascii_case("layout"));
+    if sheets.is_some() && layout_area.is_some() {
+        return Err(bad(cmd, "a layout's `plotArea` applies to one sheet: leave out `layouts`, or plot each layout's page setup"));
+    }
     // Refresh underlay rasters to a resolution suited to this plot (PNG) before building.
     // Use the resolved options where available (resolution, page) to estimate px-per-unit.
     {
@@ -829,6 +856,13 @@ fn run_plot(s: &mut Session, p: &Value, cmd: &str) -> Result<Value> {
         }
         if let Some(l) = p.get("landscape").and_then(Value::as_bool) {
             page.landscape = l;
+        }
+        // The plot's own area replaces the layout's saved one.
+        if space.is_paper()
+            && let Some(area) = str_param(p, "plotArea")
+        {
+            page.plot_area = area.to_ascii_lowercase();
+            page.plot_window = window.map_or([0.0; 4], |w| [w.min.x, w.min.y, w.max.x, w.max.y]);
         }
         // Saved applies unless fit/scale are given explicitly (like preview).
         let saved = if space.is_paper() && p.get("fit").is_none() && p.get("scale").is_none() {
@@ -887,8 +921,12 @@ fn run_plot(s: &mut Session, p: &Value, cmd: &str) -> Result<Value> {
             let k = parse_scale(v).ok_or_else(|| bad(cmd, "`scale` must be positive: paper units per drawing unit, or a ratio such as \"1:50\""))?;
             o.insert("scale".into(), json!(k));
         }
-        if let Some(w) = plot_window(s, p, cmd, &space)? {
+        if let Some(w) = window {
             o.insert("window".into(), json!([[w.min.x, w.min.y], [w.max.x, w.max.y]]));
+        }
+        // Several sheets plot each layout's own page setup (and Model the `window` above).
+        if sheets.is_some() {
+            o.remove("plotArea");
         }
         // Without one, the plotter uses each sheet's page setup.
         match super::plotters::plot_transparency(s, p) {
@@ -925,41 +963,73 @@ fn run_plot(s: &mut Session, p: &Value, cmd: &str) -> Result<Value> {
     }
 }
 
-/// The model-space rectangle a plot of `plotArea` covers: `extents` (default) plots everything,
-/// `display` the current model view, `limits` the drawing limits, `window` the `window` corners.
-/// Layouts plot their sheet (`layout`).
-fn plot_window(s: &Session, p: &Value, cmd: &str, space: &Space) -> Result<Option<Bounds2>> {
+/// The plot areas a layout plots, as AutoCAD's Plot dialog offers them (no Limits).
+pub(crate) const LAYOUT_PLOT_AREAS: [&str; 4] = ["layout", "extents", "display", "window"];
+
+/// The rectangle a plot of `plotArea` covers, in the plotted space's units. Model space:
+/// `extents` (default) plots everything, `display` the current model view, `limits` the drawing
+/// limits, `window` the `window` corners. A layout: `layout` (default) and `extents` need no
+/// rectangle, `display` is what the layout shows now and `window` the `window` corners in paper
+/// units.
+pub(super) fn plot_window(s: &Session, p: &Value, cmd: &str, space: &Space) -> Result<Option<Bounds2>> {
     let area = str_param(p, "plotArea").map(str::to_ascii_lowercase);
     let w = match (space, area.as_deref()) {
-        (_, None) | (Space::Model, Some("extents")) | (Space::Paper(_), Some("layout")) => return Ok(None),
-        (Space::Paper(_), Some(_)) => return Err(bad(cmd, "a layout plots its whole sheet: `plotArea` must be layout")),
-        (Space::Model, Some("display")) => {
-            let st = s.state()?;
-            let v = st.views.iter().find(|(sp, _)| *sp == Space::Model).map(|(_, v)| *v).unwrap_or_default();
-            let (px, py) = s.viewport_px;
-            let aspect = if px.is_finite() && py.is_finite() && px > 0.0 && py > 0.0 { px / py } else { 1.0 };
-            let half = Vec2::new(v.height * aspect / 2.0, v.height / 2.0);
-            Bounds2::new(v.center - half, v.center + half)
-        }
+        (_, None) | (Space::Model, Some("extents")) | (Space::Paper(_), Some("layout" | "extents")) => return Ok(None),
+        (_, Some("display")) => display_rect(s, space)?,
         (Space::Model, Some("limits")) => {
             let d = s.doc()?;
             let lo = d.header.point("LIMMIN").map(|p| p.xy()).unwrap_or(Vec2::ZERO);
             let hi = d.header.point("LIMMAX").map(|p| p.xy()).unwrap_or(Vec2::new(12.0, 9.0));
             Bounds2::new(lo, hi)
         }
-        (Space::Model, Some("window")) => {
-            let corners = p.get("window").and_then(Value::as_array);
-            let a = corners.and_then(|c| c.first()).and_then(point_value);
-            let b = corners.and_then(|c| c.get(1)).and_then(point_value);
-            let (Some(a), Some(b)) = (a, b) else {
-                return Err(bad(cmd, "`plotArea` window needs `window`: [[x1, y1], [x2, y2]]"));
-            };
-            Bounds2::new(a, b)
+        (_, Some("window")) => {
+            let units = if space.is_paper() { "in paper units" } else { "in drawing units" };
+            p.get("window").and_then(window_corners).ok_or_else(|| bad(cmd, format!("`plotArea` window needs `window`: [[x1, y1], [x2, y2]] {units}")))?
         }
-        (Space::Model, Some(_)) => return Err(bad(cmd, "`plotArea` must be extents, display, limits or window (layouts: layout)")),
+        (Space::Paper(_), Some(_)) => return Err(bad(cmd, "a layout's `plotArea` must be layout, extents, display or window")),
+        (Space::Model, Some(_)) => return Err(bad(cmd, "`plotArea` must be extents, display, limits or window (layouts: layout, extents, display or window)")),
     };
     let ok = w.min.is_finite() && w.max.is_finite() && w.width() > 1e-9 && w.height() > 1e-9;
     if ok { Ok(Some(w)) } else { Err(bad(cmd, "the plot area is empty")) }
+}
+
+/// A plot window from `[[x1, y1], [x2, y2]]`: finite corners with a width and a height.
+fn window_corners(v: &Value) -> Option<Bounds2> {
+    let c = v.as_array()?;
+    let w = Bounds2::new(point_value(c.first()?)?, point_value(c.get(1)?)?);
+    (w.min.is_finite() && w.max.is_finite() && w.width() > 1e-9 && w.height() > 1e-9).then_some(w)
+}
+
+/// A plot offset `[x, y]` in millimetres, each finite and within ±100000.
+fn offset_mm(v: &Value) -> Option<[f64; 2]> {
+    let a = v.as_array().filter(|a| a.len() == 2)?;
+    let xy = [a.first()?.as_f64()?, a.get(1)?.as_f64()?];
+    xy.iter().all(|v| v.is_finite() && v.abs() <= draftcraft_render::paper::MAX_PLOT_OFFSET_MM).then_some(xy)
+}
+
+/// The rectangle `space` shows now (its "Display" plot area): the view of that space in this
+/// session, else a layout's saved paper view, else its sheet.
+fn display_rect(s: &Session, space: &Space) -> Result<Bounds2> {
+    let st = s.state()?;
+    let saved = match space {
+        Space::Paper(n) => s.doc()?.layout(n).and_then(|l| l.view).map(|(center, height)| crate::View { center, height, twist: 0.0 }),
+        Space::Model => None,
+    };
+    let view = st.views.iter().find(|(sp, _)| sp == space).map(|(_, v)| *v).or(saved);
+    let v = match (view, space) {
+        (Some(v), _) => v,
+        (None, Space::Paper(n)) => {
+            if let Some(sheet) = draftcraft_render::sheet(s.doc()?, n) {
+                return Ok(sheet.bounds());
+            }
+            crate::View::default()
+        }
+        (None, Space::Model) => crate::View::default(),
+    };
+    let (px, py) = s.viewport_px;
+    let aspect = if px.is_finite() && py.is_finite() && px > 0.0 && py > 0.0 { px / py } else { 1.0 };
+    let half = Vec2::new(v.height * aspect / 2.0, v.height / 2.0);
+    Ok(Bounds2::new(v.center - half, v.center + half))
 }
 
 #[cfg(test)]

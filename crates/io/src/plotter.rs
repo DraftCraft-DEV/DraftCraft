@@ -86,8 +86,10 @@ fn png(d: &Drawing, space: &Space, opts: &Value) -> Result<Vec<u8>> {
     // `scale` option or 1:1, as PDF plots it.
     let fit = matches!(space, Space::Model) || o.fit == Some(true);
     let window = o.window.filter(|w| !w.is_empty());
-    // A layout over a saved window is placed like model space, the window on the printable area.
-    let placed = fit || window.is_some();
+    // A layout over a window, the display or its extents is placed like model space, the box on
+    // the printable area.
+    let boxed = window.is_some() || o.extents;
+    let placed = fit || boxed;
     let est = if fit {
         fit_scale(&window.unwrap_or_else(|| d.extents(space)), &sheet, &o)
     } else {
@@ -104,9 +106,11 @@ fn png(d: &Drawing, space: &Space, opts: &Value) -> Result<Vec<u8>> {
     // Plot style ends, joins and fill patterns at the plot scale, as PDF draws them (a layout's
     // are already drawn).
     draftcraft_render::pen::apply(&mut list, s * sheet.unit_mm);
+    // A placed plot is laid out on the image, whose lower-left corner is the sheet's (as in PDF).
+    let local = sheet.at_origin();
     let (from, to) = if placed {
-        // A window is placed like model space, whatever the space (as in PDF).
-        pdf::placement(if window.is_some() { &Space::Model } else { space }, &b, fit, &sheet, &o)
+        // A window or the extents is placed like model space, whatever the space (as in PDF).
+        pdf::placement(if boxed { &Space::Model } else { space }, &b, fit, &local, &o)
     } else {
         // 1:1 layout: place so the sheet origin appears at the image origin.
         (Vec2::ZERO, Vec2::ZERO - sheet.origin)
@@ -118,8 +122,10 @@ fn png(d: &Drawing, space: &Space, opts: &Value) -> Result<Vec<u8>> {
     let ro = raster::RasterOptions { background: Rgb(255, 255, 255), hairline: 1.0, px_per_mm, antialias: true };
     let mut pm = raster::render(&list, &view, &ro).ok_or_else(|| IoError::Format("render failed".into()))?;
     if placed {
-        // PDF clips a placed plot to the printable area: blank the rest of the sheet.
-        raster::blank_outside_printable(&mut pm, &sheet.printable, k);
+        // PDF clips a placed plot to the printable area, and a window plot to the window
+        // (CADCraft #3969, f64846dd): blank the rest of the sheet.
+        let area = paper::plot_area(&local.printable, window.as_ref().map(|w| (w, from, s, to)));
+        raster::blank_outside_printable(&mut pm, &area, k);
     }
     pm.encode_png().map_err(|_| IoError::Format("render failed".into()))
 }

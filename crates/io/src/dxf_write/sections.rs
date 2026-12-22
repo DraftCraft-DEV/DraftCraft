@@ -441,6 +441,8 @@ fn layout_obj(w: &mut W, context: LayoutWriteContext<'_>, data: LayoutWriteData<
     // per 143 drawing units).
     let scale = if page.scale.is_finite() && page.scale > 0.0 { page.scale } else { 1.0 };
     let standard = page.scale_to_fit || scale == 1.0;
+    // Plot offset (mm from the printable corner); hostile values are written as 0.
+    let offset = draftcraft_render::paper::sane_offset(page.plot_offset_mm);
     let plot_flags = 512
         | 32
         | if standard { 16 } else { 0 }
@@ -470,8 +472,8 @@ fn layout_obj(w: &mut W, context: LayoutWriteContext<'_>, data: LayoutWriteData<
         (43, page.margins_mm[3]),
         (44, page.width_mm),
         (45, page.height_mm),
-        (46, 0.0),
-        (47, 0.0),
+        (46, offset[0]),
+        (47, offset[1]),
         (48, page.plot_window[0]),
         (49, page.plot_window[1]),
         (140, page.plot_window[2]),

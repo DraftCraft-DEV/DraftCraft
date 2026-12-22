@@ -49,7 +49,7 @@ pub fn specs() -> Vec<CommandSpec> {
         CommandSpec::new("preview", "Plot Preview", run_preview)
             .menu(&["File", "Plot Preview"])
             .alias(&["pre"])
-            .params("{layout?: current|\"Model\", paper?, landscape?, fit?, scale?, lineweights?, plotTransparency?, width?: pixels (default 1200)} → {data: base64 PNG, width, height, layout, paper}")
+            .params("{layout?: current|\"Model\", paper?, landscape?, fit?, scale?, lineweights?, plotTransparency?, plotArea?: a layout's layout|extents|display|window, window?: [[x1,y1],[x2,y2]] (paper units), center?: bool, offset?: [x,y] mm, width?: pixels (default 1200)} → {data: base64 PNG, width, height, layout, paper}")
             .noundo(),
         CommandSpec::new("publish", "Batch Publish...", run_publish)
             .menu(&["File", "Batch Publish..."])
@@ -480,8 +480,23 @@ fn run_preview(s: &mut Session, p: &Value) -> Result<Value> {
     }
     // A layout's saved page setup (plot window, scale to fit, scale, centring) applies unless the call says otherwise (#2493).
     // An explicit `fit: false` without a `scale` asks for the plain 1:1 plot.
-    let plain = p.get("fit").and_then(Value::as_bool) == Some(false) && p.get("scale").is_none();
+    // A `plotArea` (with its `window`, paper units) replaces a layout's saved one, as in PLOT.
+    if space.is_paper()
+        && let Some(area) = str_param(p, "plotArea")
+    {
+        let w = super::layout::plot_window(s, p, "preview", &space)?;
+        page.plot_area = area.to_ascii_lowercase();
+        page.plot_window = w.map_or([0.0; 4], |w| [w.min.x, w.min.y, w.max.x, w.max.y]);
+    }
+    let plain = p.get("fit").and_then(Value::as_bool) == Some(false) && p.get("scale").is_none() && p.get("plotArea").is_none();
     let saved = if space.is_paper() && !plain { draftcraft_render::paper::saved_plot(&page) } else { Default::default() };
+    // Centring and the offset: the call's, else the page setup's (model space: centred).
+    let center = p.get("center").and_then(Value::as_bool).unwrap_or(space == Space::Model || saved.center);
+    let offset = p
+        .get("offset")
+        .and_then(Value::as_array)
+        .and_then(|a| Some([a.first()?.as_f64()?, a.get(1)?.as_f64()?]))
+        .unwrap_or(if space == Space::Model { [0.0; 2] } else { saved.offset_mm });
     let sheet = Sheet::from_page(&page, paper::page_unit_mm(d, &page));
     let lineweights = p.get("lineweights").and_then(Value::as_bool).unwrap_or(if space.is_paper() { page.lineweights } else { true });
     let transparency = super::plotters::plot_transparency(s, p).unwrap_or(page.plot_transparency);
@@ -508,14 +523,15 @@ fn run_preview(s: &mut Session, p: &Value) -> Result<Value> {
     let list = draftcraft_render::build_plot(d, &space, &ropts);
     let b = saved.window.unwrap_or(list.bounds);
     // Paper point q shows drawing point (q - to) / k + from.
-    let (from, k, to) = if saved.window.is_some() {
-        // A saved window, fitted or at a saved scale: its centre (or corner) on the printable area's.
-        let c = saved.center;
-        (if c { b.center() } else { b.min }, plot_scale(&b, &sheet, fit, scale), if c { sheet.printable.center() } else { sheet.printable.min })
-    } else if fit || space == Space::Model {
-        (if b.is_empty() { Vec2::ZERO } else { b.center() }, plot_scale(&b, &sheet, fit, scale), sheet.printable.center())
+    let k = plot_scale(&b, &sheet, fit, scale);
+    let (from, to) = if saved.placed() || space == Space::Model {
+        // A window, the display or the extents (and model space), fitted or at a scale: centred
+        // on the printable area or at the plot offset, as the PDF and PNG plots place it.
+        paper::place(&b, &sheet, center, offset)
+    } else if fit {
+        (if b.is_empty() { Vec2::ZERO } else { b.center() }, sheet.printable.center())
     } else {
-        (Vec2::ZERO, plot_scale(&b, &sheet, fit, scale), Vec2::ZERO)
+        (Vec2::ZERO, Vec2::ZERO)
     };
     let world = Bounds2::new((Vec2::ZERO - to) / k + from, (sheet.size - to) / k + from);
     if ![world.min.x, world.min.y, world.max.x, world.max.y].iter().all(|v| v.is_finite()) {
@@ -537,14 +553,16 @@ fn run_preview(s: &mut Session, p: &Value) -> Result<Value> {
     );
     let mut pm = draftcraft_render::raster::render(&list, &view, &ro).ok_or_else(|| bad("preview", "rendering the preview failed"))?;
     // A placed plot (fitted, or a saved window) shows only inside the printable area, as the PDF and PNG plots clip it.
-    if fit || saved.window.is_some() || space == Space::Model {
+    if fit || saved.placed() || space == Space::Model {
         // The view may scale and centre the sheet (the height cap), so map the printable corners
         // (paper point q shows drawing point (q - to) / k + from) through it.
         let screen = |q: Vec2| {
             let (x, y) = view.to_screen((q - to) / k + from);
             (f64::from(x), f64::from(y))
         };
-        let (min, max) = (sheet.printable.min, sheet.printable.max);
+        // A saved window shows only what lies inside it: the printable area cut to the window on
+        // paper, the same area the PDF and PNG plots clip to (CADCraft #3969 and #4103).
+        let Bounds2 { min, max } = paper::plot_area(&sheet.printable, saved.window.as_ref().map(|w| (w, from, k, to)));
         let (a, b) = (screen(Vec2::new(min.x, max.y)), screen(Vec2::new(max.x, min.y)));
         draftcraft_render::raster::blank_outside_pixels(&mut pm, a, b);
     }

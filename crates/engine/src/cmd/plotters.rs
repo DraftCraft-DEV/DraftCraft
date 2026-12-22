@@ -342,9 +342,27 @@ fn set_plot_window(s: &mut Session, a: Vec2, b: Vec2) -> Result<Value> {
 }
 
 /// PLOTWINDOW: two corners picked in the drawing, with the window's rectangle following the cursor.
+/// On a layout the corners are picked in paper space, as a layout plots them: working inside a
+/// viewport, the pick leaves it (PSPACE) and goes back in when the pick ends.
 #[derive(Default)]
 struct PlotWindowM {
     first: Option<Vec2>,
+    /// The viewport the pick left, to go back into.
+    left_viewport: Option<draftcraft_doc::Handle>,
+}
+
+impl PlotWindowM {
+    /// Back into the viewport the pick left, if it still exists.
+    fn restore(&mut self, s: &mut Session) {
+        if let Some(h) = self.left_viewport.take()
+            && let Ok(st) = s.state_mut()
+        {
+            st.mspace = Some(h);
+            if st.active_viewport().is_none() {
+                st.mspace = None;
+            }
+        }
+    }
 }
 
 impl Interactive for PlotWindowM {
@@ -359,6 +377,13 @@ impl Interactive for PlotWindowM {
             Some(a) => Prompt::new("Specify opposite corner", Accept::POINT).corner(a),
         }
     }
+    fn begin(&mut self, s: &mut Session) -> Result<Step> {
+        let st = s.state_mut()?;
+        if st.active_viewport().is_some() {
+            self.left_viewport = st.mspace.take();
+        }
+        Ok(Step::Continue)
+    }
     fn input(&mut self, s: &mut Session, i: Input) -> Result<Step> {
         match (i, self.first) {
             (Input::Point(p), None) => {
@@ -366,12 +391,20 @@ impl Interactive for PlotWindowM {
                 Ok(Step::Continue)
             }
             (Input::Point(p), Some(a)) => {
-                set_plot_window(s, a, p)?;
+                let r = set_plot_window(s, a, p);
+                self.restore(s);
+                r?;
                 Ok(Step::Done)
             }
-            (Input::Cancel, _) => Ok(Step::Cancel),
+            (Input::Cancel, _) => {
+                self.restore(s);
+                Ok(Step::Cancel)
+            }
             _ => Ok(Step::Continue),
         }
+    }
+    fn cancelled(&mut self, s: &mut Session) {
+        self.restore(s);
     }
     fn preview(&self, _s: &Session, c: Vec2) -> Vec<draftcraft_doc::EntityKind> {
         let Some(a) = self.first else { return Vec::new() };
@@ -391,7 +424,7 @@ impl Interactive for PlotWindowM {
 pub fn specs() -> Vec<CommandSpec> {
     vec![
         CommandSpec::new("plotwindow", "Plot Window", run_plotwindow)
-            .params("{p1: [x,y], p2: [x,y]} (typed: two corners): the window the Plot dialog's \"Window <\" plots, kept in the session")
+            .params("{p1: [x,y], p2: [x,y]} (typed: two corners, picked in paper space on a layout): the window the Plot and Page Setup dialogs' \"Window <\" plot, kept in the session")
             .enabled(has_doc)
             .noundo()
             .interactive(|_| Ok(Box::new(PlotWindowM::default()))),
