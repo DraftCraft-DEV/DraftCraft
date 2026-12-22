@@ -3,12 +3,12 @@
 //! attribute's value again once every value is in) and ATTDIA 1 (the default, AutoCAD's initial
 //! value) asks for the values all at once in the Edit Attributes dialog
 //! (`Session::attribute_entry`), typed answers still working. Only an INSERT a person started
-//! asks in the dialog: scripts, LISP and the JSON form never do. ATTREQ is a profile setting;
-//! ATTDIA is kept with the drawing.
+//! asks in the dialog: scripts, LISP and the JSON form never do. ATTREQ and ATTDIA are
+//! profile settings, as AutoCAD keeps both in the registry: the ATTDIA an old file's header
+//! carries is ignored.
 //!
 //! Adapted from storytold/cadcraft#3411 (merge storytold/cadcraft@603852d4; MIT OR Apache-2.0,
-//! "ArtCraft Team and the CADCraft contributors"), changed for DraftCraft: ATTDIA lives in the
-//! drawing's header rather than the user settings.
+//! "ArtCraft Team and the CADCraft contributors").
 
 use std::sync::Arc;
 
@@ -102,29 +102,42 @@ fn getvar(s: &mut Session, name: &str) -> serde_json::Value {
 }
 
 #[test]
-fn a_new_drawing_reads_attdia_1_and_keeps_its_own() {
-    // AutoCAD's ATTDIA page: Type Integer, Initial value 1 (the dialog).
+fn attdia_starts_at_1_and_is_a_profile_setting_not_the_drawings() {
+    // AutoCAD's ATTDIA page: Type Integer, Saved in Registry, Initial value 1 (the dialog).
     let mut s = session(None, None);
     assert_eq!(getvar(&mut s, "ATTDIA"), 1);
     assert_eq!(getvar(&mut s, "ATTREQ"), 1);
-    // The drawing keeps it: another drawing has its own.
+    // Set once, it holds for every drawing: the drawing's header is not written.
     set_attdia(&mut s, 0);
-    assert_eq!(s.doc().unwrap().header.i64("ATTDIA", 1), 0);
+    assert!(!s.settings.attdia);
+    assert!(s.doc().unwrap().header.get("ATTDIA").is_none(), "not kept with the drawing");
     s.execute("new", &json!({})).unwrap();
-    assert_eq!(getvar(&mut s, "ATTDIA"), 1, "a new drawing starts with 1");
-    // A drawing read with ATTDIA 0 in its header (R12 DXF, R13-R14 DWG) asks at the command line.
-    let mut d = draftcraft_engine::doc::Drawing::new_imperial();
-    d.header.set_i64("ATTDIA", 0);
-    let mut s = Session::empty();
-    s.open_drawing(d, "old", None);
-    assert_eq!(getvar(&mut s, "ATTDIA"), 0);
+    assert_eq!(getvar(&mut s, "ATTDIA"), 0, "a new drawing keeps the setting");
+    // The profile carries it between sessions, and Options reset puts it back to 1.
+    let profile = draftcraft_engine::cmd::options::profile(&s);
+    assert_eq!(profile["ATTDIA"], 0);
+    s.execute("options", &json!({ "reset": true })).unwrap();
+    assert_eq!(getvar(&mut s, "ATTDIA"), 1, "reset");
+    let mut later = Session::empty();
+    draftcraft_engine::cmd::options::restore(&mut later, &profile);
+    assert_eq!(getvar(&mut later, "ATTDIA"), 0, "restored from the saved profile");
 }
 
 #[test]
-fn attreq_is_a_profile_setting() {
-    // AutoCAD keeps ATTREQ in the registry: the Options profile carries it between sessions.
+fn a_file_header_attdia_0_is_ignored() {
+    // R12 DXF ($ATTDIA) and R13-R14 DWG carry ATTDIA, often 0; AutoCAD 2000 and later ignore it.
+    let mut s = session(None, None);
+    s.doc_mut().unwrap().header.set_i64("ATTDIA", 0);
+    assert_eq!(getvar(&mut s, "ATTDIA"), 1);
+    insert_up_to_the_attributes(&mut s);
+    assert!(s.attribute_entry().is_some(), "the profile's ATTDIA 1 opens the dialog");
+}
+
+#[test]
+fn attreq_and_attdia_are_profile_settings() {
+    // AutoCAD keeps both in the registry: the Options profile carries them between sessions.
     assert!(draftcraft_engine::cmd::options::PROFILE_VARS.contains(&"ATTREQ"));
-    assert!(!draftcraft_engine::cmd::options::PROFILE_VARS.contains(&"ATTDIA"), "ATTDIA is the drawing's");
+    assert!(draftcraft_engine::cmd::options::PROFILE_VARS.contains(&"ATTDIA"));
 }
 
 #[test]
@@ -268,7 +281,7 @@ fn hostile_values_never_panic() {
     }
     assert_eq!(getvar(&mut s, "ATTDIA"), 1, "a refused value changes nothing");
     assert!(s.settings.attreq);
-    // A header value out of range (a hostile file) still means "not 0": the dialog.
+    // A header value out of range (a hostile file) is ignored: the dialog.
     s.doc_mut().unwrap().header.set_i64("ATTDIA", i64::MIN);
     insert_up_to_the_attributes(&mut s);
     assert!(s.attribute_entry().is_some());

@@ -40,9 +40,6 @@ enum Def {
 
 /// Header variables: name, kind, the default the commands use while the header has none.
 const HEADER: &[(&str, Kind, Def)] = &[
-    // 1 (AutoCAD's initial value): an INSERT a person started asks for its attribute values in
-    // the Edit Attributes dialog; 0: at the command line. Kept with the drawing.
-    ("ATTDIA", Kind::Choice(&[0, 1]), Def::Int(1)),
     ("CENTEREXE", Kind::Real { min: 0.0, strict: false }, Def::Units(0.12, 3.5)),
     ("CHAMFERA", Kind::Real { min: 0.0, strict: false }, Def::Real(0.0)),
     ("CHAMFERB", Kind::Real { min: 0.0, strict: false }, Def::Real(0.0)),
@@ -97,6 +94,7 @@ type Toggle = (&'static str, fn(&Settings) -> bool, fn(&mut Settings, bool));
 const SETTINGS: &[Toggle] = &[
     ("AUDITCTL", |s| s.auditctl, |s, v| s.auditctl = v),
     ("ATTREQ", |s| s.attreq, |s, v| s.attreq = v),
+    ("ATTDIA", |s| s.attdia, |s, v| s.attdia = v),
     ("MBUTTONPAN", |s| s.mbuttonpan, |s, v| s.mbuttonpan = v),
     ("TRANSPARENCYDISPLAY", |s| s.transparency_display, |s, v| s.transparency_display = v),
 ];

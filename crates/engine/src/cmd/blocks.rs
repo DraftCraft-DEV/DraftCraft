@@ -5,9 +5,10 @@
 //! person started) and its click that is no answer at an attribute prompt are adapted from
 //! storytold/cadcraft#3411 (merge storytold/cadcraft@603852d4, commits 03328362, ed012ca3,
 //! d3419d15, b244b59e, df5063f5 and d759668f; MIT OR Apache-2.0,
-//! "ArtCraft Team and the CADCraft contributors"), changed for DraftCraft: ATTDIA is kept with the
-//! drawing (a header variable) rather than in the user settings, and `~` at the block name prompt
-//! asks for a drawing file (`InsStage::Browse`).
+//! "ArtCraft Team and the CADCraft contributors"), changed for DraftCraft: ATTDIA is a profile setting
+//! (`Settings::attdia`, kept between sessions as AutoCAD keeps it in the registry; the value an
+//! old DWG or R12 DXF header carries is ignored, as AutoCAD 2000 and later ignore it), and `~` at
+//! the block name prompt asks for a drawing file (`InsStage::Browse`).
 
 mod bauthor;
 pub(crate) mod bedit;
@@ -1221,10 +1222,10 @@ impl Interactive for InsertM {
 }
 
 /// ATTDIA: an INSERT a person started asks for its attribute values in the Edit Attributes
-/// dialog (1, the default, AutoCAD's initial value) or at the command line (0). The drawing
-/// keeps it.
+/// dialog (1, the default, AutoCAD's initial value) or at the command line (0). A profile
+/// setting: the value a drawing's header carries is ignored.
 fn attdia(s: &Session) -> bool {
-    s.doc().map_or(true, |d| d.header.i64("ATTDIA", 1) != 0)
+    s.settings.attdia
 }
 
 mod attribs;

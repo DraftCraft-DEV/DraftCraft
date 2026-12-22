@@ -17,7 +17,7 @@ How to write it (see AGENTS.md):
 - Typing ~ at -INSERT's block name prompt opens the file dialog to choose a drawing to insert.
 
 ### Improved
-- ATTREQ is kept between sessions: set it to 0 once to insert blocks without being asked for attribute values.
+- ATTREQ and ATTDIA are kept between sessions and are the same in every drawing: set ATTREQ to 0 once to insert blocks without being asked for attribute values, or ATTDIA to 0 to be asked at the command line.
 - A click in the drawing while INSERT asks for an attribute value no longer takes the default value: press Enter for that.
 - Before its options were ever changed, the Blocks palette started INSERT with a scale of 0, which INSERT refused; it now starts at scale 1, with the point, scale and rotation specified in the drawing.
 

@@ -5,8 +5,9 @@
 //! replaced never finishes the replacement.
 //!
 //! Adapted from storytold/cadcraft#3411 (merge storytold/cadcraft@603852d4; MIT OR Apache-2.0,
-//! "ArtCraft Team and the CADCraft contributors"), changed for DraftCraft: ATTDIA is the
-//! drawing's, and the control channel's replies are waited for.
+//! "ArtCraft Team and the CADCraft contributors"), changed for DraftCraft: ATTDIA is a
+//! profile setting whatever the drawing's header says, and the control channel's replies are
+//! waited for.
 
 use std::time::Duration;
 
@@ -390,10 +391,10 @@ fn a_typed_or_menu_insert_still_opens_the_dialog() {
 }
 
 #[test]
-fn a_new_drawing_starts_with_attdia_1() {
-    // AutoCAD's initial value is 1: a typed INSERT opens the dialog without SETVAR.
+fn a_drawing_with_attdia_0_in_its_header_still_opens_the_dialog() {
+    // AutoCAD's initial value is 1, kept in the profile: an old file's ATTDIA 0 is ignored.
     let mut a = app();
-    a.session.doc_mut().unwrap().header.vars.remove("ATTDIA");
+    a.session.doc_mut().unwrap().header.set_i64("ATTDIA", 0);
     assert_eq!(a.run("getvar", json!({ "name": "ATTDIA" })).unwrap()["value"], 1);
     insert(&mut a);
     let h = harness(a);
