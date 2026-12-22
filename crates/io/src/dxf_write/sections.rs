@@ -873,6 +873,19 @@ fn dimension_block_definitions(
         for e in st.iter() {
             if let EntityKind::Dimension(dm) = &e.kind {
                 let reused = dim_plan.reuse.get(&e.handle);
+                // Still linked to a block that is written anyway, as an ordinary block (older
+                // files name their dimensions' blocks otherwise than `*D`, or share one): the
+                // dimension keeps it, drawn as read, rather than a block regenerated anew.
+                let kept = dm
+                    .block
+                    .as_deref()
+                    .filter(|_| reused.is_none())
+                    .and_then(|n| d.block(n))
+                    .filter(|b| !b.entities.is_empty() && !dim_plan.skip.contains(&b.name.to_ascii_uppercase()));
+                if let Some(b) = kept {
+                    cx.dim_blocks.insert(e.handle, b.name.clone());
+                    continue;
+                }
                 let ents: Vec<Entity>;
                 let name = match reused {
                     // A dimension still linked to the block it was read with hasn't changed since

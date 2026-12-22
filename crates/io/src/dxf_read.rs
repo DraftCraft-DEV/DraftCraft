@@ -92,6 +92,17 @@ struct Rx {
     ucss: HashMap<String, String>,
     /// Annotative entities' (xdictionary handle, AcadAnnotative flag) for resolving context data.
     anno_links: HashMap<Handle, (Option<String>, Option<bool>)>,
+    /// Lower-case names of the LTYPE records the file defines.
+    named_linetypes: HashSet<String>,
+}
+
+impl Rx {
+    /// Note an LTYPE record the file defines (as many as the drawing keeps).
+    fn name_linetype(&mut self, name: &str) {
+        if self.named_linetypes.len() < objects::MAX_OBJECTS {
+            self.named_linetypes.insert(name.to_ascii_lowercase());
+        }
+    }
 }
 
 /// Read a DXF file into a drawing.
@@ -226,6 +237,7 @@ fn read_tags_budgeted(mut tags: Vec<Tag>, mut table_cells_left: usize) -> Result
     crate::dxf_clip::read(&mut d);
     #[cfg(feature = "solids")]
     crate::solid_file::recover(&mut d);
+    crate::read_finish::finish(&mut d, Some(&rx.named_linetypes));
     crate::text_marks::record(&mut d);
     d.skipped_records = skipped;
     // Every record is placed now, and an object holding a reserved handle keeps it from new

@@ -25,8 +25,10 @@ const MAX_SECTION: u64 = 2 * 1024 * 1024 * 1024;
 /// corpus, 2004 to 2018, measured 1.2 to 3.0), so 64 times leaves room for drawings that compress
 /// far better while keeping what a file can make the reader allocate in proportion to the file.
 const MAX_EXPANSION: u64 = 64;
-/// The least that budget is, so small files are never refused for it.
-const MIN_BUDGET: u64 = 64 << 20;
+/// The least that budget is, so small files are never refused for it. A large drawing erased down
+/// to a few solids and saved can keep its data store section at its old size: files of 190 KB to
+/// 900 KB were measured with a section of 80 MB, nearly all of it empty.
+const MIN_BUDGET: u64 = 256 << 20;
 
 /// The bytes all of `file`'s sections may decompress to (`MAX_EXPANSION`).
 fn section_budget(file: &[u8]) -> u64 {
@@ -384,7 +386,9 @@ mod tests {
         assert!(e.to_string().contains("more than a file of 1000 bytes holds"), "{e}");
         assert_eq!(budget, MIN_BUDGET, "nothing was taken");
         // A large file's budget grows with it.
-        assert_eq!(section_budget(&vec![0u8; 2 << 20]), 128 << 20);
+        assert_eq!(section_budget(&vec![0u8; 8 << 20]), 512 << 20);
+        // A large drawing erased down to a few solids: a small file, its data store section 80 MB.
+        assert!(section_budget(&vec![0u8; 190 << 10]) > 80 << 20);
     }
 
     /// The budget is shared: many sections can't each claim the whole of it.

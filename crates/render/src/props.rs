@@ -38,6 +38,44 @@ pub(crate) fn resolve_common(ctx: &Ctx, c: &draftcraft_doc::Common, plotting: bo
     (rgb, lw_mm, lt, scale, visible, layer.map_or(0, |l| l.transparency))
 }
 
+/// What the objects inside a block reference take from it: its layer for layer 0, its colour for
+/// ByBlock. For a drawer that follows block references itself (the 3D view's solids), so that it
+/// shows and colours what it finds there as the plan view does. The default is outside any block.
+#[derive(Clone, Debug)]
+pub struct Within {
+    layer: Option<String>,
+    color: Color,
+}
+
+impl Default for Within {
+    fn default() -> Self {
+        Within { layer: None, color: Color::Index(7) }
+    }
+}
+
+impl Within {
+    fn ctx<'a>(&self, d: &'a Drawing) -> Ctx<'a> {
+        let top = super::pipeline::top_ctx(d, super::Mat3::IDENTITY, super::Handle(0), &[], &[]);
+        Ctx { block_layer: self.layer.clone(), block_color: self.color, ..top }
+    }
+
+    /// The colour `e` is drawn in and whether it is colour 7, or `None` where it isn't drawn: it is
+    /// invisible or hidden (HIDEOBJECTS, ISOLATEOBJECTS), or its layer is off or frozen.
+    pub fn shown(&self, d: &Drawing, e: &Entity) -> Option<(super::Rgb, bool)> {
+        if d.is_hidden_object(e.handle) {
+            return None;
+        }
+        let (ink, _, _, _, visible, _) = resolve(&self.ctx(d), e, false);
+        visible.then_some((ink.rgb, ink.aci7))
+    }
+
+    /// What the objects inside the block reference `e` take from it.
+    pub fn inside(&self, d: &Drawing, e: &Entity) -> Within {
+        let c = super::blocks::sub_ctx(&self.ctx(d), e, super::Mat3::IDENTITY);
+        Within { layer: c.block_layer, color: c.block_color }
+    }
+}
+
 /// The transparency (percent, 0..=90) of an object whose own setting is `t`: the percentage, its
 /// layer's `layer` when ByLayer (layer 0 inside a block: the block reference's layer, as
 /// [`resolve_common`] finds it), the block reference's `block` when ByBlock (opaque outside

@@ -114,7 +114,8 @@ fn common(r: &ObjectReader, refs: &EntityRefs, n: &Names, partial: &mut Vec<&'st
     c.linetype = match refs.linetype {
         EntityLinetype::ByLayer => "ByLayer".into(),
         EntityLinetype::ByBlock => "ByBlock".into(),
-        EntityLinetype::Continuous => "Continuous".into(),
+        // The drawing's own record, as the file spells it (`CONTINUOUS` in older files).
+        EntityLinetype::Continuous => n.tables.continuous().to_string(),
         EntityLinetype::Record(h) => n.tables.linetypes.get(&h).cloned().unwrap_or_else(|| "ByLayer".into()),
     };
     c.lineweight = Lineweight::from_dxf(i16::try_from(super::header::lineweight(i64::from(head.lineweight))).unwrap_or(-1));
@@ -475,7 +476,12 @@ fn raster(r: &mut ObjectReader, wipeout: bool) -> DwgResult<Shape> {
     let normal = UP;
     if wipeout {
         // Clip vertices are in pixel space: origin at the image's top-left corner, y pointing down.
-        let boundary = clip.into_iter().map(|q| insert.xy() + u.xy() * (q.x + 0.5) + v.xy() * (0.5 - q.y)).collect();
+        let mut boundary: Vec<Vec2> = clip.into_iter().map(|q| insert.xy() + u.xy() * (q.x + 0.5) + v.xy() * (0.5 - q.y)).collect();
+        // AutoCAD's DWG stores the polygon open and its DXF closed, the first vertex repeated:
+        // the drawing holds it closed, as the DXF reader does, and the writer opens it again.
+        if clip_type != 1 && boundary.len() >= 3 && boundary.first() != boundary.last() {
+            boundary.extend(boundary.first().copied());
+        }
         return Ok(ready(EntityKind::Wipeout(Wipeout { boundary }), 0.0, normal));
     }
     let def = Image::default();
@@ -3149,6 +3155,47 @@ mod tests {
         assert_eq!(frame_text("99\na"), "99^Ja");
         assert_eq!(frame_text("1\r\n2\r3"), "1^J2^J3");
         assert_eq!(frame_text("one line"), "one line");
+    }
+
+    /// AutoCAD's DWG stores a wipeout's polygon open and its DXF closed, the first vertex again
+    /// at the end: the writer stores it open and the reader closes it, so a DWG read and saved
+    /// again keeps the vertices it had (it used to gain the closing one in the file).
+    #[test]
+    fn a_wipeout_polygon_is_stored_open_and_read_closed() {
+        let corners = vec![Vec2::new(0.0, 0.0), Vec2::new(4.0, 0.0), Vec2::new(4.0, 3.0), Vec2::new(0.0, 3.0)];
+        let closed: Vec<Vec2> = corners.iter().chain(corners.first()).copied().collect();
+        let wipeout = |d: &Drawing| d.model.iter().find_map(|e| if let EntityKind::Wipeout(w) = &e.kind { Some(w.boundary.clone()) } else { None });
+        for boundary in [corners.clone(), closed.clone()] {
+            let mut d = Drawing::new_metric();
+            d.add(&draftcraft_doc::Space::Model, Common::default(), EntityKind::Wipeout(Wipeout { boundary })).unwrap();
+            for version in [crate::Version::R2004, crate::Version::R2010, crate::Version::R2018] {
+                let (bytes, _) = crate::write_dwg_own(&d, version).unwrap();
+                let file = DwgFile::open(&bytes).unwrap();
+                let o = file.objects().find(|o| o.type_name == "WIPEOUT").unwrap();
+                // The clip boundary as the file stores it (§20.4.80): a polygon of four vertices.
+                let mut r = file.read_object(&o).unwrap();
+                r.bl().unwrap();
+                for _ in 0..3 {
+                    r.bd3().unwrap();
+                }
+                r.rd2().unwrap();
+                r.bs().unwrap();
+                r.b().unwrap();
+                for _ in 0..3 {
+                    r.rc().unwrap();
+                }
+                if r.version() >= V::R2010 {
+                    r.b().unwrap();
+                }
+                assert_eq!(r.bs().unwrap(), 2, "{version:?}: a polygon");
+                assert_eq!(r.bl().unwrap(), 4, "{version:?}: stored open");
+                // Read closed, as the DXF reader has it, and saved again the same.
+                let (back, _) = super::super::read(&bytes).unwrap();
+                assert_eq!(wipeout(&back), Some(closed.clone()), "{version:?}");
+                let (again, _) = super::super::read(&crate::write_dwg_own(&back, version).unwrap().0).unwrap();
+                assert_eq!(wipeout(&again), Some(closed.clone()), "{version:?}: saved again");
+            }
+        }
     }
 
     /// A sequence that is not the round-trip data's shape is other data, kept as it is.

@@ -2,8 +2,9 @@
 //!
 //! Model space is projected orthographically along the engine's [`View3d`] and painted with
 //! egui's painter: 2D objects lie on the XY plane, solids are drawn from their look (edges and
-//! triangle mesh). Wireframe draws every edge; the other styles fill faces back to front and draw
-//! the edges and silhouettes a viewer sees, tested against the faces in front of them.
+//! triangle mesh). Wireframe draws every edge; the shaded styles draw the faces into a picture that
+//! keeps the nearest one at each pixel, and over it the edges and silhouettes a viewer sees, tested
+//! against the faces in front of them. X-Ray's see-through faces are filled back to front.
 //!
 //! Input here: the wheel zooms, the middle button pans, Shift + middle button orbits (and the
 //! left button while 3DORBIT runs); a double click of the middle button fits the model. A click picks the front-most solid (or a 2D object) for a
@@ -14,12 +15,12 @@ use std::sync::Arc;
 
 use draftcraft_color::Rgb;
 use draftcraft_doc::{Drawing, EntityKind, EntityStore, Handle, Insert, MAX_BLOCK_DEPTH, Solid3d, Space};
-use draftcraft_engine::view3d::{View3d, VisualStyle};
+use draftcraft_engine::view3d::{View3d, VisualStyle, tilted};
 use draftcraft_engine::{Input, SubObject};
 use draftcraft_geom::{Mat3, Mat4, Vec2, Vec3};
-use draftcraft_render::Kind;
 use draftcraft_render::wire3d::{Placement, Wire3d};
-use egui::{Color32, Mesh, Pos2, Rect, Shape, Stroke, pos2};
+use draftcraft_render::{Kind, Within};
+use egui::{Color32, ColorImage, Mesh, Pos2, Rect, Shape, Stroke, TextureHandle, TextureOptions, pos2};
 
 use crate::CadApp;
 use crate::theme::Tokens;
@@ -95,8 +96,9 @@ fn display(c: Rgb, aci7: bool, bg: Rgb) -> Rgb {
 const MAX_INSERT_VISITS: usize = 100_000;
 
 /// A block reference's 3D transform for one cell of its array: its plan transform, with its
-/// insertion height and Z scale.
-fn insert_matrix(ins: &Insert, base: Vec3, col: u32, row: u32) -> Mat4 {
+/// insertion height and Z scale, stood up on the reference's own plane when that is tilted (a box
+/// on a wall: its position is kept in the plane's coordinates, as DXF's OCS has it).
+fn insert_matrix(ins: &Insert, normal: Vec3, base: Vec3, col: u32, row: u32) -> Mat4 {
     let (dx, dy) = (f64::from(col) * ins.col_spacing, f64::from(row) * ins.row_spacing);
     let (s, c) = ins.rotation.sin_cos();
     let at = ins.insert.xy() + Vec2::new(dx * c - dy * s, dx * s + dy * c);
@@ -107,7 +109,7 @@ fn insert_matrix(ins: &Insert, base: Vec3, col: u32, row: u32) -> Mat4 {
     let mut m = Mat4::from_mat3(&t);
     m.m[2][2] = ins.scale.z;
     m.m[2][3] = ins.insert.z - ins.scale.z * base.z;
-    m
+    if tilted(normal) { Mat4::ocs(normal).mul(&m) } else { m }
 }
 
 /// Whether block `name` holds 3D solids, itself or in the blocks it references.
@@ -130,38 +132,43 @@ fn block_has_solids(d: &Drawing, name: &str, depth: usize, memo: &mut HashMap<St
 }
 
 /// The solids of `st` placed by `m`, each with the handle that selects it: its own at the top,
-/// the outermost block reference's inside blocks (nested to [`MAX_BLOCK_DEPTH`]).
+/// the outermost block reference's inside blocks (nested to [`MAX_BLOCK_DEPTH`]). Each comes with
+/// its colour and whether that is colour 7; one the plan view doesn't show (hidden, or on a layer
+/// that is off or frozen) is left out, and so is everything in a block reference it doesn't show.
 #[allow(clippy::too_many_arguments)]
 fn collect_solids(
     d: &Drawing,
     st: &EntityStore,
     m: Option<Mat4>,
     top: Option<Handle>,
+    within: &Within,
     depth: usize,
     visits: &mut usize,
     memo: &mut HashMap<String, bool>,
-    out: &mut Vec<(Handle, Solid3d)>,
+    out: &mut Vec<(Handle, Solid3d, (Rgb, bool))>,
 ) {
-    for e in st.iter() {
+    for e in st.iter().filter(|e| matches!(e.kind, EntityKind::Solid3d(_) | EntityKind::Insert(_))) {
+        let Some(color) = within.shown(d, e) else { continue };
         match &e.kind {
             EntityKind::Solid3d(so) => {
                 let mut so = so.clone();
                 if let Some(m) = &m {
                     so.placement = m.mul(&so.placement);
                 }
-                out.push((top.unwrap_or(e.handle), so));
+                out.push((top.unwrap_or(e.handle), so, color));
             }
             EntityKind::Insert(ins) if depth < MAX_BLOCK_DEPTH && block_has_solids(d, &ins.block, depth, memo) => {
                 let Some(b) = d.block(&ins.block) else { continue };
+                let inner = within.inside(d, e);
                 for row in 0..ins.rows.max(1) {
                     for col in 0..ins.cols.max(1) {
                         *visits += 1;
                         if *visits > MAX_INSERT_VISITS {
                             return;
                         }
-                        let here = insert_matrix(ins, b.base, col, row);
+                        let here = insert_matrix(ins, e.common.extrusion, b.base, col, row);
                         let m = m.as_ref().map_or(here, |outer| outer.mul(&here));
-                        collect_solids(d, &b.entities, Some(m), Some(top.unwrap_or(e.handle)), depth + 1, visits, memo, out);
+                        collect_solids(d, &b.entities, Some(m), Some(top.unwrap_or(e.handle)), &inner, depth + 1, visits, memo, out);
                     }
                 }
             }
@@ -202,19 +209,18 @@ impl Scene {
         let mut scene =
             Scene { key, segs: Vec::new(), fills: Vec::new(), tris: Vec::new(), solids: Vec::new(), smooth: Vec::new(), snaps: Vec::new() };
         let mut solid_handles = std::collections::HashSet::new();
-        let mut placed: Vec<(Handle, Solid3d)> = Vec::new();
+        let mut placed: Vec<(Handle, Solid3d, (Rgb, bool))> = Vec::new();
         if let Some(st) = d.space(&Space::Model) {
             let (mut visits, mut memo) = (0usize, HashMap::new());
-            collect_solids(d, st, None, None, 0, &mut visits, &mut memo, &mut placed);
+            collect_solids(d, st, None, None, &Within::default(), 0, &mut visits, &mut memo, &mut placed);
         }
         {
-            for (handle, so) in &placed {
-                let handle = *handle;
+            for (handle, so, color) in &placed {
+                let (handle, (color, aci7)) = (*handle, *color);
                 if d.space(&Space::Model).and_then(|st| st.get(handle)).is_some_and(|e| matches!(e.kind, EntityKind::Solid3d(_))) {
                     solid_handles.insert(handle);
                 }
                 let Ok(index) = u32::try_from(scene.solids.len()) else { break };
-                let (color, aci7) = colors.get(&handle).copied().unwrap_or((Rgb(255, 255, 255), true));
                 scene.solids.push(SolidInfo { handle, color, aci7 });
                 for wire in &so.look.wires {
                     for w in wire.windows(2) {
@@ -260,15 +266,20 @@ impl Scene {
         // Objects off the XY plane: lifted to their height, or drawn from their own edges and
         // faces (a 3D face or a mesh hides what is behind it, like a solid's faces).
         let mut heights: HashMap<Handle, f64> = HashMap::new();
+        let mut stood: HashMap<Handle, Mat4> = HashMap::new();
         let mut spatial: std::collections::HashSet<Handle> = std::collections::HashSet::new();
         if let Some(st) = d.space(&Space::Model) {
             let mut visits = 0usize;
             for e in st.iter() {
-                if matches!(e.kind, EntityKind::Solid3d(_)) {
+                if matches!(e.kind, EntityKind::Solid3d(_)) || !d.is_visible(e) {
                     continue;
                 }
                 match place(d, e, 0, &mut visits) {
-                    Placement::Flat => {}
+                    Placement::Flat => {
+                        if let Some(m) = stood_up(d, e) {
+                            stood.insert(e.handle, m);
+                        }
+                    }
                     Placement::Lifted(z) => {
                         heights.insert(e.handle, z);
                     }
@@ -286,6 +297,8 @@ impl Scene {
                 continue;
             }
             let z = heights.get(&p.handle).copied().unwrap_or(0.0);
+            let plane = stood.get(&p.handle);
+            let lift = |q: Vec2| plane.map_or_else(|| q.to3(z), |m| m.apply(q.to3(0.0)));
             let start = usize::try_from(p.start).unwrap_or(usize::MAX);
             let len = usize::try_from(p.len).unwrap_or(0);
             let end = start.saturating_add(len);
@@ -296,7 +309,7 @@ impl Scene {
                         if let [a, b] = w
                             && scene.segs.len() < MAX_SEGMENTS
                         {
-                            scene.segs.push(Seg { a: a.to3(z), b: b.to3(z), color: p.color, aci7: p.aci7, solid: None, handle: p.handle });
+                            scene.segs.push(Seg { a: lift(*a), b: lift(*b), color: p.color, aci7: p.aci7, solid: None, handle: p.handle });
                         }
                     }
                 }
@@ -304,7 +317,7 @@ impl Scene {
                     let Some(pts) = list.tris.get(start..end) else { continue };
                     for [a, b, cc] in pts.as_chunks::<3>().0 {
                         if scene.fills.len() < MAX_TRIANGLES {
-                            scene.fills.push(([a.to3(z), b.to3(z), cc.to3(z)], p.color, p.aci7));
+                            scene.fills.push(([lift(*a), lift(*b), lift(*cc)], p.color, p.aci7));
                         }
                     }
                 }
@@ -381,12 +394,49 @@ impl Scene {
     }
 }
 
+/// The plane with this normal, `z` along it from the origin, as a placement of its own flat
+/// coordinates (DXF's OCS) in the drawing.
+fn on_plane(normal: Vec3, z: f64) -> Mat4 {
+    let mut lift = Mat4::IDENTITY;
+    lift.m[2][3] = if z.is_finite() { z } else { 0.0 };
+    Mat4::ocs(normal).mul(&lift)
+}
+
+/// Where the plan drawing of a dimension or a block reference on a tilted plane (one drawn on a
+/// UCS that stands upright) stands in 3D: the plan draws it in the plane's own
+/// coordinates. `None` for everything else.
+fn stood_up(d: &Drawing, e: &draftcraft_doc::Entity) -> Option<Mat4> {
+    let normal = e.common.extrusion;
+    if !tilted(normal) {
+        return None;
+    }
+    match &e.kind {
+        // Its definition points are in the drawing's coordinates, its picture in the plane's.
+        EntityKind::Dimension(dim) => Some(on_plane(normal, dim.defpt.dot(normal.normalized()))),
+        EntityKind::Insert(ins) => {
+            let text = d.block(&ins.block).into_iter().flat_map(|b| b.entities.iter()).filter_map(|c| match &c.kind {
+                EntityKind::Text(t) => Some(t.insert.z),
+                EntityKind::MText(t) => Some(t.insert.z),
+                _ => None,
+            });
+            Some(on_plane(normal, ins.insert.z + ins.scale.z * text.filter(|z| z.is_finite()).fold(0.0, f64::max)))
+        }
+        _ => None,
+    }
+}
+
 /// How an object of model space is drawn in 3D. A block reference is lifted to its height when
 /// everything in its block lies on the block's XY plane, drawn in 3D when everything in it can
 /// be, and left on the XY plane otherwise (its plan drawing keeps its text and fills).
 fn place(d: &Drawing, e: &draftcraft_doc::Entity, depth: usize, visits: &mut usize) -> Placement {
     let EntityKind::Insert(ins) = &e.kind else { return draftcraft_render::wire3d::placement(e) };
-    let Some((flat, wire)) = block_3d(d, ins, depth, visits) else { return Placement::Flat };
+    let normal = e.common.extrusion;
+    let made = block_3d(d, ins, normal, depth, visits);
+    // On a tilted plane: from its edges, or its plan drawing stood up there ([`stood_up`]).
+    if tilted(normal) {
+        return made.and_then(|(_, wire)| wire).filter(|_| ins.attribs.is_empty()).map_or(Placement::Flat, Placement::Spatial);
+    }
+    let Some((flat, wire)) = made else { return Placement::Flat };
     if flat {
         let z = ins.insert.z;
         return if z.is_finite() && z != 0.0 && ins.attribs.is_empty() { Placement::Lifted(z) } else { Placement::Flat };
@@ -399,7 +449,7 @@ fn place(d: &Drawing, e: &draftcraft_doc::Entity, depth: usize, visits: &mut usi
 
 /// A block reference's contents in 3D: whether all of it lies on its block's XY plane, and its
 /// edges and faces placed in the drawing when every object in it can be drawn that way.
-fn block_3d(d: &Drawing, ins: &Insert, depth: usize, visits: &mut usize) -> Option<(bool, Option<Wire3d>)> {
+fn block_3d(d: &Drawing, ins: &Insert, normal: Vec3, depth: usize, visits: &mut usize) -> Option<(bool, Option<Wire3d>)> {
     let b = d.block(&ins.block)?;
     if depth >= MAX_BLOCK_DEPTH || !ins.scale.z.is_finite() {
         return None;
@@ -411,12 +461,16 @@ fn block_3d(d: &Drawing, ins: &Insert, depth: usize, visits: &mut usize) -> Opti
         if *visits > MAX_INSERT_VISITS {
             return None;
         }
+        // What the plan view leaves out of the block. Layer 0 is the reference's layer, which shows.
+        if !child.common.visible || (child.common.layer != "0" && d.layer(&child.common.layer).is_some_and(|l| !l.visible())) {
+            continue;
+        }
         let (child_flat, child_wire) = match &child.kind {
             // Solids in blocks are drawn with the solids; attribute definitions don't show.
             EntityKind::Solid3d(_) | EntityKind::AttDef(_) => continue,
             EntityKind::Insert(inner) => {
-                let (f, w) = block_3d(d, inner, depth + 1, visits)?;
-                (f && inner.insert.z == 0.0, w)
+                let (f, w) = block_3d(d, inner, child.common.extrusion, depth + 1, visits)?;
+                (f && inner.insert.z == 0.0 && !tilted(child.common.extrusion), w)
             }
             _ => {
                 let f = matches!(draftcraft_render::wire3d::placement(child), Placement::Flat);
@@ -442,7 +496,7 @@ fn block_3d(d: &Drawing, ins: &Insert, depth: usize, visits: &mut usize) -> Opti
         let mut out = Wire3d::default();
         for row in 0..ins.rows.max(1) {
             for col in 0..ins.cols.max(1) {
-                let m = insert_matrix(ins, b.base, col, row);
+                let m = insert_matrix(ins, normal, b.base, col, row);
                 out.lines.extend(w.lines.iter().map(|l| l.iter().map(|p| m.apply(*p)).collect()));
                 out.faces.extend(w.faces.iter().map(|f| f.map(|p| m.apply(p))));
             }
@@ -487,12 +541,17 @@ impl Proj {
     fn ahead(&self, c: &draftcraft_engine::view3d::Camera, p: Vec3) -> f64 {
         (p.dot(self.dir) - c.depth).max(c.distance * draftcraft_engine::view3d::NEAR)
     }
-    fn screen(&self, p: Vec3) -> Pos2 {
+    /// Where `p` is from the middle of the canvas, in points to the right and up.
+    fn offset(&self, p: Vec3) -> Vec2 {
         let mut q = Vec2::new(p.dot(self.x), p.dot(self.y)) - self.center;
         if let Some(c) = &self.cam {
             q = q * (c.distance / self.ahead(c, p));
         }
-        pos2(self.mid.x + (q.x * self.scale) as f32, self.mid.y - (q.y * self.scale) as f32)
+        q * self.scale
+    }
+    fn screen(&self, p: Vec3) -> Pos2 {
+        let q = self.offset(p);
+        pos2(self.mid.x + q.x as f32, self.mid.y - q.y as f32)
     }
     /// Larger is farther. In perspective it is minus the reciprocal of the distance ahead of the
     /// eye, which is what varies evenly across a face on screen.
@@ -749,7 +808,7 @@ pub(super) fn show(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, full: Rect, 
     }
     let selected: std::collections::HashSet<Handle> = app.session.state().map(|s| s.selection.iter().copied().collect()).unwrap_or_default();
     let highlight = Color32::from_rgb(0x4d, 0xa3, 0xff);
-    let key = PaintKey { scene: scene.key, view: v, rect, selection: selection_key(&selected), bg: t.canvas };
+    let key = PaintKey { scene: scene.key, view: v, rect, density: ui.ctx().pixels_per_point(), selection: selection_key(&selected), bg: t.canvas };
     let painted = painted(ui.ctx(), &scene, &key, &pr, &selected, highlight);
     painter.extend(painted.shapes.iter().cloned());
     draw_axes(&painter, &pr, rect, t.text, &app.session.ucs_run_frame().unwrap_or_else(|| app.session.ucs()));
@@ -891,13 +950,15 @@ fn snap_at(app: &CadApp, scene: &Scene, occ: Option<&Occluders>, pr: &Proj, at: 
 }
 
 /// What a repaint of the 3D view draws, kept until the drawing, the view, the canvas or the
-/// selection changes: sorting the faces, binning them for hidden lines and cutting every edge
+/// selection changes: drawing the faces, binning them for hidden lines and cutting every edge
 /// into visible pieces is done once, not on every frame.
 #[derive(Clone, PartialEq)]
 struct PaintKey {
     scene: (u64, u64),
     view: View3d,
     rect: Rect,
+    /// Screen pixels per point: how fine the faces' picture is.
+    density: f32,
     selection: u64,
     bg: Color32,
 }
@@ -907,6 +968,24 @@ struct Painted {
     key: PaintKey,
     shapes: Arc<Vec<Shape>>,
     occ: Option<Arc<Occluders>>,
+    /// The faces' picture, which `shapes` draws: kept as long as they are.
+    faces: Option<TextureHandle>,
+    /// When the faces' picture was drawn with fewer pixels than the screen's because the view was
+    /// moving (seconds, the context's clock): it is drawn again in full once the view has been still
+    /// for [`SETTLE`].
+    rough_since: Option<f64>,
+}
+
+/// The buffers the faces' picture of one canvas is drawn in, kept from one picture to the next while
+/// the view moves: an orbit draws a picture every frame, and fresh buffers of a few million pixels
+/// each time cost more than filling them. A still view lets them go.
+#[derive(Clone, Default)]
+struct PictureBuffers {
+    /// The nearest depth at each pixel.
+    depth: Vec<f64>,
+    /// The last picture, shared with its texture until that has been sent to the graphics card;
+    /// its pixels are drawn over for the next one once nothing else holds it.
+    last: Option<Arc<ColorImage>>,
 }
 
 fn selection_key(selected: &std::collections::HashSet<Handle>) -> u64 {
@@ -939,13 +1018,70 @@ fn painted_in(
     selected: &std::collections::HashSet<Handle>,
     highlight: Color32,
 ) -> Painted {
-    if let Some(p) = ctx.data(|d| d.get_temp::<Painted>(id)).filter(|p| p.key == *key) {
+    let before = ctx.data(|d| d.get_temp::<Painted>(id));
+    let now = ctx.input(|i| i.time);
+    let max_side = ctx.input(|i| i.max_texture_side);
+    if let Some(mut p) = before.clone().filter(|p| p.key == *key) {
+        let Some(since) = p.rough_since else { return p };
+        let wait = SETTLE - (now - since);
+        if wait > 0.0 {
+            ctx.request_repaint_after(std::time::Duration::try_from_secs_f64(wait.min(SETTLE)).unwrap_or_default());
+            return p;
+        }
+        // The view has stopped: its faces again at the screen's own pixels, in the same texture.
+        if let Some(t) = &mut p.faces {
+            let picture = picture_in(ctx, id, scene, key, pr, picture_size(key.rect, key.density, max_side, MAX_PICTURE), false);
+            t.set(picture, TextureOptions::NEAREST);
+        }
+        p.rough_since = None;
+        ctx.data_mut(|d| d.insert_temp(id, p.clone()));
         return p;
     }
-    let (shapes, occ) = paint(scene, &key.view, pr, key.rect, selected, highlight, key.bg);
-    let p = Painted { key: key.clone(), shapes: Arc::new(shapes), occ: occ.map(Arc::new) };
+    let style = key.view.style;
+    // Only the view has changed since the last paint: it is being orbited, panned or zoomed.
+    let moving = before.as_ref().is_some_and(|p| PaintKey { view: key.view, ..p.key.clone() } == *key);
+    let mut rough_since = None;
+    let faces = (style.fills() && style != VisualStyle::XRay && !scene.tris.is_empty()).then(|| {
+        let full = picture_size(key.rect, key.density, max_side, MAX_PICTURE);
+        let size = if moving { picture_size(key.rect, key.density.min(1.0), max_side, MAX_MOVING_PICTURE) } else { full };
+        let options = if size == full {
+            TextureOptions::NEAREST
+        } else {
+            rough_since = Some(now);
+            ctx.request_repaint_after(std::time::Duration::try_from_secs_f64(SETTLE).unwrap_or_default());
+            TextureOptions::LINEAR
+        };
+        let picture = picture_in(ctx, id, scene, key, pr, size, moving);
+        // An orbit makes a picture every frame: they take turns in one texture.
+        match before.as_ref().and_then(|p| p.faces.clone()) {
+            Some(mut t) => {
+                t.set(picture, options);
+                t
+            }
+            None => ctx.load_texture("draftcraft-view3d-faces", picture, options),
+        }
+    });
+    if faces.is_none() {
+        ctx.data_mut(|d| d.remove::<PictureBuffers>(id.with("faces")));
+    }
+    let whole = Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0));
+    let drawn = faces.as_ref().map(|t| Shape::image(t.id(), key.rect, whole, Color32::WHITE));
+    let (shapes, occ) = paint(scene, &key.view, pr, key.rect, selected, highlight, key.bg, drawn);
+    let p = Painted { key: key.clone(), shapes: Arc::new(shapes), occ: occ.map(Arc::new), faces, rough_since };
     ctx.data_mut(|d| d.insert_temp(id, p.clone()));
     p
+}
+
+/// [`faces_picture`] of `size` pixels for the canvas kept under `id`, drawn in its buffers; they are
+/// kept for the next picture when the view is `moving`.
+fn picture_in(ctx: &egui::Context, id: egui::Id, scene: &Scene, key: &PaintKey, pr: &Proj, size: [usize; 2], moving: bool) -> Arc<ColorImage> {
+    let at = id.with("faces");
+    let mut buffers = ctx.data_mut(|d| d.remove_temp::<PictureBuffers>(at)).unwrap_or_default();
+    let picture = faces_picture(scene, &key.view, pr, key.rect, size, key.bg, &mut buffers);
+    if moving {
+        ctx.data_mut(|d| d.insert_temp(at, buffers));
+    }
+    picture
 }
 
 /// A 3D viewport other than the current one (VPORTS, tile `index`): the model in its view `v`,
@@ -960,12 +1096,137 @@ pub(super) fn paint_tile(app: &CadApp, ui: &egui::Ui, rect: Rect, v: &View3d, in
     let Some(scene) = scene(app, ui.ctx()) else { return };
     let selected: std::collections::HashSet<Handle> = app.session.state().map(|s| s.selection.iter().copied().collect()).unwrap_or_default();
     let highlight = Color32::from_rgb(0x4d, 0xa3, 0xff);
-    let key = PaintKey { scene: scene.key, view: *v, rect, selection: selection_key(&selected), bg: t.canvas };
+    let key = PaintKey { scene: scene.key, view: *v, rect, density: ui.ctx().pixels_per_point(), selection: selection_key(&selected), bg: t.canvas };
     let id = egui::Id::unique("draftcraft-view3d-tile").with(index);
     let painted = painted_in(ui.ctx(), id, &scene, &key, &pr, &selected, highlight);
     painter.extend(painted.shapes.iter().cloned());
     draw_axes(&painter, &pr, rect, t.text, &app.session.ucs());
     super::view3d_overlay::label(&painter, rect, v);
+}
+
+/// Most pixels of the faces' picture of a still view. It is drawn on the CPU: a canvas of 2560 by
+/// 1440 pixels has 3.7 million; a larger one, or one on a screen of more pixels per point, gets
+/// a picture a little coarser than the screen.
+const MAX_PICTURE: usize = 4_000_000;
+/// Most pixels of the faces' picture while the view moves (an orbit, a pan, a zoom), when one is
+/// drawn every frame: at most one pixel per point too, so a screen of two pixels per point draws a
+/// quarter of its pixels.
+const MAX_MOVING_PICTURE: usize = 2_000_000;
+/// How long the view stays still, in seconds, before a picture drawn while it moved is drawn
+/// again in full.
+const SETTLE: f64 = 0.2;
+
+/// The size of the faces' picture of the canvas `rect`: the screen's own pixels, or fewer where the
+/// graphics card (`max_side`) or `cap` pixels take no more.
+fn picture_size(rect: Rect, density: f32, max_side: usize, cap: usize) -> [usize; 2] {
+    let side = |points: f32| ((points * density).round().max(1.0) as usize).min(max_side.max(1));
+    let (w, h) = (side(rect.width()), side(rect.height()));
+    let pixels = w.saturating_mul(h);
+    if pixels <= cap {
+        return [w, h];
+    }
+    let k = (cap as f64 / pixels as f64).sqrt();
+    [((w as f64 * k) as usize).max(1), ((h as f64 * k) as usize).max(1)]
+}
+
+/// `buf` made `n` copies of `value`, keeping its memory unless that holds far more.
+fn refill<T: Copy>(buf: &mut Vec<T>, n: usize, value: T) {
+    buf.clear();
+    if buf.capacity() > n.saturating_mul(4) {
+        buf.shrink_to(n);
+    }
+    buf.resize(n, value);
+}
+
+/// The faces of a shaded view as a picture: each pixel shows the face nearest the viewer there, and
+/// is see-through where there is none.
+///
+/// Filling whole faces back to front, in the order of their middles, can't give that. A wide plate
+/// and a bar just under it have no one order that is right all along: where the plate's middle is
+/// farther away than the bar, the bar was painted over it and showed through the plate.
+///
+/// Drawn in `buffers`, which keep their memory for the next picture.
+fn faces_picture(
+    scene: &Scene,
+    v: &View3d,
+    pr: &Proj,
+    rect: Rect,
+    size: [usize; 2],
+    canvas: Color32,
+    buffers: &mut PictureBuffers,
+) -> Arc<ColorImage> {
+    let bg = rgb(canvas);
+    let count = size[0].saturating_mul(size[1]);
+    // The last picture's pixels once its texture has let go of them, else new ones.
+    let mut pixels = buffers.last.take().and_then(|last| Arc::try_unwrap(last).ok()).map(|last| last.pixels).unwrap_or_default();
+    refill(&mut pixels, count, Color32::TRANSPARENT);
+    let nearest = &mut buffers.depth;
+    refill(nearest, count, f64::INFINITY);
+    // Where two faces lie in one plane the first stays, rather than a speckle of both.
+    let same = pr.depth_eps(scene_size(scene) * 1e-9 + 1e-9);
+    let (width, height) = (f64::from(rect.width()), f64::from(rect.height()));
+    let (kx, ky) = (size[0] as f64 / width.max(1e-9), size[1] as f64 / height.max(1e-9));
+    for tri in &scene.tris {
+        if !pr.faces(tri.n, tri.p[0]) || !tri.p.iter().all(|p| pr.front(*p)) {
+            continue;
+        }
+        let color = if v.style.shades() {
+            let base = scene.solids.get(tri.solid as usize).map_or(Rgb(200, 200, 200), |s| display(s.color, s.aci7, bg));
+            shade(v.style, base, tri.n, pr)
+        } else {
+            Color32::from_rgb(bg.0, bg.1, bg.2)
+        };
+        // In pixels from the picture's top left corner, with the depth.
+        let corners = tri.p.map(|p| {
+            let q = pr.offset(p);
+            [(width / 2.0 + q.x) * kx, (height / 2.0 - q.y) * ky, pr.depth(p)]
+        });
+        each_pixel(&corners, size, |i, z| {
+            if let (Some(near), Some(pixel)) = (nearest.get_mut(i), pixels.get_mut(i))
+                && z < *near - same
+            {
+                *near = z;
+                *pixel = color;
+            }
+        });
+    }
+    let picture = Arc::new(ColorImage::new(size, pixels));
+    buffers.last = Some(picture.clone());
+    picture
+}
+
+/// The pixels of a `w` by `h` picture whose centre lies in the triangle `t` (x, y and depth at each
+/// corner), row by row, each with the triangle's depth there.
+fn each_pixel(t: &[[f64; 3]; 3], [w, h]: [usize; 2], mut f: impl FnMut(usize, f64)) {
+    let [a, b, c] = *t;
+    let area = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    if t.iter().flatten().any(|v| !v.is_finite()) || !area.is_finite() || area.abs() < 1e-12 {
+        return;
+    }
+    // The depth is a plane over the picture, kept within the corners' where the face is nearly edge on.
+    let (near, far) = (a[2].min(b[2]).min(c[2]), a[2].max(b[2]).max(c[2]));
+    let across = ((b[2] - a[2]) * (c[1] - a[1]) - (c[2] - a[2]) * (b[1] - a[1])) / area;
+    let down = ((c[2] - a[2]) * (b[0] - a[0]) - (b[2] - a[2]) * (c[0] - a[0])) / area;
+    let (top, bottom) = (a[1].min(b[1]).min(c[1]), a[1].max(b[1]).max(c[1]));
+    // A hair of slack, so no pixel is left out between two faces that share an edge.
+    let inside = |lo: f64, hi: f64, n: usize| {
+        let (from, to) = ((lo - 0.5 - 1e-9).ceil().max(0.0), (hi - 0.5 + 1e-9).floor().min(n as f64 - 1.0));
+        (from <= to).then_some(from as usize..=to as usize)
+    };
+    for y in inside(top, bottom, h).into_iter().flatten() {
+        let cy = (y as f64 + 0.5).clamp(top, bottom);
+        let (mut left, mut right) = (f64::INFINITY, f64::NEG_INFINITY);
+        for (p, q) in [(a, b), (b, c), (c, a)] {
+            if p[1] != q[1] && cy >= p[1].min(q[1]) && cy <= p[1].max(q[1]) {
+                let x = p[0] + (cy - p[1]) / (q[1] - p[1]) * (q[0] - p[0]);
+                (left, right) = (left.min(x), right.max(x));
+            }
+        }
+        for x in inside(left, right, w).into_iter().flatten() {
+            let z = a[2] + across * (x as f64 + 0.5 - a[0]) + down * (cy - a[1]);
+            f(y * w + x, z.max(near).min(far));
+        }
+    }
 }
 
 /// Most extra pieces the faces are cut into for painting, over the whole view.
@@ -1001,8 +1262,9 @@ fn pieces(t: [Vec3; 3], pr: &Proj, budget: &mut usize, out: &mut Vec<[Vec3; 3]>)
     }
 }
 
-/// The shapes of the 3D view `v` of `scene`, and the faces binned for hidden lines and picking
-/// (styles with faces).
+/// The shapes of the 3D view `v` of `scene`, with the `faces` of a shaded style as they were drawn
+/// ([`faces_picture`]), and the faces binned for hidden lines and picking (styles with faces).
+#[allow(clippy::too_many_arguments)]
 fn paint(
     scene: &Scene,
     v: &View3d,
@@ -1011,6 +1273,7 @@ fn paint(
     selected: &std::collections::HashSet<Handle>,
     highlight: Color32,
     canvas: Color32,
+    faces: Option<Shape>,
 ) -> (Vec<Shape>, Option<Occluders>) {
     let bg = rgb(canvas);
     let mut out: Vec<Shape> = Vec::new();
@@ -1025,14 +1288,16 @@ fn paint(
     }
     out.push(Shape::mesh(mesh));
 
-    if v.style.fills() {
-        // Faces back to front, long ones in pieces so the order comes out right where a long
-        // thin face (a beam's web) lies beside others.
+    out.extend(faces);
+
+    if v.style == VisualStyle::XRay {
+        // See-through faces back to front, long ones in pieces so the order comes out right where
+        // a long thin face (a beam's web) lies beside others.
         let mut budget = MAX_PIECES;
         let mut cut = Vec::new();
         let mut order: Vec<(f64, usize, [Vec3; 3])> = Vec::new();
         for (i, t) in scene.tris.iter().enumerate() {
-            if !(v.style == VisualStyle::XRay || pr.faces(t.n, t.p[0])) || !t.p.iter().all(|p| pr.front(*p)) {
+            if !t.p.iter().all(|p| pr.front(*p)) {
                 continue;
             }
             cut.clear();
@@ -1047,9 +1312,7 @@ fn paint(
             let Some(tri) = scene.tris.get(i) else { continue };
             let info = scene.solids.get(tri.solid as usize);
             let base = info.map_or(Rgb(200, 200, 200), |s| display(s.color, s.aci7, bg));
-            let base = if v.style.shades() { base } else { bg };
-            let col = if v.style.shades() { shade(v.style, base, tri.n, pr) } else { Color32::from_rgb(bg.0, bg.1, bg.2) };
-            add_tri(&mut mesh, q.map(|p| pr.screen(p)), col);
+            add_tri(&mut mesh, q.map(|p| pr.screen(p)), shade(v.style, base, tri.n, pr));
             if mesh.vertices.len() > 60_000 {
                 out.push(Shape::mesh(std::mem::take(&mut mesh)));
             }
@@ -1781,6 +2044,95 @@ fn dist_to_segment(p: Pos2, a: Pos2, b: Pos2) -> f32 {
 mod tests {
     use super::*;
 
+    /// A height dimensioned on a wall that faces -X: the end of its line is at (-20, 72) in the
+    /// dimension's picture and at (10, 20, 72) in the drawing.
+    #[test]
+    fn a_dimension_on_a_wall_stands_on_the_wall() {
+        let normal = Vec3::new(-1.0, 0.0, 0.0);
+        let defpt = Vec3::new(10.0, 20.0, 72.0);
+        let at = on_plane(normal, defpt.dot(normal)).apply(Vec3::new(-20.0, 72.0, 0.0));
+        assert!((at - defpt).len() < 1e-9, "{at:?}");
+    }
+
+    /// A block on a wall that faces +X: AutoCAD keeps (80, 40, 10) in the wall's own
+    /// coordinates, and shows it at (10, 80, 40) with its front to +X and its top up.
+    #[test]
+    fn a_block_on_a_wall_stands_on_the_wall() {
+        let kind: EntityKind = serde_json::from_value(serde_json::json!({
+            "type": "insert", "block": "BOX", "insert": {"x": 80.0, "y": 40.0, "z": 10.0}, "scale": {"x": 1.0, "y": 1.0, "z": 1.0},
+            "rotation": 0.0, "attribs": [], "cols": 1, "rows": 1, "colSpacing": 0.0, "rowSpacing": 0.0
+        }))
+        .unwrap();
+        let EntityKind::Insert(ins) = kind else { panic!("an insert") };
+        let x = Vec3::new(1.0, 0.0, 0.0);
+        let at = |n: Vec3, p: Vec3| insert_matrix(&ins, n, Vec3::ZERO, 0, 0).apply(p);
+        let near = |a: Vec3, b: Vec3| (a - b).len() < 1e-9;
+        assert!(near(at(x, Vec3::ZERO), Vec3::new(10.0, 80.0, 40.0)));
+        assert!(near(at(x, Vec3::Z) - at(x, Vec3::ZERO), x), "its front faces out of the wall");
+        assert!(near(at(x, Vec3::new(0.0, 1.0, 0.0)) - at(x, Vec3::ZERO), Vec3::Z), "its top is up");
+        // On the floor nothing changes, and a normal that is no direction is the floor.
+        for level in [Vec3::Z, Vec3::ZERO, Vec3::new(f64::NAN, 0.0, 1.0)] {
+            assert!(near(at(level, Vec3::ZERO), Vec3::new(80.0, 40.0, 10.0)));
+        }
+    }
+
+    /// A mirrored block reference as the readers leave it: a normal a hair off -Z, (1e-5, 0, -1),
+    /// already turned into what it draws (the mirrored point, a negative X scale). The 3D view
+    /// mirrored it a second time (X and Z flipped) while the plan view had it right: its solid,
+    /// its edges and the plan stood up all go where the plan draws it.
+    #[test]
+    fn a_mirrored_reference_just_off_upside_down_is_where_the_plan_has_it() {
+        let mut s = draftcraft_engine::Session::new();
+        let cube = s.execute("box", &serde_json::json!({"corner1": [0, 0], "corner2": [10, 10], "height": 10})).unwrap();
+        let post = s.execute("line", &serde_json::json!({"points": [[0, 0, 0], [0, 0, 5]]})).unwrap();
+        s.execute(
+            "block",
+            &serde_json::json!({"name": "CUBE", "base": [0, 0], "handles": [cube["handle"].clone(), post["handles"][0].clone()], "keep": "delete"}),
+        )
+        .unwrap();
+        let r = s.execute("insert", &serde_json::json!({"name": "CUBE", "at": [100, 0]})).unwrap();
+        let h = Handle::parse_hex(r["handle"].as_str().unwrap()).unwrap();
+        s.doc_mut()
+            .unwrap()
+            .modify_entity(h, |e| {
+                e.common.extrusion = Vec3::new(1e-5, 0.0, -1.0);
+                if let EntityKind::Insert(ins) = &mut e.kind {
+                    ins.scale.x = -1.0;
+                }
+            })
+            .unwrap();
+        let st = s.state().unwrap();
+        let e = st.doc.space(&Space::Model).unwrap().get(h).unwrap();
+        assert!(!tilted(e.common.extrusion));
+        assert!(stood_up(&st.doc, e).is_none(), "its plan is not stood up on a plane of its own");
+        // The plan view draws it over x 90..100 and y 0..10.
+        let plan = draftcraft_doc::extent_bounds(&st.doc, e);
+        assert!((plan.min - Vec2::new(90.0, 0.0)).len() < 1e-6 && (plan.max - Vec2::new(100.0, 10.0)).len() < 1e-6, "{plan:?}");
+        let scene = Scene::build(&st.doc, (st.uid, st.revision));
+        assert_eq!(scene.solids.len(), 1);
+        let ours: Vec<Vec3> =
+            scene.tris.iter().flat_map(|t| t.p).chain(scene.segs.iter().filter(|g| g.handle == h).flat_map(|g| [g.a, g.b])).collect();
+        assert!(!scene.tris.is_empty() && ours.len() > scene.tris.len() * 3);
+        let inside = |p: &Vec3| {
+            (plan.min.x - 1e-6..=plan.max.x + 1e-6).contains(&p.x)
+                && (plan.min.y - 1e-6..=plan.max.y + 1e-6).contains(&p.y)
+                && (-1e-6..=10.0 + 1e-6).contains(&p.z)
+        };
+        assert!(ours.iter().all(inside), "{:?}", ours.iter().find(|p| !inside(p)));
+        assert!(scene.tris.iter().flat_map(|t| t.p).any(|p| (p.z - 10.0).abs() < 1e-6), "its top is up");
+        // The post at the block's base point stands up from (100, 0).
+        let post = |g: &&Seg| g.handle == h && g.solid.is_none();
+        assert!(
+            scene
+                .segs
+                .iter()
+                .filter(post)
+                .any(|g| (g.a - Vec3::new(100.0, 0.0, 0.0)).len() < 1e-6 && (g.b - Vec3::new(100.0, 0.0, 5.0)).len() < 1e-6),
+            "{:?}",
+            scene.segs.iter().filter(post).map(|g| (g.a, g.b)).collect::<Vec<_>>()
+        );
+    }
+
     #[test]
     fn a_point_inside_a_screen_triangle_gets_its_depth() {
         let s = [pos2(0.0, 0.0), pos2(10.0, 0.0), pos2(0.0, 10.0)];
@@ -2035,6 +2387,43 @@ mod tests {
         assert!(scene.segs.iter().all(|g| g.solid.is_some()), "flat segments of the block's solid");
     }
 
+    /// The 3D view drew every solid, whatever its layer, and one the plan view leaves out in white.
+    #[test]
+    fn solids_the_plan_view_does_not_show_are_not_in_the_3d_view() {
+        let mut s = draftcraft_engine::Session::new();
+        let cube = |s: &mut draftcraft_engine::Session, x: f64| {
+            let r = s.execute("box", &serde_json::json!({"corner1": [x, 0], "corner2": [x + 10.0, 10], "height": 10})).unwrap();
+            Handle::parse_hex(r["handle"].as_str().unwrap()).unwrap()
+        };
+        let [red, off, frozen, hidden, inner] = [0.0, 20.0, 40.0, 60.0, 80.0].map(|x| cube(&mut s, x));
+        s.execute("block", &serde_json::json!({"name": "CUBE", "base": [80, 0], "handles": [format!("{:X}", inner.0)], "keep": "delete"})).unwrap();
+        let mut reference = |x: f64| {
+            let r = s.execute("insert", &serde_json::json!({"name": "CUBE", "at": [x, 0]})).unwrap();
+            Handle::parse_hex(r["handle"].as_str().unwrap()).unwrap()
+        };
+        let (red_block, frozen_block) = (reference(100.0), reference(120.0));
+        let mut d = Drawing::clone(&s.state().unwrap().doc);
+        for (layer, color, objects) in [("Red", 1, [red, red_block]), ("Off", 3, [off, off]), ("Frozen", 5, [frozen, frozen_block])] {
+            d.ensure_layer(layer);
+            d.layer_mut(layer).unwrap().color = draftcraft_color::Color::Index(color);
+            for h in objects {
+                d.modify_entity(h, |e| e.common.layer = layer.into()).unwrap();
+            }
+        }
+        d.layer_mut("Off").unwrap().on = false;
+        d.layer_mut("Frozen").unwrap().frozen = true;
+        d.hidden_objects.insert(hidden);
+        let scene = Scene::build(&d, (1, 1));
+        // The red box and the block on the red layer, whose box (on layer 0) takes its colour.
+        let shown: Vec<(Handle, Rgb, bool)> = scene.solids.iter().map(|s| (s.handle, s.color, s.aci7)).collect();
+        assert_eq!(shown, [(red, Rgb(255, 0, 0), false), (red_block, Rgb(255, 0, 0), false)]);
+        // All of them back: the layers on and thawed, nothing hidden.
+        d.layer_mut("Off").unwrap().on = true;
+        d.layer_mut("Frozen").unwrap().frozen = false;
+        d.hidden_objects.clear();
+        assert_eq!(Scene::build(&d, (1, 2)).solids.len(), 6);
+    }
+
     #[test]
     fn objects_off_the_xy_plane_are_drawn_where_they_are() {
         // Handoff A12: 3D objects were drawn flattened onto Z = 0.
@@ -2088,7 +2477,9 @@ mod tests {
 
     /// The CPU painter against the 3D view's target (3D-roadmap.md, G5: 10,000 faces drawn
     /// smoothly): a grid of boxes, 6 faces each, painted in every visual style at a desktop
-    /// size, as an orbit repaints it every frame. Timings only; run it in release:
+    /// size, as an orbit repaints it every frame, then the faces' picture alone on a screen of one
+    /// and of two pixels per point, for the boxes and for spheres up to [`MAX_TRIANGLES`].
+    /// Timings only; run it in release:
     /// `cargo test --release -p draftcraft-ui-egui --features solids --lib paint_10k_faces -- --ignored --nocapture`.
     #[test]
     #[ignore]
@@ -2111,16 +2502,63 @@ mod tests {
             let v = View3d::new(Vec3::new(-1.0, 1.0, -1.0), Vec2::new(300.0, 300.0), 900.0, style).unwrap().fitted(&st.doc, 16.0 / 9.0);
             let mut best = std::time::Duration::MAX;
             let mut shapes = 0;
+            let mut buffers = PictureBuffers::default();
             for k in 0..5 {
                 // A slightly different view each time, as an orbit paints.
                 let w = v.orbited(f64::from(k) * 0.01, 0.0).unwrap();
                 let pr = Proj::new(&w, rect);
                 let t = std::time::Instant::now();
-                let (sh, _) = paint(&scene, &w, &pr, rect, &none, Color32::WHITE, Color32::BLACK);
+                if style.fills() {
+                    let size = picture_size(rect, 1.0, 8192, MAX_MOVING_PICTURE);
+                    let picture = faces_picture(&scene, &w, &pr, rect, size, Color32::BLACK, &mut buffers);
+                    assert_eq!(picture.size, [1600, 900]);
+                }
+                let (sh, _) = paint(&scene, &w, &pr, rect, &none, Color32::WHITE, Color32::BLACK, None);
                 best = best.min(t.elapsed());
                 shapes = sh.len();
             }
             println!("{style:?}: {shapes} shapes, {best:?} a frame (best of 5)");
+        }
+        let mut balls = draftcraft_engine::Session::new();
+        for i in 0..20 {
+            for j in 0..20 {
+                let (x, y) = (f64::from(i) * 15.0, f64::from(j) * 15.0);
+                balls.execute("sphere", &serde_json::json!({"center": [x, y, 5], "radius": 6})).unwrap();
+            }
+        }
+        let st_balls = balls.state().unwrap();
+        let spheres = Scene::build(&st_balls.doc, (st_balls.uid, st_balls.revision));
+        for (name, scene, doc) in [("boxes", &scene, &st.doc), ("spheres", &spheres, &st_balls.doc)] {
+            println!("{name}: {} triangles", scene.tris.len());
+            let v = View3d::new(Vec3::new(-1.0, 1.0, -1.0), Vec2::ZERO, 900.0, VisualStyle::Realistic).unwrap().fitted(doc, 16.0 / 9.0);
+            // Best of 5 pictures of `size` in an orbit, with fresh buffers each time or the same ones.
+            let time = |size: [usize; 2], keep: bool| {
+                let mut buffers = PictureBuffers::default();
+                let mut best = std::time::Duration::MAX;
+                for k in 0..5 {
+                    if !keep {
+                        buffers = PictureBuffers::default();
+                    }
+                    let w = v.orbited(f64::from(k) * 0.01, 0.0).unwrap();
+                    let pr = Proj::new(&w, rect);
+                    let t = std::time::Instant::now();
+                    let picture = faces_picture(scene, &w, &pr, rect, size, Color32::BLACK, &mut buffers);
+                    best = best.min(t.elapsed());
+                    drop(picture);
+                }
+                best
+            };
+            for density in [1.0f32, 2.0] {
+                let before = picture_size(rect, density, 16_384, 16_000_000);
+                let still = picture_size(rect, density, 16_384, MAX_PICTURE);
+                let moving = picture_size(rect, density.min(1.0), 16_384, MAX_MOVING_PICTURE);
+                println!(
+                    "  {density} px/pt: before {before:?} fresh buffers {:?}; still {still:?} {:?}; moving {moving:?} {:?}",
+                    time(before, false),
+                    time(still, true),
+                    time(moving, true)
+                );
+            }
         }
     }
 
@@ -2186,7 +2624,7 @@ mod tests {
         let v = View3d::new(Vec3::new(-1.0, 1.0, -1.0), Vec2::new(0.0, 5.0), 40.0, VisualStyle::Conceptual).unwrap();
         let pr = Proj::new(&v, rect);
         let none = std::collections::HashSet::new();
-        let key = PaintKey { scene: scene.key, view: v, rect, selection: selection_key(&none), bg: Color32::BLACK };
+        let key = PaintKey { scene: scene.key, view: v, rect, density: 1.0, selection: selection_key(&none), bg: Color32::BLACK };
         let ctx = egui::Context::default();
         let a = painted(&ctx, &scene, &key, &pr, &none, Color32::WHITE);
         let b = painted(&ctx, &scene, &key, &pr, &none, Color32::WHITE);
@@ -2211,7 +2649,7 @@ mod tests {
         let v = v.fitted(&st.doc, 1476.0 / 691.0);
         let pr = Proj::new(&v, rect);
         let none = std::collections::HashSet::new();
-        let key = PaintKey { scene: scene.key, view: v, rect, selection: selection_key(&none), bg: Color32::BLACK };
+        let key = PaintKey { scene: scene.key, view: v, rect, density: 1.0, selection: selection_key(&none), bg: Color32::BLACK };
         let ctx = egui::Context::default();
         let painted = painted(&ctx, &scene, &key, &pr, &none, Color32::WHITE);
         let occ = painted.occ.as_deref();
@@ -2262,7 +2700,7 @@ mod tests {
         let v = v.fitted(&st.doc, 1476.0 / 691.0);
         let pr = Proj::new(&v, rect);
         let none = std::collections::HashSet::new();
-        let key = PaintKey { scene: scene.key, view: v, rect, selection: selection_key(&none), bg: Color32::BLACK };
+        let key = PaintKey { scene: scene.key, view: v, rect, density: 1.0, selection: selection_key(&none), bg: Color32::BLACK };
         let painted = painted(&egui::Context::default(), &scene, &key, &pr, &none, Color32::WHITE);
         let occ = painted.occ.as_deref();
         let on = mode3d::DEFAULT & !mode3d::OFF;
@@ -2283,6 +2721,129 @@ mod tests {
         assert!((corner.p - Vec3::new(0.0, 60.0, 20.0)).len() < 1e-6, "{:?}", corner.p);
         let top = at(Vec3::new(75.0, 30.0, 35.0)).unwrap_or_else(|| panic!("the boss's top, of {n} snaps"));
         assert!((top.p - Vec3::new(75.0, 30.0, 35.0)).len() < 1e-6, "{:?}", top.p);
+    }
+
+    /// A wide plate with bars just under it: filled back to front by the faces' middles, the bars
+    /// came out in specks all over the plate.
+    #[test]
+    fn a_solid_behind_another_does_not_show_through_it() {
+        let mut s = draftcraft_engine::Session::new();
+        s.execute("box", &serde_json::json!({"corner1": [0, 0], "corner2": [204, 240], "height": 4})).unwrap();
+        for i in 0..12 {
+            let y = f64::from(i) * 20.0 + 8.0;
+            let bar = s.execute("box", &serde_json::json!({"corner1": [4, y], "corner2": [190, y + 4.0], "height": 6})).unwrap();
+            s.execute("3dmove", &serde_json::json!({"handles": [bar["handle"].clone()], "from": [0, 0, 0], "to": [0, 0, -7]})).unwrap();
+        }
+        let st = s.state().unwrap();
+        let mut scene = Scene::build(&st.doc, (st.uid, st.revision));
+        assert_eq!(scene.solids.len(), 13);
+        for (i, solid) in scene.solids.iter_mut().enumerate() {
+            (solid.color, solid.aci7) = (if i == 0 { Rgb(0, 255, 0) } else { Rgb(255, 0, 0) }, false);
+        }
+        let rect = Rect::from_min_size(pos2(0.0, 0.0), egui::vec2(1400.0, 800.0));
+        // How many pixels show the plate (green) and the bars (red).
+        let count = |dir: Vec3, perspective: bool| {
+            let v = View3d::new(dir, Vec2::ZERO, 100.0, VisualStyle::Realistic).unwrap();
+            let v = View3d { perspective, ..v }.fitted(&st.doc, 1400.0 / 800.0);
+            let size = picture_size(rect, 1.0, 8192, MAX_PICTURE);
+            let p = faces_picture(&scene, &v, &Proj::new(&v, rect), rect, size, Color32::BLACK, &mut PictureBuffers::default());
+            let of = |f: fn(&Color32) -> bool| p.pixels.iter().filter(|c| f(c)).count();
+            (of(|c| c.g() > 0), of(|c| c.r() > 0))
+        };
+        for perspective in [false, true] {
+            for (x, y) in [(-1.0, 1.0), (1.0, 1.0), (1.0, -1.0), (-1.0, -1.0), (-0.3, 1.0)] {
+                let (plate, bars) = count(Vec3::new(x, y, -1.0), perspective);
+                // From above, the plate covers them but for what stands out past its near edge.
+                assert!(plate > 100_000, "{plate}");
+                assert!(bars < 50 + plate / 200, "{bars} pixels of bars through {plate} of plate, from {x}, {y}");
+            }
+            // From below they are in front of it.
+            let (plate, bars) = count(Vec3::new(-1.0, 1.0, 1.0), perspective);
+            assert!(bars > 10_000 && plate > 10_000, "{bars} {plate}");
+        }
+    }
+
+    #[test]
+    fn a_triangle_covers_the_pixels_whose_centres_it_holds_once_each() {
+        // Two triangles of a square from (1, 1) to (5, 4), sharing its diagonal.
+        let (a, b, c, d) = ([1.0, 1.0, 0.0], [5.0, 1.0, 4.0], [5.0, 4.0, 4.0], [1.0, 4.0, 0.0]);
+        let mut seen = vec![None; 48];
+        for t in [[a, b, c], [a, c, d]] {
+            each_pixel(&t, [8, 6], |i, z| seen[i] = Some(z));
+        }
+        for (i, z) in seen.iter().enumerate() {
+            let (x, y) = (i % 8, i / 8);
+            let inside = (1..5).contains(&x) && (1..4).contains(&y);
+            assert_eq!(z.is_some(), inside, "{x} {y}");
+            if let Some(z) = z {
+                assert!((z - (x as f64 + 0.5 - 1.0)).abs() < 1e-9, "{x} {y}: {z}");
+            }
+        }
+        // Partly or wholly off the picture, flat, or no numbers at all: no pixel outside it.
+        for t in [
+            [[-1e9, -1e9, 0.0], [1e9, -1e9, 0.0], [0.0, 1e9, 1.0]],
+            [[20.0, 20.0, 0.0], [30.0, 20.0, 0.0], [20.0, 30.0, 0.0]],
+            [[1.0, 1.0, 0.0], [3.0, 3.0, 0.0], [5.0, 5.0, 0.0]],
+            [[f64::NAN, 1.0, 0.0], [3.0, f64::INFINITY, 0.0], [5.0, 5.0, f64::NAN]],
+        ] {
+            each_pixel(&t, [8, 6], |i, z| assert!(i < 48 && z.is_finite()));
+        }
+        assert_eq!(picture_size(Rect::from_min_size(pos2(0.0, 0.0), egui::vec2(1000.0, 500.0)), 1.5, 8192, MAX_PICTURE), [1500, 750]);
+        assert_eq!(picture_size(Rect::from_min_size(pos2(0.0, 0.0), egui::vec2(9000.0, 10.0)), 1.0, 4096, MAX_PICTURE), [4096, 10]);
+        for cap in [MAX_PICTURE, MAX_MOVING_PICTURE] {
+            let [w, h] = picture_size(Rect::from_min_size(pos2(0.0, 0.0), egui::vec2(9000.0, 9000.0)), 2.0, 1 << 20, cap);
+            assert!(w * h <= cap && w * h > cap * 9 / 10, "{w} {h}");
+        }
+    }
+
+    /// The faces' picture was drawn on the CPU at the screen's own pixels on every frame of an
+    /// orbit, in fresh buffers each time. While the view moves it now has at most one pixel per
+    /// point, drawn over the pixels of the one before; once the view has been still for a moment
+    /// it is drawn again at the screen's pixels and the buffers go. A drawing without faces draws
+    /// no picture.
+    #[test]
+    fn a_moving_view_draws_its_faces_coarser_until_it_stops() {
+        let mut s = draftcraft_engine::Session::new();
+        s.execute("box", &serde_json::json!({"corner1": [0, 0], "corner2": [10, 10], "height": 10})).unwrap();
+        let st = s.state().unwrap();
+        let scene = Scene::build(&st.doc, (st.uid, st.revision));
+        let rect = Rect::from_min_size(pos2(0.0, 0.0), egui::vec2(800.0, 600.0));
+        let v = View3d::new(Vec3::new(-1.0, 1.0, -1.0), Vec2::new(0.0, 5.0), 40.0, VisualStyle::Conceptual).unwrap();
+        let none = std::collections::HashSet::new();
+        let ctx = egui::Context::default();
+        let id = egui::Id::unique("a moving view");
+        // One frame at `time` seconds, on a screen of two pixels per point: the size of the faces'
+        // picture and where its pixels are.
+        let frame = |scene: &Scene, time: f64, v: View3d| {
+            let key = PaintKey { scene: scene.key, view: v, rect, density: 2.0, selection: selection_key(&none), bg: Color32::BLACK };
+            let mut size = None;
+            ctx.run_pass(egui::RawInput { time: Some(time), ..Default::default() }, |ctx| {
+                let p = painted_in(ctx, id, scene, &key, &Proj::new(&v, rect), &none, Color32::WHITE);
+                size = p.faces.as_ref().map(TextureHandle::size);
+            })
+            .drop_without_applying_deltas();
+            let pixels =
+                ctx.data_mut(|d| d.get_temp_mut_or_default::<PictureBuffers>(id.with("faces")).last.as_ref().map(|l| l.pixels.as_ptr() as usize));
+            (size, pixels)
+        };
+        let (full, rough) = (Some([1600, 1200]), Some([800, 600]));
+        assert_eq!(frame(&scene, 0.0, v), (full, None), "a still view keeps no buffers");
+        let (o1, o2) = (v.orbited(5.0, 0.0).unwrap(), v.orbited(10.0, 0.0).unwrap());
+        let (size, first) = frame(&scene, 0.02, o1);
+        assert_eq!(size, rough, "orbiting");
+        let (size, second) = frame(&scene, 0.04, o2);
+        assert_eq!(size, rough, "orbiting on");
+        assert!(first.is_some() && first == second, "the picture before's pixels are drawn over");
+        assert_eq!(frame(&scene, 0.1, o2), (rough, second), "just stopped");
+        assert_eq!(frame(&scene, 0.04 + SETTLE + 0.01, o2), (full, None), "stopped a moment");
+        assert_eq!(frame(&scene, 1.0, o2), (full, None));
+        // Nothing with faces: no picture, and its buffers go.
+        let mut s = draftcraft_engine::Session::new();
+        s.execute("line", &serde_json::json!({"points": [[0, 0], [10, 10]]})).unwrap();
+        let st = s.state().unwrap();
+        let flat = Scene::build(&st.doc, (st.uid, st.revision));
+        assert!(flat.tris.is_empty());
+        assert_eq!(frame(&flat, 2.0, o2), (None, None));
     }
 
     #[test]

@@ -826,6 +826,14 @@ fn raster(cx: &Cx<'_>, r: &Rec<'_>) -> Option<ObjectWriter> {
     if clip.len() < 2 {
         clip = vec![[-0.5, -0.5], [size[0] - 0.5, size[1] - 0.5]];
     }
+    // A wipeout's polygon is stored open, as AutoCAD stores it in a DWG (its DXF repeats the
+    // first vertex at the end, as the DXF writer does). A polygon whose last corner lies on its
+    // first one as well (a grip dragged there) keeps the closing vertex, so that the reader, which
+    // closes only an open polygon, gives back every corner.
+    let n = clip.len();
+    if r.kind == "WIPEOUT" && n >= 4 && clip.first() == clip.last() && clip.first() != clip.get(n - 2) {
+        clip.pop();
+    }
     let rectangle = clip.len() == 2;
     w.bs(if rectangle { 1 } else { 2 });
     if !rectangle {
