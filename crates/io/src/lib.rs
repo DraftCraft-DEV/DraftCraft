@@ -30,6 +30,7 @@ pub mod roundtrip;
 pub mod svg;
 mod svg_read;
 mod text_marks;
+mod xrecords;
 
 /// Multilines and their styles (MLINE, MLINESTYLE).
 mod dxf_mline;
@@ -120,6 +121,7 @@ pub fn read_dwg_with(bytes: &[u8], reader: DwgReader) -> Result<Drawing> {
     match reader {
         DwgReader::Direct => {
             let (mut d, unread) = dwg::read(bytes)?;
+            xrecords::lift(&mut d);
             d.read_notes.extend(unread.note());
             Ok(d)
         }
@@ -129,6 +131,7 @@ pub fn read_dwg_with(bytes: &[u8], reader: DwgReader) -> Result<Drawing> {
                 return Err(IoError::Format(format!("DWG: the file is larger than the {} MB DraftCraft opens", limit >> 20)));
             }
             let (mut d, cov) = dwg_read::read(bytes)?;
+            xrecords::lift(&mut d);
             if !cov.is_whole() {
                 d.read_notes.push(format!("DWG: left out of the drawing: {}", cov.summary()));
             }

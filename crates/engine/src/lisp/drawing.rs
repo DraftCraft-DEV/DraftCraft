@@ -522,7 +522,9 @@ pub fn entmod(ctx: &mut Ctx<'_>, a: Vec<Value>) -> Result<Flow, LispError> {
     d.ensure_layer(&common.layer);
     let ok = d
         .modify_entity(h, |e| {
-            e.common = common;
+            // An entity list has no extension records: the object keeps its own.
+            let xrecords = std::mem::take(&mut e.common.xrecords);
+            e.common = draftcraft_doc::Common { xrecords, ..common };
             e.kind = kind;
         })
         .is_ok();
