@@ -796,7 +796,8 @@ pub struct PageSetup {
     pub plot_area: String,
     /// Plot window corners `[x1, y1, x2, y2]` (DXF plot layout groups 48, 49, 140, 141), in the
     /// layout's paper units; used when `plot_area` is "window", and for "display" the rectangle
-    /// shown when the page setup was made.
+    /// shown when the page setup was made (written to the file only: a Display plot plots what
+    /// the layout shows when it is plotted, as AutoCAD does).
     pub plot_window: [f64; 4],
     pub scale_to_fit: bool,
     /// Paper units per drawing unit.

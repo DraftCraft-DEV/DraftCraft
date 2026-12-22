@@ -249,7 +249,20 @@ fn plot_goes_through_the_hook() {
     // A layout plots a window in paper units, its extents or the display; one sheet at a time.
     let text = opts(s.execute("plot", &json!({"layout": "Layout1", "plotArea": "window", "window": [[1, 2], [5, 6]]})).unwrap());
     assert!(text.contains(r#""plotArea":"window""#) && text.contains(r#""window":[[1.0,2.0],[5.0,6.0]]"#), "{text}");
-    assert!(opts(s.execute("plot", &json!({"layout": "Layout1", "plotArea": "display"})).unwrap()).contains(r#""window":"#));
+    let display = opts(s.execute("plot", &json!({"layout": "Layout1", "plotArea": "display"})).unwrap());
+    assert!(display.contains(r#""window":"#), "{display}");
+    // A page setup's Display plots what the layout shows now, never the corners it keeps (a file
+    // from AutoCAD has a stale window or zeros there).
+    for stale in [[1000.0, 1000.0, 1001.0, 1001.0], [0.0; 4]] {
+        let page = &mut s.doc_mut().unwrap().layouts.iter_mut().find(|l| l.name == "Layout1").unwrap().page;
+        page.plot_area = "display".into();
+        page.plot_window = stale;
+        let text = opts(s.execute("plot", &json!({"layout": "Layout1"})).unwrap());
+        let shown = |t: &str| t.split(r#""window":"#).nth(1).map(|w| w.split(']').take(2).collect::<Vec<_>>().join("]"));
+        assert!(text.contains(r#""plotArea":"display""#) && shown(&text) == shown(&display), "{stale:?}: {text}");
+        let plain = opts(s.execute("plot", &json!({"layout": "Layout1", "fit": false})).unwrap());
+        assert!(!plain.contains(r#""window":"#), "an explicit plain plot stays the sheet: {plain}");
+    }
     let text = opts(s.execute("plot", &json!({"layout": "Layout1", "plotArea": "extents", "center": false, "offset": [3, 4]})).unwrap());
     assert!(text.contains(r#""plotArea":"extents""#) && text.contains(r#""offset":[3,4]"#), "{text}");
     assert!(s.execute("plot", &json!({"layout": "Layout1", "plotArea": "limits"})).is_err(), "a layout has no limits to plot");

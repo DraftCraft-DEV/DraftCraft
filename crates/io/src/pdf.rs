@@ -552,16 +552,23 @@ pub(crate) fn with_saved_setup(d: &Drawing, space: &Space, o: &PdfOptions) -> Pd
         return o;
     }
     let mut page = page.clone();
-    match o.plot_area.clone() {
+    // The display: the options' window with a "display" plot area of their own (what the layout
+    // shows in the session plotting it), else the layout's saved paper view. Never the corners
+    // the page setup keeps for it, which in a file from AutoCAD are a stale window or zeros.
+    let display = match o.plot_area.clone() {
         Some(area) => {
             page.plot_area = area;
             page.plot_window = o.window.map_or([0.0; 4], |w| [w.min.x, w.min.y, w.max.x, w.max.y]);
+            o.window
         }
         // Without a plot area of its own, a layout plots its saved one, not a window in the
         // options.
-        None => o.window = None,
-    }
-    let saved = paper::saved_plot(&page);
+        None => {
+            o.window = None;
+            space.layout().and_then(|n| paper::layout_view_rect(d, n))
+        }
+    };
+    let saved = paper::saved_plot_showing(&page, display);
     o.window = saved.window;
     o.extents = saved.extents;
     // An explicit scale beats a saved scale to fit (the scale is ignored while fitting).

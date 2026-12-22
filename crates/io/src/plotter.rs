@@ -412,6 +412,39 @@ mod tests {
         assert!(!inked(&sheet, 140.0, 160.0, 105.0), "nothing at the centre");
     }
 
+    /// A Display plot area read from a file (DXF and DWG, as AutoCAD saves it) keeps a stale
+    /// window, or zeros, in the plot window corners: it plots the layout's saved paper view, else
+    /// the sheet, never those corners.
+    #[test]
+    fn a_display_from_a_file_plots_the_saved_view_or_the_sheet_not_the_stored_corners() {
+        let sp = Space::Paper("L1".into());
+        for corners in [[0.0, 0.0, 100.0, 60.0], [0.0; 4]] {
+            let mut d = layout_drawing(false);
+            let page = &mut d.layouts.iter_mut().find(|l| l.name == "L1").unwrap().page;
+            page.plot_area = "display".into();
+            page.plot_window = corners;
+            let back = crate::read(crate::write_dxf(&d).as_bytes(), "display.dxf").unwrap();
+            assert_eq!(back.layouts.iter().find(|l| l.name == "L1").unwrap().page.plot_area, "display");
+            let o = pdf::with_saved_setup(&back, &sp, &PdfOptions::from_json(&json!({})));
+            assert!(o.window.is_none() && !o.extents, "{corners:?}: no display known, the sheet: {:?}", o.window);
+            let mut sheet = back.clone();
+            sheet.layouts.iter_mut().find(|l| l.name == "L1").unwrap().page.plot_area = "layout".into();
+            let want = plot(&sheet, &sp, &serde_json::from_str(LAYOUT_PNG).unwrap()).unwrap();
+            assert!(plot(&back, &sp, &serde_json::from_str(LAYOUT_PNG).unwrap()).unwrap() == want, "{corners:?}: plotted as the sheet");
+        }
+        // With a saved paper view, that view is the display (the sheet's proportions).
+        let mut d = layout_drawing(false);
+        let l = d.layouts.iter_mut().find(|l| l.name == "L1").unwrap();
+        l.page.plot_area = "display".into();
+        l.view = Some((Vec2::new(50.0, 30.0), 60.0));
+        let o = pdf::with_saved_setup(&d, &sp, &PdfOptions::from_json(&json!({})));
+        let w = o.window.unwrap();
+        assert!(w.center().dist(Vec2::new(50.0, 30.0)) < 1e-9 && (w.height() - 60.0).abs() < 1e-9, "{w:?}");
+        // A display given with the plot (the session's view) beats the saved view.
+        let given = json!({"plotArea": "display", "window": [[0, 0], [10, 10]]});
+        assert_eq!(pdf::with_saved_setup(&d, &sp, &PdfOptions::from_json(&given)).window, Some(Bounds2::new(Vec2::ZERO, Vec2::new(10.0, 10.0))));
+    }
+
     /// A layout with `window`/`scale` saved (any values, hostile ones included).
     fn saved_drawing(window: [f64; 4], scale: f64, fit: bool) -> Drawing {
         let mut d = layout_drawing(fit);

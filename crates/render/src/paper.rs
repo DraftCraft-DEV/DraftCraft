@@ -220,8 +220,9 @@ mod tests {
 /// centring or the plot offset.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct SavedPlot {
-    /// The saved plot window, when the plot area is "window" (or "display", whose rectangle is
-    /// kept in the same corners) and its corners are a real box. Paper units on a layout.
+    /// The plot window, when the plot area is "window" and its corners are a real box, or when
+    /// it is "display" and the caller knows what the layout shows ([`saved_plot_showing`]).
+    /// Paper units on a layout.
     pub window: Option<Bounds2>,
     /// The plot area is "extents": the extents are placed on the printable area like a window.
     pub extents: bool,
@@ -246,17 +247,44 @@ impl SavedPlot {
 
 /// The saved plot settings of `page`. A layout plotted over its whole sheet ("layout" plot area)
 /// has nothing to fit, so scale to fit only counts for a window, the display or the extents.
+///
+/// The "display" plot area plots what the layout shows when it is plotted, as AutoCAD does, not
+/// the corners in the page setup: a file from AutoCAD keeps there whatever window was last
+/// picked, or zeros. Here the display is not known, so it plots the sheet; a caller that knows
+/// what the layout shows asks [`saved_plot_showing`].
 pub fn saved_plot(page: &PageSetup) -> SavedPlot {
+    saved_plot_showing(page, None)
+}
+
+/// [`saved_plot`], with `display` the rectangle the layout shows now (paper units), plotted when
+/// the plot area is "display". Without one, or with one that is not a box, a "display" plot
+/// area plots the sheet.
+pub fn saved_plot_showing(page: &PageSetup, display: Option<Bounds2>) -> SavedPlot {
     let [x1, y1, x2, y2] = page.plot_window;
     let area = page.plot_area.to_ascii_lowercase();
-    let boxed = area == "window" || area == "display";
-    let window = (boxed && [x1, y1, x2, y2].iter().all(|v| v.is_finite()))
-        .then(|| Bounds2::new(Vec2::new(x1, y1), Vec2::new(x2, y2)))
-        .filter(|w| w.width() > 0.0 && w.height() > 0.0);
+    let window = match area.as_str() {
+        "window" => [x1, y1, x2, y2].iter().all(|v| v.is_finite()).then(|| Bounds2::new(Vec2::new(x1, y1), Vec2::new(x2, y2))),
+        "display" => display.filter(|w| w.min.is_finite() && w.max.is_finite()),
+        _ => None,
+    }
+    .filter(|w| w.width() > 0.0 && w.height() > 0.0);
     let extents = area == "extents";
     let fit = page.scale_to_fit && (window.is_some() || extents);
     let scale = Some(page.scale).filter(|s| !page.scale_to_fit && s.is_finite() && *s > 0.0 && (*s - 1.0).abs() > 1e-9);
     SavedPlot { window, extents, fit, scale, center: page.center, offset_mm: sane_offset(page.plot_offset_mm) }
+}
+
+/// What the layout `layout` shows, from its saved paper-space view (centre and height) with the
+/// sheet's proportions: the "display" a plot without a session's view plots. `None` when the
+/// layout has no saved view (a file from AutoCAD), or it is not a box.
+pub fn layout_view_rect(d: &Drawing, layout: &str) -> Option<Bounds2> {
+    let l = d.layouts.iter().find(|l| l.name == layout).or_else(|| d.layout(layout))?;
+    let (center, height) = l.view?;
+    let size = sheet_for(d, &l.name, &l.page).size;
+    let aspect = size.x / size.y;
+    let half = Vec2::new(height * aspect / 2.0, height / 2.0);
+    let r = Bounds2 { min: center - half, max: center + half };
+    (aspect.is_finite() && aspect > 0.0 && r.min.is_finite() && r.max.is_finite() && r.width() > 0.0 && r.height() > 0.0).then_some(r)
 }
 
 /// A plot offset in millimetres with values that are not finite or past
@@ -367,12 +395,16 @@ mod saved_plot_tests {
     fn every_area_but_layout_is_placed() {
         let w = Bounds2::new(Vec2::new(10.0, 20.0), Vec2::new(110.0, 70.0));
         assert_eq!(saved_plot(&page("window")).window, Some(w));
-        assert_eq!(saved_plot(&page("Display")).window, Some(w), "the display rectangle is kept in the window corners");
         let ext = saved_plot(&page("extents"));
         assert!(ext.extents && ext.window.is_none() && ext.fit && ext.center);
-        for area in ["window", "display", "extents"] {
+        for area in ["window", "extents"] {
             assert!(saved_plot(&page(area)).placed(), "{area}");
         }
+        // The display is what the layout shows when it is plotted, given by the caller.
+        let shown = Bounds2::new(Vec2::new(-5.0, 0.0), Vec2::new(300.0, 200.0));
+        let display = saved_plot_showing(&page("Display"), Some(shown));
+        assert!(display.placed() && display.window == Some(shown), "{display:?}");
+        assert_eq!(saved_plot_showing(&page("window"), Some(shown)).window, Some(w), "a window plots its own corners");
         let sheet = saved_plot(&page("layout"));
         assert!(!sheet.placed() && !sheet.fit, "a layout plot prints the sheet where it is");
         // Hostile offsets read as none.
@@ -380,6 +412,46 @@ mod saved_plot_tests {
         assert_eq!(saved_plot(&p).offset_mm, [0.0, 0.0]);
         let p = PageSetup { plot_offset_mm: [12.5, -3.0], ..page("extents") };
         assert_eq!(saved_plot(&p).offset_mm, [12.5, -3.0]);
+    }
+
+    /// The corners a page setup keeps for "display" are not what the layout shows: a file from
+    /// AutoCAD keeps the last window picked there, or zeros. Without the display, the sheet.
+    #[test]
+    fn the_display_is_never_read_from_the_stored_corners() {
+        for corners in [[10.0, 20.0, 110.0, 70.0], [0.0; 4], [f64::NAN, 0.0, 1.0, f64::INFINITY]] {
+            let p = PageSetup { plot_window: corners, ..page("display") };
+            let saved = saved_plot(&p);
+            assert!(saved.window.is_none() && !saved.placed() && !saved.fit, "{corners:?}: {saved:?}");
+        }
+        let flat = Bounds2::new(Vec2::new(0.0, 0.0), Vec2::new(10.0, 0.0));
+        let nan = Bounds2 { min: Vec2::new(f64::NAN, 0.0), max: Vec2::new(1.0, 1.0) };
+        for shown in [flat, nan] {
+            assert!(saved_plot_showing(&page("display"), Some(shown)).window.is_none(), "{shown:?}");
+        }
+    }
+
+    /// A layout's saved paper view is its display, with the sheet's proportions; none without one.
+    #[test]
+    fn a_layouts_saved_view_is_its_display() {
+        let mut d = Drawing::new_metric();
+        let mut l = draftcraft_doc::Layout::new("L", 1);
+        l.page = PageSetup { width_mm: 210.0, height_mm: 297.0, margins_mm: [0.0; 4], landscape: true, ..PageSetup::default() };
+        d.layouts.push(l);
+        assert_eq!(layout_view_rect(&d, "L"), None, "no saved view");
+        assert_eq!(layout_view_rect(&d, "Nope"), None);
+        let set = |d: &mut Drawing, v: (Vec2, f64)| {
+            if let Some(l) = d.layouts.iter_mut().find(|l| l.name == "L") {
+                l.view = Some(v);
+            }
+        };
+        set(&mut d, (Vec2::new(100.0, 50.0), 42.0));
+        let r = layout_view_rect(&d, "L").unwrap_or(Bounds2::EMPTY);
+        assert!((r.height() - 42.0).abs() < 1e-9, "{r:?}");
+        assert!((r.width() - 42.0 * 297.0 / 210.0).abs() < 1e-9 && r.center().dist(Vec2::new(100.0, 50.0)) < 1e-9, "{r:?}");
+        for hostile in [(Vec2::new(f64::NAN, 0.0), 10.0), (Vec2::ZERO, 0.0), (Vec2::ZERO, f64::INFINITY), (Vec2::ZERO, -3.0)] {
+            set(&mut d, hostile);
+            assert_eq!(layout_view_rect(&d, "L"), None, "{hostile:?}");
+        }
     }
 
     /// Centred, the box's centre goes to the printable area's centre; not centred, its corner

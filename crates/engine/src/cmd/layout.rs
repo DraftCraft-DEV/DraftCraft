@@ -78,7 +78,7 @@ pub fn specs() -> Vec<CommandSpec> {
         CommandSpec::new("pagesetup", "Page Setup Manager...", run_pagesetup)
             .menu(&["File", "Page Setup Manager..."])
             .params(
-                "{layout?: current, device?: plotter name (PLOTTERMANAGER) | \"None\", paper?: the device's paper | \"A4\"|\"A3\"|\"Letter\"|\"ANSI B\"|…, width?, height? (mm), landscape?, margins?: [l,b,r,t] mm, lineweights?, plotArea?: layout|extents|display|window (display keeps what the layout shows now), window?: [[x1,y1],[x2,y2]] paper units (alone: plot area window), scale?, scaleToFit?, center?: bool (every plot area but layout), offset?: [x,y] mm from the printable corner when not centred, plotStyleTable?: \"monochrome.ctb\"|\"grayscale.ctb\"|\"default.ctb\"|\"None\"|…, displayPlotStyles?: bool, plotTransparency?: bool}",
+                "{layout?: current, device?: plotter name (PLOTTERMANAGER) | \"None\", paper?: the device's paper | \"A4\"|\"A3\"|\"Letter\"|\"ANSI B\"|…, width?, height? (mm), landscape?, margins?: [l,b,r,t] mm, lineweights?, plotArea?: layout|extents|display|window (display: what the layout shows when it is plotted), window?: [[x1,y1],[x2,y2]] paper units (alone: plot area window), scale?, scaleToFit?, center?: bool (every plot area but layout), offset?: [x,y] mm from the printable corner when not centred, plotStyleTable?: \"monochrome.ctb\"|\"grayscale.ctb\"|\"default.ctb\"|\"None\"|…, displayPlotStyles?: bool, plotTransparency?: bool}",
             ),
         CommandSpec::new("plot", "Print...", |s, p| run_plot(s, &super::plotters::plot_options(s, p, "plot")?, "plot"))
             .menu(&["File", "Print..."])
@@ -740,7 +740,7 @@ fn run_pagesetup(s: &mut Session, p: &Value) -> Result<Value> {
             return Err(bad(cmd, "`plotArea` must be layout, extents, display or window"));
         }
         match v.as_str() {
-            // What the layout shows now is the display it plots.
+            // What the layout shows now, kept for the file; a plot takes the display it shows then.
             "display" => {
                 let r = display_rect(s, &Space::Paper(name.clone()))?;
                 page.plot_window = [r.min.x, r.min.y, r.max.x, r.max.y];
@@ -827,6 +827,17 @@ fn run_plot(s: &mut Session, p: &Value, cmd: &str) -> Result<Value> {
     if sheets.is_some() && layout_area.is_some() {
         return Err(bad(cmd, "a layout's `plotArea` applies to one sheet: leave out `layouts`, or plot each layout's page setup"));
     }
+    // A layout whose page setup plots the display plots what it shows now, as AutoCAD does, not
+    // the corners the page setup keeps (a file from AutoCAD has a stale window or zeros there).
+    // An explicit `fit: false` without a `scale` still asks for the plain sheet.
+    let plain = p.get("fit").and_then(Value::as_bool) == Some(false) && p.get("scale").is_none();
+    let display_now = match space.layout() {
+        Some(n) if sheets.is_none() && !plain && str_param(p, "plotArea").is_none() => {
+            let saved_display = s.doc()?.layout(n).is_some_and(|l| l.page.plot_area.eq_ignore_ascii_case("display"));
+            if saved_display { Some(display_rect(s, &space)?) } else { None }
+        }
+        _ => None,
+    };
     // Refresh underlay rasters to a resolution suited to this plot (PNG) before building.
     // Use the resolved options where available (resolution, page) to estimate px-per-unit.
     {
@@ -866,7 +877,7 @@ fn run_plot(s: &mut Session, p: &Value, cmd: &str) -> Result<Value> {
         }
         // Saved applies unless fit/scale are given explicitly (like preview).
         let saved = if space.is_paper() && p.get("fit").is_none() && p.get("scale").is_none() {
-            draftcraft_render::paper::saved_plot(&page)
+            draftcraft_render::paper::saved_plot_showing(&page, window.or(display_now))
         } else {
             Default::default()
         };
@@ -922,6 +933,10 @@ fn run_plot(s: &mut Session, p: &Value, cmd: &str) -> Result<Value> {
             o.insert("scale".into(), json!(k));
         }
         if let Some(w) = window {
+            o.insert("window".into(), json!([[w.min.x, w.min.y], [w.max.x, w.max.y]]));
+        } else if let Some(w) = display_now {
+            // The page setup's display, as the layout shows it now.
+            o.insert("plotArea".into(), json!("display"));
             o.insert("window".into(), json!([[w.min.x, w.min.y], [w.max.x, w.max.y]]));
         }
         // Several sheets plot each layout's own page setup (and Model the `window` above).
@@ -1013,7 +1028,7 @@ fn offset_mm(v: &Value) -> Option<[f64; 2]> {
 
 /// The rectangle `space` shows now (its "Display" plot area): the view of that space in this
 /// session, else a layout's saved paper view, else its sheet.
-fn display_rect(s: &Session, space: &Space) -> Result<Bounds2> {
+pub(super) fn display_rect(s: &Session, space: &Space) -> Result<Bounds2> {
     let st = s.state()?;
     let saved = match space {
         Space::Paper(n) => s.doc()?.layout(n).and_then(|l| l.view).map(|(center, height)| crate::View { center, height, twist: 0.0 }),

@@ -481,15 +481,21 @@ fn run_preview(s: &mut Session, p: &Value) -> Result<Value> {
     // A layout's saved page setup (plot window, scale to fit, scale, centring) applies unless the call says otherwise (#2493).
     // An explicit `fit: false` without a `scale` asks for the plain 1:1 plot.
     // A `plotArea` (with its `window`, paper units) replaces a layout's saved one, as in PLOT.
+    // The Display plot area shows what the layout shows now, never the corners a page setup keeps
+    // for it (a file from AutoCAD has a stale window or zeros there).
+    let mut display = None;
     if space.is_paper()
         && let Some(area) = str_param(p, "plotArea")
     {
         let w = super::layout::plot_window(s, p, "preview", &space)?;
         page.plot_area = area.to_ascii_lowercase();
         page.plot_window = w.map_or([0.0; 4], |w| [w.min.x, w.min.y, w.max.x, w.max.y]);
+        display = w;
+    } else if space.is_paper() && page.plot_area.eq_ignore_ascii_case("display") {
+        display = Some(super::layout::display_rect(s, &space)?);
     }
     let plain = p.get("fit").and_then(Value::as_bool) == Some(false) && p.get("scale").is_none() && p.get("plotArea").is_none();
-    let saved = if space.is_paper() && !plain { draftcraft_render::paper::saved_plot(&page) } else { Default::default() };
+    let saved = if space.is_paper() && !plain { draftcraft_render::paper::saved_plot_showing(&page, display) } else { Default::default() };
     // Centring and the offset: the call's, else the page setup's (model space: centred).
     let center = p.get("center").and_then(Value::as_bool).unwrap_or(space == Space::Model || saved.center);
     let offset = p
@@ -1041,6 +1047,24 @@ mod tests {
         assert_ne!(centred, offset, "the offset moves the plot");
         let back = png(&mut s, json!({ "layout": "Layout1", "width": 400, "center": true }));
         assert_eq!(centred, back, "`center` in the call beats the page setup's");
+    }
+
+    /// A page setup's Display previews what the layout shows now, as a `plotArea` display in the
+    /// call does, never the corners the page setup keeps (a stale window from AutoCAD, or zeros).
+    #[test]
+    fn preview_of_a_saved_display_shows_the_current_view_not_the_stored_corners() {
+        let mut s = Session::new();
+        s.execute("layout.set", &json!({ "name": "Layout1" })).unwrap();
+        s.execute("line", &json!({ "points": [[0.0, 10.0], [100.0, 10.0]] })).unwrap();
+        s.execute("pagesetup", &json!({ "layout": "Layout1", "paper": "A4", "landscape": true, "margins": [10, 10, 10, 10] })).unwrap();
+        let png = |s: &mut Session, p: Value| s.execute("preview", &p).unwrap()["data"].as_str().unwrap_or_default().to_string();
+        let called = png(&mut s, json!({ "layout": "Layout1", "width": 400, "plotArea": "display" }));
+        for stale in [[40.0, 0.0, 60.0, 20.0], [0.0; 4]] {
+            let page = &mut s.doc_mut().unwrap().layouts.iter_mut().find(|l| l.name == "Layout1").unwrap().page;
+            page.plot_area = "display".into();
+            page.plot_window = stale;
+            assert_eq!(png(&mut s, json!({ "layout": "Layout1", "width": 400 })), called, "{stale:?}");
+        }
     }
 
     /// On a tall sheet the height cap makes the view scale and centre the sheet in the image; the
