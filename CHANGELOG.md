@@ -11,6 +11,8 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+## 3.4.1
+
 ### Fixed
 - Window › Reset Palettes now puts back only the palettes and panels: your recent and pinned drawings, your Connect AI, system cursor and Start page settings and your other preferences stay as they were.
 - Two different PDF files or images with the same name, attached with no path, no longer show the same file: the second one is saved with its whole path, so each shows its own file. A drawing also no longer shows another open drawing's file of the same name.
