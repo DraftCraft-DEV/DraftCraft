@@ -522,7 +522,10 @@ pub fn entmod(ctx: &mut Ctx<'_>, a: Vec<Value>) -> Result<Flow, LispError> {
     d.ensure_layer(&common.layer);
     let ok = d
         .modify_entity(h, |e| {
+            // As in AutoCAD, the xdata of an application the list doesn't give stays.
+            let kept = xdata_not_in(&e.common.xdata, &common.xdata);
             e.common = common;
+            e.common.xdata.extend(kept);
             e.kind = kind;
         })
         .is_ok();
@@ -530,6 +533,22 @@ pub fn entmod(ctx: &mut Ctx<'_>, a: Vec<Value>) -> Result<Flow, LispError> {
         ctx.s.touch();
     }
     Ok(Flow::Value(if ok { list.clone() } else { Value::Nil }))
+}
+
+/// The applications' xdata in `old` (each whole, from its `1001` group) that `new` has none of.
+fn xdata_not_in(old: &[draftcraft_doc::RawTag], new: &[draftcraft_doc::RawTag]) -> Vec<draftcraft_doc::RawTag> {
+    let given = |app: &str| new.iter().any(|t| t.code == 1001 && t.value.trim().eq_ignore_ascii_case(app.trim()));
+    let mut keep = false;
+    let mut out = Vec::new();
+    for t in old {
+        if t.code == 1001 {
+            keep = !given(&t.value);
+        }
+        if keep {
+            out.push(t.clone());
+        }
+    }
+    out
 }
 
 /// `(entupd ename)`: redraw an entity (the canvas redraws on its own).

@@ -3,7 +3,8 @@
 //! ([`Drawing::rasters`]), never in the file. An image whose file can't be found or read stays in
 //! the drawing as a crossed-out frame.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 
@@ -75,6 +76,100 @@ fn paths(d: &Drawing) -> Vec<String> {
         }
     }
     paths
+}
+
+/// The files an open drawing's images and PDF underlays were attached from this session, by the
+/// path saved with them, and the PDF files' contents (a page is rendered again from them for a
+/// closer view, also when the file was handed over as data). Each drawing keeps its own: two
+/// drawings that name `plan.pdf` each show the one beside them.
+#[derive(Clone, Default)]
+pub(crate) struct AttachedFiles {
+    /// The whole path of the file each saved path was read from.
+    from: HashMap<String, PathBuf>,
+    pdf: HashMap<String, Arc<Vec<u8>>>,
+}
+
+impl AttachedFiles {
+    /// The PDF file kept under the saved path `path`.
+    pub(crate) fn pdf(&self, path: &str) -> Option<Arc<Vec<u8>>> {
+        self.pdf.get(path).cloned()
+    }
+
+    /// Keep a PDF file under the saved path `path`.
+    pub(crate) fn keep_pdf(&mut self, path: &str, bytes: Arc<Vec<u8>>) {
+        self.pdf.insert(path.to_string(), bytes);
+    }
+
+    /// Note that the saved path `path` names the file at `source` (a whole path).
+    pub(crate) fn note_source(&mut self, path: &str, source: PathBuf) {
+        self.from.insert(path.to_string(), source);
+    }
+}
+
+impl std::fmt::Debug for AttachedFiles {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "AttachedFiles({} files, {} PDF)", self.from.len(), self.pdf.len())
+    }
+}
+
+/// The whole path of the file `raw` (a path as picked or typed, or one an image saves) is read
+/// from in the drawing `st`: the one it was attached from this session, else the one found for it.
+pub(crate) fn source_of(st: &crate::DocState, raw: &str) -> Option<PathBuf> {
+    if let Some(f) = st.attached.from.get(raw) {
+        return Some(f.clone());
+    }
+    let found = super::blocks::xref::find_file(raw, st.path.as_deref())?;
+    std::path::absolute(found).ok().map(|f| lexical(&f))
+}
+
+/// Whether two whole paths name the same file (Windows names files without regard to case).
+fn same_file(a: &Path, b: &Path) -> bool {
+    let (a, b) = (lexical(a), lexical(b));
+    if cfg!(windows) { a.to_string_lossy().to_lowercase() == b.to_string_lossy().to_lowercase() } else { a == b }
+}
+
+/// Whether an image or underlay of `d` saves the path `path`.
+fn names(d: &Drawing, path: &str) -> bool {
+    let stores = std::iter::once(&d.model).chain(d.layouts.iter().map(|l| &l.entities)).chain(d.blocks.values().map(|b| &b.entities));
+    stores.flat_map(|s| s.iter()).any(|e| matches!(&e.kind, EntityKind::Image(i) if i.path == path))
+}
+
+/// The path to save for a file read from `source` (`None`: handed over as data) that is to be
+/// saved as `saved`: `saved`, unless an image or underlay of the drawing saves it already for
+/// another file (two files of one name, attached with no path from two folders). That one can't
+/// tell them apart: the new file keeps its whole path, so that each shows its own file, in this
+/// session and when the drawing is opened again.
+pub(crate) fn distinct_path(s: &mut Session, saved: String, source: Option<&Path>) -> Result<String> {
+    let Some(source) = source else { return Ok(saved) };
+    let st = s.state()?;
+    if !names(&st.doc, &saved) {
+        return Ok(saved);
+    }
+    match source_of(st, &saved) {
+        Some(other) if !same_file(&other, source) => {
+            let whole = source.to_string_lossy().into_owned();
+            s.echo(format!("{saved}: another file of that name is attached already; this one is saved with its whole path, {whole}"));
+            Ok(whole)
+        }
+        _ => Ok(saved),
+    }
+}
+
+/// The contents of the image file `path` names (as picked or typed: a relative path is from the
+/// current drawing's folder), read as IMAGEATTACH reads it. The Attach Image dialog's preview.
+pub fn image_file_bytes(s: &Session, path: &str) -> std::result::Result<Vec<u8>, String> {
+    let host = s.state().ok().and_then(|st| st.path.clone());
+    read_file(path, host.as_deref())
+}
+
+/// Why IMAGEATTACH would refuse the image file `path` (not there, or not a picture it reads), as
+/// its refusal says it; `Ok` when it attaches. The Attach Image dialog asks before "Specify on
+/// screen" starts the command's prompts, so that it can stay open and say why.
+pub fn image_attach_check(s: &Session, path: &str) -> std::result::Result<(), String> {
+    if path.trim().is_empty() || path.len() > MAX_PATH {
+        return Err(bad(ID, "`path` is required").to_string());
+    }
+    pixels(s, &Value::Null, path).map(|_| ()).map_err(|e| e.to_string())
 }
 
 /// The contents of the image file saved as `path` in a drawing at `host`.
@@ -355,6 +450,9 @@ pub(crate) fn run_imageattach(s: &mut Session, p: &Value) -> Result<Value> {
     if !(pixel.is_normal() && (pixel * h).is_normal() && u.x.is_finite() && u.y.is_finite()) {
         return Err(bad(ID, "the image would be too small or too large to draw"));
     }
+    // The pixels are keyed by the saved path: another file saved under it can't share it.
+    let source = if p.get("data").is_some() { None } else { source_of(s.state()?, raw_path) };
+    let path = distinct_path(s, path, source.as_deref())?;
     let wanted = str_param(p, "name").map(str::trim).filter(|n| !n.is_empty()).map(str::to_string).unwrap_or_else(|| stem(&path));
     let name = def_name(s.doc()?, &path, &wanted);
     let image = Image {
@@ -367,6 +465,9 @@ pub(crate) fn run_imageattach(s: &mut Session, p: &Value) -> Result<Value> {
         ..Image::default()
     };
     s.doc_mut()?.rasters.insert(&path, raster);
+    if let Some(source) = source {
+        s.state_mut()?.attached.note_source(&path, source);
+    }
     let handle = s.add_entity(EntityKind::Image(image))?;
     Ok(json!({ "name": name, "handle": handle.hex(), "path": path, "pixels": [w, h], "size": [place.width, pixel * h] }))
 }

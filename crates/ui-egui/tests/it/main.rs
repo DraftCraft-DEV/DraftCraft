@@ -31,6 +31,7 @@ mod parameters_rename;
 mod pickdrag;
 mod properties_units;
 mod rapid_clicks;
+mod reset_palettes;
 mod ribbon_double_click;
 mod ribbon_split_last_used;
 mod rtl_window;

@@ -102,24 +102,25 @@ fn underlays(d: &Drawing) -> impl Iterator<Item = (Handle, &Image)> {
 }
 
 /// The file bytes: `data` when the caller hands them over, else the file at `path`.
-fn file_bytes(s: &Session, cmd: &str, p: &Value, path: &str) -> Result<Vec<u8>> {
+fn file_bytes(s: &Session, cmd: &str, p: &Value, path: &str) -> Result<Arc<Vec<u8>>> {
     if let Some(data) = p.get("data") {
         let text = data.as_str().ok_or_else(|| bad(cmd, "`data` must be base64 text"))?;
-        return base64_decode(text).ok_or_else(|| bad(cmd, "`data` is not valid base64"));
+        return base64_decode(text).map(Arc::new).ok_or_else(|| bad(cmd, "`data` is not valid base64"));
     }
-    let host = s.state()?.path.clone();
-    load_pdf_bytes(s, path, host.as_deref()).ok_or_else(|| bad(cmd, format!("{path}: file not found")))
+    load_pdf_bytes(s.state()?, path).ok_or_else(|| bad(cmd, format!("{path}: file not found")))
 }
 
-fn remember_pdf_bytes(s: &mut Session, path: &str, bytes: &[u8]) {
-    s.pdf_bytes.insert(path.to_string(), Arc::new(bytes.to_vec()));
+/// Keep the PDF file `bytes` with the current drawing under the path its underlays save, `path`:
+/// its pages are rendered again from them.
+fn remember_pdf_bytes(s: &mut Session, path: &str, bytes: Arc<Vec<u8>>) -> Result<()> {
+    s.state_mut()?.attached.keep_pdf(path, bytes);
+    Ok(())
 }
 
-fn load_pdf_bytes(s: &Session, path: &str, host: Option<&str>) -> Option<Vec<u8>> {
-    if let Some(b) = s.pdf_bytes.get(path) {
-        return Some((**b).clone());
-    }
-    super::image::read_file(path, host).ok()
+/// The PDF file `path` names in the drawing `st`: the one kept with it under that path, else the
+/// file found for it (a relative path from the drawing's folder).
+fn load_pdf_bytes(st: &crate::DocState, path: &str) -> Option<Arc<Vec<u8>>> {
+    st.attached.pdf(path).or_else(|| super::image::read_file(path, st.path.as_deref()).ok().map(Arc::new))
 }
 
 fn view_raster_key(key: &str) -> String {
@@ -178,10 +179,8 @@ pub(crate) fn run_pdfattach(s: &mut Session, p: &Value) -> Result<Value> {
     }
     let index = page_param(ATTACH, p)?;
     let (at, rotation, scale) = placement(s, ATTACH, p)?;
-    // Read the file where it was picked; the path saved with it follows `pathType`. The bytes are
-    // kept under the saved path, the one the underlay names (re-rendering finds them there).
+    // Read the file where it was picked; the path saved with it follows `pathType`.
     let bytes = file_bytes(s, ATTACH, p, &raw_path)?;
-    remember_pdf_bytes(s, &path, &bytes);
     let pages = (hooks.pages)(&bytes).map_err(|e| bad(ATTACH, format!("{path}: {e}")))?;
     let &(w, h) = pages.get(index).ok_or_else(|| bad(ATTACH, format!("{path} has {} page(s)", pages.len())))?;
     let (at, scale) = if p.get("fit").and_then(Value::as_bool).unwrap_or(false) {
@@ -198,6 +197,14 @@ pub(crate) fn run_pdfattach(s: &mut Session, p: &Value) -> Result<Value> {
         return Err(bad(ATTACH, "the page would be too small or too large to draw"));
     }
     let raster = (hooks.rasterize)(&bytes, index, UNDERLAY_DPI).map_err(|e| bad(ATTACH, format!("{path}: {e}")))?;
+    // The page is read: the bytes are kept under the saved path, the one the underlay names
+    // (rendering it again finds them there), which another file can't share.
+    let source = if p.get("data").is_some() { None } else { super::image::source_of(s.state()?, &raw_path) };
+    let path = super::image::distinct_path(s, path, source.as_deref())?;
+    remember_pdf_bytes(s, &path, bytes)?;
+    if let Some(source) = source {
+        s.state_mut()?.attached.note_source(&path, source);
+    }
     let name = str_param(p, "name").map(str::trim).filter(|n| !n.is_empty()).map(str::to_string).unwrap_or_else(|| stem(&path));
     let image = Image {
         insert: at.to3(0.0),
@@ -225,7 +232,7 @@ pub(crate) fn run_pdfattach(s: &mut Session, p: &Value) -> Result<Value> {
 /// underlays stay frames; opening never fails over an underlay.
 pub(crate) fn after_open(s: &mut Session, i: usize) {
     let Some(hooks) = pdf_hooks() else { return };
-    let (host, mut wanted, mut rasters) = {
+    let (mut wanted, mut rasters) = {
         let Some(st) = s.docs.get(i) else { return };
         let mut wanted: Vec<(String, usize, String)> = Vec::new();
         for (_, img) in underlays(&st.doc) {
@@ -235,7 +242,7 @@ pub(crate) fn after_open(s: &mut Session, i: usize) {
                 wanted.push((img.path.clone(), page, key));
             }
         }
-        (st.path.clone(), wanted, st.doc.rasters.clone())
+        (wanted, st.doc.rasters.clone())
     };
     if wanted.is_empty() {
         return;
@@ -246,30 +253,29 @@ pub(crate) fn after_open(s: &mut Session, i: usize) {
         notes.push(format!("PDF underlays: only the first {MAX_PAGES_LOADED} pages are shown"));
     }
     let mut sizes: Vec<(String, (f64, f64))> = Vec::new();
-    let mut files: Vec<(String, Option<Vec<(f64, f64)>>)> = Vec::new();
+    let mut files: Vec<PdfFile> = Vec::new();
     for (path, page, key) in &wanted {
-        let bytes = match load_pdf_bytes(s, path, host.as_deref()) {
-            Some(b) => b,
-            None => {
-                notes.push(format!("PDF underlay {path}: file not found"));
-                continue;
-            }
+        let Some((_, pages, bytes)) = read_once(&mut files, s.docs.get(i), path, hooks.pages) else {
+            notes.push(format!("PDF underlay {path}: file not found"));
+            continue;
         };
-        remember_pdf_bytes(s, path, &bytes);
-        if !files.iter().any(|(p, _)| p == path) {
-            files.push((path.clone(), (hooks.pages)(&bytes).ok()));
-        }
-        if let Some(size) = files.iter().find(|(p, _)| p == path).and_then(|(_, pages)| pages.as_ref()?.get(*page).copied()) {
+        if let Some(size) = pages.as_ref().and_then(|pages| pages.get(*page).copied()) {
             sizes.push((key.clone(), size));
         }
         if rasters.get(key).is_none() {
-            match (hooks.rasterize)(&bytes, *page, UNDERLAY_DPI) {
+            match (hooks.rasterize)(bytes, *page, UNDERLAY_DPI) {
                 Ok(r) => rasters.insert(key, Arc::new(r)),
                 Err(e) => notes.push(format!("PDF underlay {path}, page {}: {e}", page + 1)),
             }
         }
     }
     let Some(st) = s.docs.get_mut(i) else { return };
+    // The files that read as PDFs stay with the drawing: a closer view renders their pages again.
+    for (path, pages, bytes) in files {
+        if pages.is_some() {
+            st.attached.keep_pdf(&path, bytes);
+        }
+    }
     // Loading pages is not a change to the drawing (see `image::after_open`).
     let unchanged = Arc::ptr_eq(&st.doc, &st.saved);
     let d = Arc::make_mut(&mut st.doc);
@@ -280,6 +286,28 @@ pub(crate) fn after_open(s: &mut Session, i: usize) {
     }
     for n in notes {
         s.echo(n);
+    }
+}
+
+/// A PDF file an opened drawing names: the path, its pages' sizes (`None`: it doesn't read as a
+/// PDF) and its bytes.
+type PdfFile = (String, Option<Vec<(f64, f64)>>, Arc<Vec<u8>>);
+
+/// The PDF file the drawing `st` names as `path`, from `files`, where it is added the first time
+/// (each file is read once, whatever pages of it are shown); `None` when there is no such file.
+fn read_once<'a>(
+    files: &'a mut Vec<PdfFile>,
+    st: Option<&crate::DocState>,
+    path: &str,
+    pages: fn(&[u8]) -> std::result::Result<Vec<(f64, f64)>, String>,
+) -> Option<&'a PdfFile> {
+    match files.iter().position(|(p, ..)| p == path) {
+        Some(at) => files.get(at),
+        None => {
+            let bytes = load_pdf_bytes(st?, path)?;
+            files.push((path.to_string(), pages(&bytes).ok(), bytes));
+            files.last()
+        }
     }
 }
 
@@ -368,8 +396,7 @@ fn run_refresh(s: &mut Session, p: &Value) -> Result<Value> {
         Some(name) => Space::Paper(name.to_string()),
     };
     let view = parse_view(p);
-    let (host, wanted, mut rasters) = {
-        let host = s.state()?.path.clone();
+    let (wanted, mut rasters) = {
         let d = s.doc()?;
         let store = d.space(&space).ok_or_else(|| bad("pdfunderlay.refresh", "no current space"))?;
         let mut wanted: Vec<(String, usize, String, Image)> = Vec::new();
@@ -386,7 +413,7 @@ fn run_refresh(s: &mut Session, p: &Value) -> Result<Value> {
             }
             wanted.push((img.path.clone(), page, key, img.clone()));
         }
-        (host, wanted, d.rasters.clone())
+        (wanted, d.rasters.clone())
     };
     if wanted.is_empty() {
         return Ok(json!({ "refreshed": 0, "dpi": 0.0 }));
@@ -402,11 +429,8 @@ fn run_refresh(s: &mut Session, p: &Value) -> Result<Value> {
         last_dpi = want_dpi;
         let want_px_w = (img.size.x / POINTS_PER_INCH) * want_dpi;
         let ppp = px_per_unit * img.u.xy().len();
-        let bytes = match load_pdf_bytes(s, path, host.as_deref()) {
-            Some(b) => b,
-            None => continue,
-        };
-        remember_pdf_bytes(s, path, &bytes);
+        let Some(bytes) = load_pdf_bytes(s.state()?, path) else { continue };
+        remember_pdf_bytes(s, path, bytes.clone())?;
         let page_is_sharp = rasters.get(key).is_some_and(|r| f64::from(r.width()) >= want_px_w * 0.9);
         if !page_is_sharp && let Ok(r) = (hooks.rasterize)(&bytes, *page, want_dpi) {
             rasters.insert(key, Arc::new(r));
@@ -661,14 +685,26 @@ struct PdfAttachM {
 fn page_count(s: &Session, path: &str) -> Result<usize> {
     use super::image::refused;
     let hooks = pdf_hooks().ok_or_else(|| refused("PDF files can't be read in this build"))?;
-    let host = s.state()?.path.clone();
-    let bytes = Some(path).filter(|p| p.len() <= MAX_PATH).and_then(|p| load_pdf_bytes(s, p, host.as_deref()));
+    let st = s.state()?;
+    let bytes = Some(path).filter(|p| p.len() <= MAX_PATH).and_then(|p| load_pdf_bytes(st, p));
     let bytes = bytes.ok_or_else(|| refused(format!("{path}: file not found")))?;
     let pages = (hooks.pages)(&bytes).map_err(|e| refused(format!("{path}: {e}")))?.len();
     if pages == 0 {
         return Err(refused(format!("{path} has no pages")));
     }
     Ok(pages)
+}
+
+/// Why PDFATTACH would refuse page `page` (from 1) of the PDF file `path` (as picked or typed: a
+/// relative path is from the current drawing's folder), as its prompts say it; `Ok` when it
+/// attaches. The Attach PDF Underlay dialog asks before "Specify on screen" starts the prompts,
+/// so that it can stay open and say why.
+pub fn attach_check(s: &Session, path: &str, page: usize) -> std::result::Result<(), String> {
+    let pages = page_count(s, path).map_err(|e| e.to_string())?;
+    if !(1..=pages).contains(&page) {
+        return Err(format!("Requires a page number from 1 to {pages}."));
+    }
+    Ok(())
 }
 
 /// A number for a prompt's default: no more than 4 decimals, without trailing zeros.

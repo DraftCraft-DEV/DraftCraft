@@ -621,43 +621,7 @@ fn run_ui_command_inner(app: &mut CadApp, id: &str, params: &Value) -> Option<Re
             Ok(Value::Null)
         }
         "ui.resetpalettes" => {
-            let (menu, theme, interface_language, save_format) = (app.ui.in_window_menu, app.ui.theme, app.ui.interface_language, app.ui.save_format);
-            let (animations, save_version) = (app.ui.animations, std::mem::take(&mut app.ui.save_version));
-            let system_cursor = app.system_cursor_default;
-            // The workspaces, their modes, colours and toolbars are the user's customizations,
-            // not palette layout: they stay, and the current mode keeps its bars and theme.
-            let ws = std::mem::take(&mut app.ui.workspaces);
-            let (current_workspace, default_workspace) =
-                (std::mem::take(&mut app.ui.current_workspace), std::mem::take(&mut app.ui.default_workspace));
-            let theme_before = app.ui.theme_before;
-            let (toolbars, mode_colors) = (app.ui.toolbars.take(), std::mem::take(&mut app.ui.mode_colors));
-            let (qat, hidden_tabs) = (app.ui.qat.take(), std::mem::take(&mut app.ui.hidden_tabs));
-            // The tools the ribbon's split buttons and the toolbars' flyouts show, and how the split
-            // buttons behave, are a choice too, not layout: they stay.
-            let ribbon_picks = std::mem::take(&mut app.ui.ribbon_picks);
-            let (ribbon_split, toolbar_picks) = (std::mem::take(&mut app.ui.ribbon_split), std::mem::take(&mut app.ui.toolbar_picks));
-            app.ui = crate::UiState {
-                ribbon_picks,
-                ribbon_split,
-                toolbar_picks,
-                in_window_menu: menu,
-                theme,
-                animations,
-                interface_language,
-                save_format,
-                save_version,
-                system_cursor,
-                workspaces: ws,
-                current_workspace,
-                default_workspace,
-                theme_before,
-                toolbars,
-                mode_colors,
-                qat,
-                hidden_tabs,
-                ..Default::default()
-            };
-            crate::workspaces::reset_layout(app);
+            reset_palettes(app);
             Ok(Value::Null)
         }
         "ui.start" => {
@@ -764,6 +728,34 @@ fn run_ui_command_inner(app: &mut CadApp, id: &str, params: &Value) -> Option<Re
         _ => return None,
     };
     Some(r)
+}
+
+/// Reset Palettes: the palettes and the panels go back as the current workspace starts, and only
+/// they do. The recent and pinned drawings stay, and so do the user's customizations (Quick Access
+/// Toolbar, ribbon tabs, toolbars, the tools split buttons and flyouts show and how split buttons
+/// behave, the colours, the workspaces) and preferences (language, theme, animations, save format
+/// and version, Connect AI, the system cursor, the Start page's view...).
+fn reset_palettes(app: &mut CadApp) {
+    let d = crate::UiState::default();
+    let ui = &mut app.ui;
+    ui.docking = d.docking;
+    ui.show_toolsets = d.show_toolsets;
+    ui.show_palettes = d.show_palettes;
+    ui.show_toolbar = d.show_toolbar;
+    ui.ribbon_tab = d.ribbon_tab;
+    ui.ribbon_minimized = d.ribbon_minimized;
+    ui.show_file_tabs = d.show_file_tabs;
+    ui.show_status_bar = d.show_status_bar;
+    ui.show_command_line = d.show_command_line;
+    ui.show_viewcube = d.show_viewcube;
+    ui.show_layer_list = d.show_layer_list;
+    ui.toolset_tab = d.toolset_tab;
+    ui.collapsed_groups = d.collapsed_groups;
+    ui.hidden_tools = d.hidden_tools;
+    ui.properties_all = d.properties_all;
+    ui.history_lines = d.history_lines;
+    // The current workspace mode's own layout and bars.
+    crate::workspaces::reset_layout(app);
 }
 
 /// SAVEAS parameters for a path picked in the Save dialog: a drawing that has no file yet is saved

@@ -46,6 +46,9 @@ pub struct DocState {
     /// The fonts missing on Windows that a save last named: the next save names them again only
     /// when they change.
     pub(crate) fonts_noted: String,
+    /// The files its images and PDF underlays were attached from this session, and the PDF
+    /// files' contents; never written to the drawing's file.
+    pub(crate) attached: crate::cmd::AttachedFiles,
     /// The 3D view of model space (VPOINT, 3DORBIT, VSCURRENT); `None` is the plan view.
     #[cfg(feature = "solids")]
     pub view3d: Option<crate::view3d::View3d>,
@@ -79,6 +82,7 @@ impl DocState {
             block_edit: None,
             erased: Default::default(),
             fonts_noted: String::new(),
+            attached: Default::default(),
             #[cfg(feature = "solids")]
             view3d: None,
         }

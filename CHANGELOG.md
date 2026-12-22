@@ -11,6 +11,14 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+### Fixed
+- Window › Reset Palettes now puts back only the palettes and panels: your recent and pinned drawings, your Connect AI, system cursor and Start page settings and your other preferences stay as they were.
+- Two different PDF files or images with the same name, attached with no path, no longer show the same file: the second one is saved with its whole path, so each shows its own file. A drawing also no longer shows another open drawing's file of the same name.
+- A PDF that can't be attached (a page it doesn't have, or a file that isn't a PDF) no longer changes what an underlay of the same name already in the drawing shows.
+- With "Specify on screen" in the Attach Image or Attach PDF Underlay dialog, a file that is missing or can't be read now keeps the dialog open and says why, instead of closing it and leaving you at the command line.
+- The Attach Image dialog's preview now finds a file named relative to the drawing's folder, as attaching it does, instead of saying "File not found.".
+- An AutoLISP routine that changes an object with entmod no longer removes the object's extended data (xdata) from other applications.
+
 ## 3.4.0
 
 ### New
