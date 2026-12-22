@@ -298,8 +298,8 @@ pub fn place(b: &Bounds2, sheet: &Sheet, center: bool, offset_mm: [f64; 2]) -> (
 /// Ported from storytold/cadcraft#3969 (storytold/cadcraft@f64846dd by @jayzed80: window plots
 /// clip to the window) and storytold/cadcraft#4103 (storytold/cadcraft@e29357ac: one function
 /// for the PDF plot, the PNG plot and the preview; storytold/cadcraft@317a5a86: a scale that is
-/// not a number shows nothing); MIT OR Apache-2.0, "ArtCraft Team and the CADCraft
-/// contributors".
+/// not a number shows nothing); MIT OR Apache-2.0,
+/// "ArtCraft Team and the CADCraft contributors".
 pub fn plot_area(printable: &Bounds2, window: Option<(&Bounds2, Vec2, f64, Vec2)>) -> Bounds2 {
     let Some((w, from, s, to)) = window else { return *printable };
     let (a, b) = ((w.min - from) * s + to, (w.max - from) * s + to);
