@@ -984,10 +984,14 @@ pub(super) fn plot_window(s: &Session, p: &Value, cmd: &str, space: &Space) -> R
         }
         (_, Some("window")) => {
             let units = if space.is_paper() { "in paper units" } else { "in drawing units" };
-            p.get("window").and_then(window_corners).ok_or_else(|| bad(cmd, format!("`plotArea` window needs `window`: [[x1, y1], [x2, y2]] {units}")))?
+            p.get("window")
+                .and_then(window_corners)
+                .ok_or_else(|| bad(cmd, format!("`plotArea` window needs `window`: [[x1, y1], [x2, y2]] {units}")))?
         }
         (Space::Paper(_), Some(_)) => return Err(bad(cmd, "a layout's `plotArea` must be layout, extents, display or window")),
-        (Space::Model, Some(_)) => return Err(bad(cmd, "`plotArea` must be extents, display, limits or window (layouts: layout, extents, display or window)")),
+        (Space::Model, Some(_)) => {
+            return Err(bad(cmd, "`plotArea` must be extents, display, limits or window (layouts: layout, extents, display or window)"));
+        }
     };
     let ok = w.min.is_finite() && w.max.is_finite() && w.width() > 1e-9 && w.height() > 1e-9;
     if ok { Ok(Some(w)) } else { Err(bad(cmd, "the plot area is empty")) }

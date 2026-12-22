@@ -2173,3 +2173,9 @@ menu	Workspaces	Aree di lavoro
 	Copies objects in rows and columns	Copia gli oggetti in righe e colonne
 	Copies objects along a path	Copia gli oggetti lungo un percorso
 	Copies objects around a center point	Copia gli oggetti attorno a un punto centrale
+	Center the plot area on the printable area	Centra l'area di stampa sull'area stampabile
+	A Layout plot area prints the sheet where it is	L'area di stampa Layout stampa il foglio dove si trova
+	Center the plot	Centra la stampa
+	Plot offset	Offset di stampa
+	X offset (mm)	Offset X (mm)
+	Y offset (mm)	Offset Y (mm)

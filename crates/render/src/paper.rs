@@ -4,6 +4,14 @@
 //! page setup is in millimetres, and inches otherwise. A layout read from a file may place the
 //! paper off the paper-space origin: its lower-left corner sits at the layout limits (or, when
 //! those do not match the paper, at the negative of the paper image origin less the margins).
+//!
+//! A plot of a window, the display or the extents is placed on the printable area ([`place`]),
+//! centred or at the plot offset, and clipped to the plot area ([`plot_area`]). `plot_area` and
+//! its tests are adapted from storytold/cadcraft#3969 (merge storytold/cadcraft@f792c5cc, commit
+//! storytold/cadcraft@f64846dd) and storytold/cadcraft#4103 (merge storytold/cadcraft@377ba497,
+//! commits storytold/cadcraft@e29357ac and storytold/cadcraft@317a5a86); MIT OR Apache-2.0,
+//! "ArtCraft Team and the CADCraft contributors". Changed for DraftCraft: a layout's window is in
+//! paper units and lands on the sheet laid out from its lower-left corner (`Sheet::at_origin`).
 
 use draftcraft_doc::{Drawing, PageSetup};
 use draftcraft_geom::{Bounds2, Vec2};
@@ -287,10 +295,11 @@ pub fn place(b: &Bounds2, sheet: &Sheet, center: bool, offset_mm: [f64; 2]) -> (
 /// a mapping that puts a window corner at a point that is not finite.
 /// The PDF plot, the PNG plot and the preview all take their clip from here.
 ///
-/// Ported from CADCraft (storytold/cadcraft, MIT OR Apache-2.0): pull request #3969 (commit
-/// f64846dd by @jayzed80, window plots clip to the window) and pull request #4103 (commit
-/// e29357ac, one function for the PDF plot, the PNG plot and the preview, and commit 317a5a86,
-/// a scale that is not a number shows nothing).
+/// Ported from storytold/cadcraft#3969 (storytold/cadcraft@f64846dd by @jayzed80: window plots
+/// clip to the window) and storytold/cadcraft#4103 (storytold/cadcraft@e29357ac: one function
+/// for the PDF plot, the PNG plot and the preview; storytold/cadcraft@317a5a86: a scale that is
+/// not a number shows nothing); MIT OR Apache-2.0, "ArtCraft Team and the CADCraft
+/// contributors".
 pub fn plot_area(printable: &Bounds2, window: Option<(&Bounds2, Vec2, f64, Vec2)>) -> Bounds2 {
     let Some((w, from, s, to)) = window else { return *printable };
     let (a, b) = ((w.min - from) * s + to, (w.max - from) * s + to);

@@ -2223,3 +2223,5 @@
 	Copies objects in rows and columns	מעתיק אובייקטים בשורות ובעמודות
 	Copies objects along a path	מעתיק אובייקטים לאורך מסלול
 	Copies objects around a center point	מעתיק אובייקטים סביב נקודת מרכז
+	Center the plot area on the printable area	מרכוז אזור ההדפסה באזור הניתן להדפסה
+	A Layout plot area prints the sheet where it is	אזור הדפסה 'פריסה' מדפיס את הגיליון במקומו

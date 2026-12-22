@@ -42,3 +42,8 @@ c6016720	2026-10-14	model	feat	ADAPTED	#159	TEXT own Backwards/Upside down; merg
 7ecf836d	2026-11-20	ui	fix	ADAPTED	-	a draft is kept by object and drawing (DocState uid) in our editor's state, with its test
 afcf5d34	2026-11-20	ui	fix	ADAPTED	-	each box starts with no undo history (clear_undoer) in our editor, with its test
 1e02e6f2	2026-10-28	engine+ui	fix	ADAPTED	-	only the long-text check (Formatted::fits, fits_plain), with #3345's port: TEXTEDIT asks for such text at the command line; relative heights written back as relative and the focus rule are not taken here, for a later text-editor sync
+f64846dd	2026-12-08	io+engine	fix	ADAPTED	-	window plots clip to the window: the PDF plot, the PNG plot and the preview, for a layout's window in paper units too; its tests ported (storytold/cadcraft#3969)
+5dbb5a3b	2026-12-08	io	test	PULLED	-	a window plot at a fixed scale shows only the window (png_clips_a_window_plot_at_a_fixed_scale_to_the_window)
+e63c1c2f	2026-12-08	engine	test	PULLED	-	the preview at a fixed scale shows only the window (preview_clips_a_saved_window_at_a_fixed_scale)
+e29357ac	2026-12-13	io+engine+render	refactor	ADAPTED	-	one plot-area function (paper::plot_area) for the PDF plot, the PNG plot and the preview, with paper::place for centring and the plot offset of layout plot areas (storytold/cadcraft#4103)
+317a5a86	2026-12-14	render	fix	PULLED	-	a scale that is not a number shows nothing; its tests beside paper::plot_area

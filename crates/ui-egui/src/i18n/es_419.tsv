@@ -2223,3 +2223,5 @@
 	Copies objects in rows and columns	Copia objetos en filas y columnas
 	Copies objects along a path	Copia objetos a lo largo de una trayectoria
 	Copies objects around a center point	Copia objetos alrededor de un punto central
+	Center the plot area on the printable area	Centrar el área de trazado en el área imprimible
+	A Layout plot area prints the sheet where it is	El área de trazado Presentación traza la hoja donde está

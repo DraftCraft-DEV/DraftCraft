@@ -1987,3 +1987,10 @@
 	Copies objects in rows and columns	Copie des objets en lignes et en colonnes
 	Copies objects along a path	Copie des objets le long d'une trajectoire
 	Copies objects around a center point	Copie des objets autour d'un point central
+	Center the plot area on the printable area	Centrer la zone de traçage sur la zone imprimable
+	A Layout plot area prints the sheet where it is	La zone de traçage Présentation trace la feuille là où elle se trouve
+	Center the plot	Centrer le tracé
+	Plot offset	Décalage du tracé
+	X offset (mm)	Décalage X (mm)
+	Y offset (mm)	Décalage Y (mm)
+	Display	Affichage

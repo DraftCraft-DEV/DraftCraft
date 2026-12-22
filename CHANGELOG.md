@@ -11,6 +11,13 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+### New
+- A layout can now plot its extents, the display or a window, not only the whole sheet: choose the plot area in the Page Setup Manager or the Plot dialog, and pick a window with "Window <" in paper space.
+- "Center the plot" now works for layouts, for every plot area but Layout, so a window plotted to PDF lands in the middle of the paper without placing it by hand. When it is off, the X and Y plot offsets place it, and they are saved with the drawing.
+
+### Improved
+- A window plot shows only what lies inside the window, in the PDF, the PNG and the plot preview alike, even where the window leaves paper to spare beside it.
+
 ## 3.4.1
 
 ### Fixed

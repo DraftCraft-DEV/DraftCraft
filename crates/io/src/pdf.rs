@@ -545,9 +545,9 @@ pub(crate) fn with_saved_setup(d: &Drawing, space: &Space, o: &PdfOptions) -> Pd
     let mut o = o.clone();
     o.extents = false;
     let Some(page) = space.layout().and_then(|n| d.layout(n)).map(|l| &l.page) else { return o };
-    // An explicit `fit: false` without a `scale` (or a plot area) asks for the plain 1:1 plot of
-    // the sheet.
-    if o.plot_area.is_none() && o.fit == Some(false) && o.scale.is_none() {
+    // An explicit `fit: false` without a `scale` (or a plot area but Layout) asks for the plain
+    // 1:1 plot of the sheet.
+    if o.plot_area.as_deref().is_none_or(|a| a == "layout") && o.fit == Some(false) && o.scale.is_none() {
         o.window = None;
         return o;
     }
@@ -638,7 +638,7 @@ fn sheet(d: &Drawing, space: &Space, o: &PdfOptions, links_to: &[(Handle, String
     let media = sheet.size * k;
     let clip_pt = if placed {
         // A window plot shows only what lies inside the window, not the rest of the printable
-        // area (CADCraft #3969, f64846dd).
+        // area (storytold/cadcraft#3969, storytold/cadcraft@f64846dd).
         let c = paper::plot_area(&local.printable, window.as_ref().map(|w| (w, map.from, map.s, map.to)));
         Bounds2::new(c.min * k, c.max * k)
     } else {
@@ -1195,5 +1195,45 @@ mod saved_setup_tests {
         let m = map(&d, json!({"scale": 0.25}));
         assert!((m.s - 0.25).abs() < 1e-12, "{}", m.s);
         assert!(m.from.dist(Vec2::new(428.0, 297.0)) < 1e-9 && m.to.dist(Vec2::new(148.5, 105.0)) < 1e-9, "still placed: {:?} {:?}", m.from, m.to);
+    }
+
+    /// A window plot is clipped to the window, not to the whole printable area. Ported from
+    /// storytold/cadcraft#3969 (storytold/cadcraft@f64846dd).
+    #[test]
+    fn a_window_plot_is_clipped_to_the_window() {
+        let mut d = Drawing::new_metric();
+        let line = |x0: f64, x1: f64| EntityKind::Line(Line { a: Vec3::new(x0, 50.0, 0.0), b: Vec3::new(x1, 50.0, 0.0) });
+        d.add(&Space::Model, Common::default(), line(0.0, 60.0)).unwrap();
+        d.add(&Space::Model, Common::default(), line(-30.0, -10.0)).unwrap();
+        // A4 landscape, 10 mm margins: the window (0,0)-(60,100) fits 1.9 mm per unit, 114 mm wide,
+        // centred at x = 148.5 mm.
+        let o = json!({"paper": "A4", "landscape": true, "margins": [10, 10, 10, 10], "window": [[0, 0], [60, 100]]});
+        let p = sheet(&d, &Space::Model, &PdfOptions::from_json(&o), &[]).unwrap();
+        let mm = |v: f64| v * PT_PER_MM;
+        let want = Bounds2::new(Vec2::new(mm(91.5), mm(10.0)), Vec2::new(mm(205.5), mm(200.0)));
+        assert!(p.clip_pt.min.dist(want.min) < 1e-6 && p.clip_pt.max.dist(want.max) < 1e-6, "clip {:?}, want {want:?}", p.clip_pt);
+        // Without a window the plot area is still the whole printable area.
+        let p =
+            sheet(&d, &Space::Model, &PdfOptions::from_json(&json!({"paper": "A4", "landscape": true, "margins": [10, 10, 10, 10]})), &[]).unwrap();
+        let want = Bounds2::new(Vec2::new(mm(10.0), mm(10.0)), Vec2::new(mm(287.0), mm(200.0)));
+        assert!(p.clip_pt.min.dist(want.min) < 1e-6 && p.clip_pt.max.dist(want.max) < 1e-6, "clip {:?}, want {want:?}", p.clip_pt);
+    }
+
+    /// A layout's window from the plot (`plotArea` window, paper units) replaces its saved Layout
+    /// area, and is clipped on the sheet to the window like a model-space one.
+    #[test]
+    fn a_layout_plots_a_window_given_in_paper_units() {
+        let mut d = drawing(false, 1.0);
+        d.layouts.iter_mut().find(|l| l.name == "L1").unwrap().page.plot_area = "layout".into();
+        let sp = Space::Paper("L1".into());
+        let o = PdfOptions::from_json(&json!({"plotArea": "window", "window": [[20, 5], [836, 589]], "fit": true}));
+        let s = with_saved_setup(&d, &sp, &o);
+        assert_eq!(s.window, Some(Bounds2::new(Vec2::new(20.0, 5.0), Vec2::new(836.0, 589.0))));
+        assert_eq!(s.center, Some(true), "centred as the page setup says");
+        let p = sheet(&d, &sp, &s, &[]).unwrap();
+        assert!(p.clip_pt.width() > 0.0 && p.clip_pt.height() > 0.0, "{:?}", p.clip_pt);
+        // An unknown plot area is ignored: the saved Layout area plots the sheet.
+        let o = PdfOptions::from_json(&json!({"plotArea": "limits"}));
+        assert!(o.plot_area.is_none());
     }
 }

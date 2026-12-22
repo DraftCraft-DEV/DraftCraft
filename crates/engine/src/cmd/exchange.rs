@@ -561,7 +561,7 @@ fn run_preview(s: &mut Session, p: &Value) -> Result<Value> {
             (f64::from(x), f64::from(y))
         };
         // A saved window shows only what lies inside it: the printable area cut to the window on
-        // paper, the same area the PDF and PNG plots clip to (CADCraft #3969 and #4103).
+        // paper, the same area the PDF and PNG plots clip to (storytold/cadcraft#3969 and storytold/cadcraft#4103).
         let Bounds2 { min, max } = paper::plot_area(&sheet.printable, saved.window.as_ref().map(|w| (w, from, k, to)));
         let (a, b) = (screen(Vec2::new(min.x, max.y)), screen(Vec2::new(max.x, min.y)));
         draftcraft_render::raster::blank_outside_pixels(&mut pm, a, b);
@@ -974,6 +974,73 @@ mod tests {
             s.execute("preview", &json!({ "layout": "Layout1", "width": 600 })).unwrap()["data"].as_str().unwrap_or_default().to_string()
         };
         assert_eq!(build(true), build(false), "a line in the margin is clipped away");
+    }
+
+    /// The preview of a saved window shows only what lies inside the window, even where the
+    /// window's shape leaves printable paper beside it. Ported from storytold/cadcraft#3969 (storytold/cadcraft@f64846dd).
+    #[test]
+    fn preview_clips_a_saved_window_to_the_window() {
+        let build = |outside_line: bool| {
+            let mut s = Session::new();
+            s.execute("layout.set", &json!({ "name": "Layout1" })).unwrap();
+            s.execute("line", &json!({ "points": [[0.0, 50.0], [60.0, 50.0]] })).unwrap();
+            if outside_line {
+                s.execute("line", &json!({ "points": [[-10.0, 0.0], [-10.0, 100.0]] })).unwrap();
+            }
+            s.execute("pagesetup", &json!({ "layout": "Layout1", "paper": "A4", "landscape": true, "margins": [10, 10, 10, 10] })).unwrap();
+            let page = &mut s.doc_mut().unwrap().layouts.iter_mut().find(|l| l.name == "Layout1").unwrap().page;
+            page.plot_area = "window".into();
+            page.plot_window = [0.0, 0.0, 60.0, 100.0];
+            page.scale_to_fit = true;
+            page.center = true;
+            s.execute("preview", &json!({ "layout": "Layout1", "width": 600 })).unwrap()["data"].as_str().unwrap_or_default().to_string()
+        };
+        assert_eq!(build(true), build(false), "a line beside the window is clipped away");
+    }
+
+    /// With fit to paper off the preview of a saved window is cut to the window too: the window
+    /// (0,0)-(100,20) at 1:2 is 50 x 10 mm in the middle of the sheet, and a line 40 units left of
+    /// it and one 30 units above it would both land on printable paper. Ported from
+    /// storytold/cadcraft@e63c1c2f.
+    #[test]
+    fn preview_clips_a_saved_window_at_a_fixed_scale() {
+        let build = |outside_lines: bool| {
+            let mut s = Session::new();
+            s.execute("layout.set", &json!({ "name": "Layout1" })).unwrap();
+            s.execute("line", &json!({ "points": [[0.0, 10.0], [100.0, 10.0]] })).unwrap();
+            if outside_lines {
+                s.execute("line", &json!({ "points": [[-40.0, 0.0], [-40.0, 60.0]] })).unwrap();
+                s.execute("line", &json!({ "points": [[0.0, 50.0], [100.0, 50.0]] })).unwrap();
+            }
+            s.execute("pagesetup", &json!({ "layout": "Layout1", "paper": "A4", "landscape": true, "margins": [10, 10, 10, 10] })).unwrap();
+            let page = &mut s.doc_mut().unwrap().layouts.iter_mut().find(|l| l.name == "Layout1").unwrap().page;
+            page.plot_area = "window".into();
+            page.plot_window = [0.0, 0.0, 100.0, 20.0];
+            page.center = true;
+            let call = json!({ "layout": "Layout1", "width": 600, "fit": false, "scale": 0.5 });
+            s.execute("preview", &call).unwrap()["data"].as_str().unwrap_or_default().to_string()
+        };
+        assert_eq!(build(true), build(false), "lines beside and above the window are clipped away");
+    }
+
+    /// A layout's window set by PAGESETUP in paper units, centred or at a plot offset: the
+    /// preview moves with the offset and agrees with a `plotArea` given in the call.
+    #[test]
+    fn preview_places_a_layout_window_centred_or_at_the_offset() {
+        let mut s = Session::new();
+        s.execute("layout.set", &json!({ "name": "Layout1" })).unwrap();
+        s.execute("line", &json!({ "points": [[0.0, 10.0], [100.0, 10.0]] })).unwrap();
+        s.execute("pagesetup", &json!({ "layout": "Layout1", "paper": "A4", "landscape": true, "margins": [10, 10, 10, 10] })).unwrap();
+        let png = |s: &mut Session, p: Value| s.execute("preview", &p).unwrap()["data"].as_str().unwrap_or_default().to_string();
+        s.execute("pagesetup", &json!({ "layout": "Layout1", "window": [[0, 0], [100, 20]], "scaleToFit": false, "center": true })).unwrap();
+        let centred = png(&mut s, json!({ "layout": "Layout1", "width": 400 }));
+        let called = png(&mut s, json!({ "layout": "Layout1", "width": 400, "plotArea": "window", "window": [[0, 0], [100, 20]] }));
+        assert_eq!(centred, called, "the call's window plots as the saved one");
+        s.execute("pagesetup", &json!({ "layout": "Layout1", "center": false, "offset": [5, 5] })).unwrap();
+        let offset = png(&mut s, json!({ "layout": "Layout1", "width": 400 }));
+        assert_ne!(centred, offset, "the offset moves the plot");
+        let back = png(&mut s, json!({ "layout": "Layout1", "width": 400, "center": true }));
+        assert_eq!(centred, back, "`center` in the call beats the page setup's");
     }
 
     /// On a tall sheet the height cap makes the view scale and centre the sheet in the image; the
