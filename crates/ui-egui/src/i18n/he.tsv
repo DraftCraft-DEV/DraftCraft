@@ -2183,3 +2183,43 @@
 	Command Line shows only the drawing, the command line and the status bar. To bring the toolbars back, type WORKSPACE at the command line, press Enter, and enter 2D Drafting or Classic. You can also click Workspace in the status bar.	שורת הפקודה מציגה רק את השרטוט, את שורת הפקודה ואת שורת המצב. כדי להחזיר את סרגלי הכלים, הקלידו WORKSPACE בשורת הפקודה, לחצו Enter והזינו שרטוט דו-ממדי או קלאסי. אפשר גם ללחוץ על סביבת עבודה בשורת המצב.
 	Switch	עבור
 	Enter workspace name	הזינו את שם סביבת העבודה
+# Attach Image and Attach PDF Underlay dialogs; IMAGEATTACH and PDFATTACH prompts.
+	Attach Image	צירוף תמונה
+	Attach PDF Underlay	צירוף תשתית PDF
+	Browse…	עיון…
+	Path type	סוג נתיב
+	Relative path	נתיב יחסי
+	No path	ללא נתיב
+	Insertion point (x, y)	נקודת הכנסה (x, y)
+	Specify on screen	ציין על המסך
+	Scale (width in drawing units)	קנה מידה (רוחב ביחידות שרטוט)
+	Scale (drawing units per inch)	קנה מידה (יחידות שרטוט לאינץ')
+	Rotation (degrees)	סיבוב (מעלות)
+	Page preview	תצוגה מקדימה של העמוד
+	Page	עמוד
+	Pages	עמודים
+	Could not load the image file.	לא ניתן לטעון את קובץ התמונה.
+	File not found.	הקובץ לא נמצא.
+	Could not read PDF pages.	לא ניתן לקרוא את עמודי ה-PDF.
+	Could not render the PDF page.	לא ניתן להציג את עמוד ה-PDF.
+	Enter image file path	הזן נתיב לקובץ התמונה
+	Enter PDF file path	הזן נתיב לקובץ PDF
+	Specify width	ציין רוחב
+	Enter page number	הזן מספר עמוד
+	Specify scale (drawing units per inch)	ציין קנה מידה (יחידות שרטוט לאינץ')
+	PDF Underlay Pages	עמודי תשתית PDF
+	Split Follow	פיצול ומעקב
+	Split	פיצול
+	Drop Down	רשימה נפתחת
+	Ribbon Split Buttons	לחצני פיצול ברצועת הכלים
+	Reset Split Buttons	איפוס לחצני פיצול
+	Clear Remembered Picks	ניקוי הבחירות שנשמרו
+	Split buttons and flyouts show their own tool again.	לחצני הפיצול וסרגלי הכלים הנשלפים מציגים שוב את הכלי שלהם.
+	Flyouts	סרגלי כלים נשלפים
+	Use Own Button	שימוש בלחצן עצמי
+	The button always shows the list's first tool instead of the one picked last.	הלחצן מציג תמיד את הכלי הראשון ברשימה במקום את הכלי שנבחר אחרון.
+	Add Flyout	הוספת סרגל כלים נשלף
+	{tool} flyout	סרגל כלים נשלף {tool}
+	Copies objects in rows and columns	מעתיק אובייקטים בשורות ובעמודות
+	Copies objects along a path	מעתיק אובייקטים לאורך מסלול
+	Copies objects around a center point	מעתיק אובייקטים סביב נקודת מרכז

@@ -1947,3 +1947,43 @@
 	Command Line shows only the drawing, the command line and the status bar. To bring the toolbars back, type WORKSPACE at the command line, press Enter, and enter 2D Drafting or Classic. You can also click Workspace in the status bar.	La ligne de commande n'affiche que le dessin, la ligne de commande et la barre d'état. Pour rétablir les barres d'outils, tapez WORKSPACE sur la ligne de commande, appuyez sur Entrée, puis saisissez Dessin 2D ou Classique. Vous pouvez aussi cliquer sur Espace de travail dans la barre d'état.
 	Switch	Passer
 	Enter workspace name	Entrez le nom de l'espace de travail
+# Attach Image and Attach PDF Underlay dialogs; IMAGEATTACH and PDFATTACH prompts.
+	Attach Image	Joindre une image
+	Attach PDF Underlay	Joindre un calque sous-jacent PDF
+	Browse…	Parcourir…
+	Path type	Type de chemin
+	Relative path	Chemin relatif
+	No path	Aucun chemin
+	Insertion point (x, y)	Point d'insertion (x, y)
+	Specify on screen	Spécifier à l'écran
+	Scale (width in drawing units)	Échelle (largeur en unités de dessin)
+	Scale (drawing units per inch)	Échelle (unités de dessin par pouce)
+	Rotation (degrees)	Rotation (degrés)
+	Page preview	Aperçu de la page
+	Page	Page
+	Pages	Pages
+	Could not load the image file.	Impossible de charger le fichier image.
+	File not found.	Fichier introuvable.
+	Could not read PDF pages.	Impossible de lire les pages du PDF.
+	Could not render the PDF page.	Impossible d'afficher la page du PDF.
+	Enter image file path	Entrez le chemin du fichier image
+	Enter PDF file path	Entrez le chemin du fichier PDF
+	Specify width	Spécifiez la largeur
+	Enter page number	Entrez le numéro de page
+	Specify scale (drawing units per inch)	Spécifiez l'échelle (unités de dessin par pouce)
+	PDF Underlay Pages	Pages du calque sous-jacent PDF
+	Split Follow	Fractionner et suivre
+	Split	Fractionner
+	Drop Down	Liste déroulante
+	Ribbon Split Buttons	Boutons fractionnés du ruban
+	Reset Split Buttons	Réinitialiser les boutons fractionnés
+	Clear Remembered Picks	Effacer les choix mémorisés
+	Split buttons and flyouts show their own tool again.	Les boutons fractionnés et les barres d'outils déroulantes affichent de nouveau leur propre outil.
+	Flyouts	Barres d'outils déroulantes
+	Use Own Button	Utiliser son propre bouton
+	The button always shows the list's first tool instead of the one picked last.	Le bouton affiche toujours le premier outil de la liste au lieu du dernier choisi.
+	Add Flyout	Ajouter une barre d'outils déroulante
+	{tool} flyout	Barre d'outils déroulante {tool}
+	Copies objects in rows and columns	Copie des objets en lignes et en colonnes
+	Copies objects along a path	Copie des objets le long d'une trajectoire
+	Copies objects around a center point	Copie des objets autour d'un point central

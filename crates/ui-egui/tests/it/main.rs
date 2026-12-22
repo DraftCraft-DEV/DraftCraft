@@ -1,4 +1,5 @@
 mod animation_effects;
+mod attach_dialog;
 mod block_description_palette;
 mod blockspalette_command;
 mod chrome_geometry;
@@ -12,6 +13,7 @@ mod dialog_dispatch;
 mod docking_workflows;
 mod drafting_polar_increment;
 mod drafting_spacing;
+mod drop_menu_presets;
 mod file_tab_titles;
 mod gpu_viewport_stencil;
 mod help_palette;

@@ -1997,3 +1997,43 @@ menu	View	عرض
 	Command Line shows only the drawing, the command line and the status bar. To bring the toolbars back, type WORKSPACE at the command line, press Enter, and enter 2D Drafting or Classic. You can also click Workspace in the status bar.	يعرض سطر الأوامر الرسم وسطر الأوامر وشريط الحالة فقط. لإعادة أشرطة الأدوات، اكتب WORKSPACE في سطر الأوامر ثم اضغط Enter وأدخل الرسم ثنائي الأبعاد أو كلاسيكي. يمكنك أيضًا النقر على مساحة العمل في شريط الحالة.
 	Switch	التبديل
 	Enter workspace name	أدخل اسم مساحة العمل
+# Attach Image and Attach PDF Underlay dialogs; IMAGEATTACH and PDFATTACH prompts.
+	Attach Image	إرفاق صورة
+	Attach PDF Underlay	إرفاق مرجع PDF سفلي
+	Browse…	استعراض…
+	Path type	نوع المسار
+	Relative path	مسار نسبي
+	No path	بلا مسار
+	Insertion point (x, y)	نقطة الإدراج (x, y)
+	Specify on screen	التحديد على الشاشة
+	Scale (width in drawing units)	المقياس (العرض بوحدات الرسم)
+	Scale (drawing units per inch)	المقياس (وحدات الرسم لكل بوصة)
+	Rotation (degrees)	التدوير (بالدرجات)
+	Page preview	معاينة الصفحة
+	Page	الصفحة
+	Pages	الصفحات
+	Could not load the image file.	تعذر تحميل ملف الصورة.
+	File not found.	لم يتم العثور على الملف.
+	Could not read PDF pages.	تعذرت قراءة صفحات PDF.
+	Could not render the PDF page.	تعذر عرض صفحة PDF.
+	Enter image file path	أدخل مسار ملف الصورة
+	Enter PDF file path	أدخل مسار ملف PDF
+	Specify width	حدد العرض
+	Enter page number	أدخل رقم الصفحة
+	Specify scale (drawing units per inch)	حدد المقياس (وحدات الرسم لكل بوصة)
+	PDF Underlay Pages	صفحات مرجع PDF السفلي
+	Split Follow	تقسيم مع المتابعة
+	Split	تقسيم
+	Drop Down	قائمة منسدلة
+	Ribbon Split Buttons	أزرار الشريط المقسّمة
+	Reset Split Buttons	إعادة تعيين الأزرار المقسّمة
+	Clear Remembered Picks	مسح الاختيارات المحفوظة
+	Split buttons and flyouts show their own tool again.	تعرض الأزرار المقسّمة والقوائم المنبثقة أداتها الخاصة مرة أخرى.
+	Flyouts	القوائم المنبثقة
+	Use Own Button	استخدام الزر الخاص
+	The button always shows the list's first tool instead of the one picked last.	يعرض الزر دائمًا الأداة الأولى في القائمة بدلًا من آخر أداة تم اختيارها.
+	Add Flyout	إضافة قائمة منبثقة
+	{tool} flyout	القائمة المنبثقة {tool}
+	Copies objects in rows and columns	ينسخ الكائنات في صفوف وأعمدة
+	Copies objects along a path	ينسخ الكائنات على طول مسار
+	Copies objects around a center point	ينسخ الكائنات حول نقطة مركزية

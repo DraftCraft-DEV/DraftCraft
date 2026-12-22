@@ -632,10 +632,14 @@ fn run_ui_command_inner(app: &mut CadApp, id: &str, params: &Value) -> Option<Re
             let theme_before = app.ui.theme_before;
             let (toolbars, mode_colors) = (app.ui.toolbars.take(), std::mem::take(&mut app.ui.mode_colors));
             let (qat, hidden_tabs) = (app.ui.qat.take(), std::mem::take(&mut app.ui.hidden_tabs));
-            // The tools the ribbon's split buttons show are a choice too, not layout: they stay.
+            // The tools the ribbon's split buttons and the toolbars' flyouts show, and how the split
+            // buttons behave, are a choice too, not layout: they stay.
             let ribbon_picks = std::mem::take(&mut app.ui.ribbon_picks);
+            let (ribbon_split, toolbar_picks) = (std::mem::take(&mut app.ui.ribbon_split), std::mem::take(&mut app.ui.toolbar_picks));
             app.ui = crate::UiState {
                 ribbon_picks,
+                ribbon_split,
+                toolbar_picks,
                 in_window_menu: menu,
                 theme,
                 animations,

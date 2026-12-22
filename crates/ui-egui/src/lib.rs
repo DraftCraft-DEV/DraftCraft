@@ -68,6 +68,7 @@ pub mod options;
 pub mod palettes;
 pub mod parametric;
 pub mod plotstyles;
+pub mod presets;
 pub mod quick;
 pub mod ribbon;
 pub mod rtl;
@@ -115,6 +116,12 @@ pub const RECENT_FILES: usize = 9;
 const RIBBON_PICKS: usize = 64;
 /// The longest command name either side of a saved pick may have.
 const RIBBON_PICK_LEN: usize = 64;
+/// The most toolbar flyout picks read back (a flyout per preset on each of the 20 toolbars a user
+/// may have is far more than anyone sets up), and the longest key one may have: a toolbar's name,
+/// a slash and a preset's id, in characters: a toolbar's name is capped in characters, and one in
+/// Chinese, Hebrew or Arabic takes two to four bytes a character.
+const TOOLBAR_PICKS: usize = 64;
+const TOOLBAR_PICK_KEY_LEN: usize = 96;
 
 /// Persisted UI state (serde, so automation can read and set it).
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -186,6 +193,12 @@ pub struct UiState {
     /// The tool each ribbon split button last ran from its list: the button's own command to the
     /// picked command. The button shows (and runs) that tool; saved with the preferences.
     pub ribbon_picks: ribbon::Picks,
+    /// How ribbon split buttons behave, by the button's own command, where the user changed it in
+    /// CUI (AutoCAD's Behavior: Split Follow, Split or Drop Down); the others keep their default.
+    pub ribbon_split: ribbon::SplitModes,
+    /// The tool each Classic toolbar flyout last ran from its list, by `toolbar/preset`; saved
+    /// with the preferences like [`Self::ribbon_picks`].
+    pub toolbar_picks: ribbon::Picks,
     /// Saved workspaces (WORKSPACE); the built-in ones (2D Drafting, Classic, 3D Modeling,
     /// Command Line) aren't among them.
     pub workspaces: Vec<workspaces::SavedWorkspace>,
@@ -297,6 +310,8 @@ impl Default for UiState {
             qat: None,
             hidden_tabs: Vec::new(),
             ribbon_picks: ribbon::Picks::new(),
+            ribbon_split: ribbon::SplitModes::new(),
+            toolbar_picks: ribbon::Picks::new(),
             workspaces: Vec::new(),
             current_workspace: String::new(),
             pending_workspace: None,
@@ -753,6 +768,12 @@ impl CadApp {
         if !self.ui.ribbon_picks.is_empty() {
             prefs["ribbonPicks"] = json!(self.ui.ribbon_picks);
         }
+        if !self.ui.ribbon_split.is_empty() {
+            prefs["ribbonSplit"] = json!(self.ui.ribbon_split);
+        }
+        if !self.ui.toolbar_picks.is_empty() {
+            prefs["toolbarPicks"] = json!(self.ui.toolbar_picks);
+        }
         if !self.cmd.usage.is_empty() {
             prefs["cmdlineUsage"] = self.cmd.usage.to_json();
         }
@@ -819,15 +840,16 @@ impl CadApp {
         if let Some(list) = v.get("startListView").and_then(Value::as_bool) {
             self.ui.start_list_view = list;
         }
-        if let Some(picks) = v.get("ribbonPicks").and_then(Value::as_object) {
-            // Command names only, and no more than the ribbon could have made: the file is input.
-            self.ui.ribbon_picks = picks
-                .iter()
-                .filter_map(|(button, tool)| Some((button, tool.as_str()?)))
-                .filter(|(button, tool)| button.len() <= RIBBON_PICK_LEN && tool.len() <= RIBBON_PICK_LEN)
-                .take(RIBBON_PICKS)
-                .map(|(button, tool)| (button.clone(), tool.to_string()))
-                .collect();
+        // Command names only, and no more than the ribbon or the toolbars could have made: the
+        // file is input.
+        if let Some(picks) = v.get("ribbonPicks") {
+            self.ui.ribbon_picks = read_picks(picks, RIBBON_PICKS, RIBBON_PICK_LEN);
+        }
+        if let Some(picks) = v.get("toolbarPicks") {
+            self.ui.toolbar_picks = read_picks(picks, TOOLBAR_PICKS, TOOLBAR_PICK_KEY_LEN);
+        }
+        if let Some(modes) = v.get("ribbonSplit") {
+            self.ui.ribbon_split = ribbon::read_split_modes(modes);
         }
         if let Some(dir) = v.get("lispDir").and_then(Value::as_str).filter(|d| !d.is_empty()) {
             self.ui.last_lisp_dir = Some(dir.to_string());
@@ -1368,6 +1390,8 @@ impl CadApp {
                 chrome::start_page(self, ui);
             }
         });
+        // Answers an Attach dialog left for its command's prompts after a "Specify on screen" pick.
+        attachdialog::feed_pending(self, ui.ctx());
         // Hatch Creation bar: a compact overlay shown while HATCH/GRADIENT are picking boundaries.
         // It drives HP* vars so the interactive preview updates and the created hatch uses them.
         hatchbar::show(self, ui.ctx(), ui.max_rect());
@@ -1440,6 +1464,25 @@ pub fn now_ms() -> f64 {
 /// A LISP source file, by its name.
 fn is_lisp_file(name: impl AsRef<Path>) -> bool {
     name.as_ref().extension().is_some_and(|e| e.eq_ignore_ascii_case("lsp"))
+}
+
+/// Whether a drop-down pick may be kept: its key no longer than `key_len` characters and its tool
+/// no longer than [`RIBBON_PICK_LEN`]. The session keeps only what the preferences read back.
+fn pick_fits(button: &str, tool: &str, key_len: usize) -> bool {
+    button.chars().count() <= key_len && tool.chars().count() <= RIBBON_PICK_LEN
+}
+
+/// Saved drop-down picks (`{button: tool}`), read as input: text values only, each one that
+/// [`pick_fits`], and at most `most` of them.
+fn read_picks(v: &Value, most: usize, key_len: usize) -> ribbon::Picks {
+    let Some(picks) = v.as_object() else { return ribbon::Picks::new() };
+    picks
+        .iter()
+        .filter_map(|(button, tool)| Some((button, tool.as_str()?)))
+        .filter(|(button, tool)| pick_fits(button, tool, key_len))
+        .take(most)
+        .map(|(button, tool)| (button.clone(), tool.to_string()))
+        .collect()
 }
 
 #[cfg(test)]
@@ -1635,6 +1678,37 @@ mod tests {
         let mut c = app();
         c.load_prefs(&b.prefs_json());
         assert_eq!(c.ui.ribbon_picks, b.ui.ribbon_picks);
+    }
+
+    /// The toolbar flyouts' picks and the split buttons' behaviours are saved, read back as they
+    /// were, and capped like the ribbon's picks: the file is input.
+    #[test]
+    fn saved_flyout_picks_and_split_behaviours_round_trip_and_are_capped() {
+        let mut a = app();
+        a.ui.toolbar_picks.insert("Draw/circle".into(), "circle.2p".into());
+        a.ui.ribbon_split.insert("circle".into(), ribbon::SplitMode::DropDown);
+        a.ui.ribbon_split.insert("dim".into(), ribbon::SplitMode::Follow);
+        let mut b = app();
+        b.load_prefs(&a.prefs_json());
+        assert_eq!(b.ui.toolbar_picks, a.ui.toolbar_picks);
+        assert_eq!(b.ui.ribbon_split, a.ui.ribbon_split);
+        // Nothing chosen: nothing saved.
+        let fresh = app().prefs_json();
+        assert!(!fresh.contains("toolbarPicks") && !fresh.contains("ribbonSplit"));
+
+        let mut many = serde_json::Map::new();
+        many.insert(format!("{}/circle", "D".repeat(500)), json!("circle.2p"));
+        many.insert("Draw/arc".into(), json!("x".repeat(5000)));
+        many.insert("Draw/trim".into(), json!(7));
+        for i in 0..5000 {
+            many.insert(format!("Bar{i}/circle"), json!("circle.2p"));
+        }
+        let mut c = app();
+        c.load_prefs(&json!({ "toolbarPicks": many, "ribbonSplit": { "circle": "sideways", "nosuch": "split" } }).to_string());
+        assert_eq!(c.ui.toolbar_picks.len(), TOOLBAR_PICKS);
+        assert!(c.ui.toolbar_picks.iter().all(|(k, t)| pick_fits(k, t, TOOLBAR_PICK_KEY_LEN)));
+        assert!(!c.ui.toolbar_picks.contains_key("Draw/arc") && !c.ui.toolbar_picks.contains_key("Draw/trim"));
+        assert!(c.ui.ribbon_split.is_empty(), "unknown buttons and behaviours are passed over");
     }
 
     #[test]

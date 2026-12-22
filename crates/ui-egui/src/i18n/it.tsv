@@ -2134,3 +2134,42 @@ menu	Workspaces	Aree di lavoro
 	Command Line shows only the drawing, the command line and the status bar. To bring the toolbars back, type WORKSPACE at the command line, press Enter, and enter 2D Drafting or Classic. You can also click Workspace in the status bar.	La riga di comando mostra solo il disegno, la riga di comando e la barra di stato. Per riavere le barre degli strumenti, digita WORKSPACE nella riga di comando, premi Invio e inserisci Disegno 2D o Classico. Puoi anche fare clic su Area di lavoro nella barra di stato.
 	Switch	Passa
 	Enter workspace name	Inserisci il nome dell'area di lavoro
+# Attach Image and Attach PDF Underlay dialogs; IMAGEATTACH and PDFATTACH prompts.
+	Attach Image	Associa immagine
+	Attach PDF Underlay	Associa sottoposto PDF
+	Browse…	Sfoglia…
+	Path type	Tipo di percorso
+	Relative path	Percorso relativo
+	No path	Nessun percorso
+	Insertion point (x, y)	Punto di inserimento (x, y)
+	Scale (width in drawing units)	Scala (larghezza in unità di disegno)
+	Scale (drawing units per inch)	Scala (unità di disegno per pollice)
+	Rotation (degrees)	Rotazione (gradi)
+	Page preview	Anteprima pagina
+	Page	Pagina
+	Pages	Pagine
+	Could not load the image file.	Impossibile caricare il file immagine.
+	File not found.	File non trovato.
+	Could not read PDF pages.	Impossibile leggere le pagine del PDF.
+	Could not render the PDF page.	Impossibile visualizzare la pagina del PDF.
+	Enter image file path	Digitare il percorso del file immagine
+	Enter PDF file path	Digitare il percorso del file PDF
+	Specify width	Specificare la larghezza
+	Enter page number	Digitare il numero di pagina
+	Specify scale (drawing units per inch)	Specificare la scala (unità di disegno per pollice)
+	PDF Underlay Pages	Pagine del sottoposto PDF
+	Split Follow	Dividi e segui
+	Split	Dividi
+	Drop Down	Elenco a discesa
+	Ribbon Split Buttons	Pulsanti divisi della barra multifunzione
+	Reset Split Buttons	Reimposta pulsanti divisi
+	Clear Remembered Picks	Cancella scelte memorizzate
+	Split buttons and flyouts show their own tool again.	I pulsanti divisi e le barre a comparsa mostrano di nuovo il proprio strumento.
+	Flyouts	Barre a comparsa
+	Use Own Button	Usa pulsante proprio
+	The button always shows the list's first tool instead of the one picked last.	Il pulsante mostra sempre il primo strumento dell'elenco invece dell'ultimo scelto.
+	Add Flyout	Aggiungi barra a comparsa
+	{tool} flyout	Barra a comparsa {tool}
+	Copies objects in rows and columns	Copia gli oggetti in righe e colonne
+	Copies objects along a path	Copia gli oggetti lungo un percorso
+	Copies objects around a center point	Copia gli oggetti attorno a un punto centrale

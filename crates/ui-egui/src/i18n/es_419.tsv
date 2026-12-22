@@ -2183,3 +2183,43 @@
 	Command Line shows only the drawing, the command line and the status bar. To bring the toolbars back, type WORKSPACE at the command line, press Enter, and enter 2D Drafting or Classic. You can also click Workspace in the status bar.	La línea de comandos muestra solo el dibujo, la línea de comandos y la barra de estado. Para recuperar las barras de herramientas, escriba WORKSPACE en la línea de comandos, presione Enter e ingrese Dibujo 2D o Clásico. También puede hacer clic en Espacio de trabajo en la barra de estado.
 	Switch	Cambiar
 	Enter workspace name	Escriba el nombre del espacio de trabajo
+# Attach Image and Attach PDF Underlay dialogs; IMAGEATTACH and PDFATTACH prompts.
+	Attach Image	Adjuntar imagen
+	Attach PDF Underlay	Adjuntar calco subyacente PDF
+	Browse…	Examinar…
+	Path type	Tipo de ruta
+	Relative path	Ruta relativa
+	No path	Sin ruta
+	Insertion point (x, y)	Punto de inserción (x, y)
+	Specify on screen	Especificar en pantalla
+	Scale (width in drawing units)	Escala (ancho en unidades del dibujo)
+	Scale (drawing units per inch)	Escala (unidades del dibujo por pulgada)
+	Rotation (degrees)	Rotación (grados)
+	Page preview	Vista previa de la página
+	Page	Página
+	Pages	Páginas
+	Could not load the image file.	No se pudo cargar el archivo de imagen.
+	File not found.	No se encontró el archivo.
+	Could not read PDF pages.	No se pudieron leer las páginas del PDF.
+	Could not render the PDF page.	No se pudo mostrar la página del PDF.
+	Enter image file path	Ingrese la ruta del archivo de imagen
+	Enter PDF file path	Ingrese la ruta del archivo PDF
+	Specify width	Especifique el ancho
+	Enter page number	Ingrese el número de página
+	Specify scale (drawing units per inch)	Especifique la escala (unidades del dibujo por pulgada)
+	PDF Underlay Pages	Páginas del calco subyacente PDF
+	Split Follow	Dividir y seguir
+	Split	Dividir
+	Drop Down	Lista desplegable
+	Ribbon Split Buttons	Botones divididos de la cinta
+	Reset Split Buttons	Restablecer botones divididos
+	Clear Remembered Picks	Borrar selecciones recordadas
+	Split buttons and flyouts show their own tool again.	Los botones divididos y las barras desplegables vuelven a mostrar su propia herramienta.
+	Flyouts	Barras desplegables
+	Use Own Button	Usar botón propio
+	The button always shows the list's first tool instead of the one picked last.	El botón siempre muestra la primera herramienta de la lista en lugar de la última elegida.
+	Add Flyout	Agregar barra desplegable
+	{tool} flyout	Barra desplegable de {tool}
+	Copies objects in rows and columns	Copia objetos en filas y columnas
+	Copies objects along a path	Copia objetos a lo largo de una trayectoria
+	Copies objects around a center point	Copia objetos alrededor de un punto central

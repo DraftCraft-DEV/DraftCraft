@@ -30,8 +30,10 @@ impl Accept {
 /// "Enter an option [?/Make/Set/…]:", "Enter layout option [Copy/Delete/…/?] <set>:", "New color
 /// [Truecolor/COlorbook] <BYLAYER>:". A prompt asking for something else besides its keywords has
 /// it: "Enter block name or [?]:", "Specify insertion base point or [Basepoint/…]:". Read from
-/// AutoCAD's command line over measured runs, where no prompt was written both ways.
-const NO_OR: [&str; 29] = [
+/// AutoCAD's command line over measured runs, where no prompt was written both ways; DraftCraft's
+/// own prompts for an option follow the same rule ("Path type [Full/Relative/None] <Full>:" of
+/// IMAGEATTACH and PDFATTACH).
+const NO_OR: [&str; 30] = [
     "Bring to front",
     "Calculate rectangle dimensions based on",
     "Choose mode for selected object conversion",
@@ -57,6 +59,7 @@ const NO_OR: [&str; 29] = [
     "Explode block",
     "New color",
     "Orient relative to sheet in paper space viewports",
+    "Path type",
     "Select a content type",
     "Select a leader type",
     "Use landing",

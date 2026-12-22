@@ -151,7 +151,16 @@ fn every_toolbar_button_is_a_real_command_with_its_icon_and_a_full_tooltip() {
     use draftcraft_ui_egui::toolbars;
     let mut no_icon = Vec::new();
     for bar in toolbars::standard() {
-        for c in bar.commands.iter().filter(|c| *c != toolbars::SEPARATOR_ID) {
+        // A flyout stands for its list's tools: its face is the first of them.
+        let entries: Vec<String> = bar
+            .commands
+            .iter()
+            .flat_map(|c| match toolbars::flyout(c) {
+                Some(f) => f.preset.commands().map(str::to_string).take(1).collect::<Vec<_>>(),
+                None => vec![c.clone()],
+            })
+            .collect();
+        for c in entries.iter().filter(|c| *c != toolbars::SEPARATOR_ID) {
             let snap = c.starts_with('_');
             assert!(
                 snap || draftcraft_engine::find_command(c).is_some() || draftcraft_ui_egui::menus::is_ui_command(c),
@@ -185,7 +194,7 @@ fn the_toolbars_stand_where_the_classic_layout_has_them() {
     assert_eq!(side(Dock::Right), ["Modify", "Palettes"], "Modify at the edge, the palette launcher inside it");
     assert_eq!(side(Dock::Top), ["Standard", toolbars::PROPERTIES]);
     let draw = &bars.iter().find(|b| b.name == "Draw").unwrap().commands;
-    assert_eq!(&draw[..3], ["line", "xline", "polygon"]);
+    assert_eq!(&draw[..3], ["line", "xline", "flyout:rectangle"]);
     let snaps = &bars.iter().find(|b| b.name == "Object Snap").unwrap().commands;
     assert_eq!(snaps.last().map(String::as_str), Some("osnap"), "the settings gear at the bottom");
     assert_eq!(draftcraft_ui_egui::menus::DRAFTING_MENUS.len(), draftcraft_ui_egui::menus::MENUS.len());

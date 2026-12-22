@@ -23,7 +23,7 @@ use serde_json::{Value, json};
 
 use super::file::{base64_decode, base64_encode, pdf_hooks};
 use super::{CommandSpec, bad, bool_or, f64_or, point_param, str_param};
-use crate::{Result, Session};
+use crate::{Accept, Input, Interactive, Prompt, Result, Session, Step};
 
 /// Longest PDF path taken from a caller.
 const MAX_PATH: usize = 4096;
@@ -37,12 +37,14 @@ const MAX_PAGES_LOADED: usize = 200;
 pub fn specs() -> Vec<CommandSpec> {
     vec![
         CommandSpec::new("pdfattach", "PDF Underlay...", run_pdfattach).alias(&["pdfat"]).menu(&["Insert", "PDF Underlay..."]).params(
-            "{path: PDF file (saved as given; a relative path is relative to this drawing's folder), data?: base64 file contents (instead of \
-             reading `path`), page?: number from 1 (default 1), at?: [x,y] lower-left corner (default 0,0), scale?: drawing units per inch \
+            "{path: PDF file (a relative path is relative to this drawing's folder), pathType?: \"full\" | \"relative\" | \"none\" (the \
+             path saved: the whole path, the way from this drawing's folder, or the file name; default: as given), data?: base64 file \
+             contents (instead of reading `path`), page?: number from 1 (default 1), at?: [x,y] lower-left corner (default 0,0), scale?: drawing units per inch \
              (default: the drawing's insertion units, 25.4 for millimetres), fit?: true (instead of `scale`: the page fills most of the \
              current view, centred in it unless `at` is given), rotation? (degrees), name?} → {name, handle, path, page, pages, size: [w, h] \
              in drawing units}",
-        ),
+        )
+        .interactive(|_| Ok(Box::<PdfAttachM>::default())),
         CommandSpec::new("pdfimport", "PDF Import", run_pdfimport).menu(&["Insert", "PDF Import"]).params(
             "{handle?: hex of a PDF underlay (imports the page it shows, where it is; `keep?: false` also removes the underlay), \
              path?: PDF file, data?: base64 contents, page?: from 1 (default 1), at?: [x,y] (default 0,0), scale?: drawing units per inch \
@@ -57,7 +59,10 @@ pub fn specs() -> Vec<CommandSpec> {
             .params("{pxPerUnit: device pixels per drawing unit (>= 0), space?: \"Model\" | layout name, view?: [xmin, ymin, xmax, ymax] in drawing units} → {refreshed: number, dpi: number}")
             .noundo(),
         CommandSpec::new("pdfunderlay.thumb", "PDF Underlay Thumbnail", run_thumb)
-            .params("{path: PDF file, data?: base64 file bytes, page?: number from 1 (default 1), maxSize?: pixels (longer side, default 256)} → {png: base64}")
+            .params("{path: PDF file, data?: base64 file bytes, page?: number from 1 (default 1), maxSize?: pixels (longer side, default 256)} → {rgba: base64, width, height}")
+            .noundo(),
+        CommandSpec::new("pdfunderlay.pages", "PDF Underlay Pages", run_pages)
+            .params("{path: PDF file, data?: base64 file bytes} → {pages: number}")
             .noundo(),
     ]
 }
@@ -166,10 +171,16 @@ const ATTACH: &str = "pdfattach";
 
 pub(crate) fn run_pdfattach(s: &mut Session, p: &Value) -> Result<Value> {
     let hooks = pdf_hooks().ok_or_else(|| bad(ATTACH, "PDF files can't be read in this build"))?;
-    let path = path_param(ATTACH, p)?;
+    let raw_path = path_param(ATTACH, p)?;
+    let path = super::image::saved_path(s, ATTACH, &raw_path, p)?;
+    if path.len() > MAX_PATH {
+        return Err(bad(ATTACH, "`path` is too long"));
+    }
     let index = page_param(ATTACH, p)?;
     let (at, rotation, scale) = placement(s, ATTACH, p)?;
-    let bytes = file_bytes(s, ATTACH, p, &path)?;
+    // Read the file where it was picked; the path saved with it follows `pathType`. The bytes are
+    // kept under the saved path, the one the underlay names (re-rendering finds them there).
+    let bytes = file_bytes(s, ATTACH, p, &raw_path)?;
     remember_pdf_bytes(s, &path, &bytes);
     let pages = (hooks.pages)(&bytes).map_err(|e| bad(ATTACH, format!("{path}: {e}")))?;
     let &(w, h) = pages.get(index).ok_or_else(|| bad(ATTACH, format!("{path} has {} page(s)", pages.len())))?;
@@ -490,7 +501,7 @@ fn view_tile_still_good(tile: Option<&draftcraft_doc::Raster>, region: [f64; 4],
 
 const IMPORT: &str = "pdfimport";
 
-/// A small PNG thumbnail of one PDF page: rendered with a scale that fits `maxSize` pixels on the longer side.
+/// A small RGBA thumbnail of one PDF page: rendered with a scale that fits `maxSize` pixels on the longer side.
 fn run_thumb(s: &mut Session, p: &Value) -> Result<Value> {
     let hooks = pdf_hooks().ok_or_else(|| bad("pdfunderlay.thumb", "PDF files can't be read in this build"))?;
     let path = path_param("pdfunderlay.thumb", p)?;
@@ -499,9 +510,10 @@ fn run_thumb(s: &mut Session, p: &Value) -> Result<Value> {
     let bytes = file_bytes(s, "pdfunderlay.thumb", p, &path)?;
     let pages = (hooks.pages)(&bytes).map_err(|e| bad("pdfunderlay.thumb", format!("{path}: {e}")))?;
     let &(w_pt, h_pt) = pages.get(index).ok_or_else(|| bad("pdfunderlay.thumb", format!("{path} has {} page(s)", pages.len())))?;
-    // Desired DPI to fit max_side pixels across the longer side.
+    // Desired DPI to fit max_side pixels across the longer side (a large page too: the Attach PDF
+    // Underlay dialog shows hundreds of pages this way).
     let want_ppp = if w_pt > h_pt { max_side / w_pt } else { max_side / h_pt }; // pixels per point
-    let want_dpi = (want_ppp * POINTS_PER_INCH).clamp(36.0, UNDERLAY_MAX_DPI);
+    let want_dpi = (want_ppp * POINTS_PER_INCH).clamp(1.0, UNDERLAY_MAX_DPI);
     let raster = (hooks.rasterize)(&bytes, index, want_dpi).map_err(|e| bad("pdfunderlay.thumb", format!("{path}: {e}")))?;
     Ok(json!({ "rgba": base64_encode(raster.rgba()), "width": raster.width(), "height": raster.height() }))
 }
@@ -509,6 +521,15 @@ fn run_thumb(s: &mut Session, p: &Value) -> Result<Value> {
 /// The transform taking a page point (x, y) to `origin + x·u + y·v`.
 fn frame(u: Vec2, v: Vec2, origin: Vec2) -> Mat3 {
     Mat3 { a: u.x, b: u.y, c: v.x, d: v.y, e: origin.x, f: origin.y }
+}
+
+/// How many pages a PDF file has (the Attach PDF Underlay dialog lists them).
+fn run_pages(s: &mut Session, p: &Value) -> Result<Value> {
+    let hooks = pdf_hooks().ok_or_else(|| bad("pdfunderlay.pages", "PDF files can't be read in this build"))?;
+    let path = path_param("pdfunderlay.pages", p)?;
+    let bytes = file_bytes(s, "pdfunderlay.pages", p, &path)?;
+    let pages = (hooks.pages)(&bytes).map_err(|e| bad("pdfunderlay.pages", format!("{path}: {e}")))?;
+    Ok(json!({ "pages": pages.len() }))
 }
 
 /// The standard lineweights in hundredths of a millimetre.
@@ -612,6 +633,127 @@ fn run_pdfimport(s: &mut Session, p: &Value) -> Result<Value> {
         s.echo(format!("PDFIMPORT: {n}"));
     }
     Ok(json!({ "handles": handles, "counts": { "vectors": vectors, "fills": fills, "text": texts }, "notes": notes }))
+}
+
+// ---------------- interactive PDFATTACH ----------------
+
+/// PDFATTACH's prompts (-PDFATTACH typed, a script, or the Attach PDF Underlay dialog's "Specify
+/// on screen", which answers the others itself): the file, how its path is saved, the page, the
+/// insertion point, the scale (drawing units per inch: a number, or a point that far from the
+/// insertion point) and the rotation (an angle, or a point in that direction). The page is
+/// attached at the last answer, in one undo step: Esc before it leaves the drawing as it was.
+#[derive(Default)]
+struct PdfAttachM {
+    path: Option<String>,
+    /// How many pages the file has.
+    pages: usize,
+    /// `pathType`.
+    path_type: Option<&'static str>,
+    /// From 1.
+    page: Option<usize>,
+    at: Option<Vec2>,
+    /// Drawing units per inch.
+    scale: Option<f64>,
+}
+
+/// How many pages the PDF file `path` has: it is read when PDFATTACH is given it, so that a file
+/// that can't be attached is said at once and the page number asked for is one it has.
+fn page_count(s: &Session, path: &str) -> Result<usize> {
+    use super::image::refused;
+    let hooks = pdf_hooks().ok_or_else(|| refused("PDF files can't be read in this build"))?;
+    let host = s.state()?.path.clone();
+    let bytes = Some(path).filter(|p| p.len() <= MAX_PATH).and_then(|p| load_pdf_bytes(s, p, host.as_deref()));
+    let bytes = bytes.ok_or_else(|| refused(format!("{path}: file not found")))?;
+    let pages = (hooks.pages)(&bytes).map_err(|e| refused(format!("{path}: {e}")))?.len();
+    if pages == 0 {
+        return Err(refused(format!("{path} has no pages")));
+    }
+    Ok(pages)
+}
+
+/// A number for a prompt's default: no more than 4 decimals, without trailing zeros.
+fn short(v: f64) -> String {
+    let s = format!("{v:.4}");
+    s.trim_end_matches('0').trim_end_matches('.').to_string()
+}
+
+impl PdfAttachM {
+    /// Attach the page turned `rotation` degrees: the command's body, not `execute`, so that the
+    /// command's end records the one undo step. A refusal is said and ends the command with
+    /// nothing attached.
+    fn attach(&self, s: &mut Session, rotation: f64) -> Result<Step> {
+        let (Some(path), Some(page), Some(at), Some(scale)) = (&self.path, self.page, self.at, self.scale) else { return Ok(Step::Continue) };
+        let p = json!({
+            "path": path, "pathType": self.path_type.unwrap_or("full"), "page": page, "at": [at.x, at.y], "scale": scale, "rotation": rotation,
+        });
+        if let Err(e) = run_pdfattach(s, &p) {
+            s.echo(e.to_string());
+        }
+        Ok(Step::Done)
+    }
+
+    fn page_input(&mut self, i: &Input) -> Result<()> {
+        let page = match i {
+            Input::Enter => 1,
+            Input::Text(t) => t.trim().parse::<usize>().unwrap_or(0),
+            _ => return Ok(()),
+        };
+        if !(1..=self.pages).contains(&page) {
+            return Err(super::image::refused(format!("Requires a page number from 1 to {}.", self.pages)));
+        }
+        self.page = Some(page);
+        Ok(())
+    }
+}
+
+impl Interactive for PdfAttachM {
+    fn name(&self) -> &'static str {
+        "PDFATTACH"
+    }
+    fn prompt(&self, s: &Session) -> Prompt {
+        match (&self.path, self.path_type, self.page, self.at, self.scale) {
+            (None, ..) => Prompt::new("Enter PDF file path", Accept::TEXT),
+            (Some(_), None, ..) => super::image::path_type_prompt(),
+            (Some(_), Some(_), None, ..) => Prompt::new("Enter page number", Accept::NUMBER).default("1"),
+            (Some(_), Some(_), Some(_), None, _) => Prompt::new("Specify insertion point", Accept::POINT),
+            (Some(_), Some(_), Some(_), Some(at), None) => {
+                let units = s.doc().map(units_per_inch).unwrap_or(25.4);
+                Prompt::new("Specify scale (drawing units per inch)", Accept::POINT_OR_NUMBER).default(short(units)).base(at).distance()
+            }
+            (Some(_), Some(_), Some(_), Some(at), Some(_)) => Prompt::new("Specify rotation angle", Accept::POINT_OR_NUMBER).default("0").base(at),
+        }
+    }
+    fn input(&mut self, s: &mut Session, i: Input) -> Result<Step> {
+        use super::image::{path_type_input, refused, rotation_input, size_input, typed_path};
+        if self.path.is_none() {
+            // Enter at the file prompt ends the command.
+            if i == Input::Enter {
+                return Ok(Step::Done);
+            }
+            if let Some(path) = typed_path(&i) {
+                self.pages = page_count(s, &path)?;
+                self.path = Some(path);
+            }
+        } else if self.path_type.is_none() {
+            self.path_type = path_type_input(&i)?;
+        } else if self.page.is_none() {
+            self.page_input(&i)?;
+        } else if let Some(at) = self.at {
+            if self.scale.is_none() {
+                self.scale = size_input(at, units_per_inch(s.doc()?), &i)?;
+            } else if let Some(rotation) = rotation_input(s, at, &i)? {
+                return self.attach(s, rotation);
+            }
+        } else {
+            match i {
+                Input::Point(p) => self.at = Some(p),
+                // No point: the command ends with nothing attached.
+                Input::Enter => return Ok(Step::Done),
+                _ => return Err(refused("Requires a point.")),
+            }
+        }
+        Ok(Step::Continue)
+    }
 }
 
 #[cfg(test)]

@@ -1543,6 +1543,7 @@ menu	View	视图
 	Underlay Layers	参考底图图层
 	Refresh PDF underlay rasters	刷新 PDF 参考底图光栅
 	PDF Underlay Thumbnail	PDF 参考底图缩略图
+	PDF Underlay Pages	PDF 参考底图页面
 	Adjust...	调整...
 	Close Text Editor	关闭文字编辑器
 	Image Adjust	图像调整
@@ -2169,3 +2170,41 @@ menu	CAD Standards	CAD 标准
 	Command Line shows only the drawing, the command line and the status bar. To bring the toolbars back, type WORKSPACE at the command line, press Enter, and enter 2D Drafting or Classic. You can also click Workspace in the status bar.	命令行模式只显示图形、命令行和状态栏。要恢复工具栏，请在命令行中输入 WORKSPACE，按 Enter，然后输入二维绘图或经典。您也可以单击状态栏中的“工作空间”。
 	Switch	切换
 	Enter workspace name	输入工作空间名称
+# Attach Image and Attach PDF Underlay dialogs; IMAGEATTACH and PDFATTACH prompts.
+	Attach Image	附着图像
+	Attach PDF Underlay	附着 PDF 参考底图
+	Browse…	浏览…
+	Path type	路径类型
+	Relative path	相对路径
+	No path	无路径
+	Insertion point (x, y)	插入点 (x, y)
+	Scale (width in drawing units)	比例（宽度，图形单位）
+	Scale (drawing units per inch)	比例（每英寸图形单位数）
+	Rotation (degrees)	旋转（度）
+	Page preview	页面预览
+	Page	页码
+	Pages	页面
+	Could not load the image file.	无法加载图像文件。
+	File not found.	找不到文件。
+	Could not read PDF pages.	无法读取 PDF 页面。
+	Could not render the PDF page.	无法渲染 PDF 页面。
+	Enter image file path	输入图像文件路径
+	Enter PDF file path	输入 PDF 文件路径
+	Specify width	指定宽度
+	Enter page number	输入页码
+	Specify scale (drawing units per inch)	指定比例（每英寸图形单位数）
+	Split Follow	拆分跟随
+	Split	拆分
+	Drop Down	下拉
+	Ribbon Split Buttons	功能区拆分按钮
+	Reset Split Buttons	重置拆分按钮
+	Clear Remembered Picks	清除记住的选择
+	Split buttons and flyouts show their own tool again.	拆分按钮和弹出工具栏将重新显示其自身的工具。
+	Flyouts	弹出工具栏
+	Use Own Button	使用自身按钮
+	The button always shows the list's first tool instead of the one picked last.	按钮始终显示列表中的第一个工具，而不是上次选择的工具。
+	Add Flyout	添加弹出工具栏
+	{tool} flyout	{tool}弹出工具栏
+	Copies objects in rows and columns	按行和列复制对象
+	Copies objects along a path	沿路径复制对象
+	Copies objects around a center point	绕中心点复制对象

@@ -2144,3 +2144,43 @@ menu	CAD Standards	CAD 標準
 	Command Line shows only the drawing, the command line and the status bar. To bring the toolbars back, type WORKSPACE at the command line, press Enter, and enter 2D Drafting or Classic. You can also click Workspace in the status bar.	指令行模式只顯示圖面、指令行和狀態列。要恢復工具列，請在指令行中輸入 WORKSPACE，按 Enter，然後輸入二維繪圖或經典。您也可以按一下狀態列中的「工作空間」。
 	Switch	切換
 	Enter workspace name	輸入工作空間名稱
+# Attach Image and Attach PDF Underlay dialogs; IMAGEATTACH and PDFATTACH prompts.
+	Attach Image	貼附影像
+	Attach PDF Underlay	貼附 PDF 參考底圖
+	Browse…	瀏覽…
+	Path type	路徑類型
+	Relative path	相對路徑
+	No path	無路徑
+	Insertion point (x, y)	插入點 (x, y)
+	Specify on screen	在螢幕上指定
+	Scale (width in drawing units)	比例（寬度，圖形單位）
+	Scale (drawing units per inch)	比例（每英吋圖形單位數）
+	Rotation (degrees)	旋轉（度）
+	Page preview	頁面預覽
+	Page	頁碼
+	Pages	頁面
+	Could not load the image file.	無法載入影像檔案。
+	File not found.	找不到檔案。
+	Could not read PDF pages.	無法讀取 PDF 頁面。
+	Could not render the PDF page.	無法顯示 PDF 頁面。
+	Enter image file path	輸入影像檔案路徑
+	Enter PDF file path	輸入 PDF 檔案路徑
+	Specify width	指定寬度
+	Enter page number	輸入頁碼
+	Specify scale (drawing units per inch)	指定比例（每英吋圖形單位數）
+	PDF Underlay Pages	PDF 參考底圖頁面
+	Split Follow	分割跟隨
+	Split	分割
+	Drop Down	下拉
+	Ribbon Split Buttons	功能區分割按鈕
+	Reset Split Buttons	重設分割按鈕
+	Clear Remembered Picks	清除記住的選擇
+	Split buttons and flyouts show their own tool again.	分割按鈕和展開式工具列將重新顯示其本身的工具。
+	Flyouts	展開式工具列
+	Use Own Button	使用本身按鈕
+	The button always shows the list's first tool instead of the one picked last.	按鈕一律顯示清單中的第一個工具，而非上次選擇的工具。
+	Add Flyout	加入展開式工具列
+	{tool} flyout	{tool}展開式工具列
+	Copies objects in rows and columns	以列和欄複製物件
+	Copies objects along a path	沿路徑複製物件
+	Copies objects around a center point	繞中心點複製物件

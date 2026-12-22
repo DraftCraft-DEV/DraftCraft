@@ -1947,3 +1947,43 @@
 	Command Line shows only the drawing, the command line and the status bar. To bring the toolbars back, type WORKSPACE at the command line, press Enter, and enter 2D Drafting or Classic. You can also click Workspace in the status bar.	Режим «Командная строка» показывает только чертёж, командную строку и строку состояния. Чтобы вернуть панели инструментов, введите WORKSPACE в командной строке, нажмите Enter и введите 2D-черчение или Классический. Также можно нажать «Рабочее пространство» в строке состояния.
 	Switch	Перейти
 	Enter workspace name	Введите имя рабочего пространства
+# Attach Image and Attach PDF Underlay dialogs; IMAGEATTACH and PDFATTACH prompts.
+	Attach Image	Присоединить изображение
+	Attach PDF Underlay	Присоединить PDF-подложку
+	Browse…	Обзор…
+	Path type	Тип пути
+	Relative path	Относительный путь
+	No path	Без пути
+	Insertion point (x, y)	Точка вставки (x, y)
+	Specify on screen	Указать на экране
+	Scale (width in drawing units)	Масштаб (ширина в единицах чертежа)
+	Scale (drawing units per inch)	Масштаб (единиц чертежа на дюйм)
+	Rotation (degrees)	Поворот (градусы)
+	Page preview	Просмотр страницы
+	Page	Страница
+	Pages	Страницы
+	Could not load the image file.	Не удалось загрузить файл изображения.
+	File not found.	Файл не найден.
+	Could not read PDF pages.	Не удалось прочитать страницы PDF.
+	Could not render the PDF page.	Не удалось отобразить страницу PDF.
+	Enter image file path	Введите путь к файлу изображения
+	Enter PDF file path	Введите путь к файлу PDF
+	Specify width	Укажите ширину
+	Enter page number	Введите номер страницы
+	Specify scale (drawing units per inch)	Укажите масштаб (единиц чертежа на дюйм)
+	PDF Underlay Pages	Страницы PDF-подложки
+	Split Follow	Разделить с отслеживанием
+	Split	Разделить
+	Drop Down	Раскрывающийся список
+	Ribbon Split Buttons	Разделённые кнопки ленты
+	Reset Split Buttons	Сбросить разделённые кнопки
+	Clear Remembered Picks	Очистить запомненный выбор
+	Split buttons and flyouts show their own tool again.	Разделённые кнопки и выпадающие панели снова показывают собственный инструмент.
+	Flyouts	Выпадающие панели
+	Use Own Button	Использовать собственную кнопку
+	The button always shows the list's first tool instead of the one picked last.	Кнопка всегда показывает первый инструмент списка, а не последний выбранный.
+	Add Flyout	Добавить выпадающую панель
+	{tool} flyout	Выпадающая панель «{tool}»
+	Copies objects in rows and columns	Копирует объекты по строкам и столбцам
+	Copies objects along a path	Копирует объекты вдоль траектории
+	Copies objects around a center point	Копирует объекты вокруг центральной точки

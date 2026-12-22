@@ -10,7 +10,9 @@
 //! their colours, which the user can change per mode ([`crate::theme::COLOR_KEYS`]).
 //!
 //! The JSON forms never open a dialog: `workspace {operation, name, to, make_default}`,
-//! `wscurrent {name}`, `wssave {name}`, `ui.cui {qat, hiddenTabs, toolbars}`.
+//! `wscurrent {name}`, `wssave {name}`, `ui.cui {qat, hiddenTabs, toolbars, splitButtons,
+//! clearPicks}`. How the ribbon's split buttons behave and the tools the split buttons and the
+//! toolbars' flyouts last ran are kept with the preferences, not in a workspace.
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -693,14 +695,25 @@ pub fn command(app: &mut CadApp, id: &str, p: &Value) -> Result<Value, String> {
     }
 }
 
-/// `ui.cui {qat?: [command ids] | null (the standard ones), hiddenTabs?: [tab names]}` → the
-/// customization.
+/// `ui.cui {qat?: [command ids] | null (the standard ones), hiddenTabs?: [tab names], toolbars?,
+/// splitButtons?: {command: follow | split | dropDown | null} | null, clearPicks?: true}` → the
+/// customization, with the split buttons' behaviours and the drop-down presets.
 pub fn cui_command(app: &mut CadApp, p: &Value) -> Result<Value, String> {
     // The Classic toolbars (`toolbars`: a list replaces them all, an object keyed by toolbar
     // name changes those, `null` brings the standard ones back), checked before anything changes.
     let toolbars = match p.get("toolbars") {
         None => None,
         Some(v) => Some(crate::toolbars::parse(app, v)?),
+    };
+    // How the ribbon's split buttons behave (`splitButtons`: an object keyed by the button's own
+    // command, a value of follow, split, dropDown or null for its default; `null` resets them all).
+    let split = match p.get("splitButtons") {
+        None => None,
+        Some(v) => Some(parse_split_buttons(app, v)?),
+    };
+    let clear_picks = match p.get("clearPicks") {
+        None | Some(Value::Null) => false,
+        Some(v) => v.as_bool().ok_or("`clearPicks` is true or false")?,
     };
     if let Some(q) = p.get("qat") {
         app.ui.qat = match q {
@@ -736,13 +749,61 @@ pub fn cui_command(app: &mut CadApp, p: &Value) -> Result<Value, String> {
     if let Some(t) = toolbars {
         app.ui.toolbars = t;
     }
+    if let Some(s) = split {
+        app.ui.ribbon_split = s;
+    }
+    if clear_picks {
+        app.ui.ribbon_picks.clear();
+        app.ui.toolbar_picks.clear();
+    }
+    let split_buttons: serde_json::Map<String, Value> =
+        crate::ribbon::split_buttons().iter().map(|b| (b.cmd.to_string(), json!(crate::ribbon::mode(b, &app.ui.ribbon_split).as_str()))).collect();
+    let presets: Vec<Value> =
+        crate::presets::all().map(|p| json!({ "id": p.id, "name": p.name, "tools": p.commands().collect::<Vec<_>>() })).collect();
     Ok(json!({
         "qat": crate::ribbon::qat_ids(app),
         "hiddenTabs": app.ui.hidden_tabs,
         "custom": app.ui.qat.is_some(),
         "toolbars": crate::toolbars::current(app),
         "customToolbars": app.ui.toolbars.is_some(),
+        "splitButtons": split_buttons,
+        "customSplitButtons": app.ui.ribbon_split,
+        "ribbonPicks": app.ui.ribbon_picks,
+        "toolbarPicks": app.ui.toolbar_picks,
+        "presets": presets,
     }))
+}
+
+/// Parse `ui.cui`'s `splitButtons` into the behaviours that will be kept: `null` (every button at
+/// its default) or an object keyed by a split button's own command (any case), whose value is
+/// follow, split, dropDown (AutoCAD's Split Follow, Split and Drop Down) or null (the default).
+fn parse_split_buttons(app: &CadApp, v: &Value) -> Result<crate::ribbon::SplitModes, String> {
+    let m = match v {
+        Value::Null => return Ok(crate::ribbon::SplitModes::new()),
+        Value::Object(m) => m,
+        _ => return Err("`splitButtons` is an object keyed by a split button's command, or null".into()),
+    };
+    let mut out = app.ui.ribbon_split.clone();
+    for (cmd, mode) in m {
+        let short: String = cmd.chars().take(MAX_NAME).collect();
+        let b = crate::ribbon::split_button(cmd).ok_or_else(|| format!("no ribbon split button \"{short}\""))?;
+        match mode {
+            Value::Null => {
+                out.remove(b.cmd);
+            }
+            _ => {
+                let m =
+                    mode.as_str().and_then(crate::ribbon::SplitMode::parse).ok_or("a split button's behaviour is follow, split, dropDown or null")?;
+                // The default isn't kept: a later change of the default reaches it.
+                if m == crate::ribbon::default_mode(&b) {
+                    out.remove(b.cmd);
+                } else {
+                    out.insert(b.cmd.to_string(), m);
+                }
+            }
+        }
+    }
+    Ok(out)
 }
 
 /// Route WORKSPACE, WSCURRENT, WSSAVE, WSSETTINGS, CUI and `ui.cui`: typed or chosen without
@@ -883,6 +944,8 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
             });
             ui.separator();
             crate::toolbars::cui_section(app, ui, &mut st.toolbar_commands, &mut todo);
+            ui.separator();
+            crate::ribbon::cui_split_section(app, ui, &mut todo);
             if let Some(e) = &st.error {
                 ui.colored_label(t.warn, e);
             }

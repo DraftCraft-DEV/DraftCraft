@@ -11,6 +11,22 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+### New
+- The Attach Image and Attach PDF Underlay dialogs now let you choose how the file's path is saved with the drawing: the full path, a path relative to the drawing's folder (so the drawing still finds the file when you move the whole project folder), or no path (the file is looked for next to the drawing).
+- "Specify on screen" in the Attach Image and Attach PDF Underlay dialogs: turn off Fit to view and pick the insertion point, the size and the rotation in the drawing after OK, each one on its own; the dialog fills in the rest.
+- The Attach PDF Underlay dialog shows the file's pages as thumbnails: click one to choose that page.
+- -IMAGEATTACH and -PDFATTACH at the command line, and IMAGEATTACH and PDFATTACH in scripts, ask for the file, the path type, the page of a PDF, the insertion point, the size and the rotation; Esc before the last answer attaches nothing, and Undo takes the whole attachment back in one step.
+- Classic toolbars have flyouts: a button with a small triangle in its corner holds related tools, such as Circle's eight ways of drawing a circle, Rectangle and Polygon, Ellipse and Elliptical Arc, or Trim and Extend. Click the triangle, or press and hold the button, to open the list; the tool you pick runs and the button shows it from then on, also after DraftCraft restarts. A flyout offers the same tools as the ribbon's button for that tool.
+- In Customize User Interface you can add a flyout to a toolbar, remove it, or turn on Use Own Button so it always shows its first tool.
+- In Customize User Interface you can choose how each ribbon button with a drop-down list behaves: Split Follow shows the tool you last picked, Split always shows its own tool, and Drop Down opens the list wherever you click it. Reset to Default brings a button's usual behaviour back.
+- Clear Remembered Picks in Customize User Interface makes every ribbon button and toolbar flyout show its own tool again.
+
+### Improved
+- A file the Attach Image or Attach PDF Underlay dialog can't attach keeps the dialog open and says why, so you can choose another; Esc closes the dialogs.
+
+### Fixed
+- The page preview in the Attach PDF Underlay dialog now shows the page you choose, not always the first one you looked at.
+
 ## 3.3.2
 
 ### Improved
