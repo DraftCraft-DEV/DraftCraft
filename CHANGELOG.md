@@ -13,6 +13,15 @@ How to write it (see AGENTS.md):
 
 ### Improved
 - A ribbon button with a drop-down list, such as Circle, Arc, Rectangle, Trim, Fillet or Array, now shows the tool you last picked from its list, and clicking the button runs that tool again; each button keeps its pick when DraftCraft restarts. Dimension, Measure and Visual Styles still show and run their own command.
+- The box that opens when you double-click a text or an attribute definition now covers the text as drawn, whatever its justification, and opens with all of its text selected, so typing replaces it.
+- A click on the drawing outside the text box now keeps what you typed, as Enter does; Esc still cancels.
+- Closing the text box with the text unchanged no longer changes the object or adds an undo step, so a dimension from a DWG or DXF file keeps the look it was saved with.
+- Text too long for the text box is now asked for at the command line instead of being opened cut short.
+- The text box of annotative text and dimensions is now the size the text is drawn at the current annotation scale.
+- Undo in a newly opened text box no longer brings back what was typed in the last one, and text typed for one object never shows up in another drawing's box.
+
+### Fixed
+- Double-clicking a dimension now opens its text for editing, in a box over the text as drawn: `<>` stands for the measured value, which is shown under the box, and emptying the box gives the dimension its measured value back.
 
 ## 3.3.2
 

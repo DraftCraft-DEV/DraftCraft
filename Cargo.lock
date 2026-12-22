@@ -1523,6 +1523,7 @@ dependencies = [
  "draftcraft-engine",
  "draftcraft-fonts",
  "draftcraft-geom",
+ "draftcraft-io",
  "draftcraft-render",
  "egui",
  "egui-wgpu",

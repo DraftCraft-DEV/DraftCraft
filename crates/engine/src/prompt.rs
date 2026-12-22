@@ -335,17 +335,46 @@ pub trait Interactive: Send {
     fn editing_mtext(&self) -> Option<draftcraft_doc::MText> {
         None
     }
-    /// The text [`Interactive::editing_mtext`] gives is single-line text (TEXT, an attribute
-    /// definition) edited in place: the editor shows no formatting toolbar
-    /// or ruler and hands back plain text.
-    fn editing_single_line(&self) -> bool {
-        false
+    /// The text the in-place editor edits: where, how, its current contents and what kind of
+    /// object holds it. By default the new multiline text of [`Interactive::editing_mtext`].
+    fn text_editor(&self) -> Option<TextEditor> {
+        self.editing_mtext().map(|mtext| TextEditor { mtext, kind: EditorKind::NewMText, key: String::new(), extents: None })
     }
     /// What the drawing area shows in place of the drawing while the command runs (DVIEW draws
     /// only its preview set); `None` shows the drawing.
     fn display_only(&self, _s: &Session) -> Option<DisplayOnly> {
         None
     }
+}
+
+/// What the in-place text editor edits ([`Interactive::text_editor`]). The editor answers the
+/// command's text prompt with the new contents (`Input::Text`), or Enter to keep the old text.
+/// (The shape of storytold/cadcraft#3345's, MIT OR Apache-2.0, so that later syncs stay easy.)
+#[derive(Clone, Debug, PartialEq)]
+pub struct TextEditor {
+    /// Where the box sits (insertion point, attachment, rotation), its width (0: grows with the
+    /// text), text height and style; `contents` is the text to start from.
+    pub mtext: draftcraft_doc::MText,
+    pub kind: EditorKind,
+    /// Which object is being edited (its handle; empty for new text): another key means another
+    /// text to load.
+    pub key: String,
+    /// The drawn text's extents in drawing units, when known (one line of text): the box covers
+    /// them, whatever the justification.
+    pub extents: Option<draftcraft_geom::Bounds2>,
+}
+
+/// The kind of text the in-place editor edits.
+#[derive(Clone, Debug, PartialEq)]
+pub enum EditorKind {
+    /// Multiline text being created (MTEXT).
+    NewMText,
+    /// Existing multiline text: an MTEXT, a multileader's text.
+    MText,
+    /// One line of plain text (TEXT, attribute definition): no formatting, Enter finishes.
+    Line,
+    /// A dimension's text, one line: `<>` stands for the measured value, shown as `measured`.
+    Dimension { measured: String },
 }
 
 /// See [`Interactive::display_only`]: the only things drawn in the current view while a command

@@ -3,7 +3,7 @@
 //! the text.
 
 use draftcraft_engine::doc::{EntityKind, Handle};
-use draftcraft_engine::{Input, Session};
+use draftcraft_engine::{EditorKind, Input, Session};
 use serde_json::json;
 
 fn handle(v: &serde_json::Value) -> Handle {
@@ -21,7 +21,7 @@ fn a_multileader_text_is_edited_in_place() {
     s.cmdline("textedit").unwrap();
     let m = s.editing_mtext().expect("the in-place editor is open on the multileader's text");
     assert_eq!(m.contents, "OLD");
-    assert!(!s.editing_single_line());
+    assert_eq!(s.text_editor().map(|e| e.kind), Some(EditorKind::MText), "the multiline editor");
     s.input(Input::Text("NEW\nLINE".into())).unwrap();
     let EntityKind::MLeader(ml) = &s.doc().unwrap().entity(h).unwrap().kind else { panic!("not a multileader") };
     assert_eq!(ml.text.as_ref().unwrap().contents, "NEW\\PLINE");
@@ -35,8 +35,9 @@ fn single_line_text_opens_a_single_line_editor() {
     s.cmdline("textedit").unwrap();
     // Picked at the prompt, on the text's insertion point.
     s.input(Input::Point(draftcraft_engine::geom::Vec2::new(0.2, 0.5))).unwrap();
-    assert!(s.editing_single_line());
-    assert_eq!(s.editing_mtext().unwrap().contents, "Room");
+    let ed = s.text_editor().expect("the in-place editor is open on the text");
+    assert_eq!((ed.kind, ed.mtext.contents.as_str()), (EditorKind::Line, "Room"));
+    assert!(s.editing_mtext().is_none(), "not the multiline editor");
     s.input(Input::Text("Kitchen".into())).unwrap();
     let EntityKind::Text(t) = &s.doc().unwrap().entity(h).unwrap().kind else { panic!("not a text") };
     assert_eq!(t.value, "Kitchen");

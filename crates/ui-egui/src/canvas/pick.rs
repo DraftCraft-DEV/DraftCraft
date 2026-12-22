@@ -25,15 +25,17 @@ pub(super) fn wheel_zoom_points(events: &[egui::Event], opts: &egui::InputOption
     if points.is_finite() { points } else { 0.0 }
 }
 
-/// The model space tiles on screen (none without tiling): each tile's rectangle in `full`.
-/// Start TEXTEDIT on the text, mtext, multileader text or attribute definition at `p` (the objects
-/// its shortcut menu offers Edit Text for); false when there is none.
+/// Start TEXTEDIT on the text, mtext, multileader text, attribute definition or dimension at `p`:
+/// its text opens in the in-place editor (a dimension's with `<>` for its measured value). False
+/// when there is none.
 pub(super) fn edit_text_at(app: &mut CadApp, p: Vec2) -> bool {
     use draftcraft_engine::doc::EntityKind;
     let is_text = draftcraft_engine::cmd::curves::pick_at(&app.session, p).and_then(|h| {
         app.session.doc().ok()?.entity(h).map(|e| match &e.kind {
             EntityKind::Text(_) | EntityKind::MText(_) | EntityKind::AttDef(_) => true,
             EntityKind::MLeader(m) => m.text.is_some(),
+            // A dimension's value: TEXTEDIT asks for the new text (`<>` is the measurement).
+            EntityKind::Dimension(_) => true,
             _ => false,
         })
     });
@@ -58,6 +60,7 @@ pub(super) fn hatch_at(app: &CadApp, w: Vec2, scale: f64) -> Option<Handle> {
 
 #[cfg(test)]
 mod hatch_pick_tests {
+    use draftcraft_engine::Input;
     use draftcraft_engine::Session;
     use draftcraft_geom::Vec2;
     use serde_json::json;
@@ -101,5 +104,28 @@ mod hatch_pick_tests {
         assert_eq!(app.hatch_dlg.as_ref().map(|s| s.edit.iter().map(|h| h.hex()).collect::<Vec<_>>()), Some(vec![hx]));
         // The double-click (at the hatch's centre grip) only opens the dialog: no grip edit.
         assert!(app.session.running.is_none(), "{:?}", app.session.running.as_ref().map(|r| r.machine.name()));
+    }
+
+    /// Double-clicking a dimension edits its text (TEXTEDIT with it picked), as in AutoCAD; `<>`
+    /// stays the measurement.
+    #[test]
+    fn double_clicking_a_dimension_edits_its_text() {
+        let mut app = CadApp::new(Session::new(), Services::default());
+        app.session.execute("dimlinear", &json!({ "p1": [0, 0], "p2": [100, 0], "at": [50, 20] })).unwrap();
+        // Not a dimension: nothing starts.
+        assert!(!super::edit_text_at(&mut app, Vec2::new(500.0, 500.0)));
+        assert!(app.session.running.is_none());
+        assert!(super::edit_text_at(&mut app, Vec2::new(20.0, 20.0)));
+        assert_eq!(app.session.running.as_ref().map(|r| r.machine.name()), Some("TEXTEDIT"));
+        assert!(app.session.prompt_text().contains("Enter new text"), "{}", app.session.prompt_text());
+        app.session.input(Input::Text("TYP".into())).unwrap();
+        let shown = |app: &CadApp| {
+            let d = app.session.doc().unwrap();
+            d.model.iter().find_map(|e| match &e.kind {
+                draftcraft_doc::EntityKind::Dimension(dm) => Some(draftcraft_render::dimension_in(d, dm).value),
+                _ => None,
+            })
+        };
+        assert_eq!(shown(&app).as_deref(), Some("TYP"));
     }
 }
