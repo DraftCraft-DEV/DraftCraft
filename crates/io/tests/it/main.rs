@@ -73,6 +73,7 @@ mod plot_model_png_scale;
 mod plot_styles;
 mod polyface_roundtrip;
 mod portable_fonts;
+mod proxy_graphics;
 mod region_roundtrip;
 mod render_settings_roundtrip;
 mod resave_fidelity;

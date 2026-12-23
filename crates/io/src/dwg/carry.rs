@@ -229,7 +229,7 @@ fn group_int(g: &Groups, code: u16) -> Option<i64> {
 }
 
 /// A DXF CLASS record's groups, for a kept object of a class.
-fn class_tags(c: &draftcraft_dwg::file::ClassInfo) -> Vec<RawTag> {
+pub(super) fn class_tags(c: &draftcraft_dwg::file::ClassInfo) -> Vec<RawTag> {
     vec![
         tag(1, c.dxf_name.clone()),
         tag(2, c.cpp_name.clone()),
@@ -435,6 +435,7 @@ fn decode(src: &Source, unread: &mut Unread) -> Decoded {
     let mut order: Vec<u64> = Vec::new();
     let mut read = HashSet::new();
     let mut style_tags: Vec<(u64, Vec<draftcraft_dxf::Tag>)> = Vec::new();
+    let format = (u32::from(file.maintenance) << 16) | super::proxy::format_number(file.version());
     for o in objects.iter().filter(|o| !o.is_entity && !done.contains(&o.handle)) {
         let Ok(mut r) = file.read_object(o) else { continue };
         // Table styles by the DXF reader's rule, from the DXF groups AutoCAD writes of them.
@@ -469,13 +470,28 @@ fn decode(src: &Source, unread: &mut Unread) -> Decoded {
                 read.insert(o.handle);
                 continue;
             }
+            // An object of a class of another application: kept as it is, as a proxy.
+            None if (o.type_code >= 500 || o.type_name == super::proxy::PROXY_OBJECT) && !REBUILT.contains(&o.type_name.as_str()) => {
+                match super::proxy::object(&mut r, o, format) {
+                    Ok((g, refs)) => (Some(NonGraphic::Groups(g)), refs),
+                    Err(_) => {
+                        unread.count(&format!("{} (not decoded)", o.type_name));
+                        read.insert(o.handle);
+                        continue;
+                    }
+                }
+            }
             // A type the codec doesn't decode: its owner says whether the drawing would keep it.
             None => match r.common_refs() {
                 Ok(refs) => (None, refs),
                 Err(_) => continue,
             },
         };
-        objs.insert(o.handle, Obj { type_name: o.type_name.clone(), value, refs });
+        let type_name = match &value {
+            Some(NonGraphic::Groups(g)) if g.kind == super::proxy::PROXY_OBJECT => g.kind.clone(),
+            _ => o.type_name.clone(),
+        };
+        objs.insert(o.handle, Obj { type_name, value, refs });
         order.push(o.handle);
     }
     // Dictionary entries by the handle of the object they name.

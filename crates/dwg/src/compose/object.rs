@@ -111,6 +111,8 @@ pub struct ObjectWriter {
     dat: BitWriter,
     strs: BitWriter,
     has_strings: bool,
+    /// The fields end with another file's, text included ([`ObjectWriter::raw_fields`]).
+    raw_tail: bool,
     hdl: BitWriter,
 }
 
@@ -122,7 +124,18 @@ impl ObjectWriter {
     pub fn new(ver: V, type_code: u16, handle: u64, codepage: u16, text: TextEncoding) -> Self {
         let mut dat = BitWriter::new();
         dat.handle(0, handle);
-        ObjectWriter { ver, type_code, handle, codepage, text, dat, strs: BitWriter::new(), has_strings: false, hdl: BitWriter::new() }
+        ObjectWriter {
+            ver,
+            type_code,
+            handle,
+            codepage,
+            text,
+            dat,
+            strs: BitWriter::new(),
+            has_strings: false,
+            raw_tail: false,
+            hdl: BitWriter::new(),
+        }
     }
 
     /// The file's version, which decides what many objects store.
@@ -445,6 +458,32 @@ impl ObjectWriter {
         }
     }
 
+    /// A reference written with the code it was read with (2 soft owner, 3 hard owner, 4 soft
+    /// pointer, 5 hard pointer); a code that measures from this object (6, 8, 0xA, 0xC) is
+    /// written in its shortest form again, any other with the handle as it is.
+    pub fn reference_coded(&mut self, code: u8, target: u64) {
+        match code {
+            6 | 8 | 0xA | 0xC => self.relative(target),
+            _ => self.hdl.handle(code & 0x0F, target),
+        }
+    }
+
+    /// The rest of an object's fields as another file stored them: the first `bits` bits of
+    /// `bytes` (a DWG reader's `raw_fields`). From 2007 they end with the object's text, so they
+    /// end its fields: the object writes no text of its own.
+    pub fn raw_fields(&mut self, bytes: &[u8], bits: usize) {
+        let mut left = bits.min(bytes.len().saturating_mul(8));
+        for b in bytes {
+            if left == 0 {
+                break;
+            }
+            let n = left.min(8);
+            self.dat.bits(u64::from(*b >> (8 - n)), u32::try_from(n).unwrap_or(8));
+            left -= n;
+        }
+        self.raw_tail = true;
+    }
+
     /// A handle among the object's fields (not a reference to follow: an extension record's
     /// value, the handle seed).
     pub fn inline_handle(&mut self, code: u8, value: u64) {
@@ -612,7 +651,7 @@ impl ObjectWriter {
             w.bs(self.type_code);
         }
         // AutoCAD 2000 to 2007: where the references start, in bits from the object's start.
-        let strings = if ver.has_string_stream() {
+        let strings = if ver.has_string_stream() && !self.raw_tail {
             if self.has_strings { self.strs.position() + if self.strs.position() >= 0x8000 { 33 } else { 17 } } else { 1 }
         } else {
             0
@@ -622,7 +661,7 @@ impl ObjectWriter {
             w.rl(u32::try_from(end).unwrap_or(u32::MAX));
         }
         w.append(&self.dat);
-        if ver.has_string_stream() {
+        if ver.has_string_stream() && !self.raw_tail {
             if self.has_strings {
                 let n = self.strs.position();
                 w.append(&self.strs);

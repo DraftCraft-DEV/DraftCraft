@@ -843,7 +843,10 @@ fn write_associative_objects(w: &mut W, cx: &Ctx) {
 fn write_objects(w: &mut W, plan: ObjectWritePlan<'_>) {
     // Groups (members that still exist) and multileader styles.
     let group_owner = plan.group_dict.clone();
-    let written: std::collections::HashSet<String> = w.t.iter().filter(|t| t.code == 5).map(Tag::str).collect();
+    let mut written: std::collections::HashSet<String> = w.t.iter().filter(|t| t.code == 5).map(Tag::str).collect();
+    // Entities of types DraftCraft doesn't model (an object of another application) are placed
+    // after this, by `dxf_raw::finish`, which takes a member it didn't write out of its group.
+    written.extend(crate::dxf_raw::unknown_handles(plan.d));
     let groups: Vec<(&Group, String)> = plan.d.groups.iter().filter(|g| !g.name.is_empty()).map(|g| (g, w.h())).collect();
     let mleader_dict = w.h();
     let mleader_handles: Vec<String> = plan.cx.mleader_styles.iter().map(|(_, h)| h.clone()).collect();

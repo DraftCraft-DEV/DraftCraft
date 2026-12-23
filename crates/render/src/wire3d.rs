@@ -104,8 +104,61 @@ pub fn placement(e: &Entity) -> Placement {
         | EntityKind::Face3d(_)
         | EntityKind::PolyfaceMesh(_)
         | EntityKind::Helix(_) => spatial(e),
+        EntityKind::Unknown(u) => proxy_placement(u),
         _ => Placement::Flat,
     }
+}
+
+/// How an object of another application is drawn in 3D, from its proxy graphics: on the XY plane
+/// or lifted when all of them are (as their plan drawing), else by the edges and faces of each
+/// part (text and fills are left out there).
+fn proxy_placement(u: &draftcraft_doc::Unknown) -> Placement {
+    let mut height: Option<f64> = None;
+    let mut level = true;
+    for g in u.graphics.iter().take(MAX_POINTS) {
+        let z = match placement(g) {
+            Placement::Flat => 0.0,
+            Placement::Lifted(z) => z,
+            Placement::Spatial(_) => {
+                level = false;
+                break;
+            }
+        };
+        match height {
+            Some(h) if !near(h, z) => {
+                level = false;
+                break;
+            }
+            _ => height = Some(z),
+        }
+    }
+    if level {
+        return match height {
+            Some(z) if z != 0.0 => Placement::Lifted(z),
+            _ => Placement::Flat,
+        };
+    }
+    match proxy_wire(u) {
+        Some(w) => Placement::Spatial(w),
+        None => Placement::Flat,
+    }
+}
+
+/// The edges and faces of an object of another application: those of the parts of its proxy
+/// graphics that have them. `None` when none does.
+fn proxy_wire(u: &draftcraft_doc::Unknown) -> Option<Wire3d> {
+    let mut out = Wire3d::default();
+    let mut points = 0usize;
+    for g in &u.graphics {
+        let Some(w) = wire(g) else { continue };
+        points = points.saturating_add(w.lines.iter().map(Vec::len).sum::<usize>()).saturating_add(w.faces.len().saturating_mul(3));
+        if points > MAX_POINTS {
+            break;
+        }
+        out.lines.extend(w.lines);
+        out.faces.extend(w.faces);
+    }
+    (!out.lines.is_empty() || !out.faces.is_empty()).then_some(out)
 }
 
 fn spatial(e: &Entity) -> Placement {
@@ -301,6 +354,7 @@ pub fn wire(e: &Entity) -> Option<Wire3d> {
             let steps = ((h.turns * CIRCLE_SEGMENTS as f64).ceil() as usize).clamp(8, MAX_POINTS);
             path((0..=steps).map(|i| h.point_at(i as f64 / steps as f64)).collect(), &mut out)
         }
+        EntityKind::Unknown(u) => return proxy_wire(u),
         _ => return None,
     }
     Some(out)
@@ -355,6 +409,24 @@ mod tests {
         let Placement::Spatial(w) = placement(&ent(EntityKind::Face3d(f), Common::default())) else { panic!("a 3D face") };
         assert_eq!(w.faces.len(), 2);
         assert_eq!(w.lines.len(), 3);
+    }
+
+    #[test]
+    fn a_proxy_is_placed_by_what_its_graphics_draw() {
+        let line = |a: Vec3, b: Vec3| ent(EntityKind::Line(Line { a, b }), Common::default());
+        let proxy = |graphics: Vec<Entity>| {
+            let u = draftcraft_doc::Unknown { dxf_type: "ACAD_PROXY_ENTITY".into(), tags: Vec::new(), graphics };
+            ent(EntityKind::Unknown(u), Common::default())
+        };
+        // Nothing to draw, or all of it in plan at one height: drawn as in plan.
+        assert_eq!(placement(&proxy(Vec::new())), Placement::Flat);
+        let level = vec![line(Vec3::new(0.0, 0.0, 4.0), Vec3::new(1.0, 0.0, 4.0)), line(Vec3::new(0.0, 1.0, 4.0), Vec3::new(1.0, 1.0, 4.0))];
+        assert_eq!(placement(&proxy(level)), Placement::Lifted(4.0));
+        // A pipe running up: the edges of every part, in space.
+        let pipe = vec![line(Vec3::ZERO, Vec3::new(10.0, 0.0, 0.0)), line(Vec3::new(10.0, 0.0, 0.0), Vec3::new(10.0, 0.0, 25.0))];
+        let Placement::Spatial(w) = placement(&proxy(pipe)) else { panic!("a proxy in space") };
+        assert_eq!(w.lines.len(), 2);
+        assert!(w.lines.iter().flatten().any(|p| (p.z - 25.0).abs() < 1e-9));
     }
 
     #[test]
