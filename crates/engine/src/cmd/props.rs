@@ -907,6 +907,7 @@ fn run_style(s: &mut Session, p: &Value) -> Result<Value> {
         }
     };
     let num = |k: &str| p.get(k).and_then(Value::as_f64).filter(|v| v.is_finite());
+    let before = d.text_styles.get(idx).cloned();
     if let Some(st) = d.text_styles.get_mut(idx) {
         if let Some(f) = str_param(p, "font").map(str::trim).filter(|f| !f.is_empty()) {
             st.font = f.to_string();
@@ -933,6 +934,12 @@ fn run_style(s: &mut Session, p: &Value) -> Result<Value> {
                 *slot = b;
             }
         }
+    }
+    // Dimensions keep the text they were drawn with (their `*D` block): when the style changed,
+    // those whose dimension style uses it are drawn again, in its new font and size.
+    if d.text_styles.get(idx) != before.as_ref() {
+        let dim_styles: Vec<String> = d.dim_styles.iter().filter(|ds| ds.text_style.eq_ignore_ascii_case(&name)).map(|ds| ds.name.clone()).collect();
+        d.regenerate_dims(&dim_styles);
     }
     if bool_or(p, "current", true) {
         d.header.set_str("TEXTSTYLE", &name);

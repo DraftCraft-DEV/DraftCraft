@@ -21,6 +21,7 @@ How to write it (see AGENTS.md):
 - The Dimension Style Manager's text placement list now offers Below, and JIS sets JIS placement instead of putting the text below the line.
 - For architectural and engineering units, the Dimension Style Manager no longer offers an inch or foot unit suffix, which those units show already; for architectural and fractional units it shows the fraction height scale (DIMTFAC) beside the fraction format.
 - The choices in the Dimension Style Manager's lists now show in your interface language where a translation exists.
+- The Text Style dialog (STYLE) can now change a style's font: it lists DraftCraft's stroke font, the TrueType and SHX fonts found on your computer and the fonts the drawing uses. Text and dimensions that use the style are drawn again in the font you pick.
 
 ## 3.4.1
 
