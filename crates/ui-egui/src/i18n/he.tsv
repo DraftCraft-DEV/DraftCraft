@@ -2223,3 +2223,12 @@
 	Copies objects in rows and columns	מעתיק אובייקטים בשורות ובעמודות
 	Copies objects along a path	מעתיק אובייקטים לאורך מסלול
 	Copies objects around a center point	מעתיק אובייקטים סביב נקודת מרכז
+# Dimension Style Manager: text placement and zero suppression. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Above	מעל
+	Below	מתחת
+	Outside	בחוץ
+	Leading	אפסים מובילים
+	Trailing	אפסים נגררים
+	Zero feet	אפס רגל
+	Zero inches	אפס אינץ'
+	Fraction height scale	קנה מידה לגובה שברים

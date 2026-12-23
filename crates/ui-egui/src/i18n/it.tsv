@@ -2173,3 +2173,12 @@ menu	Workspaces	Aree di lavoro
 	Copies objects in rows and columns	Copia gli oggetti in righe e colonne
 	Copies objects along a path	Copia gli oggetti lungo un percorso
 	Copies objects around a center point	Copia gli oggetti attorno a un punto centrale
+# Dimension Style Manager: text placement and zero suppression. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Above	Sopra
+	Below	Sotto
+	Outside	Esterno
+	Leading	Zeri iniziali
+	Trailing	Zeri finali
+	Zero feet	Zero piedi
+	Zero inches	Zero pollici
+	Fraction height scale	Scala altezza frazioni

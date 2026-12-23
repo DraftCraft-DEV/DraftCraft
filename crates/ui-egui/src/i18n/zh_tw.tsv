@@ -2184,3 +2184,12 @@ menu	CAD Standards	CAD 標準
 	Copies objects in rows and columns	以列和欄複製物件
 	Copies objects along a path	沿路徑複製物件
 	Copies objects around a center point	繞中心點複製物件
+# Dimension Style Manager: text placement and zero suppression. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Above	上方
+	Below	下方
+	Outside	外部
+	Leading	前導零
+	Trailing	後續零
+	Zero feet	零英尺
+	Zero inches	零英寸
+	Fraction height scale	分數高度比例

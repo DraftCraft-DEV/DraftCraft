@@ -1987,3 +1987,12 @@
 	Copies objects in rows and columns	Копирует объекты по строкам и столбцам
 	Copies objects along a path	Копирует объекты вдоль траектории
 	Copies objects around a center point	Копирует объекты вокруг центральной точки
+# Dimension Style Manager: text placement and zero suppression. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Above	Сверху
+	Below	Снизу
+	Outside	Снаружи
+	Leading	Ведущие нули
+	Trailing	Конечные нули
+	Zero feet	Ноль футов
+	Zero inches	Ноль дюймов
+	Fraction height scale	Масштаб высоты дробей

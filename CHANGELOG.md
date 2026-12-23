@@ -17,6 +17,10 @@ How to write it (see AGENTS.md):
 - The fraction height scale (DIMTFAC) now sets the size of stacked fractions in architectural and fractional dimensions, as it already did for tolerances.
 - Architectural and engineering dimensions no longer show a doubled inch or foot mark, such as 5'-6 1/2"", when the dimension style's suffix (DIMPOST) adds one, for example after a style changes from fractional to architectural units.
 - Dimensions with stacked fractions or tolerances keep them when the drawing is saved as DWG or DXF, so they look the same when the drawing is opened again and in other programs.
+- The zero suppression boxes in the Dimension Style Manager (Primary Units and Alternate Units) now set the leading, trailing, zero feet and zero inches options they show; before, each box changed a different option. Only the boxes that apply to the chosen unit format can be ticked.
+- The Dimension Style Manager's text placement list now offers Below, and JIS sets JIS placement instead of putting the text below the line.
+- For architectural and engineering units, the Dimension Style Manager no longer offers an inch or foot unit suffix, which those units show already; for architectural and fractional units it shows the fraction height scale (DIMTFAC) beside the fraction format.
+- The choices in the Dimension Style Manager's lists now show in your interface language where a translation exists.
 
 ## 3.4.1
 

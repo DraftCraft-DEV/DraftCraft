@@ -2223,3 +2223,12 @@
 	Copies objects in rows and columns	Copia objetos en filas y columnas
 	Copies objects along a path	Copia objetos a lo largo de una trayectoria
 	Copies objects around a center point	Copia objetos alrededor de un punto central
+# Dimension Style Manager: text placement and zero suppression. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Above	Arriba
+	Below	Abajo
+	Outside	Fuera
+	Leading	Ceros iniciales
+	Trailing	Ceros finales
+	Zero feet	Cero pies
+	Zero inches	Cero pulgadas
+	Fraction height scale	Escala de altura de fracciones

@@ -1987,3 +1987,12 @@
 	Copies objects in rows and columns	Copie des objets en lignes et en colonnes
 	Copies objects along a path	Copie des objets le long d'une trajectoire
 	Copies objects around a center point	Copie des objets autour d'un point central
+# Dimension Style Manager: text placement and zero suppression. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Above	Au-dessus
+	Below	En dessous
+	Outside	Extérieur
+	Leading	Zéros de tête
+	Trailing	Zéros de fin
+	Zero feet	Zéro pied
+	Zero inches	Zéro pouce
+	Fraction height scale	Échelle de hauteur des fractions
