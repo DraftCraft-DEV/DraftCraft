@@ -13,6 +13,10 @@ How to write it (see AGENTS.md):
 
 ### Fixed
 - Object snaps no longer find points on dimension extension lines, as in AutoCAD: aiming at a corner that a dimension measures now snaps to the corner, not to the start of the extension line just beside it. Node also snaps to the middle of a dimension's text.
+- Stacked fractions in architectural and fractional dimensions no longer touch or cross the dimension line, and the gap in the dimension line around them is as wide as the fraction.
+- The fraction height scale (DIMTFAC) now sets the size of stacked fractions in architectural and fractional dimensions, as it already did for tolerances.
+- Architectural and engineering dimensions no longer show a doubled inch or foot mark, such as 5'-6 1/2"", when the dimension style's suffix (DIMPOST) adds one, for example after a style changes from fractional to architectural units.
+- Dimensions with stacked fractions or tolerances keep them when the drawing is saved as DWG or DXF, so they look the same when the drawing is opened again and in other programs.
 
 ## 3.4.1
 
