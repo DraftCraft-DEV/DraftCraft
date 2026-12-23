@@ -496,7 +496,8 @@ fn run_preview(s: &mut Session, p: &Value) -> Result<Value> {
     }
     let plain = p.get("fit").and_then(Value::as_bool) == Some(false) && p.get("scale").is_none() && p.get("plotArea").is_none();
     let saved = if space.is_paper() && !plain { draftcraft_render::paper::saved_plot_showing(&page, display) } else { Default::default() };
-    // Centring and the offset: the call's, else the page setup's (model space: centred).
+    // Centring and the offset: the call's, else the page setup's (model space: centred). A Layout
+    // plot area is never centred, but its offset moves the sheet.
     let center = p.get("center").and_then(Value::as_bool).unwrap_or(space == Space::Model || saved.center);
     let offset = p
         .get("offset")
@@ -535,8 +536,9 @@ fn run_preview(s: &mut Session, p: &Value) -> Result<Value> {
         // on the printable area or at the plot offset, as the PDF and PNG plots place it.
         paper::place(&b, &sheet, center, offset)
     } else {
-        // A Layout plot area: the sheet fitted, or at its scale from the printable corner.
-        paper::place_sheet(&sheet, fit.then_some(&b))
+        // A Layout plot area: the sheet fitted, or at its scale from the printable corner, moved
+        // by the plot offset (never centred, as in AutoCAD).
+        paper::place_sheet(&sheet, fit.then_some(&b), offset)
     };
     let world = Bounds2::new((Vec2::ZERO - to) / k + from, (sheet.size - to) / k + from);
     if ![world.min.x, world.min.y, world.max.x, world.max.y].iter().all(|v| v.is_finite()) {
@@ -1048,20 +1050,55 @@ mod tests {
         assert_eq!(centred, back, "`center` in the call beats the page setup's");
     }
 
+    /// A layout whose sheet shows a line at 1:1: the new drawing is in inches, so the line lies
+    /// well inside the A4 sheet (11.7 by 8.3 inches), not off it.
+    fn layout_with_a_line() -> Session {
+        let mut s = Session::new();
+        s.execute("layout.set", &json!({ "name": "Layout1" })).unwrap();
+        s.execute("line", &json!({ "points": [[1.0, 1.0], [5.0, 1.0]] })).unwrap();
+        s.execute("pagesetup", &json!({ "layout": "Layout1", "paper": "A4", "landscape": true, "margins": [10, 10, 10, 10] })).unwrap();
+        s
+    }
+
+    /// The preview of a layout, as base64 PNG.
+    fn preview_png(s: &mut Session, p: Value) -> String {
+        s.execute("preview", &p).unwrap()["data"].as_str().unwrap_or_default().to_string()
+    }
+
     /// The preview of a Layout plot area follows the plot scale, as the plot does: 1:2 is not the
     /// 1:1 sheet, and 1:1 given is the plain sheet.
     #[test]
     fn preview_of_a_layout_plot_area_follows_the_scale() {
-        let mut s = Session::new();
-        s.execute("layout.set", &json!({ "name": "Layout1" })).unwrap();
-        s.execute("line", &json!({ "points": [[0.0, 10.0], [100.0, 10.0]] })).unwrap();
-        s.execute("pagesetup", &json!({ "layout": "Layout1", "paper": "A4", "landscape": true, "margins": [10, 10, 10, 10] })).unwrap();
-        let png = |s: &mut Session, p: Value| s.execute("preview", &p).unwrap()["data"].as_str().unwrap_or_default().to_string();
+        let mut s = layout_with_a_line();
+        let png = preview_png;
         let plain = png(&mut s, json!({ "layout": "Layout1", "width": 400, "fit": false }));
         let one = png(&mut s, json!({ "layout": "Layout1", "width": 400, "plotArea": "layout", "fit": false, "scale": 1.0 }));
         let half = png(&mut s, json!({ "layout": "Layout1", "width": 400, "plotArea": "layout", "fit": false, "scale": 0.5 }));
+        // The sheet moved a metre away: a blank page, so the line does show at 1:1.
+        let blank = png(&mut s, json!({ "layout": "Layout1", "width": 400, "plotArea": "layout", "scale": 1.0, "offset": [-1000, -1000] }));
+        assert_ne!(one, blank, "the line shows at 1:1");
         assert_eq!(plain, one, "1:1 is the sheet where it is");
         assert_ne!(one, half, "1:2 plots the sheet at half its size");
+    }
+
+    /// The preview of a Layout plot area follows the plot offset, as the plot does: it is never
+    /// centred, but the offset moves the sheet, the page setup's or the call's.
+    #[test]
+    fn preview_of_a_layout_plot_area_follows_the_offset() {
+        let mut s = layout_with_a_line();
+        let png = preview_png;
+        let call = |offset: [f64; 2]| json!({ "layout": "Layout1", "width": 400, "plotArea": "layout", "scale": 1.0, "offset": offset });
+        let still = png(&mut s, call([0.0, 0.0]));
+        let moved = png(&mut s, call([20.0, 10.0]));
+        assert_ne!(still, png(&mut s, call([-1000.0, -1000.0])), "the line shows at 1:1");
+        assert_ne!(moved, png(&mut s, call([-1000.0, -1000.0])), "the line shows moved");
+        assert_ne!(still, moved, "the offset moves the sheet");
+        let centred =
+            png(&mut s, json!({ "layout": "Layout1", "width": 400, "plotArea": "layout", "scale": 1.0, "offset": [20, 10], "center": true }));
+        assert_eq!(moved, centred, "a Layout plot area is never centred");
+        // The page setup's offset, saved with "Center the plot" on.
+        s.execute("pagesetup", &json!({ "layout": "Layout1", "plotArea": "layout", "center": true, "offset": [20, 10] })).unwrap();
+        assert_eq!(png(&mut s, json!({ "layout": "Layout1", "width": 400, "scale": 1.0 })), moved, "the page setup's offset");
     }
 
     /// A page setup's Display previews what the layout shows now, as a `plotArea` display in the

@@ -265,6 +265,10 @@ fn plot_goes_through_the_hook() {
     }
     let text = opts(s.execute("plot", &json!({"layout": "Layout1", "plotArea": "extents", "center": false, "offset": [3, 4]})).unwrap());
     assert!(text.contains(r#""plotArea":"extents""#) && text.contains(r#""offset":[3,4]"#), "{text}");
+    // A Layout plot area takes the offset too (it moves the sheet), and a bad one is refused.
+    let text = opts(s.execute("plot", &json!({"layout": "Layout1", "plotArea": "layout", "scale": 1, "offset": [5, 6]})).unwrap());
+    assert!(text.contains(r#""plotArea":"layout""#) && text.contains(r#""offset":[5,6]"#), "{text}");
+    assert!(s.execute("plot", &json!({"layout": "Layout1", "plotArea": "layout", "offset": [1e9, 0]})).is_err());
     assert!(s.execute("plot", &json!({"layout": "Layout1", "plotArea": "limits"})).is_err(), "a layout has no limits to plot");
     assert!(s.execute("plot", &json!({"layout": "Layout1", "plotArea": "window"})).is_err(), "window needs corners");
     assert!(s.execute("plot", &json!({"layouts": "all", "plotArea": "extents", "layout": "Layout1"})).is_err(), "one sheet at a time");

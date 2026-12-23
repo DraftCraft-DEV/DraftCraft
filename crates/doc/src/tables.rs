@@ -804,10 +804,11 @@ pub struct PageSetup {
     pub scale: f64,
     pub plot_style_table: String,
     /// Centre the plot on the printable area ("Center the plot"; DXF plot layout flag 4). Applies
-    /// to every plot area but "layout", which prints the sheet where it is.
+    /// to every plot area but "layout", which AutoCAD never centres: it prints the sheet where it
+    /// is, moved by the plot offset.
     pub center: bool,
     /// Plot offset `[x, y]` in millimetres from the printable area's lower-left corner, used
-    /// when the plot is not centred (DXF groups 46 and 47).
+    /// when the plot is not centred, and always for a "layout" plot area (DXF groups 46 and 47).
     pub plot_offset_mm: [f64; 2],
     pub lineweights: bool,
     /// Draw the layout on screen (and in its PNG/SVG exports) with its plot style table

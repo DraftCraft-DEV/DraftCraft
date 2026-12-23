@@ -74,7 +74,8 @@ pub struct PdfOptions {
     /// display or the extents). `None`: centred in model space, the page setup's on a layout.
     pub center: Option<bool>,
     /// X/Y plot offset in millimetres from the printable area's lower-left corner, when the plot
-    /// is not centred. `None`: 0,0 in model space, the page setup's on a layout.
+    /// is not centred. A layout's Layout plot area is never centred: the offset moves its sheet,
+    /// as AutoCAD's does. `None`: 0,0 in model space, the page setup's on a layout.
     pub offset: Option<[f64; 2]>,
     /// Plot object lineweights. Default: the layout's setting; on for model space.
     pub lineweights: Option<bool>,
@@ -578,12 +579,13 @@ pub(crate) fn with_saved_setup(d: &Drawing, space: &Space, o: &PdfOptions) -> Pd
     if o.scale.is_none() {
         o.scale = saved.scale;
     }
-    // Centring and the offset place a window, the display or the extents on the printable area;
-    // a "layout" plot area prints the sheet where it is.
+    // Centring places a window, the display or the extents on the printable area. The plot
+    // offset moves them when they are not centred, and moves the sheet of a Layout plot area,
+    // which is never centred, as AutoCAD's does.
     if saved.placed() {
         o.center = o.center.or(Some(saved.center));
-        o.offset = o.offset.or(Some(saved.offset_mm));
     }
+    o.offset = o.offset.or(Some(saved.offset_mm));
     o
 }
 
@@ -635,8 +637,8 @@ fn sheet(d: &Drawing, space: &Space, o: &PdfOptions, links_to: &[(Handle, String
         placement(&Space::Model, &b, fit, &local, o)
     } else {
         // A Layout plot area: the sheet fitted, or at its scale from the printable corner (at
-        // 1:1 the sheet's lower-left corner ends up at 0,0).
-        paper::place_sheet(&sheet, fit.then_some(&b))
+        // 1:1 the sheet's lower-left corner ends up at 0,0), moved by the plot offset.
+        paper::place_sheet(&sheet, fit.then_some(&b), o.offset.unwrap_or([0.0; 2]))
     };
     let map = Map { from, s, to, k };
     // Plot style ends, joins and fill patterns at the plot scale (a layout's are already drawn).
@@ -1243,6 +1245,36 @@ mod saved_setup_tests {
         };
         assert!(map(0.5).dist(Vec2::new(55.0, 20.0)) < 1e-9, "{:?}", map(0.5));
         assert!(map(1.0).dist(Vec2::new(100.0, 30.0)) < 1e-9, "{:?}", map(1.0));
+    }
+
+    /// A Layout plot area is never centred, but the plot offset moves its sheet, as AutoCAD's X
+    /// and Y offsets do: the page setup's, else the plot's own, at 1:1, at a scale and fitted,
+    /// whatever `center` says.
+    #[test]
+    fn the_plot_offset_moves_a_layout_plot_area() {
+        let mut d = drawing(false, 1.0);
+        let page = &mut d.layouts.iter_mut().find(|l| l.name == "L1").unwrap().page;
+        page.plot_area = "layout".into();
+        page.margins_mm = [10.0; 4];
+        page.center = true;
+        let sp = Space::Paper("L1".into());
+        let at = |d: &Drawing, opts: serde_json::Value| {
+            let p = sheet(d, &sp, &PdfOptions::from_json(&opts), &[]).unwrap();
+            (Vec2::new(100.0, 30.0) - p.map.from) * p.map.s + p.map.to
+        };
+        let calls =
+            [json!({"fit": false, "scale": 1.0}), json!({"fit": false, "scale": 0.5}), json!({"fit": true}), json!({"scale": 1.0, "center": true})];
+        let still: Vec<Vec2> = calls.iter().map(|c| at(&d, c.clone())).collect();
+        assert!(still[0].dist(Vec2::new(100.0, 30.0)) < 1e-9, "1:1, no offset: where it is, {:?}", still[0]);
+        // The page setup's offset.
+        d.layouts.iter_mut().find(|l| l.name == "L1").unwrap().page.plot_offset_mm = [20.0, 10.0];
+        for (c, was) in calls.iter().zip(&still) {
+            let now = at(&d, c.clone());
+            assert!(now.dist(*was + Vec2::new(20.0, 10.0)) < 1e-9, "{c}: {now:?}, was {was:?}");
+        }
+        // The plot's own offset beats it.
+        let now = at(&d, json!({"plotArea": "layout", "fit": false, "scale": 1.0, "offset": [-5, 0]}));
+        assert!(now.dist(Vec2::new(95.0, 30.0)) < 1e-9, "{now:?}");
     }
 
     /// A layout's window from the plot (`plotArea` window, paper units) replaces its saved Layout

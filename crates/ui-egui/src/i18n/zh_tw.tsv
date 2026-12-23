@@ -2185,4 +2185,4 @@ menu	CAD Standards	CAD 標準
 	Copies objects along a path	沿路徑複製物件
 	Copies objects around a center point	繞中心點複製物件
 	Center the plot area on the printable area	將出圖區域置中於可列印區域
-	A Layout plot area prints the sheet where it is	「配置」出圖區域會在圖紙原位出圖
+	A Layout plot area is not centered: the X and Y offsets move the sheet	「配置」出圖區域不置中：X 和 Y 偏移會移動圖紙

@@ -233,13 +233,14 @@ pub struct SavedPlot {
     /// Centre the plot on the printable area.
     pub center: bool,
     /// The plot offset from the printable area's lower-left corner, in millimetres, used when
-    /// the plot is not centred (DXF groups 46 and 47).
+    /// the plot is not centred, and always for a "layout" plot area (DXF groups 46 and 47).
     pub offset_mm: [f64; 2],
 }
 
 impl SavedPlot {
     /// The plot is placed on the printable area (a window, the display or the extents), so
-    /// centring and the plot offset apply. A "layout" plot area prints the sheet where it is.
+    /// centring applies, and the plot offset when it is not centred. A "layout" plot area is never
+    /// centred: it prints the sheet where it is, moved by the plot offset ([`place_sheet`]).
     pub fn placed(&self) -> bool {
         self.window.is_some() || self.extents
     }
@@ -321,13 +322,18 @@ pub fn place(b: &Bounds2, sheet: &Sheet, center: bool, offset_mm: [f64; 2]) -> (
 /// lower-left corner at 0,0). Fitted (`fit` is the box fitted), the box's centre goes to the
 /// printable area's centre; otherwise the plot is scaled from the printable area's lower-left
 /// corner, which stays where it is, so at 1:1 the sheet prints where it is and at 1:2 at half its
-/// size from that corner, as AutoCAD scales a Layout plot. The PDF plot, the PNG plot and the
-/// preview all place a Layout plot this way.
-pub fn place_sheet(sheet: &Sheet, fit: Option<&Bounds2>) -> (Vec2, Vec2) {
+/// size from that corner, as AutoCAD scales a Layout plot. Either way the plot offset
+/// (`offset_mm`, millimetres) then moves it: AutoCAD never centres a Layout plot area ("Center
+/// the plot" is unavailable for it) but keeps its X and Y offsets. The PDF plot, the PNG plot and
+/// the preview all place a Layout plot this way.
+pub fn place_sheet(sheet: &Sheet, fit: Option<&Bounds2>, offset_mm: [f64; 2]) -> (Vec2, Vec2) {
     let local = sheet.at_origin();
+    let u = if sheet.unit_mm.is_finite() && sheet.unit_mm > 0.0 { sheet.unit_mm } else { 1.0 };
+    let [x, y] = sane_offset(offset_mm);
+    let by = Vec2::new(x / u, y / u);
     match fit {
-        Some(b) => (if b.is_empty() { Vec2::ZERO } else { b.center() }, local.printable.center()),
-        None => (sheet.printable.min, local.printable.min),
+        Some(b) => (if b.is_empty() { Vec2::ZERO } else { b.center() }, local.printable.center() + by),
+        None => (sheet.printable.min, local.printable.min + by),
     }
 }
 
@@ -478,7 +484,7 @@ mod saved_plot_tests {
         sheet.origin = Vec2::new(-20.0, 30.0);
         sheet.printable = Bounds2 { min: sheet.printable.min + sheet.origin, max: sheet.printable.max + sheet.origin };
         let map = |p: Vec2, s: f64, fit: Option<&Bounds2>| {
-            let (from, to) = place_sheet(&sheet, fit);
+            let (from, to) = place_sheet(&sheet, fit, [0.0; 2]);
             (p - from) * s + to
         };
         // 1:1: every point lands at its place on the sheet (its distance from the sheet's corner).
@@ -491,6 +497,30 @@ mod saved_plot_tests {
         // Fitted: the box's centre on the printable centre.
         let b = Bounds2::new(Vec2::new(0.0, 0.0), Vec2::new(40.0, 20.0));
         assert!(map(b.center(), 2.0, Some(&b)).dist(Vec2::new(148.5, 105.0)) < 1e-9);
+    }
+
+    /// A Layout plot area is never centred, but the plot offset moves its sheet, as AutoCAD's
+    /// X and Y offsets do: at 1:1, 1:2 and fitted alike, in millimetres also on an inch sheet.
+    /// Hostile offsets are ignored.
+    #[test]
+    fn the_plot_offset_moves_a_layout_sheet() {
+        let page = PageSetup { width_mm: 210.0, height_mm: 297.0, margins_mm: [5.0; 4], landscape: true, ..PageSetup::default() };
+        let sheet = Sheet::from_page(&page, 1.0);
+        let map = |sheet: &Sheet, p: Vec2, s: f64, fit: Option<&Bounds2>, offset: [f64; 2]| {
+            let (from, to) = place_sheet(sheet, fit, offset);
+            (p - from) * s + to
+        };
+        let b = Bounds2::new(Vec2::new(0.0, 0.0), Vec2::new(40.0, 20.0));
+        let p = Vec2::new(100.0, 40.0);
+        for (s, fit) in [(1.0, None), (0.5, None), (2.0, Some(&b))] {
+            let at = map(&sheet, p, s, fit, [0.0; 2]);
+            assert!(map(&sheet, p, s, fit, [12.0, -3.0]).dist(at + Vec2::new(12.0, -3.0)) < 1e-9, "{s} {fit:?}");
+            assert!(map(&sheet, p, s, fit, [f64::NAN, 1e300]).dist(at) < 1e-9, "{s} {fit:?}: hostile");
+        }
+        // An inch sheet: 25.4 mm is one paper unit.
+        let inches = Sheet::from_page(&page, 25.4);
+        let at = map(&inches, p, 1.0, None, [0.0; 2]);
+        assert!(map(&inches, p, 1.0, None, [25.4, 50.8]).dist(at + Vec2::new(1.0, 2.0)) < 1e-9);
     }
 
     /// Centred, the box's centre goes to the printable area's centre; not centred, its corner

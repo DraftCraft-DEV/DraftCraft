@@ -2209,4 +2209,4 @@ menu	CAD Standards	CAD 标准
 	Copies objects along a path	沿路径复制对象
 	Copies objects around a center point	绕中心点复制对象
 	Center the plot area on the printable area	将打印区域居中于可打印区域
-	A Layout plot area prints the sheet where it is	“布局”打印区域按图纸原位打印
+	A Layout plot area is not centered: the X and Y offsets move the sheet	“布局”打印区域不居中：X 和 Y 偏移移动图纸

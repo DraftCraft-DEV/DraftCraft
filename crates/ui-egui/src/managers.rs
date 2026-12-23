@@ -1050,10 +1050,10 @@ fn page_setup(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action 
                 // A layout plots its sheet, its extents, the display or a window, as AutoCAD's do.
                 let rows = PageRows { areas: LAYOUT_AREAS, scale: true };
                 let (mut center, mut offset) = (page.center, page.plot_offset_mm);
-                let supported = layout_placement_supported(page, &choices);
+                let placement = Placement::of_layout(page, &choices);
                 crate::rtl::grid(right, |right| {
                     egui::Grid::new("pagesetup_grid").num_columns(2).spacing(vec2(10.0, 6.0)).show(right, |ui| {
-                        let placement = Some((&mut center, &mut offset, supported));
+                        let placement = Some((&mut center, &mut offset, placement));
                         match page_rows(ui, egui::Id::unique(("pagesetup", name)), page, &rows, &choices, placement) {
                             // Window with no window saved yet: pick one, as AutoCAD asks for it.
                             Some(("plotArea", v)) if v == json!("window") && saved_window(page).is_none() => pick = true,
@@ -1110,11 +1110,46 @@ fn saved_window(page: &draftcraft_doc::PageSetup) -> Option<draftcraft_geom::Bou
     draftcraft_render::paper::saved_plot(&draftcraft_doc::PageSetup { plot_area: "window".into(), ..page.clone() }).window
 }
 
-/// Centring and the plot offset place a layout's extents, display or window on the printable
-/// area; a Layout plot area prints the sheet where it is, and an SVG device draws the sheet.
-fn layout_placement_supported(page: &draftcraft_doc::PageSetup, choices: &PageChoices) -> bool {
-    page.plot_area != "layout"
-        && choices.devices.iter().find(|dev| dev.name.eq_ignore_ascii_case(&page.device)).is_none_or(|dev| dev.output.as_str() != "svg")
+/// What a dialog's "Plot offset" rows can change for a plot, as AutoCAD's Plot dialog enables
+/// them.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Placement {
+    /// "Center the plot", or the X and Y offsets when it is off: model space, and a layout's
+    /// extents, display or window.
+    CenterOrOffset,
+    /// The X and Y offsets only: a layout's Layout plot area, which AutoCAD never centres; the
+    /// offsets move its sheet.
+    OffsetOnly,
+    /// Neither: an SVG device draws a layout's sheet, or model space centred.
+    Fixed,
+}
+
+impl Placement {
+    /// The rows for a plot of model space (`layout` false) or a layout with `page`.
+    fn of(page: &draftcraft_doc::PageSetup, choices: &PageChoices, layout: bool) -> Placement {
+        let svg = choices.devices.iter().find(|dev| dev.name.eq_ignore_ascii_case(&page.device)).is_some_and(|dev| dev.output.as_str() == "svg");
+        if svg {
+            Placement::Fixed
+        } else if layout && page.plot_area == "layout" {
+            Placement::OffsetOnly
+        } else {
+            Placement::CenterOrOffset
+        }
+    }
+
+    /// [`Placement::of`] a layout's page setup.
+    fn of_layout(page: &draftcraft_doc::PageSetup, choices: &PageChoices) -> Placement {
+        Placement::of(page, choices, true)
+    }
+
+    /// Whether the X and Y offsets apply, with "Center the plot" set to `center`.
+    fn offsets(self, center: bool) -> bool {
+        match self {
+            Placement::CenterOrOffset => !center,
+            Placement::OffsetOnly => true,
+            Placement::Fixed => false,
+        }
+    }
 }
 
 /// Start PLOTWINDOW for a plot of `target` ("Model" or a layout) on that tab, so a layout's
@@ -1197,14 +1232,14 @@ fn parse_ratio(t: &str) -> Option<f64> {
 /// Plot dialog, inside a two-column grid. Returns the setting the user changed as a `pagesetup`
 /// parameter (`device`, `paper`, `landscape`, `plotArea`, `scaleToFit`, `scale`, `lineweights`,
 /// `plotTransparency` or `plotStyleTable`). `placement` edits the centring and the plot offset
-/// (mm) in place, enabled when they apply to the plot.
+/// (mm) in place, each enabled when it applies to the plot ([`Placement`]).
 fn page_rows(
     ui: &mut egui::Ui,
     salt: egui::Id,
     page: &draftcraft_doc::PageSetup,
     rows: &PageRows,
     choices: &PageChoices,
-    placement: Option<(&mut bool, &mut [f64; 2], bool)>,
+    placement: Option<(&mut bool, &mut [f64; 2], Placement)>,
 ) -> Option<(&'static str, Value)> {
     let mut change = None;
     ui.label("Printer/plotter");
@@ -1271,19 +1306,29 @@ fn page_rows(
         change = Some(("scaleToFit", json!(fit)));
     }
     ui.end_row();
-    if let Some((center, offset_mm, supported)) = placement {
+    if let Some((center, offset_mm, how)) = placement {
         let layout = rows.areas.contains(&"layout");
         ui.label("Plot offset");
-        ui.add_enabled_ui(supported, |ui| ui.checkbox(center, "Center the plot")).response.on_hover_text(match (supported, layout) {
-            (true, false) => "Center the plotted model bounds on the printable area",
-            (true, true) => "Center the plot area on the printable area",
-            (false, true) if page.plot_area == "layout" => "A Layout plot area prints the sheet where it is",
-            (false, _) => "Model-space offset placement is not supported by SVG",
-        });
+        // A Layout plot area is never centred: the box shows off, and the setting is kept for
+        // the other plot areas.
+        let mut shown = *center && how != Placement::OffsetOnly;
+        let r = ui.add_enabled_ui(how == Placement::CenterOrOffset, |ui| ui.checkbox(&mut shown, "Center the plot")).response;
+        if how == Placement::CenterOrOffset {
+            *center = shown;
+        }
+        let tip = match (how, layout) {
+            (Placement::CenterOrOffset, false) => "Center the plotted model bounds on the printable area",
+            (Placement::CenterOrOffset, true) => "Center the plot area on the printable area",
+            (Placement::OffsetOnly, _) => "A Layout plot area is not centered: the X and Y offsets move the sheet",
+            (Placement::Fixed, _) => "Model-space offset placement is not supported by SVG",
+        };
+        // The box is disabled but for CenterOrOffset: its tip says why.
+        r.on_hover_text(tip).on_disabled_hover_text(tip);
         ui.end_row();
+        let offsets = how.offsets(*center);
         for (i, label) in [(0, "X offset (mm)"), (1, "Y offset (mm)")] {
             let field_label = ui.label(label);
-            ui.add_enabled_ui(supported && !*center, |ui| {
+            ui.add_enabled_ui(offsets, |ui| {
                 if let Some(v) = num_field(ui, ("plot_offset", i), offset_mm[i], Some(field_label.id)) {
                     offset_mm[i] = v;
                 }
@@ -1292,7 +1337,7 @@ fn page_rows(
             .on_hover_text("Distance from the printable area's lower-left corner; values range from −100000 to 100000 mm");
             ui.end_row();
         }
-        if supported && !*center && offset_mm.iter().any(|v| !v.is_finite() || v.abs() > draftcraft_render::paper::MAX_PLOT_OFFSET_MM) {
+        if offsets && offset_mm.iter().any(|v| !v.is_finite() || v.abs() > draftcraft_render::paper::MAX_PLOT_OFFSET_MM) {
             ui.label("");
             ui.colored_label(Tokens::get().warn, "Offsets must be within ±100000 mm");
             ui.end_row();
@@ -1526,11 +1571,16 @@ fn plot_params(st: &PlotState, preview_dpi: Option<f64>) -> Value {
         if style_label(page) != "None" {
             o.insert("plotStyleTable".into(), json!(page.plot_style_table));
         }
-        // A layout plotting its sheet keeps its page setup's mapping: 1:1 or fitted, where it is.
+        // A layout plotting its sheet: fitted, or at its scale from the printable corner, moved by
+        // the plot offset.
         let sheet = st.target != "Model" && page.plot_area == "layout";
         if sheet {
             o.insert("plotArea".into(), json!("layout"));
-            // The Scale field applies to a Layout plot area too, as AutoCAD's does.
+            // The Scale field and the X and Y offsets apply to a Layout plot area too, which is
+            // never centred, as AutoCAD's does (an SVG device draws the sheet as it is).
+            if output != "svg" {
+                o.insert("offset".into(), json!(st.offset_mm));
+            }
             if !page.scale_to_fit {
                 o.insert("scale".into(), json!(page.scale));
             }
@@ -1572,11 +1622,7 @@ fn plot(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
         .unwrap_or_else(|| PlotState::new(d, app.session.layout_space().tab_name(), generation));
     let model = st.target == "Model";
     let choices = PageChoices::new(ctx, d);
-    let offset_supported = if model {
-        choices.devices.iter().find(|dev| dev.name.eq_ignore_ascii_case(&st.page.device)).is_none_or(|dev| dev.output.as_str() != "svg")
-    } else {
-        layout_placement_supported(&st.page, &choices)
-    };
+    let placement = Placement::of(&st.page, &choices, !model);
     // Print... in a preview opened from here plots with these settings.
     let mut ok = temp::<bool>(ctx, PLOT_NOW) == Some(true);
     set_temp(ctx, PLOT_NOW, false);
@@ -1602,7 +1648,7 @@ fn plot(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
                 crate::rtl::grid(ui, |ui| {
                     egui::Grid::new("plot_grid").num_columns(2).spacing(vec2(10.0, 6.0)).show(ui, |ui| {
                         let rows = PageRows { areas: if model { MODEL_AREAS } else { LAYOUT_AREAS }, scale: true };
-                        let placement = Some((&mut st.center, &mut st.offset_mm, offset_supported));
+                        let placement = Some((&mut st.center, &mut st.offset_mm, placement));
                         if let Some((k, v)) = page_rows(ui, egui::Id::unique(("plot", st.target.as_str())), &st.page, &rows, &choices, placement) {
                             apply_page_change(&mut st.page, k, &v);
                         }
@@ -1889,7 +1935,7 @@ mod plot_dialog_tests {
     }
 
     #[test]
-    fn plot_center_and_offsets_are_model_only_and_omitted_for_svg() {
+    fn plot_center_and_offsets_reach_the_plot_and_are_omitted_for_svg() {
         let mut st = state("Model");
         assert_eq!(plot_params(&st, None)["center"], json!(true));
         st.center = false;
@@ -1911,10 +1957,47 @@ mod plot_dialog_tests {
             "disabled SVG placement controls cannot affect preview output either"
         );
 
+        // A layout's Layout plot area is never centred, but its X and Y offsets move the sheet, as
+        // AutoCAD's do, whatever "Center the plot" said for the other plot areas.
         st.target = "Layout1".into();
         st.page = plot_page(&draftcraft_doc::Drawing::new_metric(), "Layout1");
+        assert_eq!(st.page.plot_area, "layout");
+        for center in [false, true] {
+            st.center = center;
+            for p in [plot_params(&st, None), plot_params(&st, Some(150.0))] {
+                assert!(p.get("center").is_none(), "a Layout plot area is never centred: {p}");
+                assert_eq!(p["offset"], json!([12.5, -7.0]), "{p}");
+            }
+        }
+        // An SVG device draws the sheet as it is.
+        apply_page_change(&mut st.page, "device", &json!(svg.name));
         let params = plot_params(&st, None);
-        assert!(params.get("center").is_none() && params.get("offset").is_none(), "layout plots retain their page setup mapping");
+        assert!(params.get("center").is_none() && params.get("offset").is_none(), "{params}");
+    }
+
+    /// The Plot offset rows as AutoCAD enables them: "Center the plot" or the offsets for model
+    /// space and a layout's extents, display or window; only the offsets for a layout's Layout
+    /// plot area; neither for an SVG device.
+    #[test]
+    fn the_plot_offset_rows_follow_the_plot_area() {
+        let choices = PageChoices { devices: std::sync::Arc::new(draftcraft_engine::cmd::plotters::devices()), styles: Vec::new() };
+        let mut page = plot_page(&draftcraft_doc::Drawing::new_metric(), "Layout1");
+        assert_eq!(Placement::of(&page, &choices, true), Placement::OffsetOnly);
+        assert!(Placement::OffsetOnly.offsets(true) && Placement::OffsetOnly.offsets(false), "offsets whatever the box says");
+        for area in ["extents", "display", "window"] {
+            page.plot_area = area.into();
+            assert_eq!(Placement::of_layout(&page, &choices), Placement::CenterOrOffset, "{area}");
+        }
+        assert!(Placement::CenterOrOffset.offsets(false) && !Placement::CenterOrOffset.offsets(true));
+        let model = plot_page(&draftcraft_doc::Drawing::new_metric(), "Model");
+        assert_eq!(Placement::of(&model, &choices, false), Placement::CenterOrOffset);
+        let svg = choices.devices.iter().find(|dev| dev.output.as_str() == "svg").map(|dev| dev.name.clone()).unwrap_or_default();
+        for (mut p, layout) in [(page, true), (model, false)] {
+            p.device = svg.clone();
+            p.plot_area = "layout".into();
+            assert_eq!(Placement::of(&p, &choices, layout), Placement::Fixed, "{layout}");
+        }
+        assert!(!Placement::Fixed.offsets(false));
     }
 
     /// The Scale field the Plot dialog shows for a Layout plot area reaches the plot (and its

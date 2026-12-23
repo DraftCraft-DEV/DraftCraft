@@ -113,8 +113,8 @@ fn png(d: &Drawing, space: &Space, opts: &Value) -> Result<Vec<u8>> {
         pdf::placement(&Space::Model, &b, fit, &local, &o)
     } else {
         // A Layout plot area: the sheet fitted, or at its scale from the printable corner (at
-        // 1:1 the sheet origin appears at the image origin), as in PDF.
-        paper::place_sheet(&sheet, fit.then_some(&b))
+        // 1:1 the sheet origin appears at the image origin), moved by the plot offset, as in PDF.
+        paper::place_sheet(&sheet, fit.then_some(&b), o.offset.unwrap_or([0.0; 2]))
     };
     // The world point at the image centre, mapped through the same paper origin as PDF.
     let center = from + (half - to) / s;
@@ -427,6 +427,25 @@ mod tests {
         assert!(!inked(&half, 60.0, 95.0, 20.0) && !inked(&half, 20.0, 90.0, 30.0), "nothing where the 1:1 line would be");
         let full = plot(&d, &sp, &opts(1.0)).unwrap();
         assert!(inked(&full, 10.0, 90.0, 30.0) && !inked(&full, 10.0, 50.0, 20.0), "1:1: the sheet where it is");
+    }
+
+    /// A Layout plot area is never centred, but the plot offset moves its sheet, as AutoCAD's X
+    /// and Y offsets do: the page setup's offset (20, 10) mm puts the line from 0 to 100 mm at
+    /// y = 30 from 20 to 120 mm at y = 40, and the plot's own offset beats it.
+    #[test]
+    fn the_plot_offset_moves_a_layout_plot_area() {
+        let mut d = layout_drawing(false);
+        let page = &mut d.layouts.iter_mut().find(|l| l.name == "L1").unwrap().page;
+        page.plot_area = "layout".into();
+        page.plot_offset_mm = [20.0, 10.0];
+        let sp = Space::Paper("L1".into());
+        let opts = json!({"output": "png", "resolution": 100, "fit": false, "scale": 1.0, "center": true});
+        let moved = plot(&d, &sp, &opts).unwrap();
+        assert!(inked(&moved, 25.0, 115.0, 40.0), "moved by the offset");
+        assert!(!inked(&moved, 2.0, 12.0, 40.0) && !inked(&moved, 25.0, 115.0, 30.0), "nothing where it was");
+        let given = json!({"output": "png", "resolution": 100, "plotArea": "layout", "fit": false, "scale": 1.0, "offset": [0, 0]});
+        let back = plot(&d, &sp, &given).unwrap();
+        assert!(inked(&back, 10.0, 90.0, 30.0) && !inked(&back, 25.0, 115.0, 40.0), "the plot's own offset: none");
     }
 
     /// A Display plot area read from a file (DXF and DWG, as AutoCAD saves it) keeps a stale

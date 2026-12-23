@@ -2174,7 +2174,7 @@ menu	Workspaces	Aree di lavoro
 	Copies objects along a path	Copia gli oggetti lungo un percorso
 	Copies objects around a center point	Copia gli oggetti attorno a un punto centrale
 	Center the plot area on the printable area	Centra l'area di stampa sull'area stampabile
-	A Layout plot area prints the sheet where it is	L'area di stampa Layout stampa il foglio dove si trova
+	A Layout plot area is not centered: the X and Y offsets move the sheet	L'area di stampa Layout non viene centrata: gli offset X e Y spostano il foglio
 	Center the plot	Centra la stampa
 	Plot offset	Offset di stampa
 	X offset (mm)	Offset X (mm)
