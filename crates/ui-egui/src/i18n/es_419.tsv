@@ -2274,3 +2274,7 @@
 	Tolerance zero suppression (DIMTZIN)	Supresión de ceros de tolerancia (DIMTZIN)
 	Windows	Windows
 	Not stacked	Sin apilar
+	Object snap options	Opciones de referencia a objetos
+	Ignore hatch objects	Ignorar los sombreados
+	Ignore dimension extension lines	Ignorar las líneas de extensión de las cotas
+	An extension line starts a small gap away from the point it measures, so a snap to its end lands beside the geometry.	Una línea de extensión empieza a una pequeña distancia del punto que mide, así que una referencia a su extremo queda al lado de la geometría.

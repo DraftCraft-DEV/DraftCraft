@@ -2259,3 +2259,7 @@ menu	CAD Standards	CAD 标准
 	Tolerance zero suppression (DIMTZIN)	公差消零 (DIMTZIN)
 	Windows	Windows
 	Not stacked	不堆叠
+	Object snap options	对象捕捉选项
+	Ignore hatch objects	忽略图案填充对象
+	Ignore dimension extension lines	忽略标注的尺寸界线
+	An extension line starts a small gap away from the point it measures, so a snap to its end lands beside the geometry.	尺寸界线的起点与所测量的点之间有一小段间隙，因此捕捉到其端点会落在几何图形旁边。

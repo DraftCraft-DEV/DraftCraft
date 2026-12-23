@@ -2094,3 +2094,7 @@ menu	View	عرض
 	Fractional	كسري
 	Windows	Windows
 	Not stacked	غير مكدس
+	Object snap options	خيارات التقاط الكائن
+	Ignore hatch objects	تجاهل كائنات التهشير
+	Ignore dimension extension lines	تجاهل خطوط الإسناد في الأبعاد
+	An extension line starts a small gap away from the point it measures, so a snap to its end lands beside the geometry.	يبدأ خط الإسناد على مسافة صغيرة من النقطة التي يقيسها، لذا يقع الالتقاط عند طرفه بجانب الشكل الهندسي.

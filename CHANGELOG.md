@@ -17,6 +17,7 @@ How to write it (see AGENTS.md):
 - The Dimension Style dialog now sets angular units (format, precision and zero suppression), the alternate units' precision and prefix or suffix, the tolerance method (None, Symmetrical, Deviation, Limits or Basic) with its precision and zero suppression, the text's horizontal position and alignment (Always horizontal, Aligned or ISO), what moving the text does, a dimension line between the extension lines, and the height of stacked fractions.
 - The Dimension Style dialog draws a live preview of a linear, an angular and a radius dimension with the real dimension renderer, in the style's font, fractions and colours, below every tab.
 - A "..." button beside Text style in the Dimension Style dialog opens the Text Style dialog and comes back to the dimension style afterwards; a note says when the chosen text style's fixed height is used instead of the text height.
+- Options › Drafting has "Ignore hatch objects" and "Ignore dimension extension lines" (OSOPTIONS), to choose whether object snaps skip them.
 - Scripts and AI apps can set dimension styles with `unitsPreset` and `altUnitsPreset`, and dimensions with `textStyle`, `unitFormat`, `fractionFormat`, `unitMark` and `toleranceMethod` in `properties.set`.
 
 ### Improved

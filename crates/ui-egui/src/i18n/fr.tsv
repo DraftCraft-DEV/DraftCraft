@@ -2044,3 +2044,7 @@
 	Fractional	Fractionnaire
 	Windows	Windows
 	Not stacked	Non empilé
+	Object snap options	Options d'accrochage aux objets
+	Ignore hatch objects	Ignorer les hachures
+	Ignore dimension extension lines	Ignorer les lignes d'attache des cotes
+	An extension line starts a small gap away from the point it measures, so a snap to its end lands beside the geometry.	Une ligne d'attache commence à un petit écart du point qu'elle mesure : un accrochage à son extrémité tombe donc à côté de la géométrie.

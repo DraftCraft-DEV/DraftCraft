@@ -2274,3 +2274,7 @@
 	Tolerance zero suppression (DIMTZIN)	השמטת אפסים בסבולת (DIMTZIN)
 	Windows	Windows
 	Not stacked	לא מוערם
+	Object snap options	אפשרויות הצמדה לאובייקט
+	Ignore hatch objects	התעלם מאובייקטי קווקוו
+	Ignore dimension extension lines	התעלם מקווי הארכה של מידות
+	An extension line starts a small gap away from the point it measures, so a snap to its end lands beside the geometry.	קו הארכה מתחיל במרחק קטן מהנקודה שהוא מודד, ולכן הצמדה לקצהו נופלת לצד הגיאומטריה.
