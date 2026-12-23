@@ -2223,9 +2223,16 @@ menu	Workspaces	Aree di lavoro
 	Precision (DIMTDEC)	Precisione (DIMTDEC)
 	Value (DIMTP)	Valore (DIMTP)
 	Tolerance zero suppression (DIMTZIN)	Soppressione degli zeri della tolleranza (DIMTZIN)
-	Windows	Windows
-	Not stacked	Non impilata
 	Object snap options	Opzioni di snap ad oggetto
 	Ignore hatch objects	Ignora i tratteggi
 	Ignore dimension extension lines	Ignora le linee di estensione delle quote
 	An extension line starts a small gap away from the point it measures, so a snap to its end lands beside the geometry.	Una linea di estensione inizia a una piccola distanza dal punto che misura, quindi uno snap alla sua estremità cade accanto alla geometria.
+	Windows	Windows
+	Horizontal stack	Impilata orizzontale
+	Diagonal stack	Impilata diagonale
+	Not stacked	Non impilata
+	Primary Units	Unità primarie
+	Tolerances	Tolleranze
+	Unit format	Formato unità
+	Fraction format	Formato frazioni
+	Tolerance method	Metodo di tolleranza

@@ -2233,9 +2233,16 @@ menu	CAD Standards	CAD 標準
 	Precision (DIMTDEC)	精度 (DIMTDEC)
 	Value (DIMTP)	值 (DIMTP)
 	Tolerance zero suppression (DIMTZIN)	公差消零 (DIMTZIN)
-	Windows	Windows
-	Not stacked	不堆疊
 	Object snap options	物件鎖點選項
 	Ignore hatch objects	忽略填充線物件
 	Ignore dimension extension lines	忽略標註的尺寸界線
 	An extension line starts a small gap away from the point it measures, so a snap to its end lands beside the geometry.	尺寸界線的起點與所量測的點之間有一小段間隙，因此鎖點到其端點會落在幾何圖形旁邊。
+	Windows	Windows
+	Horizontal stack	水平堆疊
+	Diagonal stack	斜向堆疊
+	Not stacked	不堆疊
+	Primary Units	主單位
+	Tolerances	公差
+	Unit format	單位格式
+	Fraction format	分數格式
+	Tolerance method	公差方式

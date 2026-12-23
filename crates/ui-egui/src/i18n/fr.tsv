@@ -2038,13 +2038,20 @@
 	Precision (DIMTDEC)	Précision (DIMTDEC)
 	Value (DIMTP)	Valeur (DIMTP)
 	Tolerance zero suppression (DIMTZIN)	Suppression des zéros de tolérance (DIMTZIN)
+	Object snap options	Options d'accrochage aux objets
+	Ignore hatch objects	Ignorer les hachures
+	Ignore dimension extension lines	Ignorer les lignes d'attache des cotes
+	An extension line starts a small gap away from the point it measures, so a snap to its end lands beside the geometry.	Une ligne d'attache commence à un petit écart du point qu'elle mesure : un accrochage à son extrémité tombe donc à côté de la géométrie.
 	Scientific	Scientifique
 	Decimal	Décimal
 	Engineering	Ingénierie
 	Fractional	Fractionnaire
 	Windows	Windows
+	Horizontal stack	Empilement horizontal
+	Diagonal stack	Empilement diagonal
 	Not stacked	Non empilé
-	Object snap options	Options d'accrochage aux objets
-	Ignore hatch objects	Ignorer les hachures
-	Ignore dimension extension lines	Ignorer les lignes d'attache des cotes
-	An extension line starts a small gap away from the point it measures, so a snap to its end lands beside the geometry.	Une ligne d'attache commence à un petit écart du point qu'elle mesure : un accrochage à son extrémité tombe donc à côté de la géométrie.
+	Primary Units	Unités principales
+	Tolerances	Tolérances
+	Unit format	Format d'unité
+	Fraction format	Format des fractions
+	Tolerance method	Méthode de tolérance

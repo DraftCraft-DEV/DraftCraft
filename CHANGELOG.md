@@ -18,6 +18,7 @@ How to write it (see AGENTS.md):
 - The Dimension Style dialog draws a live preview of a linear, an angular and a radius dimension with the real dimension renderer, in the style's font, fractions and colours, below every tab.
 - A "..." button beside Text style in the Dimension Style dialog opens the Text Style dialog and comes back to the dimension style afterwards; a note says when the chosen text style's fixed height is used instead of the text height.
 - Options › Drafting has "Ignore hatch objects" and "Ignore dimension extension lines" (OSOPTIONS), to choose whether object snaps skip them.
+- The Properties palette shows the text style, unit format, precision, fraction format, unit shown and tolerance method of the selected dimensions, also of several at once (*VARIES* where they differ), and changes them as each dimension's own style overrides, which AutoCAD and other programs read from DWG and DXF.
 - Scripts and AI apps can set dimension styles with `unitsPreset` and `altUnitsPreset`, and dimensions with `textStyle`, `unitFormat`, `fractionFormat`, `unitMark` and `toleranceMethod` in `properties.set`.
 
 ### Improved

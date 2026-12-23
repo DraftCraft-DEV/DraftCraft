@@ -13,6 +13,8 @@ use crate::theme::Tokens;
 pub mod blocks;
 /// DesignCenter (ADCENTER).
 pub mod designcenter;
+/// Properties rows for selected dimensions: text style, number format, tolerance method.
+mod dimrows;
 #[cfg(test)]
 mod layer_menu_tests;
 /// The hatch pattern picker.
@@ -1338,12 +1340,8 @@ pub(crate) fn properties_section(app: &mut CadApp, ui: &mut egui::Ui) {
                 );
                 num(ui, "Arrow size", "arrowSize", len(st.arrow_size), &mut set, &mut bad, &ids);
                 num(ui, "Dim scale overall", "dimScale", real(st.scale), &mut set, &mut bad, &ids);
-                prop_row(ui, "Precision", |ui| {
-                    let cur = st.decimals.to_string();
-                    if let Some(n) = pick_menu(ui, &cur, (0..=8).map(|n: u8| n.to_string())).and_then(|n| n.parse::<u8>().ok()) {
-                        set = Some(json!({ "handles": ids, "precision": n }));
-                    }
-                });
+                // Text style, number format and tolerance method, as per-dimension overrides.
+                dimrows::format_rows(ui, d, &sel, &ids, &mut set, &group);
             }
             EntityKind::MLeader(m) => {
                 if let Some(t) = &m.text {
@@ -1382,6 +1380,9 @@ pub(crate) fn properties_section(app: &mut CadApp, ui: &mut egui::Ui) {
             }
             _ => {}
         }
+    } else if dimrows::dimensions_only(d, &sel) {
+        // Several dimensions: their shared style, text style and format, or *VARIES*.
+        dimrows::several(ui, d, &sel, &ids, &mut set, &group);
     } else if conics_only(d, &sel) {
         // Several conic arcs: their common rho, or *VARIES*; a typed rho goes to them all.
         group(ui, "Geometry");
@@ -1395,15 +1396,8 @@ pub(crate) fn properties_section(app: &mut CadApp, ui: &mut egui::Ui) {
             }
         });
     }
-    if let Some(mut p) = set {
-        // A rotation is typed as shown (from ANGBASE, in the ANGDIR sense); properties.set takes it
-        // from +X counterclockwise.
-        if let Some(r) = p.get_mut("rotation")
-            && let Some(v) = r.as_f64()
-        {
-            *r = json!(app.session.angle_settings().unshown(v.to_radians()).to_degrees());
-        }
-        let _ = app.run("properties.set", p);
+    if let Some(p) = set {
+        send_properties(app, p);
     }
     report_bad(app, bad);
     if open_objectscale_dialog {
@@ -1412,6 +1406,17 @@ pub(crate) fn properties_section(app: &mut CadApp, ui: &mut egui::Ui) {
     if let Some(p) = custom_set {
         let _ = app.run("blocks.reference.set", p);
     }
+}
+
+/// Send a Properties change. A rotation is typed as shown (from ANGBASE, in the ANGDIR sense);
+/// `properties.set` takes it from +X counterclockwise.
+fn send_properties(app: &mut CadApp, mut p: Value) {
+    if let Some(r) = p.get_mut("rotation")
+        && let Some(v) = r.as_f64()
+    {
+        *r = json!(app.session.angle_settings().unshown(v.to_radians()).to_degrees());
+    }
+    let _ = app.run("properties.set", p);
 }
 
 #[cfg(test)]

@@ -2038,13 +2038,20 @@
 	Precision (DIMTDEC)	Точность (DIMTDEC)
 	Value (DIMTP)	Значение (DIMTP)
 	Tolerance zero suppression (DIMTZIN)	Подавление нулей допуска (DIMTZIN)
+	Object snap options	Параметры объектной привязки
+	Ignore hatch objects	Игнорировать штриховку
+	Ignore dimension extension lines	Игнорировать выносные линии размеров
+	An extension line starts a small gap away from the point it measures, so a snap to its end lands beside the geometry.	Выносная линия начинается с небольшим отступом от измеряемой точки, поэтому привязка к её концу попадает рядом с геометрией.
 	Scientific	Научные
 	Decimal	Десятичные
 	Engineering	Инженерные
 	Fractional	Дробные
 	Windows	Windows
+	Horizontal stack	Горизонтальная дробь
+	Diagonal stack	Косая дробь
 	Not stacked	В строку
-	Object snap options	Параметры объектной привязки
-	Ignore hatch objects	Игнорировать штриховку
-	Ignore dimension extension lines	Игнорировать выносные линии размеров
-	An extension line starts a small gap away from the point it measures, so a snap to its end lands beside the geometry.	Выносная линия начинается с небольшим отступом от измеряемой точки, поэтому привязка к её концу попадает рядом с геометрией.
+	Primary Units	Основные единицы
+	Tolerances	Допуски
+	Unit format	Формат единиц
+	Fraction format	Формат дробей
+	Tolerance method	Метод допуска

@@ -2088,13 +2088,20 @@ menu	View	عرض
 	Precision (DIMTDEC)	الدقة (DIMTDEC)
 	Value (DIMTP)	القيمة (DIMTP)
 	Tolerance zero suppression (DIMTZIN)	إخفاء أصفار التفاوت (DIMTZIN)
+	Object snap options	خيارات التقاط الكائن
+	Ignore hatch objects	تجاهل كائنات التهشير
+	Ignore dimension extension lines	تجاهل خطوط الإسناد في الأبعاد
+	An extension line starts a small gap away from the point it measures, so a snap to its end lands beside the geometry.	يبدأ خط الإسناد على مسافة صغيرة من النقطة التي يقيسها، لذا يقع الالتقاط عند طرفه بجانب الشكل الهندسي.
 	Scientific	علمي
 	Decimal	عشري
 	Engineering	هندسي
 	Fractional	كسري
 	Windows	Windows
+	Horizontal stack	تكديس أفقي
+	Diagonal stack	تكديس قطري
 	Not stacked	غير مكدس
-	Object snap options	خيارات التقاط الكائن
-	Ignore hatch objects	تجاهل كائنات التهشير
-	Ignore dimension extension lines	تجاهل خطوط الإسناد في الأبعاد
-	An extension line starts a small gap away from the point it measures, so a snap to its end lands beside the geometry.	يبدأ خط الإسناد على مسافة صغيرة من النقطة التي يقيسها، لذا يقع الالتقاط عند طرفه بجانب الشكل الهندسي.
+	Primary Units	الوحدات الأساسية
+	Tolerances	التفاوتات
+	Unit format	تنسيق الوحدة
+	Fraction format	تنسيق الكسور
+	Tolerance method	طريقة التفاوت
