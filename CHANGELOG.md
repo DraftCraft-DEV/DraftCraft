@@ -11,6 +11,9 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+### Fixed
+- Object snaps no longer find points on dimension extension lines, as in AutoCAD: aiming at a corner that a dimension measures now snaps to the corner, not to the start of the extension line just beside it. Node also snaps to the middle of a dimension's text.
+
 ## 3.4.1
 
 ### Fixed

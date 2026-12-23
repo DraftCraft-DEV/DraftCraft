@@ -100,3 +100,112 @@ fn grid_snap_follows_snapbase_and_snapang() {
     // Unturned, from SNAPBASE.
     assert_eq!(snap::grid_snap(Vec2::new(1.4, 1.1), Vec2::new(1.0, 1.0), origin, 0.0), Vec2::new(1.5, 1.25));
 }
+
+/// The snap of `modes` at exactly `p`, in an aperture of `aperture`.
+fn snap_exact(s: &Session, p: Vec2, aperture: f64, modes: u32) -> Option<(Vec2, u32)> {
+    snap::osnap(s.doc().unwrap(), &Space::Model, p, aperture, modes, None, false).map(|h| (h.point, h.mode))
+}
+
+/// A part corner at (0, 0) and (10, 0) (a line up the right side too) with a dimension of the
+/// bottom edge below it, in a drawing of `drawing`'s units.
+fn dimensioned_part(drawing: draftcraft_doc::Drawing) -> Session {
+    let mut s = Session::new();
+    s.open_drawing(drawing, "part", None);
+    s.execute("line", &json!({ "points": [[0, 0], [10, 0], [10, 5]] })).unwrap();
+    s.cmdline("dimlinear 0,0 10,0 5,-3").unwrap();
+    assert!(s.running.is_none());
+    s
+}
+
+#[test]
+fn the_corner_wins_near_an_extension_line_start() {
+    // Standard (DIMEXO 0.0625) and ISO-25 (DIMEXO 0.625): the extension line starts that far
+    // below the corner, and the cursor between the two used to snap to its start.
+    for (drawing, exo, aperture, cursors) in [
+        (draftcraft_doc::Drawing::default(), 0.0625, 0.2, vec![(10.0, -0.02), (10.0, -0.04), (10.0, -0.06), (10.0, -0.1), (0.0, -0.05)]),
+        (draftcraft_doc::Drawing::new_metric(), 0.625, 1.0, vec![(10.0, -0.3), (10.0, -0.4), (10.0, -0.7), (0.0, -0.65)]),
+    ] {
+        let s = dimensioned_part(drawing);
+        let dim = s.doc().unwrap().model.iter().find_map(|e| match &e.kind {
+            EntityKind::Dimension(dm) => Some(dm.style.clone()),
+            _ => None,
+        });
+        let style = s.doc().unwrap().dim_style(&dim.unwrap()).unwrap().clone();
+        assert!((style.ext_offset - exo).abs() < 1e-9, "{}: DIMEXO {}", style.name, style.ext_offset);
+        for modes in [4133, 4133 | mode::NOD, mode::END | mode::INT | mode::NOD | mode::NEA] {
+            for (x, y) in &cursors {
+                let corner = Vec2::new(*x, 0.0);
+                assert_eq!(
+                    snap_exact(&s, Vec2::new(*x, *y), aperture, modes),
+                    Some((corner, mode::END)),
+                    "{}: cursor ({x}, {y}), modes {modes}",
+                    style.name
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn extension_lines_give_no_snap_points() {
+    let s = dimensioned_part(draftcraft_doc::Drawing::default());
+    // The extension lines run from (0, -0.0625) and (10, -0.0625) to 0.18 past the dimension
+    // line at y = -3: no Endpoint at either end, no Midpoint, nothing on them for Nearest,
+    // Perpendicular or Intersection.
+    let all = mode::END | mode::MID | mode::INT | mode::APP | mode::PER | mode::NEA | mode::EXT;
+    for x in [0.0, 10.0] {
+        for y in [-0.0625, -1.5, -3.18, -2.2] {
+            let hit = snap_exact(&s, Vec2::new(x, y), 0.05, all);
+            assert!(hit.is_none(), "({x}, {y}): {hit:?}");
+        }
+        // Perpendicular from a base point to the left of an extension line.
+        let per = snap::osnap(s.doc().unwrap(), &Space::Model, Vec2::new(x, -1.5), 0.05, mode::PER, Some(Vec2::new(x - 4.0, -1.5)), false);
+        assert!(per.is_none(), "{per:?}");
+    }
+    // The dimension line still crosses the extension line's path, but no intersection is found
+    // with a line drawn across an extension line.
+    let mut s = s;
+    s.execute("line", &json!({ "points": [[-1, -1.5], [1, -1.5]] })).unwrap();
+    assert_eq!(snap_exact(&s, Vec2::new(0.0, -1.5), 0.05, mode::INT), None);
+    // The arrow tips (the dimension line's ends) and the definition points still snap.
+    assert_eq!(snap_exact(&s, Vec2::new(10.0, -3.0), 0.05, mode::END), Some((Vec2::new(10.0, -3.0), mode::END)));
+    assert_eq!(snap_exact(&s, Vec2::new(0.0, 0.0), 0.05, mode::NOD), Some((Vec2::new(0.0, 0.0), mode::NOD)));
+}
+
+#[test]
+fn node_snaps_to_the_dimension_text() {
+    let mut s = Session::new();
+    s.cmdline("dimlinear 0,0 10,0 5,3").unwrap();
+    let text = s.doc().unwrap().model.iter().find_map(|e| match &e.kind {
+        EntityKind::Dimension(dm) => Some(dm.text_mid.xy()),
+        _ => None,
+    });
+    let text = text.unwrap();
+    assert!(text.dist(Vec2::new(5.0, 3.0)) < 0.5, "the text sits on the dimension line's middle: {text:?}");
+    assert_eq!(snap_exact(&s, text + Vec2::new(0.01, 0.01), 0.1, mode::NOD), Some((text, mode::NOD)));
+}
+
+#[test]
+fn extension_lines_of_a_dimension_read_from_a_file_give_no_snap_points() {
+    // A dimension saved to DXF and read back is drawn from its `*D` block.
+    let s = dimensioned_part(draftcraft_doc::Drawing::default());
+    let dxf = draftcraft_io::write_dxf(s.doc().unwrap());
+    let back = draftcraft_io::read_dxf(dxf.as_bytes()).unwrap();
+    let mut s = Session::new();
+    s.open_drawing(back, "part", None);
+    let dim = s.doc().unwrap().model.iter().find_map(|e| match &e.kind {
+        EntityKind::Dimension(dm) => Some(dm.clone()),
+        _ => None,
+    });
+    let dim = dim.unwrap();
+    let blk = s.doc().unwrap().block(dim.block.as_deref().unwrap()).unwrap();
+    assert!(
+        blk.entities.iter().any(|e| matches!(&e.kind, EntityKind::Line(l) if (l.a.y + 0.0625).abs() < 1e-9)),
+        "the block has the extension lines"
+    );
+    assert_eq!(snap_exact(&s, Vec2::new(10.0, -0.06), 0.2, 4133), Some((Vec2::new(10.0, 0.0), mode::END)));
+    for y in [-0.0625, -1.5, -3.18] {
+        assert_eq!(snap_exact(&s, Vec2::new(10.0, y), 0.05, mode::END | mode::MID | mode::NEA), None, "y = {y}");
+    }
+    assert_eq!(snap_exact(&s, Vec2::new(10.0, -3.0), 0.05, mode::END), Some((Vec2::new(10.0, -3.0), mode::END)));
+}
