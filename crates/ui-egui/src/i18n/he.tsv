@@ -2223,3 +2223,54 @@
 	Copies objects in rows and columns	מעתיק אובייקטים בשורות ובעמודות
 	Copies objects along a path	מעתיק אובייקטים לאורך מסלול
 	Copies objects around a center point	מעתיק אובייקטים סביב נקודת מרכז
+	Units preset	הגדרת יחידות מוכנה
+	Architectural, from a millimeter drawing	אדריכלי, משרטוט במילימטרים
+	Fractional inches	אינצ'ים בשברים
+	Decimal inches	אינצ'ים עשרוניים
+	Feet and decimal inches	רגל ואינצ'ים עשרוניים
+	Decimal feet	רגל עשרוני
+	Millimeters, no unit mark	מילימטרים, ללא סימן יחידה
+	Feet and inch marks	סימני רגל ואינץ'
+	Show units	הצג יחידות
+	Adds the unit name or mark after the measurement (DIMPOST)	מוסיף את שם היחידה או את סימנה אחרי המידה (DIMPOST)
+	Architectural and Engineering show feet and inch marks themselves	הפורמטים האדריכלי וההנדסי מציגים בעצמם סימני רגל ואינץ'
+	The measurements read in {have}, not {named}.	המידות הן ביחידות {have}, לא {named}.
+	Convert to {unit}	המר ל{unit}
+	Fraction height scale (DIMTFAC)	קנה מידה לגובה שברים (DIMTFAC)
+	Angular dimensions	מידות זוויתיות
+	Decimal degrees	מעלות עשרוניות
+	Degrees, minutes, seconds	מעלות, דקות, שניות
+	Gradians	גראדים
+	Units format (DIMAUNIT)	תבנית יחידות (DIMAUNIT)
+	Precision (DIMADEC)	דיוק (DIMADEC)
+	Zero suppression (DIMAZIN)	השמטת אפסים (DIMAZIN)
+	Leading	מובילים
+	Trailing	נגררים
+	Precision (DIMALTD)	דיוק (DIMALTD)
+	Prefix/suffix (DIMAPOST)	קידומת/סיומת (DIMAPOST)
+	Text Style: fonts and new styles	סגנון טקסט: גופנים וסגנונות חדשים
+	This text style has a fixed height of {height}, used instead of the text height above.	לסגנון טקסט זה גובה קבוע של {height}, והוא משמש במקום גובה הטקסט שלמעלה.
+	At extension line 1	ליד קו הארכה 1
+	At extension line 2	ליד קו הארכה 2
+	Over extension line 1	מעל קו הארכה 1
+	Over extension line 2	מעל קו הארכה 2
+	Text horizontal position (DIMJUST)	מיקום אופקי של הטקסט (DIMJUST)
+	Always horizontal	תמיד אופקי
+	Aligned with dimension line	מיושר לקו המידה
+	ISO standard	תקן ISO
+	Text alignment (DIMTIH, DIMTOH)	יישור טקסט (DIMTIH, DIMTOH)
+	Move the dimension line with the text	הזז את קו המידה עם הטקסט
+	Add a leader to the text	הוסף קו מוביל לטקסט
+	Move the text alone	הזז את הטקסט בלבד
+	When text is moved (DIMTMOVE)	כשהטקסט מוזז (DIMTMOVE)
+	Draw the dimension line between the extension lines (DIMTOFL)	צייר את קו המידה בין קווי ההארכה (DIMTOFL)
+	Method	שיטה
+	Symmetrical	סימטרי
+	Deviation	סטייה
+	Upper and lower limits	גבול עליון ותחתון
+	Basic	בסיסי
+	Precision (DIMTDEC)	דיוק (DIMTDEC)
+	Value (DIMTP)	ערך (DIMTP)
+	Tolerance zero suppression (DIMTZIN)	השמטת אפסים בסבולת (DIMTZIN)
+	Windows	Windows
+	Not stacked	לא מוערם

@@ -2037,3 +2037,60 @@ menu	View	عرض
 	Copies objects in rows and columns	ينسخ الكائنات في صفوف وأعمدة
 	Copies objects along a path	ينسخ الكائنات على طول مسار
 	Copies objects around a center point	ينسخ الكائنات حول نقطة مركزية
+	Units preset	إعداد وحدات جاهز
+	Architectural	معماري
+	Architectural, from a millimeter drawing	معماري، من رسم بالمليمترات
+	Fractional inches	بوصات كسرية
+	Decimal inches	بوصات عشرية
+	Feet and decimal inches	أقدام وبوصات عشرية
+	Decimal feet	أقدام عشرية
+	Millimeters, no unit mark	مليمترات، بلا رمز وحدة
+	Feet and inch marks	علامتا القدم والبوصة
+	Show units	إظهار الوحدات
+	Adds the unit name or mark after the measurement (DIMPOST)	يضيف اسم الوحدة أو رمزها بعد القياس (DIMPOST)
+	Architectural and Engineering show feet and inch marks themselves	يعرض التنسيقان المعماري والهندسي علامتي القدم والبوصة بنفسيهما
+	The measurements read in {have}, not {named}.	القياسات بوحدة {have}، لا {named}.
+	Convert to {unit}	تحويل إلى {unit}
+	Fraction height scale (DIMTFAC)	مقياس ارتفاع الكسور (DIMTFAC)
+	Angular dimensions	الأبعاد الزاوية
+	Decimal degrees	درجات عشرية
+	Degrees, minutes, seconds	درجات ودقائق وثوانٍ
+	Gradians	غراد
+	Radians	راديان
+	Units format (DIMAUNIT)	تنسيق الوحدات (DIMAUNIT)
+	Precision (DIMADEC)	الدقة (DIMADEC)
+	Zero suppression (DIMAZIN)	إخفاء الأصفار (DIMAZIN)
+	Leading	البادئة
+	Trailing	اللاحقة
+	Precision (DIMALTD)	الدقة (DIMALTD)
+	Prefix/suffix (DIMAPOST)	البادئة/اللاحقة (DIMAPOST)
+	Text Style: fonts and new styles	نمط النص: الخطوط والأنماط الجديدة
+	This text style has a fixed height of {height}, used instead of the text height above.	لنمط النص هذا ارتفاع ثابت قدره {height}، يُستخدم بدلًا من ارتفاع النص أعلاه.
+	At extension line 1	عند خط الإسناد 1
+	At extension line 2	عند خط الإسناد 2
+	Over extension line 1	فوق خط الإسناد 1
+	Over extension line 2	فوق خط الإسناد 2
+	Text horizontal position (DIMJUST)	الموضع الأفقي للنص (DIMJUST)
+	Always horizontal	أفقي دائمًا
+	Aligned with dimension line	محاذٍ لخط التأشير
+	ISO standard	معيار ISO
+	Text alignment (DIMTIH, DIMTOH)	محاذاة النص (DIMTIH, DIMTOH)
+	Move the dimension line with the text	نقل خط التأشير مع النص
+	Add a leader to the text	إضافة خط إشارة إلى النص
+	Move the text alone	نقل النص وحده
+	When text is moved (DIMTMOVE)	عند نقل النص (DIMTMOVE)
+	Draw the dimension line between the extension lines (DIMTOFL)	رسم خط التأشير بين خطي الإسناد (DIMTOFL)
+	Method	الطريقة
+	Symmetrical	متماثل
+	Deviation	انحراف
+	Upper and lower limits	الحدان الأعلى والأدنى
+	Basic	أساسي
+	Precision (DIMTDEC)	الدقة (DIMTDEC)
+	Value (DIMTP)	القيمة (DIMTP)
+	Tolerance zero suppression (DIMTZIN)	إخفاء أصفار التفاوت (DIMTZIN)
+	Scientific	علمي
+	Decimal	عشري
+	Engineering	هندسي
+	Fractional	كسري
+	Windows	Windows
+	Not stacked	غير مكدس

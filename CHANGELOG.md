@@ -12,7 +12,15 @@ How to write it (see AGENTS.md):
 ## Unreleased
 
 ### New
+- Dimension styles have a Units preset on the Primary Units and Alternate Units tabs: one pick sets the format, precision, zero suppression, unit mark and scale factor, such as Architectural 1/16", Fractional inches with the inch mark, Decimal inches, Feet and decimal inches, Millimeters 0.0 mm, Centimeters, Meters or Architectural from a millimeter drawing, each shown with a sample.
+- A Show units choice in the Dimension Style dialog puts mm, cm, m, in, ", ft or ' after the measurement, never a second mark on Architectural or Engineering dimensions, and offers to convert the numbers when they are in another unit.
+- The Dimension Style dialog now sets angular units (format, precision and zero suppression), the alternate units' precision and prefix or suffix, the tolerance method (None, Symmetrical, Deviation, Limits or Basic) with its precision and zero suppression, the text's horizontal position and alignment (Always horizontal, Aligned or ISO), what moving the text does, a dimension line between the extension lines, and the height of stacked fractions.
+- The Dimension Style dialog draws a live preview of a linear, an angular and a radius dimension with the real dimension renderer, in the style's font, fractions and colours, below every tab.
+- A "..." button beside Text style in the Dimension Style dialog opens the Text Style dialog and comes back to the dimension style afterwards; a note says when the chosen text style's fixed height is used instead of the text height.
 - Scripts and AI apps can set dimension styles with `unitsPreset` and `altUnitsPreset`, and dimensions with `textStyle`, `unitFormat`, `fractionFormat`, `unitMark` and `toleranceMethod` in `properties.set`.
+
+### Improved
+- Precision lists in the Dimension Style dialog read in the chosen format: 0'-0 1/16", 0'-0.00", 0 1/16 or 0.00.
 
 ## 3.4.1
 

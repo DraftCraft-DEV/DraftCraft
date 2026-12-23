@@ -1987,3 +1987,60 @@
 	Copies objects in rows and columns	Копирует объекты по строкам и столбцам
 	Copies objects along a path	Копирует объекты вдоль траектории
 	Copies objects around a center point	Копирует объекты вокруг центральной точки
+	Units preset	Готовый набор единиц
+	Architectural	Архитектурные
+	Architectural, from a millimeter drawing	Архитектурные, для чертежа в миллиметрах
+	Fractional inches	Дробные дюймы
+	Decimal inches	Десятичные дюймы
+	Feet and decimal inches	Футы и десятичные дюймы
+	Decimal feet	Десятичные футы
+	Millimeters, no unit mark	Миллиметры без обозначения единиц
+	Feet and inch marks	Знаки футов и дюймов
+	Show units	Показывать единицы
+	Adds the unit name or mark after the measurement (DIMPOST)	Добавляет название или знак единицы после размера (DIMPOST)
+	Architectural and Engineering show feet and inch marks themselves	Архитектурный и инженерный форматы сами показывают знаки футов и дюймов
+	The measurements read in {have}, not {named}.	Размеры указаны в единицах «{have}», а не «{named}».
+	Convert to {unit}	Пересчитать: {unit}
+	Fraction height scale (DIMTFAC)	Масштаб высоты дробей (DIMTFAC)
+	Angular dimensions	Угловые размеры
+	Decimal degrees	Десятичные градусы
+	Degrees, minutes, seconds	Градусы, минуты, секунды
+	Gradians	Грады
+	Radians	Радианы
+	Units format (DIMAUNIT)	Формат единиц (DIMAUNIT)
+	Precision (DIMADEC)	Точность (DIMADEC)
+	Zero suppression (DIMAZIN)	Подавление нулей (DIMAZIN)
+	Leading	Начальные
+	Trailing	Конечные
+	Precision (DIMALTD)	Точность (DIMALTD)
+	Prefix/suffix (DIMAPOST)	Префикс/суффикс (DIMAPOST)
+	Text Style: fonts and new styles	Стиль текста: шрифты и новые стили
+	This text style has a fixed height of {height}, used instead of the text height above.	У этого стиля текста фиксированная высота {height}; она используется вместо высоты текста выше.
+	At extension line 1	У выносной линии 1
+	At extension line 2	У выносной линии 2
+	Over extension line 1	Над выносной линией 1
+	Over extension line 2	Над выносной линией 2
+	Text horizontal position (DIMJUST)	Положение текста по горизонтали (DIMJUST)
+	Always horizontal	Всегда горизонтально
+	Aligned with dimension line	Вдоль размерной линии
+	ISO standard	Стандарт ISO
+	Text alignment (DIMTIH, DIMTOH)	Выравнивание текста (DIMTIH, DIMTOH)
+	Move the dimension line with the text	Перемещать размерную линию вместе с текстом
+	Add a leader to the text	Добавлять выноску к тексту
+	Move the text alone	Перемещать только текст
+	When text is moved (DIMTMOVE)	При перемещении текста (DIMTMOVE)
+	Draw the dimension line between the extension lines (DIMTOFL)	Рисовать размерную линию между выносными линиями (DIMTOFL)
+	Method	Метод
+	Symmetrical	Симметричный
+	Deviation	Отклонения
+	Upper and lower limits	Предельные размеры
+	Basic	Номинальный
+	Precision (DIMTDEC)	Точность (DIMTDEC)
+	Value (DIMTP)	Значение (DIMTP)
+	Tolerance zero suppression (DIMTZIN)	Подавление нулей допуска (DIMTZIN)
+	Scientific	Научные
+	Decimal	Десятичные
+	Engineering	Инженерные
+	Fractional	Дробные
+	Windows	Windows
+	Not stacked	В строку

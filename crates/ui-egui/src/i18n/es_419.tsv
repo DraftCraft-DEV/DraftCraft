@@ -2223,3 +2223,54 @@
 	Copies objects in rows and columns	Copia objetos en filas y columnas
 	Copies objects along a path	Copia objetos a lo largo de una trayectoria
 	Copies objects around a center point	Copia objetos alrededor de un punto central
+	Units preset	Ajuste predefinido de unidades
+	Architectural, from a millimeter drawing	Arquitectónico, desde un dibujo en milímetros
+	Fractional inches	Pulgadas fraccionarias
+	Decimal inches	Pulgadas decimales
+	Feet and decimal inches	Pies y pulgadas decimales
+	Decimal feet	Pies decimales
+	Millimeters, no unit mark	Milímetros, sin símbolo de unidad
+	Feet and inch marks	Símbolos de pies y pulgadas
+	Show units	Mostrar unidades
+	Adds the unit name or mark after the measurement (DIMPOST)	Agrega el nombre o el símbolo de la unidad después de la medida (DIMPOST)
+	Architectural and Engineering show feet and inch marks themselves	Los formatos Arquitectónico e Ingeniería ya muestran los símbolos de pies y pulgadas
+	The measurements read in {have}, not {named}.	Las medidas están en {have}, no en {named}.
+	Convert to {unit}	Convertir a {unit}
+	Fraction height scale (DIMTFAC)	Escala de altura de fracciones (DIMTFAC)
+	Angular dimensions	Cotas angulares
+	Decimal degrees	Grados decimales
+	Degrees, minutes, seconds	Grados, minutos, segundos
+	Gradians	Gradianes
+	Units format (DIMAUNIT)	Formato de unidades (DIMAUNIT)
+	Precision (DIMADEC)	Precisión (DIMADEC)
+	Zero suppression (DIMAZIN)	Supresión de ceros (DIMAZIN)
+	Leading	Iniciales
+	Trailing	Finales
+	Precision (DIMALTD)	Precisión (DIMALTD)
+	Prefix/suffix (DIMAPOST)	Prefijo/sufijo (DIMAPOST)
+	Text Style: fonts and new styles	Estilo de texto: fuentes y estilos nuevos
+	This text style has a fixed height of {height}, used instead of the text height above.	Este estilo de texto tiene una altura fija de {height}, que se usa en lugar de la altura de texto de arriba.
+	At extension line 1	En la línea de extensión 1
+	At extension line 2	En la línea de extensión 2
+	Over extension line 1	Sobre la línea de extensión 1
+	Over extension line 2	Sobre la línea de extensión 2
+	Text horizontal position (DIMJUST)	Posición horizontal del texto (DIMJUST)
+	Always horizontal	Siempre horizontal
+	Aligned with dimension line	Alineado con la línea de cota
+	ISO standard	Norma ISO
+	Text alignment (DIMTIH, DIMTOH)	Alineación del texto (DIMTIH, DIMTOH)
+	Move the dimension line with the text	Mover la línea de cota con el texto
+	Add a leader to the text	Agregar una directriz al texto
+	Move the text alone	Mover solo el texto
+	When text is moved (DIMTMOVE)	Al mover el texto (DIMTMOVE)
+	Draw the dimension line between the extension lines (DIMTOFL)	Dibujar la línea de cota entre las líneas de extensión (DIMTOFL)
+	Method	Método
+	Symmetrical	Simétrica
+	Deviation	Desviación
+	Upper and lower limits	Límites superior e inferior
+	Basic	Básica
+	Precision (DIMTDEC)	Precisión (DIMTDEC)
+	Value (DIMTP)	Valor (DIMTP)
+	Tolerance zero suppression (DIMTZIN)	Supresión de ceros de tolerancia (DIMTZIN)
+	Windows	Windows
+	Not stacked	Sin apilar
