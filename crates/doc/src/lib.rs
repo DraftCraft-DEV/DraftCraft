@@ -8,6 +8,7 @@
 
 mod array;
 mod constraint;
+pub mod dimunits;
 mod entity;
 mod extents;
 mod format;

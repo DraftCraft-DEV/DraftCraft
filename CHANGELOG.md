@@ -11,6 +11,9 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+### New
+- Scripts and AI apps can set dimension styles with `unitsPreset` and `altUnitsPreset`, and dimensions with `textStyle`, `unitFormat`, `fractionFormat`, `unitMark` and `toleranceMethod` in `properties.set`.
+
 ## 3.4.1
 
 ### Fixed

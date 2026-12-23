@@ -21,6 +21,10 @@ pub struct Settings {
     pub snapunit: Vec2,
     /// OSNAPHATCH: object snaps find hatch objects (off by default, as in AutoCAD).
     pub osnaphatch: bool,
+    /// Object snaps find the extension lines of dimensions (OSOPTIONS without bit 4). Off by
+    /// default: an extension line starts a small gap (DIMEXO) away from the point it measures,
+    /// so a snap to its end lands beside the geometry.
+    pub osnap_dim_ext: bool,
     /// GRIDUNIT in a drafting settings snapshot; zero components follow SNAPUNIT.
     pub gridunit: Vec2,
     /// Major grid line every N minor lines (GRIDMAJOR).
@@ -161,6 +165,24 @@ pub struct Settings {
 }
 
 impl Settings {
+    /// The bits object snaps take beside OSMODE: [`snap::mode::HATCH`] with OSNAPHATCH, and
+    /// [`snap::mode::DIM_EXT`] when OSOPTIONS lets snaps find dimension extension lines.
+    pub fn snap_extras(&self) -> u32 {
+        (if self.osnaphatch { snap::mode::HATCH } else { 0 }) | (if self.osnap_dim_ext { snap::mode::DIM_EXT } else { 0 })
+    }
+
+    /// OSOPTIONS: 1 object snaps ignore hatches (OSNAPHATCH 0), 4 they ignore dimension
+    /// extension lines. Bit 2 (negative Z in a dynamic UCS) has no effect here and reads as 0.
+    pub fn osoptions(&self) -> u8 {
+        u8::from(!self.osnaphatch) | (u8::from(!self.osnap_dim_ext) << 2)
+    }
+
+    /// Set OSOPTIONS ([`Settings::osoptions`]).
+    pub fn set_osoptions(&mut self, bits: u8) {
+        self.osnaphatch = bits & 1 == 0;
+        self.osnap_dim_ext = bits & 4 == 0;
+    }
+
     /// The INSUNITS of a new drawing made without a template: MEASUREINIT's system, in
     /// MEASUREINITUNITS when that is one of the system's units.
     pub fn new_drawing_units(&self) -> i64 {
@@ -190,6 +212,7 @@ impl Default for Settings {
             snapmode: false,
             snapunit: Vec2::new(0.5, 0.5),
             osnaphatch: false,
+            osnap_dim_ext: false,
             gridunit: Vec2::new(0.5, 0.5),
             gridmajor: 5,
             zoomfactor: 60,

@@ -31,6 +31,11 @@ pub mod mode {
     pub const OFF: u32 = 16384;
     /// Not an OSMODE bit: snaps also find hatch objects (OSNAPHATCH = 1).
     pub const HATCH: u32 = 1 << 16;
+    /// Not an OSMODE bit: snaps also find dimension extension lines (OSOPTIONS without bit 4;
+    /// [`crate::Settings::snap_extras`]).
+    pub const DIM_EXT: u32 = 1 << 17;
+    /// The bits that say what snaps find rather than which snaps are on.
+    pub const EXTRAS: u32 = HATCH | DIM_EXT;
     pub const ALL: [(u32, &str); 14] = [
         (END, "Endpoint"),
         (MID, "Midpoint"),
