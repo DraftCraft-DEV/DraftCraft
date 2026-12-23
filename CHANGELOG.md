@@ -17,6 +17,7 @@ How to write it (see AGENTS.md):
 
 ### Improved
 - A window plot shows only what lies inside the window, in the PDF, the PNG and the plot preview alike, even where the window leaves paper to spare beside it.
+- A layout plotting its Layout area now plots at the scale in the Plot dialog or its page setup, as AutoCAD does: at 1:2 the sheet plots at half its size from the corner of the printable area, in the PDF, the PNG and the preview, instead of at 1:1 whatever the Scale field said.
 
 ## 3.4.1
 

@@ -108,12 +108,13 @@ fn png(d: &Drawing, space: &Space, opts: &Value) -> Result<Vec<u8>> {
     draftcraft_render::pen::apply(&mut list, s * sheet.unit_mm);
     // A placed plot is laid out on the image, whose lower-left corner is the sheet's (as in PDF).
     let local = sheet.at_origin();
-    let (from, to) = if placed {
+    let (from, to) = if boxed || matches!(space, Space::Model) {
         // A window or the extents is placed like model space, whatever the space (as in PDF).
-        pdf::placement(if boxed { &Space::Model } else { space }, &b, fit, &local, &o)
+        pdf::placement(&Space::Model, &b, fit, &local, &o)
     } else {
-        // 1:1 layout: place so the sheet origin appears at the image origin.
-        (Vec2::ZERO, Vec2::ZERO - sheet.origin)
+        // A Layout plot area: the sheet fitted, or at its scale from the printable corner (at
+        // 1:1 the sheet origin appears at the image origin), as in PDF.
+        paper::place_sheet(&sheet, fit.then_some(&b))
     };
     // The world point at the image centre, mapped through the same paper origin as PDF.
     let center = from + (half - to) / s;
@@ -410,6 +411,22 @@ mod tests {
         let sheet = plot(&d, &sp, &json!({"output": "png", "resolution": 100, "plotArea": "layout", "fit": false})).unwrap();
         assert!(inked(&sheet, 10.0, 90.0, 30.0), "the sheet plotted where it is: the line from 0 to 100 mm at y = 30");
         assert!(!inked(&sheet, 140.0, 160.0, 105.0), "nothing at the centre");
+    }
+
+    /// A Layout plot area honours the plot scale: at 1:2 the sheet plots at half its size from
+    /// the printable corner (10 mm in), so the line from 0 to 100 mm at y = 30 runs from 5 to
+    /// 55 mm at y = 20. At 1:1 it stays where it is. The PDF maps it the same way.
+    #[test]
+    fn a_layout_plot_area_plots_at_its_scale_from_the_printable_corner() {
+        let mut d = layout_drawing(false);
+        d.layouts.iter_mut().find(|l| l.name == "L1").unwrap().page.plot_area = "layout".into();
+        let sp = Space::Paper("L1".into());
+        let opts = |scale: f64| json!({"output": "png", "resolution": 100, "plotArea": "layout", "fit": false, "scale": scale});
+        let half = plot(&d, &sp, &opts(0.5)).unwrap();
+        assert!(inked(&half, 10.0, 50.0, 20.0), "the line at half size");
+        assert!(!inked(&half, 60.0, 95.0, 20.0) && !inked(&half, 20.0, 90.0, 30.0), "nothing where the 1:1 line would be");
+        let full = plot(&d, &sp, &opts(1.0)).unwrap();
+        assert!(inked(&full, 10.0, 90.0, 30.0) && !inked(&full, 10.0, 50.0, 20.0), "1:1: the sheet where it is");
     }
 
     /// A Display plot area read from a file (DXF and DWG, as AutoCAD saves it) keeps a stale

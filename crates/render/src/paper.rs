@@ -316,6 +316,21 @@ pub fn place(b: &Bounds2, sheet: &Sheet, center: bool, offset_mm: [f64; 2]) -> (
     (from, to)
 }
 
+/// Where a "layout" plot area puts the sheet `sheet` (laid out where the layout places it): the
+/// layout point `from` lands on the page point `to` (`p' = (p - from) * s + to`, the page's
+/// lower-left corner at 0,0). Fitted (`fit` is the box fitted), the box's centre goes to the
+/// printable area's centre; otherwise the plot is scaled from the printable area's lower-left
+/// corner, which stays where it is, so at 1:1 the sheet prints where it is and at 1:2 at half its
+/// size from that corner, as AutoCAD scales a Layout plot. The PDF plot, the PNG plot and the
+/// preview all place a Layout plot this way.
+pub fn place_sheet(sheet: &Sheet, fit: Option<&Bounds2>) -> (Vec2, Vec2) {
+    let local = sheet.at_origin();
+    match fit {
+        Some(b) => (if b.is_empty() { Vec2::ZERO } else { b.center() }, local.printable.center()),
+        None => (sheet.printable.min, local.printable.min),
+    }
+}
+
 /// The area a placed plot shows, in paper units: the printable area, cut to the plot window when
 /// there is one (`window`, then the mapping `p' = (p - from) * s + to`). A window plot is clipped
 /// to the window, so what lies outside it never reaches the sheet even when the window's shape
@@ -452,6 +467,30 @@ mod saved_plot_tests {
             set(&mut d, hostile);
             assert_eq!(layout_view_rect(&d, "L"), None, "{hostile:?}");
         }
+    }
+
+    /// A Layout plot area at 1:1 prints the sheet where it is (a sheet placed off the origin
+    /// included); at another scale it is scaled from the printable corner; fitted, centred.
+    #[test]
+    fn a_layout_sheet_is_scaled_from_its_printable_corner() {
+        let page = PageSetup { width_mm: 210.0, height_mm: 297.0, margins_mm: [5.0; 4], landscape: true, ..PageSetup::default() };
+        let mut sheet = Sheet::from_page(&page, 1.0);
+        sheet.origin = Vec2::new(-20.0, 30.0);
+        sheet.printable = Bounds2 { min: sheet.printable.min + sheet.origin, max: sheet.printable.max + sheet.origin };
+        let map = |p: Vec2, s: f64, fit: Option<&Bounds2>| {
+            let (from, to) = place_sheet(&sheet, fit);
+            (p - from) * s + to
+        };
+        // 1:1: every point lands at its place on the sheet (its distance from the sheet's corner).
+        for p in [Vec2::new(-20.0, 30.0), Vec2::new(100.0, 80.0), Vec2::new(277.0, 240.0)] {
+            assert!(map(p, 1.0, None).dist(p - sheet.origin) < 1e-9, "{p:?}");
+        }
+        // 1:2: the printable corner stays, the rest comes half as far from it.
+        assert!(map(sheet.printable.min, 0.5, None).dist(Vec2::new(5.0, 5.0)) < 1e-9);
+        assert!(map(sheet.printable.min + Vec2::new(100.0, 40.0), 0.5, None).dist(Vec2::new(55.0, 25.0)) < 1e-9);
+        // Fitted: the box's centre on the printable centre.
+        let b = Bounds2::new(Vec2::new(0.0, 0.0), Vec2::new(40.0, 20.0));
+        assert!(map(b.center(), 2.0, Some(&b)).dist(Vec2::new(148.5, 105.0)) < 1e-9);
     }
 
     /// Centred, the box's centre goes to the printable area's centre; not centred, its corner

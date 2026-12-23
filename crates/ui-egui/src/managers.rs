@@ -1530,6 +1530,10 @@ fn plot_params(st: &PlotState, preview_dpi: Option<f64>) -> Value {
         let sheet = st.target != "Model" && page.plot_area == "layout";
         if sheet {
             o.insert("plotArea".into(), json!("layout"));
+            // The Scale field applies to a Layout plot area too, as AutoCAD's does.
+            if !page.scale_to_fit {
+                o.insert("scale".into(), json!(page.scale));
+            }
         } else {
             o.insert("plotArea".into(), json!(page.plot_area));
             if output != "svg" {
@@ -1911,6 +1915,22 @@ mod plot_dialog_tests {
         st.page = plot_page(&draftcraft_doc::Drawing::new_metric(), "Layout1");
         let params = plot_params(&st, None);
         assert!(params.get("center").is_none() && params.get("offset").is_none(), "layout plots retain their page setup mapping");
+    }
+
+    /// The Scale field the Plot dialog shows for a Layout plot area reaches the plot (and its
+    /// preview) when Fit to paper is off, so 1:2 plots the sheet at half its size.
+    #[test]
+    fn a_layout_plot_area_plots_at_the_scale_typed() {
+        let mut st = state("Layout1");
+        st.page = plot_page(&draftcraft_doc::Drawing::new_metric(), "Layout1");
+        assert_eq!(st.page.plot_area, "layout");
+        apply_page_change(&mut st.page, "scaleToFit", &json!(false));
+        apply_page_change(&mut st.page, "scale", &json!(0.5));
+        for p in [plot_params(&st, None), plot_params(&st, Some(150.0))] {
+            assert_eq!((&p["plotArea"], &p["fit"], &p["scale"]), (&json!("layout"), &json!(false), &json!(0.5)), "{p}");
+        }
+        apply_page_change(&mut st.page, "scaleToFit", &json!(true));
+        assert!(plot_params(&st, None).get("scale").is_none(), "fitted: no scale");
     }
 
     #[test]

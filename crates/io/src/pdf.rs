@@ -631,14 +631,14 @@ fn sheet(d: &Drawing, space: &Space, o: &PdfOptions, links_to: &[(Handle, String
     let placed = fit || boxed || matches!(space, Space::Model);
     // A placed plot is laid out on the page, whose lower-left corner is the sheet's.
     let local = sheet.at_origin();
-    let map = if placed {
-        let by = if boxed { &Space::Model } else { space };
-        let (from, to) = placement(by, &b, fit, &local, o);
-        Map { from, s, to, k }
+    let (from, to) = if boxed || matches!(space, Space::Model) {
+        placement(&Space::Model, &b, fit, &local, o)
     } else {
-        // 1:1 layout: place world coordinates so the sheet's lower-left ends up at (0,0).
-        Map { from: Vec2::ZERO, s, to: Vec2::ZERO - sheet.origin, k }
+        // A Layout plot area: the sheet fitted, or at its scale from the printable corner (at
+        // 1:1 the sheet's lower-left corner ends up at 0,0).
+        paper::place_sheet(&sheet, fit.then_some(&b))
     };
+    let map = Map { from, s, to, k };
     // Plot style ends, joins and fill patterns at the plot scale (a layout's are already drawn).
     let mut list = list;
     draftcraft_render::pen::apply(&mut list, map.s * unit_mm);
@@ -1224,6 +1224,25 @@ mod saved_setup_tests {
             sheet(&d, &Space::Model, &PdfOptions::from_json(&json!({"paper": "A4", "landscape": true, "margins": [10, 10, 10, 10]})), &[]).unwrap();
         let want = Bounds2::new(Vec2::new(mm(10.0), mm(10.0)), Vec2::new(mm(287.0), mm(200.0)));
         assert!(p.clip_pt.min.dist(want.min) < 1e-6 && p.clip_pt.max.dist(want.max) < 1e-6, "clip {:?}, want {want:?}", p.clip_pt);
+    }
+
+    /// A Layout plot area at a scale is scaled from the printable corner, which stays where it is
+    /// on the sheet; at 1:1 the sheet plots where it is.
+    #[test]
+    fn a_layout_plot_area_plots_at_its_scale() {
+        let mut d = drawing(false, 1.0);
+        let page = &mut d.layouts.iter_mut().find(|l| l.name == "L1").unwrap().page;
+        page.plot_area = "layout".into();
+        page.margins_mm = [10.0; 4];
+        let sp = Space::Paper("L1".into());
+        let map = |scale: f64| {
+            let o = with_saved_setup(&d, &sp, &PdfOptions::from_json(&json!({"plotArea": "layout", "fit": false, "scale": scale})));
+            let p = sheet(&d, &sp, &o, &[]).unwrap();
+            assert_eq!(p.clip_pt.min, Vec2::ZERO, "the whole sheet is the plot area");
+            (Vec2::new(100.0, 30.0) - p.map.from) * p.map.s + p.map.to
+        };
+        assert!(map(0.5).dist(Vec2::new(55.0, 20.0)) < 1e-9, "{:?}", map(0.5));
+        assert!(map(1.0).dist(Vec2::new(100.0, 30.0)) < 1e-9, "{:?}", map(1.0));
     }
 
     /// A layout's window from the plot (`plotArea` window, paper units) replaces its saved Layout

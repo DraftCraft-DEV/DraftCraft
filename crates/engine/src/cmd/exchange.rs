@@ -534,10 +534,9 @@ fn run_preview(s: &mut Session, p: &Value) -> Result<Value> {
         // A window, the display or the extents (and model space), fitted or at a scale: centred
         // on the printable area or at the plot offset, as the PDF and PNG plots place it.
         paper::place(&b, &sheet, center, offset)
-    } else if fit {
-        (if b.is_empty() { Vec2::ZERO } else { b.center() }, sheet.printable.center())
     } else {
-        (Vec2::ZERO, Vec2::ZERO)
+        // A Layout plot area: the sheet fitted, or at its scale from the printable corner.
+        paper::place_sheet(&sheet, fit.then_some(&b))
     };
     let world = Bounds2::new((Vec2::ZERO - to) / k + from, (sheet.size - to) / k + from);
     if ![world.min.x, world.min.y, world.max.x, world.max.y].iter().all(|v| v.is_finite()) {
@@ -1047,6 +1046,22 @@ mod tests {
         assert_ne!(centred, offset, "the offset moves the plot");
         let back = png(&mut s, json!({ "layout": "Layout1", "width": 400, "center": true }));
         assert_eq!(centred, back, "`center` in the call beats the page setup's");
+    }
+
+    /// The preview of a Layout plot area follows the plot scale, as the plot does: 1:2 is not the
+    /// 1:1 sheet, and 1:1 given is the plain sheet.
+    #[test]
+    fn preview_of_a_layout_plot_area_follows_the_scale() {
+        let mut s = Session::new();
+        s.execute("layout.set", &json!({ "name": "Layout1" })).unwrap();
+        s.execute("line", &json!({ "points": [[0.0, 10.0], [100.0, 10.0]] })).unwrap();
+        s.execute("pagesetup", &json!({ "layout": "Layout1", "paper": "A4", "landscape": true, "margins": [10, 10, 10, 10] })).unwrap();
+        let png = |s: &mut Session, p: Value| s.execute("preview", &p).unwrap()["data"].as_str().unwrap_or_default().to_string();
+        let plain = png(&mut s, json!({ "layout": "Layout1", "width": 400, "fit": false }));
+        let one = png(&mut s, json!({ "layout": "Layout1", "width": 400, "plotArea": "layout", "fit": false, "scale": 1.0 }));
+        let half = png(&mut s, json!({ "layout": "Layout1", "width": 400, "plotArea": "layout", "fit": false, "scale": 0.5 }));
+        assert_eq!(plain, one, "1:1 is the sheet where it is");
+        assert_ne!(one, half, "1:2 plots the sheet at half its size");
     }
 
     /// A page setup's Display previews what the layout shows now, as a `plotArea` display in the
