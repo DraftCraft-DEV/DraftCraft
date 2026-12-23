@@ -71,7 +71,8 @@ fn set_records(d: &mut Drawing, mut records: BTreeMap<Handle, Vec<XRecord>>) {
     for l in &mut d.layouts {
         apply(&mut l.entities, &mut records);
     }
-    let names: Vec<String> = d.blocks.iter().filter(|(_, b)| b.entities.iter().any(|e| records.contains_key(&e.handle))).map(|(n, _)| n.clone()).collect();
+    let names: Vec<String> =
+        d.blocks.iter().filter(|(_, b)| b.entities.iter().any(|e| records.contains_key(&e.handle))).map(|(n, _)| n.clone()).collect();
     for n in names {
         if let Some(b) = d.blocks.get_mut(&n) {
             apply(&mut Arc::make_mut(b).entities, &mut records);
@@ -151,8 +152,11 @@ pub(crate) fn lift(d: &mut Drawing) {
 
 /// For saving: the drawing with each entity's records back in its extension dictionary.
 pub(crate) fn lower(d: &Drawing) -> Cow<'_, Drawing> {
-    let with: Vec<(Handle, &Vec<XRecord>)> =
-        stores(d).flat_map(|s| s.iter()).filter(|e| e.handle.0 != 0 && !e.common.xrecords.is_empty()).map(|e| (e.handle, &e.common.xrecords)).collect();
+    let with: Vec<(Handle, &Vec<XRecord>)> = stores(d)
+        .flat_map(|s| s.iter())
+        .filter(|e| e.handle.0 != 0 && !e.common.xrecords.is_empty())
+        .map(|e| (e.handle, &e.common.xrecords))
+        .collect();
     if with.is_empty() {
         return Cow::Borrowed(d);
     }
