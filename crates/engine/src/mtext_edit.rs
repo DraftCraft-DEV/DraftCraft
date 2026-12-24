@@ -437,7 +437,8 @@ impl Formatted {
     }
 
     /// Make the paragraphs `range` touches a list: a hanging indent of `indent` drawing units
-    /// with a tab stop there, and each paragraph a label and a tab.
+    /// with a tab stop there, and each paragraph a label and a tab. Their alignment, spacing and
+    /// line spacing stay.
     pub fn make_list(&mut self, range: std::ops::Range<usize>, style: ListStyle, indent: f64) {
         let indent = if indent.is_finite() && indent > 0.0 { indent.min(MAX_INDENT) } else { 3.0 };
         let ps = self.paras_of(range);
@@ -467,10 +468,11 @@ impl Formatted {
         }
         self.text = out;
         self.fmt = fmts;
-        let props = ParaProps { first: -indent, left: indent, tabs: vec![(indent, TabKind::Left)], ..ParaProps::default() };
         for p in ps {
             if let Some(q) = self.paras.get_mut(p) {
-                *q = props.clone();
+                q.first = -indent;
+                q.left = indent;
+                q.tabs = vec![(indent, TabKind::Left)];
             }
         }
     }
@@ -752,6 +754,13 @@ mod tests {
         assert_eq!(f.to_contents(), "one\\Ptwo\\Pthree");
         f.make_list(0..3, ListStyle::UpperLetter, 3.0);
         assert!(f.text().starts_with("A.\tone\ntwo"), "{}", f.text());
+        // A list keeps the paragraphs' alignment and line spacing.
+        f.edit_paras(0..0, |p| {
+            p.align = ParaAlign::Center;
+            p.set_line_spacing(Some((1.5, false)));
+        });
+        f.make_list(0..0, ListStyle::Bullet, 3.0);
+        assert_eq!((f.para(0).align, f.para(0).line_spacing(), f.para(0).left), (ParaAlign::Center, Some((1.5, false)), 3.0));
         // Text that only looks like a label part way is left alone.
         let mut g = Formatted::from_contents("a1.\tx\n•\ty");
         g.remove_list(0..g.len());

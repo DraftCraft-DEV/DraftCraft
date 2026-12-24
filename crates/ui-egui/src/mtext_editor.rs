@@ -25,6 +25,7 @@ use std::sync::Arc;
 use draftcraft_engine::doc::{MTextBackground, MTextColumnType, MTextColumns};
 use draftcraft_engine::mtext_edit::{CharFmt, Flag, Formatted, ListStyle, MTextColor, ParaAlign, TabKind};
 use draftcraft_engine::{EditorKind, Input, TextEditor, TextProps};
+use draftcraft_fonts::LINE_SPACING_RANGE;
 use egui::text::{CCursor, CCursorRange, LayoutJob};
 use egui::{Align2, Color32, FontId, Pos2, Rect, RichText, Sense, Shape, Stroke, TextFormat, pos2, vec2};
 
@@ -748,9 +749,11 @@ fn ribbon_action(st: &mut State, action: &str, params: &serde_json::Value, cx: &
             let c = parse_color(params)?;
             change(st, |f| f.color = c);
         }
+        // As in AutoCAD, the list sets the line spacing of the paragraphs the selection touches
+        // (`\p…sm`), not the whole text's (DXF 44, which the Properties palette sets).
         "spacing.1" | "spacing.1.5" | "spacing.2" | "spacing.2.5" => {
-            st.props.line_spacing = action.trim_start_matches("spacing.").parse::<f64>().unwrap_or(1.0);
-            st.props_changed = true;
+            let f = action.trim_start_matches("spacing.").parse::<f64>().unwrap_or(1.0);
+            st.fmt.edit_paras(range.clone(), |p| p.set_line_spacing(Some((f, false))));
         }
         "spacing.clear" => st.fmt.edit_paras(range.clone(), |p| {
             p.before = 0.0;
@@ -1075,7 +1078,7 @@ enum Dialog {
 }
 
 /// The Paragraph dialog: tab stops, indents, alignment and spacing of the paragraphs the selection
-/// touches (`\p`: `t`, `i`, `l`, `r`, `q`, `b`, `a`), and the text's line spacing (DXF 44, 73).
+/// touches (`\p`: `t`, `i`, `l`, `r`, `q`, `b`, `a`, and the line spacing `s`).
 #[derive(Clone, Debug, PartialEq)]
 struct ParaDlg {
     /// The first line's indent from the left edge.
@@ -1090,14 +1093,19 @@ struct ParaDlg {
     tabs: Vec<(f64, TabKind)>,
     tab_at: f64,
     tab_kind: TabKind,
+    /// Line spacing factor and whether it is exact: the paragraph's own (`\p…s`), or the text's
+    /// when the paragraph has none.
     spacing: f64,
     exact: bool,
+    /// What the dialog opened with: the line spacing is set on the paragraphs only when changed.
+    shown: (f64, bool),
 }
 
 impl ParaDlg {
     fn of(st: &State, base_h: f64) -> ParaDlg {
         let p = st.fmt.para(st.fmt.paragraph_of(st.sel.0.min(st.sel.1)));
         let tab_at = p.tabs.last().map_or(4.0 * base_h, |t| t.0 + 4.0 * base_h);
+        let (spacing, exact) = p.line_spacing().unwrap_or((st.props.line_spacing, st.props.line_spacing_exact));
         ParaDlg {
             first: p.left + p.first,
             hanging: p.left,
@@ -1108,12 +1116,14 @@ impl ParaDlg {
             tabs: p.tabs.clone(),
             tab_at,
             tab_kind: TabKind::Left,
-            spacing: st.props.line_spacing,
-            exact: st.props.line_spacing_exact,
+            spacing,
+            exact,
+            shown: (spacing, exact),
         }
     }
 
-    /// Set these on the paragraphs the selection touches, and the line spacing on the text.
+    /// Set these on the paragraphs the selection touches, the line spacing too when it was
+    /// changed (as AutoCAD's Paragraph dialog, not the whole text's DXF 44).
     fn apply(&self, st: &mut State, base_h: f64) {
         let ok = |v: f64| if v.is_finite() { v.clamp(0.0, MAX_UNITS) } else { 0.0 };
         let (first, hanging, right) = (ok(self.first), ok(self.hanging), ok(self.right));
@@ -1125,6 +1135,10 @@ impl ParaDlg {
         tabs.truncate(MAX_TABS);
         let range = st.sel.0.min(st.sel.1)..st.sel.0.max(st.sel.1);
         let align = self.align;
+        let (lo, hi) = (*LINE_SPACING_RANGE.start(), *LINE_SPACING_RANGE.end());
+        let spacing = if self.spacing.is_finite() { self.spacing.clamp(lo, hi) } else { 1.0 };
+        let changed = (spacing - self.shown.0).abs() > 1e-12 || self.exact != self.shown.1;
+        let exact = self.exact;
         st.fmt.edit_paras(range, |p| {
             p.first = first - hanging;
             p.left = hanging;
@@ -1133,13 +1147,10 @@ impl ParaDlg {
             p.before = before;
             p.after = after;
             p.tabs = tabs.clone();
+            if changed {
+                p.set_line_spacing(Some((spacing, exact)));
+            }
         });
-        let spacing = if self.spacing.is_finite() { self.spacing.clamp(0.25, 4.0) } else { 1.0 };
-        if (spacing - st.props.line_spacing).abs() > 1e-12 || self.exact != st.props.line_spacing_exact {
-            st.props.line_spacing = spacing;
-            st.props.line_spacing_exact = self.exact;
-            st.props_changed = true;
-        }
     }
 }
 
@@ -2100,7 +2111,8 @@ mod tests {
     }
 
     /// The Paragraph dialog sets the paragraph's indents, tabs, alignment and spacing as `\p`
-    /// codes, and the text's line spacing; hostile values are kept in range.
+    /// codes, line spacing included (`\p…s`, as AutoCAD: not the whole text's DXF 44); hostile
+    /// values are kept in range.
     #[test]
     fn the_paragraph_dialog_writes_paragraph_codes() {
         let mut st = state("one\\Ptwo", (0, 0));
@@ -2116,11 +2128,73 @@ mod tests {
         p.exact = true;
         p.apply(&mut st, 2.5);
         let c = st.fmt.to_contents();
-        assert!(c.starts_with("\\pxi-5,l5,r1,b1,qd,t5,c10;one\\P"), "{c}");
-        assert!((st.props.line_spacing - 2.0).abs() < 1e-12 && st.props.line_spacing_exact && st.props_changed);
+        assert!(c.starts_with("\\pxi-5,l5,r1,b1,qd,se2,t5,c10;one\\P"), "{c}");
+        assert!(c.contains("s*"), "the second paragraph keeps the text's spacing: {c}");
+        assert!((st.props.line_spacing - 1.0).abs() < 1e-12 && !st.props.line_spacing_exact && !st.props_changed);
         // Opened again, it shows what it set.
         let again = ParaDlg::of(&st, 2.5);
         assert_eq!((again.first, again.hanging, again.before, again.after), (0.0, 5.0, 2.5, 0.0));
+        assert_eq!((again.spacing, again.exact), (2.0, true));
+        // On the second paragraph it shows the text's spacing, and leaves it alone unless changed.
+        st.sel = (5, 5);
+        let mut second = ParaDlg::of(&st, 2.5);
+        assert_eq!((second.spacing, second.exact), (1.0, false));
+        second.right = 2.0;
+        second.apply(&mut st, 2.5);
+        assert_eq!(st.fmt.para(1).line_spacing(), None);
+        second.spacing = f64::NAN;
+        second.apply(&mut st, 2.5);
+        assert_eq!(st.fmt.para(1).line_spacing(), None, "not a number: unchanged");
+        second.spacing = 9.0;
+        second.apply(&mut st, 2.5);
+        assert_eq!(st.fmt.para(1).line_spacing(), Some((4.0, false)));
+        assert_eq!(st.fmt.para(0).line_spacing(), Some((2.0, true)));
+    }
+
+    /// The Line Spacing list sets the spacing of the paragraphs the selection touches only, and
+    /// Clear Paragraph Spacing takes it away again.
+    #[test]
+    fn line_spacing_is_set_per_paragraph() {
+        let ctx = egui::Context::default();
+        let mut app = CadApp::new(Session::new(), Services::default());
+        let frame = |app: &mut CadApp| {
+            let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(pos2(0.0, 0.0), vec2(1200.0, 800.0))), ..Default::default() };
+            let mut out = ctx.run_ui(input, |ui| show(app, ui.ctx()));
+            out.textures_delta.clear();
+        };
+        app.start("mtext");
+        app.session.input(Input::Point(draftcraft_geom::Vec2::new(0.0, 10.0))).unwrap();
+        app.session.input(Input::Point(draftcraft_geom::Vec2::new(40.0, 0.0))).unwrap();
+        frame(&mut app);
+        let set = |sel: (usize, usize)| {
+            ctx.data_mut(|d| {
+                let mut st = d.get_temp::<State>(state_id()).unwrap();
+                if st.fmt.is_empty() {
+                    st.fmt.set_text("one\ntwo\nthree", &CharFmt::default());
+                }
+                st.sel = sel;
+                st.select = Some(sel);
+                d.insert_temp(state_id(), st);
+            })
+        };
+        let st = || ctx.data(|d| d.get_temp::<State>(state_id()).unwrap());
+        set((5, 6));
+        app.run("ui.mtext.spacing.1.5", serde_json::Value::Null).unwrap();
+        frame(&mut app);
+        let s = st();
+        let spacing: Vec<_> = (0..3).map(|i| s.fmt.para(i).line_spacing()).collect();
+        assert_eq!(spacing, vec![None, Some((1.5, false)), None]);
+        assert!((s.props.line_spacing - 1.0).abs() < 1e-12, "the text's own spacing stays");
+        set((0, 13));
+        app.run("ui.mtext.spacing.2.5", serde_json::Value::Null).unwrap();
+        frame(&mut app);
+        assert!((0..3).all(|i| st().fmt.para(i).line_spacing() == Some((2.5, false))));
+        set((5, 5));
+        app.run("ui.mtext.spacing.clear", serde_json::Value::Null).unwrap();
+        frame(&mut app);
+        let s = st();
+        let spacing: Vec<_> = (0..3).map(|i| s.fmt.para(i).line_spacing()).collect();
+        assert_eq!(spacing, vec![Some((2.5, false)), None, Some((2.5, false))]);
     }
 
     /// Column Settings and Background Mask set the text's columns and mask as AutoCAD writes
@@ -2220,7 +2294,8 @@ mod tests {
             })
             .expect("the MTEXT");
         assert_eq!(m.attach, 5);
-        assert!((m.line_spacing - 1.5).abs() < 1e-12);
+        assert!((m.line_spacing - 1.0).abs() < 1e-12, "line spacing is the paragraphs', not the text's");
+        assert!(m.contents.contains("sm1.5"), "{}", m.contents);
         assert_eq!(m.columns.as_ref().map(|c| (c.kind, c.count)), Some((MTextColumnType::Static, 2)));
         assert_eq!(m.background.as_ref().map(|b| b.mask), Some(3));
         assert!(draftcraft_engine::doc::is_annotative(e));

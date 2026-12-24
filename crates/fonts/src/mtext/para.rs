@@ -90,6 +90,8 @@ const MAX_COLUMNS: usize = 1_000;
 pub const DEFAULT_TAB: f64 = 4.0;
 /// Largest indent, tab position or spacing accepted.
 const MAX_UNITS: f64 = 10_000.0;
+/// Line spacing factors a paragraph takes (as the text's own, DXF 44).
+pub const LINE_SPACING_RANGE: std::ops::RangeInclusive<f64> = 0.25..=4.0;
 
 fn units(s: &str) -> Option<f64> {
     if s.trim() == "*" {
@@ -162,6 +164,39 @@ impl ParaProps {
                 }
                 _ => {}
             }
+        }
+    }
+
+    /// The paragraph's own line spacing from its `s` item, as a factor of the usual line pitch and
+    /// whether it is exact: `sm1.5` (multiple) and `sa1.5` (at least: taller characters still
+    /// push lines apart) give `(1.5, false)`, `se1.5` (exactly) `(1.5, true)`, a bare `s1.5`
+    /// multiple. `None`: the paragraph follows the text's own line spacing (DXF 44, 73). Factors
+    /// are kept within [`LINE_SPACING_RANGE`].
+    pub fn line_spacing(&self) -> Option<(f64, bool)> {
+        let item = self.spacing.as_deref()?.trim();
+        let rest = item.strip_prefix('s')?;
+        let (exact, value) = match rest.chars().next()? {
+            'm' | 'a' => (false, rest.get(1..)?),
+            'e' => (true, rest.get(1..)?),
+            _ => (false, rest),
+        };
+        let f = num(value).filter(|f| f.is_finite() && *f > 0.0)?;
+        Some((f.clamp(*LINE_SPACING_RANGE.start(), *LINE_SPACING_RANGE.end()), exact))
+    }
+
+    /// Set the paragraph's own line spacing (written `sm…` or `se…`), or take it away (`None`)
+    /// so that the paragraph follows the text's line spacing. A factor that isn't a number is
+    /// ignored; others are kept within [`LINE_SPACING_RANGE`].
+    pub fn set_line_spacing(&mut self, spacing: Option<(f64, bool)>) {
+        match spacing {
+            None => self.spacing = None,
+            Some((f, exact)) if f.is_finite() => {
+                let f = f.clamp(*LINE_SPACING_RANGE.start(), *LINE_SPACING_RANGE.end());
+                let s = format!("{f:.4}");
+                let s = s.trim_end_matches('0').trim_end_matches('.');
+                self.spacing = Some(format!("s{}{s}", if exact { 'e' } else { 'm' }));
+            }
+            Some(_) => {}
         }
     }
 
@@ -648,7 +683,9 @@ pub(super) fn layout(contents: &str, p: &MTextParams, base: &Fmt) -> MTextLayout
         let lh = if l.max_h > 0.0 { l.max_h } else { h };
         let new_para = prev_para != Some(l.para);
         let before = if new_para && prev_para.is_some() { paras.props(l.para).before * h } else { 0.0 };
-        let step_h = if p.line_spacing_exact { h } else { lh };
+        // A paragraph's own line spacing (`\p…s`) stands in for the text's (DXF 44, 73).
+        let (ls, exact) = paras.props(l.para).line_spacing().unwrap_or((ls, p.line_spacing_exact));
+        let step_h = if exact { h } else { lh };
         let pitch = |first: bool| if first { lh } else { step_h * 5.0 / 3.0 * ls + before };
         let hc = col_height(c);
         if !first_in_col && c + 1 < max_cols && (force || (hc > 0.0 && y + pitch(false) > hc + 1e-9)) {
@@ -805,5 +842,54 @@ mod tests {
         back.apply(code.trim_start_matches("\\p").trim_end_matches(';'));
         assert_eq!(back, plain);
         assert_eq!(plain.code_after(&plain), plain.code(), "nothing to set back");
+    }
+
+    /// A paragraph's own line spacing (`sm`, `sa`, `se`) is read, written and kept in range;
+    /// anything else reads as none.
+    #[test]
+    fn paragraph_line_spacing_reads_and_writes() {
+        let read = |item: &str| {
+            let mut p = ParaProps::default();
+            p.apply(item);
+            p.line_spacing()
+        };
+        assert_eq!(read("sm1.5"), Some((1.5, false)));
+        assert_eq!(read("sa2"), Some((2.0, false)));
+        assert_eq!(read("se1.25"), Some((1.25, true)));
+        assert_eq!(read("s2.5"), Some((2.5, false)));
+        assert_eq!(read("sm99"), Some((4.0, false)));
+        for hostile in ["s*", "smx", "sm-1", "sm0", "smNaN", "sminf", "se"] {
+            assert_eq!(read(hostile), None, "{hostile}");
+        }
+        let mut p = ParaProps::default();
+        p.set_line_spacing(Some((2.5, false)));
+        assert_eq!(p.spacing.as_deref(), Some("sm2.5"));
+        p.set_line_spacing(Some((f64::NAN, true)));
+        assert_eq!(p.spacing.as_deref(), Some("sm2.5"), "a factor that isn't a number is ignored");
+        p.set_line_spacing(Some((0.1, true)));
+        assert_eq!(p.line_spacing(), Some((0.25, true)));
+        assert!(p.code().contains("se0.25"), "{}", p.code());
+        p.set_line_spacing(None);
+        assert_eq!(p.line_spacing(), None);
+    }
+
+    /// A paragraph's line spacing lays out its lines as the text's own line spacing would, and
+    /// only that paragraph's.
+    #[test]
+    fn paragraph_line_spacing_lays_out_the_paragraph() {
+        let height = |s: &str, ls: f64| {
+            let p = MTextParams { line_spacing: ls, ..MTextParams::new(Vec2::ZERO, 1.0) };
+            let l = super::super::layout_mtext_with(s, &p);
+            l.bounds.max.y - l.bounds.min.y
+        };
+        let one = height("\\p;a\\Pb\\Pc", 1.0);
+        let by_text = height("\\p;a\\Pb\\Pc", 2.0);
+        let by_paras = height("\\pxsm2;a\\Pb\\Pc", 1.0);
+        assert!(by_text > one + 1.0);
+        assert!((by_paras - by_text).abs() < 1e-9, "{by_paras} {by_text}");
+        assert!((height("\\pxsm1;a\\Pb\\Pc", 2.0) - one).abs() < 1e-9, "the paragraph's spacing wins");
+        // Only the last paragraph doubled: one line gap of the two grows.
+        let last = height("a\\Pb\\P\\pxsm2;c", 1.0);
+        assert!(last > one + 1e-6 && last < by_paras - 1e-6, "{one} {last} {by_paras}");
     }
 }
