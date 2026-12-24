@@ -849,12 +849,14 @@ fn text_style(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action 
         no_drawing(ctx, "Text Style", open);
         return None;
     };
+    let fonts = style_fonts(ctx, d);
     let mut styles: Vec<Style> = d
         .text_styles
         .iter()
         .map(|s| Style {
             name: s.name.clone(),
             fields: vec![
+                Field::Choice("font", "Font", s.font.clone(), std::sync::Arc::clone(&fonts)),
                 Field::Num("height", "Height (0 = ask)", s.height),
                 Field::Num("widthFactor", "Width factor", s.width_factor),
                 Field::Bool("backwards", "Backwards", s.backwards),
@@ -867,7 +869,54 @@ fn text_style(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action 
         styles.push(Style { name: s.name, fields: Vec::new() });
     }
     let current = d.header.str("TEXTSTYLE", "Standard");
-    style_manager(ctx, open, "Text Style", "style", &current, &styles)
+    let action = style_manager(ctx, open, "Text Style", "style", &current, &styles);
+    if !*open {
+        // Closed: the next time it opens, it looks for fonts again.
+        clear_temp::<(u64, std::sync::Arc<[String]>)>(ctx, INSTALLED_FONTS);
+        clear_temp::<String>(ctx, "style_font_filter");
+    }
+    action
+}
+
+/// Where the Text Style dialog keeps the fonts it found while it is open, with the frame it was
+/// last drawn in.
+const INSTALLED_FONTS: &str = "textstyle_fonts";
+
+/// The fonts the Text Style dialog offers: DraftCraft's stroke font, the TrueType fonts found
+/// (by the file name a style stores) and the SHX fonts found, then any other font the drawing's
+/// styles name, so each style's own font is in the list. The fonts found are kept while the
+/// dialog stays open; one that was closed, however, looks again.
+fn style_fonts(ctx: &egui::Context, d: &draftcraft_doc::Drawing) -> std::sync::Arc<[String]> {
+    let frame = ctx.cumulative_frame_nr();
+    let kept = temp::<(u64, std::sync::Arc<[String]>)>(ctx, INSTALLED_FONTS).filter(|(seen, _)| frame <= seen.saturating_add(1)).map(|(_, f)| f);
+    let installed = kept.unwrap_or_else(|| installed_fonts().into());
+    set_temp(ctx, INSTALLED_FONTS, (frame, std::sync::Arc::clone(&installed)));
+    font_list(&installed, d.text_styles.iter().map(|s| s.font.as_str()))
+}
+
+/// A drop-down of more entries than this has a box to filter them (the Text Style dialog's fonts).
+const FILTERED_LIST: usize = 20;
+
+/// DraftCraft's stroke font, then the TrueType and SHX fonts found on this computer.
+fn installed_fonts() -> Vec<String> {
+    let mut out = vec![draftcraft_fonts::BUILTIN_FONT.to_string()];
+    out.extend(draftcraft_fonts::ttf::installed().into_iter().map(|f| f.name));
+    out.extend(draftcraft_fonts::shx::installed().into_iter().map(|n| format!("{n}.shx")));
+    out
+}
+
+/// `installed` followed by the fonts `used` that it lacks, each once whatever its case, without
+/// empty names.
+fn font_list<'a>(installed: &'a [String], used: impl IntoIterator<Item = &'a str>) -> std::sync::Arc<[String]> {
+    let mut seen = std::collections::HashSet::new();
+    installed
+        .iter()
+        .map(String::as_str)
+        .chain(used)
+        .map(str::trim)
+        .filter(|f| !f.is_empty() && seen.insert(f.to_lowercase()))
+        .map(str::to_string)
+        .collect()
 }
 
 fn table_style(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
@@ -973,24 +1022,44 @@ fn style_manager(ctx: &egui::Context, open: &mut bool, title: &str, cmd: &'stati
                         for f in &style.fields {
                             let change = match f {
                                 Field::Num(key, label, v) => {
-                                    let field_label = ui.label(*label);
+                                    let field_label = ui.label(crate::i18n::t(label));
                                     num_field(ui, (cmd, &style.name, *key), *v, Some(field_label.id)).filter(|v| *v >= 0.0).map(|v| (*key, json!(v)))
                                 }
                                 Field::Bool(key, label, v) => {
                                     ui.label("");
                                     let mut b = *v;
-                                    ui.checkbox(&mut b, *label).changed().then(|| (*key, json!(b)))
+                                    ui.checkbox(&mut b, crate::i18n::t(label)).changed().then(|| (*key, json!(b)))
                                 }
                                 Field::Choice(key, label, v, choices) => {
-                                    ui.label(*label);
+                                    let label = crate::i18n::t(label);
+                                    ui.label(label);
                                     let mut picked = None;
-                                    craft_ui::ComboBox::from_id_salt((cmd, *key)).selected_text(v.as_str()).show_ui(ui, |ui| {
-                                        for c in choices.iter() {
-                                            if ui.selectable_label(c == v, c).clicked() && c != v {
-                                                picked = Some(c.clone());
+                                    // A long list (fonts) has a box that narrows it to the entries
+                                    // holding what is typed, whatever its case.
+                                    let filter_key = format!("{cmd}_{key}_filter");
+                                    craft_ui::ComboBox::from_id_salt((cmd, *key))
+                                        .selected_text(v.as_str())
+                                        .show_ui(ui, |ui| {
+                                            let mut filter = String::new();
+                                            if choices.len() > FILTERED_LIST {
+                                                filter = temp::<String>(ctx, &filter_key).unwrap_or_default();
+                                                let edit = ui.add(egui::TextEdit::singleline(&mut filter).hint_text(crate::i18n::t("Search")));
+                                                if ui.memory(|m| m.focused().is_none()) {
+                                                    edit.request_focus();
+                                                }
+                                                set_temp(ctx, &filter_key, filter.clone());
                                             }
-                                        }
-                                    });
+                                            let filter = filter.trim().to_lowercase();
+                                            for c in choices.iter().filter(|c| filter.is_empty() || c.to_lowercase().contains(&filter)) {
+                                                // Font file names are the same font whatever their case.
+                                                let same = c.eq_ignore_ascii_case(v);
+                                                if ui.selectable_label(same, c).clicked() && !same {
+                                                    picked = Some(c.clone());
+                                                }
+                                            }
+                                        })
+                                        .response
+                                        .accessible_name(label);
                                     picked.map(|c| (*key, json!(c)))
                                 }
                             };
@@ -1824,5 +1893,18 @@ mod plot_dialog_tests {
         plot_window_resume(&mut app, &ctx);
         assert_eq!(app.ui.dialog.as_deref(), Some("plot"));
         assert_eq!(temp::<PlotState>(&ctx, "plot_state").unwrap().window, [2.0, 3.0, 12.0, 9.0]);
+    }
+}
+
+#[cfg(test)]
+mod text_style_font_tests {
+    use super::*;
+
+    #[test]
+    fn the_font_list_holds_each_font_once_and_every_style_font() {
+        let installed = ["DraftCraft Stroke".to_string(), "arial.ttf".into(), "romans.shx".into()];
+        let list = font_list(&installed, ["Arial.TTF", "txt.shx", "", "  ", "draftcraft stroke", "txt.shx"]);
+        assert_eq!(list.to_vec(), ["DraftCraft Stroke", "arial.ttf", "romans.shx", "txt.shx"]);
+        assert_eq!(installed_fonts().first().map(String::as_str), Some(draftcraft_fonts::BUILTIN_FONT), "the stroke font comes first");
     }
 }

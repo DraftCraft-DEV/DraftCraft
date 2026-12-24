@@ -932,6 +932,7 @@ fn run_style(s: &mut Session, p: &Value) -> Result<Value> {
         }
     };
     let num = |k: &str| p.get(k).and_then(Value::as_f64).filter(|v| v.is_finite());
+    let before = d.text_styles.get(idx).cloned();
     if let Some(st) = d.text_styles.get_mut(idx) {
         if let Some(f) = str_param(p, "font").map(str::trim).filter(|f| !f.is_empty()) {
             st.font = f.to_string();
@@ -958,6 +959,20 @@ fn run_style(s: &mut Session, p: &Value) -> Result<Value> {
                 *slot = b;
             }
         }
+    }
+    // Dimensions keep the text they were drawn with (their `*D` block): when the style changed,
+    // those that use it, through their dimension style or their own override of it (DIMTXSTY),
+    // are drawn again, in its new font and size.
+    if d.text_styles.get(idx) != before.as_ref() {
+        let (dim_styles, fallback) = (d.dim_styles.clone(), draftcraft_doc::DimStyle::default());
+        d.regenerate_dims_where(|dm| {
+            let ds = dim_styles.iter().find(|ds| ds.name.eq_ignore_ascii_case(&dm.style)).unwrap_or(&fallback);
+            if dm.overrides.is_empty() {
+                ds.text_style.eq_ignore_ascii_case(&name)
+            } else {
+                ds.with_overrides(&dm.overrides).text_style.eq_ignore_ascii_case(&name)
+            }
+        });
     }
     if bool_or(p, "current", true) {
         d.header.set_str("TEXTSTYLE", &name);
