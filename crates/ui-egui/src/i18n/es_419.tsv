@@ -2232,3 +2232,25 @@
 	Zero feet	Cero pies
 	Zero inches	Cero pulgadas
 	Fraction height scale	Escala de altura de fracciones
+# Dimension Style Manager and style dialogs: list choices and field labels. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Architectural (stacked)	Arquitectónico (apilado)
+	Fractional (stacked)	Fraccionario (apilado)
+	Not stacked	No apilado
+	Diagonal	Diagonal
+	Arrowhead size	Tamaño de flecha
+	Arrows	Flechas
+	Background	Fondo
+	Best	Óptimo
+	Both	Ambos
+	Cell margin	Margen de celda
+	Header row	Fila de encabezado
+	Title row	Fila de título
+	Height (0 = ask)	Altura (0 = preguntar)
+	Landing gap	Separación del tramo horizontal
+	Landing length	Longitud del tramo horizontal
+	Align bottom	Alinear abajo
+	Align middle	Alinear al centro
+	Align top	Alinear arriba
+	Not shown: these units end in their own inch or foot mark.	No se muestra: estas unidades ya terminan en su propia marca de pulgada o pie.
+	Search	Buscar
+	Windows	Windows

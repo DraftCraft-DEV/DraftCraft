@@ -755,9 +755,9 @@ impl Sink<'_> {
     ///
     /// Extension lines give no snap points, as AutoCAD's default ("Ignore dimension extension
     /// lines"): one starts DIMEXO short of the point it measures, so its end would win over the
-    /// corner the user is aiming at.
+    /// corner the user is aiming at. A radius or diameter dimension's centre mark (DIMCEN) is not
+    /// an extension line: it snaps.
     fn dimension(&mut self, d: &Drawing, dm: &draftcraft_doc::Dimension, budget: &mut usize, frozen: &[String]) {
-        let g = draftcraft_render::dimension_in(d, dm);
         match dm.block.as_ref().and_then(|n| d.block(n)) {
             Some(blk) => {
                 // The block holds world geometry: a reference at its own base point places it as is,
@@ -774,14 +774,24 @@ impl Sink<'_> {
                     row_spacing: 0.0,
                     clip: None,
                 };
-                // The block's extension lines lie on the lines the dimension's own geometry
-                // draws its extension lines along, whatever DIMEXO the other program used.
-                let ext: Vec<(Vec2, Vec2)> =
-                    g.lines_of(LineRole::Ext).filter_map(|l| Some((*l.first()?, *l.last()?))).filter(|(a, b)| a.dist(*b) > 1e-12).collect();
+                // The block's extension lines run along the extension lines the dimension's own
+                // geometry draws, whatever DIMEXO the other program used. That geometry (its text
+                // laid out too) is worked out only when the block has a LINE to test.
+                let mut ext: Option<Vec<(Vec2, Vec2)>> = None;
                 block_leaves(d, &ins, &Mat3::IDENTITY, 0, budget, frozen, &mut |k, m| {
-                    if !is_extension_line(k, m, &ext) {
-                        self.object(k, Some(m));
+                    if matches!(k, EntityKind::Line(_)) {
+                        let ext = ext.get_or_insert_with(|| {
+                            draftcraft_render::dimension_in(d, dm)
+                                .extension_lines()
+                                .filter_map(|l| Some((*l.first()?, *l.last()?)))
+                                .filter(|(a, b)| a.is_finite() && b.is_finite() && a.dist(*b) > 1e-12)
+                                .collect()
+                        });
+                        if is_extension_line(k, m, ext) {
+                            return;
+                        }
                     }
+                    self.object(k, Some(m));
                 });
                 if self.osmode & mode::NOD != 0 {
                     let at = dm.text_mid.xy();
@@ -791,8 +801,9 @@ impl Sink<'_> {
                 }
             }
             None => {
-                for (line, role) in g.lines.iter().zip(&g.line_roles) {
-                    if *role == LineRole::Ext {
+                let g = draftcraft_render::dimension_in(d, dm);
+                for (i, (line, role)) in g.lines.iter().zip(&g.line_roles).enumerate() {
+                    if *role == LineRole::Ext && !g.centre_lines.contains(&i) {
                         continue;
                     }
                     let (Some(a), Some(b)) = (line.first(), line.last()) else { continue };
@@ -823,17 +834,25 @@ impl Sink<'_> {
 }
 
 /// Whether a LINE of a dimension's block, placed by `m`, lies along one of the extension lines
-/// `ext` (their ends) of the dimension's own geometry.
+/// `ext` (their ends) of the dimension's own geometry: on the same line, and overlapping it, so
+/// that a dimension line that only happens to be in line with one (or its centre mark) stays.
 fn is_extension_line(k: &EntityKind, m: &Mat3, ext: &[(Vec2, Vec2)]) -> bool {
     let EntityKind::Line(l) = k else { return false };
     let (a, b) = (m.apply(l.a.xy()), m.apply(l.b.xy()));
-    if !(a.is_finite() && b.is_finite()) {
+    if !(a.is_finite() && b.is_finite()) || a.dist(b) <= 1e-12 {
         return false;
     }
     ext.iter().any(|(p, q)| {
-        let u = (*q - *p).normalized();
-        let tol = 1e-9 + 1e-7 * p.len().max(q.len()).max(a.len()).max(b.len()).max(p.dist(*q));
-        [a, b].iter().all(|x| (*x - *p).cross(u).abs() <= tol)
+        let len = p.dist(*q);
+        let u = (*q - *p) * (1.0 / len);
+        let tol = 1e-9 + 1e-7 * p.len().max(q.len()).max(a.len()).max(b.len()).max(len);
+        if ![a, b].iter().all(|x| (*x - *p).cross(u).abs() <= tol) {
+            return false;
+        }
+        // Where the LINE runs along the extension line (0 at `p`, `len` at `q`): the two must
+        // share more than a point.
+        let (ta, tb) = ((a - *p).dot(u), (b - *p).dot(u));
+        ta.max(tb).min(len) - ta.min(tb).max(0.0) > tol
     })
 }
 

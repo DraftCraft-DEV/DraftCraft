@@ -43,3 +43,23 @@ fn a_new_font_redraws_the_dimensions_that_use_the_style() {
     assert_eq!(drawn_from_blocks(&s).0, [false], "drawn again from its definition points");
     assert_eq!(s.doc().unwrap().text_style(&text_style).map(|t| t.font.as_str()), Some("romans.shx"));
 }
+
+#[test]
+fn a_dimension_that_overrides_its_text_style_follows_that_style() {
+    let mut s = from_file();
+    let (_, text_style) = drawn_from_blocks(&s);
+    s.execute("style", &json!({ "name": "Notes", "font": "txt.shx", "current": false })).unwrap();
+    // The dimension's own DIMTXSTY override names Notes.
+    let d = s.doc_mut().unwrap();
+    let dim = d.model.iter().find(|e| matches!(e.kind, EntityKind::Dimension(_))).unwrap().handle;
+    d.model.modify(dim, |e| {
+        if let EntityKind::Dimension(dm) = &mut e.kind {
+            dm.overrides.insert("textStyle".into(), json!("Notes"));
+        }
+    });
+    // Its dimension style's text style is not the one it draws with: no redraw.
+    s.execute("style", &json!({ "name": text_style, "font": "romans.shx", "current": false })).unwrap();
+    assert_eq!(drawn_from_blocks(&s).0, [true], "the style it overrides changed");
+    s.execute("style", &json!({ "name": "Notes", "font": "romans.shx", "current": false })).unwrap();
+    assert_eq!(drawn_from_blocks(&s).0, [false], "the style it uses changed");
+}

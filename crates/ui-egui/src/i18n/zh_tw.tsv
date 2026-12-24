@@ -2193,3 +2193,25 @@ menu	CAD Standards	CAD 標準
 	Zero feet	零英尺
 	Zero inches	零英寸
 	Fraction height scale	分數高度比例
+# Dimension Style Manager and style dialogs: list choices and field labels. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Architectural (stacked)	建築（堆疊）
+	Fractional (stacked)	分數（堆疊）
+	Not stacked	不堆疊
+	Diagonal	對角
+	Arrowhead size	箭頭大小
+	Arrows	箭頭
+	Background	背景
+	Best	最佳
+	Both	兩者
+	Cell margin	儲存格邊距
+	Header row	表頭列
+	Title row	標題列
+	Height (0 = ask)	高度（0 = 詢問）
+	Landing gap	水平段間隙
+	Landing length	水平段長度
+	Align bottom	底端對齊
+	Align middle	置中對齊
+	Align top	頂端對齊
+	Not shown: these units end in their own inch or foot mark.	不顯示：這些單位本身已帶有英吋或英呎符號。
+	Search	搜尋
+	Windows	Windows

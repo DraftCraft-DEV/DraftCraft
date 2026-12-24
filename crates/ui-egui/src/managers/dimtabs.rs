@@ -279,6 +279,9 @@ fn unit_suffixes(unit: u8) -> Vec<(String, &'static str)> {
     marks.into_iter().filter(|(_, m)| draftcraft_render::unit_post(m, unit) == *m).collect()
 }
 
+/// The note under a DIMPOST that only adds the inch or foot mark these units end in already.
+const MARK_NOT_SHOWN: &str = "Not shown: these units end in their own inch or foot mark.";
+
 /// The unit mark a DIMPOST template adds after the measurement, if that is all it does.
 pub(super) fn suffix_of(post: &str) -> Option<&str> {
     match post.split_once("<>") {
@@ -337,6 +340,12 @@ fn units(ui: &mut egui::Ui, st: &mut DimStyle, salt: &str) {
         st.post = t;
     }
     ui.end_row();
+    if draftcraft_render::unit_post(&st.post, unit) != st.post {
+        // A mark left from another format: say why the dimension doesn't show it.
+        ui.label("");
+        ui.label(egui::RichText::new(crate::i18n::t(MARK_NOT_SHOWN)).weak());
+        ui.end_row();
+    }
     num(ui, salt, "round", "Rounding (DIMRND)", &mut st.round, true);
     num(ui, salt, "linearFactor", "Scale factor (DIMLFAC)", &mut st.linear_factor, true);
     zeros(ui, "Zero suppression (DIMZIN)", &mut st.zero_suppression, zero_boxes(unit));
@@ -379,7 +388,7 @@ fn tolerances(ui: &mut egui::Ui, st: &mut DimStyle, salt: &str) {
     num(ui, salt, "tolPlus", "Upper value (DIMTP)", &mut st.tol_plus, true);
     num(ui, salt, "tolMinus", "Lower value (DIMTM)", &mut st.tol_minus, true);
     num(ui, salt, "tolScale", "Text scale (DIMTFAC)", &mut st.tol_scale, true);
-    choice(ui, (salt, "tolj"), "Justification (DIMTOLJ)", &mut st.tol_just, &[("Bottom", 0), ("Middle", 1), ("Top", 2)]);
+    choice(ui, (salt, "tolj"), "Justification (DIMTOLJ)", &mut st.tol_just, &[("Align bottom", 0), ("Align middle", 1), ("Align top", 2)]);
 }
 
 #[cfg(test)]

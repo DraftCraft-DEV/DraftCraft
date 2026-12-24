@@ -2046,3 +2046,30 @@ menu	View	عرض
 	Zero feet	صفر قدم
 	Zero inches	صفر بوصة
 	Fraction height scale	مقياس ارتفاع الكسر
+# Dimension Style Manager and style dialogs: list choices and field labels. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Architectural (stacked)	معماري (مكدّس)
+	Fractional (stacked)	كسري (مكدّس)
+	Not stacked	غير مكدّس
+	Diagonal	قطري
+	Arrowhead size	حجم رأس السهم
+	Arrows	الأسهم
+	Background	الخلفية
+	Best	الأنسب
+	Both	كلاهما
+	Cell margin	هامش الخلية
+	Header row	صف الرؤوس
+	Title row	صف العنوان
+	Height (0 = ask)	الارتفاع (0 = اسأل)
+	Landing gap	فجوة الخط الأفقي
+	Landing length	طول الخط الأفقي
+	Align bottom	محاذاة للأسفل
+	Align middle	محاذاة للوسط
+	Align top	محاذاة للأعلى
+	Architectural	معماري
+	Decimal	عشري
+	Engineering	هندسي
+	Fractional	كسري
+	Scientific	علمي
+	Not shown: these units end in their own inch or foot mark.	لا تظهر: هذه الوحدات تنتهي بعلامة البوصة أو القدم الخاصة بها.
+	Search	بحث
+	Windows	Windows
