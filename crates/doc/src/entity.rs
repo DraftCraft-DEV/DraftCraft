@@ -38,7 +38,9 @@ mod helix;
 pub use helix::*;
 mod proxy;
 pub use proxy::{
-    MAX_PROXY_GRAPHICS, PROXY_ERASE_ALLOWED, ProxyTables, proxy_entities, proxy_format_number, proxy_graphics_tags, proxy_string_tail_fits,
+    MAX_PROXY_GRAPHICS, PROXY_COLOR_CHANGE_ALLOWED, PROXY_ERASE_ALLOWED, PROXY_LAYER_CHANGE_ALLOWED, PROXY_LINETYPE_CHANGE_ALLOWED,
+    PROXY_LINEWEIGHT_CHANGE_ALLOWED, PROXY_LTSCALE_CHANGE_ALLOWED, PROXY_PLOTSTYLE_CHANGE_ALLOWED, PROXY_VISIBILITY_CHANGE_ALLOWED, ProxyTables,
+    proxy_entities, proxy_format_number, proxy_graphics_tags, proxy_string_tail_fits,
 };
 fn yes() -> bool {
     true

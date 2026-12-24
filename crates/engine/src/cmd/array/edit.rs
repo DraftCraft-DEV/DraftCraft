@@ -148,6 +148,8 @@ fn rebuild(s: &mut Session, h: Handle, p: ArrayParams, insert: Option<Vec2>) -> 
 /// A new anonymous block from objects `hs` in array `h`'s block coordinates, with its base point
 /// at world point `base`. The objects stay in the drawing.
 fn block_from(s: &mut Session, h: Handle, hs: &[Handle], base: Vec2) -> Result<String> {
+    let hs = crate::cmd::modify::without_kept_foreign(s, hs, "put in an array")?;
+    let hs = hs.as_slice();
     let d = s.doc()?;
     let (ins, blk, p) = array_of(d, h)?;
     let inv = ins.transform(blk.base.xy()).inverse().ok_or_else(|| other("The array's scale is zero."))?;

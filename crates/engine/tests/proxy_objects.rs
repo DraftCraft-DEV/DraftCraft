@@ -118,3 +118,95 @@ fn proxyshow_says_how_proxies_draw() {
     assert_eq!(drawn(&s), 1, "a box");
     assert!(s.execute("setvar", &json!({"name": "PROXYSHOW", "value": 3})).is_err() || s.doc().unwrap().header.i64("PROXYSHOW", 1) == 2);
 }
+
+/// BLOCK leaves a proxy where it is, out of the definition, whether the selection is kept,
+/// converted or deleted: a copy in the block would carry its application's data a second time.
+#[test]
+fn block_leaves_a_proxy_out() {
+    for keep in ["convert", "delete", "retain"] {
+        let (mut s, h) = session();
+        let line = s.execute("line", &json!({"points": [[0, 0], [10, 0]]})).unwrap()["handles"][0].clone();
+        s.execute("block", &json!({"name": "B", "base": [0, 0], "handles": [h.hex(), line], "keep": keep})).unwrap();
+        let d = s.doc().unwrap();
+        let b = d.block("B").unwrap();
+        assert_eq!(b.entities.len(), 1, "{keep}");
+        assert!(b.entities.iter().all(|e| !matches!(e.kind, EntityKind::Unknown(_))), "{keep}");
+        assert!(d.entity(h).is_some(), "{keep}: the proxy stays");
+        assert!(s.log.iter().any(|l| l.contains("can't be made into a block")), "{:?}", s.log);
+    }
+    // Only the proxy: no block is made.
+    let (d, h) = drawing_with(Some(0));
+    let mut s = open(d);
+    assert!(s.execute("block", &json!({"name": "B", "base": [0, 0], "handles": [h.hex()], "keep": "delete"})).is_err());
+    assert!(s.doc().unwrap().block("B").is_none());
+    assert!(s.doc().unwrap().entity(h).is_some());
+}
+
+/// An associative array leaves a proxy out of its source block and in the drawing.
+#[test]
+fn an_associative_array_leaves_a_proxy_out() {
+    let (mut s, h) = session();
+    let line = s.execute("line", &json!({"points": [[0, 0], [10, 0]]})).unwrap()["handles"][0].clone();
+    s.execute("arrayrect", &json!({"handles": [h.hex(), line], "rows": 2, "cols": 2, "associative": true})).unwrap();
+    let d = s.doc().unwrap();
+    assert!(d.entity(h).is_some(), "the proxy stays where it was");
+    let unknown_in_blocks = d.blocks.values().flat_map(|b| b.entities.iter()).filter(|e| matches!(e.kind, EntityKind::Unknown(_))).count();
+    assert_eq!(unknown_in_blocks, 0);
+    assert!(s.log.iter().any(|l| l.contains("can't be arrayed")), "{:?}", s.log);
+    // Only the proxy: nothing is arrayed.
+    let (mut s, h) = session();
+    assert!(s.execute("arrayrect", &json!({"handles": [h.hex()], "rows": 2, "cols": 2, "associative": true})).is_err());
+    assert_eq!(s.doc().unwrap().model.len(), 1);
+    assert!(s.doc().unwrap().entity(h).is_some());
+}
+
+/// Counts the objects of other applications in the written drawing.
+fn count_unknown(d: &Drawing, _path: &str) -> Result<Vec<u8>, String> {
+    Ok(d.model.iter().filter(|e| matches!(e.kind, EntityKind::Unknown(_))).count().to_string().into_bytes())
+}
+
+/// WBLOCK of selected objects neither writes a proxy nor erases it, though `keep` says delete.
+#[test]
+fn wblock_leaves_a_proxy_in_the_drawing() {
+    use draftcraft_engine::cmd::file::{IoHooks, set_io};
+    set_io(IoHooks { read: |_, _| Err("no reader in this test".into()), write: count_unknown, plot: None });
+    let (d, h) = drawing_with(Some(895));
+    let mut s = open(d);
+    let line = s.execute("line", &json!({"points": [[0, 0], [10, 0]]})).unwrap()["handles"][0].clone();
+    let path = std::env::temp_dir().join(format!("draftcraft-proxy-wblock-{}.dxf", std::process::id()));
+    s.execute("wblock", &json!({"path": path.to_string_lossy(), "handles": [h.hex(), line], "keep": "delete"})).unwrap();
+    let written = std::fs::read_to_string(&path).unwrap();
+    let _ = std::fs::remove_file(&path);
+    assert_eq!(written, "0");
+    assert!(s.doc().unwrap().entity(h).is_some());
+    assert!(s.log.iter().any(|l| l.contains("can't be written to another drawing")), "{:?}", s.log);
+}
+
+/// CHPROP, MATCHPROP and LAYMCH leave a proxy alone unless its class's proxy flags allow the
+/// change, as AutoCAD does; one whose class allows colour and layer changes takes those.
+#[test]
+fn property_changes_follow_the_proxy_flags() {
+    let (d, h) = drawing_with(Some(0));
+    let mut s = open(d);
+    let before = s.doc().unwrap().entity(h).map(|e| e.common.clone());
+    s.execute("chprop", &json!({"handles": [h.hex()], "color": 1})).unwrap();
+    s.execute("chprop", &json!({"handles": [h.hex()], "layer": "PIPES"})).unwrap();
+    s.execute("laymch", &json!({"handles": [h.hex()], "layer": "PIPES"})).unwrap();
+    let line = s.execute("line", &json!({"points": [[0, 0], [10, 0]]})).unwrap()["handles"][0].clone();
+    s.execute("chprop", &json!({"handles": [line.clone()], "color": 3, "layer": "OTHER"})).unwrap();
+    s.execute("matchprop", &json!({"source": line, "targets": [h.hex()]})).unwrap();
+    assert_eq!(s.doc().unwrap().entity(h).map(|e| e.common.clone()), before);
+    assert!(s.log.iter().any(|l| l.contains("can't be changed")), "{:?}", s.log);
+
+    // Colour (4) and layer (8) allowed: those change, transparency still doesn't.
+    let (d, h) = drawing_with(Some(4 | 8));
+    let mut s = open(d);
+    s.execute("chprop", &json!({"handles": [h.hex()], "color": 1, "layer": "PIPES"})).unwrap();
+    let c = s.doc().unwrap().entity(h).map(|e| e.common.clone()).unwrap();
+    assert_eq!(c.layer, "PIPES");
+    assert_eq!(c.color, draftcraft_engine::doc::color::Color::Index(1));
+    s.execute("chprop", &json!({"handles": [h.hex()], "transparency": 50})).unwrap();
+    assert_eq!(s.doc().unwrap().entity(h).map(|e| e.common.transparency), Some(c.transparency));
+    s.execute("chprop", &json!({"handles": [h.hex()], "linetype": "ByBlock"})).unwrap();
+    assert_eq!(s.doc().unwrap().entity(h).map(|e| e.common.linetype.clone()), Some(c.linetype));
+}

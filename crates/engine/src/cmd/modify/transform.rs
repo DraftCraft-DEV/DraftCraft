@@ -111,6 +111,49 @@ pub(crate) fn without_unerasable(s: &mut Session, hs: &[Handle]) -> Result<Vec<H
     Ok(free)
 }
 
+/// `hs` without the objects of other applications, saying how many of those were left as they
+/// were and that they can't be `what` ("made into a block", "arrayed"...). BLOCK, ARRAY and
+/// WBLOCK use it: a copy of such an object would carry its application's data, and the
+/// references in it, a second time, and the object itself would go from where its data says.
+pub(crate) fn without_kept_foreign(s: &mut Session, hs: &[Handle], what: &str) -> Result<Vec<Handle>> {
+    let d = s.doc()?;
+    let (kept, rest): (Vec<Handle>, Vec<Handle>) = hs.iter().copied().partition(|h| d.entity(*h).is_some_and(|e| is_kept_foreign(e)));
+    if !kept.is_empty() {
+        s.echo(format!("{} object(s) of another application can't be {what} and were left as they were.", kept.len()));
+    }
+    Ok(rest)
+}
+
+/// A property change no proxy capability flag allows (transparency, thickness, annotative scale):
+/// an object of another application never takes it.
+pub(crate) const NO_PROXY_FLAG: u32 = 1 << 31;
+
+/// Whether `e` may take a property change that needs the proxy capability flags `need` (the
+/// `PROXY_*_CHANGE_ALLOWED` bits, or [`NO_PROXY_FLAG`]): anything but an object of another
+/// application whose class doesn't set them all, as AutoCAD refuses such a change to a proxy.
+pub(crate) fn changeable(d: &draftcraft_doc::Drawing, e: &Entity, need: u32) -> bool {
+    match &e.kind {
+        draftcraft_doc::EntityKind::Unknown(u) if is_kept_foreign(e) => {
+            need != 0 && need & NO_PROXY_FLAG == 0 && d.proxy_flags(u).is_some_and(|f| f & need == need)
+        }
+        _ => true,
+    }
+}
+
+/// `hs` without the objects that may not take a property change needing `need` ([`changeable`]),
+/// saying how many of those stay as they were.
+pub(crate) fn without_unchangeable(s: &mut Session, hs: &[Handle], need: u32) -> Result<Vec<Handle>> {
+    let d = s.doc()?;
+    let (free, kept): (Vec<Handle>, Vec<Handle>) = hs.iter().copied().partition(|h| d.entity(*h).is_none_or(|e| changeable(d, e, need)));
+    if !kept.is_empty() {
+        s.echo(format!(
+            "{} object(s) of another application can't be changed: their application doesn't allow it, so they were left as they were.",
+            kept.len()
+        ));
+    }
+    Ok(free)
+}
+
 pub(super) fn erase(s: &mut Session, hs: &[Handle]) -> Result<usize> {
     let hs = without_unerasable(s, hs)?;
     let d = s.doc()?;

@@ -201,6 +201,16 @@ const MAX_DRAWING_GRAPHICS: usize = 4_000_000;
 /// The proxy capability flag that lets an object of the class be erased without its application
 /// (DXF Reference, CLASSES section, group 90: 1 erase, 2 transform, 128 cloning allowed).
 pub const PROXY_ERASE_ALLOWED: u32 = 0x1;
+/// The proxy capability flags that let an object's colour, layer, linetype, linetype scale,
+/// visibility, lineweight and plot style name be changed without its application (DXF Reference,
+/// CLASSES section, group 90: 4, 8, 16, 32, 64, 256 and 512).
+pub const PROXY_COLOR_CHANGE_ALLOWED: u32 = 0x4;
+pub const PROXY_LAYER_CHANGE_ALLOWED: u32 = 0x8;
+pub const PROXY_LINETYPE_CHANGE_ALLOWED: u32 = 0x10;
+pub const PROXY_LTSCALE_CHANGE_ALLOWED: u32 = 0x20;
+pub const PROXY_VISIBILITY_CHANGE_ALLOWED: u32 = 0x40;
+pub const PROXY_LINEWEIGHT_CHANGE_ALLOWED: u32 = 0x100;
+pub const PROXY_PLOTSTYLE_CHANGE_ALLOWED: u32 = 0x200;
 
 impl crate::Drawing {
     /// The proxy capability flags (group 90 of its CLASS record) of the class of kept object `u`:
