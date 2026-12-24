@@ -1,5 +1,5 @@
 //! Proxy graphics decoding, on small streams built here. The 2D cases are ported from
-//! (storytold/cadcraft@6db635aa, MIT OR Apache-2.0); the 3D, shell and mesh cases are DraftCraft's.
+//! storytold/cadcraft@6db635aa (MIT OR Apache-2.0); the 3D, shell and mesh cases are DraftCraft's.
 
 use super::*;
 
