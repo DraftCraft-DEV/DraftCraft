@@ -113,3 +113,21 @@ fn osoptions_says_what_object_snaps_ignore() {
     draftcraft_engine::cmd::options::restore(&mut t, &saved);
     assert!(!t.settings.osnap_dim_ext && t.settings.osnaphatch);
 }
+
+#[test]
+fn osoptions_lets_snaps_find_dimension_extension_lines() {
+    use draftcraft_engine::snap::{self, mode};
+    let mut s = Session::new();
+    s.cmdline("dimlinear 0,0 10,0 5,-3").unwrap();
+    // The extension line at x = 10 runs from just below the measured point past the dimension
+    // line at y = -3: Nearest on it, a hair to its right.
+    let nearest = |s: &Session| {
+        let modes = mode::NEA | s.settings.snap_extras();
+        snap::osnap(s.doc().unwrap(), &draftcraft_doc::Space::Model, draftcraft_geom::Vec2::new(10.01, -1.5), 0.05, modes, None, false)
+    };
+    assert!(nearest(&s).is_none(), "ignored out of the box");
+    // OSOPTIONS 1: hatches still ignored, extension lines not.
+    s.execute("setvar", &json!({ "name": "OSOPTIONS", "value": 1 })).unwrap();
+    let hit = nearest(&s).map(|h| h.point);
+    assert!(hit.is_some_and(|p| (p.x - 10.0).abs() < 1e-9 && (p.y + 1.5).abs() < 1e-6), "{hit:?}");
+}

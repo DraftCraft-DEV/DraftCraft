@@ -17,7 +17,7 @@ mod text;
 
 use arrowheads::tick;
 pub use arrowheads::{ArrowGeom, Arrowhead, arrow, arrowhead};
-pub use text::{DimText, format_linear_value};
+pub use text::{DimText, format_linear_value, unit_post};
 
 /// Most DIMBREAK gaps drawn per dimension.
 const MAX_BREAKS: usize = 1000;
@@ -70,13 +70,18 @@ impl DimGeometry {
     /// pieces): the diameter sign as `%%c`, not the decoded ⌀ (U+2300), which no SHX font has,
     /// so other programs plot nothing for it, while every font draws `%%c` (#1645). A `%`
     /// that would run into a code is written `%%%`.
+    ///
+    /// Text with stacks (fractions, tolerances, limits) keeps its MTEXT codes instead, so the
+    /// block draws as the dimension does, in DraftCraft when the file is opened again and in
+    /// other programs: only its ⌀ becomes `%%c` (its `%%` codes are codes already).
     pub fn mtext_contents(&self) -> String {
-        let mut out = String::with_capacity(self.value.len() + 2);
-        let mut chars = self.value.chars().peekable();
+        let (text, codes) = if self.mtext.contains("\\S") { (&self.mtext, true) } else { (&self.value, false) };
+        let mut out = String::with_capacity(text.len() + 2);
+        let mut chars = text.chars().peekable();
         while let Some(c) = chars.next() {
             match c {
                 '⌀' => out.push_str("%%c"),
-                '%' if matches!(chars.peek(), Some('%' | '⌀')) => out.push_str("%%%"),
+                '%' if chars.peek() == Some(&'⌀') || (!codes && chars.peek() == Some(&'%')) => out.push_str("%%%"),
                 c => out.push(c),
             }
         }
@@ -211,6 +216,11 @@ fn ext_line(origin: Vec2, foot: Vec2, st: &DimStyle, k: f64) -> Option<Vec<Vec2>
     Some(vec![start, end])
 }
 
+/// Whether MTEXT contents stack a fraction (`\S1/2;` or `\S1#2;`), not only tolerances (`^`).
+fn has_stacked_fraction(text: &str) -> bool {
+    text.split("\\S").skip(1).any(|rest| rest.split(';').next().is_some_and(|stack| stack.contains(['/', '#']) && !stack.contains('^')))
+}
+
 /// An angle reduced to the readable range (text never upside down).
 fn readable(a: f64) -> f64 {
     let mut a = draftcraft_geom::norm_angle(a);
@@ -270,12 +280,25 @@ impl<'a> DimConfig<'a> {
         }
     }
 
+    /// The size of `text` as placed (centred on its middle): the line's box, and with a stacked
+    /// fraction, which reaches above the line and below it, what it draws, so that the fraction
+    /// keeps the gap from the dimension line and the background covers it.
     fn measure(&self, text: &str) -> (f64, f64) {
         if text.is_empty() {
             return (0.0, 0.0);
         }
         let layout = draftcraft_fonts::layout_mtext_with(text, &self.text_params(Vec2::ZERO, 0.0));
-        (layout.bounds.width(), layout.bounds.height())
+        let (w, h) = (layout.bounds.width(), layout.bounds.height());
+        if !has_stacked_fraction(text) {
+            return (w, h);
+        }
+        let b = layout.bounds;
+        let (mut half_w, mut half_h) = (b.min.x.abs().max(b.max.x.abs()), b.min.y.abs().max(b.max.y.abs()));
+        for p in layout.strokes.iter().flatten().filter(|p| p.is_finite()) {
+            half_w = half_w.max(p.x.abs());
+            half_h = half_h.max(p.y.abs());
+        }
+        (2.0 * half_w, 2.0 * half_h)
     }
 
     fn end(&self, geometry: &mut DimGeometry, kind: Arrowhead, tip: Vec2, direction: Vec2) -> f64 {

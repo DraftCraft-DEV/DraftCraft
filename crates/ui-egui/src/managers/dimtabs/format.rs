@@ -176,7 +176,8 @@ pub(super) fn primary_show_units(ui: &mut egui::Ui, st: &mut DimStyle, salt: &st
 /// DIMTFAC, the height of stacked fractions next to the text: Architectural and Fractional only.
 pub(super) fn fraction_height(ui: &mut egui::Ui, st: &mut DimStyle, salt: &str) {
     if matches!(st.linear_unit, 4 | 5) && st.fraction_format != 2 {
-        num(ui, salt, "fractionScale", crate::tl!("Fraction height scale (DIMTFAC)"), &mut st.tol_scale, false);
+        let label = format!("{} (DIMTFAC)", crate::i18n::t("Fraction height scale"));
+        num(ui, salt, "fractionScale", &label, &mut st.tol_scale, false);
     }
 }
 
@@ -185,8 +186,7 @@ pub(super) fn angular(ui: &mut egui::Ui, st: &mut DimStyle, salt: &str) {
     ui.label(egui::RichText::new(crate::tl!("Angular dimensions")).strong());
     ui.end_row();
     let formats = [("Decimal degrees", 0_u8), ("Degrees, minutes, seconds", 1), ("Gradians", 2), ("Radians", 3)];
-    let names: Vec<(&str, u8)> = formats.iter().map(|(l, v)| (crate::i18n::t(l), *v)).collect();
-    choice(ui, (salt, "aunit"), crate::tl!("Units format (DIMAUNIT)"), &mut st.angular_unit, &names);
+    choice(ui, (salt, "aunit"), crate::tl!("Units format (DIMAUNIT)"), &mut st.angular_unit, &formats);
     let unit = st.angular_unit;
     let mut picked = None;
     combo(ui, (salt, "adec"), crate::tl!("Precision (DIMADEC)"), &du::angular_precision_label(unit, st.angular_decimals), |ui| {
@@ -261,8 +261,7 @@ pub(super) fn text_style(ui: &mut egui::Ui, st: &mut DimStyle, salt: &str, lists
 pub(super) fn text_placement(ui: &mut egui::Ui, st: &mut DimStyle, salt: &str) {
     let positions =
         [("Centered", 0_u8), ("At extension line 1", 1), ("At extension line 2", 2), ("Over extension line 1", 3), ("Over extension line 2", 4)];
-    let names: Vec<(&str, u8)> = positions.iter().map(|(l, v)| (crate::i18n::t(l), *v)).collect();
-    choice(ui, (salt, "just"), crate::tl!("Text horizontal position (DIMJUST)"), &mut st.text_just, &names);
+    choice(ui, (salt, "just"), crate::tl!("Text horizontal position (DIMJUST)"), &mut st.text_just, &positions);
     let current = TextAlignment::of(st);
     let shown = current.map_or_else(|| crate::tl!("Custom").to_string(), |a| crate::i18n::t(a.name()).to_string());
     let mut picked = None;
@@ -282,8 +281,7 @@ pub(super) fn text_placement(ui: &mut egui::Ui, st: &mut DimStyle, salt: &str) {
 /// lines (DIMTOFL).
 pub(super) fn fit(ui: &mut egui::Ui, st: &mut DimStyle, salt: &str) {
     let moves = [("Move the dimension line with the text", 0_u8), ("Add a leader to the text", 1), ("Move the text alone", 2)];
-    let names: Vec<(&str, u8)> = moves.iter().map(|(l, v)| (crate::i18n::t(l), *v)).collect();
-    choice(ui, (salt, "tmove"), crate::tl!("When text is moved (DIMTMOVE)"), &mut st.text_move, &names);
+    choice(ui, (salt, "tmove"), crate::tl!("When text is moved (DIMTMOVE)"), &mut st.text_move, &moves);
     check(ui, crate::tl!("Draw the dimension line between the extension lines (DIMTOFL)"), &mut st.force_line_inside);
 }
 

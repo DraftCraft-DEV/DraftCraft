@@ -19,11 +19,14 @@ pub struct NumFormat {
     pub separator: String,
     /// DIMFRAC: 0 horizontal stack, 1 diagonal, 2 not stacked.
     pub frac: u8,
+    /// DIMTFAC: the height of a stacked fraction relative to a fraction MTEXT stacks in the
+    /// dimension's text (1 = as it stacks them); a fraction that isn't stacked keeps the text's.
+    pub frac_scale: f64,
 }
 
 impl NumFormat {
     pub fn decimal(decimals: u8) -> Self {
-        NumFormat { unit: 2, decimals, zin: 0, round: 0.0, separator: ".".into(), frac: 0 }
+        NumFormat { unit: 2, decimals, zin: 0, round: 0.0, separator: ".".into(), frac: 0, frac_scale: 1.0 }
     }
     pub fn from_style(st: &DimStyle) -> Self {
         NumFormat {
@@ -33,6 +36,7 @@ impl NumFormat {
             round: st.round,
             separator: st.decimal_separator.clone(),
             frac: st.fraction_format,
+            frac_scale: st.tol_scale,
         }
     }
 }
@@ -70,15 +74,29 @@ fn gcd(a: i64, b: i64) -> i64 {
     a.max(1)
 }
 
-/// A fraction in MTEXT form per DIMFRAC.
-fn frac_mtext(num: i64, den: i64, frac: u8) -> (String, String) {
+/// A fraction in MTEXT form per DIMFRAC; a stacked one at DIMTFAC (`scale`) times the size the
+/// text stacks it at, as `{\H0.75x;\S1/2;}`.
+fn frac_mtext(num: i64, den: i64, frac: u8, scale: f64) -> (String, String) {
     let plain = format!("{num}/{den}");
-    let m = match frac {
+    let stack = match frac {
         1 => format!("\\S{num}#{den};"),
-        2 => plain.clone(),
+        2 => return (plain.clone(), plain),
         _ => format!("\\S{num}/{den};"),
     };
+    let m = match fraction_height(scale) {
+        Some(h) => format!("{{\\H{h}x;{stack}}}"),
+        None => stack,
+    };
     (plain, m)
+}
+
+/// The `\H` factor of a stacked fraction for DIMTFAC `scale`: `None` at 1 (and for a value
+/// that can't be a height), so a dimension at the default writes a bare `\S1/2;`.
+fn fraction_height(scale: f64) -> Option<String> {
+    if !(scale.is_finite() && scale > 0.0) || (scale - 1.0).abs() < 1e-9 {
+        return None;
+    }
+    Some(format_decimal(scale.clamp(0.1, 10.0), 4, 8, "."))
 }
 
 /// Scientific: `1.2345E+01`.
@@ -122,7 +140,7 @@ fn feet_inches(neg: bool, ft: i64, inch_plain: &str, inch_m: &str, inch_zero: bo
 }
 
 /// Whole number plus a fraction of 1/2^prec, in plain and MTEXT form.
-fn mixed(a: f64, prec: u8, frac: u8) -> (i64, String, String, bool) {
+fn mixed(a: f64, prec: u8, frac: u8, scale: f64) -> (i64, String, String, bool) {
     let den = 1i64 << prec.min(8);
     let total = (a * den as f64).round().clamp(-9.0e15, 9.0e15) as i64;
     let whole = total / den;
@@ -131,7 +149,7 @@ fn mixed(a: f64, prec: u8, frac: u8) -> (i64, String, String, bool) {
         return (whole, whole.to_string(), whole.to_string(), whole == 0);
     }
     let g = gcd(rem, den);
-    let (fp, fm) = frac_mtext(rem / g, den / g, frac);
+    let (fp, fm) = frac_mtext(rem / g, den / g, frac, scale);
     let (p, m) = if whole == 0 {
         (fp, fm)
     } else if frac == 2 {
@@ -172,12 +190,12 @@ pub fn format_linear(v: f64, f: &NumFormat) -> (String, String) {
             let total = (v.abs() * den as f64).round().clamp(0.0, 9.0e15) as i64;
             let ft = total / (12 * den);
             let rem_inch = (total - ft * 12 * den) as f64 / den as f64;
-            let (_, ip, im, zero) = mixed(rem_inch, f.decimals, f.frac);
+            let (_, ip, im, zero) = mixed(rem_inch, f.decimals, f.frac, f.frac_scale);
             feet_inches(neg, ft, &ip, &im, zero, f.zin)
         }
         5 => {
             let neg = v < 0.0;
-            let (_, p, m, _) = mixed(v.abs(), f.decimals, f.frac);
+            let (_, p, m, _) = mixed(v.abs(), f.decimals, f.frac, f.frac_scale);
             let sign = if neg && p != "0" { "-" } else { "" };
             (format!("{sign}{p}"), format!("{sign}{m}"))
         }
@@ -277,6 +295,34 @@ mod tests {
         let mut d = f(4, 4, 0);
         d.frac = 1;
         assert_eq!(format_linear(18.5, &d).1, "1'-6\\S1#2;\"");
+    }
+
+    #[test]
+    fn dimtfac_sizes_stacked_fractions_only() {
+        let mut a = f(4, 4, 0);
+        a.frac_scale = 0.75;
+        assert_eq!(format_linear(18.5, &a), ("1'-6 1/2\"".to_string(), "1'-6{\\H0.75x;\\S1/2;}\"".to_string()));
+        a.frac = 1;
+        assert_eq!(format_linear(18.5, &a).1, "1'-6{\\H0.75x;\\S1#2;}\"");
+        // Not stacked: the fraction is text like the rest.
+        a.frac = 2;
+        assert_eq!(format_linear(18.5, &a).1, "1'-6 1/2\"");
+        // Fractional units, and a fraction alone.
+        let mut c = f(5, 4, 0);
+        c.frac_scale = 0.5;
+        assert_eq!(format_linear(6.5, &c).1, "6{\\H0.5x;\\S1/2;}");
+        assert_eq!(format_linear(0.25, &c).1, "{\\H0.5x;\\S1/4;}");
+        // Whole numbers have no fraction to size.
+        assert_eq!(format_linear(6.0, &c).1, "6");
+        // At 1 (the default), and at a value that can't be a height, a bare stack.
+        for s in [1.0, 0.0, -2.0, f64::NAN, f64::INFINITY] {
+            c.frac_scale = s;
+            assert_eq!(format_linear(6.5, &c).1, "6\\S1/2;", "DIMTFAC {s}");
+        }
+        // Decimal formats have no fractions.
+        let mut d = f(2, 2, 0);
+        d.frac_scale = 0.5;
+        assert_eq!(format_linear(6.5, &d).1, "6.50");
     }
 
     #[test]

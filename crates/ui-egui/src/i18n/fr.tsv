@@ -1987,6 +1987,7 @@
 	Copies objects in rows and columns	Copie des objets en lignes et en colonnes
 	Copies objects along a path	Copie des objets le long d'une trajectoire
 	Copies objects around a center point	Copie des objets autour d'un point central
+# Dimension Style dialog, Options and Properties: units presets, show units, format rows and object snap options. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
 	Units preset	Préréglage d'unités
 	Architectural	Architectural
 	Architectural, from a millimeter drawing	Architectural, depuis un dessin en millimètres
@@ -2001,7 +2002,6 @@
 	Architectural and Engineering show feet and inch marks themselves	Les formats Architectural et Ingénierie affichent eux-mêmes les symboles des pieds et des pouces
 	The measurements read in {have}, not {named}.	Les mesures sont en {have}, pas en {named}.
 	Convert to {unit}	Convertir en {unit}
-	Fraction height scale (DIMTFAC)	Échelle de hauteur des fractions (DIMTFAC)
 	Angular dimensions	Cotes angulaires
 	Decimal degrees	Degrés décimaux
 	Degrees, minutes, seconds	Degrés, minutes, secondes
@@ -2010,8 +2010,6 @@
 	Units format (DIMAUNIT)	Format des unités (DIMAUNIT)
 	Precision (DIMADEC)	Précision (DIMADEC)
 	Zero suppression (DIMAZIN)	Suppression des zéros (DIMAZIN)
-	Leading	En tête
-	Trailing	En fin
 	Precision (DIMALTD)	Précision (DIMALTD)
 	Prefix/suffix (DIMAPOST)	Préfixe/suffixe (DIMAPOST)
 	Text Style: fonts and new styles	Style de texte : polices et nouveaux styles
@@ -2055,3 +2053,12 @@
 	Unit format	Format d'unité
 	Fraction format	Format des fractions
 	Tolerance method	Méthode de tolérance
+# Dimension Style Manager: text placement and zero suppression. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Above	Au-dessus
+	Below	En dessous
+	Outside	Extérieur
+	Leading	Zéros de tête
+	Trailing	Zéros de fin
+	Zero feet	Zéro pied
+	Zero inches	Zéro pouce
+	Fraction height scale	Échelle de hauteur des fractions

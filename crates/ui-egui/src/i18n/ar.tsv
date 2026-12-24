@@ -2037,6 +2037,7 @@ menu	View	عرض
 	Copies objects in rows and columns	ينسخ الكائنات في صفوف وأعمدة
 	Copies objects along a path	ينسخ الكائنات على طول مسار
 	Copies objects around a center point	ينسخ الكائنات حول نقطة مركزية
+# Dimension Style dialog, Options and Properties: units presets, show units, format rows and object snap options. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
 	Units preset	إعداد وحدات جاهز
 	Architectural	معماري
 	Architectural, from a millimeter drawing	معماري، من رسم بالمليمترات
@@ -2051,7 +2052,6 @@ menu	View	عرض
 	Architectural and Engineering show feet and inch marks themselves	يعرض التنسيقان المعماري والهندسي علامتي القدم والبوصة بنفسيهما
 	The measurements read in {have}, not {named}.	القياسات بوحدة {have}، لا {named}.
 	Convert to {unit}	تحويل إلى {unit}
-	Fraction height scale (DIMTFAC)	مقياس ارتفاع الكسور (DIMTFAC)
 	Angular dimensions	الأبعاد الزاوية
 	Decimal degrees	درجات عشرية
 	Degrees, minutes, seconds	درجات ودقائق وثوانٍ
@@ -2060,8 +2060,6 @@ menu	View	عرض
 	Units format (DIMAUNIT)	تنسيق الوحدات (DIMAUNIT)
 	Precision (DIMADEC)	الدقة (DIMADEC)
 	Zero suppression (DIMAZIN)	إخفاء الأصفار (DIMAZIN)
-	Leading	البادئة
-	Trailing	اللاحقة
 	Precision (DIMALTD)	الدقة (DIMALTD)
 	Prefix/suffix (DIMAPOST)	البادئة/اللاحقة (DIMAPOST)
 	Text Style: fonts and new styles	نمط النص: الخطوط والأنماط الجديدة
@@ -2105,3 +2103,12 @@ menu	View	عرض
 	Unit format	تنسيق الوحدة
 	Fraction format	تنسيق الكسور
 	Tolerance method	طريقة التفاوت
+# Dimension Style Manager: text placement and zero suppression. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Above	أعلى
+	Below	أسفل
+	Outside	خارج
+	Leading	الأصفار البادئة
+	Trailing	الأصفار اللاحقة
+	Zero feet	صفر قدم
+	Zero inches	صفر بوصة
+	Fraction height scale	مقياس ارتفاع الكسر

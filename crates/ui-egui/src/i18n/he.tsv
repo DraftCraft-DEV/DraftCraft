@@ -2223,6 +2223,7 @@
 	Copies objects in rows and columns	מעתיק אובייקטים בשורות ובעמודות
 	Copies objects along a path	מעתיק אובייקטים לאורך מסלול
 	Copies objects around a center point	מעתיק אובייקטים סביב נקודת מרכז
+# Dimension Style dialog, Options and Properties: units presets, show units, format rows and object snap options. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
 	Units preset	הגדרת יחידות מוכנה
 	Architectural, from a millimeter drawing	אדריכלי, משרטוט במילימטרים
 	Fractional inches	אינצ'ים בשברים
@@ -2236,7 +2237,6 @@
 	Architectural and Engineering show feet and inch marks themselves	הפורמטים האדריכלי וההנדסי מציגים בעצמם סימני רגל ואינץ'
 	The measurements read in {have}, not {named}.	המידות הן ביחידות {have}, לא {named}.
 	Convert to {unit}	המר ל{unit}
-	Fraction height scale (DIMTFAC)	קנה מידה לגובה שברים (DIMTFAC)
 	Angular dimensions	מידות זוויתיות
 	Decimal degrees	מעלות עשרוניות
 	Degrees, minutes, seconds	מעלות, דקות, שניות
@@ -2244,8 +2244,6 @@
 	Units format (DIMAUNIT)	תבנית יחידות (DIMAUNIT)
 	Precision (DIMADEC)	דיוק (DIMADEC)
 	Zero suppression (DIMAZIN)	השמטת אפסים (DIMAZIN)
-	Leading	מובילים
-	Trailing	נגררים
 	Precision (DIMALTD)	דיוק (DIMALTD)
 	Prefix/suffix (DIMAPOST)	קידומת/סיומת (DIMAPOST)
 	Text Style: fonts and new styles	סגנון טקסט: גופנים וסגנונות חדשים
@@ -2285,3 +2283,12 @@
 	Unit format	תבנית יחידה
 	Fraction format	תבנית שברים
 	Tolerance method	שיטת סבולת
+# Dimension Style Manager: text placement and zero suppression. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Above	מעל
+	Below	מתחת
+	Outside	בחוץ
+	Leading	אפסים מובילים
+	Trailing	אפסים נגררים
+	Zero feet	אפס רגל
+	Zero inches	אפס אינץ'
+	Fraction height scale	קנה מידה לגובה שברים

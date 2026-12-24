@@ -24,6 +24,18 @@ How to write it (see AGENTS.md):
 ### Improved
 - Precision lists in the Dimension Style dialog read in the chosen format: 0'-0 1/16", 0'-0.00", 0 1/16 or 0.00.
 
+### Fixed
+- Object snaps no longer find points on dimension extension lines, as in AutoCAD: aiming at a corner that a dimension measures now snaps to the corner, not to the start of the extension line just beside it. Node also snaps to the middle of a dimension's text.
+- Stacked fractions in architectural and fractional dimensions no longer touch or cross the dimension line, and the gap in the dimension line around them is as wide as the fraction.
+- The fraction height scale (DIMTFAC) now sets the size of stacked fractions in architectural and fractional dimensions, as it already did for tolerances.
+- Architectural and engineering dimensions no longer show a doubled inch or foot mark, such as 5'-6 1/2"", when the dimension style's suffix (DIMPOST) adds one, for example after a style changes from fractional to architectural units.
+- Dimensions with stacked fractions or tolerances keep them when the drawing is saved as DWG or DXF, so they look the same when the drawing is opened again and in other programs.
+- The zero suppression boxes in the Dimension Style Manager (Primary Units and Alternate Units) now set the leading, trailing, zero feet and zero inches options they show; before, each box changed a different option. Only the boxes that apply to the chosen unit format can be ticked.
+- The Dimension Style Manager's text placement list now offers Below, and JIS sets JIS placement instead of putting the text below the line.
+- For architectural and engineering units, the Dimension Style Manager no longer offers an inch or foot unit suffix, which those units show already; for architectural and fractional units it shows the fraction height scale (DIMTFAC) beside the fraction format.
+- The choices in the Dimension Style Manager's lists now show in your interface language where a translation exists.
+- The Text Style dialog (STYLE) can now change a style's font: it lists DraftCraft's stroke font, the TrueType and SHX fonts found on your computer and the fonts the drawing uses. Text and dimensions that use the style are drawn again in the font you pick.
+
 ## 3.4.1
 
 ### Fixed

@@ -2173,6 +2173,7 @@ menu	Workspaces	Aree di lavoro
 	Copies objects in rows and columns	Copia gli oggetti in righe e colonne
 	Copies objects along a path	Copia gli oggetti lungo un percorso
 	Copies objects around a center point	Copia gli oggetti attorno a un punto centrale
+# Dimension Style dialog, Options and Properties: units presets, show units, format rows and object snap options. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
 	Units preset	Preimpostazione delle unità
 	Architectural, from a millimeter drawing	Architettonico, da un disegno in millimetri
 	Fractional inches	Pollici frazionari
@@ -2186,7 +2187,6 @@ menu	Workspaces	Aree di lavoro
 	Architectural and Engineering show feet and inch marks themselves	I formati Architettonico e Ingegneristico mostrano già i simboli di piedi e pollici
 	The measurements read in {have}, not {named}.	Le misure sono in {have}, non in {named}.
 	Convert to {unit}	Converti in {unit}
-	Fraction height scale (DIMTFAC)	Scala dell'altezza delle frazioni (DIMTFAC)
 	Angular dimensions	Quote angolari
 	Decimal degrees	Gradi decimali
 	Degrees, minutes, seconds	Gradi, minuti, secondi
@@ -2195,8 +2195,6 @@ menu	Workspaces	Aree di lavoro
 	Units format (DIMAUNIT)	Formato delle unità (DIMAUNIT)
 	Precision (DIMADEC)	Precisione (DIMADEC)
 	Zero suppression (DIMAZIN)	Soppressione degli zeri (DIMAZIN)
-	Leading	Iniziali
-	Trailing	Finali
 	Precision (DIMALTD)	Precisione (DIMALTD)
 	Prefix/suffix (DIMAPOST)	Prefisso/suffisso (DIMAPOST)
 	Text Style: fonts and new styles	Stile di testo: caratteri e nuovi stili
@@ -2236,3 +2234,12 @@ menu	Workspaces	Aree di lavoro
 	Unit format	Formato unità
 	Fraction format	Formato frazioni
 	Tolerance method	Metodo di tolleranza
+# Dimension Style Manager: text placement and zero suppression. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Above	Sopra
+	Below	Sotto
+	Outside	Esterno
+	Leading	Zeri iniziali
+	Trailing	Zeri finali
+	Zero feet	Zero piedi
+	Zero inches	Zero pollici
+	Fraction height scale	Scala altezza frazioni

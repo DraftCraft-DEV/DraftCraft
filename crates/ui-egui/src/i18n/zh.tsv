@@ -2208,6 +2208,7 @@ menu	CAD Standards	CAD 标准
 	Copies objects in rows and columns	按行和列复制对象
 	Copies objects along a path	沿路径复制对象
 	Copies objects around a center point	绕中心点复制对象
+# Dimension Style dialog, Options and Properties: units presets, show units, format rows and object snap options. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
 	Units preset	单位预设
 	Architectural, from a millimeter drawing	建筑，用于毫米图形
 	Fractional inches	分数英寸
@@ -2221,7 +2222,6 @@ menu	CAD Standards	CAD 标准
 	Architectural and Engineering show feet and inch marks themselves	建筑和工程格式自带英尺和英寸符号
 	The measurements read in {have}, not {named}.	测量值的单位是 {have}，而不是 {named}。
 	Convert to {unit}	转换为{unit}
-	Fraction height scale (DIMTFAC)	分数高度比例 (DIMTFAC)
 	Angular dimensions	角度标注
 	Decimal degrees	十进制度数
 	Degrees, minutes, seconds	度/分/秒
@@ -2229,8 +2229,6 @@ menu	CAD Standards	CAD 标准
 	Units format (DIMAUNIT)	单位格式 (DIMAUNIT)
 	Precision (DIMADEC)	精度 (DIMADEC)
 	Zero suppression (DIMAZIN)	消零 (DIMAZIN)
-	Leading	前导
-	Trailing	后续
 	Precision (DIMALTD)	精度 (DIMALTD)
 	Prefix/suffix (DIMAPOST)	前缀/后缀 (DIMAPOST)
 	Text Style: fonts and new styles	文字样式：字体和新样式
@@ -2270,3 +2268,12 @@ menu	CAD Standards	CAD 标准
 	Unit format	单位格式
 	Fraction format	分数格式
 	Tolerance method	公差方式
+# Dimension Style Manager: text placement and zero suppression. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Above	上方
+	Below	下方
+	Outside	外部
+	Leading	前导零
+	Trailing	后续零
+	Zero feet	零英尺
+	Zero inches	零英寸
+	Fraction height scale	分数高度比例

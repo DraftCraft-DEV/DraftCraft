@@ -1987,6 +1987,7 @@
 	Copies objects in rows and columns	Копирует объекты по строкам и столбцам
 	Copies objects along a path	Копирует объекты вдоль траектории
 	Copies objects around a center point	Копирует объекты вокруг центральной точки
+# Dimension Style dialog, Options and Properties: units presets, show units, format rows and object snap options. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
 	Units preset	Готовый набор единиц
 	Architectural	Архитектурные
 	Architectural, from a millimeter drawing	Архитектурные, для чертежа в миллиметрах
@@ -2001,7 +2002,6 @@
 	Architectural and Engineering show feet and inch marks themselves	Архитектурный и инженерный форматы сами показывают знаки футов и дюймов
 	The measurements read in {have}, not {named}.	Размеры указаны в единицах «{have}», а не «{named}».
 	Convert to {unit}	Пересчитать: {unit}
-	Fraction height scale (DIMTFAC)	Масштаб высоты дробей (DIMTFAC)
 	Angular dimensions	Угловые размеры
 	Decimal degrees	Десятичные градусы
 	Degrees, minutes, seconds	Градусы, минуты, секунды
@@ -2010,8 +2010,6 @@
 	Units format (DIMAUNIT)	Формат единиц (DIMAUNIT)
 	Precision (DIMADEC)	Точность (DIMADEC)
 	Zero suppression (DIMAZIN)	Подавление нулей (DIMAZIN)
-	Leading	Начальные
-	Trailing	Конечные
 	Precision (DIMALTD)	Точность (DIMALTD)
 	Prefix/suffix (DIMAPOST)	Префикс/суффикс (DIMAPOST)
 	Text Style: fonts and new styles	Стиль текста: шрифты и новые стили
@@ -2055,3 +2053,12 @@
 	Unit format	Формат единиц
 	Fraction format	Формат дробей
 	Tolerance method	Метод допуска
+# Dimension Style Manager: text placement and zero suppression. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Above	Сверху
+	Below	Снизу
+	Outside	Снаружи
+	Leading	Ведущие нули
+	Trailing	Конечные нули
+	Zero feet	Ноль футов
+	Zero inches	Ноль дюймов
+	Fraction height scale	Масштаб высоты дробей
