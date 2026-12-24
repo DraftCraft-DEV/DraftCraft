@@ -1530,6 +1530,32 @@ fn tween_many_vertices() {
 }
 
 #[test]
+fn tween_refuses_huge_polylines() {
+    use draftcraft_geom::{MAX_TWEEN_CONTROL, MAX_TWEEN_OUTPUT};
+    let mut s = Session::new();
+    let row = |n: usize, y: f64| -> Vec<[f64; 2]> { (0..n).map(|i| [i as f64 * 0.01, y]).collect() };
+    // Over the vertex cap: refused before anything is built, whatever the count.
+    let n = MAX_TWEEN_CONTROL + 1;
+    let a = hd(&s.execute("pline", &json!({ "vertices": row(n, 0.0) })).unwrap());
+    let b = hd(&s.execute("pline", &json!({ "vertices": row(n, 5.0) })).unwrap());
+    for count in [1, 100] {
+        let e = s.execute("tween", &json!({"h1": a, "h2": b, "count": count})).unwrap_err().to_string();
+        assert!(e.contains("too complex"), "{e}");
+    }
+    // Under the vertex cap, but count x vertices over the output cap.
+    let n = MAX_TWEEN_CONTROL / 2;
+    let c = hd(&s.execute("pline", &json!({ "vertices": row(n, 0.0) })).unwrap());
+    let d = hd(&s.execute("pline", &json!({ "vertices": row(n, 5.0) })).unwrap());
+    let before = s.doc().unwrap().model.len();
+    let over = MAX_TWEEN_OUTPUT / n + 1;
+    let e = s.execute("tween", &json!({"h1": c, "h2": d, "count": over})).unwrap_err().to_string();
+    assert!(e.contains("too complex"), "{e}");
+    assert_eq!(s.doc().unwrap().model.len(), before, "nothing added");
+    let r = s.execute("tween", &json!({"h1": c, "h2": d, "count": 1})).unwrap();
+    assert_eq!((r["type"].as_str(), r["count"].as_u64()), (Some("polyline"), Some(1)));
+}
+
+#[test]
 fn tween_at_the_command_line() {
     let mut s = Session::new();
     s.execute("line", &json!({"points": [[0, 0], [10, 0]]})).unwrap();

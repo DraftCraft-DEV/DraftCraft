@@ -5,8 +5,8 @@
 
 use draftcraft_doc::{Handle, LwPolyline};
 use draftcraft_geom::{
-    DEFAULT_TWEEN_SAMPLES, Ellipse, PolyVertex, Segment, TweenError, TweenMatch, check_tween_count, check_tween_samples, match_vertices,
-    tween_splines,
+    DEFAULT_TWEEN_SAMPLES, Ellipse, MAX_TWEEN_CONTROL, MAX_TWEEN_OUTPUT, PolyVertex, Segment, TweenError, TweenMatch, check_tween_count,
+    check_tween_samples, match_vertices, tween_splines,
 };
 
 use super::{
@@ -53,7 +53,7 @@ fn as_spline(k: &EntityKind) -> Option<Spline> {
             Spline::from_ellipse(&Ellipse { center: e.center.xy(), major: e.major.xy(), ratio: e.ratio, start: e.start, end: e.end })
         }
         EntityKind::LwPolyline(p) => {
-            if p.vertices.len() > draftcraft_geom::MAX_TWEEN_CONTROL {
+            if p.vertices.len() > MAX_TWEEN_CONTROL {
                 return None;
             }
             let pieces: Vec<Spline> = Polyline { vertices: p.vertices.clone(), closed: p.closed }
@@ -123,6 +123,18 @@ fn polyline_tweens(a: &EntityKind, b: &EntityKind, count: usize) -> Option<Vec<E
 /// The tween curves between two curves, as entities.
 pub(super) fn tweens(a: &EntityKind, b: &EntityKind, o: TweenOpts) -> Result<Vec<EntityKind>> {
     check_tween_count(o.count).map_err(tween_err)?;
+    // Polylines are measured before any tween is built: the vertex-by-vertex path writes
+    // count x vertices points, and nothing caps a polyline's vertices on read.
+    let too_big = |k: &EntityKind| match k {
+        EntityKind::LwPolyline(p) => {
+            let n = p.vertices.len();
+            n > MAX_TWEEN_CONTROL || n.saturating_mul(o.count) > MAX_TWEEN_OUTPUT
+        }
+        _ => false,
+    };
+    if too_big(a) || too_big(b) {
+        return Err(tween_err(TweenError::TooComplex));
+    }
     if let Some(out) = polyline_tweens(a, b, o.count) {
         return Ok(out);
     }

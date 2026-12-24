@@ -32,8 +32,8 @@ pub use mat::{Mat3, Mat4};
 pub use spline::{MAX_DEGREE as MAX_SPLINE_DEGREE, Spline};
 pub use spline_fit::{FitOptions, KnotParam};
 pub use tween::{
-    DEFAULT_TWEEN_SAMPLES, MAX_TWEEN_CONTROL, MAX_TWEEN_COUNT, MAX_TWEEN_SAMPLES, MIN_TWEEN_SAMPLES, TweenError, TweenMatch, check_tween_count,
-    check_tween_samples, match_vertices, tween_splines,
+    DEFAULT_TWEEN_SAMPLES, MAX_TWEEN_CONTROL, MAX_TWEEN_COUNT, MAX_TWEEN_OUTPUT, MAX_TWEEN_SAMPLES, MIN_TWEEN_SAMPLES, TweenError, TweenMatch,
+    check_tween_count, check_tween_samples, match_vertices, tween_splines,
 };
 pub use vec::{Vec2, Vec3};
 

@@ -27,7 +27,7 @@ pub const DEFAULT_TWEEN_SAMPLES: usize = 50;
 /// Most control points a curve may have, as given or once made compatible with the other.
 pub const MAX_TWEEN_CONTROL: usize = 50_000;
 /// Most control (or fit) points written over all the tweens of one command.
-const MAX_TWEEN_OUTPUT: usize = 2_000_000;
+pub const MAX_TWEEN_OUTPUT: usize = 2_000_000;
 /// Points compared along two closed curves to find the best seam.
 const SEAM_SAMPLES: usize = 64;
 /// Most vertices of two closed polylines compared in every rotation (the work grows with the
