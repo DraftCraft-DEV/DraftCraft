@@ -10,7 +10,7 @@
 //! until a chunk sets them. Lines, polylines, circles and arcs keep their place in space; shells
 //! and meshes become polyface meshes, so a 3D view shades them.
 //!
-//! Ported from CADCraft (storytold/cadcraft@6db635aa, `crates/doc/src/entity/proxy.rs`,
+//! Ported from storytold/cadcraft@6db635aa ( `crates/doc/src/entity/proxy.rs`,
 //! MIT OR Apache-2.0; see `NOTICE` and `ATTRIBUTION.md`, "Ported code") and changed for
 //! DraftCraft: points stay in 3D (circles and arcs off the XY plane become 3D polylines rather
 //! than being flattened), shells and meshes are read, with their edge and face visibility, and
