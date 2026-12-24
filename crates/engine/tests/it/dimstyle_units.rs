@@ -62,7 +62,8 @@ fn a_style_change_redraws_dimensions_read_from_a_file() {
     s.execute("dimstyle", &json!({ "name": "Standard", "DIMLUNIT": 5, "DIMPOST": "<>\"" })).unwrap();
     assert!(dimension(&s, h).block.is_none(), "the dimension is redrawn from its style");
     assert_eq!(text(&s, h), "10 7/16\"");
-    assert_eq!(saved_texts(&s), ["10 7/16\""]);
+    // The saved block keeps the stacked fraction.
+    assert_eq!(saved_texts(&s), ["10\\S7/16;\""]);
     // And back to decimal.
     s.execute("dimstyle", &json!({ "name": "Standard", "DIMLUNIT": 2 })).unwrap();
     assert_eq!(text(&s, h), "10.4375\"");
