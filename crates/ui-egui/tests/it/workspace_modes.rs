@@ -212,7 +212,10 @@ fn every_menu_item_is_a_real_command() {
                 // File ▸ Open Recent's items, and Tools ▸ Workspaces' workspaces, numbered.
                 let workspace = id.strip_prefix(workspaces::MENU_ITEM).is_some_and(|n| n.parse::<usize>().is_ok());
                 assert!(
-                    id.starts_with("ui.recent.") || workspace || draftcraft_engine::find_command(id).is_some() || draftcraft_ui_egui::menus::is_ui_command(id),
+                    id.starts_with("ui.recent.")
+                        || workspace
+                        || draftcraft_engine::find_command(id).is_some()
+                        || draftcraft_ui_egui::menus::is_ui_command(id),
                     "{id}"
                 );
             }
