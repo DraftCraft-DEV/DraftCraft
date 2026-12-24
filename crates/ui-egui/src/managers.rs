@@ -505,7 +505,7 @@ fn dimstyle_preview(
     ui: &mut egui::Ui,
     d: &draftcraft_doc::Drawing,
     st: &draftcraft_doc::DimStyle,
-    drawing: draftcraft_doc::dimunits::LengthUnit,
+    drawing: draftcraft_doc::dimunits::DrawingUnit,
     height: f32,
 ) {
     dimpreview::show(ui, d, st, drawing, height);
@@ -539,7 +539,7 @@ fn dim_style(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
         linetypes: std::iter::once("ByLayer".to_string()).chain(d.linetypes.iter().map(|l| l.name.clone())).collect(),
         text_styles: d.text_styles.iter().map(|s| s.name.clone()).collect(),
         fixed_heights: d.text_styles.iter().filter(|s| s.height > 0.0).map(|s| (s.name.clone(), s.height)).collect(),
-        drawing: draftcraft_doc::dimunits::LengthUnit::of_drawing(d.header.i64("INSUNITS", 0), d.header.i64("MEASUREMENT", 0) == 1),
+        drawing: draftcraft_doc::dimunits::DrawingUnit::of_header(d.header.i64("INSUNITS", 0), d.header.i64("MEASUREMENT", 0) == 1),
     };
     // The selected dimensions, which "Apply to Selected Dimensions" gives the style.
     let picked: Vec<String> = app
@@ -645,8 +645,18 @@ fn dim_style(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
                 // edited on a copy, and what changed goes to the style.
                 0..dimtabs::EDIT_TABS => {
                     let mut w = cur.clone();
-                    egui::ScrollArea::vertical().id_salt(("dimstyle", "tab")).max_height(300.0).auto_shrink([false, true]).show(right, |ui| {
-                        dimtabs::tab(ui, tab, &mut w, "dimstyle", &lists);
+                    right.scope(|ui| {
+                        // A tab longer than the box (Primary Units) shows that it scrolls: a solid
+                        // bar, drawn whether or not the pointer is over it.
+                        ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
+                        egui::ScrollArea::vertical()
+                            .id_salt(("dimstyle", "tab"))
+                            .max_height(360.0)
+                            .auto_shrink([false, true])
+                            .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible)
+                            .show(ui, |ui| {
+                                dimtabs::tab(ui, tab, &mut w, "dimstyle", &lists);
+                            });
                     });
                     right.separator();
                     dimstyle_preview(right, d, &w, lists.drawing, 120.0);
@@ -746,8 +756,16 @@ fn dim_style(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
             });
             ui.separator();
             if ed.tab < dimtabs::EDIT_TABS {
-                egui::ScrollArea::vertical().id_salt(("dimstyle_edit", "tab")).max_height(340.0).auto_shrink([false, true]).show(ui, |ui| {
-                    dimtabs::tab(ui, ed.tab, &mut ed.working, "dimstyle_edit", &lists);
+                ui.scope(|ui| {
+                    ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
+                    egui::ScrollArea::vertical()
+                        .id_salt(("dimstyle_edit", "tab"))
+                        .max_height(400.0)
+                        .auto_shrink([false, true])
+                        .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible)
+                        .show(ui, |ui| {
+                            dimtabs::tab(ui, ed.tab, &mut ed.working, "dimstyle_edit", &lists);
+                        });
                 });
                 ui.separator();
                 dimstyle_preview(ui, d, &ed.working, lists.drawing, 130.0);

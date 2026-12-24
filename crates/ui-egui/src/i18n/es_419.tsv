@@ -2254,8 +2254,8 @@
 	Over extension line 2	Sobre la línea de extensión 2
 	Text horizontal position (DIMJUST)	Posición horizontal del texto (DIMJUST)
 	Always horizontal	Siempre horizontal
-	Aligned with dimension line	Alineado con la línea de cota
-	ISO standard	Norma ISO
+	Along the dimension line	A lo largo de la línea de cota
+	ISO (aligned inside, horizontal outside)	ISO (alineado adentro, horizontal afuera)
 	Text alignment (DIMTIH, DIMTOH)	Alineación del texto (DIMTIH, DIMTOH)
 	Move the dimension line with the text	Mover la línea de cota con el texto
 	Add a leader to the text	Agregar una directriz al texto
@@ -2271,8 +2271,8 @@
 	Value (DIMTP)	Valor (DIMTP)
 	Tolerance zero suppression (DIMTZIN)	Supresión de ceros de tolerancia (DIMTZIN)
 	Object snap options	Opciones de referencia a objetos
-	Ignore hatch objects	Ignorar los sombreados
-	Ignore dimension extension lines	Ignorar las líneas de extensión de las cotas
+	Snaps skip hatches	Las referencias omiten los sombreados
+	Snaps skip dimension extension lines	Las referencias omiten las líneas de extensión de las cotas
 	An extension line starts a small gap away from the point it measures, so a snap to its end lands beside the geometry.	Una línea de extensión empieza a una pequeña distancia del punto que mide, así que una referencia a su extremo queda al lado de la geometría.
 	Windows	Windows
 	Horizontal stack	Apilado horizontal
@@ -2312,3 +2312,12 @@
 	Align top	Alinear arriba
 	Not shown: these units end in their own inch or foot mark.	No se muestra: estas unidades ya terminan en su propia marca de pulgada o pie.
 	Search	Buscar
+	Upper value (DIMTP)	Valor superior (DIMTP)
+	Lower value (DIMTM)	Valor inferior (DIMTM)
+	Zero suppression (DIMZIN)	Supresión de ceros (DIMZIN)
+	Text style (DIMTXSTY)	Estilo de texto (DIMTXSTY)
+	Text vertical placement (DIMTAD)	Posición vertical del texto (DIMTAD)
+	Justification (DIMTOLJ)	Justificación (DIMTOLJ)
+	Alt zero suppression (DIMALTZ)	Supresión de ceros de unidades alternativas (DIMALTZ)
+	No drawing units set (INSUNITS 0): presets do not convert lengths.	Sin unidades de dibujo (INSUNITS 0): los ajustes predefinidos no convierten las longitudes.
+	Converts drawing {from} to {to} (DIMLFAC × {factor}).	Convierte {from} del dibujo a {to} (DIMLFAC × {factor}).

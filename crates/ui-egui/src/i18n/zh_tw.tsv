@@ -2215,8 +2215,8 @@ menu	CAD Standards	CAD 標準
 	Over extension line 2	尺寸界線 2 上方
 	Text horizontal position (DIMJUST)	文字水平位置 (DIMJUST)
 	Always horizontal	一律水平
-	Aligned with dimension line	與標註線對齊
-	ISO standard	ISO 標準
+	Along the dimension line	沿標註線
+	ISO (aligned inside, horizontal outside)	ISO（內部對齊，外部水平）
 	Text alignment (DIMTIH, DIMTOH)	文字對齊 (DIMTIH, DIMTOH)
 	Move the dimension line with the text	標註線隨文字移動
 	Add a leader to the text	為文字加上引線
@@ -2232,8 +2232,8 @@ menu	CAD Standards	CAD 標準
 	Value (DIMTP)	值 (DIMTP)
 	Tolerance zero suppression (DIMTZIN)	公差消零 (DIMTZIN)
 	Object snap options	物件鎖點選項
-	Ignore hatch objects	忽略填充線物件
-	Ignore dimension extension lines	忽略標註的尺寸界線
+	Snaps skip hatches	鎖點時略過填充線
+	Snaps skip dimension extension lines	鎖點時略過標註的尺寸界線
 	An extension line starts a small gap away from the point it measures, so a snap to its end lands beside the geometry.	尺寸界線的起點與所量測的點之間有一小段間隙，因此鎖點到其端點會落在幾何圖形旁邊。
 	Windows	Windows
 	Horizontal stack	水平堆疊
@@ -2273,3 +2273,12 @@ menu	CAD Standards	CAD 標準
 	Align top	頂端對齊
 	Not shown: these units end in their own inch or foot mark.	不顯示：這些單位本身已帶有英吋或英呎符號。
 	Search	搜尋
+	Upper value (DIMTP)	上偏差值 (DIMTP)
+	Lower value (DIMTM)	下偏差值 (DIMTM)
+	Zero suppression (DIMZIN)	消零 (DIMZIN)
+	Text style (DIMTXSTY)	文字樣式 (DIMTXSTY)
+	Text vertical placement (DIMTAD)	文字垂直位置 (DIMTAD)
+	Justification (DIMTOLJ)	對正 (DIMTOLJ)
+	Alt zero suppression (DIMALTZ)	替代單位消零 (DIMALTZ)
+	No drawing units set (INSUNITS 0): presets do not convert lengths.	圖面未設定單位 (INSUNITS 0)：預設不換算長度。
+	Converts drawing {from} to {to} (DIMLFAC × {factor}).	將圖面的 {from} 換算為 {to} (DIMLFAC × {factor})。

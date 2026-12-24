@@ -90,13 +90,11 @@ pub(super) fn format_rows(
     if let Some(v) = menu_row(ui, "Unit format", &name_of(&FORMATS, format), &formats) {
         send("unitFormat", json!(v));
     }
-    // Precision reads in the format the dimensions share (the first one's when they differ).
+    // Precision reads in the format the dimensions share (the first one's when they differ, so a
+    // DIMDEC they share shows in it rather than as varying).
     let shown_format = format.or_else(|| sts.first().map(|s| s.linear_unit)).unwrap_or(2);
     let decimals = common(&sts, |s| s.decimals);
-    let shown = match (format, decimals) {
-        (Some(f), Some(n)) => du::linear_precision_label(f, n),
-        _ => varies(),
-    };
+    let shown = decimals.map_or_else(varies, |n| du::linear_precision_label(shown_format, n));
     let precisions: Vec<(String, u8)> = (0..=8).map(|n| (du::linear_precision_label(shown_format, n), n)).collect();
     if let Some(n) = menu_row(ui, "Precision", &shown, &precisions) {
         send("precision", json!(n));

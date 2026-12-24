@@ -2020,8 +2020,8 @@
 	Over extension line 2	Над выносной линией 2
 	Text horizontal position (DIMJUST)	Положение текста по горизонтали (DIMJUST)
 	Always horizontal	Всегда горизонтально
-	Aligned with dimension line	Вдоль размерной линии
-	ISO standard	Стандарт ISO
+	Along the dimension line	Вдоль размерной линии
+	ISO (aligned inside, horizontal outside)	ISO (вдоль линии внутри, горизонтально снаружи)
 	Text alignment (DIMTIH, DIMTOH)	Выравнивание текста (DIMTIH, DIMTOH)
 	Move the dimension line with the text	Перемещать размерную линию вместе с текстом
 	Add a leader to the text	Добавлять выноску к тексту
@@ -2037,8 +2037,8 @@
 	Value (DIMTP)	Значение (DIMTP)
 	Tolerance zero suppression (DIMTZIN)	Подавление нулей допуска (DIMTZIN)
 	Object snap options	Параметры объектной привязки
-	Ignore hatch objects	Игнорировать штриховку
-	Ignore dimension extension lines	Игнорировать выносные линии размеров
+	Snaps skip hatches	Привязки пропускают штриховку
+	Snaps skip dimension extension lines	Привязки пропускают выносные линии размеров
 	An extension line starts a small gap away from the point it measures, so a snap to its end lands beside the geometry.	Выносная линия начинается с небольшим отступом от измеряемой точки, поэтому привязка к её концу попадает рядом с геометрией.
 	Scientific	Научные
 	Decimal	Десятичные
@@ -2082,3 +2082,12 @@
 	Align top	По верхнему краю
 	Not shown: these units end in their own inch or foot mark.	Не отображается: эти единицы уже заканчиваются своим знаком дюйма или фута.
 	Search	Поиск
+	Upper value (DIMTP)	Верхнее значение (DIMTP)
+	Lower value (DIMTM)	Нижнее значение (DIMTM)
+	Zero suppression (DIMZIN)	Подавление нулей (DIMZIN)
+	Text style (DIMTXSTY)	Текстовый стиль (DIMTXSTY)
+	Text vertical placement (DIMTAD)	Вертикальное положение текста (DIMTAD)
+	Justification (DIMTOLJ)	Выравнивание (DIMTOLJ)
+	Alt zero suppression (DIMALTZ)	Подавление нулей альтернативных единиц (DIMALTZ)
+	No drawing units set (INSUNITS 0): presets do not convert lengths.	Единицы чертежа не заданы (INSUNITS 0): готовые наборы не пересчитывают длины.
+	Converts drawing {from} to {to} (DIMLFAC × {factor}).	Пересчитывает единицы чертежа «{from}» в «{to}» (DIMLFAC × {factor}).

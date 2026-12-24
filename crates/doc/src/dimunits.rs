@@ -34,12 +34,6 @@ impl LengthUnit {
         })
     }
 
-    /// A drawing's length unit: its INSUNITS, else inches in an imperial drawing and
-    /// millimeters in a metric one (MEASUREMENT 1).
-    pub fn of_drawing(insunits: i64, metric: bool) -> LengthUnit {
-        LengthUnit::of_insunits(insunits).unwrap_or(if metric { LengthUnit::Millimeter } else { LengthUnit::Inch })
-    }
-
     fn meters(self) -> f64 {
         match self {
             LengthUnit::Inch => 0.0254,
@@ -64,6 +58,33 @@ impl LengthUnit {
             LengthUnit::Centimeter => "Centimeters",
             LengthUnit::Meter => "Meters",
         }
+    }
+}
+
+/// A drawing's length unit as dimensions see it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct DrawingUnit {
+    /// The unit INSUNITS names, else inches in an imperial drawing and millimeters in a metric
+    /// one (MEASUREMENT 1).
+    pub unit: LengthUnit,
+    /// Whether INSUNITS names it. A unitless drawing (INSUNITS 0, common in DXF files) is in
+    /// whatever unit its author drew in, so units presets never convert from it.
+    pub known: bool,
+}
+
+impl DrawingUnit {
+    /// The drawing unit of a header with INSUNITS `insunits` and MEASUREMENT 1 (`metric`).
+    pub fn of_header(insunits: i64, metric: bool) -> DrawingUnit {
+        match LengthUnit::of_insunits(insunits) {
+            Some(unit) => DrawingUnit { unit, known: true },
+            None => DrawingUnit { unit: if metric { LengthUnit::Millimeter } else { LengthUnit::Inch }, known: false },
+        }
+    }
+}
+
+impl From<LengthUnit> for DrawingUnit {
+    fn from(unit: LengthUnit) -> DrawingUnit {
+        DrawingUnit { unit, known: true }
     }
 }
 
@@ -229,8 +250,10 @@ fn same_factor(a: f64, b: f64) -> bool {
 
 /// The unit a style's measurements read in, in a drawing whose length unit is `drawing`:
 /// inches for the feet-and-inch formats, the unit its mark names, else the unit its scale
-/// factor converts the drawing's units into (the drawing's own when it is 1).
-pub fn reads_in(st: &DimStyle, drawing: LengthUnit) -> LengthUnit {
+/// factor converts the drawing's units into (the drawing's own when it is 1; in a unitless
+/// drawing, the unit MEASUREMENT suggests).
+pub fn reads_in(st: &DimStyle, drawing: impl Into<DrawingUnit>) -> LengthUnit {
+    let drawing = drawing.into().unit;
     if format_marks_units(st.linear_unit) {
         return LengthUnit::Inch;
     }
@@ -241,14 +264,22 @@ pub fn reads_in(st: &DimStyle, drawing: LengthUnit) -> LengthUnit {
 }
 
 impl UnitsPreset {
-    /// DIMLFAC for this preset in a drawing whose length unit is `drawing`.
-    pub fn linear_factor(&self, drawing: LengthUnit) -> f64 {
-        self.from.unwrap_or(drawing).factor_to(self.reads)
+    /// DIMLFAC for this preset in a drawing whose length unit is `drawing`: what turns the
+    /// drawing's unit into the one the preset reads in, and 1 (no conversion) in a unitless
+    /// drawing unless the preset names the unit it converts from.
+    pub fn linear_factor(&self, drawing: impl Into<DrawingUnit>) -> f64 {
+        let drawing = drawing.into();
+        match self.from {
+            Some(from) => from.factor_to(self.reads),
+            None if drawing.known => drawing.unit.factor_to(self.reads),
+            None => 1.0,
+        }
     }
 
     /// Give `st` this preset's primary units. Text around the measurement other than its unit
     /// mark is kept.
-    pub fn apply(&self, st: &mut DimStyle, drawing: LengthUnit) {
+    pub fn apply(&self, st: &mut DimStyle, drawing: impl Into<DrawingUnit>) {
+        let drawing = drawing.into();
         st.linear_unit = self.unit;
         st.decimals = self.decimals;
         st.fraction_format = 0;
@@ -258,7 +289,8 @@ impl UnitsPreset {
     }
 
     /// Whether `st`'s primary units are this preset's.
-    pub fn matches(&self, st: &DimStyle, drawing: LengthUnit) -> bool {
+    pub fn matches(&self, st: &DimStyle, drawing: impl Into<DrawingUnit>) -> bool {
+        let drawing = drawing.into();
         st.linear_unit == self.unit
             && st.decimals == self.decimals
             && (st.fraction_format == 0 || !matches!(self.unit, 4 | 5))
@@ -269,7 +301,8 @@ impl UnitsPreset {
 
     /// Give `st` this preset's alternate units (and turn them on). The multiplier converts what
     /// the primary units read in into this preset's unit.
-    pub fn apply_alt(&self, st: &mut DimStyle, drawing: LengthUnit) {
+    pub fn apply_alt(&self, st: &mut DimStyle, drawing: impl Into<DrawingUnit>) {
+        let drawing = drawing.into();
         st.alt = true;
         st.alt_unit = self.unit;
         st.alt_decimals = self.decimals;
@@ -279,7 +312,8 @@ impl UnitsPreset {
     }
 
     /// Whether `st`'s alternate units are this preset's.
-    pub fn matches_alt(&self, st: &DimStyle, drawing: LengthUnit) -> bool {
+    pub fn matches_alt(&self, st: &DimStyle, drawing: impl Into<DrawingUnit>) -> bool {
+        let drawing = drawing.into();
         st.alt_unit == self.unit
             && st.alt_decimals == self.decimals
             && st.alt_zero_suppression == self.zeros
@@ -289,14 +323,20 @@ impl UnitsPreset {
 }
 
 /// The unit a style's scale factor turns the drawing's units into, if it is one of
-/// [`LengthUnit::ALL`]: inches for DIMLFAC 25.4⁻¹ in a millimeter drawing.
-pub fn scaled_unit(st: &DimStyle, drawing: LengthUnit) -> Option<LengthUnit> {
+/// [`LengthUnit::ALL`]: inches for DIMLFAC 25.4⁻¹ in a millimeter drawing. None in a unitless drawing,
+/// whose unit is not known.
+pub fn scaled_unit(st: &DimStyle, drawing: impl Into<DrawingUnit>) -> Option<LengthUnit> {
+    let drawing = drawing.into();
+    if !drawing.known {
+        return None;
+    }
+    let drawing = drawing.unit;
     LengthUnit::ALL.into_iter().find(|u| same_factor(drawing.factor_to(*u), st.linear_factor))
 }
 
 /// The unit a style's alternate-units multiplier (DIMALTF) turns what its primary units read in
 /// ([`reads_in`]) into, if it is one of [`LengthUnit::ALL`].
-pub fn alt_scaled_unit(st: &DimStyle, drawing: LengthUnit) -> Option<LengthUnit> {
+pub fn alt_scaled_unit(st: &DimStyle, drawing: impl Into<DrawingUnit>) -> Option<LengthUnit> {
     let from = reads_in(st, drawing);
     LengthUnit::ALL.into_iter().find(|u| same_factor(from.factor_to(*u), st.alt_factor))
 }
@@ -360,8 +400,8 @@ impl TextAlignment {
     pub fn name(self) -> &'static str {
         match self {
             TextAlignment::Horizontal => "Always horizontal",
-            TextAlignment::Aligned => "Aligned with dimension line",
-            TextAlignment::Iso => "ISO standard",
+            TextAlignment::Aligned => "Along the dimension line",
+            TextAlignment::Iso => "ISO (aligned inside, horizontal outside)",
         }
     }
 
@@ -387,12 +427,14 @@ impl TextAlignment {
 }
 
 /// The primary preset `st` matches, if any.
-pub fn matching_preset(st: &DimStyle, drawing: LengthUnit) -> Option<&'static UnitsPreset> {
+pub fn matching_preset(st: &DimStyle, drawing: impl Into<DrawingUnit>) -> Option<&'static UnitsPreset> {
+    let drawing = drawing.into();
     PRESETS.iter().find(|p| p.matches(st, drawing))
 }
 
 /// The alternate-units preset `st` matches, if any.
-pub fn matching_alt_preset(st: &DimStyle, drawing: LengthUnit) -> Option<&'static UnitsPreset> {
+pub fn matching_alt_preset(st: &DimStyle, drawing: impl Into<DrawingUnit>) -> Option<&'static UnitsPreset> {
+    let drawing = drawing.into();
     ALT_PRESETS.iter().find(|p| p.matches_alt(st, drawing))
 }
 
@@ -511,9 +553,9 @@ mod tests {
         assert!((LengthUnit::Millimeter.factor_to(LengthUnit::Inch) - 1.0 / 25.4).abs() < 1e-12);
         assert!((LengthUnit::Inch.factor_to(LengthUnit::Millimeter) - 25.4).abs() < 1e-12);
         assert!((LengthUnit::Foot.factor_to(LengthUnit::Inch) - 12.0).abs() < 1e-12);
-        assert_eq!(LengthUnit::of_drawing(0, true), LengthUnit::Millimeter);
-        assert_eq!(LengthUnit::of_drawing(0, false), LengthUnit::Inch);
-        assert_eq!(LengthUnit::of_drawing(5, false), LengthUnit::Centimeter);
+        assert_eq!(DrawingUnit::of_header(0, true), DrawingUnit { unit: LengthUnit::Millimeter, known: false });
+        assert_eq!(DrawingUnit::of_header(0, false), DrawingUnit { unit: LengthUnit::Inch, known: false });
+        assert_eq!(DrawingUnit::of_header(5, false), LengthUnit::Centimeter.into());
     }
 
     #[test]
@@ -558,6 +600,25 @@ mod tests {
                 assert!(st.alt && p.matches_alt(&st, drawing), "alternate {} in {drawing:?}", p.id);
             }
         }
+    }
+
+    #[test]
+    fn a_unitless_drawing_is_never_converted() {
+        // INSUNITS 0: the drawing's numbers may be millimeters even in an imperial template.
+        for metric in [false, true] {
+            let drawing = DrawingUnit::of_header(0, metric);
+            for p in PRESETS {
+                let mut st = DimStyle::default();
+                p.apply(&mut st, drawing);
+                let want = p.from.map_or(1.0, |f| f.factor_to(p.reads));
+                assert!((st.linear_factor - want).abs() < 1e-12, "{} (metric {metric}): {}", p.id, st.linear_factor);
+                assert!(p.matches(&st, drawing), "{} is recognised", p.id);
+            }
+            assert_eq!(scaled_unit(&DimStyle::default(), drawing), None, "the unit is not known");
+        }
+        let mut st = DimStyle::default();
+        preset_by_id("millimeters").unwrap().apply(&mut st, DrawingUnit::of_header(0, false));
+        assert_eq!((st.linear_factor, st.post.as_str()), (1.0, "<> mm"));
     }
 
     #[test]

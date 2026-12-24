@@ -1091,7 +1091,7 @@ fn run_dimstyle(s: &mut Session, p: &Value) -> Result<Value> {
     let units_preset = preset("unitsPreset", draftcraft_doc::dimunits::preset_by_id)?;
     let alt_preset = preset("altUnitsPreset", draftcraft_doc::dimunits::alt_preset_by_id)?;
     let d = s.doc_mut()?;
-    let drawing_unit = draftcraft_doc::dimunits::LengthUnit::of_drawing(d.header.i64("INSUNITS", 0), d.header.i64("MEASUREMENT", 0) == 1);
+    let drawing_unit = draftcraft_doc::dimunits::DrawingUnit::of_header(d.header.i64("INSUNITS", 0), d.header.i64("MEASUREMENT", 0) == 1);
     let base = d.dim_style(&d.header.str("DIMSTYLE", "Standard")).cloned().unwrap_or_default();
     let idx = match d.dim_styles.iter().position(|t| t.name.eq_ignore_ascii_case(&name)) {
         Some(i) => i,

@@ -24,8 +24,8 @@ pub(super) struct Lists {
     pub text_styles: Vec<String>,
     /// The text styles with a fixed height (which draws dimension text instead of DIMTXT).
     pub fixed_heights: Vec<(String, f64)>,
-    /// The drawing's length unit, which units presets convert from.
-    pub drawing: draftcraft_doc::dimunits::LengthUnit,
+    /// The drawing's length unit, which units presets convert from when INSUNITS names it.
+    pub drawing: draftcraft_doc::dimunits::DrawingUnit,
 }
 
 /// Draw tab `tab` (0 to 6) editing `st`. `salt` keeps the manager's fields apart from a
@@ -235,7 +235,7 @@ fn text(ui: &mut egui::Ui, st: &mut DimStyle, salt: &str, lists: &Lists) {
         color(ui, "Text fill color (DIMTFILLCLR)", &mut st.text_fill_color);
     }
     format::text_style(ui, st, salt, lists);
-    choice(ui, (salt, "tad"), "Text vertical placement (DIMTAD)", &mut st.text_above, TEXT_PLACEMENTS);
+    choice(ui, (salt, "tad"), crate::tl!("Text vertical placement (DIMTAD)"), &mut st.text_above, TEXT_PLACEMENTS);
     format::text_placement(ui, st, salt);
 }
 
@@ -302,14 +302,14 @@ fn units(ui: &mut egui::Ui, st: &mut DimStyle, salt: &str, lists: &Lists) {
     }
     num(ui, salt, "round", "Rounding (DIMRND)", &mut st.round, true);
     num(ui, salt, "linearFactor", "Scale factor (DIMLFAC)", &mut st.linear_factor, true);
-    zeros(ui, "Zero suppression (DIMZIN)", &mut st.zero_suppression, zero_boxes(unit));
+    zeros(ui, crate::tl!("Zero suppression (DIMZIN)"), &mut st.zero_suppression, zero_boxes(unit));
     ui.label("Decimal separator (DIMDSEP)");
     if let Some(t) = expr_field(ui, ui.make_persistent_id((salt, "dsep", &st.name)), &st.decimal_separator, None) {
         st.decimal_separator = t;
     }
     ui.end_row();
     ui.label(crate::i18n::t("Sample"));
-    let sample = with_post(draftcraft_render::unit_post(&st.post, unit), &draftcraft_render::format_linear_value(SAMPLE, st));
+    let sample = with_post(&draftcraft_render::unit_post(&st.post, unit), &draftcraft_render::format_linear_value(SAMPLE, st));
     ui.label(egui::RichText::new(sample).monospace().strong());
     ui.end_row();
     format::angular(ui, st, salt);
@@ -341,7 +341,7 @@ fn alternate(ui: &mut egui::Ui, st: &mut DimStyle, salt: &str, lists: &Lists) {
         st.alt_post = draftcraft_doc::dimunits::without_doubled_marks(draftcraft_doc::dimunits::linear_format_of_alt(st.alt_unit), &st.alt_post);
     }
     format::alternate(ui, st, salt, lists.drawing);
-    zeros(ui, "Alt zero suppression (DIMALTZ)", &mut st.alt_zero_suppression, alt_zero_boxes(st.alt_unit));
+    zeros(ui, crate::tl!("Alt zero suppression (DIMALTZ)"), &mut st.alt_zero_suppression, alt_zero_boxes(st.alt_unit));
 }
 
 fn tolerances(ui: &mut egui::Ui, st: &mut DimStyle, salt: &str) {
@@ -350,8 +350,14 @@ fn tolerances(ui: &mut egui::Ui, st: &mut DimStyle, salt: &str) {
         return;
     }
     num(ui, salt, "tolScale", "Text scale (DIMTFAC)", &mut st.tol_scale, true);
-    zeros(ui, "Tolerance zero suppression (DIMTZIN)", &mut st.tol_zero_suppression, zero_boxes(st.linear_unit));
-    choice(ui, (salt, "tolj"), "Justification (DIMTOLJ)", &mut st.tol_just, &[("Align bottom", 0), ("Align middle", 1), ("Align top", 2)]);
+    zeros(ui, crate::tl!("Tolerance zero suppression (DIMTZIN)"), &mut st.tol_zero_suppression, zero_boxes(st.linear_unit));
+    choice(
+        ui,
+        (salt, "tolj"),
+        crate::tl!("Justification (DIMTOLJ)"),
+        &mut st.tol_just,
+        &[("Align bottom", 0), ("Align middle", 1), ("Align top", 2)],
+    );
 }
 
 #[cfg(test)]

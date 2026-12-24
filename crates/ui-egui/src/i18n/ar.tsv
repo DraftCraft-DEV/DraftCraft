@@ -2070,8 +2070,8 @@ menu	View	عرض
 	Over extension line 2	فوق خط الإسناد 2
 	Text horizontal position (DIMJUST)	الموضع الأفقي للنص (DIMJUST)
 	Always horizontal	أفقي دائمًا
-	Aligned with dimension line	محاذٍ لخط التأشير
-	ISO standard	معيار ISO
+	Along the dimension line	على طول خط البعد
+	ISO (aligned inside, horizontal outside)	ISO (موازٍ في الداخل، أفقي في الخارج)
 	Text alignment (DIMTIH, DIMTOH)	محاذاة النص (DIMTIH, DIMTOH)
 	Move the dimension line with the text	نقل خط التأشير مع النص
 	Add a leader to the text	إضافة خط إشارة إلى النص
@@ -2087,8 +2087,8 @@ menu	View	عرض
 	Value (DIMTP)	القيمة (DIMTP)
 	Tolerance zero suppression (DIMTZIN)	إخفاء أصفار التفاوت (DIMTZIN)
 	Object snap options	خيارات التقاط الكائن
-	Ignore hatch objects	تجاهل كائنات التهشير
-	Ignore dimension extension lines	تجاهل خطوط الإسناد في الأبعاد
+	Snaps skip hatches	الالتقاط يتخطى التهشير
+	Snaps skip dimension extension lines	الالتقاط يتخطى خطوط الإسناد في الأبعاد
 	An extension line starts a small gap away from the point it measures, so a snap to its end lands beside the geometry.	يبدأ خط الإسناد على مسافة صغيرة من النقطة التي يقيسها، لذا يقع الالتقاط عند طرفه بجانب الشكل الهندسي.
 	Scientific	علمي
 	Decimal	عشري
@@ -2132,3 +2132,12 @@ menu	View	عرض
 	Align top	محاذاة للأعلى
 	Not shown: these units end in their own inch or foot mark.	لا تظهر: هذه الوحدات تنتهي بعلامة البوصة أو القدم الخاصة بها.
 	Search	بحث
+	Upper value (DIMTP)	القيمة العليا (DIMTP)
+	Lower value (DIMTM)	القيمة الدنيا (DIMTM)
+	Zero suppression (DIMZIN)	إخفاء الأصفار (DIMZIN)
+	Text style (DIMTXSTY)	نمط النص (DIMTXSTY)
+	Text vertical placement (DIMTAD)	الموضع الرأسي للنص (DIMTAD)
+	Justification (DIMTOLJ)	المحاذاة (DIMTOLJ)
+	Alt zero suppression (DIMALTZ)	إخفاء أصفار الوحدات البديلة (DIMALTZ)
+	No drawing units set (INSUNITS 0): presets do not convert lengths.	لا وحدات محددة للرسم (INSUNITS 0): الإعدادات الجاهزة لا تحوّل الأطوال.
+	Converts drawing {from} to {to} (DIMLFAC × {factor}).	يحوّل {from} الرسم إلى {to} (DIMLFAC × {factor}).

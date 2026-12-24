@@ -2254,8 +2254,8 @@
 	Over extension line 2	מעל קו הארכה 2
 	Text horizontal position (DIMJUST)	מיקום אופקי של הטקסט (DIMJUST)
 	Always horizontal	תמיד אופקי
-	Aligned with dimension line	מיושר לקו המידה
-	ISO standard	תקן ISO
+	Along the dimension line	לאורך קו המידה
+	ISO (aligned inside, horizontal outside)	ISO (מיושר בפנים, אופקי בחוץ)
 	Text alignment (DIMTIH, DIMTOH)	יישור טקסט (DIMTIH, DIMTOH)
 	Move the dimension line with the text	הזז את קו המידה עם הטקסט
 	Add a leader to the text	הוסף קו מוביל לטקסט
@@ -2271,8 +2271,8 @@
 	Value (DIMTP)	ערך (DIMTP)
 	Tolerance zero suppression (DIMTZIN)	השמטת אפסים בסבולת (DIMTZIN)
 	Object snap options	אפשרויות הצמדה לאובייקט
-	Ignore hatch objects	התעלם מאובייקטי קווקוו
-	Ignore dimension extension lines	התעלם מקווי הארכה של מידות
+	Snaps skip hatches	הצמדות מדלגות על קווקוו
+	Snaps skip dimension extension lines	הצמדות מדלגות על קווי הארכה של מידות
 	An extension line starts a small gap away from the point it measures, so a snap to its end lands beside the geometry.	קו הארכה מתחיל במרחק קטן מהנקודה שהוא מודד, ולכן הצמדה לקצהו נופלת לצד הגיאומטריה.
 	Windows	Windows
 	Horizontal stack	מוערם אופקית
@@ -2312,3 +2312,12 @@
 	Align top	יישור לראש
 	Not shown: these units end in their own inch or foot mark.	לא מוצג: יחידות אלה מסתיימות כבר בסימן האינץ' או הרגל שלהן.
 	Search	חיפוש
+	Upper value (DIMTP)	ערך עליון (DIMTP)
+	Lower value (DIMTM)	ערך תחתון (DIMTM)
+	Zero suppression (DIMZIN)	השמטת אפסים (DIMZIN)
+	Text style (DIMTXSTY)	סגנון טקסט (DIMTXSTY)
+	Text vertical placement (DIMTAD)	מיקום אנכי של הטקסט (DIMTAD)
+	Justification (DIMTOLJ)	יישור (DIMTOLJ)
+	Alt zero suppression (DIMALTZ)	השמטת אפסים ביחידות חלופיות (DIMALTZ)
+	No drawing units set (INSUNITS 0): presets do not convert lengths.	לא הוגדרו יחידות שרטוט (INSUNITS 0): ההגדרות המוכנות לא ממירות אורכים.
+	Converts drawing {from} to {to} (DIMLFAC × {factor}).	ממיר {from} של השרטוט ל-{to} (DIMLFAC × {factor}).

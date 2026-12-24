@@ -145,6 +145,7 @@ pub fn reset(s: &mut Session) {
     st.dynpi_absolute = d.dynpi_absolute;
     st.osnaphatch = d.osnaphatch;
     st.osnap_dim_ext = d.osnap_dim_ext;
+    st.osoptions_neg_z = d.osoptions_neg_z;
     st.lwdisplay = d.lwdisplay;
     st.qpmode = d.qpmode;
     st.pickbox = d.pickbox;

@@ -759,7 +759,7 @@ impl Sink<'_> {
     /// (Endpoint on their ends); Node on its definition points and its text's middle.
     ///
     /// Extension lines give no snap points unless OSOPTIONS lets them ([`mode::DIM_EXT`]), as
-    /// AutoCAD's default ("Ignore dimension extension lines"): one starts DIMEXO short of the
+    /// AutoCAD's default (OSOPTIONS bit 4): one starts DIMEXO short of the
     /// point it measures, so its end would win over the corner the user is aiming at. A radius or
     /// diameter dimension's centre mark (DIMCEN) is not an extension line: it snaps.
     fn dimension(&mut self, d: &Drawing, dm: &draftcraft_doc::Dimension, budget: &mut usize, frozen: &[String]) {

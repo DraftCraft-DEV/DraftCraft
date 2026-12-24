@@ -6,7 +6,7 @@
 //! the same.
 
 use draftcraft_doc::DimStyle;
-use draftcraft_doc::dimunits::{self as du, LengthUnit, TextAlignment, ToleranceMethod, UnitsPreset};
+use draftcraft_doc::dimunits::{self as du, DrawingUnit, LengthUnit, TextAlignment, ToleranceMethod, UnitsPreset};
 
 use super::{check, choice, num};
 
@@ -31,10 +31,11 @@ fn note(ui: &mut egui::Ui, text: &str) {
 }
 
 /// What a preset shows for the sample length in a drawing in `drawing` units, as the real
-/// formatter writes it: `2'-10 7/16"`, `874.7 mm`.
-fn preset_sample(p: &UnitsPreset, st: &DimStyle, drawing: LengthUnit, alt: bool) -> String {
+/// formatter writes it: `2'-10 7/16"`, `874.7 mm`. A preset that names the unit it converts
+/// from (Architectural, from a millimeter drawing) measures the sample in that unit.
+fn preset_sample(p: &UnitsPreset, st: &DimStyle, drawing: DrawingUnit, alt: bool) -> String {
     let mut s = st.clone();
-    let measured = SAMPLE_INCHES * LengthUnit::Inch.factor_to(drawing);
+    let measured = SAMPLE_INCHES * LengthUnit::Inch.factor_to(p.from.unwrap_or(drawing.unit));
     if alt {
         p.apply_alt(&mut s, drawing);
         let fmt = DimStyle {
@@ -59,7 +60,7 @@ fn preset_sample(p: &UnitsPreset, st: &DimStyle, drawing: LengthUnit, alt: bool)
 /// "Units preset": one pick sets the format, precision, zero suppression, unit mark and scale
 /// factor (`alt`: of the alternate units, which it turns on). "Custom" while the style matches
 /// none.
-pub(super) fn preset(ui: &mut egui::Ui, st: &mut DimStyle, salt: &str, drawing: LengthUnit, alt: bool) {
+pub(super) fn preset(ui: &mut egui::Ui, st: &mut DimStyle, salt: &str, drawing: DrawingUnit, alt: bool) {
     let (presets, current) =
         if alt { (du::ALT_PRESETS, du::matching_alt_preset(st, drawing)) } else { (du::PRESETS, du::matching_preset(st, drawing)) };
     let label = |p: &UnitsPreset| format!("{}  {}", crate::i18n::t(p.name), preset_sample(p, st, drawing, alt));
@@ -67,7 +68,13 @@ pub(super) fn preset(ui: &mut egui::Ui, st: &mut DimStyle, salt: &str, drawing: 
     let mut picked = None;
     combo(ui, (salt, "preset", alt), crate::tl!("Units preset"), &shown, |ui| {
         for p in presets {
-            if ui.selectable_label(current.is_some_and(|c| c.id == p.id), label(p)).clicked() {
+            let mut entry = ui.selectable_label(current.is_some_and(|c| c.id == p.id), label(p));
+            // A primary preset that converts says so before it is picked.
+            let from = p.from.or(drawing.known.then_some(drawing.unit));
+            if let Some(text) = from.filter(|_| !alt).and_then(|from| conversion(from, p.reads, p.linear_factor(drawing))) {
+                entry = entry.on_hover_text(text);
+            }
+            if entry.clicked() {
                 picked = Some(p);
             }
         }
@@ -77,6 +84,32 @@ pub(super) fn preset(ui: &mut egui::Ui, st: &mut DimStyle, salt: &str, drawing: 
         Some(p) => p.apply(st, drawing),
         None => {}
     }
+    if alt {
+        return;
+    }
+    // Say what the scale factor does: a preset never changes it unseen.
+    if !drawing.known {
+        note(ui, crate::tl!("No drawing units set (INSUNITS 0): presets do not convert lengths."));
+    } else if let Some(text) = du::scaled_unit(st, drawing).and_then(|to| conversion(drawing.unit, to, st.linear_factor)) {
+        ui.label("");
+        ui.label(egui::RichText::new(text).small().color(crate::theme::Tokens::get().warn));
+        ui.end_row();
+    }
+}
+
+/// The note for a scale factor (DIMLFAC) that turns drawing unit `from` into `to`: "Converts
+/// drawing Inches to Millimeters (DIMLFAC × 25.4)." None when it converts nothing.
+fn conversion(from: LengthUnit, to: LengthUnit, factor: f64) -> Option<String> {
+    if from == to || !factor.is_finite() || factor <= 0.0 || (factor - 1.0).abs() < 1e-9 {
+        return None;
+    }
+    let factor = if factor < 1.0 { format!("1/{}", super::super::fmt_num(1.0 / factor)) } else { super::super::fmt_num(factor) };
+    Some(crate::tf!(
+        "Converts drawing {from} to {to} (DIMLFAC × {factor}).",
+        from = crate::i18n::t(from.name()),
+        to = crate::i18n::t(to.name()),
+        factor = factor
+    ))
 }
 
 /// The unit marks "Show units" offers: (label, the mark after the measurement).
@@ -166,10 +199,10 @@ pub(super) fn linear_precision(ui: &mut egui::Ui, id: impl egui::AsIdSalt, label
 
 /// Primary Units: the preset, then (after the existing format rows) "Show units" with its
 /// conversion, and DIMTFAC for stacked fractions.
-pub(super) fn primary_show_units(ui: &mut egui::Ui, st: &mut DimStyle, salt: &str, drawing: LengthUnit) {
+pub(super) fn primary_show_units(ui: &mut egui::Ui, st: &mut DimStyle, salt: &str, drawing: DrawingUnit) {
     let measured_in = du::scaled_unit(st, drawing);
     if let Some(u) = show_units(ui, (salt, "show_units"), &mut st.post, st.linear_unit, measured_in) {
-        st.linear_factor = drawing.factor_to(u);
+        st.linear_factor = drawing.unit.factor_to(u);
     }
 }
 
@@ -214,7 +247,7 @@ pub(super) fn angular(ui: &mut egui::Ui, st: &mut DimStyle, salt: &str) {
 
 /// Alternate Units: precision (DIMALTD) read in the alternate format, "Show units" and the
 /// prefix and suffix (DIMAPOST).
-pub(super) fn alternate(ui: &mut egui::Ui, st: &mut DimStyle, salt: &str, drawing: LengthUnit) {
+pub(super) fn alternate(ui: &mut egui::Ui, st: &mut DimStyle, salt: &str, drawing: DrawingUnit) {
     let format = du::linear_format_of_alt(st.alt_unit);
     linear_precision(ui, (salt, "altd"), crate::tl!("Precision (DIMALTD)"), &mut st.alt_decimals, format);
     let measured_in = du::alt_scaled_unit(st, drawing);
@@ -231,7 +264,7 @@ pub(super) fn alternate(ui: &mut egui::Ui, st: &mut DimStyle, salt: &str, drawin
 /// Text tab: the "..." button beside the text style, and a note when that style's fixed height
 /// draws the text instead of DIMTXT.
 pub(super) fn text_style(ui: &mut egui::Ui, st: &mut DimStyle, salt: &str, lists: &super::Lists) {
-    let caption = ui.label("Text style (DIMTXSTY)");
+    let caption = ui.label(crate::tl!("Text style (DIMTXSTY)"));
     ui.horizontal(|ui| {
         craft_ui::ComboBox::from_id_salt((salt, "txsty"))
             .selected_text(st.text_style.as_str())
@@ -306,12 +339,12 @@ pub(super) fn tolerances(ui: &mut egui::Ui, st: &mut DimStyle, salt: &str) {
     }
     let format = st.linear_unit;
     linear_precision(ui, (salt, "tdec"), crate::tl!("Precision (DIMTDEC)"), &mut st.tol_decimals, format);
-    let upper = if method == ToleranceMethod::Symmetrical { crate::tl!("Value (DIMTP)") } else { "Upper value (DIMTP)" };
+    let upper = if method == ToleranceMethod::Symmetrical { crate::tl!("Value (DIMTP)") } else { crate::tl!("Upper value (DIMTP)") };
     num(ui, salt, "tolPlus", upper, &mut st.tol_plus, true);
     if method == ToleranceMethod::Symmetrical {
         st.tol_minus = st.tol_plus;
     } else {
-        num(ui, salt, "tolMinus", "Lower value (DIMTM)", &mut st.tol_minus, true);
+        num(ui, salt, "tolMinus", crate::tl!("Lower value (DIMTM)"), &mut st.tol_minus, true);
     }
 }
 
@@ -322,15 +355,31 @@ mod tests {
     #[test]
     fn preset_samples_read_as_the_preset_shows_them() {
         let st = DimStyle::default();
-        let sample = |id: &str, drawing| du::preset_by_id(id).map(|p| preset_sample(p, &st, drawing, false));
+        let sample = |id: &str, drawing: LengthUnit| du::preset_by_id(id).map(|p| preset_sample(p, &st, drawing.into(), false));
         assert_eq!(sample("architectural", LengthUnit::Inch).as_deref(), Some("2'-10 7/16\""));
         assert_eq!(sample("architectural", LengthUnit::Millimeter).as_deref(), Some("2'-10 7/16\""), "converted from millimeters");
         assert_eq!(sample("fractional-inches", LengthUnit::Inch).as_deref(), Some("34 7/16\""));
         assert_eq!(sample("decimal-inches", LengthUnit::Inch).as_deref(), Some("34.438 in"));
         assert_eq!(sample("millimeters", LengthUnit::Inch).as_deref(), Some("874.7 mm"));
         assert_eq!(sample("meters", LengthUnit::Millimeter).as_deref(), Some("0.87 m"));
-        let alt = du::alt_preset_by_id("millimeters").map(|p| preset_sample(p, &st, LengthUnit::Inch, true));
+        // "From a millimeter drawing" measures its sample in millimeters, whatever the drawing.
+        assert_eq!(sample("architectural-from-mm", LengthUnit::Inch).as_deref(), Some("2'-10 7/16\""));
+        // A unitless drawing: no conversion, so the drawing's number with the mark.
+        let unitless = DrawingUnit::of_header(0, false);
+        let mm = du::preset_by_id("millimeters").map(|p| preset_sample(p, &st, unitless, false));
+        assert_eq!(mm.as_deref(), Some("34.4 mm"));
+        let alt = du::alt_preset_by_id("millimeters").map(|p| preset_sample(p, &st, LengthUnit::Inch.into(), true));
         assert_eq!(alt.as_deref(), Some("874.7 mm"));
+    }
+
+    #[test]
+    fn a_converting_scale_factor_is_spelled_out() {
+        let text = conversion(LengthUnit::Inch, LengthUnit::Millimeter, 25.4).unwrap_or_default();
+        assert!(text.contains("25.4") && text.contains("DIMLFAC"), "{text}");
+        let back = conversion(LengthUnit::Millimeter, LengthUnit::Inch, 1.0 / 25.4).unwrap_or_default();
+        assert!(back.contains("1/25.4"), "{back}");
+        assert_eq!(conversion(LengthUnit::Inch, LengthUnit::Inch, 1.0), None);
+        assert_eq!(conversion(LengthUnit::Inch, LengthUnit::Millimeter, f64::NAN), None);
     }
 
     #[test]

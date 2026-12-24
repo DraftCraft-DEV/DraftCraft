@@ -2205,8 +2205,8 @@ menu	Workspaces	Aree di lavoro
 	Over extension line 2	Sopra la linea di estensione 2
 	Text horizontal position (DIMJUST)	Posizione orizzontale del testo (DIMJUST)
 	Always horizontal	Sempre orizzontale
-	Aligned with dimension line	Allineato alla linea di quota
-	ISO standard	Standard ISO
+	Along the dimension line	Lungo la linea di quota
+	ISO (aligned inside, horizontal outside)	ISO (allineato all'interno, orizzontale all'esterno)
 	Text alignment (DIMTIH, DIMTOH)	Allineamento del testo (DIMTIH, DIMTOH)
 	Move the dimension line with the text	Sposta la linea di quota con il testo
 	Add a leader to the text	Aggiungi una direttrice al testo
@@ -2222,8 +2222,8 @@ menu	Workspaces	Aree di lavoro
 	Value (DIMTP)	Valore (DIMTP)
 	Tolerance zero suppression (DIMTZIN)	Soppressione degli zeri della tolleranza (DIMTZIN)
 	Object snap options	Opzioni di snap ad oggetto
-	Ignore hatch objects	Ignora i tratteggi
-	Ignore dimension extension lines	Ignora le linee di estensione delle quote
+	Snaps skip hatches	Gli snap saltano i tratteggi
+	Snaps skip dimension extension lines	Gli snap saltano le linee di estensione delle quote
 	An extension line starts a small gap away from the point it measures, so a snap to its end lands beside the geometry.	Una linea di estensione inizia a una piccola distanza dal punto che misura, quindi uno snap alla sua estremità cade accanto alla geometria.
 	Windows	Windows
 	Horizontal stack	Impilata orizzontale
@@ -2263,3 +2263,12 @@ menu	Workspaces	Aree di lavoro
 	Align top	Allinea in alto
 	Not shown: these units end in their own inch or foot mark.	Non mostrato: queste unità terminano già con il proprio simbolo di pollice o piede.
 	Search	Cerca
+	Upper value (DIMTP)	Valore superiore (DIMTP)
+	Lower value (DIMTM)	Valore inferiore (DIMTM)
+	Zero suppression (DIMZIN)	Soppressione degli zeri (DIMZIN)
+	Text style (DIMTXSTY)	Stile di testo (DIMTXSTY)
+	Text vertical placement (DIMTAD)	Posizione verticale del testo (DIMTAD)
+	Justification (DIMTOLJ)	Giustificazione (DIMTOLJ)
+	Alt zero suppression (DIMALTZ)	Soppressione degli zeri delle unità alternative (DIMALTZ)
+	No drawing units set (INSUNITS 0): presets do not convert lengths.	Nessuna unità di disegno (INSUNITS 0): le preimpostazioni non convertono le lunghezze.
+	Converts drawing {from} to {to} (DIMLFAC × {factor}).	Converte {from} del disegno in {to} (DIMLFAC × {factor}).

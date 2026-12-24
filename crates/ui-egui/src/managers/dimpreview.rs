@@ -5,7 +5,7 @@
 //! so the numbers read as the style formats them.
 
 use draftcraft_color::Color;
-use draftcraft_doc::dimunits::LengthUnit;
+use draftcraft_doc::dimunits::{DrawingUnit, LengthUnit};
 use draftcraft_doc::{DimKind, DimStyle, Dimension, Drawing};
 use draftcraft_geom::{Bounds2, Vec2, Vec3};
 use draftcraft_render::{DimGeometry, LineRole};
@@ -48,13 +48,13 @@ fn dimension(kind: DimKind, defpt: Vec2, p13: Vec2, p14: Vec2, p15: Vec2, style:
 
 /// The samples for style `st` in drawing `d` (its text styles give the font), whose length unit
 /// is `drawing`.
-pub(super) fn sample(d: &Drawing, st: &DimStyle, drawing: LengthUnit) -> Sample {
+pub(super) fn sample(d: &Drawing, st: &DimStyle, drawing: impl Into<DrawingUnit>) -> Sample {
     let scale = if st.scale.is_finite() && st.scale > 0.0 { st.scale } else { 1.0 };
     let th = Some(st.text_height * scale).filter(|h| h.is_finite() && *h > 0.0).unwrap_or(0.18);
     // Laid out in text heights, so text and lines keep their proportions; the scale factor makes
     // the linear sample read the sample length.
     let len = 14.0 * th;
-    let measured = SAMPLE_INCHES * LengthUnit::Inch.factor_to(drawing);
+    let measured = SAMPLE_INCHES * LengthUnit::Inch.factor_to(drawing.into().unit);
     let mut s = st.clone();
     let factor = st.linear_factor * measured / len;
     if factor.is_finite() && factor != 0.0 {
@@ -89,7 +89,7 @@ fn ink(c: Color, white: Color32) -> Color32 {
 }
 
 /// Draw the preview of `st` in a `height`-point box as wide as the space left.
-pub(super) fn show(ui: &mut egui::Ui, d: &Drawing, st: &DimStyle, drawing: LengthUnit, height: f32) {
+pub(super) fn show(ui: &mut egui::Ui, d: &Drawing, st: &DimStyle, drawing: DrawingUnit, height: f32) {
     let t = Tokens::get();
     let (r, _) = ui.allocate_exact_size(vec2(ui.available_width().max(200.0), height), Sense::hover());
     ui.painter().rect_filled(r, 3.0, t.canvas);
@@ -104,31 +104,38 @@ pub(super) fn show(ui: &mut egui::Ui, d: &Drawing, st: &DimStyle, drawing: Lengt
     if all.is_empty() {
         return;
     }
-    let margin = 10.0;
+    // Room for the stroke widths and the last glyph's ink beyond its outline.
+    let margin = 14.0;
     let k = (f64::from(r.width() - 2.0 * margin) / all.width().max(1e-9)).min(f64::from(r.height() - 2.0 * margin) / all.height().max(1e-9));
     if !(k.is_finite() && k > 0.0) {
         return;
     }
     // Centred, with y up as in the drawing.
     let (cx, cy) = (all.min.x + all.width() / 2.0, all.min.y + all.height() / 2.0);
-    let to = |v: Vec2| pos2(r.center().x + ((v.x - cx) * k) as f32, r.center().y - ((v.y - cy) * k) as f32);
+    // A point that is not finite (a hostile DIMTXT times DIMSCALE overflows) is left out.
+    let to = |v: Vec2| {
+        let q = pos2(r.center().x + ((v.x - cx) * k) as f32, r.center().y - ((v.y - cy) * k) as f32);
+        (v.is_finite() && q.x.is_finite() && q.y.is_finite()).then_some(q)
+    };
+    let polyline = |l: &[Vec2]| -> Vec<egui::Pos2> { l.iter().filter_map(|v| to(*v)).collect() };
     let p = ui.painter().with_clip_rect(r);
     let faint = Stroke::new(1.0, t.canvas_ink.gamma_multiply(0.6));
     // ACI 7, ByLayer and ByBlock: white on a dark background, black on a light one.
     let light = u32::from(t.canvas.r()) + u32::from(t.canvas.g()) + u32::from(t.canvas.b()) > 3 * 128;
     let white = if light { Color32::from_gray(20) } else { Color32::from_gray(235) };
     for l in &s.part {
-        p.add(egui::Shape::line(l.iter().copied().map(to).collect(), faint));
+        p.add(egui::Shape::line(polyline(l), faint));
     }
     let mut mesh = egui::Mesh::default();
     let mut tri = |pts: &[Vec2], color: Color32| {
-        for c in pts.as_chunks::<3>().0 {
+        for [v0, v1, v2] in pts.as_chunks::<3>().0 {
             let base = u32::try_from(mesh.vertices.len()).unwrap_or(u32::MAX);
             if base > u32::MAX - 3 {
                 return;
             }
-            for v in c {
-                mesh.colored_vertex(to(*v), color);
+            let (Some(a), Some(b), Some(c)) = (to(*v0), to(*v1), to(*v2)) else { continue };
+            for v in [a, b, c] {
+                mesh.colored_vertex(v, color);
             }
             mesh.add_triangle(base, base + 1, base + 2);
         }
@@ -139,13 +146,13 @@ pub(super) fn show(ui: &mut egui::Ui, d: &Drawing, st: &DimStyle, drawing: Lengt
         let text_ink = ink(st.text_color, white);
         for (l, role) in g.lines.iter().zip(&g.line_roles) {
             let c = if *role == LineRole::Ext { ext_ink } else { dim_ink };
-            p.add(egui::Shape::line(l.iter().copied().map(to).collect(), Stroke::new(1.2, c)));
+            p.add(egui::Shape::line(polyline(l), Stroke::new(1.2, c)));
         }
         for f in &g.fills {
             tri(f, dim_ink);
         }
         for l in &g.text {
-            p.add(egui::Shape::line(l.iter().copied().map(to).collect(), Stroke::new(1.0, text_ink)));
+            p.add(egui::Shape::line(polyline(l), Stroke::new(1.0, text_ink)));
         }
         for glyph in &g.text_glyphs {
             tri(&draftcraft_render::triangulate_evenodd(glyph), text_ink);
@@ -188,8 +195,15 @@ mod tests {
             DimStyle { scale: 0.0, text_height: 0.0, ..DimStyle::default() },
             DimStyle { linear_factor: 0.0, ..DimStyle::default() },
             DimStyle { linear_factor: f64::INFINITY, ..DimStyle::default() },
+            DimStyle { text_height: 1e300, scale: 1e300, ..DimStyle::default() },
+            DimStyle { text_height: f64::MAX, ..DimStyle::default() },
         ] {
             let _ = sample(&d, &st, LengthUnit::Millimeter);
+            // And drawn in a frame: no point that is not finite reaches egui.
+            let ctx = egui::Context::default();
+            let mut out = ctx.run_ui(egui::RawInput::default(), |ui| show(ui, &d, &st, LengthUnit::Millimeter.into(), 120.0));
+            out.textures_delta.clear();
+            let _ = ctx.tessellate(out.shapes, out.pixels_per_point);
         }
     }
 }

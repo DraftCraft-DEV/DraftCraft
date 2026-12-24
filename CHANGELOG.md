@@ -13,17 +13,20 @@ How to write it (see AGENTS.md):
 
 ### New
 - Dimension styles have a Units preset on the Primary Units and Alternate Units tabs: one pick sets the format, precision, zero suppression, unit mark and scale factor, such as Architectural 1/16", Fractional inches with the inch mark, Decimal inches, Feet and decimal inches, Millimeters 0.0 mm, Centimeters, Meters or Architectural from a millimeter drawing, each shown with a sample.
+- The Units preset says when its scale factor converts the drawing's units, for example inches to millimeters (× 25.4), in its list and under it. In a drawing whose units are not set (INSUNITS 0), presets show lengths as drawn instead of converting them from inches.
 - A Show units choice in the Dimension Style dialog puts mm, cm, m, in, ", ft or ' after the measurement, never a second mark on Architectural or Engineering dimensions, and offers to convert the numbers when they are in another unit.
-- The Dimension Style dialog now sets angular units (format, precision and zero suppression), the alternate units' precision and prefix or suffix, the tolerance method (None, Symmetrical, Deviation, Limits or Basic) with its precision and zero suppression, the text's horizontal position and alignment (Always horizontal, Aligned or ISO), what moving the text does, and a dimension line between the extension lines.
+- The Dimension Style dialog now sets angular units (format, precision and zero suppression), the alternate units' precision and prefix or suffix, the tolerance method (None, Symmetrical, Deviation, Limits or Basic) with its precision and zero suppression, the text's horizontal position and alignment (Always horizontal, Along the dimension line, or ISO: along it inside the extension lines and horizontal outside), what moving the text does, and a dimension line between the extension lines.
 - The Dimension Style dialog draws a live preview of a linear, an angular and a radius dimension with the real dimension renderer, in the style's font, fractions and colours, below every tab.
 - A "..." button beside Text style in the Dimension Style dialog opens the Text Style dialog and comes back to the dimension style afterwards; a note says when the chosen text style's fixed height is used instead of the text height.
-- Options › Drafting has "Ignore hatch objects" and "Ignore dimension extension lines" (OSOPTIONS), to choose whether object snaps skip them.
+- Options › Drafting has "Snaps skip hatches" and "Snaps skip dimension extension lines" (OSOPTIONS), to choose whether object snaps skip them.
 - The Properties palette shows the text style, unit format, precision, fraction format, unit shown and tolerance method of the selected dimensions, also of several at once (*VARIES* where they differ), and changes them as each dimension's own style overrides, which AutoCAD and other programs read from DWG and DXF.
 - Scripts and AI apps can set dimension styles with `unitsPreset` and `altUnitsPreset`, and dimensions with `textStyle`, `unitFormat`, `fractionFormat`, `unitMark` and `toleranceMethod` in `properties.set`.
 - The Text Style dialog (STYLE) can now change a style's font: it lists DraftCraft's stroke font, the TrueType and SHX fonts found on your computer and the fonts the drawing uses, with a box to search the list. Text and dimensions that use the style, through their dimension style or their own override, are drawn again in the font you pick.
 - The Dimension Style Manager's Primary Units tab has a fraction height scale (DIMTFAC) beside the fraction format for architectural and fractional units.
 
 ### Improved
+- The Dimension Style dialog's tabs always show their scrollbar and are taller, so the settings below the first screen, such as the angular units on Primary Units, are easy to find.
+- Stacked fractions and tolerances leave a little room before and after them, so the R, the digits, the inch mark or ± beside them no longer touch the fraction.
 - Precision lists in the Dimension Style dialog read in the chosen format: 0'-0 1/16", 0'-0.00", 0 1/16 or 0.00.
 
 ### Fixed
@@ -35,7 +38,7 @@ How to write it (see AGENTS.md):
 - The zero suppression boxes in the Dimension Style Manager (Primary Units and Alternate Units) now set the leading, trailing, zero feet and zero inches options they show; before, each box changed a different option. Only the boxes that apply to the chosen unit format can be ticked.
 - The Dimension Style Manager's text placement list now offers Below, and JIS sets JIS placement instead of putting the text below the line.
 - For architectural and engineering units, the Dimension Style Manager no longer offers an inch or foot unit suffix, which those units show already.
-- The choices in the Dimension Style Manager's lists, and the field names in the Text Style, Table Style and Multileader Style dialogs, now show in your interface language.
+- The choices in the Dimension Style Manager's lists, its zero suppression, tolerance value, text style, text placement and justification labels, and the field names in the Text Style, Table Style and Multileader Style dialogs, now show in your interface language.
 
 ## 3.4.1
 

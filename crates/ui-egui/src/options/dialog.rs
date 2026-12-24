@@ -366,9 +366,9 @@ fn drafting(app: &CadApp, ui: &mut egui::Ui, changes: &mut Map<String, Value>, s
     heading(ui, crate::tl!("Object snap options"));
     let st = &app.session.settings;
     let (mut hatches, mut ext_lines) = (!st.osnaphatch, !st.osnap_dim_ext);
-    let a = ui.checkbox(&mut hatches, crate::tl!("Ignore hatch objects")).changed();
+    let a = ui.checkbox(&mut hatches, crate::tl!("Snaps skip hatches")).changed();
     let b = ui
-        .checkbox(&mut ext_lines, crate::tl!("Ignore dimension extension lines"))
+        .checkbox(&mut ext_lines, crate::tl!("Snaps skip dimension extension lines"))
         .on_hover_text(crate::tl!(
             "An extension line starts a small gap away from the point it measures, so a snap to its end lands beside the geometry."
         ))
