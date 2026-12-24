@@ -1987,3 +1987,17 @@
 	Copies objects in rows and columns	Copie des objets en lignes et en colonnes
 	Copies objects along a path	Copie des objets le long d'une trajectoire
 	Copies objects around a center point	Copie des objets autour d'un point central
+	Tween Curves	Courbes intermédiaires
+	Draws curves between two curves	Dessine des courbes entre deux courbes
+	Select first curve to tween	Sélectionner la première courbe à interpoler
+	Select second curve to tween	Sélectionner la deuxième courbe à interpoler
+	Enter number of curves	Entrez le nombre de courbes
+	Enter match method	Entrez la méthode de correspondance
+	Enter number of samples	Entrez le nombre d'échantillons
+	Select a line, arc, circle, ellipse, polyline or spline.	Sélectionner une ligne, un arc, un cercle, une ellipse, une polyligne ou une spline.
+	Select two different curves.	Sélectionner deux courbes différentes.
+	The number of curves must be from 1 to 100.	Le nombre de courbes doit être compris entre 1 et 100.
+	The number of samples must be from 3 to 1000.	Le nombre d'échantillons doit être compris entre 3 et 1000.
+	Both curves must be open, or both closed.	Les deux courbes doivent être ouvertes, ou toutes deux fermées.
+	A curve has no length.	Une courbe n'a pas de longueur.
+	The curves are too complex to tween.	Les courbes sont trop complexes pour être interpolées.

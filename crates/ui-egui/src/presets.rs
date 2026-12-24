@@ -69,8 +69,13 @@ pub(crate) const ARC_MORE: &[Tool] = &[
 pub(crate) const RECT_MORE: &[Tool] = &[(Icon::Rectangle, "rectang", "Rectangle"), (Icon::Polygon, "polygon", "Polygon")];
 pub(crate) const ELLIPSE_MORE: &[Tool] =
     &[(Icon::Ellipse, "ellipse", "Center"), (Icon::Ellipse, "ellipse.axis", "Axis, End"), (Icon::EllipseArc, "ellipse.arc", "Elliptical Arc")];
-pub(crate) const SPLINE_MORE: &[Tool] =
-    &[(Icon::Spline, "spline", "Spline Fit"), (Icon::SplineCv, "spline.cv", "Spline CV"), SEP, (Icon::Conic, "conic", "Conic")];
+pub(crate) const SPLINE_MORE: &[Tool] = &[
+    (Icon::Spline, "spline", "Spline Fit"),
+    (Icon::SplineCv, "spline.cv", "Spline CV"),
+    SEP,
+    (Icon::Conic, "conic", "Conic"),
+    (Icon::Tween, "tween", "Tween Curves"),
+];
 pub(crate) const HATCH_MORE: &[Tool] =
     &[(Icon::Hatch, "hatch", "Hatch"), (Icon::Gradient, "gradient", "Gradient"), (Icon::Boundary, "boundary", "Boundary")];
 pub(crate) const REVCLOUD_MORE: &[Tool] = &[

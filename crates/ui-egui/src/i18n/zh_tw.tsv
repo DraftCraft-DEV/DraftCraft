@@ -2184,3 +2184,17 @@ menu	CAD Standards	CAD 標準
 	Copies objects in rows and columns	以列和欄複製物件
 	Copies objects along a path	沿路徑複製物件
 	Copies objects around a center point	繞中心點複製物件
+	Tween Curves	補間曲線
+	Draws curves between two curves	在兩條曲線之間繪製曲線
+	Select first curve to tween	選擇要補間的第一條曲線
+	Select second curve to tween	選擇要補間的第二條曲線
+	Enter number of curves	輸入曲線數目
+	Enter match method	輸入匹配方式
+	Enter number of samples	輸入取樣點數
+	Select a line, arc, circle, ellipse, polyline or spline.	選擇直線、弧、圓、橢圓、聚合線或雲形線。
+	Select two different curves.	選擇兩條不同的曲線。
+	The number of curves must be from 1 to 100.	曲線數目必須在 1 到 100 之間。
+	The number of samples must be from 3 to 1000.	取樣點數必須在 3 到 1000 之間。
+	Both curves must be open, or both closed.	兩條曲線必須都是開放的，或都是封閉的。
+	A curve has no length.	曲線沒有長度。
+	The curves are too complex to tween.	曲線過於複雜，無法補間。

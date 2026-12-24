@@ -1254,6 +1254,7 @@ fn new_draw_commands_survive_garbage_input() {
         "helix",
         "spline.cv",
         "conic",
+        "tween",
         "centermark",
         "centerline",
         "xline",
@@ -1400,4 +1401,166 @@ fn conic_prompts() {
     s.cmdline("conic 0,0 5,5 10,0 5,4").unwrap();
     assert!(near(shoulder(&conic_of(&s)), 5.0, 4.0));
     assert_eq!(kinds(&s), ["Spline", "Spline", "Spline"]);
+}
+
+// ---------------- TWEEN ----------------
+
+/// The handle a command made (`handle`, or the first of `handles`).
+fn hd(r: &serde_json::Value) -> String {
+    r["handle"].as_str().or_else(|| r["handles"][0].as_str()).unwrap().to_string()
+}
+
+fn spline_of(s: &Session, handle: &serde_json::Value) -> draftcraft_geom::Spline {
+    let hx = draftcraft_doc::Handle::parse_hex(handle.as_str().unwrap()).unwrap();
+    match &s.doc().unwrap().entity(hx).unwrap().kind {
+        EntityKind::Spline(sp) => sp.clone(),
+        k => panic!("not a spline: {k:?}"),
+    }
+}
+
+fn spline_ends(sp: &draftcraft_geom::Spline) -> (Vec2, Vec2) {
+    let (lo, hi) = sp.domain();
+    (sp.eval(lo), sp.eval(hi))
+}
+
+#[test]
+fn tween_json_lines_arcs_and_circles() {
+    let mut s = Session::new();
+    let a = hd(&s.execute("line", &json!({"points": [[0, 0], [10, 0]]})).unwrap());
+    let b = hd(&s.execute("arc", &json!({"center": [5, 4], "radius": 5, "start": 0, "end": 180})).unwrap());
+    let r = s.execute("tween", &json!({"h1": a, "h2": b, "count": 3})).unwrap();
+    assert_eq!(r["count"], 3);
+    assert_eq!(r["type"], "spline");
+    assert_eq!(r["match"], "parameter");
+    // The arc runs from (10,4) to (0,4): turned round to run as the line does.
+    for (i, hx) in r["handles"].as_array().unwrap().iter().enumerate() {
+        let f = (i + 1) as f64 / 4.0;
+        let (p, q) = spline_ends(&spline_of(&s, hx));
+        assert!(near(p, 0.0, 4.0 * f) && near(q, 10.0, 4.0 * f), "{p:?} {q:?}");
+    }
+    // Circles, by length, through `handles`.
+    let c1 = hd(&s.execute("circle", &json!({"center": [50, 0], "radius": 1})).unwrap());
+    let c2 = hd(&s.execute("circle", &json!({"center": [50, 0], "radius": 5})).unwrap());
+    let r = s.execute("tween", &json!({"handles": [c1, c2], "match": "length", "samples": 40})).unwrap();
+    let sp = spline_of(&s, &r["handles"][0]);
+    assert!(sp.closed && sp.fit.len() == 40);
+    assert!(sp.tessellate(1e-3).iter().all(|p| (p.dist(Vec2::new(50.0, 0.0)) - 3.0).abs() < 1e-3));
+    // An ellipse and a closed polyline with an arc.
+    let e = hd(&s.execute("ellipse", &json!({"center": [0, 50], "major": [6, 0], "ratio": 0.5})).unwrap());
+    let p = hd(&s.execute("pline", &json!({"vertices": [{"p": [-2, 49], "bulge": 0.5}, [2, 49], [2, 51], [-2, 51]], "closed": true})).unwrap());
+    let r = s.execute("tween", &json!({"h1": e, "h2": p, "count": 2})).unwrap();
+    assert_eq!(r["count"], 2);
+    assert!(spline_of(&s, &r["handles"][1]).closed);
+}
+
+#[test]
+fn tween_polylines_give_polylines() {
+    let mut s = Session::new();
+    let a = hd(&s.execute("pline", &json!({"vertices": [[0, 0], [10, 0], [10, 10], [0, 10]], "closed": true})).unwrap());
+    // Clockwise, bigger, starting at another corner.
+    let b = hd(&s.execute("pline", &json!({"vertices": [[12, 12], [12, -2], [-2, -2], [-2, 12]], "closed": true})).unwrap());
+    let r = s.execute("tween", &json!({"h1": a, "h2": b, "count": 1})).unwrap();
+    assert_eq!(r["type"], "polyline");
+    let hx = draftcraft_doc::Handle::parse_hex(r["handles"][0].as_str().unwrap()).unwrap();
+    match &s.doc().unwrap().entity(hx).unwrap().kind {
+        EntityKind::LwPolyline(p) => {
+            assert!(p.closed);
+            let pts: Vec<Vec2> = p.vertices.iter().map(|v| v.p).collect();
+            assert_eq!(pts, vec![Vec2::new(-1.0, -1.0), Vec2::new(11.0, -1.0), Vec2::new(11.0, 11.0), Vec2::new(-1.0, 11.0)]);
+        }
+        k => panic!("{k:?}"),
+    }
+    // Different vertex counts, or an arc, give splines.
+    let c = hd(&s.execute("pline", &json!({"vertices": [[0, 20], [5, 25], [10, 20]]})).unwrap());
+    let d = hd(&s.execute("pline", &json!({"vertices": [[0, 30], [10, 30]]})).unwrap());
+    assert_eq!(s.execute("tween", &json!({"h1": c, "h2": d})).unwrap()["type"], "spline");
+}
+
+#[test]
+fn tween_refuses_bad_input() {
+    let mut s = Session::new();
+    let l = hd(&s.execute("line", &json!({"points": [[0, 0], [10, 0]]})).unwrap());
+    let c = hd(&s.execute("circle", &json!({"center": [5, 5], "radius": 2})).unwrap());
+    let t = hd(&s.execute("text", &json!({"at": [0, 20], "text": "x", "height": 1})).unwrap());
+    let z = s.add_entity(super::line(Vec2::new(3.0, 3.0), Vec2::new(3.0, 3.0))).unwrap().hex();
+    let l2 = hd(&s.execute("line", &json!({"points": [[0, 1], [10, 1]]})).unwrap());
+    let before = s.doc().unwrap().model.len();
+    for p in [
+        json!({"h1": l, "h2": c}),
+        json!({"h1": l, "h2": t}),
+        json!({"h1": l, "h2": z}),
+        json!({"h1": l, "h2": l}),
+        json!({"h1": l}),
+        json!({"handles": [l]}),
+        json!({"h1": l, "h2": l2, "count": 0}),
+        json!({"h1": l, "h2": l2, "count": 101}),
+        json!({"h1": l, "h2": l2, "count": -1}),
+        json!({"h1": l, "h2": l2, "count": 1.5}),
+        json!({"h1": l, "h2": l2, "count": u64::MAX}),
+        json!({"h1": l, "h2": l2, "match": "sideways"}),
+        json!({"h1": l, "h2": l2, "match": 3}),
+        json!({"h1": l, "h2": l2, "samples": 2}),
+        json!({"h1": l, "h2": l2, "samples": 1_000_000}),
+    ] {
+        assert!(s.execute("tween", &p).is_err(), "{p}");
+    }
+    assert_eq!(s.doc().unwrap().model.len(), before, "nothing added");
+    let e = s.execute("tween", &json!({"h1": l, "h2": c})).unwrap_err().to_string();
+    assert!(e.contains("Both curves must be open, or both closed."), "{e}");
+    let e = s.execute("tween", &json!({"h1": l, "h2": z})).unwrap_err().to_string();
+    assert!(e.contains("A curve has no length."), "{e}");
+}
+
+#[test]
+fn tween_many_vertices() {
+    let mut s = Session::new();
+    let n = 19_000;
+    let pa: Vec<[f64; 2]> = (0..n).map(|i| [i as f64 * 0.01, (i as f64 * 0.01).sin()]).collect();
+    let pb: Vec<[f64; 2]> = (0..n).map(|i| [i as f64 * 0.01, 5.0 + (i as f64 * 0.02).cos()]).collect();
+    let a = hd(&s.execute("pline", &json!({ "vertices": pa })).unwrap());
+    let b = hd(&s.execute("pline", &json!({ "vertices": pb })).unwrap());
+    let r = s.execute("tween", &json!({"h1": a, "h2": b, "count": 100})).unwrap();
+    assert_eq!((r["type"].as_str(), r["count"].as_u64()), (Some("polyline"), Some(100)));
+    // Against a line: one NURBS curve of 19 000 control points, by parameter and by length.
+    let l = hd(&s.execute("line", &json!({"points": [[0, -5], [200, -5]]})).unwrap());
+    let r = s.execute("tween", &json!({"h1": a, "h2": l, "count": 2})).unwrap();
+    assert_eq!(r["count"], 2);
+    let r = s.execute("tween", &json!({"h1": a, "h2": l, "count": 2, "match": "length", "samples": 1000})).unwrap();
+    assert_eq!(spline_of(&s, &r["handles"][0]).fit.len(), 1000);
+}
+
+#[test]
+fn tween_at_the_command_line() {
+    let mut s = Session::new();
+    s.execute("line", &json!({"points": [[0, 0], [10, 0]]})).unwrap();
+    s.execute("line", &json!({"points": [[0, 4], [10, 4]]})).unwrap();
+    s.start("tween").unwrap();
+    assert!(s.prompt_text().contains("Select first curve to tween"), "{}", s.prompt_text());
+    s.cmdline("n").unwrap();
+    assert!(s.prompt_text().contains("Enter number of curves"), "{}", s.prompt_text());
+    let _ = s.cmdline("0");
+    assert!(s.prompt_text().contains("Select first curve to tween"), "zero curves is refused: {}", s.prompt_text());
+    s.cmdline("n").unwrap();
+    s.cmdline("3").unwrap();
+    s.cmdline("m").unwrap();
+    s.cmdline("l").unwrap();
+    s.cmdline("s").unwrap();
+    s.cmdline("10").unwrap();
+    s.cmdline("5,0").unwrap();
+    assert!(s.prompt_text().contains("Select second curve to tween"), "{}", s.prompt_text());
+    assert_eq!(s.preview(Vec2::new(5.0, 4.0)).len(), 3, "the tweens follow the cursor");
+    let _ = s.cmdline("5,0");
+    assert!(s.prompt_text().contains("Select second curve to tween"), "the same curve twice: {}", s.prompt_text());
+    s.cmdline("5,4").unwrap();
+    assert!(s.running.is_none(), "{}", s.prompt_text());
+    assert_eq!(kinds(&s), ["Line", "Line", "Spline", "Spline", "Spline"]);
+    match last(&s) {
+        EntityKind::Spline(sp) => assert_eq!(sp.fit.len(), 10, "matched by length with 10 samples"),
+        k => panic!("{k:?}"),
+    }
+    // The alias, and a pick on nothing.
+    s.cmdline("tweencurves").unwrap();
+    let _ = s.cmdline("100,100");
+    assert!(s.running.is_some() && s.prompt_text().contains("Select first curve to tween"));
+    s.cancel();
 }

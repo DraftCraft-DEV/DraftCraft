@@ -204,6 +204,8 @@ pub enum Icon {
     // drop-down tells them apart (the same icon in every workspace).
     EllipseArc,
     SplineCv,
+    /// TWEEN: curves between two curves.
+    Tween,
     Helix,
     Centerline,
     RevCloudPolygonal,
@@ -440,6 +442,25 @@ fn paint_variant_tools(pen: &Pen<'_>, icon: Icon, b: Color32, a: Color32) {
             pen.poly(&pts, false, a);
             for (x, y) in cv {
                 pen.rect(x - 1.3, y - 1.3, 2.6, 2.6, b);
+            }
+        }
+        Tween => {
+            // Two curves, and two tweens between them blending one into the other.
+            let wave = |i: usize| {
+                let t = i as f32 / 24.0;
+                (3.0 + 18.0 * t, 5.0 - 2.5 * (t * std::f32::consts::TAU).sin())
+            };
+            let bow = |i: usize| {
+                let t = i as f32 / 24.0;
+                (3.0 + 18.0 * t, 20.0 - 6.0 * (t * std::f32::consts::PI).sin())
+            };
+            let top: Vec<(f32, f32)> = (0..=24).map(wave).collect();
+            let bottom: Vec<(f32, f32)> = (0..=24).map(bow).collect();
+            pen.poly(&top, false, b);
+            pen.poly(&bottom, false, b);
+            for f in [1.0f32 / 3.0, 2.0 / 3.0] {
+                let mid: Vec<(f32, f32)> = top.iter().zip(&bottom).map(|(p, q)| (p.0, p.1 + (q.1 - p.1) * f)).collect();
+                pen.poly(&mid, false, a);
             }
         }
         Helix => {

@@ -146,6 +146,28 @@ pub const ENTRIES: &[Entry] = &[
         related: &["pline", "arc"],
     },
     Entry {
+        command: "tween",
+        title: "Tween Curves",
+        group: "Draw",
+        icon: Icon::Tween,
+        summary: "Draws curves evenly spaced between two curves, changing step by step from the shape of one to the other.",
+        steps: &[
+            "Start TWEEN (type TWEEN and press Enter, or click Tween Curves next to the Spline tool).",
+            "Type N to set how many curves to draw between them (1 unless you change it).",
+            "Type M to match the curves by Parameter or by Length; with Length, S sets how many points are sampled.",
+            "Click the first curve, then the second: the tweens follow the cursor until you click.",
+        ],
+        asks: &[
+            "draw curves between two curves",
+            "blend one curve into another",
+            "tween curves",
+            "morph between two shapes",
+            "draw contours between two lines",
+        ],
+        tip: "Both curves must be open, or both closed. Two polylines of straight segments with the same number of vertices give polylines; anything else gives splines.",
+        related: &["spline", "blend", "offset"],
+    },
+    Entry {
         command: "hatch",
         title: "Hatch",
         group: "Draw",

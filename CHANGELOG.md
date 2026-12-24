@@ -11,6 +11,9 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+### New
+- TWEEN (also TWEENCURVES, Home › Draw next to Spline) draws curves evenly spaced between two curves: lines, arcs, circles, polylines, ellipses and splines, both open or both closed. Choose how many, and whether to match the curves by parameter or by length; two polylines of straight segments with the same number of vertices give polylines.
+
 ## 3.4.1
 
 ### Fixed
