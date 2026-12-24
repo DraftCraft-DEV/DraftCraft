@@ -182,6 +182,23 @@ fn tools_workspaces_lists_the_workspaces_at_its_top() {
     assert_eq!(workspaces::current(&app), "Classic");
 }
 
+/// `engine.execute`, MCP and scripts pass parameters: the menu item's command switches straight
+/// into Command Line, with no dialog, as `workspace {name: "Command Line"}` does.
+#[test]
+fn a_programmatic_workspace_menu_item_switches_without_asking() {
+    let mut app = app();
+    let names = workspaces::names(&app);
+    let cl = names.iter().position(|n| n == "Command Line").unwrap();
+    app.run(&format!("{}{cl}", workspaces::MENU_ITEM), json!({})).unwrap();
+    assert_eq!(workspaces::current(&app), "Command Line");
+    assert_eq!(app.ui.pending_workspace, None, "no confirmation waits");
+    assert!(!app.shows_modal());
+    // And back out the same way.
+    let classic = names.iter().position(|n| n == "Classic").unwrap();
+    app.run(&format!("{}{classic}", workspaces::MENU_ITEM), json!({})).unwrap();
+    assert_eq!(workspaces::current(&app), "Classic");
+}
+
 #[test]
 fn tools_search_opens_the_search_box_in_a_popup_that_runs_what_is_typed() {
     let mut app = app();

@@ -629,11 +629,16 @@ pub fn menu_entries(app: &CadApp) -> Vec<crate::menus::Entry> {
     out
 }
 
-/// Tools ▸ Workspaces' item `id` ([`MENU_ITEM`] and a number): switch to that workspace. `None`
-/// when `id` isn't one.
-fn menu_item(app: &mut CadApp, id: &str) -> Option<Result<Value, String>> {
+/// Tools ▸ Workspaces' item `id` ([`MENU_ITEM`] and a number): switch to that workspace. Chosen
+/// from the menu (no parameters) it asks first before Command Line, as the lists do; a
+/// programmatic call (`engine.execute`, MCP or a script, which always pass parameters) switches
+/// without a dialog. `None` when `id` isn't one.
+fn menu_item(app: &mut CadApp, id: &str, params: &Value) -> Option<Result<Value, String>> {
     let i = id.strip_prefix(MENU_ITEM)?.parse::<usize>().ok()?;
     let Some(name) = names(app).into_iter().nth(i) else { return Some(Err(format!("no workspace {i}"))) };
+    if !params.is_null() {
+        return Some(set_current(app, &name));
+    }
     request_switch(app, &name);
     Some(Ok(listing(app)))
 }
@@ -866,7 +871,7 @@ fn parse_split_buttons(app: &CadApp, v: &Value) -> Result<crate::ribbon::SplitMo
 /// Route WORKSPACE, WSCURRENT, WSSAVE, WSSETTINGS, CUI and `ui.cui`: typed or chosen without
 /// parameters, they open the Customize User Interface dialog (WSSAVE asks for a name there).
 pub fn route(app: &mut CadApp, id: &str, params: &Value) -> Option<Result<Value, String>> {
-    if let Some(r) = menu_item(app, id) {
+    if let Some(r) = menu_item(app, id, params) {
         return Some(r);
     }
     match id {
