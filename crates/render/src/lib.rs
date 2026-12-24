@@ -31,7 +31,9 @@ use draftcraft_doc::{Drawing, Entity, EntityKind, Handle, Lineweight, Prim, Spac
 use draftcraft_geom::{Bounds2, Mat3, Polyline, Vec2};
 use pen::Pen;
 
-pub use dim::{ArrowGeom, Arrowhead, DimGeometry, DimText, LineRole, arrowhead, dimension_geometry, dimension_geometry_with, format_linear_value};
+pub use dim::{
+    ArrowGeom, Arrowhead, DimGeometry, DimText, LineRole, arrowhead, dimension_geometry, dimension_geometry_with, format_linear_value, unit_post,
+};
 pub use fill::{triangulate_evenodd, wide_polyline};
 pub use hatch::{fill_loop_indices as hatch_fill_loop_indices, fill_loops as hatch_fill_loops, pattern_swatch, probe as hatch_loop_probe};
 pub use paper::{PAPER_SIZES, PaperSize, Sheet, paper_size, sheet};

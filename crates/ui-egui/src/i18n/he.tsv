@@ -2223,3 +2223,34 @@
 	Copies objects in rows and columns	מעתיק אובייקטים בשורות ובעמודות
 	Copies objects along a path	מעתיק אובייקטים לאורך מסלול
 	Copies objects around a center point	מעתיק אובייקטים סביב נקודת מרכז
+# Dimension Style Manager: text placement and zero suppression. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Above	מעל
+	Below	מתחת
+	Outside	בחוץ
+	Leading	אפסים מובילים
+	Trailing	אפסים נגררים
+	Zero feet	אפס רגל
+	Zero inches	אפס אינץ'
+	Fraction height scale	קנה מידה לגובה שברים
+# Dimension Style Manager and style dialogs: list choices and field labels. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Architectural (stacked)	אדריכלי (מוערם)
+	Fractional (stacked)	שברים (מוערם)
+	Not stacked	לא מוערם
+	Diagonal	אלכסוני
+	Arrowhead size	גודל ראש חץ
+	Arrows	חצים
+	Background	רקע
+	Best	המתאים ביותר
+	Both	שניהם
+	Cell margin	שוליים בתא
+	Header row	שורת כותרות
+	Title row	שורת כותרת
+	Height (0 = ask)	גובה (0 = לשאול)
+	Landing gap	מרווח הקטע האופקי
+	Landing length	אורך הקטע האופקי
+	Align bottom	יישור לתחתית
+	Align middle	יישור לאמצע
+	Align top	יישור לראש
+	Not shown: these units end in their own inch or foot mark.	לא מוצג: יחידות אלה מסתיימות כבר בסימן האינץ' או הרגל שלהן.
+	Search	חיפוש
+	Windows	Windows
