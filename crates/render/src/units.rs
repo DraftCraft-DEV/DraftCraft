@@ -75,7 +75,9 @@ fn gcd(a: i64, b: i64) -> i64 {
 }
 
 /// A fraction in MTEXT form per DIMFRAC; a stacked one at DIMTFAC (`scale`) times the size the
-/// text stacks it at, as `{\H0.75x;\S1/2;}`.
+/// text stacks it at, as `{\H0.75x;\S1/2;}`, the form tolerances take too. Not yet checked
+/// against a DXF saved by AutoCAD: its documentation makes DIMTFAC relative to the text height
+/// (DIMTXT), and the size it stacks a fraction at, and so the `\H` factor it writes, may differ.
 fn frac_mtext(num: i64, den: i64, frac: u8, scale: f64) -> (String, String) {
     let plain = format!("{num}/{den}");
     let stack = match frac {

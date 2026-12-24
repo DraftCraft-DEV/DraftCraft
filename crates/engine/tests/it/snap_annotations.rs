@@ -209,3 +209,71 @@ fn extension_lines_of_a_dimension_read_from_a_file_give_no_snap_points() {
     }
     assert_eq!(snap_exact(&s, Vec2::new(10.0, -3.0), 0.05, mode::END), Some((Vec2::new(10.0, -3.0), mode::END)));
 }
+
+/// `s`'s drawing saved to DXF and read back, so its dimensions are drawn from their `*D` blocks.
+fn through_dxf(s: &Session) -> Session {
+    let back = draftcraft_io::read_dxf(draftcraft_io::write_dxf(s.doc().unwrap()).as_bytes()).unwrap();
+    let mut s = Session::new();
+    s.open_drawing(back, "part", None);
+    s
+}
+
+#[test]
+fn radial_dimensions_in_line_with_their_centre_mark_keep_their_snaps() {
+    // A radius and a diameter dimension with the text outside, at 0° and 90°: the dimension line
+    // runs in line with the centre mark's bar, and is no extension line.
+    let mut s = Session::new();
+    // Text aligned with the line (DIMTOH off), so the line stays straight at 90° too.
+    s.execute("dimstyle", &json!({ "name": "Standard", "textOutsideHorizontal": false })).unwrap();
+    s.script("circle 0,0 10\ndimradius 10,0 20,0\n").unwrap();
+    s.script("circle 100,0 10\ndimradius 100,10 100,20\n").unwrap();
+    s.script("circle 0,100 10\ndimdiameter 10,100 20,100\n").unwrap();
+    s.script("circle 100,100 10\ndimdiameter 100,110 100,120\n").unwrap();
+    assert!(s.running.is_none());
+    let c = s.doc().unwrap().dim_style("Standard").unwrap().center_mark;
+    assert!(c > 0.0, "DIMCEN {c}");
+    let read = through_dxf(&s);
+    let with_blocks = read.doc().unwrap().model.iter().filter(|e| matches!(&e.kind, EntityKind::Dimension(dm) if dm.block.is_some())).count();
+    assert_eq!(with_blocks, 4, "read back, the dimensions are drawn from their blocks");
+    for (what, s) in [("drawn", &s), ("read from DXF", &read)] {
+        for (tip, centre, along) in [
+            (Vec2::new(10.0, 0.0), Vec2::new(0.0, 0.0), Vec2::X),
+            (Vec2::new(100.0, 10.0), Vec2::new(100.0, 0.0), Vec2::Y),
+            (Vec2::new(10.0, 100.0), Vec2::new(0.0, 100.0), Vec2::X),
+            (Vec2::new(100.0, 110.0), Vec2::new(100.0, 100.0), Vec2::Y),
+        ] {
+            // The arrow tip: Endpoint, and Nearest on the dimension line just outside it.
+            assert_eq!(snap_exact(s, tip + along * 0.01, 0.05, mode::END), Some((tip, mode::END)), "{what}: tip {tip:?}");
+            let near = snap_exact(s, tip + along * 2.0 + along.perp() * 0.01, 0.05, mode::NEA);
+            assert!(near.is_some_and(|(p, _)| p.dist(tip + along * 2.0) < 1e-6), "{what}: Nearest beside {tip:?}: {near:?}");
+            // The centre mark's ends snap: it isn't an extension line.
+            let end = centre + along * c;
+            assert_eq!(snap_exact(s, end + along * 0.005, 0.02, mode::END), Some((end, mode::END)), "{what}: centre mark at {centre:?}");
+        }
+    }
+}
+
+#[test]
+fn a_moved_dimension_read_from_a_file_snaps_where_it_is_drawn() {
+    // DXF group 12: a dimension moved by another program keeps its `*D` block where it was, with
+    // the offset in its insertion point.
+    let mut s = through_dxf(&dimensioned_part(draftcraft_doc::Drawing::default()));
+    let off = Vec3::new(0.0, 20.0, 0.0);
+    let d = s.doc_mut().unwrap();
+    let dim = d.model.iter().find(|e| matches!(e.kind, EntityKind::Dimension(_))).unwrap().handle;
+    d.model.modify(dim, |e| {
+        if let EntityKind::Dimension(dm) = &mut e.kind {
+            assert!(dm.block.is_some());
+            dm.insertion_point = off;
+            for p in [&mut dm.defpt, &mut dm.p13, &mut dm.p14, &mut dm.text_mid] {
+                *p = *p + off;
+            }
+        }
+    });
+    // The arrow tip snaps where it is drawn, and the extension lines there give nothing.
+    assert_eq!(snap_exact(&s, Vec2::new(10.0, 17.0), 0.05, mode::END), Some((Vec2::new(10.0, 17.0), mode::END)));
+    assert_eq!(snap_exact(&s, Vec2::new(10.0, -3.0), 0.05, mode::END), None);
+    for y in [19.9375, 18.5, 16.82] {
+        assert_eq!(snap_exact(&s, Vec2::new(10.0, y), 0.05, mode::END | mode::MID | mode::NEA), None, "y = {y}");
+    }
+}

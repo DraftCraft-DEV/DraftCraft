@@ -825,25 +825,30 @@ fn text_style(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action 
     let action = style_manager(ctx, open, "Text Style", "style", &current, &styles);
     if !*open {
         // Closed: the next time it opens, it looks for fonts again.
-        clear_temp::<std::sync::Arc<[String]>>(ctx, INSTALLED_FONTS);
+        clear_temp::<(u64, std::sync::Arc<[String]>)>(ctx, INSTALLED_FONTS);
+        clear_temp::<String>(ctx, "style_font_filter");
     }
     action
 }
 
-/// Where the Text Style dialog keeps the fonts it found while it is open.
+/// Where the Text Style dialog keeps the fonts it found while it is open, with the frame it was
+/// last drawn in.
 const INSTALLED_FONTS: &str = "textstyle_fonts";
 
 /// The fonts the Text Style dialog offers: DraftCraft's stroke font, the TrueType fonts found
 /// (by the file name a style stores) and the SHX fonts found, then any other font the drawing's
-/// styles name, so each style's own font is in the list.
+/// styles name, so each style's own font is in the list. The fonts found are kept while the
+/// dialog stays open; one that was closed, however, looks again.
 fn style_fonts(ctx: &egui::Context, d: &draftcraft_doc::Drawing) -> std::sync::Arc<[String]> {
-    let installed = temp::<std::sync::Arc<[String]>>(ctx, INSTALLED_FONTS).unwrap_or_else(|| {
-        let found: std::sync::Arc<[String]> = installed_fonts().into();
-        set_temp(ctx, INSTALLED_FONTS, std::sync::Arc::clone(&found));
-        found
-    });
+    let frame = ctx.cumulative_frame_nr();
+    let kept = temp::<(u64, std::sync::Arc<[String]>)>(ctx, INSTALLED_FONTS).filter(|(seen, _)| frame <= seen.saturating_add(1)).map(|(_, f)| f);
+    let installed = kept.unwrap_or_else(|| installed_fonts().into());
+    set_temp(ctx, INSTALLED_FONTS, (frame, std::sync::Arc::clone(&installed)));
     font_list(&installed, d.text_styles.iter().map(|s| s.font.as_str()))
 }
+
+/// A drop-down of more entries than this has a box to filter them (the Text Style dialog's fonts).
+const FILTERED_LIST: usize = 20;
 
 /// DraftCraft's stroke font, then the TrueType and SHX fonts found on this computer.
 fn installed_fonts() -> Vec<String> {
@@ -982,11 +987,26 @@ fn style_manager(ctx: &egui::Context, open: &mut bool, title: &str, cmd: &'stati
                                     let label = crate::i18n::t(label);
                                     ui.label(label);
                                     let mut picked = None;
+                                    // A long list (fonts) has a box that narrows it to the entries
+                                    // holding what is typed, whatever its case.
+                                    let filter_key = format!("{cmd}_{key}_filter");
                                     craft_ui::ComboBox::from_id_salt((cmd, *key))
                                         .selected_text(v.as_str())
                                         .show_ui(ui, |ui| {
-                                            for c in choices.iter() {
-                                                if ui.selectable_label(c == v, c).clicked() && c != v {
+                                            let mut filter = String::new();
+                                            if choices.len() > FILTERED_LIST {
+                                                filter = temp::<String>(ctx, &filter_key).unwrap_or_default();
+                                                let edit = ui.add(egui::TextEdit::singleline(&mut filter).hint_text(crate::i18n::t("Search")));
+                                                if ui.memory(|m| m.focused().is_none()) {
+                                                    edit.request_focus();
+                                                }
+                                                set_temp(ctx, &filter_key, filter.clone());
+                                            }
+                                            let filter = filter.trim().to_lowercase();
+                                            for c in choices.iter().filter(|c| filter.is_empty() || c.to_lowercase().contains(&filter)) {
+                                                // Font file names are the same font whatever their case.
+                                                let same = c.eq_ignore_ascii_case(v);
+                                                if ui.selectable_label(same, c).clicked() && !same {
                                                     picked = Some(c.clone());
                                                 }
                                             }

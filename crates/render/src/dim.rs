@@ -63,6 +63,9 @@ pub struct DimGeometry {
     /// Indices into `lines` of the second extension line (DIMLTEX2); the other extension
     /// lines take DIMLTEX1.
     pub ext2_lines: Vec<usize>,
+    /// Indices into `lines` of the centre mark and centre lines (DIMCEN) of a radius or
+    /// diameter dimension: drawn like extension lines ([`LineRole::Ext`]), but not extension lines.
+    pub centre_lines: Vec<usize>,
 }
 
 impl DimGeometry {
@@ -113,7 +116,7 @@ impl DimGeometry {
         }
         let mut lines = Vec::with_capacity(self.lines.len());
         let mut roles = Vec::with_capacity(self.lines.len());
-        let (mut ext2, mut marks) = (Vec::new(), Vec::new());
+        let (mut ext2, mut marks, mut centre) = (Vec::new(), Vec::new(), Vec::new());
         for (i, (l, rl)) in self.lines.iter().zip(&self.line_roles).enumerate() {
             let pieces = if role.is_none_or(|x| x == *rl) { cut_polyline(l, c, r) } else { vec![l.clone()] };
             for p in pieces {
@@ -123,11 +126,14 @@ impl DimGeometry {
                 if self.text_marks.contains(&i) {
                     marks.push(lines.len());
                 }
+                if self.centre_lines.contains(&i) {
+                    centre.push(lines.len());
+                }
                 lines.push(p);
                 roles.push(*rl);
             }
         }
-        (self.lines, self.line_roles, self.ext2_lines, self.text_marks) = (lines, roles, ext2, marks);
+        (self.lines, self.line_roles, self.ext2_lines, self.text_marks, self.centre_lines) = (lines, roles, ext2, marks, centre);
     }
     /// Extension line 1 or 2 (`second`).
     fn ext_n(&mut self, l: Option<Vec<Vec2>>, second: bool) {
@@ -135,6 +141,13 @@ impl DimGeometry {
             if second {
                 self.ext2_lines.push(self.lines.len());
             }
+            self.ext(l);
+        }
+    }
+    /// A line of the DIMCEN centre mark or centre lines (see `centre_lines`).
+    fn centre(&mut self, l: Vec<Vec2>) {
+        if l.len() >= 2 {
+            self.centre_lines.push(self.lines.len());
             self.ext(l);
         }
     }
@@ -148,6 +161,16 @@ impl DimGeometry {
     /// The lines with a role.
     pub fn lines_of(&self, role: LineRole) -> impl Iterator<Item = &Vec<Vec2>> {
         self.lines.iter().zip(&self.line_roles).filter(move |(_, r)| **r == role).map(|(l, _)| l)
+    }
+    /// The extension lines alone: the lines of [`LineRole::Ext`] that aren't part of a centre
+    /// mark (`centre_lines`).
+    pub fn extension_lines(&self) -> impl Iterator<Item = &Vec<Vec2>> {
+        self.lines
+            .iter()
+            .zip(&self.line_roles)
+            .enumerate()
+            .filter(move |(i, (_, r))| **r == LineRole::Ext && !self.centre_lines.contains(i))
+            .map(|(_, (l, _))| l)
     }
     fn add_arrow(&mut self, a: ArrowGeom) {
         for l in a.lines {
