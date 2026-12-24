@@ -135,6 +135,10 @@ pub struct UiState {
     pub interface_fallback: std::collections::BTreeMap<String, String>,
     pub show_toolsets: bool,
     pub show_palettes: bool,
+    /// The application bar shows (Window ▸ Application Bar): the application button, the Quick
+    /// Access Toolbar, the workspace list, the search box and the title. Kept with the workspace;
+    /// Command Line never shows it ([`workspaces::shows_app_bar`]).
+    pub show_app_bar: bool,
     pub show_toolbar: bool,
     /// The ribbon tab shown ("Home", "Insert", …).
     pub ribbon_tab: String,
@@ -280,6 +284,7 @@ impl Default for UiState {
             // from the ribbon's View tab).
             show_toolsets: false,
             show_palettes: false,
+            show_app_bar: true,
             show_toolbar: true,
             ribbon_tab: "Home".into(),
             ribbon_minimized: false,
@@ -414,6 +419,8 @@ pub struct CadApp {
     pub raise_panel: Option<docking::Panel>,
     /// What each torn-off ribbon panel measured of itself last frame (see [`ribbon::Fit`]).
     pub(crate) ribbon_fit: std::collections::BTreeMap<(&'static str, &'static str), ribbon::Fit>,
+    /// Tools ▸ Search's popup is open ([`ribbon::search_popup`]).
+    pub search_popup: bool,
     /// The on-demand palettes opened this session; one saved over the ViewCube is moved aside
     /// only the first time (`docking::open_on_demand`).
     pub(crate) palettes_placed: Vec<docking::Panel>,
@@ -534,6 +541,7 @@ impl CadApp {
             restore_modifiers: None,
             raise_panel: None,
             ribbon_fit: Default::default(),
+            search_popup: false,
             palettes_placed: Vec::new(),
             pending_palette_close: None,
             synthetic_injected: false,
@@ -1400,6 +1408,8 @@ impl CadApp {
             self.seen_docs = docs;
         }
         let has_doc = !self.session.docs.is_empty() && !self.ui.start_tab;
+        // Under the window's bars: where Tools ▸ Search's popup opens.
+        let body = ui.available_rect_before_wrap();
         egui::CentralPanel::default().frame(egui::Frame::NONE.fill(t.canvas)).show(ui, |ui| {
             if has_doc {
                 docking::show(self, ui);
@@ -1417,6 +1427,7 @@ impl CadApp {
         updates_ui::show(self, ui.ctx());
         whats_new::show(self, ui.ctx());
         dialogs::show(self, ui.ctx());
+        ribbon::search_popup(self, ui.ctx(), body);
         palettes::patterns::prompt_picker(self, ui.ctx());
         closing::prompt(self, ui.ctx());
         workspaces::confirm_prompt(self, ui.ctx());

@@ -13,6 +13,7 @@ How to write it (see AGENTS.md):
 
 ### New
 - Ribbon panels tear off: drag a panel's title off the ribbon and it floats, with its tools rearranged to fit the window. Drop it at the left, right or bottom edge of the drawing to dock it there, or on another torn-off panel to join them. Each panel's arrow, or Window › Return Ribbon Panels to Ribbon, puts them back.
+- The application bar (the application button, Quick Access Toolbar, workspace list, search box and title) can be hidden with Window › Application Bar or View › Interface › Application Bar, in 2D Drafting, Classic and 3D Modeling, and each workspace keeps your choice. While it is hidden, the window's title bar shows the title, the menu bar shows and its File menu holds the Application Menu's items, and Tools › Search opens the search box. Tools › Workspaces now lists the workspaces at its top.
 
 ## 3.4.1
 

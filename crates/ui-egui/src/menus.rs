@@ -51,6 +51,7 @@ pub const UI_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
     ("ui.animations.on", "On", &["View", "Accessibility", "Animation Effects", "On"], None),
     ("ui.animations.off", "Off", &["View", "Accessibility", "Animation Effects", "Off"], None),
     ("ui.animations", "Animation Effects", &[], None),
+    ("ui.toggle.appbar", "Application Bar", &["Window", "Application Bar"], None),
     ("ui.toggle.toolbar", "Ribbon", &["Window", "Ribbon"], None),
     ("ui.toggle.filetabs", "File Tab", &["Window", "File Tab"], None),
     ("ui.toggle.statusbar", "Status Bar", &["Window", "Status Bar"], None),
@@ -139,6 +140,8 @@ pub const UI_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
     ("ui.hatch.close", "Close Hatch Creation", &[], None),
     ("ui.hatch.cancel", "Cancel", &[], None),
     ("ui.quit", "Quit DraftCraft", &[], Some("Cmd+Q")),
+    // The application bar's search box, as a small popup (for when the bar is hidden).
+    ("ui.search", "Search", &["Tools", "Search"], None),
     ("cui", "Customize User Interface", &["Tools", "Customize", "Interface..."], None),
     ("workspace", "Workspaces", &["Tools", "Workspaces", "Workspace Settings..."], None),
     ("-workspace", "Workspaces", &[], None),
@@ -358,6 +361,11 @@ fn run_ui_toggle_command(app: &mut CadApp, id: &str, params: &Value) -> Option<R
         "ui.toggle.menubar" => {
             toggle(&mut app.ui.in_window_menu, params);
             Ok(Value::Null)
+        }
+        // Kept with the workspace; Command Line never shows the bar (`shown` says so).
+        "ui.toggle.appbar" => {
+            toggle(&mut app.ui.show_app_bar, params);
+            Ok(json!({ "on": app.ui.show_app_bar, "shown": crate::workspaces::shows_app_bar(app) }))
         }
         "ui.toggle.history" | "textscr" => {
             let open = json!({"on": true});
@@ -630,6 +638,11 @@ fn run_ui_command_inner(app: &mut CadApp, id: &str, params: &Value) -> Option<Re
         }
         "ui.start" => {
             app.ui.start_tab = true;
+            Ok(Value::Null)
+        }
+        // Tools ▸ Search: the application bar's search box, in a small popup.
+        "ui.search" => {
+            app.search_popup = true;
             Ok(Value::Null)
         }
         // The expanded command history (AutoCAD's text window; TEXTSCR opens it).
@@ -905,8 +918,38 @@ pub fn tree(app: &CadApp) -> Vec<(String, Vec<Entry>)> {
     if let Some((_, file)) = out.iter_mut().find(|(m, _)| m == "File") {
         let at = file.iter().position(|e| matches!(e, Entry::Item { id, .. } if id == "open")).map_or(0, |i| i + 1);
         file.insert(at, Entry::Sub { label: OPEN_RECENT.into(), children: recent_entries(app) });
+        // With the application bar hidden, its Application Menu is reached from here: what File
+        // doesn't have already, then Options and Exit, the menu's buttons.
+        if crate::workspaces::hides_app_bar(app) {
+            for (id, label) in crate::ribbon::app_menu_commands() {
+                if !holds(file, id) {
+                    let enabled = draftcraft_engine::find_command(id).is_none_or(|c| (c.enabled)(&app.session).is_ok());
+                    file.push(Entry::Item { label: label.into(), id: id.into(), shortcut: None, enabled });
+                }
+            }
+        }
+    }
+    // The workspace list at the top of Tools ▸ Workspaces, as AutoCAD has it.
+    let workspaces = out.iter_mut().find(|(m, _)| m == "Tools").and_then(|(_, tools)| {
+        tools.iter_mut().find_map(|e| match e {
+            Entry::Sub { label, children } if label == "Workspaces" => Some(children),
+            _ => None,
+        })
+    });
+    if let Some(children) = workspaces {
+        let own = std::mem::take(children);
+        children.extend(crate::workspaces::menu_entries(app));
+        children.extend(own);
     }
     out
+}
+
+/// Whether `entries` (or a submenu of them) has an item for command `id`.
+fn holds(entries: &[Entry], id: &str) -> bool {
+    entries.iter().any(|e| match e {
+        Entry::Item { id: i, .. } => i == id,
+        Entry::Sub { children, .. } => holds(children, id),
+    })
 }
 
 /// The items of File ▸ Open Recent: the recent files by name, newest first, then Clear Recent Files.
@@ -1024,6 +1067,10 @@ fn add_titles(ui: &mut egui::Ui, tree: &[(String, Vec<Entry>)], clicked: &mut Op
     {
         // Titles first, so a hovered title can take over before any menu is drawn.
         let titles: Vec<egui::Response> = tree.iter().map(|(name, _)| ui.add(egui::Button::new(crate::i18n::menu(name)))).collect();
+        // Where the titles stand, for a title drawn beside them ([`titles_rect`]).
+        if let Some(r) = titles.iter().map(|t| t.rect).reduce(|a, b| a.union(b)) {
+            ui.ctx().data_mut(|d| d.insert_temp(titles_rect_id(), r));
+        }
         switch_on_hover(ui.ctx(), &titles);
         for ((_, entries), title) in tree.iter().zip(&titles) {
             egui::Popup::menu(title).show(|ui| {
@@ -1033,6 +1080,16 @@ fn add_titles(ui: &mut egui::Ui, tree: &[(String, Vec<Entry>)], clicked: &mut Op
             });
         }
     }
+}
+
+fn titles_rect_id() -> egui::Id {
+    egui::Id::unique("dc_menu_titles_rect")
+}
+
+/// Where the menu titles were last drawn (the titles alone, not the whole bar); `None` before
+/// they were.
+pub fn titles_rect(ctx: &egui::Context) -> Option<egui::Rect> {
+    ctx.data(|d| d.get_temp::<egui::Rect>(titles_rect_id()))
 }
 
 /// While one menu of the bar is open, pointing at another title opens that menu instead.

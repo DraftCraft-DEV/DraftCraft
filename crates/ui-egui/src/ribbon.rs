@@ -719,6 +719,7 @@ const TABS: &[RibbonTab] = &[
                         b(Icon::Text, "ui.toggle.cmdline", "Command Line"),
                         b(Icon::Menu, "ui.toggle.menubar", "Menu Bar"),
                     ]),
+                    Small(&[b(Icon::AppBar, "ui.toggle.appbar", "Application Bar")]),
                 ],
             },
         ],
@@ -878,6 +879,12 @@ const APP_MENU: &[(Icon, &str, &str)] = &[
     (Icon::Search, "audit", "Drawing Utilities"),
     (Icon::Close, "close", "Close"),
 ];
+
+/// The Application Menu's commands with their labels: its items, then its Options and Exit
+/// buttons (File ▸ Options... and File ▸ Exit while the application bar is hidden).
+pub(crate) fn app_menu_commands() -> impl Iterator<Item = (&'static str, &'static str)> {
+    APP_MENU.iter().map(|(_, cmd, label)| (*cmd, *label)).chain([("options", "Options..."), ("ui.quit", "Exit")])
+}
 
 const APP_BAR: f32 = 32.0;
 const TAB_ROW: f32 = 26.0;
@@ -1446,30 +1453,86 @@ fn paint_app_button(p: &egui::Painter, r: Rect, hovered: bool) {
     arrow(p, pos2(mark.right() + 7.0, r.center().y), t.text_dim);
 }
 
+/// What stands above the ribbon.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Top {
+    /// The application bar.
+    Bar,
+    /// A macOS title bar with only the window's title: the user hid the application bar.
+    Title,
+    Nothing,
+}
+
+/// What stands above the ribbon: the application bar everywhere but Command Line (where a macOS
+/// integrated title bar still needs it to move the window) unless the user hid it; hidden, a macOS
+/// integrated title bar keeps a row showing the window's title, as the system's title bar does
+/// (egui can't give the window back its system title bar while it runs). Elsewhere the window's
+/// title bar shows the title: the system's, or DraftCraft's own on Windows ([`crate::window_frame`]).
+fn top(app: &CadApp) -> Top {
+    if crate::workspaces::shows_app_bar(app) {
+        Top::Bar
+    } else if !app.integrated_titlebar {
+        Top::Nothing
+    } else if crate::workspaces::hides_app_bar(app) {
+        Top::Title
+    } else {
+        Top::Bar
+    }
+}
+
 /// Application bar, ribbon tabs and the active tab's panels.
 pub fn title_and_ribbon(app: &mut CadApp, ui: &mut egui::Ui) {
     let t = Tokens::get();
-    // The ribbon shows in the 2D Drafting and 3D Modeling workspaces; the application bar everywhere
-    // but Command Line (where a macOS integrated title bar still needs it to move the window).
+    // The ribbon shows in the 2D Drafting and 3D Modeling workspaces.
     let ribbon_h = if app.ui.show_toolbar && crate::workspaces::shows_ribbon(app) {
         TAB_ROW + if app.ui.ribbon_minimized { 0.0 } else { BODY + PANEL_TITLE + 4.0 }
     } else {
         0.0
     };
-    if !crate::workspaces::shows_app_bar(app) && !app.integrated_titlebar {
-        context::update(app);
+    context::update(app);
+    let top = top(app);
+    let top_h = if top == Top::Nothing { 0.0 } else { APP_BAR };
+    if top_h + ribbon_h <= 0.0 {
         return;
     }
     let mut out = Out::default();
-    context::update(app);
-    egui::Panel::top("cc_title_ribbon").exact_size(APP_BAR + ribbon_h).frame(egui::Frame::NONE.fill(bar_color(&t))).show(ui, |ui| {
+    egui::Panel::top("cc_title_ribbon").exact_size(top_h + ribbon_h).frame(egui::Frame::NONE.fill(bar_color(&t))).show(ui, |ui| {
         let r = ui.max_rect();
-        app_bar(app, ui, Rect::from_min_size(r.min, vec2(r.width(), APP_BAR)), &mut out);
+        let bar = Rect::from_min_size(r.min, vec2(r.width(), top_h));
+        match top {
+            Top::Bar => app_bar(app, ui, bar, &mut out),
+            Top::Title => title_row(app, ui, bar),
+            Top::Nothing => {}
+        }
         if ribbon_h > 0.0 {
-            ribbon(app, ui, Rect::from_min_max(pos2(r.left(), r.top() + APP_BAR), r.max), &mut out);
+            ribbon(app, ui, Rect::from_min_max(pos2(r.left(), r.top() + top_h), r.max), &mut out);
         }
     });
     finish(app, out);
+}
+
+/// The title row a macOS integrated title bar keeps while the application bar is hidden: the
+/// window's title, centred as the system draws it, right of the window buttons; the row moves the
+/// window.
+fn title_row(app: &CadApp, ui: &mut egui::Ui, bar: Rect) {
+    let t = Tokens::get();
+    craft_window::title_bar::empty_area(ui, bar);
+    let galley = ui.painter().layout_no_wrap(crate::chrome::window_title(app), FontId::proportional(13.0), t.text);
+    let free = (bar.left() + MAC_CONTENT_LEFT, bar.right() - 8.0);
+    if let Some(x) = centred_title_x(bar.center().x, free, galley.size().x) {
+        ui.painter().galley(pos2(x, bar.center().y - galley.size().y / 2.0), galley, t.text);
+    }
+}
+
+/// Where a title `width` wide starts: centred on `centre` (the window's middle) when it fits in
+/// `free` (left and right ends), otherwise centred in `free`; `None` when `free` is too narrow.
+pub(crate) fn centred_title_x(centre: f32, free: (f32, f32), width: f32) -> Option<f32> {
+    let (left, right) = free;
+    if !(width.is_finite() && left.is_finite() && right.is_finite()) || width > right - left {
+        return None;
+    }
+    let x = centre - width / 2.0;
+    Some(if x >= left && x + width <= right { x } else { left + (right - left - width) / 2.0 })
 }
 
 /// The Classic Layers and Properties toolbar's lists, in one row: the layer list, then the
@@ -1635,39 +1698,14 @@ fn app_bar(app: &mut CadApp, ui: &mut egui::Ui, bar: Rect, out: &mut Out) {
         qat_end = ws_ltr.right() + 14.0;
     }
     // Search box on the right: typed text runs as a command, like the command line.
-    let search_w = 220.0;
-    let sr_ltr = Rect::from_min_size(pos2(within.right() - search_w - 14.0, cy - 11.0), vec2(search_w, 22.0));
+    let sr_ltr = Rect::from_min_size(pos2(within.right() - SEARCH_W - 14.0, cy - 11.0), vec2(SEARCH_W, 22.0));
     let sr = f(sr_ltr);
     if sr_ltr.left() > qat_end + 120.0 {
         let id = ui.scope_id().with("ribbon_search");
-        let mut scratch: Scratch = ui.data(|d| d.get_temp(id)).unwrap_or_default();
-        p.rect_filled(sr, 2.0, t.field);
-        p.rect_stroke(sr, 2.0, Stroke::new(1.0, t.border), egui::StrokeKind::Inside);
-        let (icon_x, field) = if rtl {
-            (sr.left() + 12.0, Rect::from_min_max(sr.min + vec2(24.0, 2.0), sr.max - vec2(4.0, 2.0)))
-        } else {
-            (sr.right() - 12.0, Rect::from_min_max(sr.min + vec2(4.0, 2.0), sr.max - vec2(24.0, 2.0)))
-        };
-        icons::paint(&p, Rect::from_center_size(pos2(icon_x, cy), vec2(14.0, 14.0)), Icon::Search, false);
-        let resp = ui.put(
-            field,
-            egui::TextEdit::singleline(&mut scratch.search)
-                .frame(egui::Frame::NONE)
-                .hint_text(egui::RichText::new(crate::tl!("Type a keyword or phrase")).italics().color(t.text_faint))
-                .font(label_font())
-                .text_color(t.text)
-                .align(egui::Align2::LEFT_CENTER),
-        );
-        // Screen readers name the field like its placeholder.
-        resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, crate::tl!("Type a keyword or phrase")));
-        if resp.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
-            let text = scratch.search.trim().to_string();
-            if !text.is_empty() {
-                out.typed = Some(text);
-            }
-            scratch.search.clear();
+        let (_, typed) = search_box(ui, sr, id);
+        if typed.is_some() {
+            out.typed = typed;
         }
-        ui.data_mut(|d| d.insert_temp(id, scratch));
     }
     // Help button near the search box: opens the Help panel.
     let help_r = Rect::from_min_size(pos2(sr.left() - 28.0, cy - 12.0), vec2(24.0, 24.0));
@@ -1689,6 +1727,84 @@ fn app_bar(app: &mut CadApp, ui: &mut egui::Ui, bar: Rect, out: &mut Out) {
     if tx + galley.size().x < right_limit {
         let tr = f(Rect::from_min_size(pos2(tx, cy - galley.size().y / 2.0), galley.size()));
         p.galley(tr.min, galley, t.text);
+    }
+}
+
+/// The application bar's search box in `sr`: typed text runs as a command, like the command line.
+/// Returns the field and, when Enter was pressed on it, the text typed (not empty).
+fn search_box(ui: &mut egui::Ui, sr: Rect, id: egui::Id) -> (egui::Response, Option<String>) {
+    let t = Tokens::get();
+    let p = ui.painter().clone();
+    let rtl = ui.style().right_to_left;
+    let mut scratch: Scratch = ui.data(|d| d.get_temp(id)).unwrap_or_default();
+    p.rect_filled(sr, 2.0, t.field);
+    p.rect_stroke(sr, 2.0, Stroke::new(1.0, t.border), egui::StrokeKind::Inside);
+    let (icon_x, field) = if rtl {
+        (sr.left() + 12.0, Rect::from_min_max(sr.min + vec2(24.0, 2.0), sr.max - vec2(4.0, 2.0)))
+    } else {
+        (sr.right() - 12.0, Rect::from_min_max(sr.min + vec2(4.0, 2.0), sr.max - vec2(24.0, 2.0)))
+    };
+    icons::paint(&p, Rect::from_center_size(pos2(icon_x, sr.center().y), vec2(14.0, 14.0)), Icon::Search, false);
+    let resp = ui.put(
+        field,
+        egui::TextEdit::singleline(&mut scratch.search)
+            .id(id.with("field"))
+            .frame(egui::Frame::NONE)
+            .hint_text(egui::RichText::new(crate::tl!("Type a keyword or phrase")).italics().color(t.text_faint))
+            .font(label_font())
+            .text_color(t.text)
+            .align(egui::Align2::LEFT_CENTER),
+    );
+    // Screen readers name the field like its placeholder.
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, crate::tl!("Type a keyword or phrase")));
+    let mut typed = None;
+    if resp.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+        let text = scratch.search.trim().to_string();
+        if !text.is_empty() {
+            typed = Some(text);
+        }
+        scratch.search.clear();
+    }
+    ui.data_mut(|d| d.insert_temp(id, scratch));
+    (resp, typed)
+}
+
+/// Width of the search box, in the application bar and in Tools ▸ Search's popup.
+const SEARCH_W: f32 = 220.0;
+
+/// Tools ▸ Search: the application bar's search box as a small popup at the top right of `body`
+/// (the area under the window's bars), where the bar has it. Enter runs what was typed, as in
+/// the bar; Escape or a click elsewhere closes it.
+pub fn search_popup(app: &mut CadApp, ctx: &egui::Context, body: Rect) {
+    let open_id = egui::Id::unique("dc_search_popup");
+    if !app.search_popup {
+        ctx.data_mut(|d| d.remove::<bool>(open_id));
+        return;
+    }
+    let first = !ctx.data(|d| d.get_temp::<bool>(open_id).unwrap_or(false));
+    ctx.data_mut(|d| d.insert_temp(open_id, true));
+    let rtl = ctx.global_style().right_to_left;
+    let w = SEARCH_W + 16.0;
+    let x = if rtl { body.left() + 8.0 } else { body.right() - w - 8.0 };
+    let mut typed = None;
+    let mut close = false;
+    egui::Area::new(open_id).order(egui::Order::Foreground).fixed_pos(pos2(x, body.top() + 6.0)).show(ctx, |ui| {
+        egui::Frame::popup(ui.style()).inner_margin(egui::Margin::same(6)).show(ui, |ui| {
+            let (r, _) = ui.allocate_exact_size(vec2(SEARCH_W, 22.0), Sense::hover());
+            let (resp, text) = search_box(ui, r, open_id.with("box"));
+            if first {
+                resp.request_focus();
+            }
+            typed = text;
+            close = !first && (resp.lost_focus() || ui.input(|i| i.key_pressed(egui::Key::Escape)));
+        });
+    });
+    if typed.is_some() || close {
+        app.search_popup = false;
+        ctx.data_mut(|d| d.remove::<bool>(open_id));
+    }
+    if let Some(text) = typed {
+        app.cmdline(&text);
     }
 }
 
@@ -2037,6 +2153,7 @@ pub(crate) fn lit(app: &CadApp, cmd: &str) -> bool {
         "ui.toggle.statusbar" => app.ui.show_status_bar,
         "ui.toggle.cmdline" => app.ui.show_command_line,
         "ui.toggle.menubar" => app.ui.in_window_menu,
+        "ui.toggle.appbar" => crate::workspaces::shows_app_bar(app),
         "ui.toggle.toolsets" => app.ui.show_toolsets,
         "ui.toggle.palettes" => app.ui.show_palettes,
         #[cfg(feature = "solids")]
@@ -3054,5 +3171,50 @@ mod insert_block_button {
                 btn.more
             );
         }
+    }
+}
+
+#[cfg(test)]
+mod app_bar_tests {
+    use super::*;
+
+    #[test]
+    fn a_title_is_centred_on_the_window_clear_of_what_is_beside_it() {
+        // Room on both sides: centred on the window.
+        assert_eq!(centred_title_x(500.0, (100.0, 900.0), 200.0), Some(400.0));
+        // The menus reach past where it would be centred: centred in the room they leave.
+        assert_eq!(centred_title_x(500.0, (450.0, 900.0), 200.0), Some(575.0));
+        // Too narrow, or no width to measure: no title.
+        assert_eq!(centred_title_x(500.0, (450.0, 600.0), 200.0), None);
+        assert_eq!(centred_title_x(500.0, (100.0, 900.0), f32::NAN), None);
+        assert_eq!(centred_title_x(500.0, (f32::NEG_INFINITY, 900.0), 10.0), None);
+    }
+
+    #[test]
+    fn what_stands_above_the_ribbon() {
+        let mut app = CadApp::new(draftcraft_engine::Session::new(), crate::Services::default());
+        assert_eq!(top(&app), Top::Bar);
+        assert!(lit(&app, "ui.toggle.appbar"));
+        app.ui.show_app_bar = false;
+        assert_eq!(top(&app), Top::Nothing, "the window's title bar shows the title");
+        assert!(!lit(&app, "ui.toggle.appbar"));
+        app.integrated_titlebar = true;
+        assert_eq!(top(&app), Top::Title, "a macOS title bar keeps a row with the title");
+        // Command Line keeps what it had: on macOS the bar, to move the window by.
+        assert!(app.run("workspace", serde_json::json!({ "name": "Command Line" })).is_ok());
+        assert_eq!(top(&app), Top::Bar);
+        app.integrated_titlebar = false;
+        assert_eq!(top(&app), Top::Nothing);
+    }
+
+    #[test]
+    fn the_application_bar_button_is_in_view_interface_with_its_icon() {
+        let view = TABS.iter().find(|t| t.name == "View").and_then(|t| t.panels.iter().find(|p| p.title == "Interface"));
+        let tools = view.map(all_tools).unwrap_or_default();
+        assert!(
+            tools.iter().any(|(icon, cmd, label)| *icon == Icon::AppBar && *cmd == "ui.toggle.appbar" && *label == "Application Bar"),
+            "{tools:?}"
+        );
+        assert!(known("ui.toggle.appbar") && known("ui.search"));
     }
 }

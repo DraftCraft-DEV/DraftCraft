@@ -205,20 +205,26 @@ fn the_toolbars_stand_where_the_classic_layout_has_them() {
 
 #[test]
 fn every_menu_item_is_a_real_command() {
-    let app = app();
+    let mut app = app();
     fn walk(e: &draftcraft_ui_egui::menus::Entry) {
         match e {
             draftcraft_ui_egui::menus::Entry::Item { id, .. } => {
+                // File ▸ Open Recent's items, and Tools ▸ Workspaces' workspaces, numbered.
+                let workspace = id.strip_prefix(workspaces::MENU_ITEM).is_some_and(|n| n.parse::<usize>().is_ok());
                 assert!(
-                    id.starts_with("ui.recent.") || draftcraft_engine::find_command(id).is_some() || draftcraft_ui_egui::menus::is_ui_command(id),
+                    id.starts_with("ui.recent.") || workspace || draftcraft_engine::find_command(id).is_some() || draftcraft_ui_egui::menus::is_ui_command(id),
                     "{id}"
                 );
             }
             draftcraft_ui_egui::menus::Entry::Sub { children, .. } => children.iter().for_each(walk),
         }
     }
-    for (_, entries) in draftcraft_ui_egui::menus::tree(&app) {
-        entries.iter().for_each(walk);
+    // With the application bar too, and without it (its items join the File menu).
+    for shown in [true, false] {
+        app.ui.show_app_bar = shown;
+        for (_, entries) in draftcraft_ui_egui::menus::tree(&app) {
+            entries.iter().for_each(walk);
+        }
     }
 }
 

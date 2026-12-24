@@ -1,7 +1,7 @@
 //! Workspaces (WORKSPACE, WSCURRENT, WSSAVE) and interface customization (CUI).
 //!
 //! A workspace is a named arrangement of the interface: the palettes and where they dock, which
-//! bars show (ribbon, file tabs, status bar, command line), the Quick Access Toolbar's commands,
+//! bars show (application bar, ribbon, file tabs, status bar, command line), the Quick Access Toolbar's commands,
 //! which ribbon tabs show and the Classic toolbars. Four are built in, the workspace modes
 //! ([`Mode`]): "2D Drafting" (the ribbon; the default), "Classic" (a menu bar and docked toolbars,
 //! black by default), "3D Modeling" (with solids) and "Command Line" (the drawing, the command
@@ -10,7 +10,7 @@
 //! their colours, which the user can change per mode ([`crate::theme::COLOR_KEYS`]).
 //!
 //! The JSON forms never open a dialog: `workspace {operation, name, to, make_default}`,
-//! `wscurrent {name}`, `wssave {name}`, `ui.cui {qat, hiddenTabs, toolbars, splitButtons,
+//! `wscurrent {name}`, `wssave {name}`, `ui.cui {qat, hiddenTabs, appBar, toolbars, splitButtons,
 //! clearPicks}`. How the ribbon's split buttons behave and the tools the split buttons and the
 //! toolbars' flyouts last ran are kept with the preferences, not in a workspace.
 
@@ -95,20 +95,30 @@ pub fn shows_toolbars(app: &CadApp) -> bool {
     mode(app) == Mode::Classic
 }
 
-/// Whether the menu bar (File … Help) shows: always in Classic, never in Command Line, and as
-/// the user chose (Window ▸ Menu Bar) in 2D Drafting and 3D Modeling.
+/// Whether the menu bar (File … Help) shows: always in Classic, never in Command Line, and in
+/// 2D Drafting and 3D Modeling as the user chose (Window ▸ Menu Bar), or while the application
+/// bar is hidden: its File menu then holds the Application Menu's items.
 pub fn shows_menu_bar(app: &CadApp) -> bool {
     match mode(app) {
         Mode::Classic => true,
         Mode::CommandLine => false,
-        Mode::Drafting2D | Mode::Modeling3D => app.ui.in_window_menu,
+        Mode::Drafting2D | Mode::Modeling3D => app.ui.in_window_menu || hides_app_bar(app),
     }
 }
 
-/// Whether the application bar (application button, Quick Access Toolbar, workspace list) shows:
-/// everywhere but Command Line.
+/// Whether the application bar (application button, Quick Access Toolbar, workspace list, search
+/// box and title) shows: never in Command Line, otherwise as the user chose (Window ▸ Application
+/// Bar).
 pub fn shows_app_bar(app: &CadApp) -> bool {
-    mode(app) != Mode::CommandLine
+    mode(app) != Mode::CommandLine && app.ui.show_app_bar
+}
+
+/// Whether the user hid the application bar in a workspace that has one (Window ▸ Application
+/// Bar). Its contents are then elsewhere: the title in the window's title bar, the Application
+/// Menu's items in the menu bar's File menu, the workspace list at the top of Tools ▸ Workspaces
+/// and the search box in Tools ▸ Search. Command Line, which never has one, is unchanged.
+pub fn hides_app_bar(app: &CadApp) -> bool {
+    mode(app) != Mode::CommandLine && !app.ui.show_app_bar
 }
 
 /// Whether the status bar shows: always in Command Line (its Workspace button is the way back),
@@ -189,6 +199,7 @@ pub fn reset_layout(app: &mut CadApp) {
     app.ui.show_command_line = d.show_command_line;
     app.ui.show_status_bar = d.show_status_bar;
     app.ui.show_file_tabs = d.show_file_tabs;
+    app.ui.show_app_bar = d.show_app_bar;
     enter_mode(app, m);
 }
 
@@ -253,6 +264,9 @@ pub struct SavedWorkspace {
     pub show_command_line: bool,
     pub show_toolsets: bool,
     pub show_palettes: bool,
+    /// The application bar shows (Window ▸ Application Bar); a workspace saved before it could
+    /// be hidden shows it.
+    pub show_app_bar: bool,
     /// The Quick Access Toolbar's commands; `None`: the standard ones.
     pub qat: Option<Vec<String>>,
     pub hidden_tabs: Vec<String>,
@@ -306,6 +320,7 @@ impl SavedWorkspace {
             show_command_line: ui.show_command_line,
             show_toolsets: ui.show_toolsets,
             show_palettes: ui.show_palettes,
+            show_app_bar: ui.show_app_bar,
             qat: ui.qat.clone(),
             hidden_tabs: ui.hidden_tabs.clone(),
             toolbars: ui.toolbars.clone(),
@@ -322,6 +337,7 @@ impl SavedWorkspace {
         ui.show_command_line = self.show_command_line;
         ui.show_toolsets = self.show_toolsets;
         ui.show_palettes = self.show_palettes;
+        ui.show_app_bar = self.show_app_bar;
         ui.qat = self.qat.clone();
         ui.hidden_tabs = self.hidden_tabs.clone();
         ui.toolbars = self.toolbars.clone();
@@ -591,6 +607,37 @@ pub fn switch_menu(app: &mut CadApp, resp: &egui::Response) -> Option<&'static s
     command
 }
 
+/// The command id of Tools ▸ Workspaces' item for a workspace: this, then its place in [`names`].
+pub const MENU_ITEM: &str = "ui.workspace.";
+
+/// The workspace list at the top of Tools ▸ Workspaces, as AutoCAD has it: every workspace (the
+/// current one checked, 3D Modeling greyed out where this build has no solids). Choosing one
+/// switches to it as the application bar's list does (Command Line asks first).
+pub fn menu_entries(app: &CadApp) -> Vec<crate::menus::Entry> {
+    let current = current(app);
+    let mut out = Vec::new();
+    for (i, n) in names(app).iter().enumerate() {
+        // The menus translate a built-in workspace's English name; a checked one is shown as it is.
+        let label = if *n == current { format!("{}  ✓", self::label(n)) } else { n.clone() };
+        out.push(crate::menus::Entry::Item { label, id: format!("{MENU_ITEM}{i}"), shortcut: None, enabled: true });
+        if n == CLASSIC
+            && let Some(u) = unavailable(app)
+        {
+            out.push(crate::menus::Entry::Item { label: u.to_string(), id: "ui.noop".into(), shortcut: None, enabled: false });
+        }
+    }
+    out
+}
+
+/// Tools ▸ Workspaces' item `id` ([`MENU_ITEM`] and a number): switch to that workspace. `None`
+/// when `id` isn't one.
+fn menu_item(app: &mut CadApp, id: &str) -> Option<Result<Value, String>> {
+    let i = id.strip_prefix(MENU_ITEM)?.parse::<usize>().ok()?;
+    let Some(name) = names(app).into_iter().nth(i) else { return Some(Err(format!("no workspace {i}"))) };
+    request_switch(app, &name);
+    Some(Ok(listing(app)))
+}
+
 /// Save the interface as it is now as workspace `name` (replacing one of that name) and make it
 /// current.
 pub fn save_as(app: &mut CadApp, name: &str) -> Result<Value, String> {
@@ -695,10 +742,16 @@ pub fn command(app: &mut CadApp, id: &str, p: &Value) -> Result<Value, String> {
     }
 }
 
-/// `ui.cui {qat?: [command ids] | null (the standard ones), hiddenTabs?: [tab names], toolbars?,
-/// splitButtons?: {command: follow | split | dropDown | null} | null, clearPicks?: true}` → the
-/// customization, with the split buttons' behaviours and the drop-down presets.
+/// `ui.cui {qat?: [command ids] | null (the standard ones), hiddenTabs?: [tab names], appBar?:
+/// bool, toolbars?, splitButtons?: {command: follow | split | dropDown | null} | null,
+/// clearPicks?: true}` → the customization, with the split buttons' behaviours and the drop-down
+/// presets.
 pub fn cui_command(app: &mut CadApp, p: &Value) -> Result<Value, String> {
+    // Whether the application bar shows (Window ▸ Application Bar), checked first like the others.
+    let app_bar = match p.get("appBar") {
+        None => None,
+        Some(v) => Some(v.as_bool().ok_or("`appBar` is true or false")?),
+    };
     // The Classic toolbars (`toolbars`: a list replaces them all, an object keyed by toolbar
     // name changes those, `null` brings the standard ones back), checked before anything changes.
     let toolbars = match p.get("toolbars") {
@@ -746,6 +799,9 @@ pub fn cui_command(app: &mut CadApp, p: &Value) -> Result<Value, String> {
         }
         app.ui.hidden_tabs = hidden;
     }
+    if let Some(on) = app_bar {
+        app.ui.show_app_bar = on;
+    }
     if let Some(t) = toolbars {
         app.ui.toolbars = t;
     }
@@ -763,6 +819,7 @@ pub fn cui_command(app: &mut CadApp, p: &Value) -> Result<Value, String> {
     Ok(json!({
         "qat": crate::ribbon::qat_ids(app),
         "hiddenTabs": app.ui.hidden_tabs,
+        "appBar": app.ui.show_app_bar,
         "custom": app.ui.qat.is_some(),
         "toolbars": crate::toolbars::current(app),
         "customToolbars": app.ui.toolbars.is_some(),
@@ -809,6 +866,9 @@ fn parse_split_buttons(app: &CadApp, v: &Value) -> Result<crate::ribbon::SplitMo
 /// Route WORKSPACE, WSCURRENT, WSSAVE, WSSETTINGS, CUI and `ui.cui`: typed or chosen without
 /// parameters, they open the Customize User Interface dialog (WSSAVE asks for a name there).
 pub fn route(app: &mut CadApp, id: &str, params: &Value) -> Option<Result<Value, String>> {
+    if let Some(r) = menu_item(app, id) {
+        return Some(r);
+    }
     match id {
         "ui.cui" => Some(cui_command(app, params)),
         "cui" | "workspace" | "-workspace" | "wssave" | "wssettings" if params.is_null() => {
@@ -888,6 +948,14 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
                         st.selected = Some(st.new_name.trim().to_string());
                     }
                 });
+                // The application bar, kept with the workspace like the other bars (Command Line
+                // never has one).
+                cols[0].add_space(6.0);
+                let mut bar = app.ui.show_app_bar;
+                let has_bar = mode(app) != Mode::CommandLine;
+                if cols[0].add_enabled(has_bar, egui::Checkbox::new(&mut bar, crate::tl!("Application Bar"))).changed() {
+                    todo.push(("ui.cui", json!({ "appBar": bar })));
+                }
 
                 // Quick Access Toolbar.
                 cols[1].strong(crate::tl!("Quick Access Toolbar"));
