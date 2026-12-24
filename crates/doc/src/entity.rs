@@ -36,6 +36,12 @@ fn standard() -> String {
 
 mod helix;
 pub use helix::*;
+mod proxy;
+pub use proxy::{
+    MAX_PROXY_GRAPHICS, PROXY_COLOR_CHANGE_ALLOWED, PROXY_ERASE_ALLOWED, PROXY_LAYER_CHANGE_ALLOWED, PROXY_LINETYPE_CHANGE_ALLOWED,
+    PROXY_LINEWEIGHT_CHANGE_ALLOWED, PROXY_LTSCALE_CHANGE_ALLOWED, PROXY_PLOTSTYLE_CHANGE_ALLOWED, PROXY_VISIBILITY_CHANGE_ALLOWED, ProxyTables,
+    proxy_entities, proxy_format_number, proxy_graphics_tags, proxy_string_tail_fits,
+};
 fn yes() -> bool {
     true
 }
@@ -63,10 +69,15 @@ pub use fill::{Gradient, Hatch, HatchEdge, HatchLoop};
 pub use layout::{Image, POINTS_PER_INCH, Table, TableCell, Underlay, UnderlayKind, Viewport};
 pub use text::{HAlign, MText, MTextBackground, MTextColumnType, MTextColumns, Text, VAlign};
 pub use wipeout::Wipeout;
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Unknown {
     pub dxf_type: String,
     pub tags: Vec<RawTag>,
+    /// What the object draws: its proxy graphics as entities that only draw, made when the
+    /// drawing is read (the graphics refer to table rows by their place in the file). Drawn and
+    /// measured like block contents; saving writes `tags` unchanged.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub graphics: Vec<Entity>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -275,7 +286,9 @@ impl EntityKind {
             EntityKind::Image(i) => vec![Prim::Point(i.insert.xy())],
             EntityKind::Table(t) => vec![Prim::Point(t.insert.xy())],
             EntityKind::Tolerance(t) => vec![Prim::Point(t.insert.xy())],
-            EntityKind::Unknown(_) => Vec::new(),
+            // What its proxy graphics draw, so it can be picked and snapped to. A filled shape's
+            // hatch is left out: its outline is drawn too.
+            EntityKind::Unknown(u) => u.graphics.iter().filter(|g| !matches!(g.kind, EntityKind::Hatch(_))).flat_map(|g| g.kind.prims()).collect(),
         }
     }
 

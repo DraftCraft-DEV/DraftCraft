@@ -992,6 +992,11 @@ pub fn not_saved_as(d: &Drawing, version: Version) -> std::collections::BTreeMap
             if DWG_WRITES.contains(&u.dxf_type.as_str()) {
                 continue;
             }
+            // An object of another application is written back as it was read, into a file of
+            // the format its fields are in.
+            if u.proxy_fits_dwg(version.code()) {
+                continue;
+            }
             let n = out.entry(u.dxf_type.clone()).or_insert(0);
             *n = n.saturating_add(1);
         }

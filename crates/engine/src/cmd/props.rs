@@ -271,6 +271,7 @@ fn run_set(s: &mut Session, p: &Value) -> Result<Value> {
         .map(|v| v.as_f64().filter(|x| x.is_finite()).ok_or_else(|| bad("properties.set", "thickness must be a finite number")))
         .transpose()?;
     let lw = p.get("lineweight").map(|v| super::layer::parse_lw(v).ok_or_else(|| bad("properties.set", "bad lineweight"))).transpose()?;
+    let hs = super::modify::without_unchangeable(s, &hs, proxy_flags_needed(p))?;
     if hs.is_empty() {
         // Every object was on a locked layer: the drawing stays as it was, with no undo step.
         return Ok(left_out.result(0));
@@ -321,6 +322,30 @@ fn run_set(s: &mut Session, p: &Value) -> Result<Value> {
         })?;
     }
     Ok(left_out.result(hs.len()))
+}
+
+/// The proxy capability flags an object of another application needs to take the changes `p`
+/// asks for (see `modify::changeable`): its colour, layer, linetype, linetype scale, lineweight
+/// and visibility each have one; any other change (transparency, thickness, annotative, or a
+/// property only some kinds of object have) has none.
+fn proxy_flags_needed(p: &Value) -> u32 {
+    use draftcraft_doc::{
+        PROXY_COLOR_CHANGE_ALLOWED, PROXY_LAYER_CHANGE_ALLOWED, PROXY_LINETYPE_CHANGE_ALLOWED, PROXY_LINEWEIGHT_CHANGE_ALLOWED,
+        PROXY_LTSCALE_CHANGE_ALLOWED, PROXY_VISIBILITY_CHANGE_ALLOWED,
+    };
+    let Some(o) = p.as_object() else { return 0 };
+    o.keys().fold(0, |need, k| {
+        need | match k.as_str() {
+            "handle" | "handles" => 0,
+            "color" => PROXY_COLOR_CHANGE_ALLOWED,
+            "layer" => PROXY_LAYER_CHANGE_ALLOWED,
+            "linetype" => PROXY_LINETYPE_CHANGE_ALLOWED,
+            "ltscale" => PROXY_LTSCALE_CHANGE_ALLOWED,
+            "lineweight" => PROXY_LINEWEIGHT_CHANGE_ALLOWED,
+            "visible" => PROXY_VISIBILITY_CHANGE_ALLOWED,
+            _ => super::modify::NO_PROXY_FLAG,
+        }
+    })
 }
 
 /// A conic's new rho must be a number strictly between 0 and 1, and the selection must hold a

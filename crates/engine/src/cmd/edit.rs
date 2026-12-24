@@ -440,10 +440,17 @@ impl Interactive for MredoM {
 }
 
 /// Copy the objects of `hs` to the clipboard, each once however often `hs` lists it.
+/// An object of another application isn't copied: its own data refers to objects a copy can't
+/// take along.
 fn copy_to_clip(s: &mut Session, hs: &[Handle], base: Option<Vec2>) -> Result<usize> {
     let d = s.doc()?;
     let mut seen = std::collections::HashSet::new();
-    let ents: Vec<Entity> = hs.iter().filter(|h| seen.insert(**h)).filter_map(|h| d.entity(*h).map(|e| (**e).clone())).collect();
+    let all: Vec<Entity> = hs.iter().filter(|h| seen.insert(**h)).filter_map(|h| d.entity(*h).map(|e| (**e).clone())).collect();
+    let (kept, ents): (Vec<Entity>, Vec<Entity>) = all.into_iter().partition(super::modify::is_kept_foreign);
+    if !kept.is_empty() {
+        s.echo(format!("{} object(s) of another application can't be copied and were left out.", kept.len()));
+    }
+    let d = s.doc()?;
     let b = ents.iter().fold(Bounds2::EMPTY, |acc, e| acc.union(&entity_bounds(d, e, 0)));
     let base = base.unwrap_or(if b.min.is_finite() { b.min } else { Vec2::ZERO });
     let n = ents.len();
@@ -472,6 +479,16 @@ fn cut_to_clip(s: &mut Session, hs: &[Handle], base: Option<Vec2>) -> Result<(us
     let live: Vec<Handle> = {
         let d = s.doc()?;
         hs.iter().copied().filter(|h| seen.insert(*h) && d.entity(*h).is_some()).collect()
+    };
+    // An object of another application stays: it can't be copied (see `copy_to_clip`).
+    let live: Vec<Handle> = {
+        let d = s.doc()?;
+        let (kept, rest): (Vec<Handle>, Vec<Handle>) =
+            live.into_iter().partition(|h| d.entity(*h).is_some_and(|e| super::modify::is_kept_foreign(e)));
+        if !kept.is_empty() {
+            s.echo(format!("{} object(s) of another application can't be cut and were left as they were.", kept.len()));
+        }
+        rest
     };
     let (hs, locked): (Vec<Handle>, Vec<Handle>) = live.into_iter().partition(|h| !super::curves::is_locked(s, *h));
     let note = match locked.len() {
@@ -552,6 +569,7 @@ fn run_pasteorig(s: &mut Session, _p: &Value) -> Result<Value> {
 fn run_clear(s: &mut Session, _p: &Value) -> Result<Value> {
     let mut hs = s.selection();
     hs.retain(|h| !super::curves::is_locked(s, *h));
+    let hs = super::modify::without_unerasable(s, &hs)?;
     let n = super::modify::erase_kept(s, &hs)?;
     s.set_selection(Vec::new());
     Ok(json!({ "erased": n }))

@@ -25,6 +25,9 @@ How to write it (see AGENTS.md):
 - The Dimension Style Manager's text placement list now offers Below, and JIS sets JIS placement instead of putting the text below the line.
 - For architectural and engineering units, the Dimension Style Manager no longer offers an inch or foot unit suffix, which those units show already.
 - The choices in the Dimension Style Manager's lists, and the field names in the Text Style, Table Style and Multileader Style dialogs, now show in your interface language.
+- A DWG file made with a plug-in DraftCraft doesn't have, such as a piping drawing from a plant-design application, no longer opens with an empty model space: the plug-in's objects (proxy objects) are drawn from the picture they saved of themselves, in plan and in 3D views, as AutoCAD draws them, and saving keeps them unchanged in DWG and DXF files.
+- Objects made by other applications are selected as one object and can be erased when their application allows it; Move, Rotate, Scale, Copy, Block, Array, Write Block and the clipboard leave them as they are, and their colour, layer, linetype and other properties change only when their application allows it.
+- The PROXYSHOW system variable says how objects made by other applications are shown: 0 hides them, 1 draws their pictures (the default), 2 draws a box around each.
 
 ## 3.4.1
 

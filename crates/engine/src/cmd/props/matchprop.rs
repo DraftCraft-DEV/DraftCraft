@@ -64,6 +64,28 @@ const FIELDS: &[(&str, &str, Field)] = &[
 ];
 
 impl MatchProps {
+    /// The proxy capability flags an object of another application needs to take these
+    /// properties (see `modify::changeable`); transparency and thickness have none. The
+    /// properties only some kinds of object have don't apply to it.
+    fn proxy_flags_needed(&self) -> u32 {
+        use draftcraft_doc::{
+            PROXY_COLOR_CHANGE_ALLOWED, PROXY_LAYER_CHANGE_ALLOWED, PROXY_LINETYPE_CHANGE_ALLOWED, PROXY_LINEWEIGHT_CHANGE_ALLOWED,
+            PROXY_LTSCALE_CHANGE_ALLOWED, PROXY_PLOTSTYLE_CHANGE_ALLOWED,
+        };
+        [
+            (self.color, PROXY_COLOR_CHANGE_ALLOWED),
+            (self.layer, PROXY_LAYER_CHANGE_ALLOWED),
+            (self.linetype, PROXY_LINETYPE_CHANGE_ALLOWED),
+            (self.ltscale, PROXY_LTSCALE_CHANGE_ALLOWED),
+            (self.lineweight, PROXY_LINEWEIGHT_CHANGE_ALLOWED),
+            (self.plot_style, PROXY_PLOTSTYLE_CHANGE_ALLOWED),
+            (self.transparency || self.thickness, super::super::modify::NO_PROXY_FLAG),
+        ]
+        .into_iter()
+        .filter(|(on, _)| *on)
+        .fold(0, |need, (_, f)| need | f)
+    }
+
     pub fn all(on: bool) -> Self {
         MatchProps {
             color: on,
@@ -228,6 +250,8 @@ fn copy_props(src: &Entity, dst: &mut Entity, m: &MatchProps) {
 /// Copy the chosen properties from `src` to `targets`, skipping the source itself and objects on
 /// locked layers. Returns how many objects changed.
 fn match_onto(s: &mut Session, src: Handle, targets: &[Handle], m: &MatchProps) -> Result<usize> {
+    let targets = super::super::modify::without_unchangeable(s, targets, m.proxy_flags_needed())?;
+    let targets = targets.as_slice();
     let d = s.doc_mut()?;
     let source = d.entity(src).map(|e| (**e).clone()).ok_or_else(|| bad("matchprop", "no such source object"))?;
     if m.layer {

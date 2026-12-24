@@ -66,6 +66,8 @@ pub struct ClassInfo {
     pub instance_count: u32,
     pub was_zombie: bool,
     pub is_entity: bool,
+    /// The type number objects of the class have (500 and up).
+    pub number: u16,
 }
 
 /// The value of one header variable, as the file stores it.
@@ -433,6 +435,45 @@ impl ObjectReader<'_> {
     pub fn remaining_bits(&self) -> usize {
         self.o.s.dat.remaining()
     }
+    /// The entity's drawing of itself (its proxy graphics) as the file stores it; `None` when it
+    /// has none.
+    pub fn graphics(&self) -> Option<Vec<u8>> {
+        let (at, size) = self.o.graphics?;
+        let mut r = crate::bits::BitReader::with_bounds(self.o.obj, at, at.checked_add(size.checked_mul(8)?)?);
+        (0..size).map(|_| r.rc().ok()).collect()
+    }
+    /// The rest of the object's own fields as the file stores them, unread: the bits from where
+    /// reading has got to up to its references (from 2007 its text with them, as it ends its
+    /// fields). The bytes, the last one filled from its first bit, and how many bits they hold.
+    pub fn raw_fields(&mut self) -> Result<(Vec<u8>, usize)> {
+        let from = self.o.s.dat.position();
+        let to = self.o.handle_start;
+        let bits = to.checked_sub(from).ok_or_else(|| crate::records::Error::format("the fields run into the references"))?;
+        let mut r = crate::bits::BitReader::with_bounds(self.o.obj, from, to);
+        let mut out = Vec::with_capacity(bits.div_ceil(8));
+        let mut left = bits;
+        while left > 0 {
+            let n = left.min(8);
+            let v = r.bits(u32::try_from(n).unwrap_or(8))?;
+            out.push(u8::try_from(v << (8 - n)).unwrap_or(0));
+            left -= n;
+        }
+        self.o.s.dat.set_position(to.min(self.o.s.dat.end())).ok();
+        Ok((out, bits))
+    }
+    /// The references left, each as its code and the handle it names (relative ones resolved):
+    /// as many as the references hold whole, up to `max`.
+    pub fn raw_references(&mut self, max: usize) -> Vec<(u8, u64)> {
+        let own = self.o.handle;
+        let mut out = Vec::new();
+        while out.len() < max && self.o.s.handle_bits_left() >= 8 {
+            match self.o.s.h() {
+                Ok(h) => out.push((h.code, h.absolute(own))),
+                Err(_) => break,
+            }
+        }
+        out
+    }
 }
 
 /// A DWG file opened to its sections.
@@ -489,6 +530,11 @@ impl DwgFile {
         })
     }
 
+    /// The file's version.
+    pub fn version(&self) -> read::DwgVersion {
+        self.version
+    }
+
     /// The file's version code, e.g. `AC1032`.
     pub fn version_code(&self) -> &'static str {
         self.version.magic()
@@ -523,6 +569,7 @@ impl DwgFile {
             instance_count: c.instance_count,
             was_zombie: c.was_zombie,
             is_entity: c.item_class_id == 0x1F2,
+            number: c.number,
         })
     }
 
