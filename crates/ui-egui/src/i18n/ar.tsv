@@ -2037,3 +2037,77 @@ menu	View	عرض
 	Copies objects in rows and columns	ينسخ الكائنات في صفوف وأعمدة
 	Copies objects along a path	ينسخ الكائنات على طول مسار
 	Copies objects around a center point	ينسخ الكائنات حول نقطة مركزية
+	Style	النمط
+	Mask	قناع
+	Justification	الضبط
+	Top Left TL	أعلى اليسار TL
+	Top Center TC	أعلى الوسط TC
+	Top Right TR	أعلى اليمين TR
+	Middle Left ML	منتصف اليسار ML
+	Middle Center MC	منتصف الوسط MC
+	Middle Right MR	منتصف اليمين MR
+	Bottom Left BL	أسفل اليسار BL
+	Bottom Center BC	أسفل الوسط BC
+	Bottom Right BR	أسفل اليمين BR
+	Distribute	توزيع
+	Bullets and Numbering	التعداد النقطي والرقمي
+	Lettered Lowercase	حروف لاتينية صغيرة
+	Lettered Uppercase	حروف لاتينية كبيرة
+	Line Spacing	تباعد الأسطر
+	1.0x	1.0x
+	1.5x	1.5x
+	2.0x	2.0x
+	2.5x	2.5x
+	Clear Paragraph Spacing	مسح تباعد الفقرات
+	Paragraph…	فقرة…
+	More…	المزيد…
+	Columns	الأعمدة
+	No Columns	بلا أعمدة
+	Dynamic Columns	أعمدة ديناميكية
+	Static Columns	أعمدة ثابتة
+	Insert Column Break	إدراج فاصل عمود
+	Column Settings…	إعدادات الأعمدة…
+	Almost Equal	يساوي تقريبًا
+	Boundary Line	خط الحدود
+	Delta	دلتا
+	Electrical Phase	الطور الكهربائي
+	Flow Line	خط التدفق
+	Identity	مطابق
+	Initial Length	الطول الأولي
+	Monument Line	خط المعلم
+	Not Equal	لا يساوي
+	Ohm	أوم
+	Omega	أوميغا
+	Property Line	خط الملكية
+	Subscript 2	الرقم 2 منخفضًا
+	Squared	تربيع
+	Cubed	تكعيب
+	Non-breaking Space	مسافة غير منقسمة
+	Other…	أخرى…
+	Object color	لون الكائن
+	More Colors...	مزيد من الألوان...
+	Column Settings	إعدادات الأعمدة
+	Background Mask	قناع الخلفية
+	Character Map	خريطة الأحرف
+	Tab	علامة الجدولة
+	Left Indent	المسافة البادئة اليسرى
+	First line	السطر الأول
+	Hanging	معلّقة
+	Right Indent	المسافة البادئة اليمنى
+	Paragraph Spacing	تباعد الفقرات
+	Before	قبل
+	After	بعد
+	Spacing factor	معامل التباعد
+	Exactly	بالضبط
+	Paragraph Alignment	محاذاة الفقرة
+	Decimal	عشري
+	Column Type	نوع الأعمدة
+	Auto Height	ارتفاع تلقائي
+	Manual Height	ارتفاع يدوي
+	Column Number	عدد الأعمدة
+	Gutter	المسافة بين الأعمدة
+	Use background mask	استخدام قناع الخلفية
+	Border offset factor	معامل إزاحة الحد
+	Fill Color	لون التعبئة
+	Use drawing background color	استخدام لون خلفية الرسم
+	Character code	رمز الحرف

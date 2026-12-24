@@ -75,6 +75,9 @@ pub struct ParaProps {
     pub before: f64,
     /// `a`: space after the paragraph.
     pub after: f64,
+    /// `s`: the paragraph's own line spacing item as read (`sm1.5`), written back as it was so that
+    /// opening and saving the text keeps it.
+    pub spacing: Option<String>,
 }
 
 /// Upper bound on tab stops per paragraph (hostile contents).
@@ -129,6 +132,7 @@ impl ParaProps {
                 'r' => self.right = units(rest).unwrap_or(self.right).max(0.0),
                 'b' => self.before = units(rest).unwrap_or(self.before).max(0.0),
                 'a' => self.after = units(rest).unwrap_or(self.after).max(0.0),
+                's' if item.len() <= 32 => self.spacing = (!rest.is_empty() && rest != "*").then(|| item.to_string()),
                 'q' => {
                     self.align = match rest.chars().next() {
                         Some('l') => ParaAlign::Left,
@@ -171,6 +175,13 @@ impl ParaProps {
     /// The `\p…;` code for these properties: the indents, then the right indent, spacing and
     /// alignment where they aren't the default, then the tab stops.
     pub fn code(&self) -> String {
+        self.code_after(&ParaProps::default())
+    }
+
+    /// The `\p…;` code for these properties after a paragraph with `prev`: as [`Self::code`], and
+    /// what `prev` set that these don't is set back (`r0`, `b0`, `a0`, `q*`, `s*`, `tz`), since a
+    /// `\p` code changes only what it names and the rest carries on.
+    pub fn code_after(&self, prev: &ParaProps) -> String {
         let n = |v: f64| {
             let s = format!("{v:.4}");
             let s = s.trim_end_matches('0').trim_end_matches('.');
@@ -178,12 +189,17 @@ impl ParaProps {
         };
         let mut items = vec![format!("i{}", n(self.first)), format!("l{}", n(self.left))];
         for (key, v) in [('r', self.right), ('b', self.before), ('a', self.after)] {
-            if v > 0.0 {
-                items.push(format!("{key}{}", n(v)));
+            let was = match key {
+                'r' => prev.right,
+                'b' => prev.before,
+                _ => prev.after,
+            };
+            if v > 0.0 || was > 0.0 {
+                items.push(format!("{key}{}", n(v.max(0.0))));
             }
         }
         let q = match self.align {
-            ParaAlign::Default => None,
+            ParaAlign::Default => (prev.align != ParaAlign::Default).then_some("q*"),
             ParaAlign::Left => Some("ql"),
             ParaAlign::Center => Some("qc"),
             ParaAlign::Right => Some("qr"),
@@ -191,6 +207,14 @@ impl ParaProps {
             ParaAlign::Distributed => Some("qd"),
         };
         items.extend(q.map(String::from));
+        // Only the characters of a spacing item: a `;` or `,` would end the code early.
+        items.extend(self.spacing.as_ref().map(|s| s.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '.').collect::<String>()));
+        if self.spacing.is_none() && prev.spacing.is_some() {
+            items.push("s*".into());
+        }
+        if self.tabs.is_empty() && !prev.tabs.is_empty() {
+            items.push("tz".into());
+        }
         for (i, (p, k)) in self.tabs.iter().enumerate() {
             let kind = match k {
                 TabKind::Left => "",
@@ -340,7 +364,7 @@ impl Paragraphs {
 }
 
 static DEFAULT_PROPS: ParaProps =
-    ParaProps { first: 0.0, left: 0.0, right: 0.0, align: ParaAlign::Default, tabs: Vec::new(), before: 0.0, after: 0.0 };
+    ParaProps { first: 0.0, left: 0.0, right: 0.0, align: ParaAlign::Default, tabs: Vec::new(), before: 0.0, after: 0.0, spacing: None };
 
 /// Contents or columns that need the paragraph layout.
 pub(super) fn needed(contents: &str, p: &MTextParams) -> bool {
@@ -758,12 +782,28 @@ mod tests {
         assert_eq!(p.props(2).left, 0.0);
         assert!(p.props(2).tabs.is_empty());
         let mut pp = ParaProps::default();
-        pp.apply("t2,c4,r6,d8,qc,b0.5");
+        pp.apply("t2,c4,r6,d8,qc,b0.5,sm1.5");
+        assert_eq!(pp.spacing.as_deref(), Some("sm1.5"), "a paragraph's line spacing is kept");
         assert_eq!(pp.tabs, vec![(2.0, TabKind::Left), (4.0, TabKind::Center), (6.0, TabKind::Right), (8.0, TabKind::Decimal)]);
         assert_eq!(pp.align, ParaAlign::Center);
         assert_eq!(pp.before, 0.5);
         let mut back = ParaProps::default();
         back.apply(pp.code().trim_start_matches("\\p").trim_end_matches(';'));
         assert_eq!(back, pp);
+    }
+
+    /// A paragraph after one with an alignment, spacing, line spacing and tabs sets them back, so
+    /// it reads back as it was and not as the one before it.
+    #[test]
+    fn a_following_paragraph_sets_back_what_it_does_not_have() {
+        let mut first = ParaProps::default();
+        first.apply("r2,b0.5,a1,qd,sm1.5,t3");
+        let plain = ParaProps::default();
+        let code = plain.code_after(&first);
+        assert_eq!(code, "\\pxi0,l0,r0,b0,a0,q*,s*,tz;");
+        let mut back = first.clone();
+        back.apply(code.trim_start_matches("\\p").trim_end_matches(';'));
+        assert_eq!(back, plain);
+        assert_eq!(plain.code_after(&plain), plain.code(), "nothing to set back");
     }
 }

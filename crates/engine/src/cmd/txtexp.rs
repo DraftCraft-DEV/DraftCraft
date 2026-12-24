@@ -34,6 +34,8 @@ pub(crate) struct Traced {
 
 fn mtext_color(c: Option<draftcraft_fonts::MTextColor>) -> Option<Color> {
     match c? {
+        draftcraft_fonts::MTextColor::Aci(0) => Some(Color::ByBlock),
+        draftcraft_fonts::MTextColor::Aci(256) => Some(Color::ByLayer),
         draftcraft_fonts::MTextColor::Aci(i) => u8::try_from(i).ok().filter(|i| *i > 0).map(Color::Index),
         draftcraft_fonts::MTextColor::Rgb(v) => Some(Color::True(Rgb::from_u32(v))),
     }

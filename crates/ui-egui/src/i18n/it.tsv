@@ -2173,3 +2173,75 @@ menu	Workspaces	Aree di lavoro
 	Copies objects in rows and columns	Copia gli oggetti in righe e colonne
 	Copies objects along a path	Copia gli oggetti lungo un percorso
 	Copies objects around a center point	Copia gli oggetti attorno a un punto centrale
+	Style	Stile
+	Mask	Maschera
+	Justification	Giustificazione
+	Top Left TL	In alto a sinistra TL
+	Top Center TC	In alto al centro TC
+	Top Right TR	In alto a destra TR
+	Middle Left ML	Al centro a sinistra ML
+	Middle Center MC	Al centro MC
+	Middle Right MR	Al centro a destra MR
+	Bottom Left BL	In basso a sinistra BL
+	Bottom Center BC	In basso al centro BC
+	Bottom Right BR	In basso a destra BR
+	Distribute	Distribuisci
+	Bullets and Numbering	Elenchi puntati e numerati
+	Lettered Lowercase	Lettere minuscole
+	Lettered Uppercase	Lettere maiuscole
+	Line Spacing	Interlinea
+	1.0x	1,0x
+	1.5x	1,5x
+	2.0x	2,0x
+	2.5x	2,5x
+	Clear Paragraph Spacing	Cancella spaziatura paragrafo
+	Paragraph…	Paragrafo…
+	More…	Altro…
+	Columns	Colonne
+	No Columns	Nessuna colonna
+	Dynamic Columns	Colonne dinamiche
+	Static Columns	Colonne statiche
+	Insert Column Break	Inserisci interruzione di colonna
+	Column Settings…	Impostazioni colonne…
+	Almost Equal	Circa uguale
+	Boundary Line	Linea di confine
+	Delta	Delta
+	Electrical Phase	Fase elettrica
+	Flow Line	Linea di flusso
+	Identity	Identità
+	Initial Length	Lunghezza iniziale
+	Monument Line	Linea di caposaldo
+	Not Equal	Diverso
+	Ohm	Ohm
+	Omega	Omega
+	Property Line	Confine di proprietà
+	Subscript 2	Pedice 2
+	Squared	Al quadrato
+	Cubed	Al cubo
+	Non-breaking Space	Spazio unificatore
+	Other…	Altro…
+	Object color	Colore oggetto
+	Column Settings	Impostazioni colonne
+	Background Mask	Maschera di sfondo
+	Character Map	Mappa caratteri
+	Tab	Tabulazione
+	Left Indent	Rientro sinistro
+	First line	Prima riga
+	Hanging	Sporgente
+	Right Indent	Rientro destro
+	Paragraph Spacing	Spaziatura paragrafo
+	Before	Prima
+	After	Dopo
+	Spacing factor	Fattore di spaziatura
+	Exactly	Esattamente
+	Paragraph Alignment	Allineamento paragrafo
+	Column Type	Tipo di colonne
+	Auto Height	Altezza automatica
+	Manual Height	Altezza manuale
+	Column Number	Numero di colonne
+	Gutter	Spaziatura colonne
+	Use background mask	Usa maschera di sfondo
+	Border offset factor	Fattore di offset bordo
+	Fill Color	Colore di riempimento
+	Use drawing background color	Usa colore di sfondo del disegno
+	Character code	Codice carattere

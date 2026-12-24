@@ -185,6 +185,14 @@ pub enum Icon {
     Bullets,
     Numbering,
     Symbol,
+    /// The Text Editor tab's MText Justification: the nine attachment points.
+    Justification,
+    LineSpacing,
+    /// The Paragraph dialog: a pilcrow.
+    ParagraphDialog,
+    AlignDistribute,
+    TextColumns,
+    BackgroundMask,
     Adjust,
     ClipFrame,
     CloseTab,
@@ -1948,6 +1956,54 @@ fn paint_context_tools(pen: &Pen<'_>, icon: Icon, b: Color32, a: Color32) {
             }
         }
         Symbol => pen.text(12.0, 12.5, "@", 18.0, b),
+        Justification => {
+            // A text block and its nine attachment points, the top left one picked.
+            pen.rect(5.0, 5.0, 14.0, 14.0, b);
+            for (i, x) in [5.0, 12.0, 19.0].into_iter().enumerate() {
+                for (j, y) in [5.0, 12.0, 19.0].into_iter().enumerate() {
+                    if i + j == 0 {
+                        pen.fill_c(x, y, 2.4, a);
+                    } else {
+                        pen.fill_c(x, y, 1.3, b);
+                    }
+                }
+            }
+        }
+        LineSpacing => {
+            lines([(11.0, 21.0), (11.0, 21.0), (11.0, 21.0), (11.0, 21.0)]);
+            // A double arrow beside the lines.
+            pen.l(5.0, 4.0, 5.0, 20.0);
+            pen.poly(&[(2.5, 7.0), (5.0, 4.0), (7.5, 7.0)], false, a);
+            pen.poly(&[(2.5, 17.0), (5.0, 20.0), (7.5, 17.0)], false, a);
+        }
+        ParagraphDialog => {
+            // A pilcrow: its bowl filled, two stems.
+            pen.fill_c(10.0, 8.0, 4.0, a);
+            pen.l(10.0, 4.0, 18.0, 4.0);
+            pen.l(13.0, 4.0, 13.0, 20.0);
+            pen.l(17.0, 4.0, 17.0, 20.0);
+        }
+        AlignDistribute => {
+            lines([(4.0, 20.0), (4.0, 20.0), (4.0, 20.0), (4.0, 20.0)]);
+            // The last line spread too: arrows at both ends.
+            pen.poly(&[(6.0, 16.5), (3.0, 18.8), (6.0, 21.0)], false, a);
+            pen.poly(&[(18.0, 16.5), (21.0, 18.8), (18.0, 21.0)], false, a);
+        }
+        TextColumns => {
+            for x0 in [3.0, 13.0] {
+                for i in 0..4 {
+                    let y = 5.0 + i as f32 * 4.6;
+                    pen.l(x0, y, x0 + 8.0, y);
+                }
+            }
+            pen.poly(&[(12.0, 3.0), (12.0, 21.0)], false, a);
+        }
+        BackgroundMask => {
+            // Text on a filled box that hides the line behind it.
+            pen.l(2.0, 12.0, 22.0, 12.0);
+            pen.fill_rect(5.0, 6.0, 14.0, 12.0, a);
+            pen.text(12.0, 12.0, "A", 11.0, b);
+        }
         Adjust => {
             // Three sliders.
             for (i, k) in [7.0, 15.0, 10.0].iter().enumerate() {

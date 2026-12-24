@@ -572,6 +572,66 @@ pub fn installed() -> Vec<FontFile> {
         .collect()
 }
 
+/// The family names of the fonts DraftCraft can use (installed, in the user's folders and built
+/// in), sorted without repeats, for the text editor's font list. Each file's names are read once,
+/// without holding the font table while reading, so text keeps drawing meanwhile: a slow call,
+/// for a background thread. At most `MAX_FILES` files are looked at and files over 64 MiB are
+/// skipped (listed by file name).
+pub fn families() -> Vec<String> {
+    const MAX_FILES: usize = 4000;
+    const MAX_FILE_BYTES: u64 = 64 << 20;
+    enum Todo {
+        File(PathBuf),
+        Static(&'static [u8]),
+    }
+    let (mut out, todo): (Vec<String>, Vec<(String, Todo)>) = {
+        let g = lock();
+        let mut out = Vec::new();
+        let mut todo = Vec::new();
+        for (stem, src) in g.paths.iter().take(MAX_FILES) {
+            match g.face_names.get(stem).map(|n| n.family.clone()) {
+                Some(Some(f)) => out.push(f),
+                Some(None) => out.push(stem.clone()),
+                None => todo.push((
+                    stem.clone(),
+                    match src {
+                        Source::File(p) => Todo::File(p.clone()),
+                        Source::Static(b) => Todo::Static(b),
+                    },
+                )),
+            }
+        }
+        (out, todo)
+    };
+    let mut read: Vec<(String, Arc<FaceNames>)> = Vec::new();
+    for (stem, src) in todo {
+        let bytes = match src {
+            Todo::File(p) => {
+                if std::fs::metadata(&p).map_or(true, |m| m.len() > MAX_FILE_BYTES) {
+                    None
+                } else {
+                    read_file(&p)
+                }
+            }
+            Todo::Static(b) => Some(b.to_vec()),
+        };
+        let all = bytes.map(|b| faces(&Arc::new(b))).unwrap_or_default();
+        let names = FaceNames { family: all.first().and_then(Face::family_name), faces: all.iter().map(Face::names).collect() };
+        out.push(names.family.clone().unwrap_or_else(|| stem.clone()));
+        read.push((stem, Arc::new(names)));
+    }
+    {
+        let mut g = lock();
+        for (stem, names) in read {
+            g.face_names.entry(stem).or_insert(names);
+        }
+    }
+    out.retain(|f| !f.trim().is_empty() && !f.chars().any(char::is_control));
+    out.sort_by_key(|f| f.to_lowercase());
+    out.dedup_by(|a, b| a.eq_ignore_ascii_case(b));
+    out
+}
+
 /// Whether a text style font is drawn as named: a font DraftCraft found, or its own stroke font.
 /// Other names (an SHX file, a missing TTF) are drawn with a substitute ([`crate::TextFont::resolve`]).
 pub fn available(name: &str) -> bool {

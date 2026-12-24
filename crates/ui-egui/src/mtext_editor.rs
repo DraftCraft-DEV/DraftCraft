@@ -22,8 +22,9 @@
 
 use std::sync::Arc;
 
+use draftcraft_engine::doc::{MTextBackground, MTextColumnType, MTextColumns};
 use draftcraft_engine::mtext_edit::{CharFmt, Flag, Formatted, ListStyle, MTextColor, ParaAlign, TabKind};
-use draftcraft_engine::{EditorKind, Input, TextEditor};
+use draftcraft_engine::{EditorKind, Input, TextEditor, TextProps};
 use egui::text::{CCursor, CCursorRange, LayoutJob};
 use egui::{Align2, Color32, FontId, Pos2, Rect, RichText, Sense, Shape, Stroke, TextFormat, pos2, vec2};
 
@@ -111,6 +112,15 @@ struct State {
     /// One line: the pointer was pressed on the drawing outside the box; letting it go keeps what
     /// was typed.
     pressed_outside: bool,
+    /// The text as an object (justification, line spacing, columns, mask, style, height,
+    /// annotative), as the Text Editor tab and dialogs set it; given to the command with the text
+    /// when `props_changed`.
+    props: TextProps,
+    props_changed: bool,
+    /// The text is (or will be) annotative, as the Annotative button shows.
+    annotative: bool,
+    /// The dialog open over the editor.
+    dialog: Option<Dialog>,
 }
 
 /// The editor settings of its shortcut menu, kept while the app runs.
@@ -160,6 +170,23 @@ fn color32(c: MTextColor) -> Color32 {
     Color32::from_rgb(rgb.0, rgb.1, rgb.2)
 }
 
+/// A run's screen colour: `default` (the theme's text) when it has no inline colour or is ByLayer
+/// (`\C256;`) or ByBlock (`\C0;`), which the editor can't resolve. (After storytold/cadcraft@a4e71569
+/// by jayzed80, MIT OR Apache-2.0.)
+fn run_color32(c: Option<MTextColor>, default: Color32) -> Color32 {
+    match c {
+        None | Some(MTextColor::Aci(0 | 256)) => default,
+        Some(c) => color32(c),
+    }
+}
+
+/// The RGB picker's start value: the colour the run's swatch shows. (After
+/// storytold/cadcraft@54ef9e0d by jayzed80, MIT OR Apache-2.0.)
+fn picker_rgb(c: Option<MTextColor>, default: Color32) -> [u8; 3] {
+    let k = run_color32(c, default);
+    [k.r(), k.g(), k.b()]
+}
+
 /// The Text Editor ribbon tab's buttons (`ui.mtext.<action>`), applied on the editor's next frame.
 pub(crate) const ACTIONS: &[&str] = &[
     "bold",
@@ -170,8 +197,13 @@ pub(crate) const ACTIONS: &[&str] = &[
     "center",
     "right",
     "justify",
+    "distribute",
     "bullets",
     "numbers",
+    "letters.lower",
+    "letters.upper",
+    "list.off",
+    "lists",
     "degree",
     "plusminus",
     "diameter",
@@ -179,7 +211,342 @@ pub(crate) const ACTIONS: &[&str] = &[
     "field",
     "ok",
     "cancel",
+    "annotative",
+    "mask",
+    "style",
+    "height",
+    "font",
+    "color",
+    "justification",
+    "attach.tl",
+    "attach.tc",
+    "attach.tr",
+    "attach.ml",
+    "attach.mc",
+    "attach.mr",
+    "attach.bl",
+    "attach.bc",
+    "attach.br",
+    "linespacing",
+    "spacing.1",
+    "spacing.1.5",
+    "spacing.2",
+    "spacing.2.5",
+    "spacing.clear",
+    "paragraph",
+    "columns",
+    "columns.none",
+    "columns.dynamic",
+    "columns.static",
+    "columns.break",
+    "columns.settings",
+    "symbol",
+    "symbol.almostequal",
+    "symbol.angle",
+    "symbol.boundary",
+    "symbol.centerline",
+    "symbol.delta",
+    "symbol.phase",
+    "symbol.flowline",
+    "symbol.identity",
+    "symbol.initiallength",
+    "symbol.monument",
+    "symbol.notequal",
+    "symbol.ohm",
+    "symbol.omega",
+    "symbol.propertyline",
+    "symbol.subscript2",
+    "symbol.squared",
+    "symbol.cubed",
+    "symbol.nbsp",
+    "symbol.other",
 ];
+
+/// The Symbol list's symbols: the character, or for the symbols of the drafting fonts' private
+/// use area and the non-breaking space, the code AutoCAD writes (`\U+E100`, `\~`).
+fn symbol(action: &str) -> Option<&'static str> {
+    Some(match action {
+        "degree" => "°",
+        "plusminus" => "±",
+        "diameter" => "⌀",
+        "symbol.almostequal" => "\u{2248}",
+        "symbol.angle" => "\u{2220}",
+        "symbol.boundary" => "\\U+E100",
+        "symbol.centerline" => "\u{2104}",
+        "symbol.delta" => "\u{0394}",
+        "symbol.phase" => "\u{0278}",
+        "symbol.flowline" => "\\U+E101",
+        "symbol.identity" => "\u{2261}",
+        "symbol.initiallength" => "\\U+E200",
+        "symbol.monument" => "\\U+E102",
+        "symbol.notequal" => "\u{2260}",
+        "symbol.ohm" => "\u{2126}",
+        "symbol.omega" => "\u{03A9}",
+        "symbol.propertyline" => "\\U+214A",
+        "symbol.subscript2" => "\u{2082}",
+        "symbol.squared" => "\u{00B2}",
+        "symbol.cubed" => "\u{00B3}",
+        "symbol.nbsp" => "\\~",
+        _ => return None,
+    })
+}
+
+/// What the open editor shows, for the Text Editor tab's lists and lit buttons
+/// ([`crate::ribbon::context::State::text_view`]), written every frame the editor is open.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub(crate) struct View {
+    pub style: String,
+    /// The height shown: the selection's or the next typed text's, else the text's.
+    pub height: f64,
+    pub font: String,
+    pub color: Option<MTextColor>,
+    pub bold: bool,
+    pub italic: bool,
+    pub underline: bool,
+    pub overline: bool,
+    pub align: Option<ParaAlign>,
+    pub annotative: bool,
+    pub mask: bool,
+    pub attach: u8,
+    /// The drawing is metric (`MEASUREMENT` 1): the height presets are millimetres.
+    pub metric: bool,
+}
+
+/// Whether the Text Editor tab's button for `cmd` shows lit.
+pub(crate) fn lit(app: &CadApp, cmd: &str) -> bool {
+    let Some(v) = &app.ribbon_context.text_view else { return false };
+    match cmd.strip_prefix("ui.mtext.").unwrap_or(cmd) {
+        "bold" => v.bold,
+        "italic" => v.italic,
+        "underline" => v.underline,
+        "overline" => v.overline,
+        "left" => v.align == Some(ParaAlign::Left),
+        "center" => v.align == Some(ParaAlign::Center),
+        "right" => v.align == Some(ParaAlign::Right),
+        "justify" => v.align == Some(ParaAlign::Justify),
+        "distribute" => v.align == Some(ParaAlign::Distributed),
+        "annotative" => v.annotative,
+        "mask" => v.mask,
+        _ => false,
+    }
+}
+
+/// Text heights the Style panel's height list offers: millimetres in a metric drawing, inches
+/// otherwise.
+const METRIC_HEIGHTS: [f64; 8] = [1.8, 2.0, 2.5, 3.5, 5.0, 7.0, 10.0, 14.0];
+const INCH_HEIGHTS: [f64; 8] = [0.0625, 0.09375, 0.1, 0.125, 0.1875, 0.25, 0.375, 0.5];
+
+/// The fonts the font lists offer: the shape fonts DraftCraft draws (its own stroke font stands
+/// in for `txt`, `simplex` and `romans`; others from the user's SHX folders), then the families
+/// of the installed and built-in fonts. The installed families are read once, on a thread of
+/// their own; until then the common families are listed.
+pub(crate) fn font_list() -> Arc<Vec<String>> {
+    use std::sync::{Mutex, OnceLock};
+    static LIST: OnceLock<Mutex<Option<Arc<Vec<String>>>>> = OnceLock::new();
+    let cell = LIST.get_or_init(|| {
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            let _ = std::thread::Builder::new().name("font-families".into()).spawn(|| {
+                let families = draftcraft_engine::fonts::ttf::families();
+                if let Some(cell) = LIST.get() {
+                    let mut g = cell.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+                    *g = Some(Arc::new(fonts_with(&families)));
+                }
+            });
+            Mutex::new(None)
+        }
+        #[cfg(target_arch = "wasm32")]
+        Mutex::new(Some(Arc::new(fonts_with(&draftcraft_engine::fonts::ttf::families()))))
+    });
+    let g = cell.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    g.clone().unwrap_or_else(|| Arc::new(fonts_with(&FAMILIES.map(String::from))))
+}
+
+/// The font list: the shape fonts, then `families`.
+fn fonts_with(families: &[String]) -> Vec<String> {
+    let mut shapes: Vec<String> = ["txt", "simplex", "romans"].into_iter().map(String::from).collect();
+    shapes.extend(draftcraft_engine::fonts::shx::installed());
+    let mut shapes: Vec<String> = shapes.into_iter().map(|s| format!("{}.shx", s.to_lowercase())).collect();
+    shapes.sort();
+    shapes.dedup();
+    shapes.into_iter().chain(families.iter().cloned()).take(5000).collect()
+}
+
+/// One row of the Text Editor tab's Style or Formatting lists in `r`: what the editor shows, and
+/// on a pick the command with its parameters (`ui.mtext.style`, `height`, `font` or `color`).
+pub(crate) fn ribbon_list(
+    app: &CadApp,
+    ui: &mut egui::Ui,
+    r: Rect,
+    col: crate::ribbon::TextCol,
+    row: usize,
+    id: egui::Id,
+) -> Option<(&'static str, serde_json::Value)> {
+    use crate::ribbon::TextCol;
+    use serde_json::json;
+    let t = Tokens::get();
+    let v = app.ribbon_context.text_view.clone().unwrap_or_default();
+    let (tip, shown) = match (col, row) {
+        (TextCol::Style, 0) => ("Text Style", v.style.clone()),
+        (TextCol::Style, _) => ("Text Height", trim_num(v.height)),
+        (TextCol::Font, 0) => ("Font", v.font.clone()),
+        (TextCol::Font, _) => ("Text color", color_name(v.color)),
+    };
+    let resp = ui.interact(r, id, Sense::click());
+    let p = ui.painter();
+    p.rect_filled(r, 2.0, t.chrome_dark);
+    p.rect_stroke(r, 2.0, Stroke::new(1.0, if resp.hovered() { t.accent } else { t.border }), egui::StrokeKind::Inside);
+    let mut x = r.left() + 5.0;
+    if (col, row) == (TextCol::Font, 1) {
+        let sw = Rect::from_min_size(pos2(x, r.center().y - 6.0), vec2(14.0, 12.0));
+        p.rect_filled(sw, 1.0, run_color32(v.color, t.text));
+        p.rect_stroke(sw, 1.0, Stroke::new(1.0, t.border), egui::StrokeKind::Inside);
+        x = sw.right() + 6.0;
+    }
+    p.with_clip_rect(r.shrink(2.0)).text(pos2(x, r.center().y), Align2::LEFT_CENTER, shown, FontId::proportional(12.0), t.text);
+    p.add(Shape::convex_polygon(
+        vec![pos2(r.right() - 12.0, r.center().y - 1.5), pos2(r.right() - 6.0, r.center().y - 1.5), pos2(r.right() - 9.0, r.center().y + 2.0)],
+        t.text,
+        Stroke::NONE,
+    ));
+    crate::icons::describe_control(ui, &resp, tip, None, false);
+    let resp = resp.on_hover_text(crate::i18n::t(tip));
+    let mut picked = None;
+    egui::Popup::menu(&resp).width(r.width()).show(|ui| {
+        egui::ScrollArea::vertical().max_height(320.0).show(ui, |ui| match (col, row) {
+            (TextCol::Style, 0) => {
+                let styles: Vec<String> = app.session.doc().map(|d| d.text_styles.iter().map(|s| s.name.clone()).collect()).unwrap_or_default();
+                for s in styles {
+                    if ui.selectable_label(s.eq_ignore_ascii_case(&v.style), &s).clicked() {
+                        picked = Some(("ui.mtext.style", json!({ "style": s })));
+                        ui.close();
+                    }
+                }
+            }
+            (TextCol::Style, _) => {
+                let presets = if v.metric { METRIC_HEIGHTS } else { INCH_HEIGHTS };
+                for h in presets {
+                    if ui.selectable_label((h - v.height).abs() < 1e-9, trim_num(h)).clicked() {
+                        picked = Some(("ui.mtext.height", json!({ "height": h })));
+                        ui.close();
+                    }
+                }
+                ui.separator();
+                let mut h = v.height;
+                let field = ui.add(egui::DragValue::new(&mut h).speed(0.01).range(1e-4..=1e5).max_decimals(4));
+                if field.accessible_name(crate::tl!("Text height")).changed() {
+                    picked = Some(("ui.mtext.height", json!({ "height": h })));
+                }
+            }
+            (TextCol::Font, 0) => {
+                for f in font_list().iter() {
+                    if ui.selectable_label(f.eq_ignore_ascii_case(&v.font), f).clicked() {
+                        picked = Some(("ui.mtext.font", json!({ "font": f })));
+                        ui.close();
+                    }
+                }
+            }
+            (TextCol::Font, _) => {
+                if let Some(c) = color_menu(ui, v.color, t.text) {
+                    picked = Some(("ui.mtext.color", color_param(c)));
+                }
+            }
+        });
+    });
+    picked
+}
+
+/// A colour's name in the Text Editor's colour list: ByLayer, ByBlock, an index colour's name or
+/// number, or R,G,B; no inline colour is the object's own.
+fn color_name(c: Option<MTextColor>) -> String {
+    match c {
+        None => crate::tl!("Object color").to_string(),
+        Some(MTextColor::Aci(256)) => crate::tl!("ByLayer").to_string(),
+        Some(MTextColor::Aci(0)) => crate::tl!("ByBlock").to_string(),
+        Some(MTextColor::Aci(i)) => draftcraft_color::Color::Index(u8::try_from(i).unwrap_or(7)).name(),
+        Some(MTextColor::Rgb(v)) => format!("{},{},{}", (v >> 16) & 0xFF, (v >> 8) & 0xFF, v & 0xFF),
+    }
+}
+
+/// `ui.mtext.color`'s parameters for `c`: `{"color": "ByLayer" | "ByBlock" | "Object"}`,
+/// `{"aci": n}` or `{"rgb": [r, g, b]}`.
+fn color_param(c: Option<MTextColor>) -> serde_json::Value {
+    use serde_json::json;
+    match c {
+        None => json!({ "color": "Object" }),
+        Some(MTextColor::Aci(256)) => json!({ "color": "ByLayer" }),
+        Some(MTextColor::Aci(0)) => json!({ "color": "ByBlock" }),
+        Some(MTextColor::Aci(i)) => json!({ "aci": i }),
+        Some(MTextColor::Rgb(v)) => json!({ "rgb": [(v >> 16) & 0xFF, (v >> 8) & 0xFF, v & 0xFF] }),
+    }
+}
+
+/// The colour `ui.mtext.color`'s parameters ask for (see [`color_param`]); `None` when they ask
+/// for none: `Some(None)` is the object's own colour. Values from outside are hostile.
+fn parse_color(p: &serde_json::Value) -> Option<Option<MTextColor>> {
+    if let Some(name) = p.get("color").and_then(|v| v.as_str()) {
+        return match name.trim().to_ascii_lowercase().as_str() {
+            "bylayer" => Some(Some(MTextColor::Aci(256))),
+            "byblock" => Some(Some(MTextColor::Aci(0))),
+            "object" => Some(None),
+            _ => None,
+        };
+    }
+    if let Some(i) = p.get("aci").and_then(serde_json::Value::as_u64) {
+        return u16::try_from(i).ok().filter(|i| *i <= 256).map(|i| Some(MTextColor::Aci(i)));
+    }
+    let rgb = p.get("rgb")?.as_array()?;
+    let c: Vec<u32> = rgb.iter().take(3).filter_map(serde_json::Value::as_u64).filter_map(|v| u8::try_from(v).ok()).map(u32::from).collect();
+    match c.as_slice() {
+        [r, g, b] => Some(Some(MTextColor::Rgb((r << 16) | (g << 8) | b))),
+        _ => None,
+    }
+}
+
+/// The colour list (the ribbon's and the toolbar's): ByLayer (`\C256;`), ByBlock (`\C0;`), the
+/// object's own colour (no inline colour), the standard colours and any RGB colour. `Some` with
+/// the colour picked. (ByLayer and the RGB picker after storytold/cadcraft@54ef9e0d, the object's
+/// colour after storytold/cadcraft@e6a8d1f4 and @ad1c9d9d, by jayzed80, MIT OR Apache-2.0.)
+fn color_menu(ui: &mut egui::Ui, cur: Option<MTextColor>, text: Color32) -> Option<Option<MTextColor>> {
+    let mut picked = None;
+    if ui.button(crate::tl!("ByLayer")).clicked() {
+        picked = Some(Some(MTextColor::Aci(256)));
+        ui.close();
+    }
+    if ui.button(crate::tl!("ByBlock")).clicked() {
+        picked = Some(Some(MTextColor::Aci(0)));
+        ui.close();
+    }
+    // No inline colour: the run is drawn in the MTEXT's own colour, which is not ByBlock (the
+    // block reference's colour).
+    if ui.button(crate::tl!("Object color")).clicked() {
+        picked = Some(None);
+        ui.close();
+    }
+    ui.horizontal(|ui| {
+        for v in SWATCHES {
+            let (r, resp) = ui.allocate_exact_size(vec2(18.0, 18.0), Sense::click());
+            ui.painter().rect_filled(r, 2.0, color32(MTextColor::Aci(v)));
+            let name = draftcraft_color::Color::Index(u8::try_from(v).unwrap_or(7)).name();
+            if resp.on_hover_text(name).clicked() {
+                picked = Some(Some(MTextColor::Aci(v)));
+                ui.close();
+            }
+        }
+    });
+    let mut rgb = picker_rgb(cur, text);
+    if ui.color_edit_button_srgb(&mut rgb).on_hover_text(crate::tl!("More Colors...")).changed() {
+        let v = (u32::from(rgb[0]) << 16) | (u32::from(rgb[1]) << 8) | u32::from(rgb[2]);
+        picked = Some(Some(MTextColor::Rgb(v)));
+    }
+    picked
+}
+
+/// A number as the lists show it: at most four decimals, no trailing zeros.
+fn trim_num(v: f64) -> String {
+    let s = format!("{v:.4}");
+    s.trim_end_matches('0').trim_end_matches('.').to_string()
+}
 
 /// What the editor edits: the text the running command asks for now, MTEXT's new text or the
 /// text TEXTEDIT edits.
@@ -232,21 +599,37 @@ fn fresh(app: &CadApp, ed: &TextEditor, drawing: Option<u64>) -> State {
         select: (single && end > 0).then_some((0, end)),
         field_h: 0.0,
         pressed_outside: false,
+        props: TextProps::of(mt),
+        props_changed: false,
+        annotative: annotative_now(app, ed),
+        dialog: None,
     }
+}
+
+/// Whether the text the editor edits is annotative: the object's own, or for new text its text
+/// style's.
+fn annotative_now(app: &CadApp, ed: &TextEditor) -> bool {
+    let Ok(d) = app.session.doc() else { return false };
+    if ed.kind == EditorKind::NewMText {
+        return d.text_style(&ed.mtext.style).is_some_and(|s| s.annotative);
+    }
+    draftcraft_engine::doc::Handle::parse_hex(&ed.key).and_then(|h| d.entity(h)).is_some_and(|e| draftcraft_engine::doc::is_annotative(e))
 }
 
 /// What OK sends back for `ed`, edited into `fmt`: the new text, or `None` to keep the text as it
 /// is (Enter: no edit and no undo step, so a dimension read from a file keeps the block it was
 /// read with). An emptied box keeps a text's old value, and gives a dimension back its measured
-/// value (`<>`) unless it already shows it; new MTEXT left empty makes none.
-fn answer(ed: &TextEditor, fmt: &Formatted) -> Option<String> {
+/// value (`<>`) unless it already shows it; new MTEXT left empty makes none. Multiline text whose
+/// object properties changed (`props_changed`) answers with its text even when it is unchanged, so
+/// that they are applied.
+fn answer(ed: &TextEditor, fmt: &Formatted, props_changed: bool) -> Option<String> {
     if fmt.is_empty() {
         let dimension = matches!(ed.kind, EditorKind::Dimension { .. });
         return (dimension && ed.mtext.contents != "<>").then(|| "<>".to_string());
     }
     // One line goes back as plain text.
     let new = if is_line(&ed.kind) { fmt.text().replace(['\r', '\n'], " ") } else { fmt.to_contents() };
-    (ed.kind == EditorKind::NewMText || new != ed.mtext.contents).then_some(new)
+    (ed.kind == EditorKind::NewMText || new != ed.mtext.contents || (props_changed && !is_line(&ed.kind))).then_some(new)
 }
 
 /// One line of text as drawn, on screen: its extents' corners through the view; `None` without
@@ -283,14 +666,33 @@ fn on_drawing(app: &CadApp, ctx: &egui::Context, p: Pos2) -> bool {
     app.canvas.xf.is_some_and(|x| x.rect.contains(p)) && ctx.layer_id_at(p) == Some(egui::LayerId::background())
 }
 
-/// Apply a Text Editor ribbon button to the editor's selection (or the next typed text).
-/// `Some` when it ends the editor.
-fn ribbon_action(st: &mut State, action: &str, base_h: f64) -> Option<Done> {
+/// What a Text Editor ribbon button needs from the drawing besides the editor's state.
+struct Ctx<'a> {
+    app: &'a CadApp,
+    ed: &'a TextEditor,
+    base_h: f64,
+}
+
+/// Apply a Text Editor ribbon button (with `params` for a picked style, height, font or colour)
+/// to the editor's selection, the next typed text or the text as an object. `Some` when it ends
+/// the editor.
+fn ribbon_action(st: &mut State, action: &str, params: &serde_json::Value, cx: &Ctx<'_>) -> Option<Done> {
+    let base_h = cx.base_h;
     let range = st.sel.0.min(st.sel.1)..st.sel.0.max(st.sel.1);
     let align = |st: &mut State, al: ParaAlign| {
         let on = st.fmt.para(st.fmt.paragraph_of(range.start)).align == al;
         st.fmt.edit_paras(range.clone(), |p| p.align = if on { ParaAlign::Default } else { al });
     };
+    if let Some(code) = symbol(action) {
+        insert_code(st, code);
+        return None;
+    }
+    if let Some(a) = action.strip_prefix("attach.") {
+        let n = ["tl", "tc", "tr", "ml", "mc", "mr", "bl", "bc", "br"].iter().position(|k| *k == a)?;
+        st.props.attach = u8::try_from(n + 1).unwrap_or(1);
+        st.props_changed = true;
+        return None;
+    }
     match action {
         "bold" => toggle(st, Flag::Bold),
         "italic" => toggle(st, Flag::Italic),
@@ -300,17 +702,124 @@ fn ribbon_action(st: &mut State, action: &str, base_h: f64) -> Option<Done> {
         "center" => align(st, ParaAlign::Center),
         "right" => align(st, ParaAlign::Right),
         "justify" => align(st, ParaAlign::Justify),
+        "distribute" => align(st, ParaAlign::Distributed),
         "bullets" => st.fmt.make_list(range.clone(), ListStyle::Bullet, 3.0 * base_h),
         "numbers" => st.fmt.make_list(range.clone(), ListStyle::Number, 3.0 * base_h),
-        "degree" => insert(st, "°"),
-        "plusminus" => insert(st, "±"),
-        "diameter" => insert(st, "⌀"),
+        "letters.lower" => st.fmt.make_list(range.clone(), ListStyle::LowerLetter, 3.0 * base_h),
+        "letters.upper" => st.fmt.make_list(range.clone(), ListStyle::UpperLetter, 3.0 * base_h),
+        "list.off" => st.fmt.remove_list(range.clone()),
         "tab" => insert(st, "\t"),
+        "annotative" => {
+            st.annotative = !st.annotative;
+            st.props.annotative = Some(st.annotative);
+            st.props_changed = true;
+        }
+        "style" => {
+            let name = params.get("style").and_then(|v| v.as_str())?;
+            let d = cx.app.session.doc().ok()?;
+            let style = d.text_style(name)?;
+            st.props.style = style.name.clone();
+            if style.height.is_finite() && style.height > 0.0 {
+                st.props.height = style.height;
+            }
+            st.fmt.base_font = family_of(&style.font).unwrap_or_else(|| Formatted::default().base_font);
+            st.annotative = style.annotative;
+            st.props.annotative = Some(style.annotative);
+            st.props_changed = true;
+        }
+        "height" => {
+            let h = params.get("height").and_then(serde_json::Value::as_f64).filter(|h| h.is_finite() && *h > 0.0 && *h < 1e5)?;
+            if range.is_empty() && st.fmt.is_empty() {
+                // Nothing typed yet: the text's own height (DXF 40).
+                st.props.height = h;
+                st.props_changed = true;
+            } else {
+                let none = (h - st.props.height).abs() < 1e-9;
+                change(st, |c| c.height = (!none).then_some(h));
+            }
+        }
+        "font" => {
+            let f: String = params.get("font").and_then(|v| v.as_str())?.chars().filter(|c| !c.is_control()).take(255).collect();
+            if !f.trim().is_empty() {
+                change(st, |c| c.font = Some(f.trim().to_string()));
+            }
+        }
+        "color" => {
+            let c = parse_color(params)?;
+            change(st, |f| f.color = c);
+        }
+        "spacing.1" | "spacing.1.5" | "spacing.2" | "spacing.2.5" => {
+            st.props.line_spacing = action.trim_start_matches("spacing.").parse::<f64>().unwrap_or(1.0);
+            st.props_changed = true;
+        }
+        "spacing.clear" => st.fmt.edit_paras(range.clone(), |p| {
+            p.before = 0.0;
+            p.after = 0.0;
+            p.spacing = None;
+        }),
+        "paragraph" => st.dialog = Some(Dialog::Paragraph(ParaDlg::of(st, base_h))),
+        "columns.none" => {
+            st.props.columns = None;
+            st.props_changed = true;
+        }
+        "columns.static" | "columns.dynamic" => {
+            let dynamic = action == "columns.dynamic";
+            let content = content_height(cx, st);
+            let height = (content / 2.0).max(2.0 * base_h);
+            st.props.columns = Some(MTextColumns {
+                kind: if dynamic { MTextColumnType::Dynamic } else { MTextColumnType::Static },
+                count: 2,
+                gutter: 5.0 * base_h,
+                height,
+                auto_height: dynamic,
+                heights: Vec::new(),
+                flow_reversed: false,
+            });
+            st.props_changed = true;
+        }
+        "columns.break" => insert_code(st, "\\N"),
+        "columns.settings" => st.dialog = Some(Dialog::Columns(ColDlg::of(st, base_h))),
+        "mask" => st.dialog = Some(Dialog::Mask(MaskDlg::of(st))),
+        "symbol.other" => st.dialog = Some(Dialog::Chars(CharDlg::default())),
         "ok" => return Some(Done::Ok),
         "cancel" => return Some(Done::Cancel),
+        // The drop-down buttons themselves (Justification, Bullets and Numbering, Line Spacing,
+        // Columns, Symbol) only open their lists.
         _ => {}
     }
     None
+}
+
+/// The family to write bold and italic runs with for a text style's font: a family name, not a
+/// font file (`txt.shx`, `arial.ttf`).
+fn family_of(font: &str) -> Option<String> {
+    let f = font.trim();
+    (!f.is_empty() && !f.contains('.')).then(|| f.to_string())
+}
+
+/// The height of the text as laid out now (one column), in drawing units: what new columns share.
+fn content_height(cx: &Ctx<'_>, st: &State) -> f64 {
+    let Ok(d) = cx.app.session.doc() else { return 0.0 };
+    let mut m = cx.ed.mtext.clone();
+    st.props.apply_to(&mut m);
+    m.columns = None;
+    m.rotation = 0.0;
+    m.contents = st.fmt.to_contents();
+    let l = draftcraft_engine::render::layout_mtext_entity(d, &m);
+    let h = l.bounds.max.y - l.bounds.min.y;
+    if h.is_finite() { h.clamp(0.0, 1e6) } else { 0.0 }
+}
+
+/// Insert `code` at the caret: a character, or a code the editor keeps as it is (`\U+E100`, `\~`,
+/// `\N`) when it starts with a backslash.
+fn insert_code(st: &mut State, code: &str) {
+    if code.starts_with('\\') {
+        if let Some(c) = st.fmt.atom(code) {
+            insert(st, &c.to_string());
+        }
+    } else {
+        insert(st, code);
+    }
 }
 
 /// Show the editor while MTEXT collects its text or TEXTEDIT an object's new text; clears its
@@ -319,9 +828,9 @@ pub fn show(app: &mut CadApp, ctx: &egui::Context) {
     let Some(ed) = editing(app) else {
         ctx.data_mut(|d| d.remove::<State>(state_id()));
         app.ribbon_context.text_action = None;
+        app.ribbon_context.text_view = None;
         return;
     };
-    let mt = &ed.mtext;
     let single = is_line(&ed.kind);
     let t = Tokens::get();
     let (rect, scale) = app.canvas.xf.map_or((ctx.content_rect(), 20.0), |x| (x.rect, x.scale.max(1e-6)));
@@ -340,6 +849,12 @@ pub fn show(app: &mut CadApp, ctx: &egui::Context) {
         s.store(ctx, edit_id());
         fresh(app, &ed, drawing)
     });
+    // The text as the Text Editor tab has set it so far (justification, height, style …).
+    let mut shown_mt = ed.mtext.clone();
+    if !single {
+        st.props.apply_to(&mut shown_mt);
+    }
+    let mt = &shown_mt;
     let base_h = if mt.height > 0.0 { mt.height } else { 0.2 };
     let px = ((base_h * scale) as f32).clamp(MIN_PX, MAX_PX);
     // One line covers the text as drawn (its extents on screen), whatever its justification, and
@@ -372,10 +887,10 @@ pub fn show(app: &mut CadApp, ctx: &egui::Context) {
 
     let mut done = Done::No;
     let mut menu = None;
-    if let Some(action) = app.ribbon_context.text_action.take() {
+    if let Some((action, params)) = app.ribbon_context.text_action.take() {
         if action == "field" {
             menu = Some(MenuAction::Field);
-        } else if let Some(d) = ribbon_action(&mut st, action, base_h) {
+        } else if let Some(d) = ribbon_action(&mut st, action, &params, &Ctx { app, ed: &ed, base_h }) {
             done = d;
         }
         ctx.memory_mut(|m| m.request_focus(edit_id()));
@@ -438,6 +953,11 @@ pub fn show(app: &mut CadApp, ctx: &egui::Context) {
             });
         });
     });
+    // Escape that closes a dialog this frame leaves the editor open.
+    let had_dialog = st.dialog.is_some();
+    if !single {
+        dialogs(ctx, &mut st, base_h);
+    }
     ctx.data_mut(|d| d.insert_temp(settings_id(), settings));
     match menu {
         Some(MenuAction::Field) => {
@@ -463,6 +983,8 @@ pub fn show(app: &mut CadApp, ctx: &egui::Context) {
         // A button or the ribbon ended the editor.
     } else if app.ui.dialog.as_deref() == Some("field") {
         // Keys belong to the Field dialog while it is open over the editor.
+    } else if had_dialog {
+        // Keys belong to the dialog open over the editor.
     } else if ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
         done = Done::Cancel;
     } else if ctx.input(|i| (i.modifiers.command || single) && i.key_pressed(egui::Key::Enter))
@@ -473,13 +995,23 @@ pub fn show(app: &mut CadApp, ctx: &egui::Context) {
     }
     match done {
         Done::No => {
+            // New text: MTEXT holds the box where it was picked and places the insertion point
+            // in it by the justification, so the box doesn't jump when Justification changes.
+            if st.props_changed && ed.kind == EditorKind::NewMText {
+                app.session.set_text_props(&st.props);
+            }
+            app.ribbon_context.text_view = Some(view(app, &st, base_h));
             ctx.data_mut(|d| d.insert_temp(state_id(), st));
         }
         Done::Ok => {
             ctx.data_mut(|d| d.remove::<State>(state_id()));
             // The editor holds the whole contents: one input (or Enter to keep the text as it
             // is), then Enter ends MTEXT's text entry.
-            let input = match answer(&ed, &st.fmt) {
+            // The text as an object goes to the command first, applied with the text.
+            if st.props_changed && !single {
+                app.session.set_text_props(&st.props);
+            }
+            let input = match answer(&ed, &st.fmt, st.props_changed) {
                 Some(text) => Some(Input::Text(text)),
                 None if ed.kind == EditorKind::NewMText => None,
                 None => Some(Input::Enter),
@@ -505,6 +1037,458 @@ enum Done {
     No,
     Ok,
     Cancel,
+}
+
+/// What the Text Editor tab shows for the editor's state ([`View`]).
+fn view(app: &CadApp, st: &State, base_h: f64) -> View {
+    let cur = current(st);
+    let align = st.fmt.para(st.fmt.paragraph_of(st.sel.0.min(st.sel.1))).align;
+    View {
+        style: st.props.style.clone(),
+        height: cur.height.unwrap_or(base_h),
+        font: cur.font.clone().unwrap_or_else(|| st.fmt.base_font.clone()),
+        color: cur.color,
+        bold: cur.bold,
+        italic: cur.italic,
+        underline: cur.underline,
+        overline: cur.overline,
+        align: (align != ParaAlign::Default).then_some(align),
+        annotative: st.annotative,
+        mask: st.props.background.as_ref().is_some_and(|b| b.mask & 3 != 0),
+        attach: st.props.attach,
+        metric: app.session.doc().is_ok_and(|d| d.header.i64("MEASUREMENT", 0) == 1),
+    }
+}
+
+/// Largest indent, tab stop or spacing the dialogs take, in drawing units (as `\p` codes keep).
+const MAX_UNITS: f64 = 10_000.0;
+/// Most tab stops the Paragraph dialog keeps for a paragraph.
+const MAX_TABS: usize = 32;
+
+/// A dialog open over the editor (the Text Editor tab's Paragraph, Columns, Mask and Other…).
+#[derive(Clone, Debug)]
+enum Dialog {
+    Paragraph(ParaDlg),
+    Columns(ColDlg),
+    Mask(MaskDlg),
+    Chars(CharDlg),
+}
+
+/// The Paragraph dialog: tab stops, indents, alignment and spacing of the paragraphs the selection
+/// touches (`\p`: `t`, `i`, `l`, `r`, `q`, `b`, `a`), and the text's line spacing (DXF 44, 73).
+#[derive(Clone, Debug, PartialEq)]
+struct ParaDlg {
+    /// The first line's indent from the left edge.
+    first: f64,
+    /// The other lines' indent from the left edge.
+    hanging: f64,
+    right: f64,
+    align: ParaAlign,
+    /// Space before and after, in drawing units.
+    before: f64,
+    after: f64,
+    tabs: Vec<(f64, TabKind)>,
+    tab_at: f64,
+    tab_kind: TabKind,
+    spacing: f64,
+    exact: bool,
+}
+
+impl ParaDlg {
+    fn of(st: &State, base_h: f64) -> ParaDlg {
+        let p = st.fmt.para(st.fmt.paragraph_of(st.sel.0.min(st.sel.1)));
+        let tab_at = p.tabs.last().map_or(4.0 * base_h, |t| t.0 + 4.0 * base_h);
+        ParaDlg {
+            first: p.left + p.first,
+            hanging: p.left,
+            right: p.right,
+            align: p.align,
+            before: p.before * base_h,
+            after: p.after * base_h,
+            tabs: p.tabs.clone(),
+            tab_at,
+            tab_kind: TabKind::Left,
+            spacing: st.props.line_spacing,
+            exact: st.props.line_spacing_exact,
+        }
+    }
+
+    /// Set these on the paragraphs the selection touches, and the line spacing on the text.
+    fn apply(&self, st: &mut State, base_h: f64) {
+        let ok = |v: f64| if v.is_finite() { v.clamp(0.0, MAX_UNITS) } else { 0.0 };
+        let (first, hanging, right) = (ok(self.first), ok(self.hanging), ok(self.right));
+        let h = if base_h.is_finite() && base_h > 0.0 { base_h } else { 1.0 };
+        let (before, after) = (ok(self.before) / h, ok(self.after) / h);
+        let mut tabs: Vec<(f64, TabKind)> = self.tabs.iter().filter(|t| t.0.is_finite() && t.0 > 0.0).map(|t| (t.0.min(MAX_UNITS), t.1)).collect();
+        tabs.sort_by(|a, b| a.0.total_cmp(&b.0));
+        tabs.dedup_by(|a, b| (a.0 - b.0).abs() < 1e-9);
+        tabs.truncate(MAX_TABS);
+        let range = st.sel.0.min(st.sel.1)..st.sel.0.max(st.sel.1);
+        let align = self.align;
+        st.fmt.edit_paras(range, |p| {
+            p.first = first - hanging;
+            p.left = hanging;
+            p.right = right;
+            p.align = align;
+            p.before = before;
+            p.after = after;
+            p.tabs = tabs.clone();
+        });
+        let spacing = if self.spacing.is_finite() { self.spacing.clamp(0.25, 4.0) } else { 1.0 };
+        if (spacing - st.props.line_spacing).abs() > 1e-12 || self.exact != st.props.line_spacing_exact {
+            st.props.line_spacing = spacing;
+            st.props.line_spacing_exact = self.exact;
+            st.props_changed = true;
+        }
+    }
+}
+
+/// The Column Settings dialog: the text's columns (DXF 75…, 48–50).
+#[derive(Clone, Debug, PartialEq)]
+struct ColDlg {
+    kind: Option<MTextColumnType>,
+    count: u16,
+    auto_height: bool,
+    height: f64,
+    gutter: f64,
+}
+
+impl ColDlg {
+    fn of(st: &State, base_h: f64) -> ColDlg {
+        match &st.props.columns {
+            Some(c) => ColDlg { kind: Some(c.kind), count: c.count.max(1), auto_height: c.auto_height, height: c.height, gutter: c.gutter },
+            None => ColDlg { kind: None, count: 2, auto_height: true, height: 10.0 * base_h, gutter: 5.0 * base_h },
+        }
+    }
+
+    fn apply(&self, st: &mut State) {
+        st.props.columns = self.kind.map(|kind| MTextColumns {
+            kind,
+            count: self.count.clamp(1, 100),
+            gutter: if self.gutter.is_finite() { self.gutter.clamp(0.0, MAX_UNITS) } else { 0.0 },
+            height: if self.height.is_finite() { self.height.clamp(1e-6, 1e6) } else { 1.0 },
+            auto_height: kind == MTextColumnType::Dynamic && self.auto_height,
+            heights: Vec::new(),
+            flow_reversed: st.props.columns.as_ref().is_some_and(|c| c.flow_reversed),
+        });
+        st.props_changed = true;
+    }
+}
+
+/// The Background Mask dialog: the text's mask (DXF 90, 63/421, 45).
+#[derive(Clone, Debug, PartialEq)]
+struct MaskDlg {
+    on: bool,
+    offset: f64,
+    use_background: bool,
+    color: draftcraft_color::Color,
+}
+
+impl MaskDlg {
+    fn of(st: &State) -> MaskDlg {
+        match &st.props.background {
+            Some(b) => MaskDlg {
+                on: b.mask & 3 != 0,
+                offset: b.scale,
+                use_background: b.mask & 2 != 0,
+                color: b.color.unwrap_or(draftcraft_color::Color::Index(1)),
+            },
+            None => MaskDlg { on: true, offset: 1.5, use_background: true, color: draftcraft_color::Color::Index(1) },
+        }
+    }
+
+    /// As AutoCAD writes it: group 90 is 1 with a fill colour, 3 with the drawing's background.
+    fn apply(&self, st: &mut State) {
+        st.props.background = self.on.then(|| MTextBackground {
+            mask: if self.use_background { 3 } else { 1 },
+            color: (!self.use_background).then_some(self.color),
+            scale: if self.offset.is_finite() { self.offset.clamp(1.0, 5.0) } else { 1.5 },
+        });
+        st.props_changed = true;
+    }
+}
+
+/// Other…: any character, from a table of the common blocks or by its code.
+#[derive(Clone, Debug, Default, PartialEq)]
+struct CharDlg {
+    block: usize,
+    code: String,
+}
+
+/// The Other… table's blocks: Latin-1, Latin Extended-A, Greek, Cyrillic, punctuation, super- and
+/// subscripts, currency, letterlike symbols, arrows, mathematical operators, technical symbols and
+/// geometric shapes.
+const CHAR_BLOCKS: [(u32, u32); 12] = [
+    (0x00A1, 0x0100),
+    (0x0100, 0x0180),
+    (0x0391, 0x03D0),
+    (0x0401, 0x0460),
+    (0x2010, 0x2060),
+    (0x2070, 0x20A0),
+    (0x20A0, 0x20C0),
+    (0x2100, 0x2150),
+    (0x2190, 0x2200),
+    (0x2200, 0x2300),
+    (0x2300, 0x2380),
+    (0x25A0, 0x2600),
+];
+
+/// The code to insert for character `c`: the character, or a private use character's `\U+` code
+/// (the editor keeps those codes as they are).
+fn char_code(c: char) -> Option<String> {
+    let v = c as u32;
+    if c.is_control() || v == 0xFEFF {
+        return None;
+    }
+    Some(if (0xE000..=0xF8FF).contains(&v) { format!("\\U+{v:04X}") } else { c.to_string() })
+}
+
+/// A character from what the user typed: `U+2300`, `2300` (hexadecimal) or the character itself.
+fn parse_char(s: &str) -> Option<char> {
+    let s = s.trim();
+    let hex = s.strip_prefix("U+").or_else(|| s.strip_prefix("u+")).unwrap_or(s);
+    if hex.len() >= 2 && hex.len() <= 6 && hex.chars().all(|c| c.is_ascii_hexdigit()) {
+        return u32::from_str_radix(hex, 16).ok().and_then(char::from_u32);
+    }
+    let mut cs = s.chars();
+    match (cs.next(), cs.next()) {
+        (Some(c), None) => Some(c),
+        _ => None,
+    }
+}
+
+/// The open dialog, over the editor; it applies to the editor's state when its OK is clicked.
+fn dialogs(ctx: &egui::Context, st: &mut State, base_h: f64) {
+    let Some(mut dlg) = st.dialog.take() else { return };
+    let mut open = true;
+    let (mut ok, mut cancel) = (false, false);
+    let escape = ctx.input(|i| i.key_pressed(egui::Key::Escape));
+    let title = match &dlg {
+        Dialog::Paragraph(_) => crate::tl!("Paragraph"),
+        Dialog::Columns(_) => crate::tl!("Column Settings"),
+        Dialog::Mask(_) => crate::tl!("Background Mask"),
+        Dialog::Chars(_) => crate::tl!("Character Map"),
+    };
+    let mut chars: Vec<String> = Vec::new();
+    egui::Window::new(title)
+        .id(egui::Id::unique("mtext_editor_dialog"))
+        .order(egui::Order::Foreground)
+        .collapsible(false)
+        .resizable(false)
+        .open(&mut open)
+        .show(ctx, |ui| {
+            match &mut dlg {
+                Dialog::Paragraph(p) => paragraph_ui(ui, p, base_h),
+                Dialog::Columns(c) => columns_ui(ui, c, base_h),
+                Dialog::Mask(m) => mask_ui(ui, m),
+                Dialog::Chars(c) => chars = chars_ui(ui, c),
+            }
+            if !matches!(dlg, Dialog::Chars(_)) {
+                ui.separator();
+                ui.horizontal(|ui| {
+                    ok = ui.button(crate::tl!("OK")).clicked();
+                    cancel = ui.button(crate::tl!("Cancel")).clicked();
+                });
+            }
+        });
+    open &= !cancel;
+    for code in chars {
+        insert_code(st, &code);
+    }
+    if ok {
+        match &dlg {
+            Dialog::Paragraph(p) => p.apply(st, base_h),
+            Dialog::Columns(c) => c.apply(st),
+            Dialog::Mask(m) => m.apply(st),
+            Dialog::Chars(_) => {}
+        }
+        open = false;
+    }
+    if open && !escape {
+        st.dialog = Some(dlg);
+    } else {
+        ctx.memory_mut(|m| m.request_focus(edit_id()));
+    }
+}
+
+/// A length field in drawing units.
+fn length(ui: &mut egui::Ui, label: &str, v: &mut f64, base_h: f64) {
+    ui.label(label);
+    ui.add(egui::DragValue::new(v).speed(base_h * 0.05).range(0.0..=MAX_UNITS).max_decimals(4)).accessible_name(label);
+    ui.end_row();
+}
+
+fn paragraph_ui(ui: &mut egui::Ui, p: &mut ParaDlg, base_h: f64) {
+    ui.heading(crate::tl!("Tab"));
+    let mut remove = None;
+    for (i, (at, kind)) in p.tabs.iter().enumerate() {
+        ui.horizontal(|ui| {
+            ui.label(format!("{} {}", trim_num(*at), tab_name(*kind)));
+            if ui.small_button(crate::tl!("Remove")).clicked() {
+                remove = Some(i);
+            }
+        });
+    }
+    if let Some(i) = remove {
+        p.tabs.remove(i);
+    }
+    ui.horizontal(|ui| {
+        ui.add(egui::DragValue::new(&mut p.tab_at).speed(base_h * 0.05).range(0.0..=MAX_UNITS).max_decimals(4)).accessible_name(crate::tl!("Tab"));
+        for k in [TabKind::Left, TabKind::Center, TabKind::Right, TabKind::Decimal] {
+            ui.radio_value(&mut p.tab_kind, k, tab_name(k));
+        }
+        if ui.button(crate::tl!("Add")).clicked() && p.tabs.len() < MAX_TABS && p.tab_at > 0.0 {
+            p.tabs.push((p.tab_at, p.tab_kind));
+            p.tabs.sort_by(|a, b| a.0.total_cmp(&b.0));
+            p.tab_at += 4.0 * base_h;
+        }
+    });
+    ui.separator();
+    egui::Grid::new("mtext_para_grid").num_columns(2).show(ui, |ui| {
+        ui.strong(crate::tl!("Left Indent"));
+        ui.end_row();
+        length(ui, crate::tl!("First line"), &mut p.first, base_h);
+        length(ui, crate::tl!("Hanging"), &mut p.hanging, base_h);
+        ui.strong(crate::tl!("Right Indent"));
+        ui.end_row();
+        length(ui, crate::tl!("Right"), &mut p.right, base_h);
+        ui.strong(crate::tl!("Paragraph Spacing"));
+        ui.end_row();
+        length(ui, crate::tl!("Before"), &mut p.before, base_h);
+        length(ui, crate::tl!("After"), &mut p.after, base_h);
+        ui.strong(crate::tl!("Line Spacing"));
+        ui.end_row();
+        ui.label(crate::tl!("Spacing factor"));
+        ui.add(egui::DragValue::new(&mut p.spacing).speed(0.05).range(0.25..=4.0).max_decimals(2).suffix("x"))
+            .accessible_name(crate::tl!("Spacing factor"));
+        ui.end_row();
+        ui.label("");
+        ui.checkbox(&mut p.exact, crate::tl!("Exactly"));
+        ui.end_row();
+    });
+    ui.separator();
+    ui.strong(crate::tl!("Paragraph Alignment"));
+    ui.horizontal_wrapped(|ui| {
+        for (al, name) in [
+            (ParaAlign::Left, crate::tl!("Left")),
+            (ParaAlign::Center, crate::tl!("Center")),
+            (ParaAlign::Right, crate::tl!("Right")),
+            (ParaAlign::Justify, crate::tl!("Justify")),
+            (ParaAlign::Distributed, crate::tl!("Distribute")),
+        ] {
+            ui.radio_value(&mut p.align, al, name);
+        }
+    });
+}
+
+fn tab_name(k: TabKind) -> &'static str {
+    match k {
+        TabKind::Left => crate::tl!("Left"),
+        TabKind::Center => crate::tl!("Center"),
+        TabKind::Right => crate::tl!("Right"),
+        TabKind::Decimal => crate::tl!("Decimal"),
+    }
+}
+
+fn columns_ui(ui: &mut egui::Ui, c: &mut ColDlg, base_h: f64) {
+    ui.strong(crate::tl!("Column Type"));
+    ui.radio_value(&mut c.kind, Some(MTextColumnType::Dynamic), crate::tl!("Dynamic Columns"));
+    ui.add_enabled_ui(c.kind == Some(MTextColumnType::Dynamic), |ui| {
+        ui.horizontal(|ui| {
+            ui.add_space(16.0);
+            ui.radio_value(&mut c.auto_height, true, crate::tl!("Auto Height"));
+            ui.radio_value(&mut c.auto_height, false, crate::tl!("Manual Height"));
+        });
+    });
+    ui.radio_value(&mut c.kind, Some(MTextColumnType::Static), crate::tl!("Static Columns"));
+    ui.radio_value(&mut c.kind, None, crate::tl!("No Columns"));
+    ui.separator();
+    ui.add_enabled_ui(c.kind.is_some(), |ui| {
+        egui::Grid::new("mtext_col_grid").num_columns(2).show(ui, |ui| {
+            ui.label(crate::tl!("Column Number"));
+            ui.add_enabled(c.kind == Some(MTextColumnType::Static), egui::DragValue::new(&mut c.count).range(1..=100))
+                .accessible_name(crate::tl!("Column Number"));
+            ui.end_row();
+            length(ui, crate::tl!("Height"), &mut c.height, base_h);
+            length(ui, crate::tl!("Gutter"), &mut c.gutter, base_h);
+        });
+    });
+}
+
+fn mask_ui(ui: &mut egui::Ui, m: &mut MaskDlg) {
+    ui.checkbox(&mut m.on, crate::tl!("Use background mask"));
+    ui.add_enabled_ui(m.on, |ui| {
+        ui.horizontal(|ui| {
+            ui.label(crate::tl!("Border offset factor"));
+            ui.add(egui::DragValue::new(&mut m.offset).speed(0.05).range(1.0..=5.0).max_decimals(3))
+                .accessible_name(crate::tl!("Border offset factor"));
+        });
+        ui.strong(crate::tl!("Fill Color"));
+        ui.checkbox(&mut m.use_background, crate::tl!("Use drawing background color"));
+        ui.add_enabled_ui(!m.use_background, |ui| {
+            ui.horizontal(|ui| {
+                for v in 1..=7u8 {
+                    let c = draftcraft_color::Color::Index(v);
+                    let rgb = draftcraft_color::aci_rgb(v);
+                    let (r, resp) = ui.allocate_exact_size(vec2(18.0, 18.0), Sense::click());
+                    ui.painter().rect_filled(r, 2.0, Color32::from_rgb(rgb.0, rgb.1, rgb.2));
+                    if m.color == c {
+                        ui.painter().rect_stroke(r, 2.0, Stroke::new(2.0, Tokens::get().accent), egui::StrokeKind::Outside);
+                    }
+                    if resp.on_hover_text(c.name()).clicked() {
+                        m.color = c;
+                    }
+                }
+                let k = m.color.resolve(draftcraft_color::Color::Index(7), draftcraft_color::Color::Index(7));
+                let mut rgb = [k.0, k.1, k.2];
+                if ui.color_edit_button_srgb(&mut rgb).on_hover_text(crate::tl!("More Colors...")).changed() {
+                    m.color = draftcraft_color::Color::True(draftcraft_color::Rgb(rgb[0], rgb[1], rgb[2]));
+                }
+            });
+        });
+    });
+}
+
+/// The Other… table; returns the codes of the characters picked this frame.
+fn chars_ui(ui: &mut egui::Ui, c: &mut CharDlg) -> Vec<String> {
+    let mut out = Vec::new();
+    let block = CHAR_BLOCKS.get(c.block).copied().unwrap_or((0x00A1, 0x0100));
+    craft_ui::ComboBox::from_id_salt("mtext_char_block")
+        .selected_text(format!("U+{:04X}–U+{:04X}", block.0, block.1 - 1))
+        .show_ui(ui, |ui| {
+            for (i, (a, b)) in CHAR_BLOCKS.iter().enumerate() {
+                ui.selectable_value(&mut c.block, i, format!("U+{a:04X}–U+{:04X}", b - 1));
+            }
+        })
+        .response
+        .accessible_name(crate::tl!("Character Map"));
+    egui::ScrollArea::vertical().max_height(260.0).show(ui, |ui| {
+        egui::Grid::new("mtext_char_grid").spacing(vec2(2.0, 2.0)).show(ui, |ui| {
+            let mut n = 0;
+            for v in block.0..block.1 {
+                let Some(ch) = char::from_u32(v) else { continue };
+                if ui.add(egui::Button::new(ch.to_string()).min_size(vec2(26.0, 26.0))).on_hover_text(format!("U+{v:04X}")).clicked()
+                    && let Some(code) = char_code(ch)
+                {
+                    out.push(code);
+                }
+                n += 1;
+                if n % 16 == 0 {
+                    ui.end_row();
+                }
+            }
+        });
+    });
+    ui.horizontal(|ui| {
+        ui.label(crate::tl!("Character code"));
+        ui.add(egui::TextEdit::singleline(&mut c.code).desired_width(90.0).hint_text("U+2300")).accessible_name(crate::tl!("Character code"));
+        if ui.button(crate::tl!("Insert")).clicked()
+            && let Some(code) = parse_char(&c.code).and_then(char_code)
+        {
+            out.push(code);
+        }
+    });
+    out
 }
 
 /// Change the selected characters' format, or the next typed ones' when nothing is selected.
@@ -563,12 +1547,18 @@ fn toolbar(ui: &mut egui::Ui, st: &mut State, base_h: f64) {
             .width(120.0)
             .selected_text(shown.clone())
             .show_ui(ui, |ui| {
-                for fam in FAMILIES.iter().map(ToString::to_string).chain(cur.font.clone().filter(|f| !FAMILIES.contains(&f.as_str()))) {
-                    if ui.selectable_label(shown == fam, &fam).clicked() {
-                        change(st, |c| c.font = Some(fam.clone()));
-                        refocus = true;
+                // The shape fonts and the installed families, and a font set in the text that is
+                // neither.
+                let list = font_list();
+                let extra = cur.font.clone().filter(|f| !list.iter().any(|l| l.eq_ignore_ascii_case(f)));
+                egui::ScrollArea::vertical().max_height(320.0).show(ui, |ui| {
+                    for fam in list.iter().cloned().chain(extra) {
+                        if ui.selectable_label(shown.eq_ignore_ascii_case(&fam), &fam).clicked() {
+                            change(st, |c| c.font = Some(fam.clone()));
+                            refocus = true;
+                        }
                     }
-                }
+                });
             })
             .response
             .accessible_name(crate::tl!("Font"));
@@ -591,31 +1581,13 @@ fn toolbar(ui: &mut egui::Ui, st: &mut State, base_h: f64) {
             }
         }
         // Colour
-        let swatch = cur.color.map_or(ui.visuals().text_color(), color32);
+        let text = ui.visuals().text_color();
+        let swatch = run_color32(cur.color, text);
         ui.menu_button(RichText::new("A").color(swatch).strong(), |ui| {
-            if ui.button(crate::tl!("ByLayer")).clicked() {
-                change(st, |c| c.color = None);
-                refocus = true;
-                ui.close();
-            }
-            ui.horizontal(|ui| {
-                for v in SWATCHES {
-                    let (r, resp) = ui.allocate_exact_size(vec2(18.0, 18.0), Sense::click());
-                    ui.painter().rect_filled(r, 2.0, color32(MTextColor::Aci(v)));
-                    if resp.clicked() {
-                        change(st, |c| c.color = Some(MTextColor::Aci(v)));
-                        refocus = true;
-                        ui.close();
-                    }
-                }
-            });
-            let mut rgb = cur.color.map_or([255, 255, 255], |c| {
-                let k = color32(c);
-                [k.r(), k.g(), k.b()]
-            });
-            if ui.color_edit_button_srgb(&mut rgb).changed() {
-                let v = (u32::from(rgb[0]) << 16) | (u32::from(rgb[1]) << 8) | u32::from(rgb[2]);
-                change(st, |c| c.color = Some(MTextColor::Rgb(v)));
+            if let Some(c) = color_menu(ui, cur.color, text) {
+                change(st, |f| f.color = c);
+                // The RGB picker stays open while its colour is dragged.
+                refocus = !matches!(c, Some(MTextColor::Rgb(_)));
             }
         })
         .response
@@ -865,7 +1837,7 @@ fn text_box(ui: &mut egui::Ui, st: &mut State, size: (f64, f32, f32, bool), t: &
                 return;
             }
             let size = f.height.map_or(px, |h| (px * (h / base_h) as f32).clamp(6.0, 120.0));
-            let color = f.color.map_or(default_color, color32);
+            let color = run_color32(f.color, default_color);
             job.append(
                 run,
                 0.0,
@@ -1015,6 +1987,267 @@ mod tests {
 
     use crate::Services;
 
+    fn mtext(contents: &str) -> draftcraft_engine::doc::MText {
+        draftcraft_engine::doc::MText {
+            insert: draftcraft_geom::Vec3::new(0.0, 0.0, 0.0),
+            height: 2.5,
+            width: 20.0,
+            attach: 1,
+            rotation: 0.0,
+            style: "Standard".into(),
+            contents: contents.into(),
+            line_spacing: 1.0,
+            line_spacing_exact: false,
+            columns: None,
+            background: None,
+        }
+    }
+
+    fn state(contents: &str, sel: (usize, usize)) -> State {
+        State {
+            key: String::new(),
+            drawing: None,
+            fmt: Formatted::from_contents(contents),
+            typing: CharFmt::default(),
+            typing_at: 0,
+            top: 70.0,
+            sel,
+            caret: None,
+            offset: egui::Vec2::ZERO,
+            focused: true,
+            select: None,
+            field_h: 0.0,
+            pressed_outside: false,
+            props: TextProps::of(&mtext(contents)),
+            props_changed: false,
+            annotative: false,
+            dialog: None,
+        }
+    }
+
+    /// The colour list's ByLayer writes `\C256;`, ByBlock `\C0;`, and Object color clears the
+    /// run's inline colour. (After storytold/cadcraft@54ef9e0d, @e6a8d1f4 and @ad1c9d9d by
+    /// jayzed80, MIT OR Apache-2.0.)
+    #[test]
+    fn the_colour_list_writes_bylayer_byblock_and_the_objects_colour() {
+        for (button, contents, want, code) in [
+            ("ByLayer", r"{\C5;A}B", Some(MTextColor::Aci(256)), Some(r"\C256;")),
+            ("ByBlock", r"{\C5;A}B", Some(MTextColor::Aci(0)), Some(r"\C0;")),
+            ("Object color", r"{\C1;A}B", None, None),
+        ] {
+            let mut harness =
+                Harness::builder().with_size(vec2(1100.0, 300.0)).build_ui_state(|ui, state| toolbar(ui, state, 2.5), state(contents, (0, 1)));
+            harness.run();
+            harness.get_by_role_and_label(Role::Button, "Text color").click();
+            harness.run();
+            harness.get_by_role_and_label(Role::Button, button).click();
+            harness.run();
+            assert_eq!(harness.state().fmt.fmt_at(0).color, want, "{button}");
+            let c = harness.state().fmt.to_contents();
+            match code {
+                Some(code) => assert!(c.contains(code), "{button}: {c}"),
+                None => assert!(!c.contains(r"\C"), "{button}: {c}"),
+            }
+        }
+    }
+
+    /// A ByLayer or ByBlock run shows in the text colour, and the RGB picker starts from the
+    /// colour shown. (After storytold/cadcraft@a4e71569 and @54ef9e0d by jayzed80.)
+    #[test]
+    fn bylayer_and_byblock_runs_show_in_the_text_colour() {
+        let text = Color32::from_rgb(0x1d, 0x23, 0x2b);
+        assert_eq!(run_color32(Some(MTextColor::Aci(256)), text), text);
+        assert_eq!(run_color32(Some(MTextColor::Aci(0)), text), text);
+        assert_ne!(run_color32(Some(MTextColor::Aci(1)), text), text);
+        assert_eq!(picker_rgb(Some(MTextColor::Aci(256)), text), [0x1d, 0x23, 0x2b]);
+        assert_eq!(picker_rgb(None, text), [0x1d, 0x23, 0x2b]);
+        assert_eq!(picker_rgb(Some(MTextColor::Rgb(0x10_20_30)), text), [0x10, 0x20, 0x30]);
+    }
+
+    /// `ui.mtext.color`'s parameters: hostile values ask for nothing.
+    #[test]
+    fn colour_parameters_round_trip_and_refuse_nonsense() {
+        for c in [None, Some(MTextColor::Aci(256)), Some(MTextColor::Aci(0)), Some(MTextColor::Aci(3)), Some(MTextColor::Rgb(0x12_34_56))] {
+            assert_eq!(parse_color(&color_param(c)), Some(c));
+        }
+        for bad in [
+            serde_json::json!({ "aci": 999 }),
+            serde_json::json!({ "aci": -1 }),
+            serde_json::json!({ "rgb": [1, 2] }),
+            serde_json::json!({ "rgb": [1, 2, 300] }),
+            serde_json::json!({ "color": "pink" }),
+            serde_json::json!(null),
+        ] {
+            assert_eq!(parse_color(&bad), None, "{bad}");
+        }
+    }
+
+    /// Other…: a character by its code or itself; private use characters go in as their code.
+    #[test]
+    fn other_characters_by_code() {
+        assert_eq!(parse_char("U+2300"), Some('\u{2300}'));
+        assert_eq!(parse_char("00b0"), Some('°'));
+        assert_eq!(parse_char("Ω"), Some('Ω'));
+        assert_eq!(parse_char("U+110000"), None);
+        assert_eq!(parse_char("U+D800"), None);
+        assert_eq!(parse_char("hello"), None);
+        assert_eq!(char_code('\u{E100}').as_deref(), Some("\\U+E100"));
+        assert_eq!(char_code('\u{0007}'), None);
+        let mut st = state("ab", (1, 1));
+        insert_code(&mut st, &char_code('\u{E101}').unwrap());
+        insert_code(&mut st, "\u{2248}");
+        assert_eq!(st.fmt.to_contents(), "a\\U+E101\u{2248}b");
+    }
+
+    /// The Paragraph dialog sets the paragraph's indents, tabs, alignment and spacing as `\p`
+    /// codes, and the text's line spacing; hostile values are kept in range.
+    #[test]
+    fn the_paragraph_dialog_writes_paragraph_codes() {
+        let mut st = state("one\\Ptwo", (0, 0));
+        let mut p = ParaDlg::of(&st, 2.5);
+        p.first = 0.0;
+        p.hanging = 5.0;
+        p.right = 1.0;
+        p.align = ParaAlign::Distributed;
+        p.before = 2.5;
+        p.after = f64::NAN;
+        p.tabs = vec![(10.0, TabKind::Center), (5.0, TabKind::Left), (f64::INFINITY, TabKind::Left)];
+        p.spacing = 2.0;
+        p.exact = true;
+        p.apply(&mut st, 2.5);
+        let c = st.fmt.to_contents();
+        assert!(c.starts_with("\\pxi-5,l5,r1,b1,qd,t5,c10;one\\P"), "{c}");
+        assert!((st.props.line_spacing - 2.0).abs() < 1e-12 && st.props.line_spacing_exact && st.props_changed);
+        // Opened again, it shows what it set.
+        let again = ParaDlg::of(&st, 2.5);
+        assert_eq!((again.first, again.hanging, again.before, again.after), (0.0, 5.0, 2.5, 0.0));
+    }
+
+    /// Column Settings and Background Mask set the text's columns and mask as AutoCAD writes
+    /// them; turning them off takes them away.
+    #[test]
+    fn columns_and_mask_dialogs() {
+        let mut st = state("x", (0, 0));
+        let mut c = ColDlg::of(&st, 2.5);
+        assert_eq!(c.kind, None);
+        c.kind = Some(MTextColumnType::Static);
+        c.count = 500;
+        c.gutter = -4.0;
+        c.apply(&mut st);
+        let cols = st.props.columns.clone().unwrap();
+        assert_eq!((cols.kind, cols.count, cols.gutter, cols.auto_height), (MTextColumnType::Static, 100, 0.0, false));
+        let mut m = MaskDlg::of(&st);
+        m.use_background = false;
+        m.color = draftcraft_color::Color::Index(3);
+        m.offset = 9.0;
+        m.apply(&mut st);
+        assert_eq!(st.props.background, Some(MTextBackground { mask: 1, color: Some(draftcraft_color::Color::Index(3)), scale: 5.0 }));
+        let mut m = MaskDlg::of(&st);
+        m.use_background = true;
+        m.apply(&mut st);
+        assert_eq!(st.props.background.as_ref().map(|b| (b.mask, b.color)), Some((3, None)));
+        m.on = false;
+        m.apply(&mut st);
+        assert!(st.props.background.is_none());
+        let mut c = ColDlg::of(&st, 2.5);
+        c.kind = None;
+        c.apply(&mut st);
+        assert!(st.props.columns.is_none());
+    }
+
+    /// The Text Editor tab's buttons and lists, end to end: MTEXT made with them carries the
+    /// justification, line spacing, columns, mask, annotative and the formatting codes.
+    #[test]
+    fn the_text_editor_tab_sets_the_text_and_its_object_properties() {
+        use serde_json::json;
+        let ctx = egui::Context::default();
+        let mut app = CadApp::new(Session::new(), Services::default());
+        let frame = |app: &mut CadApp| {
+            let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(pos2(0.0, 0.0), vec2(1200.0, 800.0))), ..Default::default() };
+            let mut out = ctx.run_ui(input, |ui| show(app, ui.ctx()));
+            out.textures_delta.clear();
+        };
+        app.start("mtext");
+        app.session.input(Input::Point(draftcraft_geom::Vec2::new(0.0, 10.0))).unwrap();
+        app.session.input(Input::Point(draftcraft_geom::Vec2::new(40.0, 0.0))).unwrap();
+        frame(&mut app);
+        ctx.data_mut(|d| {
+            let mut st = d.get_temp::<State>(state_id()).unwrap();
+            st.fmt.set_text("one\ntwo", &CharFmt::default());
+            st.sel = (0, 7);
+            st.select = Some((0, 7));
+            d.insert_temp(state_id(), st);
+        });
+        for (id, params) in [
+            ("ui.mtext.attach.mc", json!(null)),
+            ("ui.mtext.spacing.1.5", json!(null)),
+            ("ui.mtext.letters.lower", json!(null)),
+            ("ui.mtext.distribute", json!(null)),
+            ("ui.mtext.font", json!({ "font": "romans.shx" })),
+            ("ui.mtext.color", json!({ "color": "ByLayer" })),
+            ("ui.mtext.columns.static", json!(null)),
+            ("ui.mtext.annotative", json!(null)),
+            ("ui.mtext.height", json!({ "height": f64::NAN })),
+            ("ui.mtext.style", json!({ "style": "no such style" })),
+        ] {
+            app.run(id, params).unwrap();
+            frame(&mut app);
+        }
+        // The Text Editor tab shows what the editor holds.
+        let v = app.ribbon_context.text_view.clone().unwrap();
+        assert_eq!((v.attach, v.annotative, v.font.as_str(), v.align), (5, true, "romans.shx", Some(ParaAlign::Distributed)));
+        assert!(crate::ribbon::lit(&app, "ui.mtext.distribute") && crate::ribbon::lit(&app, "ui.mtext.annotative"));
+        // A mask, and a boundary line symbol at the end.
+        ctx.data_mut(|d| {
+            let mut st = d.get_temp::<State>(state_id()).unwrap();
+            MaskDlg { on: true, offset: 1.5, use_background: true, color: draftcraft_color::Color::Index(1) }.apply(&mut st);
+            let end = st.fmt.len();
+            st.sel = (end, end);
+            d.insert_temp(state_id(), st);
+        });
+        app.run("ui.mtext.symbol.boundary", json!(null)).unwrap();
+        frame(&mut app);
+        app.run("ui.mtext.ok", json!(null)).unwrap();
+        frame(&mut app);
+        assert!(app.session.running.is_none(), "MTEXT finished");
+        let d = app.session.doc().unwrap();
+        let (e, m) = d
+            .model
+            .iter()
+            .find_map(|e| match &e.kind {
+                draftcraft_engine::doc::EntityKind::MText(m) => Some((e, m)),
+                _ => None,
+            })
+            .expect("the MTEXT");
+        assert_eq!(m.attach, 5);
+        assert!((m.line_spacing - 1.5).abs() < 1e-12);
+        assert_eq!(m.columns.as_ref().map(|c| (c.kind, c.count)), Some((MTextColumnType::Static, 2)));
+        assert_eq!(m.background.as_ref().map(|b| b.mask), Some(3));
+        assert!(draftcraft_engine::doc::is_annotative(e));
+        for code in ["a.\t", "b.\t", "qd", "\\Fromans.shx;", "\\C256;", "\\U+E100"] {
+            assert!(m.contents.contains(code), "{code} in {}", m.contents);
+        }
+    }
+
+    /// Every Text Editor tab command is a known UI command with a label, and its drop-down
+    /// buttons open their lists from the whole button.
+    #[test]
+    fn every_text_editor_command_is_known() {
+        for a in ACTIONS {
+            let id = format!("ui.mtext.{a}");
+            assert!(crate::menus::is_ui_command(&id), "{id}");
+        }
+        let tab = crate::ribbon::context::CONTEXT_TABS.iter().find(|t| t.name == crate::ribbon::context::TEXT_EDITOR).unwrap();
+        for panel in tab.panels {
+            for (_, cmd, _) in crate::ribbon::all_tools(panel) {
+                assert!(crate::menus::is_ui_command(cmd), "{cmd}");
+                if let Some(btn) = crate::ribbon::split_button(cmd) {
+                    assert_eq!(crate::ribbon::default_mode(&btn), crate::ribbon::SplitMode::DropDown, "{cmd}");
+                }
+            }
+        }
+    }
+
     /// Clicking Diameter inserts U+2300 into both the formatted text and `to_contents()`, selects it, and leaves no unnamed widget.
     #[test]
     fn diameter_insertion_keeps_real_text_and_renders_without_optional_fonts() {
@@ -1032,6 +2265,10 @@ mod tests {
             select: None,
             field_h: 0.0,
             pressed_outside: false,
+            props: TextProps::of(&mtext("")),
+            props_changed: false,
+            annotative: false,
+            dialog: None,
         };
         let mut harness = Harness::builder().with_size(vec2(1100.0, 300.0)).with_context_setup(install_diameter_glyph).build_ui_state(
             |ui, state| {
@@ -1066,6 +2303,10 @@ mod tests {
             select: None,
             field_h: 0.0,
             pressed_outside: false,
+            props: TextProps::of(&mtext("")),
+            props_changed: false,
+            annotative: false,
+            dialog: None,
         };
         let mut harness = Harness::builder().with_size(vec2(1100.0, 120.0)).build_ui(move |ui| toolbar(ui, &mut state, 2.5));
         harness.run();
@@ -1221,16 +2462,18 @@ mod tests {
             f
         };
         let dim = || EditorKind::Dimension { measured: "100.0000".into() };
-        assert_eq!(answer(&editor(EditorKind::Line, "HELLO"), &typed("HELLO")), None, "unchanged");
-        assert_eq!(answer(&editor(EditorKind::Line, "HELLO"), &typed("")), None, "an emptied text keeps its value");
-        assert_eq!(answer(&editor(EditorKind::Line, "HELLO"), &typed("BYE")), Some("BYE".into()));
-        assert_eq!(answer(&editor(EditorKind::Line, "A"), &typed("A\nB")), Some("A B".into()), "one line");
-        assert_eq!(answer(&editor(dim(), "<>"), &typed("")), None, "it already shows its value");
-        assert_eq!(answer(&editor(dim(), "<> TYP"), &typed("")), Some("<>".into()), "an emptied dimension shows its value");
-        assert_eq!(answer(&editor(dim(), "<>"), &typed("<>")), None);
-        assert_eq!(answer(&editor(dim(), "<>"), &typed("<> TYP")), Some("<> TYP".into()));
-        assert_eq!(answer(&editor(EditorKind::MText, "hi"), &typed("hi")), None);
-        assert_eq!(answer(&editor(EditorKind::NewMText, ""), &typed("")), None, "no empty MTEXT");
-        assert_eq!(answer(&editor(EditorKind::NewMText, ""), &typed("hi")), Some("hi".into()));
+        assert_eq!(answer(&editor(EditorKind::Line, "HELLO"), &typed("HELLO"), false), None, "unchanged");
+        assert_eq!(answer(&editor(EditorKind::Line, "HELLO"), &typed(""), false), None, "an emptied text keeps its value");
+        assert_eq!(answer(&editor(EditorKind::Line, "HELLO"), &typed("BYE"), false), Some("BYE".into()));
+        assert_eq!(answer(&editor(EditorKind::Line, "A"), &typed("A\nB"), false), Some("A B".into()), "one line");
+        assert_eq!(answer(&editor(dim(), "<>"), &typed(""), false), None, "it already shows its value");
+        assert_eq!(answer(&editor(dim(), "<> TYP"), &typed(""), false), Some("<>".into()), "an emptied dimension shows its value");
+        assert_eq!(answer(&editor(dim(), "<>"), &typed("<>"), false), None);
+        assert_eq!(answer(&editor(dim(), "<>"), &typed("<> TYP"), false), Some("<> TYP".into()));
+        assert_eq!(answer(&editor(EditorKind::MText, "hi"), &typed("hi"), false), None);
+        assert_eq!(answer(&editor(EditorKind::MText, "hi"), &typed("hi"), true), Some("hi".into()), "new object properties go with the text");
+        assert_eq!(answer(&editor(EditorKind::Line, "hi"), &typed("hi"), true), None, "one line has none");
+        assert_eq!(answer(&editor(EditorKind::NewMText, ""), &typed(""), false), None, "no empty MTEXT");
+        assert_eq!(answer(&editor(EditorKind::NewMText, ""), &typed("hi"), false), Some("hi".into()));
     }
 }

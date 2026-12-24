@@ -209,6 +209,34 @@ pub(crate) fn set_text(s: &mut Session, h: Handle, text: &str) -> Result<()> {
     Ok(())
 }
 
+/// Set the in-place editor's object properties on the multiline text of `h` (an MTEXT, or a
+/// multileader's text, which has no columns or mask of its own), and make it annotative or not.
+fn set_props(s: &mut Session, h: Handle, p: &crate::TextProps) -> Result<()> {
+    if curves::is_locked(s, h) {
+        return Err(other("The object is on a locked layer."));
+    }
+    let d = s.doc_mut()?;
+    let cur = d.current_anno_scale();
+    d.modify_entity(h, |e| {
+        match &mut e.kind {
+            EntityKind::MText(t) => p.apply_to(t),
+            EntityKind::MLeader(m) => {
+                if let Some(t) = &mut m.text {
+                    let (columns, background) = (t.columns.clone(), t.background.clone());
+                    p.apply_to(t);
+                    t.columns = columns;
+                    t.background = background;
+                }
+            }
+            _ => return,
+        }
+        if let Some(on) = p.annotative {
+            draftcraft_doc::set_annotative(e, on, &cur);
+        }
+    })?;
+    Ok(())
+}
+
 pub(super) fn run_textedit(s: &mut Session, p: &Value) -> Result<Value> {
     let h = targets(s, p)?.first().copied().ok_or_else(|| bad("textedit", "`handle` is required"))?;
     let text = str_param(p, "text").ok_or_else(|| bad("textedit", "`text` is required"))?;
@@ -230,6 +258,8 @@ pub(super) struct TextEditM {
     mode: bool,
     /// What the in-place editor shows for the picked object.
     editor: Option<TextEditor>,
+    /// What the in-place editor set on the multiline text as an object, applied with its text.
+    props: Option<crate::TextProps>,
 }
 
 impl Interactive for TextEditM {
@@ -282,13 +312,18 @@ impl Interactive for TextEditM {
                 // The whole object: its field codes live on `common` and change with the text.
                 let before = curves::entity(s, h)?;
                 set_text(s, h, &t)?;
+                if let Some(p) = self.props.take() {
+                    set_props(s, h, &p)?;
+                }
                 self.edits.push((h, before.kind, before.common));
                 self.h = None;
+                self.props = None;
                 self.editor = None;
                 Ok(if self.single { Step::Done } else { Step::Continue })
             }
             (Some(_), Input::Enter) => {
                 self.h = None;
+                self.props = None;
                 self.editor = None;
                 Ok(if self.single { Step::Done } else { Step::Continue })
             }
@@ -322,5 +357,14 @@ impl Interactive for TextEditM {
     /// multiline text, one line for a TEXT, an attribute definition or a dimension.
     fn text_editor(&self) -> Option<TextEditor> {
         if self.mode || self.h.is_none() { None } else { self.editor.clone() }
+    }
+    /// The editor's justification, spacing, columns, mask, style, height and annotative go on the
+    /// multiline text with its new text.
+    fn set_text_props(&mut self, props: &crate::TextProps) -> bool {
+        if self.editing_mtext().is_none() || self.mode {
+            return false;
+        }
+        self.props = Some(props.clone());
+        true
     }
 }

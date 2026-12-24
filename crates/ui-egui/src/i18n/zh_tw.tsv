@@ -2184,3 +2184,76 @@ menu	CAD Standards	CAD 標準
 	Copies objects in rows and columns	以列和欄複製物件
 	Copies objects along a path	沿路徑複製物件
 	Copies objects around a center point	繞中心點複製物件
+	Style	樣式
+	Mask	遮罩
+	Justification	對正
+	Top Left TL	左上 TL
+	Top Center TC	正上 TC
+	Top Right TR	右上 TR
+	Middle Left ML	左中 ML
+	Middle Center MC	正中 MC
+	Middle Right MR	右中 MR
+	Bottom Left BL	左下 BL
+	Bottom Center BC	正下 BC
+	Bottom Right BR	右下 BR
+	Distribute	分散
+	Bullets and Numbering	項目符號和編號
+	Lettered Lowercase	小寫字母
+	Lettered Uppercase	大寫字母
+	Line Spacing	行距
+	1.0x	1.0x
+	1.5x	1.5x
+	2.0x	2.0x
+	2.5x	2.5x
+	Clear Paragraph Spacing	清除段落間距
+	Paragraph…	段落…
+	More…	更多…
+	Columns	分欄
+	No Columns	不分欄
+	Dynamic Columns	動態欄
+	Static Columns	靜態欄
+	Insert Column Break	插入分欄符號
+	Column Settings…	分欄設定…
+	Almost Equal	約等於
+	Boundary Line	邊界線
+	Delta	差值
+	Electrical Phase	電相位
+	Flow Line	流線
+	Identity	恆等於
+	Initial Length	初始長度
+	Monument Line	界碑線
+	Not Equal	不相等
+	Ohm	歐姆
+	Omega	歐米加
+	Property Line	地界線
+	Subscript 2	下標 2
+	Squared	平方
+	Cubed	立方
+	Non-breaking Space	不分行空格
+	Other…	其他…
+	Object color	物件顏色
+	More Colors...	更多顏色...
+	Column Settings	分欄設定
+	Background Mask	背景遮罩
+	Character Map	字元對應表
+	Tab	定位點
+	Left Indent	左縮排
+	First line	第一行
+	Hanging	凸排
+	Right Indent	右縮排
+	Paragraph Spacing	段落間距
+	Before	段落前
+	After	段落後
+	Spacing factor	間距係數
+	Exactly	精確
+	Paragraph Alignment	段落對齊
+	Column Type	分欄類型
+	Auto Height	自動高度
+	Manual Height	手動高度
+	Column Number	欄數
+	Gutter	欄間距
+	Use background mask	使用背景遮罩
+	Border offset factor	邊界偏移係數
+	Fill Color	填滿顏色
+	Use drawing background color	使用圖面背景顏色
+	Character code	字元碼

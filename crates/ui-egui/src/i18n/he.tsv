@@ -2223,3 +2223,76 @@
 	Copies objects in rows and columns	מעתיק אובייקטים בשורות ובעמודות
 	Copies objects along a path	מעתיק אובייקטים לאורך מסלול
 	Copies objects around a center point	מעתיק אובייקטים סביב נקודת מרכז
+	Style	סגנון
+	Mask	מסכה
+	Justification	יישור
+	Top Left TL	למעלה משמאל TL
+	Top Center TC	למעלה במרכז TC
+	Top Right TR	למעלה מימין TR
+	Middle Left ML	באמצע משמאל ML
+	Middle Center MC	באמצע במרכז MC
+	Middle Right MR	באמצע מימין MR
+	Bottom Left BL	למטה משמאל BL
+	Bottom Center BC	למטה במרכז BC
+	Bottom Right BR	למטה מימין BR
+	Distribute	פיזור
+	Bullets and Numbering	תבליטים ומספור
+	Lettered Lowercase	אותיות לטיניות קטנות
+	Lettered Uppercase	אותיות לטיניות גדולות
+	Line Spacing	ריווח שורות
+	1.0x	1.0x
+	1.5x	1.5x
+	2.0x	2.0x
+	2.5x	2.5x
+	Clear Paragraph Spacing	ניקוי ריווח פסקה
+	Paragraph…	פסקה…
+	More…	עוד…
+	Columns	עמודות
+	No Columns	ללא עמודות
+	Dynamic Columns	עמודות דינמיות
+	Static Columns	עמודות קבועות
+	Insert Column Break	הוספת מעבר עמודה
+	Column Settings…	הגדרות עמודות…
+	Almost Equal	שווה בקירוב
+	Boundary Line	קו גבול
+	Delta	דלתא
+	Electrical Phase	מופע חשמלי
+	Flow Line	קו זרימה
+	Identity	זהות
+	Initial Length	אורך התחלתי
+	Monument Line	קו ציון
+	Not Equal	לא שווה
+	Ohm	אוהם
+	Omega	אומגה
+	Property Line	קו מגרש
+	Subscript 2	2 בכתב תחתי
+	Squared	בריבוע
+	Cubed	בחזקת שלוש
+	Non-breaking Space	רווח קשיח
+	Other…	אחר…
+	Object color	צבע האובייקט
+	More Colors...	צבעים נוספים...
+	Column Settings	הגדרות עמודות
+	Background Mask	מסכת רקע
+	Character Map	מפת תווים
+	Tab	טאב
+	Left Indent	הזחה שמאלית
+	First line	שורה ראשונה
+	Hanging	תלויה
+	Right Indent	הזחה ימנית
+	Paragraph Spacing	ריווח פסקה
+	Before	לפני
+	After	אחרי
+	Spacing factor	מקדם ריווח
+	Exactly	בדיוק
+	Paragraph Alignment	יישור פסקה
+	Column Type	סוג עמודות
+	Auto Height	גובה אוטומטי
+	Manual Height	גובה ידני
+	Column Number	מספר עמודות
+	Gutter	מרווח בין עמודות
+	Use background mask	שימוש במסכת רקע
+	Border offset factor	מקדם היסט גבול
+	Fill Color	צבע מילוי
+	Use drawing background color	שימוש בצבע הרקע של השרטוט
+	Character code	קוד תו
