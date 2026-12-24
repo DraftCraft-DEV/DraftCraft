@@ -135,15 +135,22 @@ fn the_bar_hides_in_2d_drafting_classic_and_3d_modeling_and_the_menus_take_its_p
 fn the_file_menu_holds_the_application_menus_items_while_the_bar_is_hidden() {
     let mut app = app();
     let shown = ids(&file_menu(&app));
-    assert!(!shown.iter().any(|id| id == "ui.quit" || id == "options"), "only the application menu has Options and Exit: {shown:?}");
+    assert!(!shown.iter().any(|id| id == "ui.quit" || id == "options"), "File has no Options or Exit while the bar shows: {shown:?}");
     hide(&mut app);
     let hidden = ids(&file_menu(&app));
-    for id in ["new", "open", "qsave", "saveas", "import", "export", "publish", "etransmit", "plot", "audit", "close", "options", "ui.quit"] {
+    for id in ["new", "open", "qsave", "saveas", "import", "export", "publish", "etransmit", "plot", "audit", "close", "ui.quit"] {
         assert!(hidden.iter().any(|i| i == id), "File has {id}: {hidden:?}");
     }
-    // Each once, Exit last, as the Windows File menu has it.
-    assert_eq!(hidden.iter().filter(|i| *i == "options").count(), 1);
+    // Exit last, as the Windows File menu has it; Options... stays at Tools ▸ Options..., once.
     assert_eq!(hidden.last().map(String::as_str), Some("ui.quit"));
+    assert!(!hidden.iter().any(|i| i == "options"), "File has no Options: {hidden:?}");
+    let everywhere: Vec<String> = menus::tree(&app).iter().flat_map(|(_, e)| ids(e)).collect();
+    assert_eq!(everywhere.iter().filter(|i| *i == "options").count(), 1, "Options once in the menu bar");
+    let tools = menus::tree(&app).into_iter().find(|(m, _)| m == "Tools").map(|(_, e)| e).unwrap();
+    assert!(ids(&tools).iter().any(|i| i == "options"), "Tools has Options");
+    for id in ["new", "open", "qsave", "saveas", "close", "ui.quit"] {
+        assert_eq!(everywhere.iter().filter(|i| *i == id).count(), 1, "{id} once in the menu bar");
+    }
     // Every item is a command that runs.
     for id in &hidden {
         assert!(id.starts_with("ui.recent.") || draftcraft_engine::find_command(id).is_some() || menus::is_ui_command(id), "{id}");

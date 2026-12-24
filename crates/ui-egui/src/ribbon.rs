@@ -881,7 +881,8 @@ const APP_MENU: &[(Icon, &str, &str)] = &[
 ];
 
 /// The Application Menu's commands with their labels: its items, then its Options and Exit
-/// buttons (File ▸ Options... and File ▸ Exit while the application bar is hidden).
+/// buttons. While the application bar is hidden, File holds those no other menu has (Exit;
+/// Options... stays at Tools ▸ Options..., where AutoCAD has it).
 pub(crate) fn app_menu_commands() -> impl Iterator<Item = (&'static str, &'static str)> {
     APP_MENU.iter().map(|(_, cmd, label)| (*cmd, *label)).chain([("options", "Options..."), ("ui.quit", "Exit")])
 }

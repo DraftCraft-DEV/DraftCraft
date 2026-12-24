@@ -915,19 +915,23 @@ pub fn tree(app: &CadApp) -> Vec<(String, Vec<Entry>)> {
             add(menu, label, id, *sc, enabled);
         }
     }
+    // With the application bar hidden, its Application Menu is reached from File: what no menu
+    // has already (Options... stays at Tools ▸ Options..., where AutoCAD has it), then Exit.
+    let extra: Vec<Entry> = if crate::workspaces::hides_app_bar(app) {
+        crate::ribbon::app_menu_commands()
+            .filter(|(id, _)| !out.iter().any(|(_, entries)| holds(entries, id)))
+            .map(|(id, label)| {
+                let enabled = draftcraft_engine::find_command(id).is_none_or(|c| (c.enabled)(&app.session).is_ok());
+                Entry::Item { label: label.into(), id: id.into(), shortcut: None, enabled }
+            })
+            .collect()
+    } else {
+        Vec::new()
+    };
     if let Some((_, file)) = out.iter_mut().find(|(m, _)| m == "File") {
         let at = file.iter().position(|e| matches!(e, Entry::Item { id, .. } if id == "open")).map_or(0, |i| i + 1);
         file.insert(at, Entry::Sub { label: OPEN_RECENT.into(), children: recent_entries(app) });
-        // With the application bar hidden, its Application Menu is reached from here: what File
-        // doesn't have already, then Options and Exit, the menu's buttons.
-        if crate::workspaces::hides_app_bar(app) {
-            for (id, label) in crate::ribbon::app_menu_commands() {
-                if !holds(file, id) {
-                    let enabled = draftcraft_engine::find_command(id).is_none_or(|c| (c.enabled)(&app.session).is_ok());
-                    file.push(Entry::Item { label: label.into(), id: id.into(), shortcut: None, enabled });
-                }
-            }
-        }
+        file.extend(extra);
     }
     // The workspace list at the top of Tools ▸ Workspaces, as AutoCAD has it.
     let workspaces = out.iter_mut().find(|(m, _)| m == "Tools").and_then(|(_, tools)| {
