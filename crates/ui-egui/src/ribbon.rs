@@ -2763,6 +2763,14 @@ pub(crate) fn tearoff_panel_body(app: &mut CadApp, ui: &mut egui::Ui, tab: &str,
                     small_button(app, ui, &p, r, last, true, id.with((ri, "last")), &mut out);
                 }
             }
+            Text(which) => {
+                for row in 0..2 {
+                    let r = flip(rtl, body, Rect::from_min_size(pos2(cx, top + 1.0 + row as f32 * (ROW + 1.0)), vec2(cw - 8.0, ROW - 1.0)));
+                    if let Some(run) = crate::mtext_editor::ribbon_list(app, ui, r, *which, row, id.with(row)) {
+                        out.run = Some(run);
+                    }
+                }
+            }
             Props => {
                 props_lists(app, ui, flip(rtl, body, Rect::from_min_size(pos2(cx, top), vec2(cw - 6.0, body_h))), id, &mut out);
             }
