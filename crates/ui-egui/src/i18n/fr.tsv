@@ -1987,6 +1987,13 @@
 	Copies objects in rows and columns	Copie des objets en lignes et en colonnes
 	Copies objects along a path	Copie des objets le long d'une trajectoire
 	Copies objects around a center point	Copie des objets autour d'un point central
+	Center the plot area on the printable area	Centrer la zone de traçage sur la zone imprimable
+	A Layout plot area is not centered: the X and Y offsets move the sheet	La zone de traçage Présentation n'est pas centrée : les décalages X et Y déplacent la feuille
+	Center the plot	Centrer le tracé
+	Plot offset	Décalage du tracé
+	X offset (mm)	Décalage X (mm)
+	Y offset (mm)	Décalage Y (mm)
+	Display	Affichage
 	Block name:	Nom du bloc :
 	Tag: {tag}	Étiquette : {tag}
 	Values typed at the command line work too	Les valeurs tapées sur la ligne de commande fonctionnent aussi

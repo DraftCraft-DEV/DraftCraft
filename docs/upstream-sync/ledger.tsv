@@ -52,3 +52,8 @@ b244b59e	2026-11-23	engine	fix	ADAPTED	-	Session::program_input during a LISP sl
 df5063f5	2026-11-23	engine	fix	ADAPTED	-	the origin and number are set after the running command is cancelled, so a cancel handler's command never takes the person's; last_finished not taken (we have none), the tests check the origin and the entry's number
 d759668f	2026-11-24	engine	fix	ADAPTED	-	a point at an attribute prompt is no answer, only Enter keeps the default; ATTDIA starts at 1; tests
 2017653a	2026-11-24	engine	docs	ADAPTED	-	the comment on ATTDIA's initial value, written for our Settings field
+f64846dd	2026-12-08	io+engine	fix	ADAPTED	-	window plots clip to the window: the PDF plot, the PNG plot and the preview, for a layout's window in paper units too; its tests ported (storytold/cadcraft#3969)
+5dbb5a3b	2026-12-08	io	test	PULLED	-	a window plot at a fixed scale shows only the window (png_clips_a_window_plot_at_a_fixed_scale_to_the_window)
+e63c1c2f	2026-12-08	engine	test	PULLED	-	the preview at a fixed scale shows only the window (preview_clips_a_saved_window_at_a_fixed_scale)
+e29357ac	2026-12-13	io+engine+render	refactor	ADAPTED	-	one plot-area function (paper::plot_area) for the PDF plot, the PNG plot and the preview, with paper::place for centring and the plot offset of layout plot areas (storytold/cadcraft#4103)
+317a5a86	2026-12-14	render	fix	PULLED	-	a scale that is not a number shows nothing; its tests beside paper::plot_area

@@ -424,6 +424,8 @@ pub(super) fn page_setup(t: &T) -> PageSetup {
     }
     .into();
     p.plot_window = [t.fd(48, 0.0), t.fd(49, 0.0), t.fd(140, 0.0), t.fd(141, 0.0)].map(|v| if v.is_finite() { v } else { 0.0 });
+    // Plot origin: the offset (mm) from the printable corner of a plot that is not centred.
+    p.plot_offset_mm = draftcraft_render::paper::sane_offset([t.fd(46, 0.0), t.fd(47, 0.0)]);
     p.plot_style_table = t.s(7).unwrap_or_default();
     // Paper image origin: kept as the file has it, so a save puts the sheet back where it was (#2109).
     // 0,0 is what a page without one writes, so it reads back as none.

@@ -2223,6 +2223,8 @@
 	Copies objects in rows and columns	מעתיק אובייקטים בשורות ובעמודות
 	Copies objects along a path	מעתיק אובייקטים לאורך מסלול
 	Copies objects around a center point	מעתיק אובייקטים סביב נקודת מרכז
+	Center the plot area on the printable area	מרכוז אזור ההדפסה באזור הניתן להדפסה
+	A Layout plot area is not centered: the X and Y offsets move the sheet	אזור הדפסה 'פריסה' אינו ממורכז: היסטי X ו-Y מזיזים את הגיליון
 	Block name:	שם בלוק:
 	Tag: {tag}	תג: {tag}
 	Values typed at the command line work too	גם ערכים שמוקלדים בשורת הפקודה עובדים
