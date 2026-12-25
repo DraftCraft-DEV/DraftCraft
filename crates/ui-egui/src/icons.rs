@@ -257,6 +257,9 @@ pub enum Icon {
     /// ACISIN and ACISOUT: a solid with an arrow into or out of it.
     AcisIn,
     AcisOut,
+    /// SMBIN and SMBOUT: a drilled block with an arrow into or out of it.
+    SmbIn,
+    SmbOut,
     /// LENSLENGTH: a camera lens, seen from the front, with its field of view.
     Lens,
     /// PERSPECTIVE: the 3D view in perspective or parallel projection.
@@ -702,11 +705,15 @@ fn paint_solid_tools(pen: &Pen<'_>, icon: Icon, b: Color32, a: Color32) {
             pen.la(12.0, 9.0, 18.0, 6.0);
             pen.la(12.0, 9.0, 6.0, 6.0);
         }
-        AcisIn | AcisOut => {
+        AcisIn | AcisOut | SmbIn | SmbOut => {
             // A solid, with a thick arrow coming to it (in) or leaving it (out) at its top left.
             iso_box(pen, 13.5, 22.0, 9.0, 6.0, 9.0, b);
+            if matches!(icon, SmbIn | SmbOut) {
+                // The hole in its front.
+                pen.c(18.0, 16.0, 2.0, b);
+            }
             let thick = Stroke::new(pen.w * 2.0, a);
-            if icon == AcisIn {
+            if matches!(icon, AcisIn | SmbIn) {
                 pen.p.line_segment([pen.at(0.5, 5.5), pen.at(4.0, 5.5)], thick);
                 pen.big_arrow(9.0, 5.5, 1.0, 0.0, 5.0, 4.0, a);
             } else {

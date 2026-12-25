@@ -288,6 +288,12 @@
 	ACIS models (SAT, SAB)	Modelos ACIS (SAT, SAB)
 	ACIS model (SAB)	Modelo ACIS (SAB)
 	ACIS model (SAT)	Modelo ACIS (SAT)
+	Solid Body File...	Archivo de cuerpo sólido...
+	Solid Body File	Archivo de cuerpo sólido
+	Export Solid Bodies...	Exportar cuerpos sólidos...
+	Export Solid Bodies	Exportar cuerpos sólidos
+	Solid bodies (SMB)	Cuerpos sólidos (SMB)
+	Solid body (SMB)	Cuerpo sólido (SMB)
 	Drawings with no file yet are saved in the default version. 0 minutes turns automatic save off.	Los dibujos que aún no tienen archivo se guardan en la versión predeterminada. Con 0 minutos se desactiva el guardado automático.
 	Dynamic	Dinámico
 	Dynamic Dimensions	Cotas dinámicas

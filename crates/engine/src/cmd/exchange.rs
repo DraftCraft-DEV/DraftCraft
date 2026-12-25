@@ -27,7 +27,7 @@ use crate::{EngineError, Result, Session};
 pub const EXPORT_FORMATS: &[&str] = &["dxf", "dwg", "svg", "png", "pdf"];
 /// Formats EXPORT writes (the io layer picks the writer from the extension); with 3D solids, STEP too.
 #[cfg(feature = "solids")]
-pub const EXPORT_FORMATS: &[&str] = &["dxf", "dwg", "svg", "png", "pdf", "step", "stp", "sat", "sab"];
+pub const EXPORT_FORMATS: &[&str] = &["dxf", "dwg", "svg", "png", "pdf", "step", "stp", "sat", "sab", "smb"];
 /// Default and largest plot preview width, in pixels.
 const PREVIEW_PX: u64 = 1200;
 const MAX_PREVIEW_PX: u64 = 4096;
@@ -40,11 +40,11 @@ pub fn specs() -> Vec<CommandSpec> {
         CommandSpec::new("import", "Import...", run_import)
             .menu(&["File", "Import..."])
             .alias(&["imp"])
-            .params("{path | data: base64, name?: \"x.dwg\"} (DXF or DWG, brought from the file's units to the drawing's; DSTV NC files, .nc1, a steel plate or profile in millimetres brought to the drawing's units; with 3D solids also STEP, .step or .stp, and ACIS, .sat or .sab, whose solids come in at the drawing's units), at?: [x,y] (default 0,0), scale?: (default 1) → {imported, handles, layers, styles, blocks, notes}"),
+            .params("{path | data: base64, name?: \"x.dwg\"} (DXF or DWG, brought from the file's units to the drawing's; DSTV NC files, .nc1, a steel plate or profile in millimetres brought to the drawing's units; with 3D solids also STEP, .step or .stp, ACIS, .sat or .sab, and solidcore bodies, .smb, whose solids come in at the drawing's units), at?: [x,y] (default 0,0), scale?: (default 1) → {imported, handles, layers, styles, blocks, notes}"),
         CommandSpec::new("export", "Export...", run_export)
             .menu(&["File", "Export..."])
             .alias(&["exp"])
-            .params("{path? (else returns base64 `data`), format?: dxf|dwg|svg|png|pdf (with 3D solids also step|stp: the solids as an AP242 file in millimetres; sat|sab: the solids as an ACIS file in millimetres, SAT text or SAB binary) (default: the path's extension)} → {format, bytes, path? | data}")
+            .params("{path? (else returns base64 `data`), format?: dxf|dwg|svg|png|pdf (with 3D solids also step|stp: the solids as an AP242 file in millimetres; sat|sab: the solids as an ACIS file in millimetres, SAT text or SAB binary; smb: the drawing's one solid as a solidcore body in millimetres, exact; SMBOUT writes several) (default: the path's extension)} → {format, bytes, path? | data}")
             .noundo(),
         CommandSpec::new("preview", "Plot Preview", run_preview)
             .menu(&["File", "Plot Preview"])
@@ -72,7 +72,7 @@ pub fn specs() -> Vec<CommandSpec> {
         .params("not available yet")
         .noundo(),
     ];
-    // ACIS files, with 3D solids.
+    // ACIS and solidcore body files, with 3D solids.
     #[cfg(feature = "solids")]
     v.extend([
         CommandSpec::new("acisin", "ACIS File...", run_acisin)
@@ -82,12 +82,21 @@ pub fn specs() -> Vec<CommandSpec> {
             .menu(&["File", "Export ACIS..."])
             .params("{path? (else returns base64 `data`), format?: sat|sab (default: the path's extension, else sab), handles?: [3D solids] (default: the selected 3D solids, else every 3D solid in model space)} → {format, bytes, solids, path? | data}: the solids as an ACIS file in millimetres, SAT text (save format 400) or SAB binary (save format 700)")
             .noundo(),
+        CommandSpec::new("smbin", "Solid Body File...", run_smbin)
+            .menu(&["Insert", "Solid Body File..."])
+            .params("{path | data: base64, name?: \"x.smb\"} a solidcore body file (.smb, SolidCraft's kernel): its body comes in as one 3D solid, exact, scaled from millimetres to the drawing's units → {imported, handles, notes}"),
+        CommandSpec::new("smbout", "Export Solid Bodies...", run_smbout)
+            .menu(&["File", "Export Solid Bodies..."])
+            .params("{path?: \"NAME.smb\" (else returns base64 `data`), handles?: [3D solids] (default: the selected 3D solids, else every 3D solid in model space), overwrite?: bool (default false)} → {solids, bytes, files: [{handle, bytes, path? | data}], path? | data? (when one)}: each solid as a solidcore body in millimetres, exact. A file holds one body: several solids go to NAME-1.smb, NAME-2.smb..., and none is written if one of those files exists, unless `overwrite`")
+            .noundo(),
     ]);
     // Without 3D solids there are no solids to read or write: the commands say so.
     #[cfg(not(feature = "solids"))]
     v.extend([
         CommandSpec::new("acisin", "ACIS File...", |_, _| Err(no_solids("ACISIN"))).params("not available without 3D solids").noundo(),
         CommandSpec::new("acisout", "Export ACIS...", |_, _| Err(no_solids("ACISOUT"))).params("not available without 3D solids").noundo(),
+        CommandSpec::new("smbin", "Solid Body File...", |_, _| Err(no_solids("SMBIN"))).params("not available without 3D solids").noundo(),
+        CommandSpec::new("smbout", "Export Solid Bodies...", |_, _| Err(no_solids("SMBOUT"))).params("not available without 3D solids").noundo(),
     ]);
     // With 3D solids, 3DORBIT is the real command (cmd/solids/look.rs).
     #[cfg(not(feature = "solids"))]
@@ -102,7 +111,7 @@ pub fn specs() -> Vec<CommandSpec> {
     v
 }
 
-/// What ACISIN and ACISOUT say in a build without 3D solids.
+/// What ACISIN, ACISOUT, SMBIN and SMBOUT say in a build without 3D solids.
 #[cfg(not(feature = "solids"))]
 fn no_solids(cmd: &str) -> EngineError {
     EngineError::Other(format!("{cmd} is not available in this build: it has no 3D solids"))
@@ -195,7 +204,8 @@ fn run_import(s: &mut Session, p: &Value) -> Result<Value> {
     let mut src = (hooks.read)(&bytes, &name).map_err(|e| bad("import", e))?;
     let file = std::path::Path::new(&name).file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
     #[cfg(feature = "solids")]
-    let solids_file = is_step_name(&name) || is_acis_name(&name) || (extension(&name).is_empty() && bytes.starts_with(b"ACIS BinaryFile"));
+    let solids_file =
+        is_step_name(&name) || is_acis_name(&name) || is_smb_name(&name) || (extension(&name).is_empty() && bytes.starts_with(b"ACIS BinaryFile"));
     #[cfg(not(feature = "solids"))]
     let solids_file = false;
     // A drawing comes in at its true size too, heights and solids included.
@@ -253,6 +263,12 @@ fn is_acis_name(name: &str) -> bool {
     matches!(extension(name).as_str(), "sat" | "sab")
 }
 
+/// Whether a file name is a solidcore body file's (`.smb`).
+#[cfg(feature = "solids")]
+fn is_smb_name(name: &str) -> bool {
+    extension(name) == "smb"
+}
+
 /// ACISIN: an ACIS file's bodies as 3D solids, as IMPORT brings them in.
 #[cfg(feature = "solids")]
 fn run_acisin(s: &mut Session, p: &Value) -> Result<Value> {
@@ -287,23 +303,9 @@ fn run_acisout(s: &mut Session, p: &Value) -> Result<Value> {
     if !matches!(format.as_str(), "sat" | "sab") {
         return Err(bad("acisout", "`format` must be sat or sab (or give a `path` ending in .sat or .sab)"));
     }
-    let picked: Vec<draftcraft_doc::Handle> = if p.get("handles").is_some() { super::targets(s, p)? } else { s.selection() };
-    let d = s.doc()?;
-    let model_solids = |hs: &[draftcraft_doc::Handle]| -> Vec<draftcraft_doc::Handle> {
-        hs.iter().copied().filter(|h| d.model.get(*h).is_some_and(|e| matches!(e.kind, EntityKind::Solid3d(_)))).collect()
-    };
-    let mut chosen = model_solids(&picked);
-    if chosen.is_empty() {
-        if p.get("handles").is_some() {
-            return Err(bad("acisout", "none of `handles` is a 3D solid in model space"));
-        }
-        chosen = model_solids(&d.model.handles());
-    }
-    if chosen.is_empty() {
-        return Err(bad("acisout", "the drawing has no 3D solids to write"));
-    }
+    let chosen = chosen_solids(s, p, "acisout")?;
     // A copy of the drawing holding only the chosen solids in model space.
-    let mut only = d.clone();
+    let mut only = s.doc()?.clone();
     for h in only.model.handles() {
         if !chosen.contains(&h) {
             only.model.remove(h);
@@ -322,6 +324,144 @@ fn run_acisout(s: &mut Session, p: &Value) -> Result<Value> {
     };
     super::file::report_new_folder(s, &mut r, folder);
     Ok(r)
+}
+
+/// The model-space 3D solids ACISOUT and SMBOUT write: those of `handles`, else those selected,
+/// else every one. None at all is an error.
+#[cfg(feature = "solids")]
+fn chosen_solids(s: &Session, p: &Value, cmd: &str) -> Result<Vec<draftcraft_doc::Handle>> {
+    let given = p.get("handles").is_some();
+    let picked = if given { super::targets(s, p)? } else { s.selection() };
+    let d = s.doc()?;
+    let model_solids = |hs: &[draftcraft_doc::Handle]| -> Vec<draftcraft_doc::Handle> {
+        hs.iter().copied().filter(|h| d.model.get(*h).is_some_and(|e| matches!(e.kind, EntityKind::Solid3d(_)))).collect()
+    };
+    let mut chosen = model_solids(&picked);
+    if chosen.is_empty() {
+        if given {
+            return Err(bad(cmd, "none of `handles` is a 3D solid in model space"));
+        }
+        chosen = model_solids(&d.model.handles());
+    }
+    if chosen.is_empty() {
+        return Err(bad(cmd, "the drawing has no 3D solids to write"));
+    }
+    Ok(chosen)
+}
+
+/// SMBIN: a solidcore body file's body as a 3D solid, as IMPORT brings it in.
+#[cfg(feature = "solids")]
+fn run_smbin(s: &mut Session, p: &Value) -> Result<Value> {
+    let named = str_param(p, "path").or_else(|| str_param(p, "name"));
+    if named.is_some_and(|n| !is_smb_name(n)) {
+        return Err(bad("smbin", "the file must be a solidcore body file: .smb"));
+    }
+    let mut q = p.clone();
+    if named.is_none()
+        && let Some(o) = q.as_object_mut()
+    {
+        o.insert("name".into(), json!("import.smb"));
+    }
+    run_import(s, &q).map_err(|e| match e {
+        EngineError::BadParams { cmd, msg } if cmd == "import" => bad("smbin", msg),
+        e => e,
+    })
+}
+
+/// Most files one SMBOUT writes.
+#[cfg(feature = "solids")]
+const MAX_SMB_FILES: usize = 1000;
+
+/// SMBOUT: 3D solids as solidcore body files, one each: those given, else those selected, else
+/// every one in model space.
+#[cfg(feature = "solids")]
+fn run_smbout(s: &mut Session, p: &Value) -> Result<Value> {
+    let hooks = io().ok_or_else(|| bad("smbout", "file formats are not available in this build"))?;
+    let path = str_param(p, "path");
+    if path.is_some_and(|f| !is_smb_name(f)) {
+        return Err(bad("smbout", "`path` must end in .smb"));
+    }
+    let overwrite = match p.get("overwrite") {
+        None | Some(Value::Null) => false,
+        Some(Value::Bool(b)) => *b,
+        Some(_) => return Err(bad("smbout", "`overwrite` must be true or false")),
+    };
+    let chosen = chosen_solids(s, p, "smbout")?;
+    if chosen.len() > MAX_SMB_FILES {
+        return Err(bad(
+            "smbout",
+            format!("{} solids would make as many files (the most is {MAX_SMB_FILES}): select some of them, or write one STEP file", chosen.len()),
+        ));
+    }
+    let paths: Vec<String> = match path {
+        Some(one) if chosen.len() == 1 => vec![one.to_string()],
+        Some(one) => (1..=chosen.len()).map(|n| numbered(one, n)).collect(),
+        None => Vec::new(),
+    };
+    // The numbered names are not the one the user chose (and was asked about): keep what is there.
+    #[cfg(not(target_arch = "wasm32"))]
+    if paths.len() > 1
+        && !overwrite
+        && let Some(there) = paths.iter().find(|f| std::path::Path::new(f).exists())
+    {
+        return Err(bad("smbout", format!("{there} already exists; nothing was written. Choose another name (or `overwrite`: true)")));
+    }
+    #[cfg(target_arch = "wasm32")]
+    let _ = overwrite;
+    // Every body is made before the first file is written, so a solid that fails leaves no files.
+    let d = s.doc()?;
+    let mut empty = d.clone();
+    for h in empty.model.handles() {
+        empty.model.remove(h);
+    }
+    let mut made = Vec::with_capacity(chosen.len());
+    for h in &chosen {
+        let Some(e) = d.model.get(*h) else { continue };
+        let mut only = empty.clone();
+        only.model.push((**e).clone());
+        made.push((h.hex(), (hooks.write)(&only, "export.smb").map_err(|e| bad("smbout", format!("solid {}: {e}", h.hex())))?));
+    }
+    let total: usize = made.iter().map(|(_, b)| b.len()).sum();
+    let folder = path.and_then(super::file::new_folder);
+    let mut files = Vec::with_capacity(made.len());
+    if paths.is_empty() {
+        files.extend(made.iter().map(|(h, b)| json!({ "handle": h, "bytes": b.len(), "data": base64_encode(b) })));
+    }
+    for ((h, bytes), file) in made.iter().zip(&paths) {
+        write_file("smbout", file, bytes)?;
+        files.push(json!({ "handle": h, "bytes": bytes.len(), "path": file }));
+    }
+    let mut r = json!({ "format": "smb", "solids": made.len(), "bytes": total });
+    if let Some(o) = r.as_object_mut() {
+        if let [one] = files.as_slice() {
+            for key in ["path", "data"] {
+                if let Some(v) = one.get(key) {
+                    o.insert(key.into(), v.clone());
+                }
+            }
+        }
+        match paths.as_slice() {
+            [] => {}
+            [one] => {
+                o.insert("message".into(), json!(format!("1 solid written to {one}")));
+            }
+            [first, .., last] => {
+                o.insert("message".into(), json!(format!("{} solids written, a file each: {first} to {last}", paths.len())));
+            }
+        }
+        o.insert("files".into(), Value::Array(files));
+    }
+    super::file::report_new_folder(s, &mut r, folder);
+    Ok(r)
+}
+
+/// `dir/part.smb` as `dir/part-N.smb`, the extension as it was typed.
+#[cfg(feature = "solids")]
+fn numbered(path: &str, n: usize) -> String {
+    match path.rsplit_once('.') {
+        Some((stem, ext)) => format!("{stem}-{n}.{ext}"),
+        None => format!("{path}-{n}"),
+    }
 }
 
 /// Scale the model's 3D solids by `k` about the origin, in each solid's placement (the shared

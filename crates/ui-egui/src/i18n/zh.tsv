@@ -215,6 +215,12 @@
 	ACIS models (SAT, SAB)	ACIS 模型 (SAT, SAB)
 	ACIS model (SAB)	ACIS 模型 (SAB)
 	ACIS model (SAT)	ACIS 模型 (SAT)
+	Solid Body File...	实体文件...
+	Solid Body File	实体文件
+	Export Solid Bodies...	输出实体...
+	Export Solid Bodies	输出实体
+	Solid bodies (SMB)	三维实体 (SMB)
+	Solid body (SMB)	单个三维实体 (SMB)
 	Dynamic Dimensions	动态标注
 	Dynamic Input	动态输入
 	Dynamic Input (F12)	动态输入 (F12)
