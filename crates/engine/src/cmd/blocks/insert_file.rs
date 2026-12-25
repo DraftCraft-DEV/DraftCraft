@@ -124,6 +124,8 @@ fn define_from(s: &mut Session, src: &Drawing, name: &str) -> Result<String> {
     }
     let mut b = Block::new(&name);
     b.base = src.header.point("INSBASE").filter(|p| p.x.is_finite() && p.y.is_finite() && p.z.is_finite()).unwrap_or_default();
+    // The file's unit: INSERT scales the block to this drawing's by it.
+    b.units = src.insertion_units();
     let mut ents = Vec::new();
     for e in src.model.iter() {
         let e = adopt(&mut d, src, e, &renames);
