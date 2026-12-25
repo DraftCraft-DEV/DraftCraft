@@ -316,6 +316,9 @@ fn quantity_param(cmd: &str, p: &Value) -> Result<Option<i64>> {
 /// Puts the outline on [`OUTSIDE`] and the closed contours beside it on [`INSIDE`], but for
 /// objects that are on one of the part layers already. Returns how many moved.
 fn onto_layers(d: &mut Drawing, objects: &mut [Entity]) -> usize {
+    if parts::outline_problem(objects).is_some() {
+        return 0;
+    }
     let own = [OUTSIDE, INSIDE, parts::ETCH, parts::PUNCH, parts::TEXT];
     let outline = parts::outline_index(objects);
     let mut moved = 0;
@@ -334,6 +337,12 @@ fn onto_layers(d: &mut Drawing, objects: &mut [Entity]) -> usize {
         moved += 1;
     }
     moved
+}
+
+/// What MAKEPART says of a part whose outline NC1OUT can't write.
+fn outline_note(objects: &[Entity]) -> String {
+    parts::outline_problem(objects)
+        .map_or_else(String::new, |why| format!(" Check its outline: {why}. JOIN the ends that don't meet; NC1OUT can't write it as it is."))
 }
 
 /// Puts a copy of the part `block` in the current space where `ins` says, on the current layer.
@@ -384,7 +393,7 @@ fn chosen(s: &mut Session, hs: &[Handle]) -> Result<Chosen> {
     }
     let handles = super::modify::without_kept_foreign(s, hs, "made into a part")?;
     let d = s.doc()?;
-    let objects: Vec<Entity> = handles.iter().filter_map(|h| d.entity(*h).map(|e| (**e).clone())).collect();
+    let mut objects: Vec<Entity> = handles.iter().filter_map(|h| d.entity(*h).map(|e| (**e).clone())).collect();
     if objects.is_empty() {
         return Err(bad("makepart", "no objects selected"));
     }
@@ -394,6 +403,8 @@ fn chosen(s: &mut Session, hs: &[Handle]) -> Result<Chosen> {
     if tags.len() > 1 {
         return Err(bad("makepart", format!("the objects are of {} parts ({}); make them one at a time", tags.len(), tags.join(", "))));
     }
+    // An outline of loose lines and arcs is one contour of the part.
+    parts::close_loose(&mut objects, parts::JOIN_MM / d.mm_per_unit());
     Ok(Chosen { handles, objects, tag: tags.pop() })
 }
 
@@ -462,6 +473,7 @@ fn new_from(
     let mut objects = c.objects.clone();
     objects.iter_mut().for_each(|e| parts::set_mark(e, None));
     let moved = if bool_or(p, "layers", true) { onto_layers(d, &mut objects) } else { 0 };
+    let check = outline_note(&objects);
     let mut b = Block::new(&name);
     b.base = base.to3(0.0);
     b.units = units;
@@ -479,7 +491,7 @@ fn new_from(
     let layers = if moved > 0 { format!(" {moved} contour(s) went onto the layers {OUTSIDE} and {INSIDE}.") } else { String::new() };
     Ok(json!({
         "part": part.mark, "block": name, "insert": h.hex(), "redefined": false, "copies": 1,
-        "message": format!("Made the part {}.{layers}", part.mark),
+        "message": format!("Made the part {}.{layers}{check}", part.mark),
     }))
 }
 
@@ -529,8 +541,9 @@ fn reshape_part(s: &mut Session, c: &Chosen, block: &str, fields: &Map<String, V
     let mut part = read_part(&old).map_err(|m| bad("makepart", m))?;
     set_fields("makepart", d, &mut part, fields)?;
     let k = d.insertion_factor(old.units);
-    let was: Vec<Entity> = old.entities.iter().map(|e| (**e).clone()).collect();
+    let mut was: Vec<Entity> = old.entities.iter().map(|e| (**e).clone()).collect();
     // Nothing of the outline is as it was: its lower left corner goes where the old one's is.
+    parts::close_loose(&mut was, parts::JOIN_MM / d.mm_per_unit() / k.max(f64::MIN_POSITIVE));
     let found = place::find(&was, &c.objects, k);
     let at = found.unwrap_or_else(|| place::Placement { at: lower_left(d, &c.objects) - lower_left(d, &was) * k, angle: 0.0, k, mirrored: false });
     let m = at.matrix();
@@ -542,6 +555,7 @@ fn reshape_part(s: &mut Session, c: &Chosen, block: &str, fields: &Map<String, V
     }
     let d = s.doc_mut()?;
     onto_layers(d, &mut objects);
+    let check = outline_note(&objects);
     let mut b = (*old).clone();
     b.entities = EntityStore::new();
     for mut e in objects {
@@ -571,7 +585,7 @@ fn reshape_part(s: &mut Session, c: &Chosen, block: &str, fields: &Map<String, V
     let note = if found.is_none() { " Its outline shares no edge with the old one, so it was placed by its lower left corner." } else { "" };
     Ok(json!({
         "part": part.mark, "block": old.name, "insert": h.hex(), "redefined": !same, "copies": others + 1,
-        "message": format!("{message}{note}"),
+        "message": format!("{message}{note}{check}"),
     }))
 }
 

@@ -10,6 +10,8 @@ use crate::{Block, Drawing, Entity, EntityKind, Handle};
 
 /// Most objects looked at when writing a plate.
 const MAX_WRITE: usize = 500_000;
+/// Ends this close (mm) meet, which is as fine as an NC1 file says a point.
+pub const JOIN_MM: f64 = 0.01;
 
 /// A plate as it is drawn, in mm, moved so that its lower left corner is at 0,0.
 #[derive(Clone, Debug, Default)]
@@ -33,6 +35,44 @@ pub(super) fn closed_area(k: &EntityKind) -> Option<f64> {
         k => closed(k, 1.0).map(|c| contour_area(&c).abs()),
     }
     .filter(|a| a.is_finite())
+}
+
+/// Whether an object is etched, punched or a marking text, by its layer.
+pub(super) fn marked(e: &Entity) -> bool {
+    [ETCH, PUNCH, TEXT].iter().any(|l| e.common.layer.eq_ignore_ascii_case(l))
+}
+
+/// Whether a line, an arc or an open polyline that isn't marked reaches outside the outline `poly`
+/// (in mm, its arcs cut into short pieces) by more than a hundredth of the outline's size. Then the
+/// contour is likely a hole, and the lines the plate's outline with a gap in it.
+fn stray(e: &Entity, poly: &[Vec2], mm: f64) -> bool {
+    let size = poly.first().map_or(0.0, |a| poly.iter().map(|p| p.dist(*a)).fold(0.0, f64::max));
+    let out = |p: P| !point_in_polygon(poly, Vec2::new(p.x, p.y)) && !near_edge(poly, p, size * 0.01);
+    let open = match &e.kind {
+        EntityKind::Line(_) | EntityKind::Arc(_) => true,
+        EntityKind::LwPolyline(p) => !p.closed,
+        _ => false,
+    };
+    open && !marked(e) && open_path(&e.kind, mm).is_some_and(|c| c.iter().any(|k| out(k.p)))
+}
+
+/// What is wrong with the outline of a plate drawn by `objects`: nothing closed among its lines, or
+/// lines outside the largest closed contour, which then is not the outline. None for a part that
+/// holds a solid, or no lines.
+pub fn outline_problem(objects: &[Entity]) -> Option<String> {
+    if objects.iter().any(|e| solid_check(&e.kind).is_some()) {
+        return None;
+    }
+    let outline = super::outline_index(objects).and_then(|i| objects.get(i)).and_then(|e| closed(&e.kind, 1.0).or_else(|| round(&e.kind, 1.0)));
+    let Some(outline) = outline else {
+        let loose = objects.iter().any(|e| !marked(e) && open_path(&e.kind, 1.0).is_some());
+        return loose.then(|| "it has no closed outline".to_string());
+    };
+    let poly: Vec<Vec2> = polygon(&outline).iter().map(|p| Vec2::new(p.x, p.y)).collect();
+    match objects.iter().filter(|e| stray(e, &poly, 1.0)).count() {
+        0 => None,
+        n => Some(format!("{n} of its lines and arcs lie outside its largest closed contour")),
+    }
 }
 
 fn closed(k: &EntityKind, mm: f64) -> Option<Vec<Corner>> {
@@ -60,7 +100,6 @@ fn round(k: &EntityKind, mm: f64) -> Option<Vec<Corner>> {
 /// circle, and what lies outside it counts as skipped.
 pub fn plate_shape(objects: &[&Entity], outline: Option<Handle>, mm: f64, whole: bool) -> Result<PlateShape, String> {
     let objects = objects.get(..MAX_WRITE).unwrap_or(objects);
-    let marked = |e: &Entity| [ETCH, PUNCH, TEXT].iter().any(|l| e.common.layer.eq_ignore_ascii_case(l));
     let contour = |e: &Entity| closed(&e.kind, mm).or_else(|| whole.then(|| round(&e.kind, mm)).flatten()).filter(|c| contour_area(c).abs() > 0.0);
     let largest = |only: &dyn Fn(&Entity) -> bool| {
         objects
@@ -88,6 +127,15 @@ pub fn plate_shape(objects: &[&Entity], outline: Option<Handle>, mm: f64, whole:
     let poly: Vec<Vec2> = polygon(&outer).iter().map(|p| Vec2::new(p.x, p.y)).collect();
     if poly.iter().any(|p| !(p.x.is_finite() && p.y.is_finite())) {
         return Err("NC1: the plate's outline has a point that is not a number".into());
+    }
+    if whole {
+        // Then the largest closed contour is a hole of the plate, not its outline.
+        let strays = objects.iter().filter(|e| stray(e, &poly, mm)).count();
+        if strays > 0 {
+            return Err(format!(
+                "NC1: {strays} lines or arcs of the part lie outside its outline, so the outline isn't closed or they aren't the plate's"
+            ));
+        }
     }
     let min = poly.iter().fold(Vec2::new(f64::MAX, f64::MAX), |lo, p| Vec2::new(lo.x.min(p.x), lo.y.min(p.y)));
     let inside = |p: P| point_in_polygon(&poly, Vec2::new(p.x, p.y));
@@ -159,13 +207,17 @@ pub fn plate_shape(objects: &[&Entity], outline: Option<Handle>, mm: f64, whole:
 
 /// Whether a point is on the edge of a polygon, to within a hundredth of a millimetre.
 fn on_edge(poly: &[Vec2], p: P) -> bool {
+    near_edge(poly, p, 0.01)
+}
+
+fn near_edge(poly: &[Vec2], p: P, tol: f64) -> bool {
     let p = Vec2::new(p.x, p.y);
     (0..poly.len()).any(|i| {
         let (Some(a), Some(b)) = (poly.get(i), poly.get((i + 1) % poly.len())) else { return false };
         let ab = *b - *a;
         let len2 = ab.dot(ab);
         let t = if len2 > 0.0 { ((p - *a).dot(ab) / len2).clamp(0.0, 1.0) } else { 0.0 };
-        p.dist(*a + ab * t) <= 0.01
+        p.dist(*a + ab * t) <= tol
     })
 }
 
@@ -430,7 +482,11 @@ pub fn part_nc1(d: &Drawing, b: &Block, quantity: i64) -> Result<Nc1Written, Str
         return Err(format!("NC1: {} holds a 3D solid; a plate is written from its flat outline", part.mark));
     }
     let t = part.thickness.ok_or_else(|| format!("NC1: the part {} has no thickness; set it with PARTDATA", part.mark))?;
-    let shape = plate_shape(&b.entities.iter().map(|e| &**e).collect::<Vec<_>>(), None, block_mm(d, b), true)?;
+    let mm = block_mm(d, b);
+    let mut objects: Vec<Entity> = b.entities.iter().take(MAX_WRITE).map(|e| (**e).clone()).collect();
+    super::close_loose(&mut objects, JOIN_MM / mm);
+    let shape = plate_shape(&objects.iter().collect::<Vec<_>>(), None, mm, true)
+        .map_err(|e| format!("NC1: {}: {}", part.mark, e.trim_start_matches("NC1: ")))?;
     let mut header = header_with(&file.as_ref().map(|f| f.header.clone()).unwrap_or_default(), &part, quantity);
     // A profile name that says the old thickness goes with it.
     if !same_thickness && file.as_ref().is_some_and(|f| fit(&f.header.profile) == part.profile) {

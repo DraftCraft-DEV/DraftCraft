@@ -11,6 +11,7 @@
 //! changed, else a file made from the geometry.
 
 mod draw;
+mod loose;
 mod write;
 
 pub use draftcraft_part::{
@@ -18,7 +19,8 @@ pub use draftcraft_part::{
     file_name,
 };
 pub use draw::{ETCH, INSIDE, OUTSIDE, PUNCH, TEXT, ensure_part_layer, flat_objects};
-pub use write::{Nc1Written, PlateShape, UNMARKED, part_from_header, part_nc1, plate_shape};
+pub use loose::close_loose;
+pub use write::{JOIN_MM, Nc1Written, PlateShape, UNMARKED, outline_problem, part_from_header, part_nc1, plate_shape};
 
 use std::sync::Arc;
 
