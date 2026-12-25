@@ -10,6 +10,8 @@ use crate::theme::Tokens;
 
 pub fn show(app: &mut CadApp, ctx: &egui::Context) {
     crate::mtext_editor::show(app, ctx);
+    crate::palettes::blocks::prompt_browse(app);
+    crate::attentry::show(app, ctx);
     crate::quick::quick_properties(app, ctx);
     crate::start_recent::properties(app, ctx);
     let Some(d) = app.ui.dialog.clone() else { return };

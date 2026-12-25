@@ -1987,6 +1987,13 @@
 	Copies objects in rows and columns	Copie des objets en lignes et en colonnes
 	Copies objects along a path	Copie des objets le long d'une trajectoire
 	Copies objects around a center point	Copie des objets autour d'un point central
+	Block name:	Nom du bloc :
+	Tag: {tag}	Étiquette : {tag}
+	Values typed at the command line work too	Les valeurs tapées sur la ligne de commande fonctionnent aussi
+	Enter drawing file name	Entrez le nom du fichier de dessin
+	Browse for a drawing to insert	Parcourir pour choisir un dessin à insérer
+	Whole drawing: {file}	Dessin entier : {file}
+	Type the drawing's path, then press Enter.	Tapez le chemin du dessin, puis appuyez sur Entrée.
 # Dimension Style Manager: text placement and zero suppression. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
 	Above	Au-dessus
 	Below	En dessous

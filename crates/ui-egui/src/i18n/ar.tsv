@@ -2037,6 +2037,13 @@ menu	View	عرض
 	Copies objects in rows and columns	ينسخ الكائنات في صفوف وأعمدة
 	Copies objects along a path	ينسخ الكائنات على طول مسار
 	Copies objects around a center point	ينسخ الكائنات حول نقطة مركزية
+	Block name:	اسم الكتلة:
+	Tag: {tag}	الوسم: {tag}
+	Values typed at the command line work too	القيم المكتوبة في سطر الأوامر تعمل أيضًا
+	Enter drawing file name	أدخل اسم ملف الرسم
+	Browse for a drawing to insert	استعراض رسم لإدراجه
+	Whole drawing: {file}	الرسم بأكمله: {file}
+	Type the drawing's path, then press Enter.	اكتب مسار الرسم، ثم اضغط Enter.
 # Dimension Style Manager: text placement and zero suppression. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
 	Above	أعلى
 	Below	أسفل

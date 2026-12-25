@@ -12,6 +12,8 @@ use crate::theme::Tokens;
 pub enum Icon {
     New,
     Open,
+    /// Browse for a file: an open folder with three dots (the Blocks palette's Browse).
+    Browse,
     Save,
     SaveAs,
     Undo,
@@ -888,6 +890,15 @@ fn paint_file_view(pen: &Pen<'_>, icon: Icon, b: Color32, a: Color32, dim: bool)
         Open => {
             pen.poly(&[(3.0, 6.0), (9.0, 6.0), (11.0, 8.0), (20.0, 8.0), (20.0, 19.0), (3.0, 19.0)], true, b);
             pen.poly(&[(3.0, 19.0), (6.0, 11.0), (22.0, 11.0), (20.0, 19.0)], false, b);
+        }
+        Browse => {
+            // DraftCraft's own: a smaller open folder up and to the left, and three dots in the
+            // accent colour along the bottom, the ellipsis of a button that opens a file dialog.
+            pen.poly(&[(3.0, 3.0), (8.0, 3.0), (10.0, 5.0), (17.0, 5.0), (17.0, 14.0), (3.0, 14.0)], true, b);
+            pen.poly(&[(3.0, 14.0), (5.5, 8.0), (19.0, 8.0), (17.0, 14.0)], false, b);
+            for x in [8.0, 13.0, 18.0] {
+                pen.fill_c(x, 19.5, 1.7, a);
+            }
         }
         Save | SaveAs => {
             pen.poly(&[(4.0, 4.0), (17.0, 4.0), (20.0, 7.0), (20.0, 20.0), (4.0, 20.0)], true, b);

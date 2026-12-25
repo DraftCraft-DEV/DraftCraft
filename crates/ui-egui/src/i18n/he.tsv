@@ -2223,6 +2223,12 @@
 	Copies objects in rows and columns	מעתיק אובייקטים בשורות ובעמודות
 	Copies objects along a path	מעתיק אובייקטים לאורך מסלול
 	Copies objects around a center point	מעתיק אובייקטים סביב נקודת מרכז
+	Block name:	שם בלוק:
+	Tag: {tag}	תג: {tag}
+	Values typed at the command line work too	גם ערכים שמוקלדים בשורת הפקודה עובדים
+	Enter drawing file name	הזן שם קובץ שרטוט
+	Browse for a drawing to insert	עיון אחר שרטוט להוספה
+	Whole drawing: {file}	השרטוט כולו: {file}
 # Dimension Style Manager: text placement and zero suppression. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
 	Above	מעל
 	Below	מתחת

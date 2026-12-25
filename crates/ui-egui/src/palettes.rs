@@ -45,6 +45,7 @@ pub fn route(app: &mut CadApp, id: &str, params: &Value) -> Option<Result<Value,
             Some(blocks::open(app))
         }
         "blockspaletteclose" => Some(close(app, Panel::Blocks)),
+        "ui.blocks.browse" => Some(blocks::browse(app, params)),
         "qcclose" => Some(close(app, Panel::QuickCalc)),
         "ui.toolpalettes" => Some(app.side_palettes.tool_palettes.command(params)),
         "toolpalettes" | "tp" if params.is_null() => Some(toolpalettes::open(app)),

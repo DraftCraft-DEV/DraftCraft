@@ -11,6 +11,7 @@ pub(crate) use table::LINEWEIGHTS;
 const SESSION_VARS: &[&str] = &[
     "AUDITCTL",
     "ATTREQ",
+    "ATTDIA",
     "OSMODE",
     "3DOSMODE",
     "OSNAPHATCH",

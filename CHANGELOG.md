@@ -11,9 +11,18 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+### New
+- INSERT asks for a block's attribute values all at once in the Edit Attributes dialog: OK places the block straight away with the values shown, which you can change later. Values typed at the command line still work, scripts and LISP routines are still asked at the command line, and ATTDIA 0 asks there every time.
+- A Browse button at the top of the Blocks palette chooses a DWG or DXF drawing: Libraries shows it, first the whole drawing and then the blocks in it, and Recent remembers it. With FILEDIA 0, or where there is no file dialog, you type the drawing's path instead.
+- Typing ~ at -INSERT's block name prompt opens the file dialog to choose a drawing to insert.
+
 ### Improved
 - Extra data that add-ons and other programs store on an object (XRECORDs) now goes with the object when it is copied, mirrored, arrayed, exploded or pasted, and is saved in DXF and DWG.
 - A steel part opened from an NC1 file keeps its part data, also when saved as DWG or DXF, and Save As offers NC1 to write the part back as it was read.
+- ATTREQ and ATTDIA are kept between sessions and are the same in every drawing: set ATTREQ to 0 once to insert blocks without being asked for attribute values, or ATTDIA to 0 to be asked at the command line.
+- A click in the drawing while INSERT asks for an attribute value no longer takes the default value: press Enter for that.
+- INSERT of a block with two attribute definitions that share a tag asks for each value once and gives each its own value, at the command line and in the Edit Attributes dialog, instead of asking for ever.
+- Before its options were ever changed, the Blocks palette started INSERT with a scale of 0, which INSERT refused; it now starts at scale 1, with the point, scale and rotation specified in the drawing.
 
 ## 3.4.2
 
