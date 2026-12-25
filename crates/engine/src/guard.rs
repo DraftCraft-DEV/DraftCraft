@@ -110,6 +110,16 @@ impl Interactive for Guarded {
             None
         })
     }
+    fn set_text_props(&mut self, props: &crate::TextProps) -> bool {
+        if self.broken.get().is_some() {
+            return false;
+        }
+        let inner = &mut self.inner;
+        catch_unwind(AssertUnwindSafe(|| inner.set_text_props(props))).unwrap_or_else(|_| {
+            self.broken.set(Some("panic in prompt"));
+            false
+        })
+    }
     fn text_editor(&self) -> Option<crate::TextEditor> {
         if self.broken.get().is_some() {
             return None;

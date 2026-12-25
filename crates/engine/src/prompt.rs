@@ -347,6 +347,12 @@ pub trait Interactive: Send {
     fn text_editor(&self) -> Option<TextEditor> {
         self.editing_mtext().map(|mtext| TextEditor { mtext, kind: EditorKind::NewMText, key: String::new(), extents: None })
     }
+    /// The in-place editor's object properties for the multiline text it edits (justification,
+    /// line spacing, columns, background mask, text style, height, annotative), applied with
+    /// the text it answers next. `false` when this command edits no multiline text.
+    fn set_text_props(&mut self, _props: &TextProps) -> bool {
+        false
+    }
     /// What the drawing area shows in place of the drawing while the command runs (DVIEW draws
     /// only its preview set); `None` shows the drawing.
     fn display_only(&self, _s: &Session) -> Option<DisplayOnly> {
@@ -423,6 +429,75 @@ pub struct TextEditor {
     /// The drawn text's extents in drawing units, when known (one line of text): the box covers
     /// them, whatever the justification.
     pub extents: Option<draftcraft_geom::Bounds2>,
+}
+
+/// What the in-place editor's Text Editor tab sets on the multiline text as an object, beside its
+/// contents ([`Interactive::set_text_props`]): the MTEXT's attachment (DXF 71), height (40), text
+/// style (7), line spacing factor and style (44, 73), columns (75…), background mask (90, 63/421,
+/// 45) and whether it is annotative. Values from outside are hostile: [`TextProps::apply_to`]
+/// keeps them in range.
+#[derive(Clone, Debug, PartialEq)]
+pub struct TextProps {
+    pub attach: u8,
+    pub height: f64,
+    pub style: String,
+    pub line_spacing: f64,
+    pub line_spacing_exact: bool,
+    pub columns: Option<draftcraft_doc::MTextColumns>,
+    pub background: Option<draftcraft_doc::MTextBackground>,
+    /// `Some`: make the text annotative or not; `None`: as its text style says (new text) or as
+    /// it is (existing text).
+    pub annotative: Option<bool>,
+}
+
+impl TextProps {
+    /// The properties `m` has now (annotative left as it is).
+    pub fn of(m: &draftcraft_doc::MText) -> TextProps {
+        TextProps {
+            attach: m.attach,
+            height: m.height,
+            style: m.style.clone(),
+            line_spacing: m.line_spacing,
+            line_spacing_exact: m.line_spacing_exact,
+            columns: m.columns.clone(),
+            background: m.background.clone(),
+            annotative: None,
+        }
+    }
+
+    /// Set these properties on `m`, each kept in its valid range: attachment 1..=9, a positive
+    /// height, line spacing 0.25..=4 (as AutoCAD takes it), 1..=100 columns of positive height
+    /// and a mask offset of 1..=5.
+    pub fn apply_to(&self, m: &mut draftcraft_doc::MText) {
+        m.attach = self.attach.clamp(1, 9);
+        if self.height.is_finite() && self.height > 0.0 && self.height < 1e6 {
+            m.height = self.height;
+        }
+        let style: String = self.style.chars().filter(|c| !c.is_control()).take(255).collect();
+        if !style.trim().is_empty() {
+            m.style = style;
+        }
+        if self.line_spacing.is_finite() {
+            m.line_spacing = self.line_spacing.clamp(0.25, 4.0);
+        }
+        m.line_spacing_exact = self.line_spacing_exact;
+        m.columns = self.columns.clone().and_then(|mut c| {
+            let ok = |v: f64| v.is_finite() && v > 0.0 && v < 1e6;
+            c.count = c.count.clamp(1, 100);
+            c.gutter = if c.gutter.is_finite() { c.gutter.clamp(0.0, 1e6) } else { 0.0 };
+            c.heights.retain(|h| ok(*h));
+            c.heights.truncate(100);
+            if !ok(c.height) {
+                c.height = c.heights.iter().copied().reduce(f64::max)?;
+            }
+            Some(c)
+        });
+        m.background = self.background.clone().map(|mut b| {
+            b.mask &= 0x13;
+            b.scale = if b.scale.is_finite() { b.scale.clamp(1.0, 5.0) } else { 1.5 };
+            b
+        });
+    }
 }
 
 /// The kind of text the in-place editor edits.
