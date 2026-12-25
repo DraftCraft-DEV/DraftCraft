@@ -37,6 +37,7 @@ How to write it (see AGENTS.md):
 - Multiline text can be set in columns from the Text Editor tab: no columns, dynamic or static columns, a column break, and Column Settings for their number, height and gutter.
 - The Background Mask dialog puts a mask behind multiline text, filled with a colour or the drawing's background, with its border offset.
 - The Symbol list offers the full set of drafting symbols (among them angle, delta, centre line, property line, boundary line, squared and cubed, and the non-breaking space), and Other… inserts any character from a table or by its code.
+- TWEEN (also TWEENCURVES, Home › Draw next to Spline) draws curves evenly spaced between two curves: lines, arcs, circles, polylines, ellipses and splines, both open or both closed. Choose how many, and whether to match the curves by parameter or by length; two polylines of straight segments with the same number of vertices give polylines.
 
 ### Improved
 - Extra data that add-ons and other programs store on an object (XRECORDs) now goes with the object when it is copied, mirrored, arrayed, exploded or pasted, and is saved in DXF and DWG.

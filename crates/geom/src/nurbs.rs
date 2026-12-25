@@ -147,7 +147,7 @@ impl Spline {
         !self.weights.is_empty()
     }
 
-    fn homogeneous(&self) -> Vec<H> {
+    pub(crate) fn homogeneous(&self) -> Vec<H> {
         self.control
             .iter()
             .enumerate()
@@ -158,7 +158,7 @@ impl Spline {
             .collect()
     }
 
-    fn from_homogeneous(degree: usize, knots: Vec<f64>, h: &[H], rational: bool) -> Spline {
+    pub(crate) fn from_homogeneous(degree: usize, knots: Vec<f64>, h: &[H], rational: bool) -> Spline {
         Spline {
             degree,
             knots,

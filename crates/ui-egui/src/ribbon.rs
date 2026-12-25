@@ -392,7 +392,7 @@ const HOME_DRAW: RibbonPanel = RibbonPanel {
             d(Icon::Ellipse, "ellipse", "Ellipse", ELLIPSE_MORE),
             d(Icon::Hatch, "hatch", "Hatch", HATCH_MORE),
         ]),
-        Icons(&[d(Icon::Spline, "spline", "Spline Fit", SPLINE_MORE), b(Icon::Conic, "conic", "Conic")]),
+        Icons(&[d(Icon::Spline, "spline", "Spline Fit", SPLINE_MORE), b(Icon::Conic, "conic", "Conic"), b(Icon::Tween, "tween", "Tween Curves")]),
     ],
 };
 const HOME_MODIFY: RibbonPanel = RibbonPanel {
