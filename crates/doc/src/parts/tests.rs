@@ -285,3 +285,109 @@ fn half_circles_survive_the_rounding_of_the_file() {
     let area = pi * 23.815 * 23.815 - (pi * 7.145 * 7.145 + 10.0 * 14.29);
     assert!((plate.area() - area).abs() < 1.5, "{} {area}", plate.area());
 }
+
+fn line(a: (f64, f64), b: (f64, f64)) -> EntityKind {
+    EntityKind::Line(crate::Line { a: Vec3::new(a.0, a.1, 0.0), b: Vec3::new(b.0, b.1, 0.0) })
+}
+
+fn arc(x: f64, y: f64, radius: f64, start: f64, end: f64) -> EntityKind {
+    EntityKind::Arc(crate::Arc { center: Vec3::new(x, y, 0.0), radius, start: start.to_radians(), end: end.to_radians() })
+}
+
+fn loose(kinds: Vec<EntityKind>) -> Vec<Entity> {
+    kinds.into_iter().enumerate().map(|(i, k)| Entity::new(crate::Handle(i as u64 + 1), k)).collect()
+}
+
+/// Lines and arcs whose ends meet are one closed contour, whichever way each runs and in whatever
+/// order they were drawn.
+#[test]
+fn loose_lines_and_arcs_become_closed_contours() {
+    // A 100 x 50 plate with one corner rounded to 10, and a hole beside a slot of loose pieces.
+    let mut v = loose(vec![
+        line((100.0, 0.0), (0.0, 0.0)),
+        circle(20.0, 25.0, 5.0),
+        line((0.0, 50.0), (0.0, 0.0)),
+        arc(90.0, 40.0, 10.0, 0.0, 90.0),
+        line((90.0, 50.0), (0.0, 50.0)),
+        line((100.0, 0.0), (100.0, 40.0)),
+        arc(50.0, 25.0, 5.0, 90.0, 270.0),
+        arc(70.0, 25.0, 5.0, 270.0, 90.0),
+        line((50.0, 20.0), (70.0, 20.0)),
+        line((70.0, 30.0), (50.0, 30.0)),
+        // A bend line meets nothing.
+        line((30.0, 0.0), (30.0, 50.0)),
+    ]);
+    assert_eq!(close_loose(&mut v, 0.01), 2);
+    assert_eq!(v.len(), 4);
+    let pi = std::f64::consts::PI;
+    let area = |k: &EntityKind| write::closed_area(k).unwrap();
+    assert!((area(&v[0].kind) - (5000.0 - 100.0 * (1.0 - pi / 4.0))).abs() < 1e-9, "{}", area(&v[0].kind));
+    assert_eq!(v[0].handle, crate::Handle(1));
+    assert!((area(&v[2].kind) - (pi * 25.0 + 200.0)).abs() < 1e-9, "{}", area(&v[2].kind));
+    assert_eq!(outline_problem(&v), None);
+    let shape = plate_shape(&v.iter().collect::<Vec<_>>(), None, 1.0, true).unwrap();
+    assert_eq!((shape.cutouts.len(), shape.holes.len(), shape.skipped), (1, 1, 1));
+}
+
+#[test]
+fn only_what_closes_without_doubt_is_joined() {
+    let square = |n: usize| {
+        let p = [(0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (0.0, 10.0), (0.0, 0.0)];
+        p.windows(2).take(n).map(|w| line(w[0], w[1])).collect::<Vec<_>>()
+    };
+    // A side is missing; a diagonal meets two corners; every side is drawn twice; a gap.
+    let mut diagonal = square(4);
+    diagonal.push(line((0.0, 0.0), (10.0, 10.0)));
+    let twice = [square(4), square(4)].concat();
+    let mut gap = square(3);
+    gap.push(line((0.0, 10.0), (0.0, 0.02)));
+    // Two lines over each other enclose nothing, nor does a line of no length.
+    let over = vec![line((0.0, 0.0), (5.0, 0.0)), line((5.0, 0.0), (0.0, 0.0)), line((9.0, 9.0), (9.0, 9.0))];
+    for kinds in [square(3), diagonal, twice, gap, over] {
+        let mut v = loose(kinds);
+        let was = v.clone();
+        assert_eq!(close_loose(&mut v, 0.01), 0);
+        assert_eq!(v, was);
+        assert!(outline_problem(&v).is_some_and(|p| p.contains("no closed outline")));
+    }
+    // A polyline that ends where it starts closes on itself; etched lines are not the outline.
+    let mut open = poly(&[(0.0, 0.0, 0.0), (10.0, 0.0, 0.0), (10.0, 10.0, 0.0), (0.0, 0.0, 0.0)]);
+    if let EntityKind::LwPolyline(p) = &mut open {
+        p.closed = false;
+    }
+    let mut v = loose(vec![open]);
+    assert_eq!(close_loose(&mut v, 0.01), 1);
+    assert!(matches!(&v[0].kind, EntityKind::LwPolyline(p) if p.closed && p.vertices.len() == 3));
+    let mut v = loose(square(4));
+    v.iter_mut().for_each(|e| e.common.layer = ETCH.into());
+    assert_eq!(close_loose(&mut v, 0.01), 0);
+}
+
+/// Of a plate whose outline is not closed, a hole is the largest closed contour. That is no plate.
+#[test]
+fn a_hole_is_never_written_as_the_plate() {
+    let v = loose(vec![line((0.0, 0.0), (100.0, 0.0)), line((100.0, 0.0), (100.0, 50.0)), circle(20.0, 25.0, 5.0)]);
+    assert!(outline_problem(&v).is_some_and(|p| p.starts_with("2 of its lines and arcs lie outside")));
+    let e = plate_shape(&v.iter().collect::<Vec<_>>(), None, 1.0, true).unwrap_err();
+    assert!(e.contains("outside its outline"), "{e}");
+}
+
+#[test]
+fn hostile_loose_objects_are_left_as_they_are() {
+    let bad = [f64::NAN, f64::INFINITY, 1e300, -1e300];
+    let mut kinds: Vec<EntityKind> = bad.iter().flat_map(|b| [line((*b, 0.0), (0.0, *b)), arc(*b, 0.0, *b, *b, 0.0), circle(*b, 0.0, *b)]).collect();
+    kinds.push(poly(&[]));
+    if let Some(EntityKind::LwPolyline(p)) = kinds.last_mut() {
+        p.closed = false;
+    }
+    // Thousands of ends at one point are a junction, and quick to tell.
+    kinds.extend((0..20_000).map(|i| line((0.0, 0.0), (f64::from(i), 1.0))));
+    let mut v = loose(kinds);
+    let n = v.len();
+    assert_eq!(close_loose(&mut v, 0.01), 0);
+    assert_eq!(v.len(), n);
+    for tol in [0.0, -1.0, f64::NAN, f64::INFINITY] {
+        assert_eq!(close_loose(&mut v, tol), 0);
+    }
+    let _ = outline_problem(&v);
+}

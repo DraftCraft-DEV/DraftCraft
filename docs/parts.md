@@ -42,6 +42,12 @@ What the other commands do with parts:
 MAKEPART puts the outline and the closed contours inside it on the first two (`layers: false` leaves
 them), and leaves objects that are on one of the five where they are.
 
+Lines, arcs and open polylines whose ends meet (within 0.01 mm) are joined into closed polylines first,
+so a plate drawn with LINE and ARC, or brought in by another program, is a part as it is. Only two ends
+are joined: where three or more meet it can't be told which way the outline runs. When lines are left
+outside the largest closed contour, that contour is a hole and not the plate: MAKEPART makes the part,
+says so and leaves the layers alone, and NC1OUT refuses it.
+
 ## Units
 
 A part is stored in the units it was made in, and an NC1 part in millimetres. Its copies are scaled to
