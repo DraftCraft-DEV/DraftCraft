@@ -134,8 +134,39 @@ fn fit(s: &mut Session, b: Bounds2) -> Result<()> {
     Ok(())
 }
 
+/// ZOOM In, Out, a factor of the current view, and All, in a 3D view: it has a centre and a height
+/// of its own, and the plan view's, which the modes of [`zoom`] change, isn't what shows. `false`
+/// outside a 3D view and for the other modes.
+#[cfg(feature = "solids")]
+fn zoom_3d(s: &mut Session, mode: &str, p: &Value) -> Result<bool> {
+    let Some(v) = s.view3d() else { return Ok(false) };
+    let factor = match mode {
+        "in" => 2.0,
+        "out" => 0.5,
+        "realtime" => f64_req("zoom", p, "factor")?,
+        "scale" | "s" if !bool_or(p, "xp", false) && !bool_or(p, "limits", false) => f64_req("zoom", p, "factor")?,
+        // There are no limits to show in a 3D view: the extents, as in AutoCAD.
+        "all" | "a" => {
+            s.zoom_extents()?;
+            return Ok(true);
+        }
+        _ => return Ok(false),
+    };
+    if !(factor.is_finite() && factor > 0.0) {
+        return Err(bad("zoom", "factor must be positive"));
+    }
+    if let Some(z) = v.zoomed(factor, v.center) {
+        s.set_view3d(Some(z));
+    }
+    Ok(true)
+}
+
 pub(crate) fn zoom(s: &mut Session, p: &Value) -> Result<Value> {
     let mode = str_param(p, "mode").unwrap_or("extents").to_ascii_lowercase();
+    #[cfg(feature = "solids")]
+    if zoom_3d(s, &mode, p)? {
+        return Ok(Value::Null);
+    }
     match mode.as_str() {
         "extents" | "e" => s.zoom_extents()?,
         "all" | "a" => {

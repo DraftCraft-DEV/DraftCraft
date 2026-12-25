@@ -336,3 +336,52 @@ fn annotative_mtext_columns_follow_the_scale() {
         assert_eq!((t.height, t.width, c.count, c.gutter, c.height, c.heights), (2.0, 20.0, 2, 2.0, 40.0, vec![6.0, 10.0]));
     }
 }
+
+/// TEXTEDIT's in-place box for annotative text at a non-unit annotation scale has the height and
+/// extents of the text as drawn (scaled), not as stored. Ported from storytold/cadcraft#3345
+/// (MIT OR Apache-2.0, "ArtCraft Team and the CADCraft contributors").
+#[test]
+fn the_text_edit_box_of_annotative_text_is_as_drawn() {
+    let mut s = Session::new();
+    s.execute("style", &json!({ "name": "Notes", "annotative": true, "current": true })).unwrap();
+    setvar(&mut s, "CANNOSCALE", json!("1:50"));
+    let r = s.execute("text", &json!({ "at": [0, 0], "text": "NOTE", "height": 0.25 })).unwrap();
+    let h = Handle::parse_hex(r["handle"].as_str().unwrap()).unwrap();
+    let drawn = drawn_height(s.doc().unwrap(), h).unwrap();
+    assert!(drawn > 5.0, "drawn {drawn}");
+    s.cmdline("TEXTEDIT").unwrap();
+    s.input(draftcraft_engine::Input::Point(draftcraft_engine::geom::Vec2::new(0.0, 0.0))).unwrap();
+    let ed = s.text_editor().expect("the editor opens on the text");
+    assert!((ed.mtext.height - 12.5).abs() < 1e-9, "box height {}", ed.mtext.height);
+    let b = ed.extents.unwrap();
+    // The text's layout box (cell height), so a little taller than the strokes, never the
+    // stored 0.25-high text's.
+    assert!(b.height() >= drawn * 0.95 && b.height() <= drawn * 2.0, "box extents {} vs drawn {drawn}", b.height());
+}
+
+/// The same for an annotative dimension: its box is as high as its text is drawn at the
+/// annotation scale, and covers that text.
+#[test]
+fn the_text_edit_box_of_an_annotative_dimension_is_as_drawn() {
+    let mut s = Session::new();
+    s.execute("dimstyle", &json!({ "name": "Anno", "annotative": true, "current": true })).unwrap();
+    let r = s.execute("dimlinear", &json!({ "p1": [0, 0], "p2": [100, 0], "at": [50, 20] })).unwrap();
+    let h = Handle::parse_hex(r["handle"].as_str().or_else(|| r["handles"][0].as_str()).unwrap()).unwrap();
+    let box_at = |s: &mut Session| {
+        s.cmdline("TEXTEDIT").unwrap();
+        s.input(draftcraft_engine::Input::Point(draftcraft_engine::geom::Vec2::new(20.0, 20.0))).unwrap();
+        let ed = s.text_editor().expect("the editor opens on the dimension");
+        s.cancel();
+        ed
+    };
+    let at_1 = box_at(&mut s);
+    assert_eq!(at_1.key, h.hex());
+    setvar(&mut s, "ANNOAUTOSCALE", json!(1));
+    setvar(&mut s, "CANNOSCALE", json!("1:4"));
+    let at_4 = box_at(&mut s);
+    assert!((at_4.mtext.height / at_1.mtext.height - 4.0).abs() < 1e-9, "{} → {}", at_1.mtext.height, at_4.mtext.height);
+    let (b1, b4) = (at_1.extents.unwrap(), at_4.extents.unwrap());
+    assert!((b4.height() / b1.height() - 4.0).abs() < 1e-6, "{b1:?} → {b4:?}");
+    // The same value in both.
+    assert_eq!(at_4.kind, at_1.kind);
+}

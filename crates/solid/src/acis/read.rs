@@ -104,6 +104,24 @@ fn end_marker(data: &[u8], start: usize) -> Option<usize> {
 /// What the decoder multiplies a binary stream's lengths by.
 const BINARY_MM_PER_UNIT: f64 = 10.0;
 
+/// Each body's shift put on the scale of its points.
+///
+/// The decoder multiplies a `transform` record's shift by the header's scale (`header_scale`, as
+/// the decoder was given it) on top of what it multiplies the points by. AutoCAD writes 25.4
+/// there for a solid in a drawing in inches, with its points and its shift both in inches: left
+/// in, the solid comes out the right size but 25.4 times as far from the origin.
+fn unscale_shifts(value: &mut Value, header_scale: Option<f64>) {
+    let Some(by) = header_scale.filter(|s| s.is_finite() && *s > 0.0) else { return };
+    for body in value.get_mut("bodies").and_then(Value::as_array_mut).into_iter().flatten() {
+        let rows = body.get_mut("transform").and_then(Value::as_array_mut);
+        for shift in rows.into_iter().flatten().take(3).filter_map(|row| row.get_mut(3)) {
+            if let Some(v) = shift.as_f64() {
+                *shift = Value::from(v / by);
+            }
+        }
+    }
+}
+
 /// Decoded text: the neutral B-rep (as JSON) and the data's millimetres per unit.
 fn decode_text(data: &[u8]) -> Result<(Value, f64)> {
     let bytes = plain_text(data);
@@ -120,6 +138,7 @@ fn decode_text(data: &[u8]) -> Result<(Value, f64)> {
             .map_err(decode_error)?;
     let mut value = serde_json::to_value(&brep).map_err(decode_error)?;
     legacy::fill(&mut value, &records, scale);
+    unscale_shifts(&mut value, header.scale);
     Ok((value, scale))
 }
 
@@ -155,7 +174,9 @@ fn decode_binary(data: &[u8]) -> Result<(Value, f64)> {
         cadmpeg_asm::brep::DecodePurpose::Model,
     )
     .map_err(decode_error)?;
-    Ok((serde_json::to_value(&brep).map_err(decode_error)?, scale))
+    let mut value = serde_json::to_value(&brep).map_err(decode_error)?;
+    unscale_shifts(&mut value, header.metadata.scale);
+    Ok((value, scale))
 }
 
 /// A binary stream framed into its records, for editing it in place: the records, where the stream
@@ -238,16 +259,19 @@ pub(super) struct Geometry {
     linear: [[f64; 3]; 3],
     shift: P3,
     scale: f64,
+    /// Leave every body in its own coordinates and give its transform to the kernel instead
+    /// ([`Geometry::placed`]).
+    own_place: bool,
 }
 
 impl Geometry {
     pub(super) fn new(mm: f64) -> Geometry {
-        Geometry { mm, linear: [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]], shift: [0.0; 3], scale: 1.0 }
+        Geometry { mm, linear: [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]], shift: [0.0; 3], scale: 1.0, own_place: false }
     }
 
     /// The body's transform, from the decoded body's rows (row-major, applied to column points;
-    /// the shift in the decoder's millimetres of the binary centimetre convention). A mirroring
-    /// or flattening transform is refused.
+    /// the shift in the decoder's millimetres, as the points: [`unscale_shifts`]). A mirroring or
+    /// flattening transform is refused.
     pub(super) fn transformed(&self, rows: Option<&Value>) -> Result<Geometry> {
         match self.placed(rows)? {
             (g, None) => Ok(g),
@@ -258,7 +282,8 @@ impl Geometry {
     /// The body's transform as [`Geometry::transformed`], but a mirroring one (determinant below
     /// 0, MIRROR and MIRROR3D in AutoCAD) is not applied to the geometry: it comes back as the
     /// kernel's matrix (rows the images of the axes, row 3 the shift), for the kernel to mirror
-    /// the body once it is made, which turns its faces and loops the right way round.
+    /// the body once it is made, which turns its faces and loops the right way round. With
+    /// `own_place` every transform comes back that way.
     pub(super) fn placed(&self, rows: Option<&Value>) -> Result<(Geometry, Option<[[f64; 4]; 4]>)> {
         let Some(rows) = rows.and_then(Value::as_array) else { return Ok((Geometry::new(self.mm), None)) };
         let mut m = [[0.0; 4]; 3];
@@ -274,8 +299,8 @@ impl Geometry {
         let det = linear[0][0] * (linear[1][1] * linear[2][2] - linear[1][2] * linear[2][1])
             - linear[0][1] * (linear[1][0] * linear[2][2] - linear[1][2] * linear[2][0])
             + linear[0][2] * (linear[1][0] * linear[2][1] - linear[1][1] * linear[2][0]);
-        let shift = [m[0][3] / BINARY_MM_PER_UNIT, m[1][3] / BINARY_MM_PER_UNIT, m[2][3] / BINARY_MM_PER_UNIT];
-        if det.is_finite() && det < -1e-300 {
+        let shift = [m[0][3] / self.mm, m[1][3] / self.mm, m[2][3] / self.mm];
+        if det.is_finite() && (det < -1e-300 || (self.own_place && det > 1e-300)) {
             // Rows of the kernel's matrix: the images of the axes (the columns of `linear`).
             let l = &linear;
             let mirror = [
@@ -289,7 +314,7 @@ impl Geometry {
         if !(det.is_finite() && det > 1e-300) {
             return Err(err("a flattened body (its transform has no volume)"));
         }
-        Ok((Geometry { mm: self.mm, linear, shift, scale: det.cbrt() }, None))
+        Ok((Geometry { mm: self.mm, linear, shift, scale: det.cbrt(), own_place: false }, None))
     }
 
     fn len(&self, v: f64) -> f64 {
@@ -746,10 +771,31 @@ fn uv_at(c: &Curve2, t: f64) -> Option<[f64; 2]> {
 /// Spans of a pcurve moved onto the kernel's parameter.
 const REMAP_SPANS: usize = 32;
 
+/// Whether the edge's ACIS parameter range is a part of its pcurve's, not the whole of it.
+fn runs_along_part(given: &Curve2, param: &EdgeParam) -> bool {
+    let (Some([a, b]), [e0, e1]) = (given.interval(), param.range) else { return false };
+    let (lo, hi) = (e0.min(e1), e0.max(e1));
+    let slack = 1e-6 * (hi - lo);
+    a - slack <= lo && hi <= b + slack && hi - lo < (b - a) - slack
+}
+
+/// The most a pcurve on `surface` strays from its edge at the edge's ends and middle.
+fn strays(c: &Curve2, surface: &RecSurface, edge: &solidcore_record::brep::Curve, [t0, t1]: [f64; 2]) -> Option<f64> {
+    let ts = [t0, 0.5 * (t0 + t1), t1];
+    let uv: Vec<[f64; 2]> = ts.iter().map(|t| uv_at(c, *t)).collect::<Option<_>>()?;
+    let on = solidcore_ops::pcurve::surface_points(surface, &uv)?;
+    ts.iter().zip(&on).try_fold(0.0f64, |m, (t, p)| {
+        let q = record_point(edge, *t)?;
+        Some(m.max(((p[0] - q[0]).powi(2) + (p[1] - q[1]).powi(2) + (p[2] - q[2]).powi(2)).sqrt()))
+    })
+}
+
 /// An ACIS pcurve on the kernel's parameter of its edge: for each kernel parameter `s`, the edge's
 /// point there, its ACIS parameter, and the ACIS pcurve's (u, v) at that; a cubic through those
-/// with their tangents (Hermite), a Bézier segment per span.
-fn remapped(given: &Curve2, param: &EdgeParam, edge: &solidcore_record::brep::Curve, [t0, t1]: [f64; 2]) -> Option<Curve2> {
+/// with their tangents (Hermite), a Bézier segment per span. The pcurve's range is the edge's, at
+/// its own scale; with `part` it is on the edge's ACIS parameter and the edge runs along a part of
+/// it (each half of a split circle has the whole circle's pcurve).
+fn remapped(given: &Curve2, param: &EdgeParam, edge: &solidcore_record::brep::Curve, [t0, t1]: [f64; 2], part: bool) -> Option<Curve2> {
     let [a, b] = given.interval()?;
     let [e0, e1] = param.range;
     if !(t1 > t0 && (e1 - e0).abs() > 1e-300) {
@@ -758,7 +804,8 @@ fn remapped(given: &Curve2, param: &EdgeParam, edge: &solidcore_record::brep::Cu
     // `near` and the returned value are the edge's ACIS parameter; the pcurve's is linear in it.
     let f = |s: f64, near: f64| -> Option<(f64, [f64; 2])> {
         let e = param.how.at(record_point(edge, s)?, near);
-        let tau = (a + (e - e0) / (e1 - e0) * (b - a)).clamp(a.min(b), a.max(b));
+        let tau = if part { e } else { a + (e - e0) / (e1 - e0) * (b - a) };
+        let tau = tau.clamp(a.min(b), a.max(b));
         Some((e, uv_at(given, tau)?))
     };
     let h = (t1 - t0) / REMAP_SPANS as f64;
@@ -968,9 +1015,35 @@ fn grow(lo: &mut [f64; 3], hi: &mut [f64; 3], p: P3) {
     }
 }
 
+/// Whether a loop only runs along its edges and straight back: each of them in it twice, once each
+/// way. ACIS leaves such a loop on a face where another part of the solid touches it along a line
+/// (a round bar lying on a plate). It encloses nothing, so it bounds nothing: on a face that
+/// has a real bound it is left out, where the kernel refuses a loop without area.
+fn is_slit(lp: &Value, coedges: &HashMap<&str, &Value>) -> bool {
+    let mut uses: HashMap<&str, [usize; 2]> = HashMap::new();
+    for co in ids(lp.get("boundary").and_then(|b| b.get("coedges"))) {
+        let Some(co) = coedges.get(co) else { return false };
+        let Some(edge) = co.get("edge").and_then(Value::as_str) else { return false };
+        let [forward, back] = uses.entry(edge).or_default();
+        *(if co.get("sense").and_then(Value::as_str) == Some("reversed") { back } else { forward }) += 1;
+    }
+    !uses.is_empty() && uses.values().all(|n| *n == [1, 1])
+}
+
+/// The loops of `face` that bound it: all of them, but a slit ([`is_slit`]) only on a face that
+/// has nothing else, so that no face loses its last bound.
+fn bounding_loops<'a>(face: &Value, loops: &HashMap<&str, &'a Value>, coedges: &HashMap<&str, &Value>) -> Vec<&'a Value> {
+    let face_loops: Vec<&Value> = ids(face.get("loops").and_then(|l| l.get("loops"))).iter().filter_map(|l| loops.get(l).copied()).collect();
+    let slits: Vec<bool> = face_loops.iter().map(|l| is_slit(l, coedges)).collect();
+    let bounded = slits.contains(&false);
+    face_loops.into_iter().zip(slits).filter(|(_, slit)| !(*slit && bounded)).map(|(l, _)| l).collect()
+}
+
 /// The decoded B-rep's solids as STEP text.
-fn step(v: &Value, mm: f64) -> Result<(String, Vec<Owner>, Vec<FacePcurves>)> {
-    let unplaced = Geometry::new(mm);
+/// `turn` picks the parameterization of a sphere face with several loops ([`turned_sphere`]);
+/// `own_place` leaves the bodies in their own coordinates, their transforms to the kernel.
+fn step(v: &Value, mm: f64, turn: usize, own_place: bool) -> Result<(String, Vec<Owner>, Vec<FacePcurves>)> {
+    let unplaced = Geometry { own_place, ..Geometry::new(mm) };
     let faces = by_id(v, "faces");
     if faces.len() > MAX_FACES {
         return Err(err("the solid has too many faces"));
@@ -1024,13 +1097,15 @@ fn step(v: &Value, mm: f64) -> Result<(String, Vec<Owner>, Vec<FacePcurves>)> {
                     let Some(face) = member.get("id").and_then(Value::as_str).and_then(|f| faces.get(f)) else { continue };
                     let surface =
                         face.get("surface").and_then(Value::as_str).and_then(|s| surfaces.get(s)).ok_or_else(|| err("a face without its surface"))?;
-                    let surface_geometry = geometry.surface(surface)?;
+                    let mut surface_geometry = geometry.surface(surface)?;
+                    if turn > 0 && ids(face.get("loops").and_then(|l| l.get("loops"))).len() >= 2 {
+                        surface_geometry = turned_sphere(surface_geometry, turn);
+                    }
                     let surface = GeomWriter::new(&mut w).surface(&surface_geometry);
                     let mut bounds = Vec::new();
                     let spline = matches!(surface_geometry, Surface::BSpline(_));
                     let mut given = FacePcurves { uses: Vec::new() };
-                    for lp in ids(face.get("loops").and_then(|l| l.get("loops"))) {
-                        let Some(lp) = loops.get(lp) else { continue };
+                    for lp in bounding_loops(face, &loops, &coedges) {
                         let mut oriented = Vec::new();
                         let mut apex = None;
                         for co in ids(lp.get("boundary").and_then(|b| b.get("coedges"))) {
@@ -1257,7 +1332,17 @@ impl Trims for Kernel {
                     if (a - t0).abs() <= slack && (b - t1).abs() <= slack {
                         return Some(c.clone());
                     }
-                    remapped(c, how.as_ref()?, e.nurbs.unwrap_or(e.curve), e.interval)
+                    let (how, edge) = (how.as_ref()?, e.nurbs.unwrap_or(e.curve));
+                    let whole = remapped(c, how, edge, e.interval, false)?;
+                    if !runs_along_part(c, how) {
+                        return Some(whole);
+                    }
+                    // Either can be meant: the one that lies on the edge is.
+                    let off = |c: &Curve2| strays(c, surface, edge, e.interval).unwrap_or(f64::INFINITY);
+                    match remapped(c, how, edge, e.interval, true) {
+                        Some(part) if off(&part) < off(&whole) => Some(part),
+                        _ => Some(whole),
+                    }
                 });
                 row.push(pc);
             }
@@ -1368,7 +1453,25 @@ fn on_surface(surface: &RecSurface, domain: [[f64; 2]; 2], p: P3, guess: [f64; 2
 /// surface, more of them where the lifted pcurve strays, until it is within `tolerance` of the
 /// edge everywhere it is checked; a polyline in (u, v) on the edge's own parameter. `None`
 /// where a point isn't on the surface within the tolerance, or past `MAX_TRACE_POINTS`.
+///
+/// An edge that starts on the surface's seam has two starts there, one at either end of u (or of
+/// v), and runs on from only one of them (a cylinder joined to the side of another: the second
+/// half of the cut between them). Where the nearest start leads nowhere, the others are tried.
 fn traced(surface: &RecSurface, domain: [[f64; 2]; 2], curve: &RecCurve, interval: [f64; 2], tolerance: f64) -> Option<Curve2> {
+    [[false, false], [true, false], [false, true], [true, true]]
+        .into_iter()
+        .find_map(|across| traced_from(surface, domain, curve, interval, tolerance, across))
+}
+
+/// [`traced`] from the start nearest the edge's, or with `across` from the other end of u, of v.
+fn traced_from(
+    surface: &RecSurface,
+    domain: [[f64; 2]; 2],
+    curve: &RecCurve,
+    interval: [f64; 2],
+    tolerance: f64,
+    across: [bool; 2],
+) -> Option<Curve2> {
     let edge = solidcore_ops::pcurve::EdgePointEval::new(curve)?;
     let [t0, t1] = interval;
     if !(t0.is_finite() && t1.is_finite() && t1 > t0 && tolerance.is_finite() && tolerance > 0.0) {
@@ -1386,7 +1489,12 @@ fn traced(surface: &RecSurface, domain: [[f64; 2]; 2], curve: &RecCurve, interva
         .collect();
     let gp = solidcore_ops::pcurve::surface_points(surface, &grid)?;
     let d2 = |a: P3, b: P3| (a[0] - b[0]).powi(2) + (a[1] - b[1]).powi(2) + (a[2] - b[2]).powi(2);
-    let seed = grid.iter().zip(&gp).min_by(|x, y| d2(*x.1, p0).total_cmp(&d2(*y.1, p0))).map(|(uv, _)| *uv)?;
+    let mut seed = grid.iter().zip(&gp).min_by(|x, y| d2(*x.1, p0).total_cmp(&d2(*y.1, p0))).map(|(uv, _)| *uv)?;
+    for ((s, [lo, hi]), far) in seed.iter_mut().zip(domain).zip(across) {
+        if far {
+            *s = if *s < 0.5 * (lo + hi) { hi } else { lo };
+        }
+    }
     let (uv0, gap) = on_surface(surface, domain, p0, seed)?;
     if gap > tolerance {
         return None;
@@ -1394,7 +1502,9 @@ fn traced(surface: &RecSurface, domain: [[f64; 2]; 2], curve: &RecCurve, interva
     // Points at parameters `ts`, each from the one before; a span is split while its middle,
     // lifted, misses the edge by more than half the tolerance.
     let mut pts: Vec<(f64, [f64; 2])> = vec![(t0, uv0)];
-    let mut todo: Vec<f64> = (1..=16).rev().map(|k| t0 + (t1 - t0) * f64::from(k) / 16.0).collect();
+    // The last point is the interval's end exactly: `t0 + (t1 - t0)` can round past `t1`, and its
+    // knot would then come after the closing one.
+    let mut todo: Vec<f64> = (1..=16).rev().map(|k| if k == 16 { t1 } else { (t0 + (t1 - t0) * f64::from(k) / 16.0).min(t1) }).collect();
     while let Some(t) = todo.pop() {
         let (tp, uvp) = *pts.last()?;
         let p = edge.point(t)?;
@@ -1422,8 +1532,8 @@ fn traced(surface: &RecSurface, domain: [[f64; 2]; 2], curve: &RecCurve, interva
     Some(Curve2::Spline { knots, points: pts.into_iter().map(|(_, uv)| uv).collect() })
 }
 
-/// Which body of the data a STEP solid (one lump) comes from, and the mirror its body's
-/// transform leaves for the kernel.
+/// Which body of the data a STEP solid (one lump) comes from, and the mirror (or, read in its
+/// own place, the whole transform) its body leaves for the kernel.
 struct Owner {
     body: usize,
     mirror: Option<[[f64; 4]; 4]>,
@@ -1434,8 +1544,61 @@ const MAX_LUMPS: usize = 10_000;
 
 /// One kernel body per body of the data: its lumps (a 3DSOLID made of separate pieces, as
 /// AutoCAD's UNION of solids apart leaves it) are put together into one body.
+/// How many sphere parameterizations [`to_bodies`] tries.
+const SPHERE_TURNS: usize = 5;
+
+/// The sphere `s` with its poles and seam put elsewhere (`turn` 1 to 4), the same surface; any
+/// other surface as it is. The kernel can't bound some sphere faces with several holes (a ball
+/// cut by two planes at an angle) whose seam falls where ACIS's does: elsewhere it can.
+fn turned_sphere(s: Surface, turn: usize) -> Surface {
+    let Surface::Sphere { position, radius } = &s else { return s };
+    let (Some(z), Some(x)) = (unit(position.axis), unit(position.ref_direction)) else { return s };
+    let y = cross(z, x);
+    let diagonal = unit(add(add(x, y, 1.0), z, 1.0));
+    let (axis, reference) = match (turn, diagonal) {
+        (1, _) => (x, y),
+        (2, _) => (y, z),
+        (3, _) => (z, y),
+        (4, Some(d)) => (d, unit(add(x, y, -1.0)).unwrap_or(x)),
+        _ => return s,
+    };
+    Surface::Sphere { position: Placement { origin: position.origin, axis, ref_direction: reference }, radius: *radius }
+}
+
 fn to_bodies(v: &Value, mm: f64) -> Result<Vec<Body>> {
-    let (text, owners, faces) = step(v, mm)?;
+    // Where there is a sphere, the kernel can take a face's hole for its outer bound and read
+    // the ball inside out, or not read it: each solid must hold a volume, and another
+    // parameterization of the spheres is tried where one doesn't.
+    let spheres =
+        by_id(v, "surfaces").values().any(|s| solved(s.get("geometry")).and_then(|g| g.get("kind")).and_then(Value::as_str) == Some("sphere"));
+    let turns = if spheres { SPHERE_TURNS } else { 1 };
+    // Far from the origin (50,000 units, as in a drawing in site coordinates) the corner points of
+    // a round face's two end circles are each rounded on their own, so they no longer lie at one
+    // angle about its axis. The kernel puts both circles on the face's frame, one of them starts a
+    // rounding off a quarter line, and with that sliver of arc in it the kernel can't prove that the
+    // circle runs round once: it refuses the solid. In the solid's own coordinates the numbers
+    // are small and the corners line up, so a refused solid is read there and then put in place by
+    // the kernel, as a mirrored one always is. Where it sits is tried first: a solid that is read
+    // that way is not touched.
+    let moved = v.get("bodies").and_then(Value::as_array).into_iter().flatten().any(|b| b.get("transform").is_some_and(Value::is_array));
+    let places: &[bool] = if moved { &[false, true] } else { &[false] };
+    let mut first = None;
+    for (own_place, turn) in places.iter().flat_map(|p| (0..turns).map(move |t| (*p, t))) {
+        match bodies_of(v, mm, turn, own_place) {
+            Ok(b) if !spheres || b.iter().all(|b| b.mass().is_ok_and(|m| m.volume > 0.0)) => return Ok(b),
+            Ok(_) => {
+                first.get_or_insert_with(|| err("the solid can't be read (its faces don't enclose a volume)"));
+            }
+            Err(e) => {
+                first.get_or_insert(e);
+            }
+        }
+    }
+    Err(first.unwrap_or_else(|| err("the ACIS data holds no solid")))
+}
+
+fn bodies_of(v: &Value, mm: f64, turn: usize, own_place: bool) -> Result<Vec<Body>> {
+    let (text, owners, faces) = step(v, mm, turn, own_place)?;
     if owners.is_empty() {
         return Err(err("the ACIS data holds no solid"));
     }
@@ -1467,6 +1630,62 @@ fn to_bodies(v: &Value, mm: f64) -> Result<Vec<Body>> {
         return Err(err("the ACIS data holds no solid"));
     }
     Ok(out.into_iter().map(|(_, b)| b).collect())
+}
+
+#[cfg(test)]
+mod slit_tests {
+    use super::*;
+
+    /// A loop with the given uses (edge, reversed), among others' coedges.
+    fn slit(uses: &[(&str, bool)]) -> bool {
+        let names: Vec<String> = (0..uses.len()).map(|i| format!("c{i}")).collect();
+        let records: Vec<Value> =
+            uses.iter().map(|(e, back)| serde_json::json!({ "edge": e, "sense": if *back { "reversed" } else { "forward" } })).collect();
+        let coedges: HashMap<&str, &Value> = names.iter().map(String::as_str).zip(&records).collect();
+        is_slit(&serde_json::json!({ "boundary": { "coedges": names } }), &coedges)
+    }
+
+    #[test]
+    fn a_loop_along_an_edge_and_back_is_a_slit_and_a_real_bound_is_not() {
+        assert!(slit(&[("a", false), ("a", true)]));
+        assert!(slit(&[("a", false), ("b", true), ("b", false), ("a", true)]));
+        // A circle, a triangle, a cylinder's bound along its seam and back, an edge twice one way.
+        assert!(!slit(&[("a", false)]));
+        assert!(!slit(&[("a", false), ("b", false), ("c", true)]));
+        assert!(!slit(&[("top", false), ("seam", false), ("bottom", true), ("seam", true)]));
+        assert!(!slit(&[("a", false), ("a", false)]));
+        // No edges, or a coedge the data doesn't have.
+        assert!(!slit(&[]));
+        assert!(!is_slit(&serde_json::json!({ "boundary": { "coedges": ["gone"] } }), &HashMap::new()));
+    }
+}
+
+#[cfg(test)]
+mod remap_tests {
+    use super::*;
+
+    #[test]
+    fn a_pcurve_longer_than_its_edge_is_taken_along_the_edge_only() {
+        // An edge 4 long, the second half of a line whose pcurve runs from -4 to 4.
+        let edge = RecCurve::Line { start: [0.0; 3], end: [4.0, 0.0, 0.0] };
+        let param = EdgeParam { how: AcisParam::Line { origin: [0.0; 3], direction: [1.0, 0.0, 0.0] }, range: [0.0, 4.0] };
+        let given = Curve2::Spline { knots: vec![-4.0, -4.0, 4.0, 4.0], points: vec![[0.0, 0.0], [1.0, 0.0]] };
+        assert!(runs_along_part(&given, &param));
+        let ends = |part: bool| [0.0, 1.0].map(|t| uv_at(&remapped(&given, &param, &edge, [0.0, 1.0], part).unwrap(), t).unwrap()[0]);
+        assert!((ends(true)[0] - 0.5).abs() < 1e-9 && (ends(true)[1] - 1.0).abs() < 1e-9, "{:?}", ends(true));
+        assert!(ends(false)[0].abs() < 1e-9 && (ends(false)[1] - 1.0).abs() < 1e-9, "{:?}", ends(false));
+        // The patch u = x / 8 + 1/2: the part is the one on the edge.
+        let patch = RecSurface::Spline {
+            u_knots: vec![0.0, 0.0, 1.0, 1.0],
+            v_knots: vec![0.0, 0.0, 1.0, 1.0],
+            points: vec![vec![[-4.0, 0.0, 0.0], [-4.0, 1.0, 0.0]], vec![[4.0, 0.0, 0.0], [4.0, 1.0, 0.0]]],
+        };
+        let off = |part: bool| strays(&remapped(&given, &param, &edge, [0.0, 1.0], part).unwrap(), &patch, &edge, [0.0, 1.0]).unwrap();
+        assert!(off(true) < 1e-9 && (off(false) - 4.0).abs() < 1e-9, "{} {}", off(true), off(false));
+        // A pcurve on a range of its own (a loft's side on [0, 1]) is not a part.
+        let side = Curve2::Spline { knots: vec![0.0, 0.0, 1.0, 1.0], points: vec![[0.0, 0.0], [1.0, 0.0]] };
+        assert!(!runs_along_part(&side, &param));
+    }
 }
 
 #[cfg(test)]
@@ -1503,6 +1722,39 @@ mod traced_tests {
             let gap = ((s[0] - e[0]).powi(2) + (s[1] - e[1]).powi(2) + (s[2] - e[2]).powi(2)).sqrt();
             assert!(gap < tol, "{t}: {gap}");
         }
+    }
+
+    #[test]
+    fn the_traced_knots_stay_in_order_where_the_end_rounds() {
+        // 0.06 + (0.57 - 0.06) rounds to just past 0.57: the last knot came before the one ahead
+        // of it, and the record refused the pcurve ("unordered knots").
+        let (a, b) = (0.06_f64, 0.57_f64);
+        assert!(a + (b - a) > b);
+        let c = traced(&patch(), [[0.0, 1.0], [0.0, 1.0]], &diagonal(1.0), [a, b], 1e-6).unwrap();
+        let Curve2::Spline { knots, .. } = &c else { panic!("{c:?}") };
+        assert!(knots.windows(2).all(|w| w[0] <= w[1]), "{knots:?}");
+        assert_eq!(c.interval(), Some([a, b]));
+        assert!(solidcore_record::brep::check_curve2(&c, &mut solidcore_record::brep::Budget::input()).is_ok());
+    }
+
+    /// A square tube, its seam along the edge x = y = 0: u runs (0,0), (1,0), (1,1), (0,1), (0,0).
+    #[test]
+    fn an_edge_that_starts_on_the_seam_is_traced_on_the_side_it_runs_to() {
+        let ring = [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0], [0.0, 0.0]];
+        let tube = RecSurface::Spline {
+            u_knots: vec![0.0, 0.0, 1.0, 2.0, 3.0, 4.0, 4.0],
+            v_knots: vec![0.0, 0.0, 1.0, 1.0],
+            points: ring.iter().map(|p| vec![[p[0], p[1], 0.0], [p[0], p[1], 1.0]]).collect(),
+        };
+        let line = |to: P3| RecCurve::Spline { knots: vec![0.0, 0.0, 1.0, 1.0], points: vec![[0.0, 0.0, 0.0], to] };
+        let ends = |to: P3| {
+            let c = traced(&tube, [[0.0, 4.0], [0.0, 1.0]], &line(to), [0.0, 1.0], 1e-6).unwrap();
+            [0.0, 1.0].map(|t| solidcore_ops::pcurve::eval(&c, t).unwrap()[0])
+        };
+        // Up the side u starts on, and up the side it ends on.
+        let (a, b) = (ends([1.0, 0.0, 1.0]), ends([0.0, 1.0, 1.0]));
+        assert!(a[0].abs() < 1e-6 && (a[1] - 1.0).abs() < 1e-6, "{a:?}");
+        assert!((b[0] - 4.0).abs() < 1e-6 && (b[1] - 3.0).abs() < 1e-6, "{b:?}");
     }
 
     #[test]

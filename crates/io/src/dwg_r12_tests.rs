@@ -50,7 +50,12 @@ fn text(s: &[u8]) -> Vec<u8> {
 /// space, a line with a handle, an arc, a text, an insert of BOLT turned 90°, a closed polyline
 /// with a bulge, a 3DFACE (not read) and a record whose CRC is wrong.
 fn drawing() -> Vec<u8> {
+    // A linetype: the description in 48 bytes, the alignment 'A', the dash count, the pattern
+    // length and the dashes.
     let ltype = table_rec(191, "CONTINUOUS", &cat(&[&[0u8; 48], &[b'A', 0], &f(0.0)]));
+    let mut hidden_text = b"__ __ __".to_vec();
+    hidden_text.resize(48, 0);
+    let hidden = table_rec(191, "HIDDEN", &cat(&[&hidden_text, &[b'A', 2], &f(0.75), &f(0.5), &f(-0.25)]));
     let layer0 = table_rec(41, "0", &cat(&[&7i16.to_le_bytes(), &0i16.to_le_bytes()]));
     let parts = table_rec(41, "PARTS", &cat(&[&1i16.to_le_bytes(), &0i16.to_le_bytes()]));
     let style = table_rec(198, "STANDARD", &cat(&[&f(0.0), &f(1.0), &f(0.0), &[0], &f(0.2), b"txt"]));
@@ -99,7 +104,7 @@ fn drawing() -> Vec<u8> {
         d.extend(from.to_le_bytes());
         put(file, desc, &d);
     };
-    table(&mut file, 0x4A, 191, &[&ltype]);
+    table(&mut file, 0x4A, 191, &[&ltype, &hidden]);
     table(&mut file, 0x36, 41, &[&layer0, &parts]);
     table(&mut file, 0x40, 198, &[&style]);
     table(&mut file, 0x2C, 45, &[&block]);
@@ -155,6 +160,60 @@ fn an_r12_dwg_opens_with_its_entities_blocks_and_tables() {
     assert_eq!(d.read_notes.len(), 1, "{:?}", d.read_notes);
     let note = &d.read_notes[0];
     assert!(note.contains("3DFACE × 1") && note.contains("damaged record × 1"), "{note}");
+
+    // The linetypes keep their own dashes, and nothing more.
+    assert!(d.linetype("CONTINUOUS").unwrap().pattern.is_empty());
+    let hidden = d.linetype("HIDDEN").unwrap();
+    assert_eq!(hidden.description, "__ __ __");
+    assert_eq!(hidden.pattern.iter().map(|e| e.length).collect::<Vec<_>>(), [0.5, -0.25]);
+}
+
+/// The groups of the first table record named `name`, up to the next record.
+fn record_tags<'a>(tags: &'a [draftcraft_dxf::Tag], name: &str) -> Vec<&'a draftcraft_dxf::Tag> {
+    let at = tags.iter().position(|t| t.code == 2 && t.str() == name).unwrap();
+    tags[at..].iter().take_while(|t| t.code != 0).collect()
+}
+
+#[test]
+fn an_r12_linetype_reads_its_alignment_count_length_and_dashes() {
+    let file = drawing();
+    let mut r = super::Reader::new(&file, usize::MAX, super::MAX_RECORDS);
+    let tags = r.tags().unwrap();
+    let hidden = record_tags(&tags, "HIDDEN");
+    let num = |code: i32| hidden.iter().filter(|t| t.code == code).map(|t| t.f64()).collect::<Vec<_>>();
+    assert_eq!(num(72), [65.0], "{hidden:?}");
+    assert_eq!(num(73), [2.0], "{hidden:?}");
+    assert_eq!(num(40), [0.75], "{hidden:?}");
+    assert_eq!(num(49), [0.5, -0.25], "{hidden:?}");
+    let continuous = record_tags(&tags, "CONTINUOUS");
+    assert!(continuous.iter().all(|t| t.code != 49), "{continuous:?}");
+}
+
+#[test]
+fn an_r12_dwg_stops_making_groups_past_the_limit() {
+    let file = drawing();
+    let mut all = super::Reader::new(&file, usize::MAX, super::MAX_RECORDS);
+    let tags = all.tags().unwrap();
+    // Room for the BLOCK of BOLT, but not for its circle: reading stops there.
+    let blocks = tags.iter().position(|t| t.code == 2 && t.str() == "BLOCKS").unwrap();
+    let mut r = super::Reader::new(&file, blocks + 9, super::MAX_RECORDS);
+    assert!(r.tags().is_err());
+    assert!(r.records < all.records, "{} of {} records walked", r.records, all.records);
+    assert_eq!(r.read, 1);
+}
+
+#[test]
+fn records_past_the_limit_are_named_in_the_note() {
+    let file = drawing();
+    let mut all = super::Reader::new(&file, usize::MAX, super::MAX_RECORDS);
+    all.tags().unwrap();
+    // The 6 table records, then BOLT's BLOCK and circle: its ENDBLK and the 11 entity
+    // records are past the limit.
+    let d = super::read_with(&file, usize::MAX, 8).unwrap();
+    assert!(d.model.iter().next().is_none());
+    let note = d.read_notes.join("\n");
+    assert!(note.contains("records past the limit × 12"), "{note}");
+    assert!(note.contains(&format!("of {} records", all.records)), "{note}");
 }
 
 #[test]

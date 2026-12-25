@@ -49,3 +49,33 @@ fn a_material_its_layer_and_the_current_material_survive_dwg_and_dxf() {
         assert_eq!(back.header.str("CMATERIAL", ""), h2, "{how}: the current material");
     }
 }
+
+/// A material whose only property of its own is its self-illumination: a real in the integer
+/// group 90, which the ambient colour's value also uses (the test sets it to 0.5).
+const GLOW: &str = "0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1021\n9\n$HANDSEED\n5\n100\n0\nENDSEC\n\
+0\nSECTION\n2\nOBJECTS\n\
+0\nDICTIONARY\n5\nC\n330\n0\n100\nAcDbDictionary\n281\n1\n3\nACAD_MATERIAL\n350\nD\n\
+0\nDICTIONARY\n5\nD\n330\nC\n100\nAcDbDictionary\n281\n1\n3\nGlow\n350\n51\n\
+0\nMATERIAL\n5\n51\n102\n{ACAD_REACTORS\n330\nD\n102\n}\n330\nD\n100\nAcDbMaterial\n1\nGlow\n90\n0.5\n\
+0\nENDSEC\n0\nEOF\n";
+
+/// The self-illumination of the material named `name`.
+fn self_illumination(d: &Drawing, name: &str) -> Vec<f64> {
+    material(d, name).1.iter().filter(|(c, _)| *c == 90).map(|(_, v)| v.parse::<f64>().unwrap_or(f64::NAN)).collect()
+}
+
+/// The self-illumination survives DWG to DWG, neither taken for the ambient colour's value nor
+/// cut to a whole number.
+#[test]
+fn a_material_s_self_illumination_survives_dwg() {
+    let mut d = draftcraft_io::read(GLOW.as_bytes(), "m.dxf").unwrap();
+    // As the DWG reader keeps it: the real as text in the integer group.
+    let glow = std::sync::Arc::make_mut(&mut d.foreign).objects.iter_mut().find(|o| o.kind == "MATERIAL").unwrap();
+    let tag = glow.tags.iter_mut().find(|t| t.code == 90).unwrap();
+    tag.value = "0.5".into();
+    assert_eq!(self_illumination(&d, "Glow"), [0.5], "as read from a DWG");
+    let dwg = draftcraft_io::read(&draftcraft_io::write(&d, "x.dwg").unwrap(), "x.dwg").unwrap();
+    assert_eq!(self_illumination(&dwg, "Glow"), [0.5], "DWG to DWG");
+    let again = draftcraft_io::read(&draftcraft_io::write(&dwg, "x.dwg").unwrap(), "x.dwg").unwrap();
+    assert_eq!(self_illumination(&again, "Glow"), [0.5], "and again");
+}

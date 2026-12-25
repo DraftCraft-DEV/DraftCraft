@@ -43,6 +43,16 @@ pub(super) struct Tables {
     pub layer_plot_styles: Vec<(String, u64)>,
     /// Each layer's material (AutoCAD 2007 on), kept as its group 347 when the material is kept.
     pub layer_materials: Vec<(String, u64)>,
+    /// The drawing's spelling of the Continuous linetype (`CONTINUOUS` in older files), which an
+    /// entity's Continuous flag stands for: empty until the linetypes are read.
+    pub continuous: String,
+}
+
+impl Tables {
+    /// The linetype an entity's Continuous flag names: the drawing's own record, as spelled.
+    pub fn continuous(&self) -> &str {
+        if self.continuous.is_empty() { "Continuous" } else { &self.continuous }
+    }
 }
 
 /// A colour of the file as the drawing's colour.
@@ -143,6 +153,7 @@ pub(super) fn read(file: &DwgFile, objects: &[ObjectRef], d: &mut Drawing, unrea
             Err(_) => unread.count("LTYPE (not decoded)"),
         }
     }
+    t.continuous = d.linetypes.iter().find(|x| x.name.eq_ignore_ascii_case("Continuous")).map(|x| x.name.clone()).unwrap_or_default();
     let mut index = HashMap::new();
     for o in of("LAYER") {
         match file.read_object(o).and_then(|mut r| layer(&mut r, &t)) {

@@ -583,6 +583,97 @@ fn zoom_extents_takes_in_objects_off_the_xy_plane() {
     assert!((mid.z - 25.0).abs() < 1e-6, "{mid:?}");
 }
 
+/// ZOOM In, Out, a factor and All changed the plan view behind a 3D view, and nothing on screen.
+#[test]
+fn zoom_in_out_and_all_work_in_a_3d_view() {
+    let mut s = Session::new();
+    s.viewport_px = (1600.0, 1000.0);
+    s.execute("box", &json!({"corner1": [0, 0], "corner2": [20, 20], "height": 20})).unwrap();
+    s.execute("vpoint", &json!({"view": "swiso"})).unwrap();
+    s.execute("zoom", &json!({"mode": "extents"})).unwrap();
+    let v = s.view3d().unwrap();
+    let mut zoomed = |p: Value| {
+        s.execute("zoom", &p).unwrap();
+        s.view3d().unwrap()
+    };
+    let close = |a: crate::view3d::View3d, height: f64| {
+        assert!((a.height - height).abs() < 1e-9 && (a.center - v.center).len() < 1e-9, "{a:?}");
+    };
+    close(zoomed(json!({"mode": "out"})), v.height * 2.0);
+    close(zoomed(json!({"mode": "in"})), v.height);
+    close(zoomed(json!({"mode": "scale", "factor": 4.0})), v.height / 4.0);
+    close(zoomed(json!({"mode": "all"})), v.height);
+    assert!(s.execute("zoom", &json!({"mode": "scale", "factor": -1.0})).is_err());
+    close(s.view3d().unwrap(), v.height);
+}
+
+/// ZOOM Extents in a 3D view takes a block reference on a wall where it stands (its extents are in
+/// the wall's coordinates), and leaves out what is hidden or on a frozen layer.
+#[test]
+fn zoom_extents_of_a_3d_view_takes_in_what_shows_where_it_is() {
+    let mut s = Session::new();
+    s.viewport_px = (1600.0, 1000.0);
+    s.execute("box", &json!({"corner1": [0, 0], "corner2": [10, 10], "height": 10})).unwrap();
+    let plate = s.execute("rectang", &json!({"p1": [0, 0], "p2": [2, 2]})).unwrap();
+    s.execute("block", &json!({"name": "PLATE", "base": [0, 0], "handles": [h(&plate)], "keep": "delete"})).unwrap();
+    let on_wall = s.execute("insert", &json!({"name": "PLATE", "at": [500, 700]})).unwrap();
+    let far = s.execute("box", &json!({"corner1": [9000, 0], "corner2": [9010, 10], "height": 10})).unwrap();
+    let handle = |v: &Value| draftcraft_doc::Handle::parse_hex(v["handle"].as_str().unwrap()).unwrap();
+    let (on_wall, far) = (handle(&on_wall), handle(&far));
+    // On the plane facing +X, 500 and 700 are 500 along Y and 700 up.
+    s.doc_mut().unwrap().modify_entity(on_wall, |e| e.common.extrusion = draftcraft_geom::Vec3::new(1.0, 0.0, 0.0)).unwrap();
+    s.doc_mut().unwrap().hidden_objects.insert(far);
+    s.execute("vpoint", &json!({"view": "right"})).unwrap();
+    s.execute("zoom", &json!({"mode": "extents"})).unwrap();
+    let v = s.view3d().unwrap();
+    let (x, y) = v.axes();
+    let middle = x * v.center.x + y * v.center.y;
+    assert!((middle.y - 251.0).abs() < 1e-6 && (middle.z - 351.0).abs() < 1e-6, "{middle:?}");
+}
+
+/// A mirrored block reference as the readers leave it, its normal a hair off -Z (1e-5, 0, -1)
+/// with the mirror already in its point and X scale: ZOOM Extents of a 3D view takes it where the
+/// plan view draws it (x 498..500), not mirrored again onto the other side of the origin.
+#[test]
+fn zoom_extents_of_a_3d_view_takes_a_mirrored_reference_where_the_plan_has_it() {
+    let mut s = Session::new();
+    s.viewport_px = (1600.0, 1000.0);
+    s.execute("box", &json!({"corner1": [0, 0], "corner2": [10, 10], "height": 10})).unwrap();
+    let plate = s.execute("rectang", &json!({"p1": [0, 0], "p2": [2, 2]})).unwrap();
+    s.execute("block", &json!({"name": "PLATE", "base": [0, 0], "handles": [h(&plate)], "keep": "delete"})).unwrap();
+    let r = s.execute("insert", &json!({"name": "PLATE", "at": [500, 700]})).unwrap();
+    let mirrored = draftcraft_doc::Handle::parse_hex(r["handle"].as_str().unwrap()).unwrap();
+    s.doc_mut()
+        .unwrap()
+        .modify_entity(mirrored, |e| {
+            e.common.extrusion = Vec3::new(1e-5, 0.0, -1.0);
+            if let EntityKind::Insert(ins) = &mut e.kind {
+                ins.scale.x = -1.0;
+            }
+        })
+        .unwrap();
+    s.execute("vpoint", &json!({"view": "front"})).unwrap();
+    s.execute("zoom", &json!({"mode": "extents"})).unwrap();
+    let v = s.view3d().unwrap();
+    let (x, y) = v.axes();
+    let middle = x * v.center.x + y * v.center.y;
+    // From the front: x 0..500, z 0..10.
+    assert!((middle.x - 250.0).abs() < 1e-6 && (middle.z - 5.0).abs() < 1e-6, "{middle:?}");
+}
+
+/// A plane is tilted when it stands at an angle to XY; a level one, one that is no direction and
+/// one the readers take as upside down (within 1e-3 of -Z) are not.
+#[test]
+fn a_plane_within_a_thousandth_of_upside_down_is_not_tilted() {
+    use crate::view3d::tilted;
+    for n in [Vec3::new(1.0, 0.0, 0.0), Vec3::new(0.0, -1.0, 1.0), Vec3::new(0.01, 0.0, -1.0), Vec3::new(1e-5, 0.0, 1.0)] {
+        assert!(tilted(n), "{n:?}");
+    }
+    for n in [Vec3::Z, -Vec3::Z, Vec3::ZERO, Vec3::new(1e-5, 0.0, -1.0), Vec3::new(0.0, -7e-4, -1.0), Vec3::new(f64::NAN, 0.0, 1.0)] {
+        assert!(!tilted(n), "{n:?}");
+    }
+}
+
 /// Sections that start at different places around their outlines are lined up before lofting:
 /// the kernel joins the sections' pieces in order, and starts far apart twist the solid into a
 /// waist.
@@ -778,4 +869,29 @@ fn the_gizmo_sits_in_the_middle_of_what_is_selected_in_space() {
     // Nothing (or nothing that is there) has no middle.
     assert!(s.middle3d(&[]).is_none());
     assert!(s.middle3d(&[Handle(0xFFFF_FFF0)]).is_none());
+}
+
+#[test]
+/// The 3D stress test scaled a 20-unit solid by 1e-9 and by 1e9 with 3DSCALE: the solid left the
+/// sizes the kernel and the files work in, and the one shrunk to 2e-8 came back from DWG and DXF
+/// as a mesh. Such an edit is refused before anything changes; one within the limits still runs,
+/// and a solid already outside them can still be brought back.
+fn transforms_keep_solids_within_the_sizes_they_can_be_saved_at() {
+    let mut s = Session::new();
+    let b = h(&s.execute("box", &json!({"corner1": [0, 0], "corner2": [20, 20], "height": 20})).unwrap());
+    for (cmd, p) in [
+        ("3dscale", json!({"handles": [b], "base": [0, 0, 0], "factor": 1e-9})),
+        ("3dscale", json!({"handles": [b], "base": [0, 0, 0], "factor": 1e9})),
+        ("scale", json!({"handles": [b], "base": [0, 0], "factor": 1e-9})),
+        ("3dmove", json!({"handles": [b], "delta": [0, 0, 2e7]})),
+        ("move", json!({"handles": [b], "from": [0, 0], "to": [3e7, 0]})),
+        ("3dscale", json!({"handles": [b], "base": [0, 0, 0], "factor": 1e-9, "copy": true})),
+    ] {
+        let e = s.execute(cmd, &p).unwrap_err().to_string();
+        assert!(e.contains("too large or too small"), "{cmd}: {e}");
+        assert!(near(solid(&s, &b).volume, 8000.0, 1e-9), "{cmd} changed the solid");
+        assert_eq!(count(&s, "3D Solid"), 1, "{cmd}");
+    }
+    s.execute("3dscale", &json!({"handles": [b], "base": [0, 0, 0], "factor": 1000})).unwrap();
+    assert!(near(solid(&s, &b).volume, 8e12, 1e-6));
 }

@@ -22,7 +22,7 @@ set -euo pipefail
 # shellcheck source=../env.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
 HERE="$ROOT/packaging/linux"
-APP_ID=dev.skryx.draftcraft
+APP_ID=dev.draftcraft.draftcraft
 
 SKIP_BUILD=0
 FORMATS="appimage deb rpm archlinux tar"
@@ -50,7 +50,8 @@ case "$ARCH" in
   aarch64 | arm64) ARCH=aarch64; DEB_ARCH=arm64 ;;
   *) echo "unsupported architecture $ARCH" >&2; exit 2 ;;
 esac
-export DRAFTCRAFT_MAINTAINER="${DRAFTCRAFT_MAINTAINER:-Skryx Dev <skryx.dev@gmail.com>}"
+# The packages' maintainer (Debian policy wants "Name <email>"; DRAFTCRAFT_MAINTAINER overrides it).
+export DRAFTCRAFT_MAINTAINER="${DRAFTCRAFT_MAINTAINER:-DraftCraft Engineering Ventures <dev@draftcraft.dev>}"
 BASENAME="draftcraft-$VERSION-linux-$ARCH"
 
 echo "==> DraftCraft $VERSION for Linux $ARCH ($FORMATS)"

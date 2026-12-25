@@ -91,3 +91,65 @@ fn fields_and_the_field_list_survive_dwg_and_dxf() {
         assert_eq!(group(&back, &dict, 360), std::slice::from_ref(&text2), "{how}: the dictionary names the field");
     }
 }
+
+/// The DWG of `d` in `version`, read back.
+fn dwg_in(d: &Drawing, version: draftcraft_io::Version) -> Drawing {
+    let opts = draftcraft_io::SaveOptions { version: Some(version), binary: false };
+    let bytes = draftcraft_io::write_with(d, "x.dwg", &opts).unwrap();
+    draftcraft_io::read(&bytes, "x.dwg").unwrap()
+}
+
+/// The values of the groups `codes` of a field, in order.
+fn some(groups: &[(i32, String)], codes: &[i32]) -> Vec<(i32, String)> {
+    groups.iter().filter(|(c, _)| codes.contains(c)).cloned().collect()
+}
+
+/// A drawing of 2018 saved as a DWG of 2004 or 2000, which have no value flags: the MTEXT's field,
+/// whose value has no data (flags 3), gets the empty data of its type, so that its value text and
+/// what follows read back in their place.
+#[test]
+fn fields_of_2018_survive_a_dwg_of_2004_and_2000() {
+    // A value text the misread would take apart.
+    let dxf = DXF.replace("304\nACVALUE_END\n301\n\n98\n0\n", "304\nACVALUE_END\n301\nSHEET Model\n98\n11\n");
+    let d = draftcraft_io::read(dxf.as_bytes(), "f.dxf").unwrap();
+    let d = dwg_in(&d, draftcraft_io::Version::R2018);
+    let [(_, text_groups), (_, var_groups)] = fields(&d);
+    let kept = [1, 2, 6, 140, 301, 98];
+    assert!(text_groups.contains(&(301, "SHEET MODEL".to_string())), "{text_groups:?}");
+    for version in [draftcraft_io::Version::R2004, draftcraft_io::Version::R2000] {
+        let back = dwg_in(&d, version);
+        let [(text2, text_groups2), (var2, var_groups2)] = fields(&back);
+        assert_eq!(some(&text_groups2, &kept), some(&text_groups, &kept), "{version:?}: the MTEXT's field");
+        assert_eq!(some(&var_groups2, &kept), some(&var_groups, &kept), "{version:?}: the field it holds");
+        assert_eq!(group(&back, &text2, 360), std::slice::from_ref(&var2), "{version:?}: the field holds the other");
+        // And back to 2018, as it was.
+        let again = dwg_in(&back, draftcraft_io::Version::R2018);
+        let [(_, text_groups3), _] = fields(&again);
+        assert_eq!(some(&text_groups3, &kept), some(&text_groups, &kept), "{version:?} and back");
+    }
+}
+
+/// A field the DWG writer cannot write (a value of a type it has no data for) is left out of the
+/// DWG, and so is its place in the field list and in the field that holds it: the file names no
+/// object it does not have.
+#[test]
+fn a_field_the_dwg_writer_leaves_out_is_not_named_by_the_list_or_its_holder() {
+    let refused = DXF.replace("7\nACFD_FIELD_VALUE\n93\n4\n90\n4\n1\nModel\n", "7\nACFD_FIELD_VALUE\n93\n4\n90\n16\n");
+    assert_ne!(refused, DXF);
+    let d = draftcraft_io::read(refused.as_bytes(), "f.dxf").unwrap();
+    assert_eq!(objects(&d, "FIELD").len(), 2, "both fields as read");
+    let bytes = draftcraft_io::write(&d, "x.dwg").unwrap();
+    let back = draftcraft_io::read(&bytes, "x.dwg").unwrap();
+    let fields = objects(&back, "FIELD");
+    assert_eq!(fields.len(), 1, "the field written: {fields:?}");
+    let (text, groups) = &fields[0];
+    assert!(groups.contains(&(1, "_TEXT".to_string())), "{groups:?}");
+    assert_eq!(group(&back, text, 360), Vec::<String>::new(), "the field holds no field the file does not have");
+    assert_eq!(group(&back, text, 90).first().map(String::as_str), Some("0"), "{groups:?}");
+    let list = objects(&back, "FIELDLIST");
+    assert_eq!(list.len(), 1, "the field list");
+    let o = back.foreign.objects.iter().find(|o| o.kind == "FIELDLIST").unwrap();
+    let listed: Vec<String> = o.tags.iter().skip_while(|t| t.code != 100).filter(|t| t.code == 330).map(|t| t.value.trim().to_string()).collect();
+    assert_eq!(listed, vec![text.clone()], "the list names the field written alone");
+    assert!(list[0].1.contains(&(90, "1.000000".to_string())), "{:?}", list[0].1);
+}

@@ -23,6 +23,11 @@ fn harness() -> Harness<'static, CadApp> {
     h
 }
 
+fn minimize(h: &mut Harness<'static, CadApp>) {
+    h.get_by_label("Minimize the ribbon").click();
+    h.run_steps(3);
+}
+
 fn click_tab(h: &mut Harness<'static, CadApp>, name: &str) {
     h.get_by_role_and_label(Role::Tab, name).click();
     h.run_steps(3);
@@ -32,14 +37,16 @@ fn click_tab(h: &mut Harness<'static, CadApp>, name: &str) {
 fn a_minimized_ribbon_opens_from_any_tab() {
     let mut h = harness();
     assert_eq!((h.state().ui.ribbon_tab.as_str(), h.state().ui.ribbon_minimized), ("Home", false));
-    // A click on the open tab minimizes the ribbon.
+    // A click on the open tab leaves the ribbon open; the minimize switch collapses it.
     click_tab(&mut h, "Home");
+    assert!(!h.state().ui.ribbon_minimized);
+    minimize(&mut h);
     assert!(h.state().ui.ribbon_minimized);
     // Another tab opens it again, on that tab.
     click_tab(&mut h, "Annotate");
     assert_eq!((h.state().ui.ribbon_tab.as_str(), h.state().ui.ribbon_minimized), ("Annotate", false));
     // Minimized from Annotate, it opens again from Home too.
-    click_tab(&mut h, "Annotate");
+    minimize(&mut h);
     assert!(h.state().ui.ribbon_minimized);
     click_tab(&mut h, "Home");
     assert_eq!((h.state().ui.ribbon_tab.as_str(), h.state().ui.ribbon_minimized), ("Home", false));

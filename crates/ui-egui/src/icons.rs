@@ -25,6 +25,8 @@ pub enum Icon {
     Attach,
     Pdf,
     Share,
+    /// Connect AI (MCP): a speech bubble with a stroke being drawn in it.
+    Agents,
     ZoomWindow,
     Pan,
     Orbit,
@@ -198,6 +200,22 @@ pub enum Icon {
     /// CONFIGIMPORT and CONFIGEXPORT: the portable settings file.
     SettingsImport,
     SettingsExport,
+    // Variants of a drawing or editing tool, each drawn on its own so a toolbar column or a
+    // drop-down tells them apart (the same icon in every workspace).
+    EllipseArc,
+    SplineCv,
+    Helix,
+    Centerline,
+    RevCloudPolygonal,
+    RevCloudFreehand,
+    CopyNested,
+    BreakAtPoint,
+    EditPolyline,
+    EditSpline,
+    // The object snap overrides with no drawing-area marker of their own: FROM, TT and NONE.
+    SnapFrom,
+    SnapTrack,
+    SnapNone,
     // 3D solids (docs/solids.md).
     Box3d,
     Wedge,
@@ -354,6 +372,7 @@ pub fn paint(p: &Painter, rect: Rect, icon: Icon, dim: bool) {
     paint_constraints(&pen, icon, b, a, dim);
     paint_context_tools(&pen, icon, b, a);
     paint_solid_tools(&pen, icon, b, a);
+    paint_variant_tools(&pen, icon, b, a);
 }
 
 /// An isometric box: front-left corner at the bottom `(x, y)`, sides `w` (right) and `d` (left)
@@ -385,6 +404,147 @@ fn iso_cylinder(pen: &Pen<'_>, x: f32, y: f32, rx: f32, h: f32, c: Color32) {
     ellipse(y, 180.0, 360.0);
     pen.poly(&[(x - rx, y - h), (x - rx, y)], false, c);
     pen.poly(&[(x + rx, y - h), (x + rx, y)], false, c);
+}
+
+/// The variants of drawing and editing tools ([`Icon::EllipseArc`] … [`Icon::SnapNone`]).
+fn paint_variant_tools(pen: &Pen<'_>, icon: Icon, b: Color32, a: Color32) {
+    use Icon::*;
+    match icon {
+        EllipseArc => {
+            // The upper part of an ellipse, its ends marked.
+            let pts: Vec<(f32, f32)> = (0..=24)
+                .map(|i| {
+                    let ang = (200.0 + 140.0 * i as f32 / 24.0f32).to_radians();
+                    (12.0 + 9.0 * ang.cos(), 14.0 + 6.0 * ang.sin())
+                })
+                .collect();
+            pen.poly(&pts, false, a);
+            if let (Some(s), Some(e)) = (pts.first(), pts.last()) {
+                pen.dot(s.0, s.1);
+                pen.dot(e.0, e.1);
+            }
+            pen.l(12.0, 14.0, 12.0, 20.0);
+        }
+        SplineCv => {
+            // The control polygon with the curve inside it.
+            let cv = [(3.0, 18.0), (8.0, 4.0), (16.0, 20.0), (21.0, 6.0)];
+            pen.poly(&cv, false, b);
+            let pts: Vec<(f32, f32)> = (0..=24)
+                .map(|i| {
+                    let t = i as f32 / 24.0;
+                    let u = 1.0 - t;
+                    let (b0, b1, b2, b3) = (u * u * u, 3.0 * u * u * t, 3.0 * u * t * t, t * t * t);
+                    (b0 * cv[0].0 + b1 * cv[1].0 + b2 * cv[2].0 + b3 * cv[3].0, b0 * cv[0].1 + b1 * cv[1].1 + b2 * cv[2].1 + b3 * cv[3].1)
+                })
+                .collect();
+            pen.poly(&pts, false, a);
+            for (x, y) in cv {
+                pen.rect(x - 1.3, y - 1.3, 2.6, 2.6, b);
+            }
+        }
+        Helix => {
+            // A coil seen from the side: loops climbing to the right.
+            let pts: Vec<(f32, f32)> = (0..=60)
+                .map(|i| {
+                    let t = i as f32 / 60.0;
+                    let ang = t * 3.0 * std::f32::consts::TAU;
+                    (5.0 + 14.0 * t + 2.5 * ang.cos(), 12.0 + 7.0 * ang.sin())
+                })
+                .collect();
+            pen.poly(&pts, false, a);
+        }
+        Centerline => {
+            // Two parallel edges and the long-short-long centreline between them.
+            pen.l(3.0, 5.0, 21.0, 5.0);
+            pen.l(3.0, 19.0, 21.0, 19.0);
+            pen.la(2.0, 12.0, 9.0, 12.0);
+            pen.la(11.0, 12.0, 13.0, 12.0);
+            pen.la(15.0, 12.0, 22.0, 12.0);
+        }
+        RevCloudPolygonal => {
+            // Scallops along a triangle's sides.
+            let corners = [(12.0f32, 3.0f32), (21.0, 19.0), (3.0, 19.0)];
+            for k in 0..3 {
+                let (p, q) = (corners[k], corners[(k + 1) % 3]);
+                for j in 0..3 {
+                    let (t0, t1) = (j as f32 / 3.0, (j + 1) as f32 / 3.0);
+                    let (x0, y0) = (p.0 + (q.0 - p.0) * t0, p.1 + (q.1 - p.1) * t0);
+                    let (x1, y1) = (p.0 + (q.0 - p.0) * t1, p.1 + (q.1 - p.1) * t1);
+                    let (mx, my) = ((x0 + x1) / 2.0, (y0 + y1) / 2.0);
+                    let r = ((x1 - x0).powi(2) + (y1 - y0).powi(2)).sqrt() / 2.0;
+                    // The bump faces outward: away from the triangle's centre.
+                    let out = (my - 13.7).atan2(mx - 12.0).to_degrees();
+                    pen.arc(mx, my, r, -out - 90.0, -out + 90.0, a);
+                }
+            }
+        }
+        RevCloudFreehand => {
+            // Scallops along a wandering open path, a pen at its end.
+            let centres = [(4.5f32, 16.0f32), (8.5, 13.0), (12.5, 14.5), (16.0, 11.0)];
+            for (x, y) in centres {
+                pen.arc(x, y, 2.4, 0.0, 180.0, a);
+            }
+            pen.l(18.0, 11.0, 21.0, 4.0);
+            pen.l(18.0, 11.0, 20.0, 12.0);
+            pen.l(20.0, 12.0, 23.0, 5.0);
+        }
+        CopyNested => {
+            // A copy taken out of a block's frame.
+            pen.rect(2.5, 2.5, 13.0, 13.0, b);
+            pen.c(9.0, 9.0, 3.5, b);
+            pen.c(16.0, 16.0, 3.5, a);
+            pen.arrow_tip(21.5, 21.5, 1.0, 1.0, a);
+        }
+        BreakAtPoint => {
+            // One line split at a single point.
+            pen.l(3.0, 12.0, 11.5, 12.0);
+            pen.la(12.5, 12.0, 21.0, 12.0);
+            pen.l(12.0, 7.0, 12.0, 17.0);
+            pen.dot(12.0, 12.0);
+        }
+        EditPolyline => {
+            // A polyline with a vertex grip and a pencil.
+            pen.poly(&[(3.0, 20.0), (8.0, 9.0), (14.0, 15.0)], false, a);
+            pen.rect(6.5, 7.5, 3.0, 3.0, b);
+            pen.poly(&[(14.0, 13.0), (20.0, 4.0), (22.0, 5.5), (16.0, 14.5), (13.5, 15.5)], true, b);
+        }
+        EditSpline => {
+            // A spline with a control vertex grip and a pencil.
+            let pts: Vec<(f32, f32)> = (0..=16)
+                .map(|i| {
+                    let t = i as f32 / 16.0;
+                    (3.0 + 11.0 * t, 16.0 - 6.0 * (t * std::f32::consts::PI).sin())
+                })
+                .collect();
+            pen.poly(&pts, false, a);
+            pen.rect(7.0, 7.5, 3.0, 3.0, b);
+            pen.poly(&[(14.0, 13.0), (20.0, 4.0), (22.0, 5.5), (16.0, 14.5), (13.5, 15.5)], true, b);
+        }
+        SnapFrom => {
+            // A base point, then the offset to the point.
+            pen.c(6.0, 18.0, 2.5, b);
+            pen.la(8.0, 16.0, 18.0, 6.0);
+            pen.arrow_tip(19.5, 4.5, 1.0, -1.0, a);
+            pen.dot(6.0, 18.0);
+        }
+        SnapTrack => {
+            // A temporary point and the dotted tracking line from it.
+            pen.l(6.0, 3.0, 6.0, 9.0);
+            pen.l(3.0, 6.0, 9.0, 6.0);
+            let mut x = 6.0;
+            while x < 21.0 {
+                pen.la(x, 6.0 + (x - 6.0) * 0.9, x + 1.2, 6.0 + (x + 1.2 - 6.0) * 0.9);
+                x += 3.0;
+            }
+        }
+        SnapNone => {
+            // A snap marker struck through.
+            pen.rect(6.0, 6.0, 12.0, 12.0, b);
+            pen.c(12.0, 12.0, 9.0, a);
+            pen.la(5.6, 18.4, 18.4, 5.6);
+        }
+        _ => {}
+    }
 }
 
 fn paint_solid_tools(pen: &Pen<'_>, icon: Icon, b: Color32, a: Color32) {
@@ -815,6 +975,13 @@ fn paint_file_view(pen: &Pen<'_>, icon: Icon, b: Color32, a: Color32, dim: bool)
             pen.poly(&[(4.0, 12.0), (20.0, 4.0), (14.0, 20.0), (11.0, 13.0)], true, a);
             pen.l(11.0, 13.0, 20.0, 4.0);
         }
+        Agents => {
+            pen.poly(&[(3.0, 4.0), (21.0, 4.0), (21.0, 16.0), (11.0, 16.0), (6.0, 20.0), (7.0, 16.0), (3.0, 16.0)], true, b);
+            pen.la(7.0, 12.5, 12.0, 8.0);
+            pen.la(12.0, 8.0, 17.0, 11.0);
+            pen.dot(7.0, 12.5);
+            pen.dot(17.0, 11.0);
+        }
         ZoomWindow => {
             pen.rect(3.0, 3.0, 12.0, 12.0, b);
             pen.c(14.0, 14.0, 4.5, a);
@@ -1153,9 +1320,16 @@ fn paint_edit_tools(pen: &Pen<'_>, icon: Icon, b: Color32, a: Color32, _dim: boo
         Stretch => {
             pen.poly(&[(3.0, 18.0), (3.0, 8.0), (10.0, 8.0)], false, b);
             pen.poly(&[(10.0, 8.0), (20.0, 8.0), (20.0, 18.0), (3.0, 18.0)], false, a);
+            // The crossing window round the stretched end (dashed), and the way it moves.
             for x in [12.0, 15.0, 18.0, 21.0] {
                 pen.l(x, 5.0, x + 1.5, 5.0);
+                pen.l(x, 21.0, x + 1.5, 21.0);
             }
+            for y in [8.0, 12.0, 16.0] {
+                pen.l(12.0, y, 12.0, y + 1.5);
+            }
+            pen.la(14.0, 13.0, 19.0, 13.0);
+            pen.arrow_tip(21.0, 13.0, 1.0, 0.0, a);
         }
         ArrayRect => {
             for i in 0..3 {

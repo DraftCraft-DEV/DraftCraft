@@ -50,6 +50,9 @@ pub(super) struct Blocks {
     /// flag in place of a reference.
     pub model: u64,
     pub paper: u64,
+    /// Each paper-space layout's UCS as read (layout name, origin, X axis, Y axis, named UCS
+    /// record), applied once the UCS table is read ([`apply_layout_ucss`]).
+    pub layout_ucss: Vec<(String, [f64; 3], [f64; 3], [f64; 3], u64)>,
     /// The handles of the objects this category read.
     pub read: HashSet<u64>,
 }
@@ -71,6 +74,9 @@ struct Header {
 }
 
 struct LayoutRead {
+    /// The layout's current UCS as the file has it: origin, X and Y axes, and the named UCS record
+    /// it refers to (0: none). Resolved once the UCS table is read.
+    ucs: ([f64; 3], [f64; 3], [f64; 3], u64),
     layout: Layout,
     block: u64,
 }
@@ -212,15 +218,15 @@ fn layout(r: &mut ObjectReader, apps: &HashMap<u64, String>) -> DwgResult<Layout
     let name = r.text()?;
     let tab_order = r.bl()?;
     let _flags = r.bs()?;
-    let _ucs_origin = r.bd3()?;
+    let ucs_origin = r.bd3()?;
     let [x0, y0] = r.rd2()?;
     let [x1, y1] = r.rd2()?;
     let own = [Tag::f(10, x0), Tag::f(20, y0), Tag::f(11, x1), Tag::f(21, y1)];
-    // The rest of the fields (insertion base, UCS, extents, viewports) are nothing the drawing
+    // The rest of the fields (insertion base, extents, viewports) are nothing the drawing
     // keeps per layout; the references follow.
     let _insbase = r.bd3()?;
-    let _ucs_x = r.bd3()?;
-    let _ucs_y = r.bd3()?;
+    let ucs_x = r.bd3()?;
+    let ucs_y = r.bd3()?;
     let _elevation = r.bd()?;
     let _ortho = r.bs()?;
     let _extmin = r.bd3()?;
@@ -246,13 +252,22 @@ fn layout(r: &mut ObjectReader, apps: &HashMap<u64, String>) -> DwgResult<Layout
         let _visual_style = r.reference()?;
     }
     let block = r.reference()?;
+    // After the block record: the last active viewport, the base UCS and the named UCS
+    // (specification, LAYOUT). Read leniently: a layout whose object ends early keeps its page
+    // and view, and stays in an unnamed UCS.
+    let mut trailing = || -> DwgResult<u64> {
+        let _last_viewport = r.reference()?;
+        let _base_ucs = r.reference()?;
+        r.reference()
+    };
+    let named_ucs = trailing().unwrap_or(0);
     let layout = Layout {
         page: crate::dxf_read::page_setup_of(&plot),
         limits: crate::dxf_read::layout_limits_of(&own),
         view,
         ..Layout::new(&name, tab_order)
     };
-    Ok(LayoutRead { layout, block })
+    Ok(LayoutRead { layout, block, ucs: (ucs_origin, ucs_x, ucs_y, named_ucs) })
 }
 
 /// Read the block table and the layouts into `d`.
@@ -323,6 +338,8 @@ pub(super) fn read(file: &DwgFile, objects: &[ObjectRef], tables: &Tables, d: &m
             continue;
         }
         layout_of_block.insert(l.block, l.layout.name.clone());
+        let (o, x, y, named) = l.ucs;
+        out.layout_ucss.push((l.layout.name.clone(), o, x, y, named));
         d.layouts.push(l.layout);
     }
     let paper_space = control_paper
@@ -431,4 +448,17 @@ fn sort_entries(r: &mut ObjectReader) -> DwgResult<(u64, HashMap<draftcraft_doc:
         order.insert(draftcraft_doc::Handle(r.reference()?), k);
     }
     Ok((record, order))
+}
+
+/// The layouts' UCSs read with them, now that the UCS table names their records: by the rule the
+/// DXF reader applies ([`crate::dxf_ext::layout_ucs`]).
+pub(super) fn apply_layout_ucss(d: &mut Drawing, layout_ucss: &[(String, [f64; 3], [f64; 3], [f64; 3], u64)], ucs_names: &HashMap<u64, String>) {
+    let v = |p: [f64; 3]| draftcraft_geom::Vec3::new(p[0], p[1], p[2]);
+    for (name, o, x, y, named) in layout_ucss {
+        let record = (*named != 0).then(|| ucs_names.get(named)).flatten().map(String::as_str);
+        let Some(ucs) = crate::dxf_ext::layout_ucs(&d.ucss, v(*o), v(*x), v(*y), record) else { continue };
+        if let Some(l) = d.layouts.iter_mut().find(|l| l.name == *name) {
+            l.ucs = Some(ucs);
+        }
+    }
 }

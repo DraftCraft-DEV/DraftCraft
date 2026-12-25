@@ -99,21 +99,46 @@ fn arg_end(chars: &[char], from: usize) -> usize {
 impl Formatted {
     /// Parse MTEXT contents. Never fails: what isn't understood is kept as atoms or dropped.
     pub fn from_contents(contents: &str) -> Formatted {
+        Self::parse(contents).0
+    }
+
+    /// Whether the editor holds all of `contents` (MTEXT contents): past [`MAX_CHARS`]
+    /// characters, [`MAX_PARAS`] paragraphs, [`MAX_ATOMS`] kept codes or 64 nested groups the
+    /// rest would be dropped, and saving would lose it. (After storytold/cadcraft@1e02e6f2,
+    /// MIT OR Apache-2.0.)
+    pub fn fits(contents: &str) -> bool {
+        Self::parse(contents).1
+    }
+
+    /// [`Self::fits`] for plain text (one line of TEXT, an attribute definition's value, a
+    /// dimension's text), which the editor holds character for character.
+    pub fn fits_plain(text: &str) -> bool {
+        Formatted::default().set_text(text, &CharFmt::default())
+    }
+
+    /// The parse, and whether it took in all of `contents` (what [`Self::fits`] tells).
+    fn parse(contents: &str) -> (Formatted, bool) {
         let mut f = Formatted::default();
         let chars: Vec<char> = contents.chars().collect();
         let mut stack: Vec<CharFmt> = Vec::new();
         let mut cur = CharFmt::default();
         let mut props = ParaProps::default();
         f.paras = vec![props.clone()];
+        // Cleared when a character, a paragraph, a kept code or a nesting level doesn't fit.
+        let mut whole = true;
         let mut i = 0;
         while let Some(&c) = chars.get(i) {
             if f.fmt.len() >= MAX_CHARS {
+                // Braces after the last character the editor holds add no text.
+                whole &= chars.get(i..).unwrap_or_default().iter().all(|c| matches!(c, '{' | '}' | '\r'));
                 break;
             }
             match c {
                 '{' => {
                     if stack.len() < 64 {
                         stack.push(cur.clone());
+                    } else {
+                        whole = false;
                     }
                     i += 1;
                 }
@@ -128,6 +153,8 @@ impl Formatted {
                     if f.paras.len() < MAX_PARAS {
                         f.push_char('\n', &cur);
                         f.paras.push(props.clone());
+                    } else {
+                        whole = false;
                     }
                     i += 1;
                 }
@@ -177,6 +204,8 @@ impl Formatted {
                                 code.extend(chars.get(i..=end.min(chars.len().saturating_sub(1))).unwrap_or_default().iter());
                                 i = end + 1;
                             }
+                            // A paragraph past the last one kept, or a code past the last atom.
+                            whole &= k != 'P' && f.atoms.len() < MAX_ATOMS;
                             f.push_atom(code, &cur);
                         }
                     }
@@ -187,7 +216,7 @@ impl Formatted {
                 }
             }
         }
-        f
+        (f, whole)
     }
 
     fn push_char(&mut self, c: char, fmt: &CharFmt) {
@@ -562,5 +591,31 @@ mod tests {
         let _ = f.paragraph_of(usize::MAX);
         let _ = f.fmt_at(usize::MAX);
         let _ = Formatted::from_contents(&"{".repeat(100_000));
+    }
+
+    /// Text the editor would cut short is told apart, so TEXTEDIT can ask for it at the command
+    /// line instead of saving what the editor kept of it.
+    #[test]
+    fn fits_tells_text_the_editor_would_cut_short() {
+        let longest = "x".repeat(MAX_CHARS);
+        let closed = format!("{{\\L{longest}}}");
+        let whole: [&str; 6] = ["", "plain", "{\\fArial|b1;bold}\\Pnext", "\\S1/2;", &longest, &closed];
+        for text in whole {
+            assert!(Formatted::fits(text), "{}", text.len());
+        }
+        let (longer, more) = ("x".repeat(MAX_CHARS + 1), format!("{closed}y"));
+        let paras = "a\\P".repeat(MAX_PARAS);
+        let lines = paras.replace("\\P", "\n");
+        let atoms = "\\S1/2;".repeat(MAX_ATOMS + 1);
+        let nested = format!("{}x{}", "{".repeat(65), "}".repeat(65));
+        let cut: [&str; 6] = [&longer, &more, &paras, &lines, &atoms, &nested];
+        for text in cut {
+            assert!(!Formatted::fits(text), "{}", text.len());
+        }
+        // Plain text (TEXT, a dimension's text) is held character for character.
+        assert!(Formatted::fits_plain("\\P{<>}"));
+        assert!(Formatted::fits_plain(&"x".repeat(MAX_CHARS)));
+        assert!(!Formatted::fits_plain(&"x".repeat(MAX_CHARS + 1)));
+        assert!(!Formatted::fits_plain(&"\n".repeat(MAX_PARAS)));
     }
 }

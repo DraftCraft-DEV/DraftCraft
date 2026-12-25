@@ -94,6 +94,50 @@ pub(crate) fn named_ucs<'a>(
 pub(crate) fn usable_axes(x: draftcraft_geom::Vec3, y: draftcraft_geom::Vec3) -> bool {
     x.is_finite() && y.is_finite() && x.len() > 1e-12 && y.len() > 1e-12 && x.cross(y).len() > 1e-9 * x.len() * y.len()
 }
+
+/// A layout's current UCS as a file gives it (origin, X and Y axes, and the name of the UCS record
+/// it refers to, if any), by the rule DXF and DWG reading share: unusable axes, or the World UCS
+/// with no name, leave the layout in the World UCS (`None`); the name is kept only while the frame
+/// is still that record's, so a valid frame with a stale reference is kept unnamed.
+pub(crate) fn layout_ucs(
+    ucss: &[draftcraft_doc::Ucs],
+    origin: draftcraft_geom::Vec3,
+    x: draftcraft_geom::Vec3,
+    y: draftcraft_geom::Vec3,
+    named: Option<&str>,
+) -> Option<draftcraft_doc::Ucs> {
+    use draftcraft_geom::Vec3;
+    if !(origin.is_finite() && usable_axes(x, y)) {
+        return None;
+    }
+    let name = named.and_then(|n| named_ucs(ucss, n, origin, x, y)).map(|u| u.name.clone()).unwrap_or_default();
+    let world = origin.len() <= 1e-12 && (x - Vec3::new(1.0, 0.0, 0.0)).len() <= 1e-12 && (y - Vec3::new(0.0, 1.0, 0.0)).len() <= 1e-12;
+    if world && name.is_empty() {
+        return None;
+    }
+    Some(draftcraft_doc::Ucs { name, origin, x_axis: x, y_axis: y })
+}
+
+/// The active layout's UCS from the header ($PUCSORG, $PUCSXDIR, $PUCSYDIR, $PUCSNAME), by the rule
+/// DXF and DWG reading share. AutoCAD keeps the current layout's UCS in the header and writes it to
+/// the layout's own record only when another layout becomes current, so where the two differ the
+/// header is the newer: files saved by AutoCAD carry a LAYOUT record still in the World UCS beside
+/// a header UCS set since, and the other way round. The other layouts keep their records' UCS. A
+/// header without a usable paper space UCS (older files) leaves the layout's record as read.
+pub(crate) fn apply_header_paper_ucs(d: &mut draftcraft_doc::Drawing) {
+    let h = &d.header;
+    let (Some(origin), Some(x), Some(y)) = (h.point("PUCSORG"), h.point("PUCSXDIR"), h.point("PUCSYDIR")) else { return };
+    if !(origin.is_finite() && usable_axes(x, y)) {
+        return;
+    }
+    let name = h.str("PUCSNAME", "");
+    let ucs = layout_ucs(&d.ucss, origin, x, y, Some(name.as_str()));
+    let Some(active) = d.paper_space_layouts().first().map(|l| l.name.clone()) else { return };
+    if let Some(l) = d.layouts.iter_mut().find(|l| l.name == active) {
+        l.ucs = ucs;
+    }
+}
+
 /// Most plot style tables and plot style names read from a file.
 pub(crate) const MAX_PLOT_STYLE_TABLES: usize = 1000;
 pub(crate) const MAX_PLOT_STYLE_NAMES: usize = 100_000;

@@ -394,3 +394,59 @@ fn the_headers_dimension_linetypes_survive_dxf_and_dwg() {
     assert!(name("DIMLTYPE").eq_ignore_ascii_case("ByBlock"), "DWG: {:?}", name("DIMLTYPE"));
     assert!(name("DIMLTEX1").eq_ignore_ascii_case("Continuous"), "DWG: {:?}", name("DIMLTEX1"));
 }
+
+/// A header text style or arrowhead the drawing has no style or block for (left behind by a
+/// rename or a deletion) isn't saved as an override: the current style's own is written, so
+/// AutoCAD doesn't fall back to Standard text and DraftCraft doesn't read back an override to a
+/// style that isn't there. Built-in arrowheads and styles the drawing has stay overrides.
+#[test]
+fn header_dimension_names_the_drawing_lacks_are_not_saved_as_overrides() {
+    let mut d = linear(0.0);
+    d.text_styles.push(draftcraft_doc::TextStyle { name: "Notes".into(), ..Default::default() });
+    let own = d.dim_style("S25").map(|s| s.text_style.clone()).unwrap();
+    let var = |text: &str, name: &str| {
+        let t = tags(text);
+        t.windows(2).find(|w| w[0] == (9, name.to_string())).map(|w| w[1].1.clone())
+    };
+    d.header.set_str("DIMTXSTY", "Gone");
+    d.header.set_str("DIMBLK", "_DOT");
+    d.header.set_str("DIMBLK1", "NO SUCH BLOCK");
+    d.header.set_str("DIMLDRBLK", "Missing");
+    let dxf = write_dxf(&d);
+    assert_eq!(var(&dxf, "$DIMTXSTY"), Some(own.clone()), "the style's own text style");
+    assert_eq!(var(&dxf, "$DIMBLK").as_deref(), Some("_DOT"), "a built-in arrowhead stays an override");
+    assert!(var(&dxf, "$DIMBLK1").is_none_or(|v| v.is_empty()), "{:?}", var(&dxf, "$DIMBLK1"));
+    assert!(var(&dxf, "$DIMLDRBLK").is_none_or(|v| v.is_empty()), "{:?}", var(&dxf, "$DIMLDRBLK"));
+    let back = read_dxf(dxf.as_bytes()).unwrap();
+    assert!(!back.dim_overrides().contains_key("textStyle"), "{:?}", back.dim_overrides());
+    assert!(!back.dim_overrides().contains_key("arrowBlock1"), "{:?}", back.dim_overrides());
+    assert!(dwg_roundtrip(&d).header.str("DIMTXSTY", "").eq_ignore_ascii_case(&own), "DWG");
+    // A text style the drawing has is an override, saved as it is.
+    d.header.set_str("DIMTXSTY", "notes");
+    assert_eq!(var(&write_dxf(&d), "$DIMTXSTY").as_deref(), Some("notes"));
+}
+
+/// `$DIMSAH` (separate arrowheads) follows the current style, as its DIMSTYLE record's 173 does:
+/// kept as read, AutoCAD ignored the style's DIMBLK1/DIMBLK2, or used them when it had none.
+#[test]
+fn the_headers_separate_arrowheads_follow_the_current_style() {
+    let mut d = linear(0.0);
+    let var = |text: &str| {
+        let t = tags(text);
+        t.windows(2).find(|w| w[0] == (9, "$DIMSAH".to_string())).map(|w| w[1].1.clone())
+    };
+    d.header.set_i64("DIMSAH", 1);
+    assert_eq!(var(&write_dxf(&d)).as_deref(), Some("0"), "a style without separate arrowheads");
+    d.header.set_i64("DIMSAH", 0);
+    if let Some(s) = d.dim_styles.iter_mut().find(|s| s.name == "S25") {
+        s.arrow_block1 = "_DOT".into();
+    }
+    assert_eq!(var(&write_dxf(&d)).as_deref(), Some("1"), "a style with them");
+    assert_eq!(dwg_roundtrip(&d).header.i64("DIMSAH", -1), 1, "DWG");
+    // A header override of DIMBLK2 sets it too.
+    if let Some(s) = d.dim_styles.iter_mut().find(|s| s.name == "S25") {
+        s.arrow_block1.clear();
+    }
+    d.header.set_str("DIMBLK2", "_OPEN");
+    assert_eq!(var(&write_dxf(&d)).as_deref(), Some("1"), "an override");
+}

@@ -4,8 +4,10 @@ name: Web sync
 # every push to main is merged into web, then web-deploy.yml publishes it. The web branch only
 # adds files of its own (the viewer in apps/draftcraft-web/src/viewer, phone.rs, viewer.html,
 # vercel.json, web-deploy.yml) and a few lines in apps/draftcraft-web, so the merge normally
-# needs no hand. When it does, the run fails and an issue says which files conflict; merge main
-# into web by hand and push.
+# needs no hand. A file both branches have but each with its own content (web-deploy.yml: on main
+# it is the GitHub Pages deploy of WithShalom Studios' fork, on web the Vercel deploy) keeps web's
+# version when the merge conflicts in it. Any other conflict fails the run and an issue says which
+# files conflict; merge main into web by hand and push.
 on:
   push:
     branches: [main]
@@ -25,7 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           ref: web
           fetch-depth: 0
@@ -36,13 +38,29 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch origin main
+          # The web branch's own version of these files wins a conflict.
+          web_own=".github/workflows/web-deploy.yml"
           if git merge --no-edit -m "Merge main into web" origin/main; then
             echo "Merged main into web." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          others=""
+          for f in $(git diff --name-only --diff-filter=U); do
+            if [[ " $web_own " == *" $f "* ]] && git cat-file -e "HEAD:$f" 2>/dev/null; then
+              git checkout --ours -- "$f"
+              git add -- "$f"
+              echo "Kept web's own $f." >> "$GITHUB_STEP_SUMMARY"
+            else
+              others="$others $f"
+            fi
+          done
+          if [ -z "$others" ]; then
+            git commit --no-edit
+            echo "Merged main into web." >> "$GITHUB_STEP_SUMMARY"
           else
-            conflicts=$(git diff --name-only --diff-filter=U | tr '\n' ' ')
             git merge --abort
-            echo "conflicts=$conflicts" >> "$GITHUB_OUTPUT"
-            echo "::error::Merging main into web conflicts in: $conflicts"
+            echo "conflicts=$others" >> "$GITHUB_OUTPUT"
+            echo "::error::Merging main into web conflicts in:$others"
             exit 1
           fi
 

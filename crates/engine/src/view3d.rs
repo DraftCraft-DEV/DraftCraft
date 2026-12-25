@@ -429,11 +429,24 @@ impl View3d {
     }
 }
 
+/// Whether a plane with this normal stands at an angle to the XY plane, so that what is drawn on
+/// it (a block reference, a dimension) is kept in the plane's own coordinates and stands there in
+/// 3D. A level plane is not tilted, nor one that is no direction. Neither is an upside-down one:
+/// the DXF and DWG readers take a block reference whose normal is within 1e-3 of -Z (its x and y
+/// at most 1e-3 of its z) as mirrored, and turn it into the geometry it draws (the mirrored
+/// point, a negative X scale) while keeping the normal as read, so this follows the same rule.
+pub fn tilted(normal: Vec3) -> bool {
+    let n = normal.normalized();
+    let side = n.x.hypot(n.y);
+    n.is_finite() && side > 1e-9 && !(n.z < 0.0 && side <= 1e-3 * n.z.abs())
+}
+
 /// Every point that bounds the drawing's model space: a solid's mesh corners, and the corners
-/// of every other object's extents (on the XY plane).
+/// of every other object's extents (on its plane). Hidden objects and frozen layers don't count, as
+/// in the plan view's extents.
 fn each_model_point(d: &Drawing, f: &mut impl FnMut(Vec3)) {
     let Some(st) = d.space(&Space::Model) else { return };
-    for e in st.iter() {
+    for e in st.iter().filter(|e| d.in_extents(e)) {
         each_point(d, e, f);
     }
 }
@@ -453,9 +466,21 @@ fn each_point(d: &Drawing, e: &draftcraft_doc::Entity, f: &mut impl FnMut(Vec3))
                 Placement::Lifted(z) => z,
                 Placement::Flat => 0.0,
             };
+            // A dimension or a block reference on a tilted plane has its extents in that
+            // plane's coordinates, and stands there.
+            let n = e.common.extrusion.normalized();
+            let stands = tilted(n);
+            let height = match &e.kind {
+                EntityKind::Dimension(dim) if stands => Some(dim.defpt.dot(n)),
+                EntityKind::Insert(ins) if stands => Some(ins.insert.z),
+                _ => None,
+            };
             let b = draftcraft_doc::extent_bounds(d, e);
             if b.min.is_finite() && b.max.is_finite() && b.min.x <= b.max.x {
-                b.corners().iter().for_each(|c| f(c.to3(z)));
+                match height {
+                    Some(up) => b.corners().iter().for_each(|c| f(Mat4::ocs(n).apply(c.to3(up)))),
+                    None => b.corners().iter().for_each(|c| f(c.to3(z))),
+                }
             }
         }
     }

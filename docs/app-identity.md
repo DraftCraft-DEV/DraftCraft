@@ -66,6 +66,19 @@ Do this in the same change that renames it, not later:
 
 Never change an installed app's UpgradeCode afterwards: that is what lets a new version replace an old one.
 
+## When an app's maker changes
+
+The app keeps its UpgradeCode and component GUIDs, so the new version still replaces the old one. Names that
+carried the maker change, and whatever the old version left under them is read once, never overwritten:
+
+| Before | Now | What carries over |
+| --- | --- | --- |
+| bundle id and Linux app id `dev.skryx.draftcraft` | `dev.draftcraft.draftcraft` | The window state and preferences (eframe's storage folder named after the app id, e.g. `%APPDATA%\dev.skryx.draftcraft`) are moved to the new folder at the first start, unless it exists (`adopt_old_folders` in `apps/draftcraft/src/main.rs`; RustDraft's `dev.skryx.rustdraft` is the fallback). The macOS updater replaces a `DraftCraft.app` with either bundle id (`OLD_BUNDLE_IDS` in `crates/ui-egui/src/self_update.rs`). |
+| registry key `Software\Skryx Dev\DraftCraft` | `Software\DraftCraft Engineering Ventures\DraftCraft` | The installer reads the desktop-shortcut choice from the new key, else from the old one (`CraftLoadOldOption1*` in `draftcraft.wxs`). Both keys stay in `windowsRegistryKeys`. |
+
+The old bundle id is not in `macBundleIds`, because no packaging file uses it any more (the guard requires
+every listed value to be used); no other app may take it.
+
 ## What the guard cannot show
 
 - Whether Windows Installer, macOS or a Linux package manager accepts the pair at run time. The guard compares

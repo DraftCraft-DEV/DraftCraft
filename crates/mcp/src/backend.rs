@@ -105,7 +105,7 @@ impl Remote {
         Err(std::io::Error::new(
             std::io::ErrorKind::TimedOut,
             format!(
-                "DraftCraft was opened but its control port {} did not answer; if it was already open without the port, quit it and try again",
+                "DraftCraft was opened but did not answer at {}; if it was already open, turn on Tools > Connect AI (MCP) in it, or quit it and try again",
                 self.addr
             ),
         ))
@@ -173,20 +173,77 @@ fn not_open(addr: &str, e: std::io::Error) -> std::io::Error {
     std::io::Error::new(
         e.kind(),
         format!(
-            "DraftCraft is not answering at {addr} ({e}). Open DraftCraft with its control port (`--control PORT` or DRAFTCRAFT_CONTROL_PORT), then try again"
+            "DraftCraft is not answering at {addr} ({e}). Open DraftCraft and turn on Tools > Connect AI (MCP), or start it with `--control PORT`, then try again"
         ),
     )
 }
 
-/// Open the app with the control port of `addr` (macOS: `open -a DraftCraft`).
+/// Open the app with the control port of `addr`: the DraftCraft this command-line tool ships with
+/// (the macOS bundle it is in, the program beside it, the AppImage it runs from), else the one
+/// installed.
 fn launch_app(addr: &str) -> std::io::Result<()> {
     let port = addr.rsplit(':').next().filter(|p| p.parse::<u16>().is_ok()).ok_or_else(|| std::io::Error::other(format!("no port in {addr}")))?;
+    let exe = std::env::current_exe().ok();
+    let appimage = std::env::var_os("APPIMAGE").filter(|v| !v.is_empty()).map(std::path::PathBuf::from);
+    let mut cmd = match app_to_launch(exe.as_deref(), appimage.as_deref()) {
+        Launch::Bundle(app) => {
+            let mut c = std::process::Command::new("open");
+            c.arg("-a").arg(app);
+            c.args(["--args", "--control", port]);
+            c
+        }
+        Launch::Program(program) => {
+            let mut c = std::process::Command::new(program);
+            c.args(["--control", port]);
+            c
+        }
+        Launch::Installed if cfg!(target_os = "macos") => {
+            let mut c = std::process::Command::new("open");
+            c.args(["-a", "DraftCraft", "--args", "--control", port]);
+            c
+        }
+        Launch::Installed => {
+            let mut c = std::process::Command::new(if cfg!(windows) { "draftcraft.exe" } else { "draftcraft" });
+            c.args(["--control", port]);
+            c
+        }
+    };
+    cmd.stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null());
     if cfg!(target_os = "macos") {
-        let ok = std::process::Command::new("open").args(["-a", "DraftCraft", "--args", "--control", port]).status()?.success();
-        if ok { Ok(()) } else { Err(std::io::Error::other("could not open DraftCraft (is it in Applications?)")) }
-    } else {
-        Err(std::io::Error::other(format!("DraftCraft is not running; start it with `draftcraft --control {port}`")))
+        // `open` returns once the app is asked to open.
+        let ok = cmd.status()?.success();
+        return if ok { Ok(()) } else { Err(std::io::Error::other("could not open DraftCraft (is it in Applications?)")) };
     }
+    // The app keeps running after this tool ends.
+    cmd.spawn()
+        .map(drop)
+        .map_err(|e| std::io::Error::other(format!("could not open DraftCraft ({e}); start it and turn on Tools > Connect AI (MCP)")))
+}
+
+/// Which DraftCraft [`launch_app`] opens.
+#[derive(Debug, PartialEq)]
+enum Launch {
+    /// A macOS app bundle, opened with `open -a`.
+    Bundle(std::path::PathBuf),
+    /// A program to run.
+    Program(std::path::PathBuf),
+    /// The installed app, by name.
+    Installed,
+}
+
+/// The DraftCraft that ships with the command-line tool at `exe` (run from the AppImage `appimage`).
+fn app_to_launch(exe: Option<&std::path::Path>, appimage: Option<&std::path::Path>) -> Launch {
+    if let Some(image) = appimage {
+        return Launch::Program(image.to_path_buf());
+    }
+    let Some(dir) = exe.and_then(std::path::Path::parent) else { return Launch::Installed };
+    if cfg!(target_os = "macos") {
+        // …/DraftCraft.app/Contents/MacOS/draftcraft-cli
+        let bundle = dir.parent().and_then(std::path::Path::parent).filter(|b| b.extension().is_some_and(|e| e == "app"));
+        return bundle.map_or(Launch::Installed, |b| Launch::Bundle(b.to_path_buf()));
+    }
+    let app = dir.join(if cfg!(windows) { "draftcraft.exe" } else { "draftcraft" });
+    if app.is_file() { Launch::Program(app) } else { Launch::Installed }
 }
 
 /// Methods that only read state, so resending them after a lost reply cannot change the drawing twice.
@@ -460,6 +517,27 @@ impl Backend for Headless {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn launch_opens_the_draftcraft_the_tool_ships_with() {
+        assert_eq!(app_to_launch(None, None), Launch::Installed);
+        let image = std::path::Path::new("/home/u/DraftCraft.AppImage");
+        assert_eq!(app_to_launch(Some(std::path::Path::new("/tmp/.mount/usr/bin/draftcraft-cli")), Some(image)), Launch::Program(image.into()));
+        if cfg!(target_os = "macos") {
+            let cli = std::path::Path::new("/Applications/DraftCraft.app/Contents/MacOS/draftcraft-cli");
+            assert_eq!(app_to_launch(Some(cli), None), Launch::Bundle("/Applications/DraftCraft.app".into()));
+            assert_eq!(app_to_launch(Some(std::path::Path::new("/usr/local/bin/draftcraft-cli")), None), Launch::Installed);
+        } else {
+            let dir = std::env::temp_dir().join(format!("draftcraft-launch-{}", std::process::id()));
+            let _ = std::fs::create_dir_all(&dir);
+            let cli = dir.join("draftcraft-cli");
+            assert_eq!(app_to_launch(Some(&cli), None), Launch::Installed);
+            let app = dir.join(if cfg!(windows) { "draftcraft.exe" } else { "draftcraft" });
+            std::fs::write(&app, b"").unwrap();
+            assert_eq!(app_to_launch(Some(&cli), None), Launch::Program(app));
+            let _ = std::fs::remove_dir_all(&dir);
+        }
+    }
     use super::*;
     use std::net::TcpListener;
     use std::sync::Arc;

@@ -38,7 +38,7 @@ pub fn shown(app: &CadApp) -> bool {
 
 /// The workspace shows the ribbon, so Hatch Creation is a contextual tab rather than a window.
 pub fn has_ribbon(app: &CadApp) -> bool {
-    app.ui.show_toolbar
+    app.ui.show_toolbar && crate::workspaces::shows_ribbon(app)
 }
 
 /// The floating Hatch Creation window: only when the command is running and there is no ribbon.

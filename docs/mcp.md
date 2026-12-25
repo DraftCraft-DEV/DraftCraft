@@ -4,6 +4,24 @@ DraftCraft speaks the [Model Context Protocol](https://modelcontextprotocol.io) 
 
 ## Start it
 
+The easy way: in DraftCraft, **Tools ▸ Connect AI (MCP)** (also **Add-ins ▸ Connect AI**).
+
+- **Allow AI apps to connect** opens the app's control channel on `127.0.0.1:7979`, now and at every
+  start, with no command-line option. Turned off, the app refuses every request with a message saying
+  where to turn it on.
+- **Claude Desktop**, **Cursor** and **Codex (ChatGPT)** add DraftCraft to that app's MCP settings
+  (`claude_desktop_config.json`, `~/.cursor/mcp.json`, `~/.codex/config.toml`), keeping everything else
+  in the file and a copy of it beside it (`*.draftcraft-backup`); a file DraftCraft can't read is left
+  alone. Restart the AI app afterwards.
+- **Copy Claude Code command** copies `claude mcp add --scope user draftcraft -- … mcp --connect
+  127.0.0.1:7979 --launch`; **Copy MCP settings** copies the `mcpServers` JSON for any other client.
+
+Every setting runs the `draftcraft-cli` that ships with the app (inside the macOS bundle, beside the
+Windows program, the AppImage itself on Linux) with `--launch`, so the AI app opens DraftCraft when it
+isn't running.
+
+By hand:
+
 ```sh
 # Headless: an in-process drawing session, no window.
 draftcraft-cli mcp
@@ -15,8 +33,9 @@ draftcraft-cli mcp --connect 127.0.0.1:7979
 
 An MCP client usually starts its servers when it starts, often before the app is open. With
 `--lazy` the bridge starts anyway and reaches the app at the first tool call; until the app answers,
-each call fails with a message saying how to open it. `--launch` also opens DraftCraft (macOS) with
-that control port at a call that finds nothing, and waits for it:
+each call fails with a message saying how to open it. `--launch` also opens DraftCraft with that
+control port at a call that finds nothing, and waits for it: the app the CLI ships with (its macOS
+bundle, the program beside it, its AppImage), else the installed one:
 
 ```json
 { "mcpServers": { "draftcraft": { "command": "draftcraft-cli", "args": ["mcp", "--connect", "127.0.0.1:7979", "--launch"] } } }

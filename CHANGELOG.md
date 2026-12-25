@@ -11,6 +11,130 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+### Improved
+- Extra data that add-ons and other programs store on an object (XRECORDs) now goes with the object when it is copied, mirrored, arrayed, exploded or pasted, and is saved in DXF and DWG.
+- A steel part opened from an NC1 file keeps its part data, also when saved as DWG or DXF, and Save As offers NC1 to write the part back as it was read.
+
+## 3.4.2
+
+### New
+- The Text Style dialog (STYLE) can now change a style's font: it lists DraftCraft's stroke font, the TrueType and SHX fonts found on your computer and the fonts the drawing uses, with a box to search the list. Text and dimensions that use the style, through their dimension style or their own override, are drawn again in the font you pick.
+- The Dimension Style Manager's Primary Units tab has a fraction height scale (DIMTFAC) beside the fraction format for architectural and fractional units.
+
+### Fixed
+- Object snaps no longer find points on dimension extension lines, as in AutoCAD: aiming at a corner that a dimension measures now snaps to the corner, not to the start of the extension line just beside it. The centre mark of a radius or diameter dimension still snaps. Node also snaps to the middle of a dimension's text.
+- Stacked fractions in architectural and fractional dimensions no longer touch or cross the dimension line, and the gap in the dimension line around them is as wide as the fraction.
+- The fraction height scale (DIMTFAC) now sets the size of stacked fractions in architectural and fractional dimensions, as it already did for tolerances.
+- Architectural and engineering dimensions no longer show a doubled inch or foot mark, such as 5'-6 1/2"", when the dimension style's suffix (DIMPOST) adds one, for example after a style changes from fractional to architectural units. The Dimension Style Manager says so under the suffix.
+- Dimensions with stacked fractions or tolerances keep them when the drawing is saved as DWG or DXF, so they look the same when the drawing is opened again and in other programs.
+- The zero suppression boxes in the Dimension Style Manager (Primary Units and Alternate Units) now set the leading, trailing, zero feet and zero inches options they show; before, each box changed a different option. Only the boxes that apply to the chosen unit format can be ticked.
+- The Dimension Style Manager's text placement list now offers Below, and JIS sets JIS placement instead of putting the text below the line.
+- For architectural and engineering units, the Dimension Style Manager no longer offers an inch or foot unit suffix, which those units show already.
+- The choices in the Dimension Style Manager's lists, and the field names in the Text Style, Table Style and Multileader Style dialogs, now show in your interface language.
+- A DWG file made with a plug-in DraftCraft doesn't have, such as a piping drawing from a plant-design application, no longer opens with an empty model space: the plug-in's objects (proxy objects) are drawn from the picture they saved of themselves, in plan and in 3D views, as AutoCAD draws them, and saving keeps them unchanged in DWG and DXF files.
+- Objects made by other applications are selected as one object and can be erased when their application allows it; Move, Rotate, Scale, Copy, Block, Array, Write Block and the clipboard leave them as they are, and their colour, layer, linetype and other properties change only when their application allows it.
+- The PROXYSHOW system variable says how objects made by other applications are shown: 0 hides them, 1 draws their pictures (the default), 2 draws a box around each.
+
+## 3.4.1
+
+### Fixed
+- Window › Reset Palettes now puts back only the palettes and panels: your recent and pinned drawings, your Connect AI, system cursor and Start page settings and your other preferences stay as they were.
+- Two different PDF files or images with the same name, attached with no path, no longer show the same file: the second one is saved with its whole path, so each shows its own file. A drawing also no longer shows another open drawing's file of the same name.
+- A PDF that can't be attached (a page it doesn't have, or a file that isn't a PDF) no longer changes what an underlay of the same name already in the drawing shows.
+- With "Specify on screen" in the Attach Image or Attach PDF Underlay dialog, a file that is missing or can't be read now keeps the dialog open and says why, instead of closing it and leaving you at the command line.
+- The Attach Image dialog's preview now finds a file named relative to the drawing's folder, as attaching it does, instead of saying "File not found.".
+- An AutoLISP routine that changes an object with entmod no longer removes the object's extended data (xdata) from other applications.
+- Saving a drawing as DWG keeps the spelling of built-in names the file used, such as CONTINUOUS and STANDARD in older files, instead of changing them to Continuous or Standard.
+- A viewport inside a block keeps the shape that clips it when the drawing is saved.
+- A block attribute set to ByLayer stays ByLayer, and on its block reference's layer, when the drawing is saved, instead of taking the colour or layer of the block's attribute definition.
+- Dimensions in drawings from older AutoCAD versions keep the geometry they were drawn with when the drawing is saved, and show their measurement.
+- A wipeout saved as DWG keeps the corners it had, instead of gaining a copy of its first corner.
+- Ellipses, leaders and multiline text drawn with their normal pointing down keep it when the drawing is saved, instead of being turned to face up.
+- 3D solids made of cylinders joined at an angle open instead of being left out.
+- 3D solids in drawings in inches open where AutoCAD shows them, not 25.4 times as far from the origin.
+- 3D solids in a small DWG file that used to be a large drawing open instead of being left out.
+- 3D solids that touch themselves along a line, such as a round bar united with a plate it lies on, open instead of being left out.
+- Some small DWG files that DraftCraft refused with "back reference 7 bytes behind output of 0 bytes" now open.
+- Lofted 3D solids whose end circles are split in two open instead of being left out.
+- In a 3D view, blocks and dimensions on a wall or another tilted plane stand there instead of lying on the floor.
+- Small round 3D solids far from the origin, as in a drawing in site coordinates, open instead of being left out.
+- In a shaded 3D view, what is behind a solid no longer shows through it. While you orbit, pan or zoom, the faces are drawn with fewer pixels on a high-resolution screen and sharpen as soon as the view stops.
+- The 3D view leaves out 3D solids that are hidden or on a layer that is off or frozen, and solids in blocks keep their colour instead of showing in white.
+- Zoom In, Zoom Out, a zoom factor and Zoom All work in a 3D view, and Zoom Extents there frames what shows, where it stands.
+- Shift and the middle mouse button orbit from the plan view too, not only once the view is 3D.
+
+## 3.4.0
+
+### New
+- The Attach Image and Attach PDF Underlay dialogs now let you choose how the file's path is saved with the drawing: the full path, a path relative to the drawing's folder (so the drawing still finds the file when you move the whole project folder), or no path (the file is looked for next to the drawing).
+- "Specify on screen" in the Attach Image and Attach PDF Underlay dialogs: turn off Fit to view and pick the insertion point, the size and the rotation in the drawing after OK, each one on its own; the dialog fills in the rest.
+- The Attach PDF Underlay dialog shows the file's pages as thumbnails: click one to choose that page.
+- -IMAGEATTACH and -PDFATTACH at the command line, and IMAGEATTACH and PDFATTACH in scripts, ask for the file, the path type, the page of a PDF, the insertion point, the size and the rotation; Esc before the last answer attaches nothing, and Undo takes the whole attachment back in one step.
+- Classic toolbars have flyouts: a button with a small triangle in its corner holds related tools, such as Circle's eight ways of drawing a circle, Rectangle and Polygon, Ellipse and Elliptical Arc, or Trim and Extend. Click the triangle, or press and hold the button, to open the list; the tool you pick runs and the button shows it from then on, also after DraftCraft restarts. A flyout offers the same tools as the ribbon's button for that tool.
+- In Customize User Interface you can add a flyout to a toolbar, remove it, or turn on Use Own Button so it always shows its first tool.
+- In Customize User Interface you can choose how each ribbon button with a drop-down list behaves: Split Follow shows the tool you last picked, Split always shows its own tool, and Drop Down opens the list wherever you click it. Reset to Default brings a button's usual behaviour back.
+- Clear Remembered Picks in Customize User Interface makes every ribbon button and toolbar flyout show its own tool again.
+
+### Improved
+- A file the Attach Image or Attach PDF Underlay dialog can't attach keeps the dialog open and says why, so you can choose another; Esc closes the dialogs.
+
+### Fixed
+- The page preview in the Attach PDF Underlay dialog now shows the page you choose, not always the first one you looked at.
+
+## 3.3.2
+
+### Improved
+- Double-click a ribbon tab, or the empty part of the tab row, to collapse the ribbon to its tabs, and double-click again to bring it back; a single click on a tab now only selects it.
+- A ribbon button with a drop-down list, such as Circle, Arc, Rectangle, Trim, Fillet or Array, now shows the tool you last picked from its list, and clicking the button runs that tool again; each button keeps its pick when DraftCraft restarts. Dimension, Measure and Visual Styles still show and run their own command.
+- The box that opens when you double-click a text or an attribute definition now covers the text as drawn, whatever its justification, and opens with all of its text selected, so typing replaces it.
+- A click on the drawing outside the text box now keeps what you typed, as Enter does; Esc still cancels.
+- Closing the text box with the text unchanged no longer changes the object or adds an undo step, so a dimension from a DWG or DXF file keeps the look it was saved with.
+- Text too long for the text box is now asked for at the command line instead of being opened cut short.
+- The text box of annotative text and dimensions is now the size the text is drawn at the current annotation scale.
+- Undo in a newly opened text box no longer brings back what was typed in the last one, and text typed for one object never shows up in another drawing's box.
+
+### Fixed
+- The grid and the command line now stay visible after you orbit into a 3D view: the grid lies on the current UCS, behind your model, follows the snap base, snap angle and isometric grid, and turns on and off with F7 as in the plan view.
+- Double-clicking a dimension now opens its text for editing, in a box over the text as drawn: `<>` stands for the measured value, which is shown under the box, and emptying the box gives the dimension its measured value back.
+
+### New
+- Workspace modes: the workspace list on the Quick Access Toolbar and the status bar now offers 2D Drafting (the ribbon, as before, and still the default), Classic (a menu bar in the style of the early-2000s AutoCAD layout with docked toolbars: Standard and Layers and Properties across the top, Draw and Object Snap down the left, Modify and a palette launcher down the right beside the Properties palette, every button with a tooltip giving its name, what it does and its command, a command window docked at the bottom with three lines of history, in a pitch-black look with a white grid), 3D Modeling, and Command Line (only the drawing, the command line and the status bar: no menus, toolbars, file tabs, ViewCube or navigation bar, and choosing it in the interface asks you to confirm first, telling you how to get back). "Make This My Default" starts DraftCraft in the chosen mode, WORKSPACE (or WSCURRENT) typed at the command line switches by name or by the start of a name, and never asks, and a saved workspace remembers the mode it came from.
+- Saved workspaces, the Quick Access Toolbar, hidden ribbon tabs and customized toolbars are now kept when DraftCraft restarts, and it reopens in the workspace you left when that is your default.
+- New icons tell apart the variants that shared one: Elliptical Arc, Spline CV, Helix, Centerline, Polygonal and Freehand Revision Cloud, Copy Nested Objects, Break at Point, Edit Polyline and Edit Spline, and the From, Temporary Track and None snap overrides; the Extension, Parallel and Geometric Center snap markers are drawn on their own.
+- Every workspace mode has its own colours, each one changeable in Options ▸ Colors (title bar, ribbon and toolbars, panels, tabs, text, accent, model and paper backgrounds, grid lines, crosshair, selection) with Reset to Default, and two colour presets for Classic; the Classic toolbars can be shown, hidden, docked left, right or top and filled with your own commands in Customize User Interface. A new Black interface theme comes with them.
+
+## 3.3.1
+
+### New
+- The Start page shows a preview of each recent drawing, as cards or as a list with the date and size; pinned drawings stay at the top.
+- Right-click a recent drawing on the Start page, or click its "⋯" button, to open it, open it read-only, pin it, copy its full path, show it in Finder or Explorer, see its properties, or remove it from the list. A drawing that was moved or deleted says so.
+- A drawing opened read-only is never saved over its file: Save asks for a new name, and the tab and title bar say "Read-only".
+
+### Improved
+- Drafting Settings has tabs: Snap and Grid, Polar Tracking, Object Snap and Dynamic Input, with switches, and each object snap mode shows the symbol it is marked with; Select All and Clear All set every mode at once.
+- Connect AI and the "Save changes?" box have a clearer layout, and the "Save changes?" box is fully translated.
+- Every window has a darker title bar, rounder corners and a soft shadow, and buttons, fields and menus are a little roomier.
+
+## 3.3.0
+
+### New
+- Connect AI (MCP), in the Tools menu and on the Add-ins tab: one switch lets AI apps such as Claude, ChatGPT and Cursor draw and edit in DraftCraft, with no command-line options, and one click adds DraftCraft to Claude Desktop, Cursor or Codex, or copies the setup for Claude Code and other apps. The AI app opens DraftCraft when it needs it, on macOS, Windows and Linux.
+
+### Fixed
+- SWEEP along a path with sharp corners (a polyline or 3D polyline with corners) makes the solid, mitered at each corner, instead of failing.
+- A ball cut by two or more flat faces (a sphere intersected with a box, for example) opens again from DWG and DXF files, and is saved without its seam so it reads back whatever side the cuts are on.
+- Solids with round edges that are not plain cylinders, such as a tapered extrusion, an extruded arc, a partial revolve, a filleted box or a sweep round a corner, open in AutoCAD again from DWG and DXF files saved by DraftCraft, instead of being dropped as damaged.
+- DWG 2007 files with many objects open in AutoCAD without errors or recovery: AutoCAD looked for some objects in the wrong storage page, which in 3D drawings could lose every solid.
+- DXF 2000 files saved from a drawing that came from a newer AutoCAD open in AutoCAD again, instead of being refused with an error in the drawing header.
+- 3DSCALE, SCALE, MOVE and the other transforms refuse to make a solid larger than 10,000,000 or smaller than 0.000001 units, which couldn't be saved exactly, instead of making one that came back from the file as a mesh.
+
+## 3.2.1
+
+### Improved
+- DraftCraft now names DraftCraft Engineering Ventures as its maker in its installers, packages and About window, with SkryxDev and WithShalom Studios credited as its founders; your settings carry over.
+
+## 3.2.0
+
 ### New
 - Multiline text keeps its background mask from DXF and DWG files and draws it: the text sits on a filled box, in its own colour or the drawing background's, that covers what is behind it, and the box is saved again in DXF and DWG.
 - Text and attribute definitions have their own Backwards and Upside down, as in AutoCAD: new text takes them from its text style, changing the style later leaves existing text as it is, and the Properties palette shows and sets them. Text read from DXF and DWG files with its own flags is drawn mirrored as saved.
@@ -18,12 +142,20 @@ How to write it (see AGENTS.md):
 - DWG files from AutoCAD Release 11 and 12 open, with their layers, linetypes, text styles, blocks, lines, arcs, circles, text, attributes, polylines, solids, block references, dimensions and extended data; their drawing settings take DraftCraft's defaults, and the note on opening names anything left out.
 
 ### Improved
-- Extra data that add-ons and other programs store on an object (XRECORDs) now goes with the object when it is copied, mirrored, arrayed, exploded or pasted, and is saved in DXF and DWG.
-- A steel part opened from an NC1 file keeps its part data, also when saved as DWG or DXF, and Save As offers NC1 to write the part back as it was read.
-- Drawings are saved as DWG by default; Options ▸ Open and Save or File ▸ Default Save Format switches back to DXF.
+- Drawings are saved as DWG by default, also for those updating from an earlier version; Options ▸ Open and Save or File ▸ Default Save Format switches back to DXF, and that choice is kept.
 
 ### Fixed
+- DWG files from AutoCAD Release 11 and 12 open with their linetypes' real dash patterns; every linetype read with twelve wrong dashes before.
+- Page setups are kept when a DWG is saved at another DWG version, for example a 2000 drawing saved as 2018.
+- Fields are kept intact when a 2007 or later drawing is saved as a 2000 or 2004 DWG, and a DWG no longer lists fields it doesn't hold.
+- A material's self-illumination is kept when a DWG is saved again.
+- After renaming a text style or a block, a saved drawing no longer names the old one as its dimension text style or arrowhead, and the separate-arrowheads setting follows the current dimension style.
+- Justified text is placed again when its text style's font changes, not left where the old font put it.
+- Save As from the warning that a DWG save would leave things out now suggests DXF, which keeps them.
+- Tool Palettes, QuickCalc, DesignCenter, the Sheet Set Manager and Help open beside the ViewCube and the navigation bar instead of on top of them, so the ViewCube no longer seems to vanish when one of them opens; a palette left over the ViewCube is moved aside when it is opened again.
+- Each layout keeps its own UCS when a DWG is opened, and a saved drawing's paper space UCS is the current layout's, so AutoCAD no longer opens a layout in a UCS it was changed from; an orthographic UCS (Top, Front…) is no longer named after the UCS was turned away from it.
 - Save As no longer seems to do nothing for STEP, ACIS or NC1: it offers STEP and ACIS only for drawings with 3D solids, no longer lists other commands' file types, and says in a message why a chosen type can't be saved.
+- Some STEP files with curved spline faces open again instead of being refused with "unordered knots".
 - HATCH by picking an internal point keeps the arcs of its boundary: a hatch in a circle is two half circles, not 100 short lines, so AREA and the pattern origin are exact. BOUNDARY keeps the arcs too, and an associative hatch keeps them when its objects move.
 - One hatch picked both inside a shape and around it fills both, and AREA on a hatch measures what is filled, also where an island touches the outer boundary.
 - SPLINE leaves out a second click on the same point, so the spline gets no kink there, and the preview no longer shows one with the cursor on the last point.

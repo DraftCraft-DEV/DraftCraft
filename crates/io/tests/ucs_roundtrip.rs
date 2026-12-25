@@ -215,10 +215,11 @@ fn a_stale_ucs_name_in_a_file_is_dropped_on_read() {
     assert_eq!(back.header.str("UCSNAME", ""), "", "SITE no longer");
     assert!(near3(back.header.point("UCSORG").unwrap(), Vec3::new(101.0, 50.0, 0.0)), "the frame is kept");
     assert_eq!(draftcraft_io::read_dxf(text.as_bytes()).unwrap().header.str("UCSNAME", ""), "SITE", "unmoved, still SITE");
-    // A layout: its UCS is SITE (345 written), then its origin (group 13) moved in the file.
+    // A layout: its UCS is SITE (345 written), then its origin (group 13) moved in the file. Not
+    // the active layout, whose UCS the header gives.
     let mut d = drawing();
-    d.layouts[0].ucs = Some(d.ucss[0].clone());
-    let name = d.layouts[0].name.clone();
+    d.layouts[1].ucs = Some(d.ucss[0].clone());
+    let name = d.layouts[1].name.clone();
     let text = draftcraft_io::write_dxf(&d);
     assert!(group(&layout_record(&text, &name), "345").is_some());
     let moved = replace_group(&text, ("1", &name), "13", "7.0");
@@ -409,19 +410,20 @@ fn a_far_layout_ucs_keeps_its_name_only_where_it_is() {
     let far = Ucs { name: "FAR".into(), origin: Vec3::new(1e12, 0.0, 0.0), x_axis: Vec3::new(1.0, 0.0, 0.0), y_axis: Vec3::new(0.0, 1.0, 0.0) };
     let mut d = Drawing::default();
     d.ucss.push(far.clone());
-    d.layouts[0].ucs = Some(far.clone());
-    let name = d.layouts[0].name.clone();
+    // Not the active layout, whose UCS the header gives.
+    d.layouts[1].ucs = Some(far.clone());
+    let name = d.layouts[1].name.clone();
     let text = draftcraft_io::write_dxf(&d);
     assert!(group(&layout_record(&text, &name), "345").is_some(), "exact save: pointed at FAR");
-    assert_eq!(draftcraft_io::read_dxf(text.as_bytes()).unwrap().layouts[0].ucs.as_ref().unwrap().name, "FAR");
+    assert_eq!(draftcraft_io::read_dxf(text.as_bytes()).unwrap().layout(&name).unwrap().ucs.as_ref().unwrap().name, "FAR");
     // Writer: the layout moved 0.5 since it was named FAR.
-    d.layouts[0].ucs = Some(Ucs { origin: Vec3::new(1e12 + 0.5, 0.0, 0.0), ..far.clone() });
+    d.layouts[1].ucs = Some(Ucs { origin: Vec3::new(1e12 + 0.5, 0.0, 0.0), ..far.clone() });
     let moved = draftcraft_io::write_dxf(&d);
     assert!(group(&layout_record(&moved, &name), "345").is_none(), "moved 0.5 at 1e12: not FAR");
-    assert!(draftcraft_io::read_dxf(moved.as_bytes()).unwrap().layouts[0].ucs.as_ref().unwrap().name.is_empty());
+    assert!(draftcraft_io::read_dxf(moved.as_bytes()).unwrap().layout(&name).unwrap().ucs.as_ref().unwrap().name.is_empty());
     // Reader: a file whose layout origin (group 13) moved but whose 345 still names FAR.
     let stale = replace_group(&text, ("1", &name), "13", "1000000000000.5");
-    let u = draftcraft_io::read_dxf(stale.as_bytes()).unwrap().layouts[0].ucs.clone().unwrap();
+    let u = draftcraft_io::read_dxf(stale.as_bytes()).unwrap().layout(&name).unwrap().ucs.clone().unwrap();
     assert!(u.name.is_empty(), "{u:?}");
 }
 
@@ -457,4 +459,49 @@ fn ucsicon_reads_from_the_active_vport_group_74() {
     assert_eq!(d.header.i64("UCSICON", 3), 0);
     let on = dxf.replace("74\n0\n", "74\n3\n");
     assert_eq!(draftcraft_io::read_dxf(on.as_bytes()).unwrap().header.i64("UCSICON", 3), 3);
+}
+
+/// AutoCAD keeps the current layout's UCS in the header ($PUCS*) and writes it to the layout's own
+/// LAYOUT record only when another layout becomes current, so a file it saved can carry the two
+/// different: the header is the newer, for the active layout. The other layouts keep their own.
+#[test]
+fn the_headers_paper_space_ucs_is_the_active_layouts_on_read() {
+    let mut d = drawing();
+    let other = Ucs { name: String::new(), origin: Vec3::new(7.0, 0.0, 0.0), x_axis: Vec3::new(1.0, 0.0, 0.0), y_axis: Vec3::new(0.0, 1.0, 0.0) };
+    d.layouts[1].ucs = Some(other.clone());
+    let (active, second) = (d.layouts[0].name.clone(), d.layouts[1].name.clone());
+    let text = draftcraft_io::write_dxf(&d);
+    // The header moved on: a new origin, the axes as they were.
+    let moved = replace_group(&replace_group(&text, ("9", "$PUCSORG"), "10", "2.5"), ("9", "$PUCSORG"), "20", "3.75");
+    let back = draftcraft_io::read_dxf(moved.as_bytes()).unwrap();
+    let l = back.layout(&active).and_then(|l| l.ucs.clone()).expect("the active layout's UCS");
+    assert!(near3(l.origin, Vec3::new(2.5, 3.75, 0.0)) && near3(l.x_axis, Vec3::new(0.0, 1.0, 0.0)), "{l:?}");
+    assert_eq!(back.layout(&second).and_then(|l| l.ucs.clone()).map(|u| u.origin), Some(other.origin), "another layout keeps its record's");
+    // The header back in the World UCS: so is the active layout.
+    let mut world = text.clone();
+    for (code, value) in [("10", "0.0"), ("20", "0.0")] {
+        world = replace_group(&world, ("9", "$PUCSORG"), code, value);
+    }
+    for (var, x, y) in [("$PUCSXDIR", "1.0", "0.0"), ("$PUCSYDIR", "0.0", "1.0")] {
+        world = replace_group(&replace_group(&world, ("9", var), "10", x), ("9", var), "20", y);
+    }
+    let back = draftcraft_io::read_dxf(world.as_bytes()).unwrap();
+    assert!(back.layout(&active).is_some_and(|l| l.ucs.is_none()), "{:?}", back.layout(&active).map(|l| &l.ucs));
+    // A header paper space UCS whose axes lie along each other is no UCS: the layout's record
+    // stands. A number that is not one reads as a number, never as a UCS that is not finite.
+    let along = replace_group(&replace_group(&text, ("9", "$PUCSYDIR"), "10", "0.0"), ("9", "$PUCSYDIR"), "20", "2.0");
+    let back = draftcraft_io::read_dxf(along.as_bytes()).unwrap();
+    let l = back.layout(&active).and_then(|l| l.ucs.clone()).expect("the record's UCS");
+    assert!(near3(l.origin, Vec3::new(5.0, 5.0, 0.0)), "{l:?}");
+    if let Ok(back) = draftcraft_io::read_dxf(replace_group(&text, ("9", "$PUCSORG"), "10", "nan").as_bytes()) {
+        assert!(back.layout(&active).is_some_and(|l| l.ucs.as_ref().is_none_or(|u| u.origin.is_finite())));
+    }
+    // Saved and reopened, as DXF and as DWG, the header and the layout agree.
+    let back = draftcraft_io::read_dxf(moved.as_bytes()).unwrap();
+    let dwg = draftcraft_io::read(&draftcraft_io::write(&back, "x.dwg").unwrap(), "x.dwg").unwrap();
+    for (how, b) in [("DXF", draftcraft_io::read_dxf(draftcraft_io::write_dxf(&back).as_bytes()).unwrap()), ("DWG", dwg)] {
+        let l = b.layout(&active).and_then(|l| l.ucs.clone()).expect("kept");
+        assert!(near3(l.origin, Vec3::new(2.5, 3.75, 0.0)), "{how}: {l:?}");
+        assert!(near3(b.header.point("PUCSORG").unwrap(), Vec3::new(2.5, 3.75, 0.0)), "{how}");
+    }
 }

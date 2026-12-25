@@ -35,6 +35,10 @@ jobs:
     uses: storytold/craft-common-actions/.github/workflows/gate.yml@main
     with:
       command: cargo xtask ci --solids
+      # Its own dependency cache, and its own main CI turn: the gate keys the turn on `os` and
+      # `cache-name`, so two calls with the same ones share a turn, and gate-solids' turn cancelled
+      # gate's on every push to main (main's CI ended "cancelled").
+      cache-name: solids
       craft-fonts-ref: b076417b5880bd4154bd22f00695b1d28c6bea83
       timeout-minutes: 90
       packages: >-

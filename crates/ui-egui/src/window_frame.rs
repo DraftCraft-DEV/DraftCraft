@@ -71,12 +71,21 @@ pub fn title_bar(app: &mut CadApp, ui: &mut egui::Ui) {
         // First, so the controls drawn over it keep their own clicks.
         let title = crate::chrome::window_title(app);
         craft_window::title_bar::empty_area(ui, free).on_hover_text(title.clone());
-        if app.ui.in_window_menu {
+        if crate::workspaces::shows_menu_bar(app) {
             let menus = Rect::from_min_max(pos2(r.left() + MENU_INSET, r.top()), pos2(free.right(), r.bottom()));
             ui.scope_builder(egui::UiBuilder::new().max_rect(menus).layout(egui::Layout::left_to_right(egui::Align::Center)), |ui| {
                 ui.set_clip_rect(menus);
                 clicked = crate::menus::menu_titles(app, ui);
             });
+        }
+        if !crate::workspaces::shows_app_bar(app) {
+            // Command Line hides the application bar, which shows the title and the workspace
+            // list: the title bar keeps the title, centred; the status bar's Workspace button is the way back.
+            let galley = ui.painter().layout_no_wrap(title, crate::theme::body(), t.text_dim);
+            let at = pos2(r.center().x - galley.size().x / 2.0, r.center().y - galley.size().y / 2.0);
+            if galley.size().x < free.width() - 24.0 {
+                ui.painter().galley(at, galley, t.text_dim);
+            }
         }
         caption_buttons(ui, buttons);
     });

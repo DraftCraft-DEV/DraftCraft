@@ -131,7 +131,7 @@ pub fn status(app: &mut CadApp, ui: &mut egui::Ui, right: f32, cy: f32) -> f32 {
         let r = app.run("viewport.set", json!({ "handle": h.hex(), "locked": !vp.locked }));
         app.canvas.list = None;
         if let Err(e) = r {
-            app.status = Some((e, crate::now_ms()));
+            app.set_status(e);
         }
     }
     // Scale list.
@@ -164,7 +164,7 @@ pub fn status(app: &mut CadApp, ui: &mut egui::Ui, right: f32, cy: f32) -> f32 {
         let r = app.run("viewport.set", json!({ "handle": h.hex(), "scale": v }));
         app.canvas.list = None;
         if let Err(e) = r {
-            app.status = Some((e, crate::now_ms()));
+            app.set_status(e);
         }
     }
     sr_ltr.left()

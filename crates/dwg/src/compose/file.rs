@@ -326,7 +326,7 @@ fn object_stream(p: &Parts<'_>, base: usize) -> (Vec<u8>, Vec<u8>) {
 }
 
 /// The section map order AutoCAD uses (ids descending from the first).
-const MAP_ORDER: [&str; 13] = [
+pub(super) const MAP_ORDER: [&str; 13] = [
     "AcDb:XrefManifest",
     "AcDb:AppInfoHistory",
     "AcDb:AppInfo",

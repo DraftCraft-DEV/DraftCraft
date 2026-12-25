@@ -746,6 +746,39 @@ fn regroup_view_style(items: &[(u16, XrValue)], ver: V) -> Option<Vec<(u16, XrVa
     Some(out)
 }
 
+/// A page setup's groups laid out for files of version `ver`, when they are laid out for
+/// another: from 2004 the record holds the shade plot mode, resolution level and custom dpi
+/// (76, 77, 78) after the line weight scale (147), and from 2007 the shade plot object (333).
+/// Going to 2004 or later the three are given AutoCAD's defaults (DXF Reference, PLOTSETTINGS:
+/// mode 0 "as displayed", level 2 "normal", 300 dpi) when they are missing; going to an older
+/// version they and the shade plot object are left out. `None` when the groups already fit, or
+/// have no line weight scale to place the shade plot settings after.
+fn regroup_plot_settings(items: &[(u16, XrValue)], ver: V) -> Option<Vec<(u16, XrValue)>> {
+    const SHADE: [u16; 3] = [76, 77, 78];
+    let shade_at = |items: &[(u16, XrValue)]| -> Option<(usize, bool)> {
+        let at = items.iter().position(|(code, _)| *code == 147)?.checked_add(1)?;
+        let has = items.get(at..).is_some_and(|rest| rest.iter().map(|x| x.0).take(SHADE.len()).eq(SHADE));
+        Some((at, has))
+    };
+    let (_, has_shade) = shade_at(items)?;
+    let wants_shade = ver >= V::R2004;
+    let stray_object = ver < V::R2007 && items.iter().any(|(code, _)| *code == 333);
+    if has_shade == wants_shade && !stray_object {
+        return None;
+    }
+    let mut out = items.to_vec();
+    if ver < V::R2007 {
+        out.retain(|(code, _)| *code != 333);
+    }
+    let (at, has_shade) = shade_at(&out)?;
+    if has_shade && !wants_shade {
+        out.drain(at..at + SHADE.len());
+    } else if wants_shade && !has_shade {
+        out.splice(at..at, [(76, XrValue::Int16(0)), (77, XrValue::Int16(2)), (78, XrValue::Int16(300))]);
+    }
+    Some(out)
+}
+
 // ---------------------------------------------------------------------------
 // Values
 // ---------------------------------------------------------------------------
@@ -1221,7 +1254,14 @@ pub(crate) fn encode_with(w: &mut ObjW, g: &Groups, lookup: &Lookup) -> Result<(
         "FIELD" => super::fields::encode_field(w, g),
         "FIELDLIST" => super::fields::encode_field_list(w, g),
         "PLOTSETTINGS" => match layout("PLOTSETTINGS", w.ver) {
-            Some(l) if w.ver >= V::R2004 => {
+            Some(l) => {
+                // The groups of a page setup read from a file of another version, laid out for
+                // this one.
+                let regrouped = regroup_plot_settings(&g.items, w.ver).map(|items| Groups { kind: g.kind.clone(), items });
+                let g = regrouped.as_ref().unwrap_or(g);
+                if w.ver < V::R2004 {
+                    return encode_layout(w, g, &l);
+                }
                 // The plot view's handle, from its name.
                 let items = g
                     .items
@@ -1233,7 +1273,6 @@ pub(crate) fn encode_with(w: &mut ObjW, g: &Groups, lookup: &Lookup) -> Result<(
                     .collect();
                 encode_layout(w, &Groups { kind: g.kind.clone(), items }, &l)
             }
-            Some(l) => encode_layout(w, g, &l),
             None => Err(Error::unsupported("PLOTSETTINGS is kept for DXF only")),
         },
         "ACDBSECTIONVIEWSTYLE" | "ACDBDETAILVIEWSTYLE" => {
@@ -1743,11 +1782,27 @@ fn material_from(g: &Groups) -> Result<Material> {
         let v = c.int(code)?;
         u8::try_from(v).map_err(|_| Error::unsupported(format!("MATERIAL: group {code} value {v}")))
     };
-    let real = |c: &mut Cur<'_>, code: u16, absent: f64| -> Result<f64> { if c.peek() == Some(code) { c.real(code) } else { Ok(absent) } };
+    // A real as a number, or as the text a DXF integer group (90, the self-illumination) may
+    // carry it in: never cut to a whole number.
+    let real = |c: &mut Cur<'_>, code: u16, absent: f64| -> Result<f64> {
+        if c.peek() != Some(code) {
+            return Ok(absent);
+        }
+        if let Some((_, XrValue::Str(s))) = c.items.get(c.at) {
+            let v = s.trim().parse::<f64>().ok().filter(|v| v.is_finite());
+            let v = v.ok_or_else(|| Error::format(format!("MATERIAL: group {code}: number expected, {s:?}")))?;
+            c.at += 1;
+            return Ok(v);
+        }
+        c.real(code)
+    };
     let color = |c: &mut Cur<'_>, codes: [u16; 3]| -> Result<MatColor> {
         let method = small(c, codes[0], 0)?;
         let factor = real(c, codes[1], 1.0)?;
-        let value = if c.peek() == Some(codes[2]) { Some(c.int(codes[2])?) } else { None };
+        // The ambient colour's value shares its group (90) with the self-illumination at the
+        // end: it is the colour's only when the colour is one of its own (method 1), which is
+        // when [`material_groups`] gives it.
+        let value = if c.peek() == Some(codes[2]) && (method == 1 || codes[2] != 90) { Some(c.int(codes[2])?) } else { None };
         match (method, value) {
             (0, _) => Ok(MatColor { method, factor, value: None }),
             // The word as a 32-bit integer, either sign.
@@ -2531,6 +2586,80 @@ mod tests {
         assert_eq!(read_kind(w, "PLOTSETTINGS").unwrap(), groups.items);
     }
 
+    /// Read a style object of `kind` whose record `w` holds, its handles with it, the views
+    /// named by `lookup`.
+    fn read_kind_with_handles(w: ObjW, kind: &str, lookup: &Lookup) -> Result<Vec<(u16, XrValue)>> {
+        let ver = w.ver;
+        let (dat, strs, has_strings, hdl) = w.into_streams();
+        let (dat, strs, hdl) = (dat.into_bytes(), strs.into_bytes(), hdl.into_bytes());
+        let mut s = Streams {
+            ver,
+            codepage: 30,
+            text: crate::records::text::TextDecoding::default(),
+            dat: crate::bits::BitReader::new(&dat),
+            strs: has_strings.then(|| crate::bits::BitReader::new(&strs)),
+            hdl: Some(crate::bits::BitReader::new(&hdl)),
+        };
+        let items = decode(kind, &mut s, 0, lookup).ok_or_else(|| Error::unsupported("no codec"))??.items;
+        if s.dat.remaining() > 7 {
+            return Err(Error::format(format!("{} bits left", s.dat.remaining())));
+        }
+        Ok(items)
+    }
+
+    /// A page setup's groups as a file of `ver` gives them: from 2004 the shade plot settings
+    /// (draft mode "hidden", level "custom", 600 dpi) after the line weight scale, from 2007
+    /// a shade plot object.
+    fn page_setup(ver: V) -> Vec<(u16, XrValue)> {
+        let mut items = vec![text(100, "AcDbPlotSettings"), text(1, "Letter setup"), text(2, "Plotter.pc3"), text(4, "Letter"), text(6, "Detail A")];
+        items.extend([40, 41, 42, 43].map(|c| (c, XrValue::Real(5.0))));
+        items.extend([(44, XrValue::Real(215.9)), (45, XrValue::Real(279.4)), (46, XrValue::Real(1.5)), (47, XrValue::Real(-2.5))]);
+        items.extend([(48, XrValue::Real(0.0)), (49, XrValue::Real(0.0)), (140, XrValue::Real(36.0)), (141, XrValue::Real(24.0))]);
+        items.extend([(142, XrValue::Real(1.0)), (143, XrValue::Real(48.0))]);
+        items.extend([(70, XrValue::Int16(688)), (72, XrValue::Int16(1)), (73, XrValue::Int16(1)), (74, XrValue::Int16(4))]);
+        items.extend([text(7, "monochrome.ctb"), (75, XrValue::Int16(16)), (147, XrValue::Real(0.25))]);
+        if ver >= V::R2004 {
+            items.extend([(76, XrValue::Int16(2)), (77, XrValue::Int16(5)), (78, XrValue::Int16(600))]);
+        }
+        items.extend([(148, XrValue::Real(0.0)), (149, XrValue::Real(0.0))]);
+        if ver >= V::R2007 {
+            items.push((333, XrValue::Handle(Handle(0x3B))));
+        }
+        items
+    }
+
+    /// A page setup read from a file of one version, saved as another: the shade plot settings
+    /// get AutoCAD's defaults going to 2004 or later and are left out going to 2000, and the
+    /// shade plot object is left out before 2007. Every other group is kept.
+    #[test]
+    fn a_page_setup_is_written_across_versions() {
+        let lookup = Lookup::from_names(Vec::new(), vec![("Detail A".into(), Handle(0x2A))]);
+        let all = [V::R2000, V::R2004, V::R2007, V::R2010, V::R2013, V::R2018];
+        for from in all {
+            for to in all {
+                let groups = Groups { kind: "PLOTSETTINGS".into(), items: page_setup(from) };
+                let mut w = ObjW::new(to);
+                encode_with(&mut w, &groups, &lookup).unwrap_or_else(|e| panic!("{from:?} to {to:?}: {e}"));
+                let mut want = page_setup(to);
+                if from < V::R2004 && to >= V::R2004 {
+                    // The defaults: as displayed, normal, 300 dpi.
+                    for (code, v) in &mut want {
+                        match code {
+                            76 => *v = XrValue::Int16(0),
+                            77 => *v = XrValue::Int16(2),
+                            78 => *v = XrValue::Int16(300),
+                            _ => {}
+                        }
+                    }
+                }
+                if from < V::R2007 {
+                    want.retain(|(code, _)| *code != 333);
+                }
+                assert_eq!(read_kind_with_handles(w, "PLOTSETTINGS", &lookup).unwrap(), want, "{from:?} to {to:?}");
+            }
+        }
+    }
+
     #[test]
     fn materials_keep_their_groups_in_every_version() {
         let mut older = vec![text(100, "AcDbMaterial"), text(1, "Global"), text(2, "A description")];
@@ -2602,6 +2731,36 @@ mod tests {
         let mut no_value = groups.items.clone();
         no_value.retain(|(code, _)| *code != 90);
         assert!(encode_material(&mut ObjW::new(V::R2018), &material(no_value)).is_err());
+    }
+
+    /// A material whose only property is its self-illumination (90, as the ambient colour's
+    /// value is): the 90 is the self-illumination's, not an ambient colour's that the material
+    /// doesn't have, and keeps its fraction, given as a real or as the text a DXF integer group
+    /// carries. From 2007 the record keeps it; before 2007 it has no tail.
+    #[test]
+    fn a_material_keeps_its_self_illumination_alone() {
+        for (given, kept) in [(XrValue::Real(0.5), 0.5), (XrValue::Real(2.0), 2.0), (XrValue::Str("0.5".into()), 0.5), (XrValue::Int32(3), 3.0)] {
+            let groups = material(vec![text(100, "AcDbMaterial"), text(1, "Glow"), (90, given.clone())]);
+            for ver in [V::R2000, V::R2004, V::R2007, V::R2010, V::R2013, V::R2018] {
+                let mut w = ObjW::new(ver);
+                encode_material(&mut w, &groups).unwrap();
+                let mut want = vec![text(100, "AcDbMaterial"), text(1, "Glow")];
+                if ver >= V::R2007 {
+                    want.push((90, XrValue::Real(kept)));
+                }
+                assert_eq!(read_back(w).unwrap(), want, "{given:?} {ver:?}");
+            }
+        }
+        // With an ambient colour of its own, the first 90 is the colour and the second the
+        // self-illumination.
+        let rgb = XrValue::Int32(i32::from_ne_bytes(0xC2CA_D1EE_u32.to_ne_bytes()));
+        let groups = material(vec![text(100, "AcDbMaterial"), text(1, "Glow"), (70, XrValue::Int16(1)), (90, rgb), (90, XrValue::Real(0.5))]);
+        let mut w = ObjW::new(V::R2018);
+        encode_material(&mut w, &groups).unwrap();
+        assert_eq!(read_back(w).unwrap(), groups.items);
+        // Text that is not a number is refused, not read as 0.
+        let groups = material(vec![text(100, "AcDbMaterial"), text(1, "Glow"), text(90, "bright")]);
+        assert!(encode_material(&mut ObjW::new(V::R2018), &groups).is_err());
     }
 
     /// A material with a property the codec has no field for is an error, not a guess, both

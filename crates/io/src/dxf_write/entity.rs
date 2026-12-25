@@ -172,9 +172,20 @@ fn write_basic_entity(w: &mut W, d: &Drawing, e: &Entity, owner: &str, paper: bo
             common(w, e, owner, paper, "AcDbEllipse");
             w.p(10, el.center);
             w.p(11, el.major);
+            // The extrusion as read: centre and major axis are world values either way, but the
+            // readers run a partial ellipse's parameters the other way under a normal pointing
+            // down (its minor axis is extrusion × major); this is their inverse, of the same form.
+            let n = tilt(e);
+            let (start, end) = match n {
+                Some(n) if n.z < 0.0 && (draftcraft_geom::ccw_sweep(el.start, el.end) - std::f64::consts::TAU).abs() > 1e-9 => {
+                    (draftcraft_geom::norm_angle(-el.end), draftcraft_geom::norm_angle(-el.start))
+                }
+                _ => (el.start, el.end),
+            };
+            extrusion(w, e);
             w.f(40, el.ratio);
-            w.f(41, el.start);
-            w.f(42, el.end);
+            w.f(41, start);
+            w.f(42, end);
         }
         EntityKind::LwPolyline(p) => {
             w.s(0, "LWPOLYLINE");
@@ -359,10 +370,24 @@ fn write_text_entity(w: &mut W, d: &Drawing, e: &Entity, owner: &str, paper: boo
         EntityKind::MText(t) => {
             w.s(0, "MTEXT");
             common(w, e, owner, paper, "AcDbMText");
+            // Under a normal pointing down the readers turn the text round and swap left and
+            // right attachment, so it reads as drawn: their inverse, of the same form, with the
+            // normal as read.
+            let down = tilt(e).is_some_and(|n| n.z < 0.0);
+            let (rotation, attach) = if down {
+                let attach = match t.attach {
+                    1 | 4 | 7 => t.attach + 2,
+                    3 | 6 | 9 => t.attach - 2,
+                    a => a,
+                };
+                (draftcraft_geom::norm_angle(t.rotation - std::f64::consts::PI), attach)
+            } else {
+                (t.rotation, t.attach)
+            };
             w.p(10, t.insert);
             w.f(40, t.height);
             w.f(41, t.width);
-            w.i(71, i64::from(t.attach));
+            w.i(71, i64::from(attach));
             // Drawing direction: 5, by style.
             w.i(72, 5);
             // Long contents go in 250-char 3-chunks, the remainder in 1.
@@ -376,8 +401,9 @@ fn write_text_entity(w: &mut W, d: &Drawing, e: &Entity, owner: &str, paper: boo
                 w.s(1, "");
             }
             w.s(7, &t.style);
-            if t.rotation != 0.0 {
-                w.f(50, t.rotation.to_degrees());
+            extrusion(w, e);
+            if rotation != 0.0 {
+                w.f(50, rotation.to_degrees());
             }
             // Line spacing style: 1 = at least, 2 = exactly.
             w.i(73, if t.line_spacing_exact { 2 } else { 1 });
@@ -693,6 +719,8 @@ fn write_annotations_entity(w: &mut W, d: &Drawing, e: &Entity, owner: &str, pap
             for v in &l.vertices {
                 w.p(10, *v);
             }
+            // The vertices are world points whatever the normal: it is written as read.
+            extrusion(w, e);
         }
         EntityKind::Image(i) if i.underlay.is_some() => {
             // Every underlay has its definition (planned in `write`); the fallback never happens.
@@ -888,7 +916,9 @@ fn write_viewport_entity(w: &mut W, d: &Drawing, e: &Entity, owner: &str, paper:
         }
         // Status flags: 16384 = display locked, 32768 = always set, 65536 = clipped by the
         // 340 entity, 131072 = off.
-        let clip = v.clip.filter(|h| *h != e.handle && d.entity(*h).is_some());
+        // The clip entity keeps its handle wherever it is: in a space, or in the block that
+        // holds a viewport copied into one.
+        let clip = v.clip.filter(|h| *h != e.handle && (d.entity(*h).is_some() || d.blocks.values().any(|b| b.entities.contains(*h))));
         let flags = 32768 | if v.locked { 16384 } else { 0 } | if clip.is_some() { 65536 } else { 0 } | if v.on { 0 } else { 131072 };
         // AutoCAD's frozen-layer list, before group 90 as in the DXF Reference: one pointer per
         // layer, to its LAYER record. A name with no record goes in DraftCraft's xdata below.

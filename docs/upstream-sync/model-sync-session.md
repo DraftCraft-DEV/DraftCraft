@@ -88,7 +88,7 @@ identical, 0 brand-only mismatches). Apply in this order, longest first:
 
 | Upstream | Ours |
 |---|---|
-| `ai.storyteller.cadcraft` | `dev.skryx.draftcraft` |
+| `ai.storyteller.cadcraft` | `dev.draftcraft.draftcraft` |
 | `github.com/storytold/cadcraft` | `github.com/DraftCraft-DEV/DraftCraft` |
 | `ghcr.io/storytold/cadcraft` | `ghcr.io/draftcraft-dev/draftcraft` |
 | `storytold/cadcraft` | `DraftCraft-DEV/DraftCraft` |

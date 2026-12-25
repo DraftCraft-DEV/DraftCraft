@@ -1,4 +1,4 @@
-use super::blocks::{insert, sub_ctx};
+use super::blocks::{insert, proxy, sub_ctx};
 use super::dim_draw::{MAX_FILL_SOLIDS, MAX_FILL_TEXTS, block_text_box, dim_text_fill, dimension, dimension_in, solid_covers, starts_text_marks};
 use super::display::{Kind, NO_LAYER, VIEWPORT_CONTENT};
 use super::props::{resolve, transparency};
@@ -225,6 +225,8 @@ fn entity_parts(b: &mut Builder, ctx: &Ctx, e: &Entity) {
             }
         }
         EntityKind::MLeader(m) => draw_mleader(b, ctx, e, m, rgb, lw),
+        // An object of another application: what its proxy graphics draw.
+        EntityKind::Unknown(u) => proxy(b, ctx, e, u, rgb, lw),
         EntityKind::Point(p) => {
             // Relative sizes follow the view: undo the block / viewport scale.
             let view = b.opts.view_height / ctx.xf.scale_factor().max(1e-12);

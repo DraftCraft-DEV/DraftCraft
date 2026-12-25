@@ -82,7 +82,7 @@ fn point2(degree: usize, knots: &[f64], poles: &[[f64; 2]], weights: Option<&[f6
         y += b * wk * p[1];
         w += b * wk;
     }
-    (w.abs() > 1e-300).then(|| [x / w, y / w])
+    (w.abs() > 1e-300).then_some([x / w, y / w])
 }
 
 fn pcurve_point(c: &Bs2, s: f64) -> Option<[f64; 2]> {
@@ -131,7 +131,7 @@ impl<'a> Surf<'a> {
 }
 
 /// A point of a 3D B-spline curve on its own parameter.
-fn spline_point(b: &BSplineCurve, t: f64) -> Option<P3> {
+pub(super) fn spline_point(b: &BSplineCurve, t: f64) -> Option<P3> {
     let knots = full_knots(&b.knots, &b.multiplicities)?;
     let (first, nb) = basis(&knots, b.degree, t)?;
     let mut acc = [0.0; 4];

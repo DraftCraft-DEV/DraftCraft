@@ -31,7 +31,9 @@ use draftcraft_doc::{Drawing, Entity, EntityKind, Handle, Lineweight, Prim, Spac
 use draftcraft_geom::{Bounds2, Mat3, Polyline, Vec2};
 use pen::Pen;
 
-pub use dim::{ArrowGeom, Arrowhead, DimGeometry, DimText, LineRole, arrowhead, dimension_geometry, dimension_geometry_with, format_linear_value};
+pub use dim::{
+    ArrowGeom, Arrowhead, DimGeometry, DimText, LineRole, arrowhead, dimension_geometry, dimension_geometry_with, format_linear_value, unit_post,
+};
 pub use fill::{triangulate_evenodd, wide_polyline};
 pub use hatch::{fill_loop_indices as hatch_fill_loop_indices, fill_loops as hatch_fill_loops, pattern_swatch, probe as hatch_loop_probe};
 pub use paper::{PAPER_SIZES, PaperSize, Sheet, paper_size, sheet};
@@ -452,6 +454,7 @@ mod viewports;
 pub use dim_draw::{dim_text, dimension_in};
 pub use display::{DCurve, DImage, DPrim, DisplayList, Kind, MAX_TRANSPARENCY, NO_LAYER, PlotText, VIEWPORT_CONTENT, alpha};
 pub use pipeline::{Options, build, build_entities, build_plot};
+pub use props::Within;
 use props::{default_lineweight, resolve_common};
 use text_entity::text_style;
 pub use text_entity::{layout_mtext_entity, place_text_entity, place_text_quad, style_font, text_align};

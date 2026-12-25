@@ -7,6 +7,8 @@ use crate::CadApp;
 
 /// The top-level menus, in order.
 pub const MENUS: &[&str] = &["File", "Edit", "View", "Insert", "Format", "Tools", "Draw", "Dimension", "Modify", "Window", "Help"];
+/// The menu bar's order in the Classic workspace (the classic drafting order).
+pub const DRAFTING_MENUS: &[&str] = &["File", "Edit", "View", "Insert", "Format", "Draw", "Dimension", "Modify", "Tools", "Window", "Help"];
 
 /// File ▸ Open Recent: one `ui.recent.<n>` item per recent file, then Clear Recent Files.
 pub const OPEN_RECENT: &str = "Open Recent";
@@ -18,6 +20,8 @@ const RECENT_CLEAR: &str = "ui.recent.clear";
 /// UI-only commands: (id, label, menu path, shortcut).
 pub const UI_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
     ("ui.spacemouse", "3D Mouse...", &["Tools", "3D Mouse..."], None),
+    #[cfg(not(target_arch = "wasm32"))]
+    ("ui.dialog.agents", "Connect AI (MCP)...", &["Tools", "Connect AI (MCP)..."], None),
     ("ui.spacemouse.calibrate", "Calibrate 3D Mouse", &[], None),
     ("ui.spacemouse.navigate", "3D Mouse Navigation", &[], None),
     ("ui.dock", "Arrange Panel", &[], None),
@@ -63,6 +67,7 @@ pub const UI_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
     ("ui.theme.system", "Use System Setting", &["View", "Interface Theme", "Use System Setting"], None),
     ("ui.theme.light", "Light", &["View", "Interface Theme", "Light"], None),
     ("ui.theme.dark", "Dark", &["View", "Interface Theme", "Dark"], None),
+    ("ui.theme.black", "Black", &["View", "Interface Theme", "Black"], None),
     ("ui.theme", "Interface Theme", &[], None),
     ("ui.saveformat.dxf", "DXF", &["File", "Default Save Format", "DXF"], None),
     ("ui.saveformat.dwg", "DWG", &["File", "Default Save Format", "DWG"], None),
@@ -224,7 +229,7 @@ fn run_recent_file_command(app: &mut CadApp, id: &str) -> Option<Result<Value, S
 
 fn run_preference_command(app: &mut CadApp, id: &str, params: &Value) -> Option<Result<Value, String>> {
     let r = match id {
-        "ui.theme.system" | "ui.theme.light" | "ui.theme.dark" => {
+        "ui.theme.system" | "ui.theme.light" | "ui.theme.dark" | "ui.theme.black" => {
             let pref = crate::theme::ThemePref::parse(id.trim_start_matches("ui.theme.")).unwrap_or_default();
             set_theme(app, pref)
         }
@@ -232,7 +237,7 @@ fn run_preference_command(app: &mut CadApp, id: &str, params: &Value) -> Option<
         "ui.theme" => match params.get("theme").and_then(Value::as_str) {
             Some(name) => match crate::theme::ThemePref::parse(name) {
                 Some(pref) => set_theme(app, pref),
-                None => Err(format!("unknown theme \"{name}\" (system, light or dark)")),
+                None => Err(format!("unknown theme \"{name}\" (system, light, dark or black)")),
             },
             None => Ok(theme_json(app)),
         },
@@ -446,7 +451,8 @@ fn should_pick_file_path(id: &str, params: &Value) -> bool {
 /// content asks first. `None` lets the engine save. JSON calls carry params and never get here;
 /// they report the loss in their result instead.
 fn user_qsave(app: &mut CadApp) -> Option<Result<Value, String>> {
-    if app.session.state().is_ok_and(|s| s.path.is_none()) {
+    // No file yet, or opened read-only: Save asks where to save, as Save As does.
+    if app.session.state().is_ok_and(|s| s.path.is_none() || s.read_only) {
         return run_ui_command(app, "ui.saveas", &Value::Null);
     }
     app.hold_lossy_save().then_some(Ok(Value::Null))
@@ -579,7 +585,7 @@ fn run_ui_command_inner(app: &mut CadApp, id: &str, params: &Value) -> Option<Re
             }
             Ok(Value::Null)
         }
-        "ui.saveas" | "saveas" if no_path => return user_saveas(app),
+        "ui.saveas" | "saveas" if no_path => return user_saveas(app, params),
         "qsave" if no_path => return user_qsave(app),
         // EXPORTPDF from the menu or typed: ask where to save the PDF (PLOT and PRINT open the Plot
         // dialog, `managers::route`). JSON calls (scripts, control channel, MCP) always carry
@@ -615,19 +621,7 @@ fn run_ui_command_inner(app: &mut CadApp, id: &str, params: &Value) -> Option<Re
             Ok(Value::Null)
         }
         "ui.resetpalettes" => {
-            let (menu, theme, interface_language, save_format) = (app.ui.in_window_menu, app.ui.theme, app.ui.interface_language, app.ui.save_format);
-            let (animations, save_version) = (app.ui.animations, std::mem::take(&mut app.ui.save_version));
-            let system_cursor = app.system_cursor_default;
-            app.ui = crate::UiState {
-                in_window_menu: menu,
-                theme,
-                animations,
-                interface_language,
-                save_format,
-                save_version,
-                system_cursor,
-                ..Default::default()
-            };
+            reset_palettes(app);
             Ok(Value::Null)
         }
         "ui.start" => {
@@ -656,6 +650,7 @@ fn run_ui_command_inner(app: &mut CadApp, id: &str, params: &Value) -> Option<Re
         | "ui.dialog.blocks"
         | "ui.dialog.dsettings"
         | "ui.dialog.about"
+        | "ui.dialog.agents"
         | "ui.dialog.commands"
         | "ui.dialog.qselect"
         | "ui.dialog.parameters"
@@ -735,15 +730,46 @@ fn run_ui_command_inner(app: &mut CadApp, id: &str, params: &Value) -> Option<Re
     Some(r)
 }
 
+/// Reset Palettes: the palettes and the panels go back as the current workspace starts, and only
+/// they do. The recent and pinned drawings stay, and so do the user's customizations (Quick Access
+/// Toolbar, ribbon tabs, toolbars, the tools split buttons and flyouts show and how split buttons
+/// behave, the colours, the workspaces) and preferences (language, theme, animations, save format
+/// and version, Connect AI, the system cursor, the Start page's view...).
+fn reset_palettes(app: &mut CadApp) {
+    let d = crate::UiState::default();
+    let ui = &mut app.ui;
+    ui.docking = d.docking;
+    ui.show_toolsets = d.show_toolsets;
+    ui.show_palettes = d.show_palettes;
+    ui.show_toolbar = d.show_toolbar;
+    ui.ribbon_tab = d.ribbon_tab;
+    ui.ribbon_minimized = d.ribbon_minimized;
+    ui.show_file_tabs = d.show_file_tabs;
+    ui.show_status_bar = d.show_status_bar;
+    ui.show_command_line = d.show_command_line;
+    ui.show_viewcube = d.show_viewcube;
+    ui.show_layer_list = d.show_layer_list;
+    ui.toolset_tab = d.toolset_tab;
+    ui.collapsed_groups = d.collapsed_groups;
+    ui.hidden_tools = d.hidden_tools;
+    ui.properties_all = d.properties_all;
+    ui.history_lines = d.history_lines;
+    // The current workspace mode's own layout and bars.
+    crate::workspaces::reset_layout(app);
+}
+
 /// SAVEAS parameters for a path picked in the Save dialog: a drawing that has no file yet is saved
 /// in the default save version; one opened from a file keeps that file's version.
 /// Save As from the menu or typed: the file dialog with the types this drawing can be saved as,
 /// then SAVEAS. A refusal is shown in a message box ([`crate::save_loss::refused`]) as well as on
-/// the command line.
-fn user_saveas(app: &mut CadApp) -> Option<Result<Value, String>> {
+/// the command line. `params` may carry `format` ("dxf" or "dwg"), which the dialog suggests in
+/// place of the default save format: the save-loss warning's Save As... asks for DXF, the format
+/// it says keeps what the save would remove.
+fn user_saveas(app: &mut CadApp, params: &Value) -> Option<Result<Value, String>> {
+    let format = params.get("format").and_then(Value::as_str).and_then(crate::SaveFormat::parse).unwrap_or(app.ui.save_format);
     let title = app.session.state().map(|s| s.title.clone()).ok();
-    let name = app.ui.save_format.suggested_name(title.as_deref());
     let types = app.session.state().map(|st| draftcraft_engine::cmd::file::save_as_types(st.drawing())).unwrap_or_default();
+    let (name, types) = save_as_offer(format, title.as_deref(), types);
     let picked = match (&app.services.pick_save_as, &app.services.pick_save) {
         (Some(f), _) => f(&name, &types),
         (None, Some(f)) => f(&name),
@@ -755,6 +781,20 @@ fn user_saveas(app: &mut CadApp) -> Option<Result<Value, String>> {
         app.save_refused = Some(e.strip_prefix("invalid parameters for `saveas`: ").unwrap_or(e).to_string());
     }
     Some(r)
+}
+
+/// What the Save As dialog offers for `format`: the suggested name and the file types, with
+/// `format`'s type moved first (the dialog's selected filter); the others keep their order.
+fn save_as_offer(
+    format: crate::SaveFormat,
+    title: Option<&str>,
+    mut types: Vec<(&'static str, &'static str)>,
+) -> (String, Vec<(&'static str, &'static str)>) {
+    if let Some(i) = types.iter().position(|(_, e)| e.eq_ignore_ascii_case(format.as_str())) {
+        let t = types.remove(i);
+        types.insert(0, t);
+    }
+    (format.suggested_name(title), types)
 }
 
 fn saveas_params(ui: &crate::UiState, session: &draftcraft_engine::Session, path: &str) -> Value {
@@ -783,7 +823,14 @@ fn theme_json(app: &CadApp) -> Value {
         crate::theme::ThemePref::System => app.shown_theme(),
         p => p.resolve(None),
     };
-    json!({ "theme": app.ui.theme.as_str(), "shown": if shown == egui::Theme::Light { "light" } else { "dark" } })
+    let shown = if shown == egui::Theme::Light {
+        "light"
+    } else if app.ui.theme.is_black() {
+        "black"
+    } else {
+        "dark"
+    };
+    json!({ "theme": app.ui.theme.as_str(), "shown": shown })
 }
 
 fn set_animations(app: &mut CadApp, pref: crate::animation::AnimationPref) -> Value {
@@ -951,7 +998,11 @@ const WEB_TOP_ROW_H: f32 = 30.0;
 
 /// The menu titles (File, Edit … Help) and their menus, in `ui`. Returns the command chosen.
 pub fn menu_titles(app: &CadApp, ui: &mut egui::Ui) -> Option<String> {
-    let tree = tree(app);
+    let mut tree = tree(app);
+    if crate::workspaces::shows_toolbars(app) {
+        // Classic's classic menu bar: Draw, Dimension and Modify before Tools.
+        tree.sort_by_key(|(name, _)| DRAFTING_MENUS.iter().position(|m| m == name).unwrap_or(DRAFTING_MENUS.len()));
+    }
     let mut clicked = None;
     egui::MenuBar::new().ui(ui, |ui| {
         // Right to left, the titles start at the right edge: File rightmost, Help leftmost.
@@ -1232,6 +1283,22 @@ mod tests {
             }
         }
         Some(egui::KeyboardShortcut::new(m, egui::Key::from_name(key)?))
+    }
+
+    /// Save As puts the asked-for format's type first and names the file in it; the rest keep
+    /// their order.
+    #[test]
+    fn save_as_offer_puts_the_asked_for_format_first() {
+        use crate::SaveFormat;
+        let types = vec![("Drawing (DWG)", "dwg"), ("Drawing (DXF)", "dxf"), ("SVG", "svg")];
+        let (name, offered) = super::save_as_offer(SaveFormat::Dxf, Some("plan.dwg"), types.clone());
+        assert_eq!(name, "plan.dxf");
+        assert_eq!(offered, vec![("Drawing (DXF)", "dxf"), ("Drawing (DWG)", "dwg"), ("SVG", "svg")]);
+        let (name, offered) = super::save_as_offer(SaveFormat::Dwg, Some("plan.dxf"), types.clone());
+        assert_eq!(name, "plan.dwg");
+        assert_eq!(offered, types);
+        let (_, offered) = super::save_as_offer(SaveFormat::Dxf, None, vec![("PNG", "png")]);
+        assert_eq!(offered, vec![("PNG", "png")], "a format not offered changes nothing");
     }
 
     #[test]

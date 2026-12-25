@@ -358,6 +358,21 @@ fn handle_button_navigation(app: &mut CadApp, nav: &Navigation<'_>, inside: bool
     let p = nav.pointer;
     let middle_pressed = nav.response.ctx.input(|i| i.pointer.button_pressed(egui::PointerButton::Middle));
     let focused = nav.response.ctx.input(|i| i.focused);
+    // Shift + middle button orbits, as in AutoCAD, and not only once the view is 3D: the plan view
+    // goes on as the top view it is, which turns while the button is held (`view3d::show`).
+    #[cfg(feature = "solids")]
+    if p.middle_down
+        && p.mods.shift
+        && inside
+        && focused
+        && nav.response.ctx.input(|i| i.pointer.delta() != egui::Vec2::ZERO)
+        && let Some(top) = app.session.plan_as_view3d()
+    {
+        app.canvas.pan_last = None;
+        app.session.set_view3d(Some(top));
+        nav.response.ctx.request_repaint();
+        return;
+    }
     if p.middle_down
         && app.session.settings.mbuttonpan
         && focused
@@ -527,6 +542,15 @@ fn paint_content_highlights(frame: &mut CanvasPaint<'_>, bg: Rgb, sel: &[Handle]
     }
 }
 
+/// The command line over the drawing area `full`, in the plan view and in every 3D view alike:
+/// typing and Escape reach it even when its overlay is hidden.
+fn command_line(app: &mut CadApp, ui: &mut egui::Ui, full: Rect) {
+    crate::cmdline::keyboard(app, ui.ctx());
+    if crate::workspaces::shows_command_line(app) {
+        crate::cmdline::show(app, ui, full);
+    }
+}
+
 fn paint_pointer_overlay(
     frame: &mut CanvasPaint<'_>,
     paper_rect: Option<Rect>,
@@ -564,16 +588,11 @@ fn paint_pointer_overlay(
             crate::viewcube::ucs_icon(app, ui, rect, &place);
         }
     }
-    if app.ui.show_viewcube && sheet.is_none() {
+    if crate::workspaces::shows_navigation(app) && sheet.is_none() {
         draw_viewcube(app, ui, rect);
     }
     viewport_label(painter, rect);
-    // Typing and Escape reach the command line even when its overlay is hidden.
-    crate::cmdline::keyboard(app, ui.ctx());
-    // Command line overlay.
-    if app.ui.show_command_line {
-        crate::cmdline::show(app, ui, full);
-    }
+    command_line(app, ui, full);
     // Crosshair cursor.
     if inside && !on_menu {
         // Hide the OS cursor under the drawn crosshair, unless assistive tech needs it (#39).
@@ -867,9 +886,11 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui) {
     app.session.viewport_px = (f64::from(rect.width()).max(1.0), f64::from(rect.height()).max(1.0));
     // A 3D view of model space (VPOINT, 3DORBIT, VSCURRENT) draws and navigates on its own.
     #[cfg(feature = "solids")]
-    if view3d::show(app, ui, rect, &resp) {
+    if view3d::show(app, ui, rect, full, &resp) {
         // The other viewports, and a click in one making it current, as in the plan view.
         draw_tiles(app, ui, &tiles);
+        // The command line stays on top of the 3D view, during and after an orbit.
+        command_line(app, ui, full);
         if ui.input(|i| i.pointer.primary_clicked())
             && let Some(at) = ui.input(|i| i.pointer.interact_pos())
             && !rect.contains(at)

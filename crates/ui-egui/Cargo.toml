@@ -35,6 +35,8 @@ solids = ["draftcraft-engine/solids"]
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 craft-update = { workspace = true }
+# Codex's MCP settings are TOML (agents.rs).
+toml = { workspace = true }
 # Unpacks the Windows update zip (self_update.rs); the same version and features craft-update uses.
 zip = { version = "9", default-features = false, features = ["deflate"] }
 
@@ -51,4 +53,6 @@ craft-ui = { workspace = true, features = ["native-windows"] }
 egui_kittest = { workspace = true, features = ["wgpu", "snapshot"] }
 # Validates the canvas WGSL and its GLSL ES 3.0 (WebGL2) translation in tests (same naga wgpu uses).
 naga = { version = "30", features = ["wgsl-in", "glsl-out"] }
+# Drawings read back from DXF, as from a file, for the in-place text editor's tests (io is a lower layer).
+draftcraft-io = { workspace = true }
 

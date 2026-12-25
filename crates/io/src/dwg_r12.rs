@@ -45,7 +45,12 @@ pub(crate) fn read(bytes: &[u8]) -> Result<Drawing> {
     if bytes.len() > limit {
         return Err(IoError::Format(format!("DWG: the file is larger than the {} MB DraftCraft opens", limit >> 20)));
     }
-    let mut r = Reader { b: bytes, ..Reader::default() };
+    read_with(bytes, draftcraft_dxf::max_tags(), MAX_RECORDS)
+}
+
+/// Read with the given limits on the groups made and the records read.
+fn read_with(bytes: &[u8], max_tags: usize, max_records: usize) -> Result<Drawing> {
+    let mut r = Reader::new(bytes, max_tags, max_records);
     let tags = r.tags()?;
     let mut d = crate::dxf_read::read_tags(tags)?;
     d.read_notes.extend(r.note());
@@ -206,6 +211,12 @@ struct Reader<'a> {
     left_out: BTreeMap<String, usize>,
     records: usize,
     read: usize,
+    /// Most groups made: reading stops once they are more.
+    max_tags: usize,
+    /// Most records read; the rest are counted as left out.
+    max_records: usize,
+    /// True once the groups made are more than `max_tags`.
+    too_big: bool,
 }
 
 /// One entity's common part: its type, flags, layer and the word of optional fields, and the
@@ -220,6 +231,18 @@ struct Head {
 }
 
 impl<'a> Reader<'a> {
+    fn new(b: &'a [u8], max_tags: usize, max_records: usize) -> Self {
+        Reader { b, max_tags, max_records, ..Reader::default() }
+    }
+
+    /// True, and reading stops, once `n` groups are more than the drawing may have.
+    fn over(&mut self, n: usize) -> bool {
+        if n > self.max_tags {
+            self.too_big = true;
+        }
+        self.too_big
+    }
+
     fn miss(&mut self, what: &str) {
         *self.left_out.entry(what.to_string()).or_default() += 1;
     }
@@ -264,7 +287,7 @@ impl<'a> Reader<'a> {
         out.extend([Tag::s(0, "ENDSEC"), Tag::s(0, "SECTION"), Tag::s(2, "ENTITIES")]);
         self.entities(start, end, &mut out);
         out.extend([Tag::s(0, "ENDSEC"), Tag::s(0, "EOF")]);
-        if out.len() > draftcraft_dxf::max_tags() {
+        if self.too_big || out.len() > self.max_tags {
             return Err(IoError::Format("DWG R12: the drawing is larger than DraftCraft opens".into()));
         }
         Ok(out)
@@ -320,18 +343,20 @@ impl<'a> Reader<'a> {
         let ltypes = recs("LTYPE");
         out.extend([Tag::s(0, "TABLE"), Tag::s(2, "LTYPE"), Tag::i(70, len(&ltypes))]);
         for r in ltypes {
-            let n = r.get(83).copied().unwrap_or(0).min(12);
+            // After the description: the alignment byte ('A'), the dash count, the pattern
+            // length and room for 12 dashes, which end where the CRC starts.
+            let n = r.get(84).copied().unwrap_or(0).min(12);
             out.extend([
                 Tag::s(0, "LTYPE"),
                 Tag::s(2, name_at(r, 1, 32).unwrap_or_default()),
                 Tag::i(70, i64::from(r.first().copied().unwrap_or(0) & 0x7F)),
                 Tag::s(3, name_at(r, 35, 48).unwrap_or_default()),
-                Tag::i(72, 65),
+                Tag::i(72, i64::from(r.get(83).copied().unwrap_or(b'A'))),
                 Tag::i(73, i64::from(n)),
-                Tag::f(40, f64_at(r, 84).unwrap_or(0.0)),
+                Tag::f(40, f64_at(r, 85).unwrap_or(0.0)),
             ]);
             for k in 0..usize::from(n) {
-                out.push(Tag::f(49, f64_at(r, 92 + 8 * k).unwrap_or(0.0)));
+                out.push(Tag::f(49, f64_at(r, 93 + 8 * k).unwrap_or(0.0)));
             }
         }
         out.push(Tag::s(0, "ENDTAB"));
@@ -415,6 +440,7 @@ impl<'a> Reader<'a> {
                     Tag::f(30, 0.0),
                     Tag::s(3, name),
                 ]);
+                me.over(out.len());
                 open = true;
                 skip = false;
                 me.read += 1;
@@ -438,11 +464,16 @@ impl<'a> Reader<'a> {
         self.each_record(from, to, |me, _, rec| me.entity(rec, out));
     }
 
-    /// Call `f` with each record from `from` to `to` whose CRC holds, with its offset.
+    /// Call `f` with each record from `from` to `to` whose CRC holds, with its offset. Past
+    /// the most records read, the rest are counted as left out.
     fn each_record(&mut self, from: usize, to: usize, mut f: impl FnMut(&mut Self, usize, &'a [u8])) {
         let b = self.b;
         let mut at = from;
-        while at < to && self.records < MAX_RECORDS {
+        while at < to && !self.too_big {
+            if self.records >= self.max_records {
+                self.past_the_limit(at, to);
+                return;
+            }
             let Some(n) = u16_at(b, at + 2).map(usize::from) else { break };
             let Some(rec) = b.get(at..at.saturating_add(n).min(to)).filter(|r| r.len() == n && n >= 10) else {
                 // A length that doesn't fit: nothing after it can be found.
@@ -458,6 +489,21 @@ impl<'a> Reader<'a> {
             }
             at += n;
         }
+    }
+
+    /// Count the records from `at` to `to` as left out, by their lengths alone.
+    fn past_the_limit(&mut self, mut at: usize, to: usize) {
+        let mut rest = 0usize;
+        while at < to {
+            rest += 1;
+            // Each record is at least 10 bytes, so this ends within the file's size.
+            match u16_at(self.b, at.saturating_add(2)).map(usize::from) {
+                Some(n) if n >= 10 => at = at.saturating_add(n),
+                _ => break,
+            }
+        }
+        self.records = self.records.saturating_add(rest);
+        *self.left_out.entry("records past the limit".into()).or_default() += rest;
     }
 
     /// The common part of an entity record, and a cursor at its own fields.
@@ -546,6 +592,10 @@ impl<'a> Reader<'a> {
         let kind = rec.first().copied().unwrap_or(0);
         match self.head(rec).and_then(|(h, mut c)| self.fields(&h, &mut c).filter(|_| c.done()).map(|t| (h, t))) {
             Some((h, fields)) => {
+                let n = out.len().saturating_add(1 + h.common.len() + fields.len() + h.xdata.len());
+                if self.over(n) {
+                    return;
+                }
                 out.extend([Tag::s(0, type_name(h.kind))]);
                 out.extend(h.common);
                 out.extend(fields);

@@ -51,7 +51,8 @@ fn the_host_default_survives_saved_profiles_and_resets() {
     app.ui.system_cursor = false;
     app.run("options", serde_json::json!({ "reset": true })).unwrap();
     assert!(app.ui.system_cursor);
+    // Reset Palettes puts back the palettes only: the user's choice stays.
     app.ui.system_cursor = false;
     app.run("ui.resetpalettes", serde_json::json!({})).unwrap();
-    assert!(app.ui.system_cursor);
+    assert!(!app.ui.system_cursor);
 }

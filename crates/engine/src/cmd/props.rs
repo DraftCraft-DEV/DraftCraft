@@ -271,6 +271,7 @@ fn run_set(s: &mut Session, p: &Value) -> Result<Value> {
         .map(|v| v.as_f64().filter(|x| x.is_finite()).ok_or_else(|| bad("properties.set", "thickness must be a finite number")))
         .transpose()?;
     let lw = p.get("lineweight").map(|v| super::layer::parse_lw(v).ok_or_else(|| bad("properties.set", "bad lineweight"))).transpose()?;
+    let hs = super::modify::without_unchangeable(s, &hs, proxy_flags_needed(p))?;
     if hs.is_empty() {
         // Every object was on a locked layer: the drawing stays as it was, with no undo step.
         return Ok(left_out.result(0));
@@ -321,6 +322,30 @@ fn run_set(s: &mut Session, p: &Value) -> Result<Value> {
         })?;
     }
     Ok(left_out.result(hs.len()))
+}
+
+/// The proxy capability flags an object of another application needs to take the changes `p`
+/// asks for (see `modify::changeable`): its colour, layer, linetype, linetype scale, lineweight
+/// and visibility each have one; any other change (transparency, thickness, annotative, or a
+/// property only some kinds of object have) has none.
+fn proxy_flags_needed(p: &Value) -> u32 {
+    use draftcraft_doc::{
+        PROXY_COLOR_CHANGE_ALLOWED, PROXY_LAYER_CHANGE_ALLOWED, PROXY_LINETYPE_CHANGE_ALLOWED, PROXY_LINEWEIGHT_CHANGE_ALLOWED,
+        PROXY_LTSCALE_CHANGE_ALLOWED, PROXY_VISIBILITY_CHANGE_ALLOWED,
+    };
+    let Some(o) = p.as_object() else { return 0 };
+    o.keys().fold(0, |need, k| {
+        need | match k.as_str() {
+            "handle" | "handles" => 0,
+            "color" => PROXY_COLOR_CHANGE_ALLOWED,
+            "layer" => PROXY_LAYER_CHANGE_ALLOWED,
+            "linetype" => PROXY_LINETYPE_CHANGE_ALLOWED,
+            "ltscale" => PROXY_LTSCALE_CHANGE_ALLOWED,
+            "lineweight" => PROXY_LINEWEIGHT_CHANGE_ALLOWED,
+            "visible" => PROXY_VISIBILITY_CHANGE_ALLOWED,
+            _ => super::modify::NO_PROXY_FLAG,
+        }
+    })
 }
 
 /// A conic's new rho must be a number strictly between 0 and 1, and the selection must hold a
@@ -907,6 +932,7 @@ fn run_style(s: &mut Session, p: &Value) -> Result<Value> {
         }
     };
     let num = |k: &str| p.get(k).and_then(Value::as_f64).filter(|v| v.is_finite());
+    let before = d.text_styles.get(idx).cloned();
     if let Some(st) = d.text_styles.get_mut(idx) {
         if let Some(f) = str_param(p, "font").map(str::trim).filter(|f| !f.is_empty()) {
             st.font = f.to_string();
@@ -933,6 +959,20 @@ fn run_style(s: &mut Session, p: &Value) -> Result<Value> {
                 *slot = b;
             }
         }
+    }
+    // Dimensions keep the text they were drawn with (their `*D` block): when the style changed,
+    // those that use it, through their dimension style or their own override of it (DIMTXSTY),
+    // are drawn again, in its new font and size.
+    if d.text_styles.get(idx) != before.as_ref() {
+        let (dim_styles, fallback) = (d.dim_styles.clone(), draftcraft_doc::DimStyle::default());
+        d.regenerate_dims_where(|dm| {
+            let ds = dim_styles.iter().find(|ds| ds.name.eq_ignore_ascii_case(&dm.style)).unwrap_or(&fallback);
+            if dm.overrides.is_empty() {
+                ds.text_style.eq_ignore_ascii_case(&name)
+            } else {
+                ds.with_overrides(&dm.overrides).text_style.eq_ignore_ascii_case(&name)
+            }
+        });
     }
     if bool_or(p, "current", true) {
         d.header.set_str("TEXTSTYLE", &name);
@@ -993,8 +1033,12 @@ fn run_style_rename(s: &mut Session, p: &Value) -> Result<Value> {
             *n = to.clone();
         }
     };
-    if d.header.str("TEXTSTYLE", "Standard").eq_ignore_ascii_case(&from) {
-        d.header.set_str("TEXTSTYLE", &to);
+    // The current text style, and the current dimension text style (a header left naming the
+    // old style would be saved as an override to a style the drawing no longer has).
+    for var in ["TEXTSTYLE", "DIMTXSTY"] {
+        if d.header.str(var, "").eq_ignore_ascii_case(&from) {
+            d.header.set_str(var, &to);
+        }
     }
     d.dim_styles.iter_mut().for_each(|x| fix(&mut x.text_style));
     d.mleader_styles.iter_mut().for_each(|x| fix(&mut x.text_style));

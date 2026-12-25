@@ -27,7 +27,7 @@ fn upstream_names_become_ours() {
         ("CADCRAFT_CONFIG_DIR", "DRAFTCRAFT_CONFIG_DIR"),
         ("CADCraft opens it", "DraftCraft opens it"),
         ("CadCraft and Cadcraft", "DraftCraft and Draftcraft"),
-        ("ai.storyteller.cadcraft.drawing", "dev.skryx.draftcraft.drawing"),
+        ("ai.storyteller.cadcraft.drawing", "dev.draftcraft.draftcraft.drawing"),
         ("https://github.com/storytold/cadcraft/releases", "https://github.com/DraftCraft-DEV/DraftCraft/releases"),
         ("ghcr.io/storytold/cadcraft:latest", "ghcr.io/draftcraft-dev/draftcraft:latest"),
         ("apps/cadcraft/src/main.rs", "apps/draftcraft/src/main.rs"),

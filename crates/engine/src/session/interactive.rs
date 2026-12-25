@@ -513,9 +513,9 @@ impl Session {
         self.running.as_ref().and_then(|r| r.machine.editing_mtext())
     }
 
-    /// Whether the text being edited in place is single-line text ([`Interactive::editing_single_line`]).
-    pub fn editing_single_line(&self) -> bool {
-        self.running.as_ref().is_some_and(|r| r.machine.editing_single_line())
+    /// The text the running command edits in place ([`Interactive::text_editor`]).
+    pub fn text_editor(&self) -> Option<crate::TextEditor> {
+        self.running.as_ref().and_then(|r| r.machine.text_editor())
     }
 
     pub fn current_prompt(&self) -> Option<Prompt> {

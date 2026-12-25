@@ -180,27 +180,6 @@ pub fn sheet_for(d: &Drawing, layout: &str, page: &PageSetup) -> Sheet {
     s
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn lookup_and_sheet() {
-        assert_eq!(paper_size("a4").map(|p| p.width_mm), Some(210.0));
-        assert_eq!(paper_size("ansi b").map(|p| p.height_mm), Some(17.0 * 25.4));
-        assert_eq!(paper_size("Letter").map(|p| p.name), Some("ANSI A (8.50 x 11.00 Inches)"));
-        assert!(paper_size("").is_none());
-        assert!(paper_size("nope").is_none());
-        let page = PageSetup { width_mm: 210.0, height_mm: 297.0, margins_mm: [5.0; 4], landscape: true, ..PageSetup::default() };
-        let s = Sheet::from_page(&page, 1.0);
-        assert_eq!(s.size, Vec2::new(297.0, 210.0));
-        assert_eq!(s.printable, Bounds2::new(Vec2::new(5.0, 5.0), Vec2::new(292.0, 205.0)));
-        let hostile = PageSetup { width_mm: f64::NAN, height_mm: -1.0, margins_mm: [1e9; 4], ..PageSetup::default() };
-        let s = Sheet::from_page(&hostile, 0.0);
-        assert!(s.size.x > 0.0 && s.printable == s.bounds());
-    }
-}
-
 /// What a layout's saved page setup says about how to plot it, for a plot that was not given the
 /// matching options (#2493): the plot window, whether to scale to fit, the saved scale, and
 /// centring.
@@ -226,4 +205,25 @@ pub fn saved_plot(page: &PageSetup) -> SavedPlot {
     let fit = page.scale_to_fit && (window.is_some() || page.plot_area.eq_ignore_ascii_case("extents"));
     let scale = Some(page.scale).filter(|s| !page.scale_to_fit && s.is_finite() && *s > 0.0 && (*s - 1.0).abs() > 1e-9);
     SavedPlot { window, fit, scale, center: page.center }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn lookup_and_sheet() {
+        assert_eq!(paper_size("a4").map(|p| p.width_mm), Some(210.0));
+        assert_eq!(paper_size("ansi b").map(|p| p.height_mm), Some(17.0 * 25.4));
+        assert_eq!(paper_size("Letter").map(|p| p.name), Some("ANSI A (8.50 x 11.00 Inches)"));
+        assert!(paper_size("").is_none());
+        assert!(paper_size("nope").is_none());
+        let page = PageSetup { width_mm: 210.0, height_mm: 297.0, margins_mm: [5.0; 4], landscape: true, ..PageSetup::default() };
+        let s = Sheet::from_page(&page, 1.0);
+        assert_eq!(s.size, Vec2::new(297.0, 210.0));
+        assert_eq!(s.printable, Bounds2::new(Vec2::new(5.0, 5.0), Vec2::new(292.0, 205.0)));
+        let hostile = PageSetup { width_mm: f64::NAN, height_mm: -1.0, margins_mm: [1e9; 4], ..PageSetup::default() };
+        let s = Sheet::from_page(&hostile, 0.0);
+        assert!(s.size.x > 0.0 && s.printable == s.bounds());
+    }
 }

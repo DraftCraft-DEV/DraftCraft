@@ -22,6 +22,9 @@ mod griphot;
 pub(crate) mod groups;
 pub(crate) mod hatch;
 mod image;
+pub(crate) use image::AttachedFiles;
+/// The Attach Image dialog's preview, and its check before "Specify on screen".
+pub use image::{image_attach_check, image_file_bytes};
 mod imageops;
 pub(crate) mod inquiry;
 mod layer;

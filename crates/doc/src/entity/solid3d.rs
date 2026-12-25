@@ -14,6 +14,12 @@ use serde::{Deserialize, Serialize};
 /// Most triangles a solid's plan outline is worked out from (a larger mesh shows its edges only).
 const MAX_OUTLINE_TRIANGLES: usize = 2_000_000;
 
+/// Largest coordinate a solid may reach in the drawing: the limit the 3D commands put on their
+/// input (`draftcraft_solid::MAX_SIZE`).
+pub const SOLID_MAX_COORD: f64 = 1e7;
+/// Smallest size a solid may have: below it the kernel's tolerance (1e-6) is the whole solid.
+pub const SOLID_MIN_SIZE: f64 = 1e-6;
+
 /// What a solid looks like, in its own coordinates.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct SolidLook {
@@ -175,6 +181,28 @@ impl Solid3d {
     pub fn world_triangle(&self, local: [Vec3; 3]) -> [Vec3; 3] {
         let [a, b, c] = local.map(|p| self.world(p));
         if self.mirrored() { [a, c, b] } else { [a, b, c] }
+    }
+
+    /// Whether the solid, where its placement puts it, is within the sizes the 3D commands take
+    /// ([`SOLID_MAX_COORD`], [`SOLID_MIN_SIZE`]): beyond them the kernel's tolerances lose their
+    /// meaning and the solid can't be saved exactly (3DSCALE by 1e-9 made one that came back from
+    /// the file as a mesh).
+    pub fn within_limits(&self) -> bool {
+        if !self.placement_ok() {
+            return false;
+        }
+        let mut lo = Vec3::new(f64::INFINITY, f64::INFINITY, f64::INFINITY);
+        let mut hi = Vec3::new(f64::NEG_INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY);
+        for p in &self.look.positions {
+            let w = self.world(*p);
+            lo = Vec3::new(lo.x.min(w.x), lo.y.min(w.y), lo.z.min(w.z));
+            hi = Vec3::new(hi.x.max(w.x), hi.y.max(w.y), hi.z.max(w.z));
+        }
+        if self.look.positions.is_empty() {
+            return true;
+        }
+        let inside = [lo.x, lo.y, lo.z, hi.x, hi.y, hi.z].iter().all(|v| v.is_finite() && v.abs() < SOLID_MAX_COORD);
+        inside && (hi - lo).len() >= SOLID_MIN_SIZE
     }
 
     /// Whether the placement is something a drawing file can store and the kernel can apply:

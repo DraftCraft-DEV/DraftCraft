@@ -12,7 +12,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 BIN="$(cd "$1" && pwd)"
 OUT="$2"
 ARCH="${ARCH:-x86_64}"
-ID="dev.skryx.draftcraft"
+ID="dev.draftcraft.draftcraft"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 APP="$WORK/DraftCraft.AppDir"

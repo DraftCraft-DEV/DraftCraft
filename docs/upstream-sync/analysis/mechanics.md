@@ -190,7 +190,7 @@ Conflicts are bounded by the hot-file set (209 files today). New conflicted file
 ### 3a. Rules (`mechanics-tools/rw.py`)
 
 Applied in order, case-sensitive:
-- `ai.storyteller.cadcraft` -> `dev.skryx.draftcraft`
+- `ai.storyteller.cadcraft` -> `dev.draftcraft.draftcraft`
 - `github.com/storytold/cadcraft` -> `github.com/DraftCraft-DEV/DraftCraft`
 - `ghcr.io/storytold/cadcraft` -> `ghcr.io/draftcraft-dev/draftcraft`
 - `storytold/cadcraft` -> `DraftCraft-DEV/DraftCraft`
@@ -204,7 +204,7 @@ Protected strings (never rewritten): `storytold/cadcraft-corpus`, `cadcraft-corp
 - `craft-fonts`, `craft-libs`, `craft-dwg`, `craft-ui` and the other `craft-*` crate names never contain "cadcraft", so a substring rewrite cannot touch them.
 - The CadCraft/Cadcraft rules were added after the rule-fit test found them in two test files.
 - Case variants and reverse-DNS ids were the only surprises. Env vars (`CADCRAFT_*`), crate names, `cadcraft-cli`, `CADCraft.app`, `CADCraftData` and similar all fall out of the substring rules.
-- Paths are rewritten too (`apps/cadcraft` becomes `apps/draftcraft`, `ai.storyteller.cadcraft.*` becomes `dev.skryx.draftcraft.*`).
+- Paths are rewritten too (`apps/cadcraft` becomes `apps/draftcraft`, `ai.storyteller.cadcraft.*` becomes `dev.draftcraft.draftcraft.*`).
 - Never auto-merge LICENSE-*, NOTICE, ATTRIBUTION.md, README.md, AGENTS.md, CLAUDE.md, docs/brand/*, assets/app-icon/* or Cargo.lock. Handle them as manual lanes.
 
 **Rule fit test.** Rewrite upstream's base tree and compare with our HEAD at the same path:

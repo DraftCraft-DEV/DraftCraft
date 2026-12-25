@@ -65,11 +65,15 @@ pub(super) fn block(s: &mut Session, from: &str, to: &str) -> Result<()> {
         _ => {}
     };
     repoint(d, &uses, &fix)?;
-    if d.header.str("INSNAME", "").eq_ignore_ascii_case(&key) {
-        d.header.set_str("INSNAME", &to);
+    // INSNAME, and the current dimension style's arrowheads (a header left naming the old block
+    // would be saved as an override to a block the drawing no longer has).
+    for var in ["INSNAME", "DIMBLK", "DIMBLK1", "DIMBLK2", "DIMLDRBLK"] {
+        if d.header.str(var, "").eq_ignore_ascii_case(&key) {
+            d.header.set_str(var, &to);
+        }
     }
     for ds in &mut d.dim_styles {
-        for a in [&mut ds.arrow_block, &mut ds.arrow_block1, &mut ds.arrow_block2] {
+        for a in [&mut ds.arrow_block, &mut ds.arrow_block1, &mut ds.arrow_block2, &mut ds.leader_arrow_block] {
             if a.eq_ignore_ascii_case(&key) {
                 *a = to.clone();
             }

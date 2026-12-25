@@ -1513,6 +1513,7 @@ menu	View	عرض
 	Delete Tool	حذف الأداة
 	DesignCenter	DesignCenter
 	DraftCraft and the DraftCraft logo are trademarks of DraftCraft Engineering Ventures.	DraftCraft وشعار DraftCraft علامتان تجاريتان لشركة DraftCraft Engineering Ventures.
+	Copyright (c) 2026 DraftCraft Engineering Ventures, founded by SkryxDev and WithShalom Studios.	حقوق النشر (c) 2026 DraftCraft Engineering Ventures، التي أسسها SkryxDev وWithShalom Studios.
 	Drawing file	ملف رسم
 	Drawing units: {unit}, {format}	وحدات الرسم: {unit}، {format}
 	Export Attribute Information...	تصدير معلومات السمات...
@@ -1823,4 +1824,253 @@ menu	View	عرض
 	Metric	متري
 	Imperial	إنجليزي
 	Not saved	لم يُحفظ
+	2D Drafting	الرسم ثنائي الأبعاد
+	AI	ذكاء اصطناعي
+	AI apps such as Claude, ChatGPT and Cursor can draw and edit in DraftCraft through MCP.	يمكن لتطبيقات الذكاء الاصطناعي مثل Claude وChatGPT وCursor الرسم والتحرير في DraftCraft عبر MCP.
+	Accent	اللون المميز
+	Active tab	علامة التبويب النشطة
+	Add DraftCraft to an AI app	إضافة DraftCraft إلى تطبيق ذكاء اصطناعي
+	Added to {app}. Restart {app} to use DraftCraft.	تمت الإضافة إلى {app}. أعد تشغيل {app} لاستخدام DraftCraft.
+	Allow AI apps to connect	السماح لتطبيقات الذكاء الاصطناعي بالاتصال
+	Bevels the corner between two lines	يشطف الزاوية بين خطين
+	Black	أسود
+	Breaks a compound object into its parts	يفكك كائنًا مركبًا إلى أجزائه
+	Browses drawings for content	يستعرض الرسومات بحثًا عن محتوى
+	Calculates values	يحسب القيم
+	Changes the length of lines and arcs	يغير طول الخطوط والأقواس
+	Changes which objects show in front	يغير الكائنات التي تظهر في المقدمة
+	Classic	كلاسيكي
+	Clear All	مسح الكل
+	Colors	الألوان
+	Command names separated by commas; - is a separator.	أسماء الأوامر مفصولة بفواصل؛ - فاصل.
+	Connect AI	ربط الذكاء الاصطناعي
+	Connect AI (MCP)	ربط الذكاء الاصطناعي (MCP)
+	Connect AI (MCP)...	ربط الذكاء الاصطناعي (MCP)...
+	Copied. Paste it in a terminal and press Return.	تم النسخ. الصقه في نافذة الطرفية واضغط Return.
+	Copied. Paste it into your AI app's MCP settings.	تم النسخ. الصقه في إعدادات MCP لتطبيق الذكاء الاصطناعي.
+	Copies objects	ينسخ الكائنات
+	Copies objects in a pattern	ينسخ الكائنات في نمط
+	Copies objects nested in blocks and references	ينسخ الكائنات المتداخلة في الكتل والمراجع
+	Copies objects to the clipboard	ينسخ الكائنات إلى الحافظة
+	Copies properties from one object to others	ينسخ الخصائص من كائن إلى كائنات أخرى
+	Copy Claude Code command	نسخ أمر Claude Code
+	Copy Full Path	نسخ المسار الكامل
+	Copy MCP settings	نسخ إعدادات MCP
+	Couldn't add DraftCraft to {app}: {error}	تعذّرت إضافة DraftCraft إلى {app}: {error}
+	Covers objects with a blank area	يغطي الكائنات بمنطقة فارغة
+	Created	تاريخ الإنشاء
+	Crosshair	التقاطع المتصالب
+	Cuts objects to the clipboard	يقص الكائنات إلى الحافظة
+	DWG drawing	رسم DWG
+	DXF drawing	رسم DXF
+	Deletes duplicate and overlapping objects	يحذف الكائنات المكررة والمتداخلة
+	Dimensions a diameter	يضع بُعدًا لقطر
+	Dimensions a distance along its direction	يضع بُعدًا لمسافة على امتداد اتجاهها
+	Dimensions a horizontal or vertical distance	يضع بُعدًا لمسافة أفقية أو رأسية
+	Dimensions a radius	يضع بُعدًا لنصف قطر
+	Dimensions an angle	يضع بُعدًا لزاوية
+	Don't Save	عدم الحفظ
+	DraftCraft can't listen for AI apps: {error}	لا يستطيع DraftCraft استقبال تطبيقات الذكاء الاصطناعي: {error}
+	Draws a centerline between two lines	يرسم خط مركز بين خطين
+	Draws a circle	يرسم دائرة
+	Draws a freehand revision cloud	يرسم سحابة مراجعة باليد الحرة
+	Draws a line of infinite length	يرسم خطًا لا نهائي الطول
+	Draws a polygonal revision cloud	يرسم سحابة مراجعة مضلعة
+	Draws a rectangle	يرسم مستطيلًا
+	Draws a regular polygon	يرسم مضلعًا منتظمًا
+	Draws a revision cloud	يرسم سحابة مراجعة
+	Draws a smooth curve from control vertices	يرسم منحنى سلسًا من رؤوس التحكم
+	Draws a smooth curve through fit points	يرسم منحنى سلسًا عبر نقاط الملاءمة
+	Draws a spiral	يرسم حلزونًا
+	Draws an arc	يرسم قوسًا
+	Draws an ellipse	يرسم قطعًا ناقصًا
+	Draws an elliptical arc	يرسم قوسًا ناقصًا
+	Draws connected lines and arcs as one object	يرسم خطوطًا وأقواسًا متصلة ككائن واحد
+	Draws straight line segments	يرسم قطعًا مستقيمة
+	Each workspace has its own colours; icons are the same in every workspace.	لكل مساحة عمل ألوانها الخاصة؛ الأيقونات نفسها في كل مساحات العمل.
+	Edit Polyline	تحرير الخط المتعدد
+	Edit Spline	تحرير المنحنى الشريحي
+	Edits a hatch or a fill	يحرر تهشيرًا أو تعبئة
+	Edits a spline	يحرر منحنى شريحيًا
+	Edits polylines	يحرر الخطوط المتعددة
+	Enlarges or reduces objects	يكبر الكائنات أو يصغرها
+	Extends objects to meet others	يمد الكائنات لتلتقي بغيرها
+	File not found	الملف غير موجود
+	Fills an area with a pattern or a fill	يملأ منطقة بنمط أو تعبئة
+	Freehand Revision Cloud	سحابة مراجعة باليد الحرة
+	Grid	الشبكة
+	Grid lines	خطوط الشبكة
+	Grid major lines	خطوط الشبكة الرئيسية
+	Inactive tabs and buttons	علامات التبويب والأزرار غير النشطة
+	Inserts blocks from a palette	يدرج كتلًا من لوحة
+	Joins objects into one	يضم الكائنات في كائن واحد
+	Just now	الآن
+	Layers and Properties	الطبقات والخصائص
+	Locates a point at an offset from a base point	يحدد نقطة بإزاحة عن نقطة أساس
+	Make This My Default	اجعل هذا الافتراضي لدي
+	Makes a block from objects	ينشئ كتلة من الكائنات
+	Makes a mirrored copy of objects	ينشئ نسخة معكوسة من الكائنات
+	Makes a parallel copy at a distance	ينشئ نسخة موازية على مسافة
+	Manages layers	يدير الطبقات
+	Manages sheet sets	يدير مجموعات الأوراق
+	Modified	تاريخ التعديل
+	More	المزيد
+	Moves objects	ينقل الكائنات
+	No object snap for the next point	لا التقاط للكائنات للنقطة التالية
+	Object Snap Settings	إعدادات التقاط الكائنات
+	Object snap modes	أوضاع التقاط الكائنات
+	Object snap overrides work at a point prompt	تعمل تجاوزات الالتقاط عند طلب نقطة
+	Off: AI apps can't reach DraftCraft.	متوقف: لا يمكن لتطبيقات الذكاء الاصطناعي الوصول إلى DraftCraft.
+	On: AI apps reach DraftCraft at {address}.	مفعّل: تصل تطبيقات الذكاء الاصطناعي إلى DraftCraft على {address}.
+	One click adds DraftCraft to the app's MCP settings. Restart the app afterwards: it opens DraftCraft when it needs it.	نقرة واحدة تضيف DraftCraft إلى إعدادات MCP في التطبيق. أعد تشغيل التطبيق بعد ذلك: سيفتح DraftCraft عند الحاجة.
+	Open Containing Folder	فتح المجلد الذي يحتويه
+	Open Read-Only	فتح للقراءة فقط
+	Opens a drawing	يفتح رسمًا
+	Panels	اللوحات
+	Pastes from the clipboard	يلصق من الحافظة
+	Path copied.	تم نسخ المسار.
+	Pin to List	تثبيت في القائمة
+	Places point objects	يضع كائنات نقطية
+	Polar Angle Settings	إعدادات الزاوية القطبية
+	Polygonal Revision Cloud	سحابة مراجعة مضلعة
+	Presets:	الإعدادات المسبقة:
+	Previews	معاينات
+	Prints or plots the drawing	يطبع الرسم أو يرسمه بالراسمة
+	Rectangular Revision Cloud	سحابة مراجعة مستطيلة
+	Redoes the last undone action	يعيد آخر إجراء تم التراجع عنه
+	Remove from List	إزالة من القائمة
+	Removes objects from the drawing	يزيل الكائنات من الرسم
+	Removes part of an object between two points	يزيل جزءًا من كائن بين نقطتين
+	Reset All to Default	إعادة تعيين الكل إلى الافتراضي
+	Reset Toolbars	إعادة تعيين أشرطة الأدوات
+	Reset to Default	إعادة التعيين إلى الافتراضي
+	Ribbon and toolbars	الشريط وأشرطة الأدوات
+	Rotates objects around a base point	يدير الكائنات حول نقطة أساس
+	Rounds the corner between two objects	يدوّر الزاوية بين كائنين
+	Save changes to {name}?	هل تريد حفظ التغييرات في {name}؟
+	Saves the drawing	يحفظ الرسم
+	Sets the running object snaps	يضبط الالتقاطات الدائمة للكائنات
+	Show in Explorer	إظهار في مستكشف الملفات
+	Show in Finder	إظهار في Finder
+	Shows and edits object properties	يعرض خصائص الكائنات ويحررها
+	Shows the Layers palette	يعرض لوحة الطبقات
+	Shows the tool palettes	يعرض لوحات الأدوات
+	Size	الحجم
+	Snaps along the extension of a line or arc	يلتقط على امتداد خط أو قوس
+	Snaps parallel to a line	يلتقط موازيًا لخط
+	Snaps perpendicular to an object	يلتقط عموديًا على كائن
+	Snaps to a point object	يلتقط كائنًا نقطيًا
+	Snaps to a quadrant point	يلتقط نقطة ربعية
+	Snaps to a tangent point	يلتقط نقطة تماس
+	Snaps to the center of an arc, circle or ellipse	يلتقط مركز قوس أو دائرة أو قطع ناقص
+	Snaps to the centroid of a closed polyline	يلتقط المركز الهندسي لخط متعدد مغلق
+	Snaps to the closest endpoint	يلتقط أقرب نقطة نهاية
+	Snaps to the insertion point of a block or text	يلتقط نقطة إدراج كتلة أو نص
+	Snaps to the midpoint	يلتقط نقطة المنتصف
+	Snaps to the nearest point on an object	يلتقط أقرب نقطة على كائن
+	Snaps to where two objects appear to cross	يلتقط حيث يبدو أن كائنين يتقاطعان
+	Snaps to where two objects cross	يلتقط حيث يتقاطع كائنان
+	Splits an object at a point	يقسم كائنًا عند نقطة
+	Starts a new drawing	يبدأ رسمًا جديدًا
+	Stretches objects crossed by a window	يمط الكائنات التي تعبرها نافذة
+	Title bar	شريط العنوان
+	Toolbars (Classic)	أشرطة الأدوات (كلاسيكي)
+	Tracks from a temporary point	يتتبع من نقطة مؤقتة
+	Trims objects at cutting edges	يشذب الكائنات عند حواف القطع
+	Turns closed shapes into regions	يحول الأشكال المغلقة إلى مناطق
+	Undoes the last action	يتراجع عن آخر إجراء
+	Unpin from List	إلغاء التثبيت من القائمة
+	Use this preset's colours	استخدام ألوان هذا الإعداد المسبق
+	Workspace	مساحة العمل
+	Writes multiline text	يكتب نصًا متعدد الأسطر
+	Writes single-line text	يكتب نصًا من سطر واحد
+	Yesterday	أمس
+	Your changes will be lost if you don't save them.	ستفقد تغييراتك إذا لم تحفظها.
+	{ext} file	ملف {ext}
+	{name} Properties	خصائص {name}
+	{name} was not found: it was moved, renamed or deleted.	لم يُعثر على {name}: ربما نُقل أو أُعيدت تسميته أو حُذف.
+	{n} days ago	منذ {n} أيام
+	{n} h ago	منذ {n} ساعة
+	{n} min ago	منذ {n} دقيقة
+	Switch to Command Line?	هل تريد التبديل إلى سطر الأوامر؟
+	Command Line shows only the drawing, the command line and the status bar. To bring the toolbars back, type WORKSPACE at the command line, press Enter, and enter 2D Drafting, Classic or 3D Modeling. You can also click Workspace in the status bar.	يعرض سطر الأوامر الرسم وسطر الأوامر وشريط الحالة فقط. لإعادة أشرطة الأدوات، اكتب WORKSPACE في سطر الأوامر ثم اضغط Enter وأدخل الرسم ثنائي الأبعاد, كلاسيكي أو النمذجة ثلاثية الأبعاد. يمكنك أيضًا النقر على مساحة العمل في شريط الحالة.
+	Command Line shows only the drawing, the command line and the status bar. To bring the toolbars back, type WORKSPACE at the command line, press Enter, and enter 2D Drafting or Classic. You can also click Workspace in the status bar.	يعرض سطر الأوامر الرسم وسطر الأوامر وشريط الحالة فقط. لإعادة أشرطة الأدوات، اكتب WORKSPACE في سطر الأوامر ثم اضغط Enter وأدخل الرسم ثنائي الأبعاد أو كلاسيكي. يمكنك أيضًا النقر على مساحة العمل في شريط الحالة.
+	Switch	التبديل
+	Enter workspace name	أدخل اسم مساحة العمل
+# Attach Image and Attach PDF Underlay dialogs; IMAGEATTACH and PDFATTACH prompts.
+	Attach Image	إرفاق صورة
+	Attach PDF Underlay	إرفاق مرجع PDF سفلي
+	Browse…	استعراض…
+	Path type	نوع المسار
+	Relative path	مسار نسبي
+	No path	بلا مسار
+	Insertion point (x, y)	نقطة الإدراج (x, y)
+	Specify on screen	التحديد على الشاشة
+	Scale (width in drawing units)	المقياس (العرض بوحدات الرسم)
+	Scale (drawing units per inch)	المقياس (وحدات الرسم لكل بوصة)
+	Rotation (degrees)	التدوير (بالدرجات)
+	Page preview	معاينة الصفحة
+	Page	الصفحة
+	Pages	الصفحات
+	Could not load the image file.	تعذر تحميل ملف الصورة.
+	File not found.	لم يتم العثور على الملف.
+	Could not read PDF pages.	تعذرت قراءة صفحات PDF.
+	Could not render the PDF page.	تعذر عرض صفحة PDF.
+	Enter image file path	أدخل مسار ملف الصورة
+	Enter PDF file path	أدخل مسار ملف PDF
+	Specify width	حدد العرض
+	Enter page number	أدخل رقم الصفحة
+	Specify scale (drawing units per inch)	حدد المقياس (وحدات الرسم لكل بوصة)
+	PDF Underlay Pages	صفحات مرجع PDF السفلي
+	Split Follow	تقسيم مع المتابعة
+	Split	تقسيم
+	Drop Down	قائمة منسدلة
+	Ribbon Split Buttons	أزرار الشريط المقسّمة
+	Reset Split Buttons	إعادة تعيين الأزرار المقسّمة
+	Clear Remembered Picks	مسح الاختيارات المحفوظة
+	Split buttons and flyouts show their own tool again.	تعرض الأزرار المقسّمة والقوائم المنبثقة أداتها الخاصة مرة أخرى.
+	Flyouts	القوائم المنبثقة
+	Use Own Button	استخدام الزر الخاص
+	The button always shows the list's first tool instead of the one picked last.	يعرض الزر دائمًا الأداة الأولى في القائمة بدلًا من آخر أداة تم اختيارها.
+	Add Flyout	إضافة قائمة منبثقة
+	{tool} flyout	القائمة المنبثقة {tool}
+	Copies objects in rows and columns	ينسخ الكائنات في صفوف وأعمدة
+	Copies objects along a path	ينسخ الكائنات على طول مسار
+	Copies objects around a center point	ينسخ الكائنات حول نقطة مركزية
+# Dimension Style Manager: text placement and zero suppression. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Above	أعلى
+	Below	أسفل
+	Outside	خارج
+	Leading	الأصفار البادئة
+	Trailing	الأصفار اللاحقة
+	Zero feet	صفر قدم
+	Zero inches	صفر بوصة
+	Fraction height scale	مقياس ارتفاع الكسر
+# Dimension Style Manager and style dialogs: list choices and field labels. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Architectural (stacked)	معماري (مكدّس)
+	Fractional (stacked)	كسري (مكدّس)
+	Not stacked	غير مكدّس
+	Diagonal	قطري
+	Arrowhead size	حجم رأس السهم
+	Arrows	الأسهم
+	Background	الخلفية
+	Best	الأنسب
+	Both	كلاهما
+	Cell margin	هامش الخلية
+	Header row	صف الرؤوس
+	Title row	صف العنوان
+	Height (0 = ask)	الارتفاع (0 = اسأل)
+	Landing gap	فجوة الخط الأفقي
+	Landing length	طول الخط الأفقي
+	Align bottom	محاذاة للأسفل
+	Align middle	محاذاة للوسط
+	Align top	محاذاة للأعلى
+	Architectural	معماري
+	Decimal	عشري
+	Engineering	هندسي
+	Fractional	كسري
+	Scientific	علمي
+	Not shown: these units end in their own inch or foot mark.	لا تظهر: هذه الوحدات تنتهي بعلامة البوصة أو القدم الخاصة بها.
+	Search	بحث
+	Windows	Windows
 	Steel part (NC1)	جزء فولاذي (NC1)

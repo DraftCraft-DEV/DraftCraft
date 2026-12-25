@@ -330,7 +330,7 @@ fn write_header(w: &mut W, d: &Drawing, version: Version) -> usize {
         w.s(9, "$EXTMAX");
         w.p(10, ext.max.to3(0.0));
     }
-    header_vars(w, d);
+    header_vars(w, d, version);
     let seed_pos = w.t.len();
     w.s(9, "$HANDSEED");
     w.s(5, "0");
@@ -843,7 +843,10 @@ fn write_associative_objects(w: &mut W, cx: &Ctx) {
 fn write_objects(w: &mut W, plan: ObjectWritePlan<'_>) {
     // Groups (members that still exist) and multileader styles.
     let group_owner = plan.group_dict.clone();
-    let written: std::collections::HashSet<String> = w.t.iter().filter(|t| t.code == 5).map(Tag::str).collect();
+    let mut written: std::collections::HashSet<String> = w.t.iter().filter(|t| t.code == 5).map(Tag::str).collect();
+    // Entities of types DraftCraft doesn't model (an object of another application) are placed
+    // after this, by `dxf_raw::finish`, which takes a member it didn't write out of its group.
+    written.extend(crate::dxf_raw::unknown_handles(plan.d));
     let groups: Vec<(&Group, String)> = plan.d.groups.iter().filter(|g| !g.name.is_empty()).map(|g| (g, w.h())).collect();
     let mleader_dict = w.h();
     let mleader_handles: Vec<String> = plan.cx.mleader_styles.iter().map(|(_, h)| h.clone()).collect();
@@ -873,6 +876,19 @@ fn dimension_block_definitions(
         for e in st.iter() {
             if let EntityKind::Dimension(dm) = &e.kind {
                 let reused = dim_plan.reuse.get(&e.handle);
+                // Still linked to a block that is written anyway, as an ordinary block (older
+                // files name their dimensions' blocks otherwise than `*D`, or share one): the
+                // dimension keeps it, drawn as read, rather than a block regenerated anew.
+                let kept = dm
+                    .block
+                    .as_deref()
+                    .filter(|_| reused.is_none())
+                    .and_then(|n| d.block(n))
+                    .filter(|b| !b.entities.is_empty() && !dim_plan.skip.contains(&b.name.to_ascii_uppercase()));
+                if let Some(b) = kept {
+                    cx.dim_blocks.insert(e.handle, b.name.clone());
+                    continue;
+                }
                 let ents: Vec<Entity>;
                 let name = match reused {
                     // A dimension still linked to the block it was read with hasn't changed since

@@ -154,7 +154,17 @@ fn write_value(w: &mut ObjW, v: &Value) -> Result<()> {
     }
     w.dat.bl(v.kind);
     match &v.data {
-        Data::None => {}
+        // From 2007 the flags say there is no data.
+        Data::None if w.ver >= V::R2007 => {}
+        // Before 2007 a value has no flags and always has data of its type: the empty data.
+        Data::None => match v.kind {
+            UNKNOWN | LONG => w.dat.bl(0),
+            DOUBLE => w.dat.bd(0.0),
+            STRING => tz(w, ""),
+            DATE | GENERAL => w.dat.bl(0),
+            OBJECT_ID => w.hdl.handle(5, 0),
+            k => return Err(Error::unsupported(format!("FIELD: a value of type {k} before 2007"))),
+        },
         Data::Long(n) => w.dat.bl(*n as u32),
         Data::Double(f) => w.dat.bd(*f),
         Data::Text(t) if w.ver >= V::R2007 => write_bytes(w, &utf16_bytes(t))?,
@@ -202,12 +212,17 @@ fn write_field(w: &mut ObjW, f: &Field) -> Result<()> {
     tz(w, &f.evaluator);
     tz(w, &f.code);
     let n = |len: usize| u32::try_from(len).map_err(|_| Error::format("FIELD: too many items"));
-    w.dat.bl(n(f.children.len())?);
-    for h in &f.children {
+    // A child or object that is not written (a null handle) is left out at the end of its list.
+    // Within it the null stays: the field code names children and objects by their place.
+    let written = |list: &[Handle]| list.len() - list.iter().rev().take_while(|h| h.is_null()).count();
+    let children = f.children.get(..written(&f.children)).unwrap_or(&[]);
+    let objects = f.objects.get(..written(&f.objects)).unwrap_or(&[]);
+    w.dat.bl(n(children.len())?);
+    for h in children {
         w.hdl.handle(3, h.0);
     }
-    w.dat.bl(n(f.objects.len())?);
-    for h in &f.objects {
+    w.dat.bl(n(objects.len())?);
+    for h in objects {
         w.hdl.handle(4, h.0);
     }
     if w.ver < V::R2007 {
@@ -541,6 +556,115 @@ mod tests {
         let value = later.iter().position(|(code, _)| *code == 7).unwrap();
         assert!(later[value..].contains(&text(300, "M/d/yyyy")), "the format moves into the value: {later:?}");
         assert_eq!(later.iter().filter(|(code, _)| *code == 304).count(), 2, "{later:?}");
+    }
+
+    /// A value with no data (flags 1, from 2007) saved before 2007, which has no flags: it gets the
+    /// empty data of its type, so that what follows it reads back in its place. The field of a
+    /// text holding a field has such a value.
+    #[test]
+    fn a_value_with_no_data_is_saved_before_2007_with_the_empty_data_of_its_type() {
+        let [_, holder] = fields();
+        let mut items = holder.items.clone();
+        // A value text the misread would take apart.
+        for (c, v) in &mut items {
+            match c {
+                301 => *v = XrValue::Str("SHEET Model".into()),
+                98 => *v = XrValue::Int32(11),
+                _ => {}
+            }
+        }
+        let g = Groups { kind: "FIELD".into(), items };
+        let expected = vec![
+            text(100, "AcDbField"),
+            text(1, "_text"),
+            text(2, "SHEET %<\\_FldIdx 0>%"),
+            int(90, 1),
+            (360, XrValue::Handle(Handle(0x44))),
+            int(97, 1),
+            (331, XrValue::Handle(Handle(0x40))),
+            text(4, ""),
+            int(91, 63),
+            int(92, 0),
+            int(94, 13),
+            int(95, 2),
+            int(96, 0),
+            text(300, ""),
+            int(93, 0),
+            text(7, "ACFD_FIELD_VALUE"),
+            int(90, 0),
+            int(91, 0),
+            text(301, "SHEET Model"),
+            int(98, 11),
+        ];
+        for ver in [V::R2000, V::R2004] {
+            assert_eq!(through(ver, &g), expected, "{ver:?}");
+        }
+        // Every type of value, as the field's value and as a data item.
+        let empty: [(u32, Vec<(u16, XrValue)>); 7] = [
+            (UNKNOWN, vec![int(91, 0)]),
+            (LONG, vec![int(91, 0)]),
+            (DOUBLE, vec![(140, XrValue::Real(0.0))]),
+            (STRING, vec![text(1, "")]),
+            (DATE, vec![int(92, 0), (310, XrValue::Bytes(Vec::new()))]),
+            (GENERAL, vec![int(92, 0), (310, XrValue::Bytes(Vec::new()))]),
+            (OBJECT_ID, vec![(330, XrValue::Handle(Handle(0)))]),
+        ];
+        for (kind, data) in empty {
+            let none = |items: &mut Vec<(u16, XrValue)>| {
+                items.extend([int(93, 1), int(90, kind as i32), int(94, 0), text(300, ""), text(302, ""), end()]);
+            };
+            let mut items = vec![text(100, "AcDbField"), text(1, "AcVar"), text(2, "\\AcVar x"), int(90, 0), int(97, 0)];
+            items.extend([int(91, 63), int(92, 0), int(94, 59), int(95, 2), int(96, 0), text(300, ""), int(93, 1), text(6, "Item")]);
+            none(&mut items);
+            items.push(text(7, "ACFD_FIELD_VALUE"));
+            none(&mut items);
+            items.extend([text(301, "value"), int(98, 5)]);
+            let g = Groups { kind: "FIELD".into(), items };
+            let mut expected = vec![text(100, "AcDbField"), text(1, "AcVar"), text(2, "\\AcVar x"), int(90, 0), int(97, 0), text(4, "")];
+            expected.extend([int(91, 63), int(92, 0), int(94, 59), int(95, 2), int(96, 0), text(300, ""), int(93, 1), text(6, "Item")]);
+            expected.push(int(90, kind as i32));
+            expected.extend(data.clone());
+            expected.extend([text(7, "ACFD_FIELD_VALUE"), int(90, kind as i32)]);
+            expected.extend(data);
+            expected.extend([text(301, "value"), int(98, 5)]);
+            for ver in [V::R2000, V::R2004] {
+                assert_eq!(through(ver, &g), expected, "type {kind}, {ver:?}");
+            }
+        }
+    }
+
+    /// A child field or object that is not written (a null handle, as the DWG writer gives one
+    /// it leaves out) is left out at the end of its list; within the list it stays a null, so
+    /// that the ones after it keep the place the field code names them by.
+    #[test]
+    fn a_child_or_object_not_written_is_left_out_at_the_end_of_its_list() {
+        let [_, holder] = fields();
+        let lists = |children: &[u64], objects: &[u64]| {
+            let mut items: Vec<(u16, XrValue)> = holder.items.iter().take(3).cloned().collect();
+            items.push(int(90, children.len() as i32));
+            items.extend(children.iter().map(|h| (360, XrValue::Handle(Handle(*h)))));
+            items.push(int(97, objects.len() as i32));
+            items.extend(objects.iter().map(|h| (331, XrValue::Handle(Handle(*h)))));
+            let rest = holder.items.iter().skip_while(|(c, _)| *c != 91);
+            items.extend(rest.cloned());
+            Groups { kind: "FIELD".into(), items }
+        };
+        for ver in [V::R2004, V::R2018] {
+            let back = |g: &Groups| {
+                let items = through(ver, g);
+                let handles = |code: u16| items.iter().filter(|(c, _)| *c == code).cloned().collect::<Vec<_>>();
+                (handles(360), handles(331), items)
+            };
+            let h = |code: u16, list: &[u64]| list.iter().map(|h| (code, XrValue::Handle(Handle(*h)))).collect::<Vec<_>>();
+            let (children, objects, items) = back(&lists(&[0x44, 0], &[0x40, 0, 0]));
+            assert_eq!((children, objects), (h(360, &[0x44]), h(331, &[0x40])), "{ver:?}");
+            assert!(items.contains(&int(97, 1)), "{ver:?}: {items:?}");
+            let (children, objects, _) = back(&lists(&[0, 0x44], &[0, 0x40]));
+            assert_eq!((children, objects), (h(360, &[0, 0x44]), h(331, &[0, 0x40])), "{ver:?}");
+            let (children, objects, items) = back(&lists(&[0], &[0]));
+            assert_eq!((children, objects), (vec![], vec![]), "{ver:?}");
+            assert!(items.contains(&int(90, 0)) && items.contains(&int(97, 0)), "{ver:?}: {items:?}");
+        }
     }
 
     /// A field code and a value text longer than a DXF group are split as DXF splits them, and

@@ -174,6 +174,7 @@ pub(super) fn tables(tags: &[Tag], d: &mut Drawing, rx: &mut Rx) {
             "LTYPE" => {
                 let name = t.s(2).unwrap_or_default();
                 crate::own_linetype_spelling(d, &mut own_linetypes, &name);
+                rx.name_linetype(&name);
                 if name.is_empty() || linetype_names.contains(&name.to_ascii_lowercase()) || d.linetypes.len() >= MAX_OBJECTS {
                     continue;
                 }

@@ -1,5 +1,5 @@
 {
-  "about": "The identity every app that may be installed beside the DEV family has on a computer: the names the operating system uses to tell one installed app from another. It does two jobs. `devApps` and `otherApps` say which apps are DEV-family apps (made by DraftCraft Engineering Ventures, DraftCraft-DEV) and which belong to other communities, so every app is listed exactly once; and every app, DEV or not, has its own values, so they all install side by side. Two apps must never share one (#35: DraftCraft inherited CADCraft's installer identity and each removed the other). That includes the ports an app opens, or points AI agents at, without being told one (`defaultPorts`) and the server names it writes into AI clients' MCP settings (`mcpServerNames`): SolidCraft and SteelCraft once shared both, so an agent set up for one reached the other. An app that only opens a port the user names lists none. `cargo xtask test` (xtask/src/packaging.rs) checks that no value appears twice here, that DraftCraft's values are the ones its packaging files use, and that no other app's value appears in them. A fork gets its own values (new GUIDs, new bundle id, new names) in the same change that renames it, and adds its row here and in its siblings' copies of this file. docs/app-identity.md has the checklist.",
+  "about": "The identity every app that may be installed beside the DEV family has on a computer: the names the operating system uses to tell one installed app from another. It does two jobs. `devApps` and `otherApps` say which apps are DEV-family apps (made by DraftCraft Engineering Ventures, DraftCraft-DEV) and which belong to other communities, so every app is listed exactly once; and every app, DEV or not, has its own values, so they all install side by side. Two apps must never share one (#35: DraftCraft inherited CADCraft's installer identity and each removed the other). That includes the ports an app opens, or points AI agents at, without being told one (`defaultPorts`) and the server names it writes into AI clients' MCP settings (`mcpServerNames`): SolidCraft and SteelCraft once shared both, so an agent set up for one reached the other. An app that only opens a port the user names lists none. `cargo xtask test` (xtask/src/packaging.rs) checks that no value appears twice here, that DraftCraft's values are the ones its packaging files use, and that no other app's value appears in them. A fork gets its own values (new GUIDs, new bundle id, new names) in the same change that renames it, and adds its row here and in its siblings' copies of this file. docs/app-identity.md has the checklist. A value an app used before and still reads (DraftCraft's `Software\\Skryx Dev\\DraftCraft`, where versions before DraftCraft Engineering Ventures kept the desktop-shortcut choice) stays in its row, so no other app may take it.",
   "self": "draftcraft",
   "devApps": ["draftcraft", "steelcraft"],
   "otherApps": {
@@ -14,11 +14,11 @@
     "draftcraft": {
       "windowsUpgradeCodes": ["858EACB4-C563-429E-B90A-2E021E448E54"],
       "windowsComponentGuids": ["DCAD88F2-B8DE-4F1A-A1A5-5CC2F3854C68", "75DCDD09-131E-42A5-AE8D-30F93B9A8531"],
-      "windowsRegistryKeys": ["Software\\DraftCraft", "Software\\Skryx Dev\\DraftCraft"],
+      "windowsRegistryKeys": ["Software\\DraftCraft", "Software\\DraftCraft Engineering Ventures\\DraftCraft", "Software\\Skryx Dev\\DraftCraft"],
       "windowsProgIds": ["DraftCraft.Drawing"],
       "windowsExe": ["draftcraft.exe"],
-      "macBundleIds": ["dev.skryx.draftcraft"],
-      "linuxAppIds": ["dev.skryx.draftcraft"],
+      "macBundleIds": ["dev.draftcraft.draftcraft"],
+      "linuxAppIds": ["dev.draftcraft.draftcraft"],
       "linuxPackages": ["draftcraft"],
       "settingsFolders": ["DraftCraft", "draftcraft"],
       "controlTokenPrefixes": ["draftcraft-control-"],

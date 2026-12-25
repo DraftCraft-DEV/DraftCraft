@@ -59,90 +59,13 @@ pub(crate) struct RibbonTab {
 
 use Col::{Icons, Large, Layers, Props, Small};
 
-/// A separator line between groups of a drop-down's entries.
-const SEP: Tool = (Icon::Menu, "-", "");
-
-const CIRCLE_MORE: &[Tool] = &[
-    (Icon::Circle, "circle", "Center, Radius"),
-    (Icon::Circle, "circle.cd", "Center, Diameter"),
-    SEP,
-    (Icon::Circle, "circle.2p", "2-Point"),
-    (Icon::Circle, "circle.3p", "3-Point"),
-    SEP,
-    (Icon::Circle, "circle.ttr", "Tan, Tan, Radius"),
-    (Icon::Circle, "circle.ttt", "Tan, Tan, Tan"),
-];
-const ARC_MORE: &[Tool] = &[
-    (Icon::Arc, "arc", "3-Point"),
-    SEP,
-    (Icon::Arc, "arc.sce", "Start, Center, End"),
-    (Icon::Arc, "arc.sca", "Start, Center, Angle"),
-    (Icon::Arc, "arc.scl", "Start, Center, Length"),
-    SEP,
-    (Icon::Arc, "arc.sea", "Start, End, Angle"),
-    (Icon::Arc, "arc.sed", "Start, End, Direction"),
-    (Icon::Arc, "arc.ser", "Start, End, Radius"),
-    SEP,
-    (Icon::Arc, "arc.cse", "Center, Start, End"),
-    (Icon::Arc, "arc.csa", "Center, Start, Angle"),
-    (Icon::Arc, "arc.csl", "Center, Start, Length"),
-    SEP,
-    (Icon::Arc, "arc.continue", "Continue"),
-];
-const RECT_MORE: &[Tool] = &[(Icon::Rectangle, "rectang", "Rectangle"), (Icon::Polygon, "polygon", "Polygon")];
-const ELLIPSE_MORE: &[Tool] =
-    &[(Icon::Ellipse, "ellipse", "Center"), (Icon::Ellipse, "ellipse.axis", "Axis, End"), (Icon::Ellipse, "ellipse.arc", "Elliptical Arc")];
-const SPLINE_MORE: &[Tool] =
-    &[(Icon::Spline, "spline", "Spline Fit"), (Icon::Spline, "spline.cv", "Spline CV"), SEP, (Icon::Conic, "conic", "Conic")];
-const HATCH_MORE: &[Tool] = &[(Icon::Hatch, "hatch", "Hatch"), (Icon::Gradient, "gradient", "Gradient"), (Icon::Boundary, "boundary", "Boundary")];
-const TRIM_MORE: &[Tool] = &[(Icon::Trim, "trim", "Trim"), (Icon::Extend, "extend", "Extend")];
-const FILLET_MORE: &[Tool] = &[(Icon::Fillet, "fillet", "Fillet"), (Icon::Chamfer, "chamfer", "Chamfer"), (Icon::Spline, "blend", "Blend Curves")];
-const ARRAY_MORE: &[Tool] = &[
-    (Icon::ArrayRect, "arrayrect", "Rectangular Array"),
-    (Icon::Spline, "arraypath", "Path Array"),
-    (Icon::ArrayPolar, "arraypolar", "Polar Array"),
-];
-const TEXT_MORE: &[Tool] = &[(Icon::MText, "mtext", "Multiline Text"), (Icon::Text, "text", "Single Line")];
-const DIM_MORE: &[Tool] = &[
-    (Icon::DimLinear, "dimlinear", "Linear"),
-    (Icon::DimAligned, "dimaligned", "Aligned"),
-    (Icon::DimAngular, "dimangular", "Angular"),
-    (Icon::DimArc, "dimarc", "Arc Length"),
-    (Icon::DimRadius, "dimradius", "Radius"),
-    (Icon::DimDiameter, "dimdiameter", "Diameter"),
-    (Icon::DimRadius, "dimjogged", "Jogged"),
-    (Icon::DimOrdinate, "dimordinate", "Ordinate"),
-];
-const LEADER_MORE: &[Tool] = &[
-    (Icon::MLeader, "mleader", "Multileader"),
-    (Icon::AddLeader, "mleaderedit.add", "Add Leader"),
-    (Icon::RemoveLeader, "mleaderedit.remove", "Remove Leader"),
-    (Icon::AlignLeaders, "mleaderalign", "Align"),
-    (Icon::MLeader, "mleadercollect", "Collect"),
-];
-const INSERT_MORE: &[Tool] = &[(Icon::Blocks, "blockspalette", "Blocks Palette"), (Icon::Insert, "insert", "Insert")];
-const ATT_MORE: &[Tool] = &[
-    (Icon::AttDef, "attedit", "Single"),
-    (Icon::List, "battman", "Block Attribute Manager"),
-    (Icon::Redo, "attsync", "Synchronize"),
-    SEP,
-    (Icon::AttOut, "attout", "Export Attributes"),
-    (Icon::AttIn, "attin", "Import Attributes"),
-];
-const MEASURE_MORE: &[Tool] = &[
-    (Icon::Distance, "dist", "Distance"),
-    (Icon::DimRadius, "radius.measure", "Radius"),
-    (Icon::DimAngular, "angle.measure", "Angle"),
-    (Icon::Area, "area", "Area"),
-    (Icon::AreaTotal, "areatotal", "Total Area and Length"),
-    (Icon::Rectangle, "volume.measure", "Volume"),
-];
-const PASTE_MORE: &[Tool] = &[
-    (Icon::Import, "pasteclip", "Paste"),
-    (Icon::Blocks, "pasteblock", "Paste as Block"),
-    (Icon::Import, "pasteorig", "Paste to Original Coordinates"),
-];
-const COPYCLIP_MORE: &[Tool] = &[(Icon::Copy, "copyclip", "Copy Clip"), (Icon::Copy, "copybase", "Copy with Base Point")];
+use crate::presets::{
+    ARC_MORE, ARRAY_MORE, ATT_MORE, CIRCLE_MORE, COPYCLIP_MORE, DIM_MORE, ELLIPSE_MORE, FILLET_MORE, HATCH_MORE, INSERT_MORE, LEADER_MORE,
+    MEASURE_MORE, PASTE_MORE, RECT_MORE, SEP, SPLINE_MORE, TEXT_MORE, TRIM_MORE,
+};
+/// The drop-down lists are the shared catalogue's (`presets.rs`): a toolbar flyout offers the same.
+#[cfg(feature = "solids")]
+use crate::presets::{BOOLEAN_MORE, PRIMITIVE_MORE, STYLE_MORE, SWEEP_MORE, VIEW_MORE};
 
 /// The ribbon tabs and panels, in the order the Windows "2D Drafting" workspace shows them.
 /// Slide-out panels: the tools a panel keeps below its title (tab, panel, tools). Its title
@@ -170,14 +93,14 @@ const SLIDE_OUTS: &[(&str, &str, &[Tool])] = &[
         "Modify",
         &[
             (Icon::Break, "break", "Break"),
-            (Icon::Break, "breakatpoint", "Break at Point"),
+            (Icon::BreakAtPoint, "breakatpoint", "Break at Point"),
             (Icon::Join, "join", "Join"),
             (Icon::Lengthen, "lengthen", "Lengthen"),
             (Icon::Chamfer, "chamfer", "Chamfer"),
             (Icon::Spline, "blend", "Blend Curves"),
             SEP,
-            (Icon::Polyline, "pedit", "Edit Polyline"),
-            (Icon::Spline, "splinedit", "Edit Spline"),
+            (Icon::EditPolyline, "pedit", "Edit Polyline"),
+            (Icon::EditSpline, "splinedit", "Edit Spline"),
             (Icon::Move, "align", "Align"),
             (Icon::Redo, "reverse", "Reverse"),
             (Icon::Erase, "overkill", "Delete Duplicate Objects"),
@@ -246,7 +169,7 @@ pub const WORKSPACE_3D: &str = "3D Modeling";
 /// The tabs of the current workspace, in order: in 3D Modeling the 3D tabs take the place of
 /// 2D Drafting's Home tab; every other workspace has 2D Drafting's tabs.
 pub(crate) fn workspace_tabs(app: &CadApp) -> Vec<&'static RibbonTab> {
-    let in_3d = !SOLID_TABS.is_empty() && crate::workspaces::current(app) == WORKSPACE_3D;
+    let in_3d = !SOLID_TABS.is_empty() && crate::workspaces::mode(app) == crate::workspaces::Mode::Modeling3D;
     if in_3d {
         SOLID_TABS.iter().chain(TABS.iter().skip(1)).collect()
     } else {
@@ -398,49 +321,6 @@ const SOLID_TABS: &[RibbonTab] = &[
 ];
 #[cfg(not(feature = "solids"))]
 const SOLID_TABS: &[RibbonTab] = &[];
-
-#[cfg(feature = "solids")]
-const VIEW_MORE: &[Tool] = &[
-    (Icon::ViewTop, "vpoint.top", "Top"),
-    (Icon::ViewTop, "vpoint.bottom", "Bottom"),
-    (Icon::ViewRight, "vpoint.left", "Left"),
-    (Icon::ViewRight, "vpoint.right", "Right"),
-    (Icon::ViewFront, "vpoint.front", "Front"),
-    (Icon::ViewFront, "vpoint.back", "Back"),
-    SEP,
-    (Icon::ViewIso, "vpoint.swiso", "SW Isometric"),
-    (Icon::ViewIso, "vpoint.seiso", "SE Isometric"),
-    (Icon::ViewIso, "vpoint.neiso", "NE Isometric"),
-    (Icon::ViewIso, "vpoint.nwiso", "NW Isometric"),
-];
-#[cfg(feature = "solids")]
-const STYLE_MORE: &[Tool] = &[
-    (Icon::VisualStyle, "vscurrent.2dwireframe", "2D Wireframe"),
-    (Icon::VisualStyle, "vscurrent.wireframe", "Wireframe"),
-    (Icon::VisualStyle, "vscurrent.hidden", "Hidden"),
-    (Icon::VisualStyle, "vscurrent.realistic", "Realistic"),
-    (Icon::VisualStyle, "vscurrent.conceptual", "Conceptual"),
-    (Icon::VisualStyle, "vscurrent.shaded", "Shaded"),
-    (Icon::VisualStyle, "vscurrent.shadedwithedges", "Shaded with edges"),
-    (Icon::VisualStyle, "vscurrent.shadesofgray", "Shades of Gray"),
-    (Icon::VisualStyle, "vscurrent.xray", "X-Ray"),
-];
-
-#[cfg(feature = "solids")]
-const PRIMITIVE_MORE: &[Tool] = &[
-    (Icon::Box3d, "box", "Box"),
-    (Icon::Cylinder, "cylinder", "Cylinder"),
-    (Icon::Cone, "cone", "Cone"),
-    (Icon::Sphere, "sphere", "Sphere"),
-    (Icon::Wedge, "wedge", "Wedge"),
-    (Icon::Torus, "torus", "Torus"),
-];
-#[cfg(feature = "solids")]
-const SWEEP_MORE: &[Tool] =
-    &[(Icon::Extrude, "extrude", "Extrude"), (Icon::Loft, "loft", "Loft"), (Icon::Revolve, "revolve", "Revolve"), (Icon::Sweep, "sweep", "Sweep")];
-#[cfg(feature = "solids")]
-const BOOLEAN_MORE: &[Tool] =
-    &[(Icon::Union, "union", "Union"), (Icon::Subtract, "subtract", "Subtract"), (Icon::Intersect, "intersect", "Intersect")];
 
 /// The 3D Modeling Home tab's Modify panel: the 3D tools, then 2D Drafting's.
 #[cfg(feature = "solids")]
@@ -912,13 +792,16 @@ const TABS: &[RibbonTab] = &[
     },
     RibbonTab {
         name: "Add-ins",
-        panels: &[RibbonPanel {
-            title: "Applications",
-            cols: &[
-                Large(b(Icon::Open, "appload", "Load Application")),
-                Small(&[b(Icon::Text, "script", "Run Script"), b(Icon::Text, "lisp", "AutoLISP")]),
-            ],
-        }],
+        panels: &[
+            RibbonPanel {
+                title: "Applications",
+                cols: &[
+                    Large(b(Icon::Open, "appload", "Load Application")),
+                    Small(&[b(Icon::Text, "script", "Run Script"), b(Icon::Text, "lisp", "AutoLISP")]),
+                ],
+            },
+            RibbonPanel { title: "AI", cols: &[Large(b(Icon::Agents, "ui.dialog.agents", "Connect AI"))] },
+        ],
     },
     RibbonTab {
         name: "Collaborate",
@@ -955,7 +838,7 @@ const TABS: &[RibbonTab] = &[
                 cols: &[Small(&[
                     b(Icon::Join, "overkill", "Delete Duplicate Objects"),
                     b(Icon::Break, "breakline", "Break-line Symbol"),
-                    b(Icon::Copy, "ncopy", "Copy Nested Objects"),
+                    b(Icon::CopyNested, "ncopy", "Copy Nested Objects"),
                 ])],
             },
             RibbonPanel {
@@ -1046,10 +929,193 @@ fn text_w(p: &egui::Painter, s: &str) -> f32 {
     p.layout_no_wrap(s.to_string(), label_font(), Color32::WHITE).size().x
 }
 
+/// The tool each split button last ran from its list, by the button's own command: the button
+/// then shows that tool's picture and name and runs it when its main part is clicked.
+pub type Picks = std::collections::BTreeMap<String, String>;
+
+/// How a split button behaves (AutoCAD's Behavior property of a ribbon split button, set in CUI).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum SplitMode {
+    /// Split Follow: the button takes on the tool last picked from its list and runs it.
+    Follow,
+    /// Split: the button keeps its own tool; its arrow opens the list.
+    Split,
+    /// Drop Down: the whole button opens the list; it shows its own tool.
+    DropDown,
+}
+
+impl SplitMode {
+    pub const ALL: [SplitMode; 3] = [SplitMode::Follow, SplitMode::Split, SplitMode::DropDown];
+
+    /// Its name in `ui.cui` and the preferences.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            SplitMode::Follow => "follow",
+            SplitMode::Split => "split",
+            SplitMode::DropDown => "dropDown",
+        }
+    }
+
+    /// Read a name (any case; AutoCAD's "Split Follow" and "Drop Down" too).
+    pub fn parse(s: &str) -> Option<SplitMode> {
+        let s: String = s.chars().filter(|c| !c.is_whitespace() && *c != '-' && *c != '_').collect::<String>().to_ascii_lowercase();
+        match s.as_str() {
+            "follow" | "splitfollow" => Some(SplitMode::Follow),
+            "split" => Some(SplitMode::Split),
+            "dropdown" => Some(SplitMode::DropDown),
+            _ => None,
+        }
+    }
+
+    /// Its name in the Customize User Interface dialog.
+    pub(crate) fn label(self) -> &'static str {
+        match self {
+            SplitMode::Follow => crate::tl!("Split Follow"),
+            SplitMode::Split => crate::tl!("Split"),
+            SplitMode::DropDown => crate::tl!("Drop Down"),
+        }
+    }
+}
+
+/// The split buttons whose behaviour the user changed, by the button's own command.
+pub type SplitModes = std::collections::BTreeMap<String, SplitMode>;
+
+/// The most changed split buttons read back (there are a few dozen).
+const MAX_SPLIT_MODES: usize = 64;
+
+/// Saved split-button behaviours, read as input: only buttons the ribbon has, known values, and
+/// no more than the ribbon has buttons.
+pub(crate) fn read_split_modes(v: &serde_json::Value) -> SplitModes {
+    let Some(m) = v.as_object() else { return SplitModes::new() };
+    m.iter()
+        .take(MAX_SPLIT_MODES * 4)
+        .filter_map(|(cmd, mode)| Some((split_button(cmd)?.cmd.to_string(), SplitMode::parse(mode.as_str()?)?)))
+        .take(MAX_SPLIT_MODES)
+        .collect()
+}
+
+/// Every split button of the ribbon, once each (by its own command), in ribbon order.
+pub(crate) fn split_buttons() -> Vec<Btn> {
+    let mut out: Vec<Btn> = Vec::new();
+    for tab in tabs().chain(context::CONTEXT_TABS) {
+        for panel in tab.panels {
+            for col in panel.cols {
+                let btns: Vec<&Btn> = match col {
+                    Large(b) => vec![b],
+                    Small(bs) | Icons(bs) => bs.iter().collect(),
+                    Layers(rows, labelled) => rows.iter().flat_map(|r| r.iter()).chain(labelled.iter()).collect(),
+                    Props => Vec::new(),
+                };
+                for b in btns {
+                    if !b.more.is_empty() && !out.iter().any(|o| o.cmd == b.cmd) {
+                        out.push(*b);
+                    }
+                }
+            }
+        }
+    }
+    out
+}
+
+/// The split button whose own command is `cmd` (any case).
+pub(crate) fn split_button(cmd: &str) -> Option<Btn> {
+    split_buttons().into_iter().find(|b| b.cmd.eq_ignore_ascii_case(cmd.trim()))
+}
+
+/// How a split button behaves before the user changes it: Split Follow when its list offers the
+/// button's own tool as well, so that picking it again brings the button back; Split otherwise.
+/// Dimension (DIM), Measure (MEASUREGEOM) and Visual Styles (VSCURRENT) don't list their own tool:
+/// they keep showing and running it, or one pick would take it off the ribbon.
+pub(crate) fn default_mode(btn: &Btn) -> SplitMode {
+    if follows(btn) { SplitMode::Follow } else { SplitMode::Split }
+}
+
+/// Whether a split button's list offers the button's own tool.
+fn follows(btn: &Btn) -> bool {
+    btn.more.iter().any(|(_, cmd, _)| *cmd == btn.cmd)
+}
+
+/// How a split button behaves now: the user's choice in CUI, else [`default_mode`].
+pub(crate) fn mode(btn: &Btn, modes: &SplitModes) -> SplitMode {
+    modes.get(btn.cmd).copied().unwrap_or_else(|| default_mode(btn))
+}
+
+/// A split button as it shows now: the tool picked from its list last (its icon, command and
+/// label) once there is one and the button follows its picks ([`SplitMode::Follow`]), and whether
+/// that is so. A pick the list no longer offers is ignored.
+fn shown(btn: &Btn, ui: &crate::UiState) -> (Btn, bool) {
+    let picked = ui
+        .ribbon_picks
+        .get(btn.cmd)
+        .filter(|_| mode(btn, &ui.ribbon_split) == SplitMode::Follow)
+        .and_then(|c| btn.more.iter().find(|(_, cmd, _)| *cmd != SEP.1 && cmd.eq_ignore_ascii_case(c) && known(cmd)));
+    match picked {
+        Some(&(icon, cmd, label)) => (Btn { icon, cmd, label, more: btn.more }, true),
+        None => (*btn, false),
+    }
+}
+
+/// The pick to remember when `tool` is chosen from the list of the split button `own` (as it is
+/// defined, before [`shown`]): none for a button that doesn't follow its picks.
+fn pick_of(own: &Btn, tool: &'static str, modes: &SplitModes) -> Option<(&'static str, &'static str)> {
+    (mode(own, modes) == SplitMode::Follow).then_some((own.cmd, tool))
+}
+
+/// The split buttons and drop-down picks part of the Customize User Interface dialog: each split
+/// button's behaviour (Split Follow, Split or Drop Down; Reset brings back its default), and a
+/// button that forgets the tools the split buttons and the toolbars' flyouts last ran.
+pub(crate) fn cui_split_section(app: &CadApp, ui: &mut egui::Ui, todo: &mut Vec<(&'static str, serde_json::Value)>) {
+    egui::CollapsingHeader::new(crate::tl!("Ribbon Split Buttons")).id_salt("cui-split-buttons").show(ui, |ui| {
+        egui::ScrollArea::vertical().id_salt("cui-split-scroll").max_height(220.0).show(ui, |ui| {
+            egui::Grid::new("cui-split-grid").num_columns(3).show(ui, |ui| {
+                for b in split_buttons() {
+                    ui.label(crate::i18n::t(b.label)).on_hover_text(tooltip(b.label, b.cmd));
+                    let now = mode(&b, &app.ui.ribbon_split);
+                    let mut chosen = now;
+                    craft_ui::ComboBox::from_id_salt(("cui-split", b.cmd)).selected_text(now.label()).show_ui(ui, |ui| {
+                        for m in SplitMode::ALL {
+                            ui.selectable_value(&mut chosen, m, m.label());
+                        }
+                    });
+                    if chosen != now {
+                        todo.push(("ui.cui", json!({ "splitButtons": { b.cmd: chosen.as_str() } })));
+                    }
+                    let custom = app.ui.ribbon_split.contains_key(b.cmd);
+                    if ui.add_enabled(custom, egui::Button::new(crate::tl!("Reset to Default"))).on_hover_text(default_mode(&b).label()).clicked() {
+                        todo.push(("ui.cui", json!({ "splitButtons": { b.cmd: null } })));
+                    }
+                    ui.end_row();
+                }
+            });
+        });
+        if ui.add_enabled(!app.ui.ribbon_split.is_empty(), egui::Button::new(crate::tl!("Reset Split Buttons"))).clicked() {
+            todo.push(("ui.cui", json!({ "splitButtons": null })));
+        }
+    });
+    let any = !app.ui.ribbon_picks.is_empty() || !app.ui.toolbar_picks.is_empty();
+    if ui
+        .add_enabled(any, egui::Button::new(crate::tl!("Clear Remembered Picks")))
+        .on_hover_text(crate::tl!("Split buttons and flyouts show their own tool again."))
+        .clicked()
+    {
+        todo.push(("ui.cui", json!({ "clearPicks": true })));
+    }
+}
+
+/// Remember the tool picked from a split button's list (and keep the list's first tool, which is
+/// the button's own, as a pick too: the button then names it).
+fn remember_pick(app: &mut CadApp, pick: Option<(&'static str, &'static str)>) {
+    if let Some((button, tool)) = pick {
+        app.ui.ribbon_picks.insert(button.to_string(), tool.to_string());
+    }
+}
+
 /// A column's width; `compact` drops the small buttons' labels.
-fn col_width(p: &egui::Painter, col: &Col, compact: bool) -> f32 {
+fn col_width(p: &egui::Painter, col: &Col, compact: bool, st: &crate::UiState) -> f32 {
     match col {
         Large(btn) => {
+            let btn = &shown(btn, st).0;
             let (a, b) = large_lines(crate::i18n::t(btn.label));
             let w = text_w(p, &a).max(b.as_deref().map(|b| text_w(p, b) + if btn.more.is_empty() { 0.0 } else { ARROW }).unwrap_or(0.0));
             w.max(LARGE_ICON) + 14.0
@@ -1059,7 +1125,7 @@ fn col_width(p: &egui::Painter, col: &Col, compact: bool) -> f32 {
             if compact {
                 MINI + arrow + 2.0
             } else {
-                btns.iter().map(|b| text_w(p, crate::i18n::t(b.label))).fold(0.0, f32::max) + SMALL_ICON + 16.0 + arrow
+                btns.iter().map(|b| text_w(p, crate::i18n::t(shown(b, st).0.label))).fold(0.0, f32::max) + SMALL_ICON + 16.0 + arrow
             }
         }
         Icons(btns) => MINI + if btns.iter().any(|b| !b.more.is_empty()) { ARROW } else { 0.0 } + 2.0,
@@ -1073,8 +1139,8 @@ fn col_width(p: &egui::Painter, col: &Col, compact: bool) -> f32 {
     }
 }
 
-fn panel_width(p: &egui::Painter, panel: &RibbonPanel, compact: bool) -> f32 {
-    let cols: f32 = panel.cols.iter().map(|c| col_width(p, c, compact)).sum();
+fn panel_width(p: &egui::Painter, panel: &RibbonPanel, compact: bool, st: &crate::UiState) -> f32 {
+    let cols: f32 = panel.cols.iter().map(|c| col_width(p, c, compact, st)).sum();
     let title = text_w(p, crate::i18n::t(panel.title)) + 34.0;
     (cols + 12.0).max(title)
 }
@@ -1097,9 +1163,15 @@ fn first_icon(panel: &RibbonPanel) -> Icon {
 }
 
 /// Every command a panel reaches, for its collapsed button and its title menu.
-/// The icon the ribbon shows for `cmd`, if it has a button there.
+/// The icon the ribbon (or the Quick Access Toolbar, or the application menu) shows for `cmd`, if
+/// it has a button there.
 pub(crate) fn icon_for(cmd: &str) -> Option<Icon> {
-    tabs().flat_map(|t| t.panels.iter()).flat_map(all_tools).find(|(_, c, _)| c.eq_ignore_ascii_case(cmd)).map(|(icon, _, _)| icon)
+    QAT.iter()
+        .chain(APP_MENU)
+        .copied()
+        .chain(tabs().flat_map(|t| t.panels.iter()).flat_map(all_tools))
+        .find(|(_, c, _)| c.eq_ignore_ascii_case(cmd))
+        .map(|(icon, _, _)| icon)
 }
 
 pub(crate) fn all_tools(panel: &RibbonPanel) -> Vec<Tool> {
@@ -1165,7 +1237,7 @@ fn arrow(p: &egui::Painter, center: egui::Pos2, color: Color32) {
 
 /// A drop-down's entries, as the Windows ribbon lists them: a large picture of each method,
 /// its name, groups between separator lines, and no wider than its longest name.
-fn tool_menu(ui: &mut egui::Ui, tools: &[Tool]) -> Option<&'static str> {
+pub(crate) fn tool_menu(ui: &mut egui::Ui, tools: &[Tool]) -> Option<&'static str> {
     let t = Tokens::get();
     let mut picked = None;
     let shown: Vec<&Tool> = tools.iter().filter(|(_, cmd, _)| *cmd == "-" || known(cmd)).collect();
@@ -1204,7 +1276,7 @@ fn tool_menu(ui: &mut egui::Ui, tools: &[Tool]) -> Option<&'static str> {
 
 /// A picture of an ARC or CIRCLE method in a 24-point box: the curve, and the points the method
 /// asks for (DraftCraft's own drawing). False for any other command.
-fn paint_variant(p: &egui::Painter, r: Rect, cmd: &str) -> bool {
+pub(crate) fn paint_variant(p: &egui::Painter, r: Rect, cmd: &str) -> bool {
     let t = Tokens::get();
     let s = r.width() / 24.0;
     let at = |x: f32, y: f32| pos2(r.left() + x * s, r.top() + y * s);
@@ -1310,6 +1382,9 @@ struct Out {
     prop: Option<Prop>,
     run: Option<(&'static str, serde_json::Value)>,
     typed: Option<String>,
+    /// A tool picked from a split button's list: the button's own command and the picked one
+    /// (see [`shown`]).
+    pick: Option<(&'static str, &'static str)>,
 }
 
 /// A property picked from a list of the Layers or Properties panel: `key` and `value` as CHPROP
@@ -1369,7 +1444,17 @@ fn paint_app_button(p: &egui::Painter, r: Rect, hovered: bool) {
 /// Application bar, ribbon tabs and the active tab's panels.
 pub fn title_and_ribbon(app: &mut CadApp, ui: &mut egui::Ui) {
     let t = Tokens::get();
-    let ribbon_h = if app.ui.show_toolbar { TAB_ROW + if app.ui.ribbon_minimized { 0.0 } else { BODY + PANEL_TITLE + 4.0 } } else { 0.0 };
+    // The ribbon shows in the 2D Drafting and 3D Modeling workspaces; the application bar everywhere
+    // but Command Line (where a macOS integrated title bar still needs it to move the window).
+    let ribbon_h = if app.ui.show_toolbar && crate::workspaces::shows_ribbon(app) {
+        TAB_ROW + if app.ui.ribbon_minimized { 0.0 } else { BODY + PANEL_TITLE + 4.0 }
+    } else {
+        0.0
+    };
+    if !crate::workspaces::shows_app_bar(app) && !app.integrated_titlebar {
+        context::update(app);
+        return;
+    }
     let mut out = Out::default();
     context::update(app);
     egui::Panel::top("cc_title_ribbon").exact_size(APP_BAR + ribbon_h).frame(egui::Frame::NONE.fill(bar_color(&t))).show(ui, |ui| {
@@ -1379,6 +1464,54 @@ pub fn title_and_ribbon(app: &mut CadApp, ui: &mut egui::Ui) {
             ribbon(app, ui, Rect::from_min_max(pos2(r.left(), r.top() + APP_BAR), r.max), &mut out);
         }
     });
+    finish(app, out);
+}
+
+/// The Classic Layers and Properties toolbar's lists, in one row: the layer list, then the
+/// colour, linetype and lineweight lists (each after its small symbol), the same controls as the
+/// ribbon's Layers and Properties panels. Widths in points.
+pub(crate) const LAYER_LIST_W: f32 = 200.0;
+pub(crate) const PROPERTY_LIST_WS: [f32; 3] = [130.0, 140.0, 130.0];
+/// The room in front of a property list for its symbol, and between two lists.
+const PROPERTY_SYMBOL_W: f32 = 22.0;
+const PROPERTY_GAP: f32 = 6.0;
+pub(crate) const PROPERTY_LISTS_W: f32 =
+    LAYER_LIST_W + PROPERTY_GAP + PROPERTY_SYMBOL_W * 3.0 + PROPERTY_LIST_WS[0] + PROPERTY_LIST_WS[1] + PROPERTY_LIST_WS[2] + PROPERTY_GAP * 2.0;
+/// The lists' height: a toolbar row's.
+pub(crate) const PROPERTY_LISTS_H: f32 = 22.0;
+
+/// Draw the layer and property lists in one row in `r` (see [`PROPERTY_LISTS_W`]) and act on a pick.
+pub(crate) fn property_lists(app: &mut CadApp, ui: &mut egui::Ui, r: Rect) {
+    let mut out = Out::default();
+    let id = ui.scope_id().with("dc_property_lists");
+    let h = PROPERTY_LISTS_H.min(r.height());
+    let top = r.center().y - h / 2.0;
+    // Right to left, the row is laid out left to right and each rect reflected inside `r`: the
+    // layer list at the right.
+    let rtl = ui.style().right_to_left;
+    let lr = Rect::from_min_size(pos2(r.left(), top), vec2(LAYER_LIST_W, h));
+    match layer_list(app, ui, flip(rtl, r, lr), id.with("list")) {
+        Some(LayerPick::Layer(name)) => {
+            out.prop = Some(Prop { key: "layer", value: json!(name), current: ("layer.current", json!({ "name": name })) });
+        }
+        Some(LayerPick::Toggle(params)) => out.run = Some(("layer.set", params)),
+        None => {}
+    }
+    let mut x = lr.right() + PROPERTY_GAP;
+    let rows = PROPERTY_LIST_WS.map(|w| {
+        let icon = pos2(x + PROPERTY_SYMBOL_W / 2.0 - 1.0, lr.center().y);
+        let list = Rect::from_min_size(pos2(x + PROPERTY_SYMBOL_W, top), vec2(w, h));
+        x = list.right() + PROPERTY_GAP;
+        let icon = flip(rtl, r, Rect::from_center_size(icon, egui::Vec2::ZERO)).center();
+        (icon, flip(rtl, r, list))
+    });
+    props_lists_at(app, ui, rows, id, &mut out);
+    finish(app, out);
+}
+
+/// Do what the ribbon (or a toolbar's lists) asked for this frame.
+fn finish(app: &mut CadApp, out: Out) {
+    remember_pick(app, out.pick);
     if let Some(prop) = out.prop {
         set_property(app, prop);
     }
@@ -1468,30 +1601,34 @@ fn app_bar(app: &mut CadApp, ui: &mut egui::Ui, bar: Rect, out: &mut Out) {
             x += 8.0;
         }
     }
-    // Workspace switcher.
-    x += 8.0;
-    let ws_ltr = Rect::from_min_size(pos2(x, cy - 11.0), vec2(170.0, 22.0));
-    let ws = f(ws_ltr);
-    let wresp = ui.interact(ws, ui.scope_id().with("workspace"), Sense::click());
-    p.rect_filled(ws, 2.0, if wresp.hovered() { t.control } else { t.chrome_dark });
-    p.rect_stroke(ws, 2.0, Stroke::new(1.0, t.border), egui::StrokeKind::Inside);
-    let current = crate::workspaces::current(app);
-    let shown = match crate::workspaces::built_in(&current) {
-        Some(b) => crate::i18n::t(b).to_string(),
-        None => current.clone(),
-    };
-    let (text_at, text_align, arrow_x) = if rtl {
-        (pos2(ws.right() - 7.0, cy), Align2::RIGHT_CENTER, ws.left() + 9.0)
-    } else {
-        (pos2(ws.left() + 7.0, cy), Align2::LEFT_CENTER, ws.right() - 9.0)
-    };
-    p.with_clip_rect(ws.shrink(2.0)).text(text_at, text_align, shown, label_font(), t.text);
-    arrow(&p, pos2(arrow_x, cy), t.text);
-    icons::describe_control(ui, &wresp, "Workspace", None, false);
-    if let Some(c) = crate::workspaces::switch_menu(app, &wresp) {
-        out.command = Some(c);
+    // Workspace switcher: not in Command Line, whose way back is the status bar.
+    let mut qat_end = x;
+    if crate::workspaces::shows_app_bar(app) {
+        x += 8.0;
+        let ws_ltr = Rect::from_min_size(pos2(x, cy - 11.0), vec2(170.0, 22.0));
+        let ws = f(ws_ltr);
+        let wresp = ui.interact(ws, ui.scope_id().with("workspace"), Sense::click());
+        p.rect_filled(ws, 2.0, if wresp.hovered() { t.control } else { t.chrome_dark });
+        p.rect_stroke(ws, 2.0, Stroke::new(1.0, t.border), egui::StrokeKind::Inside);
+        let current = crate::workspaces::current(app);
+        let shown = match crate::workspaces::built_in(&current) {
+            Some(b) => crate::i18n::t(b).to_string(),
+            None => current.clone(),
+        };
+        let (text_at, text_align, arrow_x) = if rtl {
+            (pos2(ws.right() - 7.0, cy), Align2::RIGHT_CENTER, ws.left() + 9.0)
+        } else {
+            (pos2(ws.left() + 7.0, cy), Align2::LEFT_CENTER, ws.right() - 9.0)
+        };
+        p.with_clip_rect(ws.shrink(2.0)).text(text_at, text_align, shown, label_font(), t.text);
+        arrow(&p, pos2(arrow_x, cy), t.text);
+        icons::describe_control(ui, &wresp, "Workspace", None, false);
+        let wresp = wresp.on_hover_text(crate::tl!("Workspace"));
+        if let Some(c) = crate::workspaces::switch_menu(app, &wresp) {
+            out.command = Some(c);
+        }
+        qat_end = ws_ltr.right() + 14.0;
     }
-    let qat_end = ws_ltr.right() + 14.0;
     // Search box on the right: typed text runs as a command, like the command line.
     let search_w = 220.0;
     let sr_ltr = Rect::from_min_size(pos2(within.right() - search_w - 14.0, cy - 11.0), vec2(search_w, 22.0));
@@ -1553,18 +1690,18 @@ fn app_bar(app: &mut CadApp, ui: &mut egui::Ui, bar: Rect, out: &mut Out) {
 /// Fit a tab's panels in `available` points: full panels, then small buttons without labels
 /// (from the right), then panels collapsed to one button (from the right). Returns each panel's
 /// compact flag, full width, collapsed width and collapsed flag.
-fn fit_panels(p: &egui::Painter, tab: &RibbonTab, available: f32) -> (Vec<bool>, Vec<f32>, Vec<f32>, Vec<bool>) {
+fn fit_panels(p: &egui::Painter, tab: &RibbonTab, available: f32, st: &crate::UiState) -> (Vec<bool>, Vec<f32>, Vec<f32>, Vec<bool>) {
     // Fit: full panels, then small buttons without labels, then panels collapsed from the right.
     // Panels give up their small buttons' labels one at a time from the right, as on Windows.
     let mut compacts = vec![false; tab.panels.len()];
-    let mut widths: Vec<f32> = tab.panels.iter().map(|panel| panel_width(p, panel, false)).collect();
+    let mut widths: Vec<f32> = tab.panels.iter().map(|panel| panel_width(p, panel, false, st)).collect();
     for i in (0..tab.panels.len()).rev() {
         if widths.iter().sum::<f32>() <= available {
             break;
         }
         if let (Some(c), Some(w), Some(panel)) = (compacts.get_mut(i), widths.get_mut(i), tab.panels.get(i)) {
             *c = true;
-            *w = panel_width(p, panel, true);
+            *w = panel_width(p, panel, true, st);
         }
     }
     let small: Vec<f32> = tab.panels.iter().map(|panel| collapsed_width(p, panel)).collect();
@@ -1638,6 +1775,32 @@ pub(crate) fn flip(rtl: bool, within: Rect, r: Rect) -> Rect {
     Rect::from_min_size(pos2(left, r.top()), r.size())
 }
 
+/// A click on a ribbon tab (`tab`) or the empty tab row (`None`). A single click selects the tab, and
+/// opens a collapsed ribbon on it; it never collapses. A double-click, as in AutoCAD, toggles the
+/// collapse once: the first click of the pair may already have opened the ribbon, so the state from
+/// before that click is remembered and the toggle goes from there.
+fn tab_click(app: &mut CadApp, ui: &egui::Ui, resp: &egui::Response, tab: Option<&'static str>) {
+    let id = egui::Id::unique("ribbon_minimized_before_click");
+    if resp.triple_clicked() {
+        return;
+    }
+    if resp.double_clicked() {
+        let before = ui.ctx().data_mut(|d| d.remove_temp::<bool>(id)).unwrap_or(app.ui.ribbon_minimized);
+        app.ui.ribbon_minimized = !before;
+        if let Some(name) = tab {
+            app.ui.ribbon_tab = name.to_string();
+        }
+    } else if resp.clicked() {
+        let now = app.ui.ribbon_minimized;
+        ui.ctx().data_mut(|d| d.insert_temp(id, now));
+        if let Some(name) = tab {
+            // A minimized ribbon opens again from any of its tabs, on that tab.
+            app.ui.ribbon_tab = name.to_string();
+            app.ui.ribbon_minimized = false;
+        }
+    }
+}
+
 fn ribbon_tabs(app: &mut CadApp, ui: &mut egui::Ui, area: Rect, tabs: &[&'static RibbonTab], active: usize) {
     let t = Tokens::get();
     let p = ui.painter().clone();
@@ -1645,6 +1808,10 @@ fn ribbon_tabs(app: &mut CadApp, ui: &mut egui::Ui, area: Rect, tabs: &[&'static
     // Tabs, from the right in a right-to-left interface.
     let rtl = ui.style().right_to_left;
     let mut tx = area.left() + 6.0;
+    // The whole tab row first, so the tabs and the switch above it take their own clicks and the
+    // empty part answers a double-click.
+    let strip = ui.interact(Rect::from_min_size(area.min, vec2(area.width(), TAB_ROW)), ui.scope_id().with("ribbon_strip"), Sense::click());
+    tab_click(app, ui, &strip, None);
     for (i, tab) in tabs.iter().enumerate() {
         let name = crate::i18n::t(tab.name);
         let w = text_w(&p, name) + 22.0;
@@ -1674,21 +1841,7 @@ fn ribbon_tabs(app: &mut CadApp, ui: &mut egui::Ui, area: Rect, tabs: &[&'static
         };
         p.text(tr.center(), Align2::CENTER_CENTER, name, FontId::proportional(12.5), color);
         icons::describe_control(ui, &resp, tab.name, Some(selected), true);
-        if resp.clicked() {
-            if app.ui.ribbon_minimized {
-                // A minimized ribbon opens again from any of its tabs, on that tab.
-                app.ui.ribbon_tab = tab.name.to_string();
-                app.ui.ribbon_minimized = false;
-            } else if selected {
-                app.ui.ribbon_minimized = true;
-            } else {
-                app.ui.ribbon_tab = tab.name.to_string();
-            }
-        }
-        // A double-click's two clicks toggle twice; the double-click itself makes it one toggle.
-        if resp.double_clicked() {
-            app.ui.ribbon_minimized = !app.ui.ribbon_minimized;
-        }
+        tab_click(app, ui, &resp, Some(tab.name));
         tx += w + 1.0;
     }
     // The ribbon's minimize switch after the tabs.
@@ -1737,7 +1890,7 @@ fn ribbon(app: &mut CadApp, ui: &mut egui::Ui, area: Rect, out: &mut Out) {
         return;
     }
 
-    let (compacts, widths, small, collapsed) = fit_panels(&p, tab, area.width() - 8.0);
+    let (compacts, widths, small, collapsed) = fit_panels(&p, tab, area.width() - 8.0, &app.ui);
     let clip = p.with_clip_rect(body);
     // Panels, and the columns and buttons in them, from the right in a right-to-left interface.
     let rtl = ui.style().right_to_left;
@@ -1806,7 +1959,7 @@ fn ribbon(app: &mut CadApp, ui: &mut egui::Ui, area: Rect, out: &mut Out) {
         let top = prect.top() + 3.0;
         let body_h = title_r.top() - top - 1.0;
         for (ci, col) in panel.cols.iter().enumerate() {
-            let cw = col_width(&p, col, compact);
+            let cw = col_width(&p, col, compact, &app.ui);
             let id = ui.scope_id().with(("ribbon", tab.name, pi, ci));
             match col {
                 Large(btn) => {
@@ -1890,6 +2043,9 @@ fn paint_lit(p: &egui::Painter, r: Rect) {
 
 fn large_button(app: &CadApp, ui: &mut egui::Ui, p: &egui::Painter, br: Rect, btn: &Btn, id: egui::Id, out: &mut Out) {
     let t = Tokens::get();
+    let own = *btn;
+    let (btn, picked) = shown(btn, &app.ui);
+    let btn = &btn;
     let enabled = known(btn.cmd);
     if lit(app, btn.cmd) {
         paint_lit(p, br);
@@ -1897,25 +2053,21 @@ fn large_button(app: &CadApp, ui: &mut egui::Ui, p: &egui::Painter, br: Rect, bt
     let (a, b2) = large_lines(crate::i18n::t(btn.label));
     let color = if enabled { t.text } else { t.text_faint };
     let split = !btn.more.is_empty();
-    // A split button runs its command from the icon and opens its list from the label and arrow.
-    let icon_r = if split { Rect::from_min_max(br.min, pos2(br.right(), br.top() + LARGE_ICON + 8.0)) } else { br };
-    let resp = hit(ui, icon_r, id, btn.label, btn.cmd, enabled);
-    if resp.clicked() {
-        out.command = Some(btn.cmd);
-    }
-    if split {
-        let menu_r = Rect::from_min_max(pos2(br.left(), icon_r.bottom()), br.max);
-        let mresp = hit(ui, menu_r, id.with("more"), btn.label, btn.cmd, enabled);
-        if resp.hovered() || mresp.hovered() {
-            p.rect_stroke(br, 2.0, Stroke::new(1.0, t.control_hover), egui::StrokeKind::Inside);
-        }
-        egui::Popup::menu(&mresp).show(|ui| {
+    if split && mode(&own, &app.ui.ribbon_split) == SplitMode::DropDown {
+        // Drop Down: the whole button opens the list.
+        let resp = hit(ui, br, id.with("more"), btn.label, btn.cmd, enabled);
+        egui::Popup::menu(&resp).show(|ui| {
             if let Some(c) = tool_menu(ui, btn.more) {
                 out.command = Some(c);
             }
         });
+    } else {
+        large_split_parts(app, ui, p, br, &own, btn, enabled, id, out);
     }
-    icons::paint(p, Rect::from_center_size(pos2(br.center().x, br.top() + 4.0 + LARGE_ICON / 2.0), vec2(LARGE_ICON, LARGE_ICON)), btn.icon, !enabled);
+    let icon_box = Rect::from_center_size(pos2(br.center().x, br.top() + 4.0 + LARGE_ICON / 2.0), vec2(LARGE_ICON, LARGE_ICON));
+    if !(picked && enabled && paint_variant(p, icon_box, btn.cmd)) {
+        icons::paint(p, icon_box, btn.icon, !enabled);
+    }
     let y1 = br.top() + LARGE_ICON + 9.0;
     p.text(pos2(br.center().x, y1), Align2::CENTER_TOP, &a, label_font(), color);
     match (b2, split) {
@@ -1932,27 +2084,70 @@ fn large_button(app: &CadApp, ui: &mut egui::Ui, p: &egui::Painter, br: Rect, bt
     }
 }
 
+/// A large button's parts other than in Drop Down: the icon runs the tool shown, and for a split
+/// button the label and arrow open the list.
+#[allow(clippy::too_many_arguments)]
+fn large_split_parts(app: &CadApp, ui: &mut egui::Ui, p: &egui::Painter, br: Rect, own: &Btn, btn: &Btn, enabled: bool, id: egui::Id, out: &mut Out) {
+    let t = Tokens::get();
+    let split = !btn.more.is_empty();
+    // A split button runs its command from the icon and opens its list from the label and arrow.
+    let icon_r = if split { Rect::from_min_max(br.min, pos2(br.right(), br.top() + LARGE_ICON + 8.0)) } else { br };
+    let resp = hit(ui, icon_r, id, btn.label, btn.cmd, enabled);
+    if resp.clicked() {
+        out.command = Some(btn.cmd);
+    }
+    if split {
+        let menu_r = Rect::from_min_max(pos2(br.left(), icon_r.bottom()), br.max);
+        let mresp = hit(ui, menu_r, id.with("more"), btn.label, btn.cmd, enabled);
+        if resp.hovered() || mresp.hovered() {
+            p.rect_stroke(br, 2.0, Stroke::new(1.0, t.control_hover), egui::StrokeKind::Inside);
+        }
+        egui::Popup::menu(&mresp).show(|ui| {
+            if let Some(c) = tool_menu(ui, btn.more) {
+                out.command = Some(c);
+                out.pick = pick_of(own, c, &app.ui.ribbon_split);
+            }
+        });
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 fn small_button(app: &CadApp, ui: &mut egui::Ui, p: &egui::Painter, r: Rect, btn: &Btn, labelled: bool, id: egui::Id, out: &mut Out) {
     let t = Tokens::get();
+    let own = *btn;
+    let (btn, picked) = shown(btn, &app.ui);
+    let btn = &btn;
     let enabled = known(btn.cmd);
     if lit(app, btn.cmd) {
         paint_lit(p, r);
     }
     let split = !btn.more.is_empty();
+    // Drop Down: the whole button opens the list (drawn as a split button's, its arrow included).
+    let drop_down = split && mode(&own, &app.ui.ribbon_split) == SplitMode::DropDown;
     // Icon, label and drop-down arrow from the right in a right-to-left interface.
     let rtl = ui.style().right_to_left;
     let main_r = if split { flip(rtl, r, Rect::from_min_max(r.min, pos2(r.right() - ARROW, r.bottom()))) } else { r };
-    let resp = hit(ui, main_r, id, btn.label, btn.cmd, enabled);
-    if resp.clicked() {
-        out.command = Some(btn.cmd);
+    if drop_down {
+        let resp = hit(ui, r, id.with("more"), btn.label, btn.cmd, enabled);
+        egui::Popup::menu(&resp).show(|ui| {
+            if let Some(c) = tool_menu(ui, btn.more) {
+                out.command = Some(c);
+            }
+        });
+    } else {
+        let resp = hit(ui, main_r, id, btn.label, btn.cmd, enabled);
+        if resp.clicked() {
+            out.command = Some(btn.cmd);
+        }
     }
     let icon_r = if labelled {
         flip(rtl, r, Rect::from_min_size(pos2(r.left() + 4.0, r.center().y - SMALL_ICON / 2.0), vec2(SMALL_ICON, SMALL_ICON)))
     } else {
         Rect::from_center_size(main_r.center(), vec2(SMALL_ICON + 2.0, SMALL_ICON + 2.0))
     };
-    icons::paint(p, icon_r, btn.icon, !enabled);
+    if !(picked && enabled && paint_variant(p, icon_r, btn.cmd)) {
+        icons::paint(p, icon_r, btn.icon, !enabled);
+    }
     let color = if enabled { t.text } else { t.text_faint };
     if labelled {
         let label = crate::i18n::t(btn.label);
@@ -1964,11 +2159,16 @@ fn small_button(app: &CadApp, ui: &mut egui::Ui, p: &egui::Painter, r: Rect, btn
     }
     if split {
         let ar = flip(rtl, r, Rect::from_min_max(pos2(r.right() - ARROW, r.top()), r.max));
+        if drop_down {
+            arrow(p, ar.center(), color);
+            return;
+        }
         let aresp = hit(ui, ar, id.with("more"), btn.label, btn.cmd, enabled);
         arrow(p, ar.center(), color);
         egui::Popup::menu(&aresp).show(|ui| {
             if let Some(c) = tool_menu(ui, btn.more) {
                 out.command = Some(c);
+                out.pick = pick_of(&own, c, &app.ui.ribbon_split);
             }
         });
     }
@@ -2023,6 +2223,18 @@ fn lweight_name(code: i64) -> String {
 
 /// Current colour, linetype and lineweight, each with its list (Properties panel).
 fn props_lists(app: &CadApp, ui: &mut egui::Ui, r: Rect, id: egui::Id, out: &mut Out) {
+    let list_x = r.left() + 26.0;
+    let w = r.right() - list_x;
+    let rows = [0.0f32, 1.0, 2.0].map(|row| {
+        let y = r.top() + 1.0 + row * (ROW + 1.0);
+        let lr = Rect::from_min_size(pos2(list_x, y), vec2(w, ROW - 1.0));
+        (pos2(r.left() + 11.0, lr.center().y), lr)
+    });
+    props_lists_at(app, ui, rows, id, out);
+}
+
+/// The colour, linetype and lineweight lists, each at its (icon centre, list rect).
+fn props_lists_at(app: &CadApp, ui: &mut egui::Ui, rows: [(egui::Pos2, Rect); 3], id: egui::Id, out: &mut Out) {
     let t = Tokens::get();
     let Ok(d) = app.session.doc() else { return };
     // The selected objects' properties (none shown where they differ), else the current ones.
@@ -2044,12 +2256,8 @@ fn props_lists(app: &CadApp, ui: &mut egui::Ui, r: Rect, id: egui::Id, out: &mut
         .chain(d.linetypes.iter().map(|l| l.name.clone()).filter(|n| !n.eq_ignore_ascii_case("bylayer") && !n.eq_ignore_ascii_case("byblock")))
         .collect();
     let p = ui.painter().clone();
-    let list_x = r.left() + 26.0;
-    let w = r.right() - list_x;
-    for row in 0..3 {
-        let y = r.top() + 1.0 + row as f32 * (ROW + 1.0);
-        let lr = Rect::from_min_size(pos2(list_x, y), vec2(w, ROW - 1.0));
-        let icon_c = pos2(r.left() + 11.0, lr.center().y);
+    for (row, (icon_c, lr)) in rows.into_iter().enumerate() {
+        let w = lr.width();
         match row {
             0 => {
                 paint_color_wheel(&p, icon_c, 8.0);
@@ -2445,6 +2653,110 @@ mod tests {
             }
         }
         assert!(missing.is_empty(), "unknown ribbon commands: {missing:?}");
+    }
+
+    /// A [`crate::UiState`] with these picks (and every split button at its default behaviour).
+    fn with_picks(picks: &[(&str, &str)]) -> crate::UiState {
+        crate::UiState { ribbon_picks: picks.iter().map(|(b, t)| (b.to_string(), t.to_string())).collect(), ..Default::default() }
+    }
+
+    #[test]
+    fn a_split_button_shows_the_tool_last_picked() {
+        let circle = d(Icon::Circle, "circle", "Circle", CIRCLE_MORE);
+        let mut st = with_picks(&[]);
+        let (b0, picked) = shown(&circle, &st);
+        assert!(!picked && b0.cmd == "circle" && b0.label == "Circle", "nothing picked: the button as defined");
+        st.ribbon_picks.insert("circle".into(), "circle.2p".into());
+        let (b1, picked) = shown(&circle, &st);
+        assert!(picked && b1.cmd == "circle.2p" && b1.label == "2-Point" && b1.more.len() == CIRCLE_MORE.len());
+        // The first tool of the list is a pick too, and names itself.
+        st.ribbon_picks.insert("circle".into(), "circle".into());
+        assert_eq!(shown(&circle, &st).0.label, "Center, Radius");
+        // A pick the list doesn't offer, a separator and another button's pick change nothing.
+        for bad in ["arc.sce", "-", "nosuchtool"] {
+            st.ribbon_picks.insert("circle".into(), bad.into());
+            assert!(!shown(&circle, &st).1, "{bad}");
+        }
+        let st = with_picks(&[("arc", "arc.sce")]);
+        assert!(!shown(&circle, &st).1);
+        assert_eq!(pick_of(&circle, "circle.ttr", &st.ribbon_split), Some(("circle", "circle.ttr")), "a pick from its list is remembered");
+    }
+
+    /// Dimension runs DIM and lists only the dimension types: a pick from that list runs once, is
+    /// not remembered, and a saved one is ignored, so DIM never leaves the ribbon. Linear, with the
+    /// same list, lists its own tool and takes on the pick.
+    #[test]
+    fn a_split_button_whose_list_lacks_its_own_tool_keeps_it() {
+        let dimension = d(Icon::DimLinear, "dim", "Dimension", DIM_MORE);
+        let linear = d(Icon::DimLinear, "dimlinear", "Linear", DIM_MORE);
+        assert!(!follows(&dimension) && follows(&linear));
+        assert_eq!((default_mode(&dimension), default_mode(&linear)), (SplitMode::Split, SplitMode::Follow));
+        let none = SplitModes::new();
+        assert_eq!(pick_of(&dimension, "dimaligned", &none), None);
+        assert_eq!(pick_of(&linear, "dimaligned", &none), Some(("dimlinear", "dimaligned")));
+        let st = with_picks(&[("dim", "dimaligned"), ("dimlinear", "dimaligned")]);
+        let (shown_dim, picked) = shown(&dimension, &st);
+        assert!(!picked && shown_dim.cmd == "dim" && shown_dim.label == "Dimension");
+        let (shown_linear, picked) = shown(&linear, &st);
+        assert!(picked && shown_linear.cmd == "dimaligned" && shown_linear.label == "Aligned");
+    }
+
+    /// The behaviour chosen in CUI wins over the default: Split and Drop Down keep the button's own
+    /// tool and remember nothing; Split Follow set on Dimension follows its picks after all.
+    #[test]
+    fn a_chosen_behaviour_overrides_the_default() {
+        let circle = d(Icon::Circle, "circle", "Circle", CIRCLE_MORE);
+        let dimension = d(Icon::DimLinear, "dim", "Dimension", DIM_MORE);
+        let mut st = with_picks(&[("circle", "circle.2p"), ("dim", "dimaligned")]);
+        for m in [SplitMode::Split, SplitMode::DropDown] {
+            st.ribbon_split.insert("circle".into(), m);
+            assert_eq!(mode(&circle, &st.ribbon_split), m);
+            assert!(!shown(&circle, &st).1, "{m:?} keeps the button's own tool");
+            assert_eq!(pick_of(&circle, "circle.3p", &st.ribbon_split), None, "{m:?} remembers no pick");
+        }
+        st.ribbon_split.insert("dim".into(), SplitMode::Follow);
+        let (b, picked) = shown(&dimension, &st);
+        assert!(picked && b.cmd == "dimaligned");
+        assert_eq!(pick_of(&dimension, "dimangular", &st.ribbon_split), Some(("dim", "dimangular")));
+    }
+
+    #[test]
+    fn split_modes_parse_and_read_back_as_input() {
+        for m in SplitMode::ALL {
+            assert_eq!(SplitMode::parse(m.as_str()), Some(m));
+            assert_eq!(serde_json::to_value(m).unwrap(), json!(m.as_str()));
+        }
+        assert_eq!(SplitMode::parse("Split Follow"), Some(SplitMode::Follow));
+        assert_eq!(SplitMode::parse("Drop Down"), Some(SplitMode::DropDown));
+        assert_eq!(SplitMode::parse("sideways"), None);
+        let read = read_split_modes(&json!({ "CIRCLE": "split", "dim": "follow", "line": "split", "arc": "sideways", "trim": 3 }));
+        assert_eq!(read, SplitModes::from([("circle".to_string(), SplitMode::Split), ("dim".to_string(), SplitMode::Follow)]));
+        let mut many = serde_json::Map::new();
+        for i in 0..5000 {
+            many.insert(format!("b{i}"), json!("split"));
+        }
+        assert!(read_split_modes(&json!(many)).is_empty(), "only the ribbon's split buttons");
+        assert!(read_split_modes(&json!("split")).is_empty());
+    }
+
+    /// Every split button on the ribbon takes on the tool last picked from its list by default,
+    /// except those whose list lacks their own tool. A new split button lands here when its list
+    /// leaves its own tool out, so that this is a choice. Each list is a preset of the catalogue.
+    #[test]
+    fn only_dimension_measure_and_visual_styles_keep_their_own_tool() {
+        let mut keep: Vec<&str> = split_buttons().into_iter().filter(|b| default_mode(b) == SplitMode::Split).map(|b| b.cmd).collect();
+        keep.sort_unstable();
+        let mut expected = vec!["dim", "measuregeom"];
+        if cfg!(feature = "solids") {
+            expected.push("vscurrent");
+        }
+        expected.sort_unstable();
+        assert_eq!(keep, expected);
+        for b in split_buttons() {
+            assert!(crate::presets::of_list(b.more).is_some(), "{}: its list is not in the preset catalogue", b.cmd);
+        }
+        assert_eq!(split_button("TRIM").map(|b| b.cmd), Some("trim"));
+        assert!(split_button("line").is_none());
     }
 
     #[test]

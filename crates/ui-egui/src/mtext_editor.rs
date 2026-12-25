@@ -1,21 +1,43 @@
-//! The in-place MTEXT editor: while MTEXT asks for its text, a text box opens on the canvas at
+//! The in-place text editor. While MTEXT asks for its text, a text box opens on the canvas at
 //! the text's location and width with a formatting toolbar (font, height, bold, italic,
 //! underline, overline, colour, alignment, lists, tabs) and a ruler for the paragraph's indents
-//! and tab stops. The text and its formats live in the engine's
-//! [`draftcraft_engine::mtext_edit::Formatted`]; this file only draws and forwards edits.
+//! and tab stops; TEXTEDIT (a double-click) opens it the same way on an MTEXT or a multileader's
+//! text.
+//!
+//! One line of plain text, a TEXT, an attribute definition or a dimension's text, is edited in
+//! the same editor's one-line box, over the text as drawn and without toolbar or ruler: it opens
+//! with its whole text selected, so typing replaces it; Enter or a click on the drawing outside
+//! the box keeps what was typed and Esc cancels; unchanged text is kept as it is, with no undo
+//! step; an emptied box keeps a text's old value and gives a dimension back its measured value
+//! (`<>`), which the box shows under a dimension's text. A draft stays with its object and
+//! drawing, and each box starts with no undo history. These one-line behaviours are adapted from
+//! storytold/cadcraft#3345's `line_editor.rs` (MIT OR Apache-2.0, "ArtCraft Team and the
+//! CADCraft contributors"), changed for DraftCraft: they are this editor's one-line mode, not a
+//! second editor, and a click outside counts on the drawing only, when it is let go.
+//!
+//! What the box edits comes from the engine ([`draftcraft_engine::Session::text_editor`]); the
+//! text and its formats live in the engine's [`draftcraft_engine::mtext_edit::Formatted`]; the
+//! new text goes back through the running command, so undo, scripts and the command line work as
+//! they do without the box. This file only draws and forwards edits.
 
 use std::sync::Arc;
 
 use draftcraft_engine::mtext_edit::{CharFmt, Flag, Formatted, ListStyle, MTextColor, ParaAlign, TabKind};
+use draftcraft_engine::{EditorKind, Input, TextEditor};
 use egui::text::{CCursor, CCursorRange, LayoutJob};
-use egui::{Align2, Color32, FontId, Rect, RichText, Sense, Shape, Stroke, TextFormat, pos2, vec2};
+use egui::{Align2, Color32, FontId, Pos2, Rect, RichText, Sense, Shape, Stroke, TextFormat, pos2, vec2};
 
 use crate::CadApp;
+use crate::canvas::Xf;
 use crate::theme::Tokens;
 
 /// Smallest and largest size of the text in the box, in points: the box stays readable at any zoom.
 const MIN_PX: f32 = 13.0;
 const MAX_PX: f32 = 36.0;
+/// The one-line box's narrowest width, in points: its OK and Cancel buttons fit.
+const LINE_MIN_W: f32 = 240.0;
+/// The text field's margin around its text, in points.
+const TEXT_MARGIN: f32 = 4.0;
 /// Families the font list offers besides the one set in the text.
 const FAMILIES: [&str; 6] = ["Arial", "Times New Roman", "Courier New", "Verdana", "Georgia", "Calibri"];
 /// The standard colours (ACI 1..=7) of the colour menu.
@@ -61,6 +83,11 @@ pub(crate) fn install_diameter_glyph(ctx: &egui::Context) {
 
 #[derive(Clone)]
 struct State {
+    /// The object being edited ([`TextEditor::key`]; empty for new MTEXT) and the drawing that
+    /// holds it ([`draftcraft_engine::DocState::uid`]): handles repeat across drawings, so another
+    /// object or drawing starts afresh and a draft never goes to another object.
+    key: String,
+    drawing: Option<u64>,
     fmt: Formatted,
     /// Format of the next typed character when nothing is selected.
     typing: CharFmt,
@@ -76,8 +103,14 @@ struct State {
     offset: egui::Vec2,
     /// The text box has had the keyboard focus once (it takes it when it opens).
     focused: bool,
-    /// Characters selected through the shortcut menu, to set on the text box next frame.
+    /// Characters to select in the text box once it has the focus (an unfocused field keeps only
+    /// its caret): all of one line when it opens, or what the shortcut menu asked for.
     select: Option<(usize, usize)>,
+    /// Height of the text field (last frame), 0 before it is first shown.
+    field_h: f32,
+    /// One line: the pointer was pressed on the drawing outside the box; letting it go keeps what
+    /// was typed.
+    pressed_outside: bool,
 }
 
 /// The editor settings of its shortcut menu, kept while the app runs.
@@ -148,9 +181,106 @@ pub(crate) const ACTIONS: &[&str] = &[
     "cancel",
 ];
 
-/// Whether the editor is open: MTEXT is collecting its text.
+/// What the editor edits: the text the running command asks for now, MTEXT's new text or the
+/// text TEXTEDIT edits.
+fn editing(app: &CadApp) -> Option<TextEditor> {
+    let asking = app.session.current_prompt().is_some_and(|p| p.accept.text && !p.accept.point);
+    if asking { app.session.text_editor() } else { None }
+}
+
+/// Whether the editor is open: MTEXT is collecting its text, or TEXTEDIT an object's new text.
 pub(crate) fn is_open(app: &CadApp) -> bool {
-    app.session.editing_mtext().is_some() && app.session.current_prompt().is_some_and(|p| p.accept.text && !p.accept.point)
+    editing(app).is_some()
+}
+
+/// One line of plain text (TEXT, an attribute definition, a dimension's text): the one-line box.
+fn is_line(kind: &EditorKind) -> bool {
+    matches!(kind, EditorKind::Line | EditorKind::Dimension { .. })
+}
+
+/// A new box's state for `ed`, in drawing `drawing`: TEXTEDIT's text (one line as plain text) or
+/// MTEXT's new, empty one. One line opens with its whole text selected, as AutoCAD's does, so
+/// typing replaces it; multiline text with the caret at its end.
+fn fresh(app: &CadApp, ed: &TextEditor, drawing: Option<u64>) -> State {
+    let mt = &ed.mtext;
+    let single = is_line(&ed.kind);
+    let mut fmt = if single {
+        let mut f = Formatted::default();
+        f.set_text(&mt.contents, &CharFmt::default());
+        f
+    } else {
+        Formatted::from_contents(&mt.contents)
+    };
+    if let Some(f) = app.session.doc().ok().and_then(|d| d.text_style(&mt.style).map(|s| s.font.clone())) {
+        // A family name, not a font file (`txt.shx`, `arial.ttf`).
+        if !f.is_empty() && !f.contains('.') {
+            fmt.base_font = f;
+        }
+    }
+    let end = fmt.len();
+    State {
+        key: ed.key.clone(),
+        drawing,
+        fmt,
+        typing: CharFmt::default(),
+        typing_at: end,
+        top: if single { 12.0 } else { 70.0 },
+        sel: if single { (0, end) } else { (end, end) },
+        caret: (!single && end > 0).then_some(end),
+        offset: egui::Vec2::ZERO,
+        focused: false,
+        select: (single && end > 0).then_some((0, end)),
+        field_h: 0.0,
+        pressed_outside: false,
+    }
+}
+
+/// What OK sends back for `ed`, edited into `fmt`: the new text, or `None` to keep the text as it
+/// is (Enter: no edit and no undo step, so a dimension read from a file keeps the block it was
+/// read with). An emptied box keeps a text's old value, and gives a dimension back its measured
+/// value (`<>`) unless it already shows it; new MTEXT left empty makes none.
+fn answer(ed: &TextEditor, fmt: &Formatted) -> Option<String> {
+    if fmt.is_empty() {
+        let dimension = matches!(ed.kind, EditorKind::Dimension { .. });
+        return (dimension && ed.mtext.contents != "<>").then(|| "<>".to_string());
+    }
+    // One line goes back as plain text.
+    let new = if is_line(&ed.kind) { fmt.text().replace(['\r', '\n'], " ") } else { fmt.to_contents() };
+    (ed.kind == EditorKind::NewMText || new != ed.mtext.contents).then_some(new)
+}
+
+/// One line of text as drawn, on screen: its extents' corners through the view; `None` without
+/// extents, a view or a usable rectangle.
+fn drawn_rect(ed: &TextEditor, xf: Option<Xf>) -> Option<Rect> {
+    let (b, x) = ed.extents.zip(xf)?;
+    let corners = [(b.min.x, b.min.y), (b.max.x, b.min.y), (b.max.x, b.max.y), (b.min.x, b.max.y)];
+    let r = Rect::from_points(&corners.map(|(cx, cy)| x.to_screen(draftcraft_geom::Vec2::new(cx, cy))));
+    (r.is_finite() && r.is_positive()).then_some(r)
+}
+
+/// The top-left corner on screen of the one-line text field, `width` wide and `field_h` high:
+/// from the left edge of the text as drawn (`drawn`) and centred on it, or else at the text's
+/// insertion point by its attachment (left, centre or right; top, middle or bottom).
+fn line_corner(ed: &TextEditor, drawn: Option<Rect>, xf: Option<Xf>, rect: Rect, width: f32, field_h: f32) -> Pos2 {
+    if let Some(r) = drawn {
+        return pos2(r.left() - TEXT_MARGIN, r.center().y - field_h / 2.0);
+    }
+    let mt = &ed.mtext;
+    let (anchor, text_px) = xf.map_or((rect.center(), 0.0), |x| (x.to_screen(mt.insert.xy()), (mt.height * x.scale) as f32));
+    let text_px = if text_px.is_finite() { text_px.clamp(0.0, 10_000.0) } else { 0.0 };
+    let code = mt.attach.clamp(1, 9) - 1;
+    let (col, row) = (f32::from(code % 3), code / 3);
+    let middle = match row {
+        0 => anchor.y + text_px / 2.0,
+        1 => anchor.y,
+        _ => anchor.y - text_px / 2.0,
+    };
+    pos2(anchor.x - col * width / 2.0, middle - field_h / 2.0)
+}
+
+/// Whether point `p` is on the drawing: in the drawing area, under no window, menu or panel.
+fn on_drawing(app: &CadApp, ctx: &egui::Context, p: Pos2) -> bool {
+    app.canvas.xf.is_some_and(|x| x.rect.contains(p)) && ctx.layer_id_at(p) == Some(egui::LayerId::background())
 }
 
 /// Apply a Text Editor ribbon button to the editor's selection (or the next typed text).
@@ -183,55 +313,59 @@ fn ribbon_action(st: &mut State, action: &str, base_h: f64) -> Option<Done> {
     None
 }
 
-/// Show the editor while MTEXT collects its text; clears its state when it isn't running.
+/// Show the editor while MTEXT collects its text or TEXTEDIT an object's new text; clears its
+/// state otherwise.
 pub fn show(app: &mut CadApp, ctx: &egui::Context) {
-    let mtext = app.session.editing_mtext();
-    let (Some(mt), true) = (mtext, is_open(app)) else {
+    let Some(ed) = editing(app) else {
         ctx.data_mut(|d| d.remove::<State>(state_id()));
         app.ribbon_context.text_action = None;
         return;
     };
+    let mt = &ed.mtext;
+    let single = is_line(&ed.kind);
     let t = Tokens::get();
     let (rect, scale) = app.canvas.xf.map_or((ctx.content_rect(), 20.0), |x| (x.rect, x.scale.max(1e-6)));
-    let single = app.session.editing_single_line();
     let mut settings: Settings = ctx.data_mut(|d| d.get_temp(settings_id())).unwrap_or_default();
-    let mut st = ctx.data_mut(|d| d.get_temp::<State>(state_id())).unwrap_or_else(|| {
-        // TEXTEDIT opens the editor on the object's text; MTEXT on an empty one.
-        let mut fmt = if single {
-            let mut f = Formatted::default();
-            f.set_text(&mt.contents, &CharFmt::default());
-            f
-        } else {
-            Formatted::from_contents(&mt.contents)
-        };
-        if let Some(f) = app.session.doc().ok().and_then(|d| d.text_style(&mt.style).map(|s| s.font.clone())) {
-            // A family name, not a font file (`txt.shx`, `arial.ttf`).
-            if !f.is_empty() && !f.contains('.') {
-                fmt.base_font = f;
-            }
-        }
-        let end = fmt.len();
-        State {
-            fmt,
-            typing: CharFmt::default(),
-            typing_at: end,
-            top: 70.0,
-            sel: (end, end),
-            caret: (end > 0).then_some(end),
-            offset: egui::Vec2::ZERO,
-            focused: false,
-            select: None,
-        }
+    let drawing = app.session.state().ok().map(|s| s.uid);
+    // This object's draft in this drawing: another object, or one with the same handle in another
+    // drawing, starts afresh.
+    let kept = ctx.data_mut(|d| d.get_temp::<State>(state_id())).filter(|st| st.key == ed.key && st.drawing == drawing);
+    // A click outside counts from the frame after the box opened, not the double-click itself.
+    let armed = kept.is_some();
+    let mut st = kept.unwrap_or_else(|| {
+        // Every box shares one text field: a new one starts with no undo history, so Undo in it
+        // can't bring back another object's text.
+        let mut s = egui::TextEdit::load_state(ctx, edit_id()).unwrap_or_default();
+        s.clear_undoer();
+        s.store(ctx, edit_id());
+        fresh(app, &ed, drawing)
     });
     let base_h = if mt.height > 0.0 { mt.height } else { 0.2 };
     let px = ((base_h * scale) as f32).clamp(MIN_PX, MAX_PX);
-    let width = if mt.width > 0.0 { ((mt.width * scale) as f32).clamp(280.0, rect.width().max(280.0) * 0.9) } else { 380.0 };
-    // The box's top-left corner on screen (rotation is ignored while editing).
-    let code = usize::from(mt.attach.clamp(1, 9) - 1);
-    let (col, row) = ((code % 3) as f64, (code / 3) as f64);
-    let ww = f64::from(width) / scale;
-    let corner = draftcraft_geom::Vec2::new(mt.insert.x - col * ww / 2.0, mt.insert.y + row * base_h * 2.0);
-    let at = app.canvas.xf.map_or(rect.center(), |x| x.to_screen(corner));
+    // One line covers the text as drawn (its extents on screen), whatever its justification, and
+    // is as wide as the longer of that and the text typed.
+    let drawn = if single { drawn_rect(&ed, app.canvas.xf) } else { None };
+    let width = if single {
+        let typed = ctx.fonts_mut(|f| f.layout_no_wrap(st.fmt.text().to_string(), FontId::proportional(px), t.text).size().x);
+        (typed.max(drawn.map_or(0.0, |r| r.width())) + 2.0 * px).clamp(LINE_MIN_W, (rect.width() * 0.9).max(LINE_MIN_W))
+    } else if mt.width > 0.0 {
+        ((mt.width * scale) as f32).clamp(280.0, rect.width().max(280.0) * 0.9)
+    } else {
+        380.0
+    };
+    let field_h = if st.field_h > 0.0 { st.field_h } else { px * 1.4 + 2.0 * TEXT_MARGIN };
+    // Room above and below one line, so that the box also hides text drawn taller than it.
+    let pad = drawn.map_or(0.0, |r| ((r.height() - field_h) / 2.0).clamp(0.0, 120.0));
+    // The text box's top-left corner on screen (rotation is ignored while editing).
+    let at = if single {
+        line_corner(&ed, drawn, app.canvas.xf, rect, width, field_h)
+    } else {
+        let code = usize::from(mt.attach.clamp(1, 9) - 1);
+        let (col, row) = ((code % 3) as f64, (code / 3) as f64);
+        let ww = f64::from(width) / scale;
+        let corner = draftcraft_geom::Vec2::new(mt.insert.x - col * ww / 2.0, mt.insert.y + row * base_h * 2.0);
+        app.canvas.xf.map_or(rect.center(), |x| x.to_screen(corner))
+    };
     let max_x = (rect.right() - width - 8.0).max(rect.left());
     let at = at + st.offset;
     let pos = pos2(at.x.clamp(rect.left(), max_x), at.y.clamp(rect.top() + st.top, (rect.bottom() - 120.0).max(rect.top() + st.top)));
@@ -248,7 +382,8 @@ pub fn show(app: &mut CadApp, ctx: &egui::Context) {
     }
     let top_start = pos.y - st.top;
     let fill = if settings.opaque { t.panel } else { t.panel.gamma_multiply(0.55) };
-    egui::Area::new(egui::Id::unique("mtext_editor_area")).order(egui::Order::Foreground).fixed_pos(pos2(pos.x, top_start)).show(ctx, |ui| {
+    let area = egui::Area::new(egui::Id::unique("mtext_editor_area")).order(egui::Order::Foreground).fixed_pos(pos2(pos.x, top_start));
+    let shown = area.show(ctx, |ui| {
         egui::Frame::NONE.fill(fill).stroke(Stroke::new(1.0, t.accent)).inner_margin(egui::Margin::same(0)).show(ui, |ui| {
             ui.set_width(width);
             let y0 = ui.cursor().top();
@@ -270,9 +405,19 @@ pub fn show(app: &mut CadApp, ctx: &egui::Context) {
                     ruler(ui, &mut st, px, width, base_h);
                 }
             }
+            if pad > 0.0 {
+                ui.add_space(pad);
+            }
             st.top = ui.cursor().top() - y0;
             if let Some(m) = text_box(ui, &mut st, (base_h, px, width, single), &t, &mut settings) {
                 menu = Some(m);
+            }
+            if let EditorKind::Dimension { measured } = &ed.kind {
+                // What `<>` stands for: the measured value, as the dimension's style writes it.
+                ui.label(RichText::new(format!("<> = {measured}")).small().color(t.text_dim));
+            }
+            if pad > 0.0 {
+                ui.add_space(pad);
             }
             ui.horizontal(|ui| {
                 ui.add_space(4.0);
@@ -305,13 +450,25 @@ pub fn show(app: &mut CadApp, ctx: &egui::Context) {
     if let Some(code) = app.field_insert.take() {
         insert(&mut st, &code);
     }
+    // One line: a press on the drawing outside the box (from the frame after it opened), once let
+    // go, keeps what was typed. The click is spent there: the drawing gets it while the box still
+    // asks for text, which ignores a point.
+    if single
+        && armed
+        && let Some(p) = ctx.input(|i| i.pointer.interact_pos().filter(|_| i.pointer.primary_pressed()))
+    {
+        st.pressed_outside = !shown.response.rect.contains(p) && on_drawing(app, ctx, p);
+    }
     if done != Done::No {
-        // A ribbon button ended the editor.
+        // A button or the ribbon ended the editor.
     } else if app.ui.dialog.as_deref() == Some("field") {
         // Keys belong to the Field dialog while it is open over the editor.
     } else if ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
         done = Done::Cancel;
-    } else if ctx.input(|i| (i.modifiers.command || single) && i.key_pressed(egui::Key::Enter)) {
+    } else if ctx.input(|i| (i.modifiers.command || single) && i.key_pressed(egui::Key::Enter))
+        || (st.pressed_outside && ctx.input(|i| i.pointer.primary_released()))
+    {
+        // Enter (Ctrl+Enter in multiline text), or a click on the drawing outside one line.
         done = Done::Ok;
     }
     match done {
@@ -320,16 +477,20 @@ pub fn show(app: &mut CadApp, ctx: &egui::Context) {
         }
         Done::Ok => {
             ctx.data_mut(|d| d.remove::<State>(state_id()));
-            // The editor holds the whole contents: one input, then Enter ends MTEXT's text entry.
-            // Single-line text goes back as plain text; TEXTEDIT left empty keeps the old text.
-            let text = if single { st.fmt.text().replace('\n', " ") } else { st.fmt.to_contents() };
-            if !st.fmt.is_empty() {
-                let _ = app.session.input(draftcraft_engine::Input::Text(text));
-            } else if app.session.running.as_ref().is_some_and(|r| r.id == "textedit") {
-                let _ = app.session.input(draftcraft_engine::Input::Enter);
+            // The editor holds the whole contents: one input (or Enter to keep the text as it
+            // is), then Enter ends MTEXT's text entry.
+            let input = match answer(&ed, &st.fmt) {
+                Some(text) => Some(Input::Text(text)),
+                None if ed.kind == EditorKind::NewMText => None,
+                None => Some(Input::Enter),
+            };
+            if let Some(input) = input
+                && let Err(e) = app.session.input(input)
+            {
+                app.session.echo(e.to_string());
             }
             if app.session.running.as_ref().is_some_and(|r| r.id == "mtext") {
-                let _ = app.session.input(draftcraft_engine::Input::Enter);
+                let _ = app.session.input(Input::Enter);
             }
         }
         Done::Cancel => {
@@ -677,7 +838,11 @@ fn ruler(ui: &mut egui::Ui, st: &mut State, px: f32, width: f32, base_h: f64) {
 fn text_box(ui: &mut egui::Ui, st: &mut State, size: (f64, f32, f32, bool), t: &Tokens, settings: &mut Settings) -> Option<MenuAction> {
     let (base_h, px, width, single) = size;
     let id = edit_id();
-    let range = match (st.caret.take(), st.select.take()) {
+    // A selection holds only in a focused field (an unfocused one keeps just its caret), so it
+    // waits for the focus; a caret is set at once.
+    let focused = ui.memory(|m| m.has_focus(id));
+    let select = if focused { st.select.take() } else { None };
+    let range = match (st.caret.take(), select) {
         (_, Some((a, b))) => Some(CCursorRange::two(CCursor::new(a), CCursor::new(b))),
         (Some(at), None) => Some(CCursorRange::one(CCursor::new(at))),
         (None, None) => None,
@@ -742,10 +907,12 @@ fn text_box(ui: &mut egui::Ui, st: &mut State, size: (f64, f32, f32, bool), t: &
         .layouter(&mut layouter)
         .show(ui);
     out.response.response.clone().accessible_name(crate::tl!("Text"));
-    if !st.focused && !out.response.has_focus() {
+    // It takes the keyboard when it opens, and again for a selection waiting for it.
+    if (!st.focused || st.select.is_some()) && !out.response.has_focus() {
         out.response.request_focus();
     }
     st.focused |= out.response.has_focus();
+    st.field_h = out.response.response.rect.height();
     let mut action = None;
     out.response.response.context_menu(|ui| {
         let mut item = |ui: &mut egui::Ui, label: &str, a: MenuAction| {
@@ -852,6 +1019,8 @@ mod tests {
     #[test]
     fn diameter_insertion_keeps_real_text_and_renders_without_optional_fonts() {
         let state = State {
+            key: String::new(),
+            drawing: None,
             fmt: Formatted::default(),
             typing: CharFmt::default(),
             typing_at: 0,
@@ -861,6 +1030,8 @@ mod tests {
             offset: egui::Vec2::ZERO,
             focused: false,
             select: None,
+            field_h: 0.0,
+            pressed_outside: false,
         };
         let mut harness = Harness::builder().with_size(vec2(1100.0, 300.0)).with_context_setup(install_diameter_glyph).build_ui_state(
             |ui, state| {
@@ -882,6 +1053,8 @@ mod tests {
     #[test]
     fn the_whole_toolbar_uses_bundled_glyphs_and_names_its_controls() {
         let mut state = State {
+            key: String::new(),
+            drawing: None,
             fmt: Formatted::default(),
             typing: CharFmt::default(),
             typing_at: 0,
@@ -891,6 +1064,8 @@ mod tests {
             offset: egui::Vec2::ZERO,
             focused: false,
             select: None,
+            field_h: 0.0,
+            pressed_outside: false,
         };
         let mut harness = Harness::builder().with_size(vec2(1100.0, 120.0)).build_ui(move |ui| toolbar(ui, &mut state, 2.5));
         harness.run();
@@ -979,5 +1154,83 @@ mod tests {
         let d = app.session.doc().unwrap();
         let found = d.model.iter().any(|e| matches!(&e.kind, draftcraft_engine::doc::EntityKind::MText(m) if m.contents == contents));
         assert!(found, "{contents}");
+    }
+
+    fn frame(app: &mut CadApp, ctx: &egui::Context) {
+        let mut out = ctx.run_ui(egui::RawInput::default(), |ui| show(app, ui.ctx()));
+        out.textures_delta.clear();
+    }
+
+    /// TEXTEDIT on the text at the origin: the key of the object its box edits.
+    fn edit_text_at_origin(app: &mut CadApp) -> String {
+        app.start("textedit");
+        app.session.input(draftcraft_engine::Input::Point(draftcraft_geom::Vec2::new(0.5, 0.5))).unwrap();
+        app.session.text_editor().expect("a one-line editor").key
+    }
+
+    /// A draft typed for one drawing's object is never shown or kept for an object of another
+    /// drawing with the same handle. (After storytold/cadcraft#3345, MIT OR Apache-2.0.)
+    #[test]
+    fn a_draft_stays_with_its_drawing() {
+        let mut app = CadApp::new(Session::new(), Services::default());
+        let ctx = egui::Context::default();
+        app.run("text", serde_json::json!({ "at": [0, 0], "text": "FIRST", "height": 2.5 })).unwrap();
+        let first = edit_text_at_origin(&mut app);
+        frame(&mut app, &ctx);
+        // Something typed into the first drawing's box.
+        ctx.data_mut(|d| {
+            let mut st = d.get_temp::<State>(state_id()).unwrap();
+            st.fmt.set_text("DRAFT", &CharFmt::default());
+            d.insert_temp(state_id(), st);
+        });
+        // Another drawing, with an object of the same handle, edited before any frame without a box.
+        app.session.cancel();
+        app.session.execute("new", &serde_json::json!({})).unwrap();
+        app.run("text", serde_json::json!({ "at": [0, 0], "text": "SECOND", "height": 2.5 })).unwrap();
+        assert_eq!(edit_text_at_origin(&mut app), first, "the same handle in both drawings");
+        frame(&mut app, &ctx);
+        let st = ctx.data_mut(|d| d.get_temp::<State>(state_id())).unwrap();
+        assert_eq!(st.fmt.text(), "SECOND", "the box shows the second drawing's text, not the draft");
+    }
+
+    /// What OK sends back: unchanged or emptied text keeps the object as it is, an emptied
+    /// dimension gets its measured value back, one line goes back as plain text.
+    #[test]
+    fn ok_answers_with_the_new_text_or_keeps_the_old() {
+        let editor = |kind: EditorKind, contents: &str| TextEditor {
+            mtext: draftcraft_engine::doc::MText {
+                insert: draftcraft_geom::Vec3::new(0.0, 0.0, 0.0),
+                height: 2.5,
+                width: 0.0,
+                attach: 5,
+                rotation: 0.0,
+                style: "Standard".into(),
+                contents: contents.into(),
+                line_spacing: 1.0,
+                line_spacing_exact: false,
+                columns: None,
+                background: None,
+            },
+            kind,
+            key: "2A".into(),
+            extents: None,
+        };
+        let typed = |s: &str| {
+            let mut f = Formatted::default();
+            f.set_text(s, &CharFmt::default());
+            f
+        };
+        let dim = || EditorKind::Dimension { measured: "100.0000".into() };
+        assert_eq!(answer(&editor(EditorKind::Line, "HELLO"), &typed("HELLO")), None, "unchanged");
+        assert_eq!(answer(&editor(EditorKind::Line, "HELLO"), &typed("")), None, "an emptied text keeps its value");
+        assert_eq!(answer(&editor(EditorKind::Line, "HELLO"), &typed("BYE")), Some("BYE".into()));
+        assert_eq!(answer(&editor(EditorKind::Line, "A"), &typed("A\nB")), Some("A B".into()), "one line");
+        assert_eq!(answer(&editor(dim(), "<>"), &typed("")), None, "it already shows its value");
+        assert_eq!(answer(&editor(dim(), "<> TYP"), &typed("")), Some("<>".into()), "an emptied dimension shows its value");
+        assert_eq!(answer(&editor(dim(), "<>"), &typed("<>")), None);
+        assert_eq!(answer(&editor(dim(), "<>"), &typed("<> TYP")), Some("<> TYP".into()));
+        assert_eq!(answer(&editor(EditorKind::MText, "hi"), &typed("hi")), None);
+        assert_eq!(answer(&editor(EditorKind::NewMText, ""), &typed("")), None, "no empty MTEXT");
+        assert_eq!(answer(&editor(EditorKind::NewMText, ""), &typed("hi")), Some("hi".into()));
     }
 }

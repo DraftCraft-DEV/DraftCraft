@@ -113,6 +113,9 @@ fn assoc_default(s: &Session) -> bool {
 /// source block, the items into a new array block, and one block reference to the array block
 /// takes their place. Returns that reference.
 pub(crate) fn make_assoc(s: &mut Session, objs: &[Handle], base: Vec2, mut p: ArrayParams) -> Result<Handle> {
+    // An object of another application stays where it is, out of the array (see
+    // `without_kept_foreign`): its data would be carried once per item.
+    let objs = super::modify::without_kept_foreign(s, objs, "arrayed")?;
     let d = s.doc()?;
     let objs: Vec<Handle> = objs.iter().copied().filter(|h| !super::curves::is_locked(s, *h)).collect();
     let ents: Vec<Entity> = objs.iter().filter_map(|h| d.entity(*h).map(|e| (**e).clone())).collect();

@@ -1246,6 +1246,7 @@
 	Dimension Objects Only	Только размерные объекты
 	Discard	Отменить изменения
 	DraftCraft and the DraftCraft logo are trademarks of DraftCraft Engineering Ventures.	DraftCraft и логотип DraftCraft являются товарными знаками DraftCraft Engineering Ventures.
+	Copyright (c) 2026 DraftCraft Engineering Ventures, founded by SkryxDev and WithShalom Studios.	© 2026 DraftCraft Engineering Ventures, основатели — SkryxDev и WithShalom Studios.
 	DraftCraft keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts.	DraftCraft хранит эти настройки, режимы объектной привязки и переключатели рисования для вашей учетной записи и восстанавливает их при запуске.
 	Drag Dynamic Grip	Перетащить динамическую ручку
 	Drawing Recovery Manager...	Диспетчер восстановления чертежей...
@@ -1771,4 +1772,255 @@
 	Metric	Метрическая
 	Imperial	Британская
 	Not saved	Не сохранено
+	2D Drafting	2D-черчение
+	AI	ИИ
+	AI apps such as Claude, ChatGPT and Cursor can draw and edit in DraftCraft through MCP.	ИИ-приложения, такие как Claude, ChatGPT и Cursor, могут чертить и редактировать в DraftCraft через MCP.
+	Accent	Акцент
+	Active tab	Активная вкладка
+	Add DraftCraft to an AI app	Добавить DraftCraft в ИИ-приложение
+	Added to {app}. Restart {app} to use DraftCraft.	Добавлено в {app}. Перезапустите {app}, чтобы использовать DraftCraft.
+	Allow AI apps to connect	Разрешить подключение ИИ-приложений
+	Bevels the corner between two lines	Снимает фаску в углу между двумя линиями
+	Black	Чёрная
+	Breaks a compound object into its parts	Разбивает составной объект на части
+	Browses drawings for content	Просматривает чертежи в поисках содержимого
+	Calculates values	Вычисляет значения
+	Changes the length of lines and arcs	Изменяет длину отрезков и дуг
+	Changes which objects show in front	Изменяет, какие объекты видны спереди
+	Classic	Классический
+	Clear All	Очистить все
+	Colors	Цвета
+	Command names separated by commas; - is a separator.	Имена команд через запятую; - — разделитель.
+	Connect AI	Подключить ИИ
+	Connect AI (MCP)	Подключить ИИ (MCP)
+	Connect AI (MCP)...	Подключить ИИ (MCP)...
+	Copied. Paste it in a terminal and press Return.	Скопировано. Вставьте в терминал и нажмите Return.
+	Copied. Paste it into your AI app's MCP settings.	Скопировано. Вставьте в настройки MCP вашего ИИ-приложения.
+	Copies objects	Копирует объекты
+	Copies objects in a pattern	Копирует объекты по шаблону массива
+	Copies objects nested in blocks and references	Копирует объекты, вложенные в блоки и ссылки
+	Copies objects to the clipboard	Копирует объекты в буфер обмена
+	Copies properties from one object to others	Копирует свойства одного объекта на другие
+	Copy Claude Code command	Копировать команду для Claude Code
+	Copy Full Path	Копировать полный путь
+	Copy MCP settings	Копировать настройки MCP
+	Couldn't add DraftCraft to {app}: {error}	Не удалось добавить DraftCraft в {app}: {error}
+	Covers objects with a blank area	Закрывает объекты пустой областью
+	Created	Создан
+	Crosshair	Перекрестие
+	Cuts objects to the clipboard	Вырезает объекты в буфер обмена
+	DWG drawing	Чертеж DWG
+	DXF drawing	Чертеж DXF
+	Deletes duplicate and overlapping objects	Удаляет дублирующиеся и перекрывающиеся объекты
+	Dimensions a diameter	Проставляет размер диаметра
+	Dimensions a distance along its direction	Проставляет размер расстояния вдоль его направления
+	Dimensions a horizontal or vertical distance	Проставляет размер горизонтального или вертикального расстояния
+	Dimensions a radius	Проставляет размер радиуса
+	Dimensions an angle	Проставляет размер угла
+	Don't Save	Не сохранять
+	DraftCraft can't listen for AI apps: {error}	DraftCraft не может принимать подключения ИИ-приложений: {error}
+	Draws a centerline between two lines	Рисует осевую линию между двумя линиями
+	Draws a circle	Рисует окружность
+	Draws a freehand revision cloud	Рисует облако пометок от руки
+	Draws a line of infinite length	Рисует прямую бесконечной длины
+	Draws a polygonal revision cloud	Рисует многоугольное облако пометок
+	Draws a rectangle	Рисует прямоугольник
+	Draws a regular polygon	Рисует правильный многоугольник
+	Draws a revision cloud	Рисует облако пометок
+	Draws a smooth curve from control vertices	Рисует гладкую кривую по управляющим вершинам
+	Draws a smooth curve through fit points	Рисует гладкую кривую через определяющие точки
+	Draws a spiral	Рисует спираль
+	Draws an arc	Рисует дугу
+	Draws an ellipse	Рисует эллипс
+	Draws an elliptical arc	Рисует эллиптическую дугу
+	Draws connected lines and arcs as one object	Рисует связанные отрезки и дуги как один объект
+	Draws straight line segments	Рисует прямолинейные отрезки
+	Each workspace has its own colours; icons are the same in every workspace.	У каждого рабочего пространства свои цвета; значки везде одинаковы.
+	Edit Polyline	Редактировать полилинию
+	Edit Spline	Редактировать сплайн
+	Edits a hatch or a fill	Редактирует штриховку или заливку
+	Edits a spline	Редактирует сплайн
+	Edits polylines	Редактирует полилинии
+	Enlarges or reduces objects	Увеличивает или уменьшает объекты
+	Extends objects to meet others	Удлиняет объекты до других объектов
+	File not found	Файл не найден
+	Fills an area with a pattern or a fill	Заполняет область штриховкой или заливкой
+	Freehand Revision Cloud	Облако пометок от руки
+	Grid	Сетка
+	Grid lines	Линии сетки
+	Grid major lines	Основные линии сетки
+	Inactive tabs and buttons	Неактивные вкладки и кнопки
+	Inserts blocks from a palette	Вставляет блоки из палитры
+	Joins objects into one	Объединяет объекты в один
+	Just now	Только что
+	Layers and Properties	Слои и свойства
+	Locates a point at an offset from a base point	Находит точку со смещением от базовой точки
+	Make This My Default	Сделать по умолчанию
+	Makes a block from objects	Создаёт блок из объектов
+	Makes a mirrored copy of objects	Создаёт зеркальную копию объектов
+	Makes a parallel copy at a distance	Создаёт параллельную копию на расстоянии
+	Manages layers	Управляет слоями
+	Manages sheet sets	Управляет подшивками
+	Modified	Изменен
+	More	Еще
+	Moves objects	Перемещает объекты
+	No object snap for the next point	Без объектной привязки для следующей точки
+	Object Snap Settings	Настройки объектной привязки
+	Object snap modes	Режимы объектной привязки
+	Object snap overrides work at a point prompt	Временные привязки работают при запросе точки
+	Off: AI apps can't reach DraftCraft.	Выключено: ИИ-приложения не могут подключиться к DraftCraft.
+	On: AI apps reach DraftCraft at {address}.	Включено: ИИ-приложения подключаются к DraftCraft по адресу {address}.
+	One click adds DraftCraft to the app's MCP settings. Restart the app afterwards: it opens DraftCraft when it needs it.	Один щелчок добавляет DraftCraft в настройки MCP приложения. Затем перезапустите приложение: оно само откроет DraftCraft, когда понадобится.
+	Open Containing Folder	Открыть папку с файлом
+	Open Read-Only	Открыть только для чтения
+	Opens a drawing	Открывает чертёж
+	Panels	Панели
+	Pastes from the clipboard	Вставляет из буфера обмена
+	Path copied.	Путь скопирован.
+	Pin to List	Закрепить в списке
+	Places point objects	Размещает точечные объекты
+	Polar Angle Settings	Настройки полярных углов
+	Polygonal Revision Cloud	Многоугольное облако пометок
+	Presets:	Наборы:
+	Previews	Миниатюры
+	Prints or plots the drawing	Печатает или выводит чертёж на плоттер
+	Rectangular Revision Cloud	Прямоугольное облако пометок
+	Redoes the last undone action	Повторяет последнее отменённое действие
+	Remove from List	Удалить из списка
+	Removes objects from the drawing	Удаляет объекты из чертежа
+	Removes part of an object between two points	Удаляет часть объекта между двумя точками
+	Reset All to Default	Сбросить всё по умолчанию
+	Reset Toolbars	Сбросить панели инструментов
+	Reset to Default	Сбросить по умолчанию
+	Ribbon and toolbars	Лента и панели инструментов
+	Rotates objects around a base point	Поворачивает объекты вокруг базовой точки
+	Rounds the corner between two objects	Скругляет угол между двумя объектами
+	Save changes to {name}?	Сохранить изменения в {name}?
+	Saves the drawing	Сохраняет чертёж
+	Sets the running object snaps	Задаёт постоянные объектные привязки
+	Show in Explorer	Показать в проводнике
+	Show in Finder	Показать в Finder
+	Shows and edits object properties	Показывает и изменяет свойства объектов
+	Shows the Layers palette	Показывает палитру слоёв
+	Shows the tool palettes	Показывает инструментальные палитры
+	Size	Размер
+	Snaps along the extension of a line or arc	Привязывается к продолжению отрезка или дуги
+	Snaps parallel to a line	Привязывается параллельно отрезку
+	Snaps perpendicular to an object	Привязывается перпендикулярно объекту
+	Snaps to a point object	Привязывается к точечному объекту
+	Snaps to a quadrant point	Привязывается к точке квадранта
+	Snaps to a tangent point	Привязывается к точке касания
+	Snaps to the center of an arc, circle or ellipse	Привязывается к центру дуги, окружности или эллипса
+	Snaps to the centroid of a closed polyline	Привязывается к центроиду замкнутой полилинии
+	Snaps to the closest endpoint	Привязывается к ближайшей конечной точке
+	Snaps to the insertion point of a block or text	Привязывается к точке вставки блока или текста
+	Snaps to the midpoint	Привязывается к середине
+	Snaps to the nearest point on an object	Привязывается к ближайшей точке объекта
+	Snaps to where two objects appear to cross	Привязывается к кажущемуся пересечению двух объектов
+	Snaps to where two objects cross	Привязывается к пересечению двух объектов
+	Splits an object at a point	Разрывает объект в точке
+	Starts a new drawing	Создаёт новый чертёж
+	Stretches objects crossed by a window	Растягивает объекты, пересекаемые рамкой
+	Temporary track point	Временная точка отслеживания
+	Title bar	Строка заголовка
+	Toolbars (Classic)	Панели инструментов (Классический)
+	Tracks from a temporary point	Отслеживает от временной точки
+	Trims objects at cutting edges	Обрезает объекты по режущим кромкам
+	Turns closed shapes into regions	Превращает замкнутые фигуры в области
+	Undoes the last action	Отменяет последнее действие
+	Unpin from List	Открепить от списка
+	Use this preset's colours	Использовать цвета этого набора
+	Workspace	Рабочее пространство
+	Writes multiline text	Создаёт многострочный текст
+	Writes single-line text	Создаёт однострочный текст
+	Y	Y
+	Yesterday	Вчера
+	Your changes will be lost if you don't save them.	Если не сохранить изменения, они будут потеряны.
+	{ext} file	Файл {ext}
+	{name} Properties	Свойства: {name}
+	{name} was not found: it was moved, renamed or deleted.	{name} не найден: файл перемещен, переименован или удален.
+	{n} days ago	{n} дн. назад
+	{n} h ago	{n} ч назад
+	{n} min ago	{n} мин назад
+	Switch to Command Line?	Перейти в командную строку?
+	Command Line shows only the drawing, the command line and the status bar. To bring the toolbars back, type WORKSPACE at the command line, press Enter, and enter 2D Drafting, Classic or 3D Modeling. You can also click Workspace in the status bar.	Режим «Командная строка» показывает только чертёж, командную строку и строку состояния. Чтобы вернуть панели инструментов, введите WORKSPACE в командной строке, нажмите Enter и введите 2D-черчение, Классический или 3D-моделирование. Также можно нажать «Рабочее пространство» в строке состояния.
+	Command Line shows only the drawing, the command line and the status bar. To bring the toolbars back, type WORKSPACE at the command line, press Enter, and enter 2D Drafting or Classic. You can also click Workspace in the status bar.	Режим «Командная строка» показывает только чертёж, командную строку и строку состояния. Чтобы вернуть панели инструментов, введите WORKSPACE в командной строке, нажмите Enter и введите 2D-черчение или Классический. Также можно нажать «Рабочее пространство» в строке состояния.
+	Switch	Перейти
+	Enter workspace name	Введите имя рабочего пространства
+# Attach Image and Attach PDF Underlay dialogs; IMAGEATTACH and PDFATTACH prompts.
+	Attach Image	Присоединить изображение
+	Attach PDF Underlay	Присоединить PDF-подложку
+	Browse…	Обзор…
+	Path type	Тип пути
+	Relative path	Относительный путь
+	No path	Без пути
+	Insertion point (x, y)	Точка вставки (x, y)
+	Specify on screen	Указать на экране
+	Scale (width in drawing units)	Масштаб (ширина в единицах чертежа)
+	Scale (drawing units per inch)	Масштаб (единиц чертежа на дюйм)
+	Rotation (degrees)	Поворот (градусы)
+	Page preview	Просмотр страницы
+	Page	Страница
+	Pages	Страницы
+	Could not load the image file.	Не удалось загрузить файл изображения.
+	File not found.	Файл не найден.
+	Could not read PDF pages.	Не удалось прочитать страницы PDF.
+	Could not render the PDF page.	Не удалось отобразить страницу PDF.
+	Enter image file path	Введите путь к файлу изображения
+	Enter PDF file path	Введите путь к файлу PDF
+	Specify width	Укажите ширину
+	Enter page number	Введите номер страницы
+	Specify scale (drawing units per inch)	Укажите масштаб (единиц чертежа на дюйм)
+	PDF Underlay Pages	Страницы PDF-подложки
+	Split Follow	Разделить с отслеживанием
+	Split	Разделить
+	Drop Down	Раскрывающийся список
+	Ribbon Split Buttons	Разделённые кнопки ленты
+	Reset Split Buttons	Сбросить разделённые кнопки
+	Clear Remembered Picks	Очистить запомненный выбор
+	Split buttons and flyouts show their own tool again.	Разделённые кнопки и выпадающие панели снова показывают собственный инструмент.
+	Flyouts	Выпадающие панели
+	Use Own Button	Использовать собственную кнопку
+	The button always shows the list's first tool instead of the one picked last.	Кнопка всегда показывает первый инструмент списка, а не последний выбранный.
+	Add Flyout	Добавить выпадающую панель
+	{tool} flyout	Выпадающая панель «{tool}»
+	Copies objects in rows and columns	Копирует объекты по строкам и столбцам
+	Copies objects along a path	Копирует объекты вдоль траектории
+	Copies objects around a center point	Копирует объекты вокруг центральной точки
+# Dimension Style Manager: text placement and zero suppression. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Above	Сверху
+	Below	Снизу
+	Outside	Снаружи
+	Leading	Ведущие нули
+	Trailing	Конечные нули
+	Zero feet	Ноль футов
+	Zero inches	Ноль дюймов
+	Fraction height scale	Масштаб высоты дробей
+# Dimension Style Manager and style dialogs: list choices and field labels. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Architectural (stacked)	Архитектурные (в столбик)
+	Fractional (stacked)	Дробные (в столбик)
+	Not stacked	Не в столбик
+	Diagonal	Диагональная
+	Arrowhead size	Размер стрелки
+	Arrows	Стрелки
+	Background	Фон
+	Best	Оптимально
+	Both	Оба
+	Cell margin	Поле ячейки
+	Header row	Строка заголовков
+	Title row	Строка названия
+	Height (0 = ask)	Высота (0 = запрашивать)
+	Landing gap	Зазор полки
+	Landing length	Длина полки
+	Align bottom	По нижнему краю
+	Align middle	По середине
+	Align top	По верхнему краю
+	Architectural	Архитектурные
+	Decimal	Десятичные
+	Engineering	Инженерные
+	Fractional	Дробные
+	Scientific	Научные
+	Not shown: these units end in their own inch or foot mark.	Не отображается: эти единицы уже заканчиваются своим знаком дюйма или фута.
+	Search	Поиск
+	Windows	Windows
 	Steel part (NC1)	Стальная деталь (NC1)

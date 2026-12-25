@@ -39,7 +39,6 @@ pub mod ucs;
 pub mod undoctl;
 pub mod units;
 
-use std::collections::HashMap;
 use std::sync::Arc;
 
 use draftcraft_doc::{Common, Drawing, Entity, EntityKind, Handle, Space};
@@ -53,7 +52,7 @@ pub use draftcraft_doc as doc;
 pub use draftcraft_fonts as fonts;
 pub use draftcraft_geom as geom;
 pub use draftcraft_render as render;
-pub use prompt::{Accept, DisplayOnly, Drag, Input, Interactive, Picker, Prompt, Step, SubObject};
+pub use prompt::{Accept, DisplayOnly, Drag, EditorKind, Input, Interactive, Picker, Prompt, Step, SubObject, TextEditor};
 
 mod doc_state;
 mod error;
@@ -184,9 +183,6 @@ pub struct Session {
     pick_hint: Option<(Handle, Vec2)>,
     /// The app's side of the settings file (CONFIGEXPORT, CONFIGIMPORT at the command line).
     pub config_interface: cmd::config::HostInterface,
-    /// PDF file bytes kept for this session so underlay refresh can re-render a page that was
-    /// attached from memory (or after the path is later missing). Never written to a drawing file.
-    pub(crate) pdf_bytes: HashMap<String, Arc<Vec<u8>>>,
 }
 
 impl Default for Session {
@@ -250,7 +246,6 @@ impl Session {
             dialog_pick: None,
             pick_hint: None,
             config_interface: cmd::config::HostInterface::default(),
-            pdf_bytes: HashMap::new(),
         }
     }
 

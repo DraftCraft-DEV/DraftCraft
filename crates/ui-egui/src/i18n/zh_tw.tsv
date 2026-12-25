@@ -431,6 +431,7 @@
 	Loft	放樣
 	MIT OR Apache-2.0. Not affiliated with Autodesk, Inc.	MIT 或 Apache-2.0。與 Autodesk, Inc. 無關。
 	DraftCraft and the DraftCraft logo are trademarks of DraftCraft Engineering Ventures.	DraftCraft 和 DraftCraft 標誌是 DraftCraft Engineering Ventures 的商標。
+	Copyright (c) 2026 DraftCraft Engineering Ventures, founded by SkryxDev and WithShalom Studios.	版權所有 (c) 2026 DraftCraft Engineering Ventures，由 SkryxDev 與 WithShalom Studios 創立。
 	MODEL	模型
 	MText	多行文字
 	Magenta	品紅
@@ -1578,7 +1579,7 @@ menu	View	視圖
 	Manage Tool Palettes	管理工具選項板
 	Palettes	選項板
 menu	Palettes	選項板
-	2D Drafting	二維草圖與註解
+	2D Drafting	二維繪圖
 	2D Wireframe	二維線框
 	Top	俯視
 	CAD Standards	CAD 標準
@@ -1975,4 +1976,243 @@ menu	CAD Standards	CAD 標準
 	Imperial (feet)	英制（英尺）
 	Metric (metres)	公制（公尺）
 	Not saved	未儲存
+	AI	AI
+	AI apps such as Claude, ChatGPT and Cursor can draw and edit in DraftCraft through MCP.	Claude、ChatGPT 和 Cursor 等 AI 應用程式可以透過 MCP 在 DraftCraft 中繪圖和編輯。
+	Accent	強調色
+	Active tab	作用中索引標籤
+	Add DraftCraft to an AI app	將 DraftCraft 加入 AI 應用程式
+	Added to {app}. Restart {app} to use DraftCraft.	已加入 {app}。重新啟動 {app} 即可使用 DraftCraft。
+	Allow AI apps to connect	允許 AI 應用程式連接
+	Bevels the corner between two lines	在兩條直線之間倒角
+	Black	黑色
+	Breaks a compound object into its parts	將複合物件分解為其組成部分
+	Browses drawings for content	瀏覽圖面中的內容
+	Calculates values	計算數值
+	Changes the length of lines and arcs	變更直線和圓弧的長度
+	Changes which objects show in front	變更哪些物件顯示在前方
+	Classic	經典
+	Clear All	全部清除
+	Colors	顏色
+	Command names separated by commas; - is a separator.	命令名稱以逗號分隔；- 表示分隔符號。
+	Connect AI	連接 AI
+	Connect AI (MCP)	連接 AI (MCP)
+	Connect AI (MCP)...	連接 AI (MCP)...
+	Copied. Paste it in a terminal and press Return.	已複製。貼到終端機並按 Return 鍵。
+	Copied. Paste it into your AI app's MCP settings.	已複製。貼到你的 AI 應用程式的 MCP 設定中。
+	Copies objects	複製物件
+	Copies objects in a pattern	依陣列複製物件
+	Copies objects nested in blocks and references	複製巢狀於圖塊和參考中的物件
+	Copies objects to the clipboard	將物件複製到剪貼簿
+	Copies properties from one object to others	將一個物件的性質複製到其他物件
+	Copy Claude Code command	複製 Claude Code 指令
+	Copy Full Path	複製完整路徑
+	Copy MCP settings	複製 MCP 設定
+	Couldn't add DraftCraft to {app}: {error}	無法將 DraftCraft 加入 {app}：{error}
+	Covers objects with a blank area	以空白區域遮蓋物件
+	Created	建立日期
+	Crosshair	十字游標
+	Cuts objects to the clipboard	將物件剪下至剪貼簿
+	DWG drawing	DWG 圖面
+	DXF drawing	DXF 圖面
+	Deletes duplicate and overlapping objects	刪除重複和重疊的物件
+	Dimensions a diameter	標註直徑
+	Dimensions a distance along its direction	沿方向標註距離
+	Dimensions a horizontal or vertical distance	標註水平或垂直距離
+	Dimensions a radius	標註半徑
+	Dimensions an angle	標註角度
+	DraftCraft can't listen for AI apps: {error}	DraftCraft 無法接聽 AI 應用程式：{error}
+	Draws a centerline between two lines	在兩條直線之間繪製中心線
+	Draws a circle	繪製圓
+	Draws a freehand revision cloud	繪製手繪修訂雲形
+	Draws a line of infinite length	繪製無限長的直線
+	Draws a polygonal revision cloud	繪製多邊形修訂雲形
+	Draws a rectangle	繪製矩形
+	Draws a regular polygon	繪製正多邊形
+	Draws a revision cloud	繪製修訂雲形
+	Draws a smooth curve from control vertices	透過控制點繪製平滑曲線
+	Draws a smooth curve through fit points	透過擬合點繪製平滑曲線
+	Draws a spiral	繪製螺旋線
+	Draws an arc	繪製圓弧
+	Draws an ellipse	繪製橢圓
+	Draws an elliptical arc	繪製橢圓弧
+	Draws connected lines and arcs as one object	將相連的直線和圓弧繪製為一個物件
+	Draws straight line segments	繪製直線段
+	Each workspace has its own colours; icons are the same in every workspace.	每個工作區都有自己的顏色；圖示在所有工作區中都相同。
+	Edit Polyline	編輯聚合線
+	Edit Spline	編輯雲形線
+	Edits a hatch or a fill	編輯填充線或填滿
+	Edits a spline	編輯雲形線
+	Edits polylines	編輯聚合線
+	Enlarges or reduces objects	放大或縮小物件
+	Extends objects to meet others	延伸物件以與其他物件相交
+	File not found	找不到檔案
+	Fills an area with a pattern or a fill	以圖案或填滿填滿區域
+	Freehand Revision Cloud	手繪修訂雲形
+	Grid	格線
+	Grid lines	格線
+	Grid major lines	主格線
+	Inactive tabs and buttons	非作用中索引標籤和按鈕
+	Inserts blocks from a palette	從選項板插入圖塊
+	Joins objects into one	將物件接合為一個
+	Just now	剛剛
+	Layers and Properties	圖層和性質
+	Locates a point at an offset from a base point	定位相對於基準點偏移的點
+	Make This My Default	設為我的預設值
+	Makes a block from objects	從物件建立圖塊
+	Makes a mirrored copy of objects	建立物件的鏡射副本
+	Makes a parallel copy at a distance	在指定距離建立平行副本
+	Manages layers	管理圖層
+	Manages sheet sets	管理圖紙集
+	Modified	修改日期
+	More	更多
+	Moves objects	移動物件
+	No object snap for the next point	下一點不使用物件鎖點
+	Object Snap Settings	物件鎖點設定
+	Object snap modes	物件鎖點模式
+	Object snap overrides work at a point prompt	物件鎖點取代僅在指定點提示時有效
+	Off: AI apps can't reach DraftCraft.	已關閉：AI 應用程式無法連接 DraftCraft。
+	On: AI apps reach DraftCraft at {address}.	已開啟：AI 應用程式透過 {address} 連接 DraftCraft。
+	One click adds DraftCraft to the app's MCP settings. Restart the app afterwards: it opens DraftCraft when it needs it.	按一下即可將 DraftCraft 加入該應用程式的 MCP 設定。之後重新啟動該應用程式：它會在需要時開啟 DraftCraft。
+	Open Containing Folder	開啟所在資料夾
+	Open Read-Only	以唯讀方式開啟
+	Opens a drawing	開啟圖面
+	Panels	面板
+	Pastes from the clipboard	從剪貼簿貼上
+	Path copied.	已複製路徑。
+	Pin to List	釘選到清單
+	Places point objects	放置點物件
+	Polar Angle Settings	極座標角度設定
+	Polygonal Revision Cloud	多邊形修訂雲形
+	Presets:	預設集：
+	Previews	預覽
+	Prints or plots the drawing	列印或出圖
+	Rectangular Revision Cloud	矩形修訂雲形
+	Redoes the last undone action	重做上一個復原的動作
+	Remove from List	從清單中移除
+	Removes objects from the drawing	從圖面中移除物件
+	Removes part of an object between two points	移除物件在兩點之間的部分
+	Reset All to Default	全部重設為預設值
+	Reset Toolbars	重設工具列
+	Reset to Default	重設為預設值
+	Ribbon and toolbars	功能區和工具列
+	Rotates objects around a base point	繞基準點旋轉物件
+	Rounds the corner between two objects	在兩個物件之間圓角
+	Saves the drawing	儲存圖面
+	Sets the running object snaps	設定執行中的物件鎖點
+	Show in Explorer	在檔案總管中顯示
+	Show in Finder	在 Finder 中顯示
+	Shows and edits object properties	顯示和編輯物件性質
+	Shows the Layers palette	顯示圖層選項板
+	Shows the tool palettes	顯示工具選項板
+	Size	大小
+	Snaps along the extension of a line or arc	鎖點至直線或圓弧的延伸線
+	Snaps parallel to a line	鎖點平行於直線
+	Snaps perpendicular to an object	鎖點垂直於物件
+	Snaps to a point object	鎖點至點物件
+	Snaps to a quadrant point	鎖點至四分點
+	Snaps to a tangent point	鎖點至切點
+	Snaps to the center of an arc, circle or ellipse	鎖點至圓弧、圓或橢圓的中心
+	Snaps to the centroid of a closed polyline	鎖點至封閉聚合線的形心
+	Snaps to the closest endpoint	鎖點至最近的端點
+	Snaps to the insertion point of a block or text	鎖點至圖塊或文字的插入點
+	Snaps to the midpoint	鎖點至中點
+	Snaps to the nearest point on an object	鎖點至物件上最近的點
+	Snaps to where two objects appear to cross	鎖點至兩個物件看似相交處
+	Snaps to where two objects cross	鎖點至兩個物件的交點
+	Splits an object at a point	在一點處切斷物件
+	Starts a new drawing	開始新圖面
+	Stretches objects crossed by a window	拉伸與視窗相交的物件
+	Title bar	標題列
+	Toolbars (Classic)	工具列（經典）
+	Tracks from a temporary point	從暫時點追蹤
+	Trims objects at cutting edges	在切割邊處修剪物件
+	Turns closed shapes into regions	將封閉形狀轉換為面域
+	Undoes the last action	復原上一個動作
+	Unpin from List	從清單取消釘選
+	Use this preset's colours	使用此預設集的顏色
+	Writes multiline text	書寫多行文字
+	Writes single-line text	書寫單行文字
+	Yesterday	昨天
+	{ext} file	{ext} 檔案
+	{name} Properties	{name} 內容
+	{name} was not found: it was moved, renamed or deleted.	找不到 {name}：它已被移動、重新命名或刪除。
+	{n} days ago	{n} 天前
+	{n} h ago	{n} 小時前
+	{n} min ago	{n} 分鐘前
+	Switch to Command Line?	切換到指令行？
+	Command Line shows only the drawing, the command line and the status bar. To bring the toolbars back, type WORKSPACE at the command line, press Enter, and enter 2D Drafting, Classic or 3D Modeling. You can also click Workspace in the status bar.	指令行模式只顯示圖面、指令行和狀態列。要恢復工具列，請在指令行中輸入 WORKSPACE，按 Enter，然後輸入二維繪圖、經典或三維建模。您也可以按一下狀態列中的「工作空間」。
+	Command Line shows only the drawing, the command line and the status bar. To bring the toolbars back, type WORKSPACE at the command line, press Enter, and enter 2D Drafting or Classic. You can also click Workspace in the status bar.	指令行模式只顯示圖面、指令行和狀態列。要恢復工具列，請在指令行中輸入 WORKSPACE，按 Enter，然後輸入二維繪圖或經典。您也可以按一下狀態列中的「工作空間」。
+	Switch	切換
+	Enter workspace name	輸入工作空間名稱
+# Attach Image and Attach PDF Underlay dialogs; IMAGEATTACH and PDFATTACH prompts.
+	Attach Image	貼附影像
+	Attach PDF Underlay	貼附 PDF 參考底圖
+	Browse…	瀏覽…
+	Path type	路徑類型
+	Relative path	相對路徑
+	No path	無路徑
+	Insertion point (x, y)	插入點 (x, y)
+	Specify on screen	在螢幕上指定
+	Scale (width in drawing units)	比例（寬度，圖形單位）
+	Scale (drawing units per inch)	比例（每英吋圖形單位數）
+	Rotation (degrees)	旋轉（度）
+	Page preview	頁面預覽
+	Page	頁碼
+	Pages	頁面
+	Could not load the image file.	無法載入影像檔案。
+	File not found.	找不到檔案。
+	Could not read PDF pages.	無法讀取 PDF 頁面。
+	Could not render the PDF page.	無法顯示 PDF 頁面。
+	Enter image file path	輸入影像檔案路徑
+	Enter PDF file path	輸入 PDF 檔案路徑
+	Specify width	指定寬度
+	Enter page number	輸入頁碼
+	Specify scale (drawing units per inch)	指定比例（每英吋圖形單位數）
+	PDF Underlay Pages	PDF 參考底圖頁面
+	Split Follow	分割跟隨
+	Split	分割
+	Drop Down	下拉
+	Ribbon Split Buttons	功能區分割按鈕
+	Reset Split Buttons	重設分割按鈕
+	Clear Remembered Picks	清除記住的選擇
+	Split buttons and flyouts show their own tool again.	分割按鈕和展開式工具列將重新顯示其本身的工具。
+	Flyouts	展開式工具列
+	Use Own Button	使用本身按鈕
+	The button always shows the list's first tool instead of the one picked last.	按鈕一律顯示清單中的第一個工具，而非上次選擇的工具。
+	Add Flyout	加入展開式工具列
+	{tool} flyout	{tool}展開式工具列
+	Copies objects in rows and columns	以列和欄複製物件
+	Copies objects along a path	沿路徑複製物件
+	Copies objects around a center point	繞中心點複製物件
+# Dimension Style Manager: text placement and zero suppression. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Above	上方
+	Below	下方
+	Outside	外部
+	Leading	前導零
+	Trailing	後續零
+	Zero feet	零英尺
+	Zero inches	零英寸
+	Fraction height scale	分數高度比例
+# Dimension Style Manager and style dialogs: list choices and field labels. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Architectural (stacked)	建築（堆疊）
+	Fractional (stacked)	分數（堆疊）
+	Not stacked	不堆疊
+	Diagonal	對角
+	Arrowhead size	箭頭大小
+	Arrows	箭頭
+	Background	背景
+	Best	最佳
+	Both	兩者
+	Cell margin	儲存格邊距
+	Header row	表頭列
+	Title row	標題列
+	Height (0 = ask)	高度（0 = 詢問）
+	Landing gap	水平段間隙
+	Landing length	水平段長度
+	Align bottom	底端對齊
+	Align middle	置中對齊
+	Align top	頂端對齊
+	Not shown: these units end in their own inch or foot mark.	不顯示：這些單位本身已帶有英吋或英呎符號。
+	Search	搜尋
+	Windows	Windows
 	Steel part (NC1)	鋼構件 (NC1)

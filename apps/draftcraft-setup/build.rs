@@ -33,8 +33,8 @@ fn main() {
     }
     res.set("ProductName", "DraftCraft")
         .set("FileDescription", "DraftCraft Setup")
-        .set("CompanyName", "Skryx Dev")
-        .set("LegalCopyright", "Copyright (c) 2026 Skryx Dev and WithShalom Studios. MIT OR Apache-2.0.")
+        .set("CompanyName", "DraftCraft Engineering Ventures")
+        .set("LegalCopyright", "Copyright (c) 2026 DraftCraft Engineering Ventures, founded by SkryxDev and WithShalom Studios. MIT OR Apache-2.0.")
         .set("OriginalFilename", "draftcraft-setup.exe")
         .set("InternalName", "draftcraft-setup");
     if let Err(e) = res.compile() {

@@ -312,7 +312,7 @@ pub fn specs() -> Vec<CommandSpec> {
         CommandSpec::new("open", "Open...", run_open)
             .menu(&["File", "Open..."])
             .key("Cmd+O")
-            .params("{path} | {data: base64, name} → {index, entities?, warnings: what reading left out}")
+            .params("{path, readOnly?: never save over the file} | {data: base64, name} → {index, entities?, warnings: what reading left out}")
             .enabled(always)
             .noundo(),
         CommandSpec::new("close", "Close", run_close).menu(&["File", "Close"]).key("Cmd+W").params("{index?}").noundo(),
@@ -439,6 +439,13 @@ pub struct ReadFile {
     path: Option<String>,
 }
 
+impl ReadFile {
+    /// The drawing read, before it is added to a session (a preview of the file).
+    pub fn drawing(&self) -> &Drawing {
+        &self.drawing
+    }
+}
+
 /// Read and decode `path` (the slow half of `OPEN {path}`). Needs no session; runs anywhere.
 pub fn read_file(path: &std::path::Path) -> std::result::Result<ReadFile, String> {
     #[cfg(not(target_arch = "wasm32"))]
@@ -528,6 +535,11 @@ fn run_open(s: &mut Session, p: &Value) -> Result<Value> {
             let bytes =
                 crate::capped_read::read_capped(std::path::Path::new(path), MAX_DRAWING_BYTES).map_err(|e| bad("open", format!("{path}: {e}")))?;
             let i = open_bytes(s, &bytes, path, Some(path.to_string()))?;
+            if p.get("readOnly").and_then(Value::as_bool) == Some(true)
+                && let Some(st) = s.docs.get_mut(i)
+            {
+                st.read_only = true;
+            }
             super::blocks::xref::after_open(s, i);
             super::image::after_open(s, i);
             super::underlay::after_open(s, i);
@@ -586,8 +598,16 @@ fn save_as(s: &mut Session, cmd: &str, path: &str, opts: &SaveAs) -> Result<usiz
     if s.doc()?.refedit.is_some() {
         return Err(bad(cmd, "A block reference is being edited in place: finish with REFCLOSE (Save or Discard) before saving."));
     }
+    let st = s.state()?;
+    if st.read_only && st.path.as_deref() == Some(path) {
+        return Err(bad(cmd, "this drawing is open read-only: save it under another name with saveas {path}"));
+    }
     let bytes = write_bytes(s, cmd, path, opts)?;
     let n = commit_save(s, path, &bytes, store)?;
+    // Saved as another drawing file: from now on it is that file's drawing, and an ordinary one.
+    if is_drawing_file(path) {
+        s.state_mut()?.read_only = false;
+    }
     if is_drawing_file(path) {
         let st = s.state_mut()?;
         st.binary_dxf = opts.binary;
@@ -981,6 +1001,11 @@ pub fn not_saved_as(d: &Drawing, version: Version) -> std::collections::BTreeMap
                 continue;
             }
             if DWG_WRITES.contains(&u.dxf_type.as_str()) {
+                continue;
+            }
+            // An object of another application is written back as it was read, into a file of
+            // the format its fields are in.
+            if u.proxy_fits_dwg(version.code()) {
                 continue;
             }
             let n = out.entry(u.dxf_type.clone()).or_insert(0);
@@ -1405,16 +1430,24 @@ mod tests {
     #[cfg(feature = "solids")]
     #[test]
     fn save_as_offers_step_and_acis_for_3d_solids() {
+        use draftcraft_doc::EntityKind;
         let mut s = Session::new();
-        s.execute("box", &json!({ "corner1": [0, 0, 0], "corner2": [10, 10], "height": 10 })).unwrap();
+        let r = s.execute("box", &json!({ "corner1": [0, 0, 0], "corner2": [10, 10], "height": 10 })).unwrap();
+        let h = r["handle"].clone();
         let d = s.state().unwrap().drawing().clone();
         assert!(super::has_3d_solids(&d));
         let exts: Vec<&str> = super::save_as_types(&d).into_iter().map(|(_, e)| e).collect();
         assert!(["step", "sab", "sat"].iter().all(|e| exts.contains(e)), "{exts:?}");
         assert_eq!(super::save_as_refusal(&d, "part.step"), None);
-        s.execute("block", &json!({ "name": "B", "base": [0, 0], "all": true })).ok();
-        s.execute("insert", &json!({ "name": "B", "at": [50, 0] })).ok();
-        assert!(super::has_3d_solids(s.state().unwrap().drawing()), "in a block placed in model space");
+        // The box goes into block B (and leaves model space); a reference to B is placed.
+        s.execute("block", &json!({ "name": "B", "base": [0, 0], "handles": [h], "keep": "delete" })).unwrap();
+        s.execute("insert", &json!({ "name": "B", "at": [50, 0] })).unwrap();
+        let d = s.state().unwrap().drawing().clone();
+        assert_eq!(d.model.len(), 1, "model space holds only the reference");
+        assert!(d.model.iter().all(|e| matches!(e.kind, EntityKind::Insert(_))), "no solid left in model space");
+        assert!(super::has_3d_solids(&d), "in a block placed in model space");
+        let exts: Vec<&str> = super::save_as_types(&d).into_iter().map(|(_, e)| e).collect();
+        assert!(["step", "sab", "sat"].iter().all(|e| exts.contains(e)), "{exts:?}");
     }
 
     #[test]

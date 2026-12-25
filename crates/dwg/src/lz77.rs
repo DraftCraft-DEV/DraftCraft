@@ -295,6 +295,12 @@ pub fn decompress(src: &[u8], expected: usize) -> Result<Vec<u8>> {
         let n = inp.literal_length(op)?;
         copy_literals(&mut inp, &mut out, n)?;
         op = inp.byte()?;
+    } else if op > 0x11 {
+        // A stream can also open with its literal run's length in one byte, 0x11 more than it is
+        // (AutoCAD writes small page maps that don't compress this way). It can't be a copy:
+        // there is nothing to copy from yet.
+        copy_literals(&mut inp, &mut out, usize::from(op - 0x11))?;
+        op = inp.byte()?;
     }
 
     loop {
@@ -437,6 +443,26 @@ pub(crate) fn autocad_form(src: &[u8]) -> std::result::Result<(), String> {
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod opening_run_tests {
+    use super::*;
+
+    /// The page map of a small AutoCAD 2018 file: 120 bytes that don't compress, behind one byte
+    /// that says so (0x89), then the end.
+    #[test]
+    fn a_stream_can_open_with_its_literal_count_in_one_byte() {
+        let plain: Vec<u8> = (1..=15u32).flat_map(|page| [page.to_le_bytes(), (page * 0x120).to_le_bytes()].concat()).collect();
+        assert_eq!(plain.len(), 120);
+        let stream = [&[0x89u8][..], &plain, &[0x11, 0, 0]].concat();
+        assert_eq!(decompress(&stream, 120).unwrap(), plain);
+        // A short one, then a copy of four bytes from four back.
+        assert_eq!(decompress(&[0x15, 1, 2, 3, 4, 0x22, 0x0C, 0x00, 0x11, 0, 0], 8).unwrap(), [1, 2, 3, 4, 1, 2, 3, 4]);
+        // Cut short, or longer than the page: refused.
+        assert!(decompress(&stream[..60], 120).is_err());
+        assert!(decompress(&stream, 100).is_err());
+    }
 }
 
 #[cfg(test)]
