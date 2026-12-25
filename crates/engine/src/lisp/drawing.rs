@@ -522,9 +522,11 @@ pub fn entmod(ctx: &mut Ctx<'_>, a: Vec<Value>) -> Result<Flow, LispError> {
     d.ensure_layer(&common.layer);
     let ok = d
         .modify_entity(h, |e| {
-            // As in AutoCAD, the xdata of an application the list doesn't give stays.
+            // An entity list has no extension records: the object keeps its own. As in AutoCAD,
+            // the xdata of an application the list doesn't give stays.
             let kept = xdata_not_in(&e.common.xdata, &common.xdata);
-            e.common = common;
+            let xrecords = std::mem::take(&mut e.common.xrecords);
+            e.common = draftcraft_doc::Common { xrecords, ..common };
             e.common.xdata.extend(kept);
             e.kind = kind;
         })

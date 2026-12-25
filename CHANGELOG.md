@@ -11,6 +11,10 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+### Improved
+- Extra data that add-ons and other programs store on an object (XRECORDs) now goes with the object when it is copied, mirrored, arrayed, exploded or pasted, and is saved in DXF and DWG.
+- A steel part opened from an NC1 file keeps its part data, also when saved as DWG or DXF, and Save As offers NC1 to write the part back as it was read.
+
 ## 3.4.2
 
 ### New
