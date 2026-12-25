@@ -2179,3 +2179,41 @@ menu	Workspaces	Aree di lavoro
 	Plot offset	Offset di stampa
 	X offset (mm)	Offset X (mm)
 	Y offset (mm)	Offset Y (mm)
+	Block name:	Nome blocco:
+	Tag: {tag}	Etichetta: {tag}
+	Values typed at the command line work too	Funzionano anche i valori digitati nella riga di comando
+	Enter drawing file name	Digitare il nome del file di disegno
+	Browse for a drawing to insert	Sfoglia per un disegno da inserire
+	Whole drawing: {file}	Disegno intero: {file}
+# Dimension Style Manager: text placement and zero suppression. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Above	Sopra
+	Below	Sotto
+	Outside	Esterno
+	Leading	Zeri iniziali
+	Trailing	Zeri finali
+	Zero feet	Zero piedi
+	Zero inches	Zero pollici
+	Fraction height scale	Scala altezza frazioni
+# Dimension Style Manager and style dialogs: list choices and field labels. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Architectural (stacked)	Architettoniche (impilate)
+	Fractional (stacked)	Frazionarie (impilate)
+	Not stacked	Non impilate
+	Diagonal	Diagonale
+	Arrowhead size	Dimensione freccia
+	Arrows	Frecce
+	Background	Sfondo
+	Best	Ottimale
+	Both	Entrambi
+	Cell margin	Margine cella
+	Header row	Riga di intestazione
+	Title row	Riga del titolo
+	Height (0 = ask)	Altezza (0 = chiedi)
+	Landing gap	Distanza del tratto orizzontale
+	Landing length	Lunghezza del tratto orizzontale
+	Align bottom	Allinea in basso
+	Align middle	Allinea al centro
+	Align top	Allinea in alto
+	Not shown: these units end in their own inch or foot mark.	Non mostrato: queste unità terminano già con il proprio simbolo di pollice o piede.
+	Search	Cerca
+	Windows	Windows
+	Steel part (NC1)	Pezzo in acciaio (NC1)

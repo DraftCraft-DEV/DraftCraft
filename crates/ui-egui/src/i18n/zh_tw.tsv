@@ -2186,3 +2186,41 @@ menu	CAD Standards	CAD 標準
 	Copies objects around a center point	繞中心點複製物件
 	Center the plot area on the printable area	將出圖區域置中於可列印區域
 	A Layout plot area is not centered: the X and Y offsets move the sheet	「配置」出圖區域不置中：X 和 Y 偏移會移動圖紙
+	Block name:	圖塊名稱：
+	Tag: {tag}	標籤：{tag}
+	Values typed at the command line work too	在命令列中輸入的值同樣有效
+	Enter drawing file name	輸入圖形檔名稱
+	Browse for a drawing to insert	瀏覽要插入的圖形
+	Whole drawing: {file}	整個圖形：{file}
+# Dimension Style Manager: text placement and zero suppression. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Above	上方
+	Below	下方
+	Outside	外部
+	Leading	前導零
+	Trailing	後續零
+	Zero feet	零英尺
+	Zero inches	零英寸
+	Fraction height scale	分數高度比例
+# Dimension Style Manager and style dialogs: list choices and field labels. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Architectural (stacked)	建築（堆疊）
+	Fractional (stacked)	分數（堆疊）
+	Not stacked	不堆疊
+	Diagonal	對角
+	Arrowhead size	箭頭大小
+	Arrows	箭頭
+	Background	背景
+	Best	最佳
+	Both	兩者
+	Cell margin	儲存格邊距
+	Header row	表頭列
+	Title row	標題列
+	Height (0 = ask)	高度（0 = 詢問）
+	Landing gap	水平段間隙
+	Landing length	水平段長度
+	Align bottom	底端對齊
+	Align middle	置中對齊
+	Align top	頂端對齊
+	Not shown: these units end in their own inch or foot mark.	不顯示：這些單位本身已帶有英吋或英呎符號。
+	Search	搜尋
+	Windows	Windows
+	Steel part (NC1)	鋼構件 (NC1)

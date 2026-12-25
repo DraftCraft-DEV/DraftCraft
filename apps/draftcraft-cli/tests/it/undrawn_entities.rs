@@ -52,3 +52,34 @@ fn convert_to_an_image_warns_about_entities_it_cannot_draw() {
     assert!(!String::from_utf8_lossy(&out.stderr).contains("not drawn"), "{}", String::from_utf8_lossy(&out.stderr));
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// An object of another application that saved a picture of itself (proxy graphics: here one
+/// line) is drawn from it, so converting to an image doesn't warn about it.
+#[test]
+fn a_proxy_with_graphics_is_drawn_without_a_warning() {
+    let mut chunk = 2u32.to_le_bytes().to_vec();
+    for v in [0.0f64, 0.0, 0.0, 10.0, 5.0, 0.0] {
+        chunk.extend(v.to_le_bytes());
+    }
+    let mut g = ((8 + 8 + chunk.len()) as u32).to_le_bytes().to_vec();
+    g.extend(1u32.to_le_bytes());
+    g.extend(((8 + chunk.len()) as u32).to_le_bytes());
+    g.extend(6u32.to_le_bytes());
+    g.extend(chunk);
+    let hex: String = g.iter().map(|b| format!("{b:02X}")).collect();
+    let dxf = format!(
+        "0\nSECTION\n2\nENTITIES\n0\nACAD_PROXY_ENTITY\n5\nAB\n100\nAcDbEntity\n8\n0\n100\nAcDbProxyEntity\n90\n498\n91\n500\n92\n{}\n310\n{hex}\n93\n0\n94\n0\n95\n33\n70\n0\n0\nENDSEC\n0\nEOF\n",
+        g.len()
+    );
+    let dir = std::env::temp_dir().join(format!("cc-cli-proxy-drawn-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let input = dir.join("proxy.dxf");
+    std::fs::write(&input, dxf).unwrap();
+    let out = cli(&["info", input.to_str().unwrap()]);
+    let v: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(v["counts"]["Proxy"], 1, "{v}");
+    let out = cli(&["convert", input.to_str().unwrap(), dir.join("out.svg").to_str().unwrap()]);
+    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(!String::from_utf8_lossy(&out.stderr).contains("not drawn"), "{}", String::from_utf8_lossy(&out.stderr));
+    let _ = std::fs::remove_dir_all(&dir);
+}

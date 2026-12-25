@@ -1994,3 +1994,47 @@
 	X offset (mm)	Смещение X (мм)
 	Y offset (mm)	Смещение Y (мм)
 	Display	Экран
+	Block name:	Имя блока:
+	Tag: {tag}	Тег: {tag}
+	Values typed at the command line work too	Значения, введённые в командной строке, тоже принимаются
+	Enter drawing file name	Введите имя файла чертежа
+	Browse for a drawing to insert	Выбрать чертёж для вставки
+	Whole drawing: {file}	Весь чертёж: {file}
+	Type the drawing's path, then press Enter.	Введите путь к чертежу и нажмите Enter.
+# Dimension Style Manager: text placement and zero suppression. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Above	Сверху
+	Below	Снизу
+	Outside	Снаружи
+	Leading	Ведущие нули
+	Trailing	Конечные нули
+	Zero feet	Ноль футов
+	Zero inches	Ноль дюймов
+	Fraction height scale	Масштаб высоты дробей
+# Dimension Style Manager and style dialogs: list choices and field labels. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Architectural (stacked)	Архитектурные (в столбик)
+	Fractional (stacked)	Дробные (в столбик)
+	Not stacked	Не в столбик
+	Diagonal	Диагональная
+	Arrowhead size	Размер стрелки
+	Arrows	Стрелки
+	Background	Фон
+	Best	Оптимально
+	Both	Оба
+	Cell margin	Поле ячейки
+	Header row	Строка заголовков
+	Title row	Строка названия
+	Height (0 = ask)	Высота (0 = запрашивать)
+	Landing gap	Зазор полки
+	Landing length	Длина полки
+	Align bottom	По нижнему краю
+	Align middle	По середине
+	Align top	По верхнему краю
+	Architectural	Архитектурные
+	Decimal	Десятичные
+	Engineering	Инженерные
+	Fractional	Дробные
+	Scientific	Научные
+	Not shown: these units end in their own inch or foot mark.	Не отображается: эти единицы уже заканчиваются своим знаком дюйма или фута.
+	Search	Поиск
+	Windows	Windows
+	Steel part (NC1)	Стальная деталь (NC1)
