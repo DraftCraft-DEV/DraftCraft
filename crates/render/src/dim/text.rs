@@ -22,6 +22,7 @@ pub(super) fn linear_text(meas: f64, d: &Dimension, st: &DimStyle, prefix: &str)
         format!("{prefix}{}", format_linear(v, &nf).1)
     };
     let primary_post = unit_post(&st.post, st.linear_unit);
+    let primary_post = primary_post.as_str();
     let mut s = post(primary_post, &main);
     if st.tolerance && !st.limits {
         let tf = NumFormat { decimals: st.tol_decimals, zin: st.tol_zero_suppression, round: 0.0, frac_scale: 1.0, ..nf.clone() };
@@ -50,17 +51,17 @@ pub(super) fn linear_text(meas: f64, d: &Dimension, st: &DimStyle, prefix: &str)
         };
         let af = NumFormat { unit, decimals: st.alt_decimals, zin: st.alt_zero_suppression, round: st.alt_round, frac, ..nf };
         let alt = format_linear(v * st.alt_factor, &af).1;
-        s += &format!(" [{}]", post(unit_post(&st.alt_post, unit), &alt));
+        s += &format!(" [{}]", post(&unit_post(&st.alt_post, unit), &alt));
     }
     inspected(apply_override(&s, d), d)
 }
 
-/// The DIMPOST (or DIMAPOST) a value in linear format `unit` takes: none when it only adds the
-/// inch or foot mark that engineering and architectural values already end in, so they don't
-/// read `5'-6 1/2""`; otherwise `post` as it is.
-pub fn unit_post(post: &str, unit: u8) -> &str {
-    let mark_only = matches!(post.strip_prefix("<>").unwrap_or(post), "\"" | "'");
-    if matches!(unit, 3 | 4) && mark_only { "" } else { post }
+/// The DIMPOST (or DIMAPOST) a value in linear format `unit` takes: without an inch or foot mark
+/// (`"`, `'`, ` in`, ` ft`) that engineering and architectural values already end in, so they
+/// don't read `5'-6 1/2""`; otherwise `post` as it is. The rule the Dimension Style dialog and
+/// Properties use ([`draftcraft_doc::dimunits::without_doubled_marks`]).
+pub fn unit_post(post: &str, unit: u8) -> String {
+    draftcraft_doc::dimunits::without_doubled_marks(unit, post)
 }
 
 /// DIMINSPECT: the label and the rate either side of the value, two spaces apart.

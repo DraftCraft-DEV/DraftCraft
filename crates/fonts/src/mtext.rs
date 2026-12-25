@@ -194,6 +194,9 @@ enum Atom {
 const MAX_ATOMS: usize = 200_000;
 /// Scale of stacked text relative to the surrounding text.
 const STACK_SCALE: f64 = 0.7;
+/// Room left either side of a stacked fraction, in text heights, so the text before and after it
+/// (`R`, `7`, `"`, `±`) does not touch its bar or digits.
+const STACK_SIDE: f64 = 0.1;
 
 fn arg(chars: &[char], from: usize) -> (String, usize) {
     let mut j = from;
@@ -500,9 +503,9 @@ fn seg_width(seg: &Seg, f: &Fmt) -> f64 {
             let wt = text_width(&f.font, top, hs, f.wf);
             let wb = text_width(&f.font, bottom, hs, f.wf);
             match sep {
-                '#' => wt + wb + f.height * 0.5,
-                '^' => wt.max(wb),
-                _ => wt.max(wb) + f.height * 0.2,
+                '#' => wt + wb + f.height * 0.5 + 2.0 * f.height * STACK_SIDE,
+                '^' => wt.max(wb) + f.height * STACK_SIDE,
+                _ => wt.max(wb) + f.height * 0.2 + 2.0 * f.height * STACK_SIDE,
             }
         }
     }
@@ -529,6 +532,7 @@ fn seg_shape(seg: &Seg, f: &Fmt, x: f64) -> Shaped {
             let wb = text_width(&f.font, bottom, hs, f.wf);
             match sep {
                 '#' => {
+                    let x = x + h * STACK_SIDE;
                     out.extend(put(top, hs, Vec2::new(x, h * 0.4)));
                     let sx = x + wt + h * 0.1;
                     out.extend(put(bottom, hs, Vec2::new(sx + h * 0.4, -h * 0.05)));
@@ -542,6 +546,7 @@ fn seg_shape(seg: &Seg, f: &Fmt, x: f64) -> Shaped {
                         2 => (0.0, -hs - h * 0.1),
                         _ => (h * 0.55, h * 0.45 - hs),
                     };
+                    let x = x + h * STACK_SIDE;
                     out.extend(put(top, hs, Vec2::new(x, yt)));
                     out.extend(put(bottom, hs, Vec2::new(x, yb)));
                 }
@@ -549,7 +554,8 @@ fn seg_shape(seg: &Seg, f: &Fmt, x: f64) -> Shaped {
                     let bar = h * 0.45;
                     out.extend(put(top, hs, Vec2::new(x + (w - wt) / 2.0, bar + h * 0.12)));
                     out.extend(put(bottom, hs, Vec2::new(x + (w - wb) / 2.0, bar - h * 0.12 - hs)));
-                    out.strokes.push(vec![Vec2::new(x, bar), Vec2::new(x + w, bar)]);
+                    let side = h * STACK_SIDE;
+                    out.strokes.push(vec![Vec2::new(x + side, bar), Vec2::new(x + w - side, bar)]);
                 }
             }
         }
@@ -896,6 +902,20 @@ mod tests {
         assert!(max > 0.0 && min < -1.0, "{min}..{max}");
         // Narrower than the two digits side by side at full size.
         assert!(l.bounds.width() < crate::line_width("12", 1.0, 1.0));
+    }
+
+    #[test]
+    fn a_stacked_fraction_keeps_clear_of_the_text_around_it() {
+        // R5/16" and 10 7/16"±: the bar starts after the R and ends before the inch mark.
+        let l = lay("R\\S5/16;\"", 0.0);
+        let r = crate::line_width("R", 1.0, 1.0);
+        let bar = l.strokes.iter().find(|s| s.len() == 2 && (s[0].y - s[1].y).abs() < 1e-12 && (s[0].y + 0.55).abs() < 1e-9);
+        let Some(bar) = bar else { panic!("no fraction bar: {:?}", l.strokes) };
+        let (x0, x1) = (bar[0].x.min(bar[1].x), bar[0].x.max(bar[1].x));
+        assert!(x0 >= r + 0.05, "the bar starts {x0}, the R ends {r}");
+        let stack_end = x1 + 0.05;
+        let mark_start = l.strokes.iter().flatten().filter(|p| p.x > x1 + 1e-9).map(|p| p.x).fold(f64::MAX, f64::min);
+        assert!(mark_start >= stack_end, "the inch mark starts {mark_start}, the bar ends {x1}");
     }
 
     #[test]

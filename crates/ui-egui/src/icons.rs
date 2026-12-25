@@ -143,6 +143,11 @@ pub enum Icon {
     Close,
     Search,
     Menu,
+    /// A torn-off panel going back up into the ribbon.
+    ReturnPanel,
+    /// The application bar along the top of the window: the application button, the Quick
+    /// Access Toolbar and the search box.
+    AppBar,
     Constraint,
     Coincident,
     Parallel,
@@ -1737,6 +1742,20 @@ fn paint_navigation_controls(pen: &Pen<'_>, icon: Icon, b: Color32, a: Color32, 
             for y in [7.0, 12.0, 17.0] {
                 pen.l(4.0, y, 20.0, y);
             }
+        }
+        ReturnPanel => {
+            // The ribbon's strip along the top, and an arrow from a panel below up into it.
+            pen.fill_rect(3.0, 3.0, 18.0, 4.0, a);
+            pen.rect(6.0, 13.0, 12.0, 8.0, b);
+            pen.l(12.0, 16.0, 12.0, 9.5);
+            pen.arrow_tip(12.0, 8.0, 0.0, -1.0, b);
+        }
+        AppBar => {
+            // A window, its top bar marked: the application button, the toolbar and the search box.
+            pen.rect(2.5, 3.5, 19.0, 17.0, b);
+            pen.fill_rect(2.5, 3.5, 19.0, 5.0, a);
+            pen.fill_c(5.5, 6.0, 1.4, b);
+            pen.rect(13.0, 4.8, 7.0, 2.4, b);
         }
         _ => {}
     }

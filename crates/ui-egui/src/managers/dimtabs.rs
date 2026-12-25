@@ -8,6 +8,10 @@ use serde_json::Value;
 
 use super::{LWEIGHTS, arrow_choices, color_picker, expr_field, linetype_picker, lweight_name, num_field};
 
+/// Units presets, "Show units", angular units, the tolerance method and the other choices.
+mod format;
+pub(crate) use format::OPEN_TEXT_STYLE;
+
 /// Tabs 0 to 6: Lines, Symbols & Arrows, Text, Fit, Primary Units, Alternate Units, Tolerances.
 pub(super) const EDIT_TABS: usize = 7;
 
@@ -18,6 +22,10 @@ const SAMPLE: f64 = 10.4375;
 pub(super) struct Lists {
     pub linetypes: Vec<String>,
     pub text_styles: Vec<String>,
+    /// The text styles with a fixed height (which draws dimension text instead of DIMTXT).
+    pub fixed_heights: Vec<(String, f64)>,
+    /// The drawing's length unit, which units presets convert from when INSUNITS names it.
+    pub drawing: draftcraft_doc::dimunits::DrawingUnit,
 }
 
 /// Draw tab `tab` (0 to 6) editing `st`. `salt` keeps the manager's fields apart from a
@@ -29,8 +37,8 @@ pub(super) fn tab(ui: &mut egui::Ui, tab: usize, st: &mut DimStyle, salt: &str, 
         1 => arrows(ui, st, salt),
         2 => text(ui, st, salt, lists),
         3 => fit(ui, st, salt),
-        4 => units(ui, st, salt),
-        5 => alternate(ui, st, salt),
+        4 => units(ui, st, salt, lists),
+        5 => alternate(ui, st, salt, lists),
         _ => tolerances(ui, st, salt),
     });
 }
@@ -226,16 +234,9 @@ fn text(ui: &mut egui::Ui, st: &mut DimStyle, salt: &str, lists: &Lists) {
     if st.text_fill == 2 {
         color(ui, "Text fill color (DIMTFILLCLR)", &mut st.text_fill_color);
     }
-    ui.label("Text style (DIMTXSTY)");
-    craft_ui::ComboBox::from_id_salt((salt, "txsty")).selected_text(st.text_style.as_str()).show_ui(ui, |ui| {
-        for s in &lists.text_styles {
-            if ui.selectable_label(*s == st.text_style, s).clicked() {
-                st.text_style.clone_from(s);
-            }
-        }
-    });
-    ui.end_row();
-    choice(ui, (salt, "tad"), "Text vertical placement (DIMTAD)", &mut st.text_above, TEXT_PLACEMENTS);
+    format::text_style(ui, st, salt, lists);
+    choice(ui, (salt, "tad"), crate::tl!("Text vertical placement (DIMTAD)"), &mut st.text_above, TEXT_PLACEMENTS);
+    format::text_placement(ui, st, salt);
 }
 
 /// DIMTAD's values: centred on the dimension line, above it, on the side away from the
@@ -248,6 +249,7 @@ fn fit(ui: &mut egui::Ui, st: &mut DimStyle, salt: &str) {
     choice(ui, (salt, "fit"), "Fit strategy (DIMATFIT)", &mut st.fit, &[("Both", 0), ("Arrows", 1), ("Text", 2), ("Best", 3)]);
     check(ui, "Text always inside (DIMTIX)", &mut st.text_inside);
     check(ui, "Suppress outside arrows (DIMSOXD)", &mut st.suppress_outside_arrows);
+    format::fit(ui, st, salt);
 }
 
 /// Architectural and fractional units read DIMDEC as a denominator (1/2^n).
@@ -255,48 +257,17 @@ fn fractional(unit: u8) -> bool {
     matches!(unit, 4 | 5)
 }
 
-/// How precision `n` shows in a format: `0.00`, `1/16`, `0.00E+01`.
-pub(super) fn precision_label(unit: u8, n: u8) -> String {
-    let n = n.min(8);
-    if fractional(unit) {
-        return if n == 0 { "1".into() } else { format!("1/{}", 1_u32 << n) };
-    }
-    let digits = if n == 0 { "0".to_string() } else { format!("0.{}", "0".repeat(usize::from(n))) };
-    if unit == 1 { format!("{digits}E+01") } else { digits }
-}
-
-/// The unit marks offered for DIMPOST in linear format `unit`: (label, the text after the
-/// measurement). Engineering and architectural values end in their inch or foot mark already.
-fn unit_suffixes(unit: u8) -> Vec<(String, &'static str)> {
-    let marks = [
-        (crate::i18n::t("None").to_string(), ""),
-        (format!("{} (\")", crate::i18n::t("Inches")), "\""),
-        (format!("{} (')", crate::i18n::t("Feet")), "'"),
-        (format!("{} (mm)", crate::i18n::t("Millimeters")), " mm"),
-        (format!("{} (cm)", crate::i18n::t("Centimeters")), " cm"),
-        (format!("{} (m)", crate::i18n::t("Meters")), " m"),
-    ];
-    marks.into_iter().filter(|(_, m)| draftcraft_render::unit_post(m, unit) == *m).collect()
-}
-
 /// The note under a DIMPOST that only adds the inch or foot mark these units end in already.
 const MARK_NOT_SHOWN: &str = "Not shown: these units end in their own inch or foot mark.";
-
-/// The unit mark a DIMPOST template adds after the measurement, if that is all it does.
-pub(super) fn suffix_of(post: &str) -> Option<&str> {
-    match post.split_once("<>") {
-        Some(("", after)) if !after.contains("<>") => Some(after),
-        Some(_) => None,
-        None => Some(post),
-    }
-}
 
 /// DIMPOST applied to a measurement as the dimension shows it.
 pub(super) fn with_post(post: &str, value: &str) -> String {
     if post.contains("<>") { post.replacen("<>", value, 1) } else { format!("{value}{post}") }
 }
 
-fn units(ui: &mut egui::Ui, st: &mut DimStyle, salt: &str) {
+fn units(ui: &mut egui::Ui, st: &mut DimStyle, salt: &str, lists: &Lists) {
+    format::preset(ui, st, salt, lists.drawing, false);
+    let before = st.linear_unit;
     choice(
         ui,
         (salt, "lunit"),
@@ -304,37 +275,20 @@ fn units(ui: &mut egui::Ui, st: &mut DimStyle, salt: &str) {
         &mut st.linear_unit,
         &[("Scientific", 1), ("Decimal", 2), ("Engineering", 3), ("Architectural", 4), ("Fractional", 5), ("Windows", 6)],
     );
-    // The precision reads in the format chosen: 0.0000 or 1/16.
+    // Architectural and Engineering print their own foot and inch marks: never a second one.
+    if st.linear_unit != before {
+        st.post = draftcraft_doc::dimunits::without_doubled_marks(st.linear_unit, &st.post);
+    }
+    // The precision reads in the format chosen: 0.0000 or 0'-0 1/16".
     let unit = st.linear_unit;
-    ui.label(format!("{} (DIMDEC)", crate::i18n::t("Precision")));
-    craft_ui::ComboBox::from_id_salt((salt, "dec")).selected_text(precision_label(unit, st.decimals)).show_ui(ui, |ui| {
-        for n in 0..=8_u8 {
-            if ui.selectable_label(st.decimals == n, precision_label(unit, n)).clicked() {
-                st.decimals = n;
-            }
-        }
-    });
-    ui.end_row();
+    format::linear_precision(ui, (salt, "dec"), &format!("{} (DIMDEC)", crate::i18n::t("Precision")), &mut st.decimals, unit);
     if fractional(unit) {
         choice(ui, (salt, "frac"), "Fraction format (DIMFRAC)", &mut st.fraction_format, &[("Horizontal", 0), ("Diagonal", 1), ("Not stacked", 2)]);
-        // The size of stacked fractions, shared with tolerances (Tolerances tab).
-        let label = format!("{} (DIMTFAC)", crate::i18n::t("Fraction height scale"));
-        num(ui, salt, "fracScale", &label, &mut st.tol_scale, false);
+        format::fraction_height(ui, st, salt);
     }
-    // The unit mark: the measurement with ", ', mm... after it, or a DIMPOST of its own.
-    // An inch mark left from a fractional format shows as what the dimension shows: none.
-    let marks = unit_suffixes(unit);
-    let mine = suffix_of(draftcraft_render::unit_post(&st.post, unit)).and_then(|s| marks.iter().find(|(_, m)| *m == s));
-    ui.label(format!("{} (DIMPOST)", crate::i18n::t("Unit suffix")));
-    let custom = crate::i18n::t("Custom");
-    craft_ui::ComboBox::from_id_salt((salt, "mark")).selected_text(mine.map_or(custom, |(l, _)| l.as_str())).show_ui(ui, |ui| {
-        for (l, m) in &marks {
-            if ui.selectable_label(mine.is_some_and(|(_, x)| x == m), l).clicked() {
-                st.post = if m.is_empty() { String::new() } else { format!("<>{m}") };
-            }
-        }
-    });
-    ui.end_row();
+    // The unit mark: the measurement with ", in, mm... after it; none on Architectural and
+    // Engineering, which print their own.
+    format::primary_show_units(ui, st, salt, lists.drawing);
     ui.label("Prefix/suffix (DIMPOST)");
     if let Some(t) = expr_field(ui, ui.make_persistent_id((salt, "post", &st.name)), &st.post, None) {
         st.post = t;
@@ -348,22 +302,25 @@ fn units(ui: &mut egui::Ui, st: &mut DimStyle, salt: &str) {
     }
     num(ui, salt, "round", "Rounding (DIMRND)", &mut st.round, true);
     num(ui, salt, "linearFactor", "Scale factor (DIMLFAC)", &mut st.linear_factor, true);
-    zeros(ui, "Zero suppression (DIMZIN)", &mut st.zero_suppression, zero_boxes(unit));
+    zeros(ui, crate::tl!("Zero suppression (DIMZIN)"), &mut st.zero_suppression, zero_boxes(unit));
     ui.label("Decimal separator (DIMDSEP)");
     if let Some(t) = expr_field(ui, ui.make_persistent_id((salt, "dsep", &st.name)), &st.decimal_separator, None) {
         st.decimal_separator = t;
     }
     ui.end_row();
     ui.label(crate::i18n::t("Sample"));
-    let sample = with_post(draftcraft_render::unit_post(&st.post, unit), &draftcraft_render::format_linear_value(SAMPLE, st));
+    let sample = with_post(&draftcraft_render::unit_post(&st.post, unit), &draftcraft_render::format_linear_value(SAMPLE, st));
     ui.label(egui::RichText::new(sample).monospace().strong());
     ui.end_row();
+    format::angular(ui, st, salt);
 }
 
-fn alternate(ui: &mut egui::Ui, st: &mut DimStyle, salt: &str) {
+fn alternate(ui: &mut egui::Ui, st: &mut DimStyle, salt: &str, lists: &Lists) {
     check(ui, "Enable alternate units (DIMALT)", &mut st.alt);
+    format::preset(ui, st, salt, lists.drawing, true);
     num(ui, salt, "altFactor", "Multiplier (DIMALTF)", &mut st.alt_factor, true);
     num(ui, salt, "altRound", "Rounding (DIMALTRND)", &mut st.alt_round, true);
+    let before = st.alt_unit;
     choice(
         ui,
         (salt, "altu"),
@@ -380,15 +337,27 @@ fn alternate(ui: &mut egui::Ui, st: &mut DimStyle, salt: &str) {
             ("Windows", 8),
         ],
     );
-    zeros(ui, "Alt zero suppression (DIMALTZ)", &mut st.alt_zero_suppression, alt_zero_boxes(st.alt_unit));
+    if st.alt_unit != before {
+        st.alt_post = draftcraft_doc::dimunits::without_doubled_marks(draftcraft_doc::dimunits::linear_format_of_alt(st.alt_unit), &st.alt_post);
+    }
+    format::alternate(ui, st, salt, lists.drawing);
+    zeros(ui, crate::tl!("Alt zero suppression (DIMALTZ)"), &mut st.alt_zero_suppression, alt_zero_boxes(st.alt_unit));
 }
 
 fn tolerances(ui: &mut egui::Ui, st: &mut DimStyle, salt: &str) {
-    check(ui, "Show tolerances (DIMTOL/DIMLIM)", &mut st.tolerance);
-    num(ui, salt, "tolPlus", "Upper value (DIMTP)", &mut st.tol_plus, true);
-    num(ui, salt, "tolMinus", "Lower value (DIMTM)", &mut st.tol_minus, true);
+    format::tolerances(ui, st, salt);
+    if matches!(st.tolerance_method(), draftcraft_doc::dimunits::ToleranceMethod::None | draftcraft_doc::dimunits::ToleranceMethod::Basic) {
+        return;
+    }
     num(ui, salt, "tolScale", "Text scale (DIMTFAC)", &mut st.tol_scale, true);
-    choice(ui, (salt, "tolj"), "Justification (DIMTOLJ)", &mut st.tol_just, &[("Align bottom", 0), ("Align middle", 1), ("Align top", 2)]);
+    zeros(ui, crate::tl!("Tolerance zero suppression (DIMTZIN)"), &mut st.tol_zero_suppression, zero_boxes(st.linear_unit));
+    choice(
+        ui,
+        (salt, "tolj"),
+        crate::tl!("Justification (DIMTOLJ)"),
+        &mut st.tol_just,
+        &[("Align bottom", 0), ("Align middle", 1), ("Align top", 2)],
+    );
 }
 
 #[cfg(test)]
@@ -396,22 +365,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn precision_reads_as_the_format_shows_it() {
-        assert_eq!(precision_label(2, 0), "0");
-        assert_eq!(precision_label(2, 3), "0.000");
-        assert_eq!(precision_label(5, 4), "1/16");
-        assert_eq!(precision_label(4, 0), "1");
-        assert_eq!(precision_label(1, 2), "0.00E+01");
-        assert_eq!(precision_label(5, 200), "1/256");
-    }
-
-    #[test]
-    fn unit_marks_are_read_from_dimpost() {
-        assert_eq!(suffix_of("<>\""), Some("\""));
-        assert_eq!(suffix_of("\""), Some("\""));
-        assert_eq!(suffix_of(""), Some(""));
-        assert_eq!(suffix_of("<> mm"), Some(" mm"));
-        assert_eq!(suffix_of("R<>"), None);
+    fn dimpost_places_the_measurement() {
         assert_eq!(with_post("<>\"", "10 7/16"), "10 7/16\"");
         assert_eq!(with_post(" mm", "12"), "12 mm");
         assert_eq!(with_post("R<> typ.", "5"), "R5 typ.");
@@ -481,12 +435,17 @@ mod tests {
 
     #[test]
     fn architectural_and_engineering_offer_no_inch_or_foot_suffix() {
-        let marks = |unit| unit_suffixes(unit).into_iter().map(|(_, m)| m).collect::<Vec<_>>();
+        // Show units is off for them (they print their own marks), and a mark left from another
+        // format is dropped rather than doubled.
+        use draftcraft_doc::dimunits::{format_marks_units, without_doubled_marks};
         for unit in [3, 4] {
-            assert_eq!(marks(unit), ["", " mm", " cm", " m"], "DIMLUNIT {unit}");
+            assert!(format_marks_units(unit), "DIMLUNIT {unit}");
+            assert_eq!(without_doubled_marks(unit, "<>\""), "", "DIMLUNIT {unit}");
+            assert_eq!(without_doubled_marks(unit, "<> mm"), "<> mm", "DIMLUNIT {unit}");
         }
         for unit in [1, 2, 5, 6] {
-            assert_eq!(marks(unit), ["", "\"", "'", " mm", " cm", " m"], "DIMLUNIT {unit}");
+            assert!(!format_marks_units(unit), "DIMLUNIT {unit}");
+            assert_eq!(without_doubled_marks(unit, "<>\""), "<>\"", "DIMLUNIT {unit}");
         }
     }
 }

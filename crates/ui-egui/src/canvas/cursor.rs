@@ -147,7 +147,7 @@ pub(super) fn override_cursor(app: &mut CadApp, raw: Vec2, xf: &Xf) {
     let base = prompt.as_ref().and_then(|p| p.base);
     let deferred = prompt.as_ref().is_some_and(|p| p.deferred);
     let s = &app.session.settings;
-    let osmode = over.unwrap_or(s.osmode) | if s.osnaphatch { snap::mode::HATCH } else { 0 };
+    let osmode = over.unwrap_or(s.osmode) | s.snap_extras();
     let Ok(st) = app.session.state() else { return };
     let hit = match cycle {
         Some(i) => {

@@ -719,6 +719,7 @@ const TABS: &[RibbonTab] = &[
                         b(Icon::Text, "ui.toggle.cmdline", "Command Line"),
                         b(Icon::Menu, "ui.toggle.menubar", "Menu Bar"),
                     ]),
+                    Small(&[b(Icon::AppBar, "ui.toggle.appbar", "Application Bar")]),
                 ],
             },
         ],
@@ -878,6 +879,13 @@ const APP_MENU: &[(Icon, &str, &str)] = &[
     (Icon::Search, "audit", "Drawing Utilities"),
     (Icon::Close, "close", "Close"),
 ];
+
+/// The Application Menu's commands with their labels: its items, then its Options and Exit
+/// buttons. While the application bar is hidden, File holds those no other menu has (Exit;
+/// Options... stays at Tools ▸ Options..., where AutoCAD has it).
+pub(crate) fn app_menu_commands() -> impl Iterator<Item = (&'static str, &'static str)> {
+    APP_MENU.iter().map(|(_, cmd, label)| (*cmd, *label)).chain([("options", "Options..."), ("ui.quit", "Exit")])
+}
 
 const APP_BAR: f32 = 32.0;
 const TAB_ROW: f32 = 26.0;
@@ -1174,6 +1182,11 @@ pub(crate) fn icon_for(cmd: &str) -> Option<Icon> {
         .map(|(icon, _, _)| icon)
 }
 
+/// The icon a torn-off ribbon panel shows in a dock column collapsed to icons: its first tool's.
+pub(crate) fn panel_icon(tab: &str, title: &str) -> Option<Icon> {
+    find_panel(tab, title).map(|(_, panel)| first_icon(panel))
+}
+
 pub(crate) fn all_tools(panel: &RibbonPanel) -> Vec<Tool> {
     let mut out: Vec<Tool> = Vec::new();
     let mut push = |b: &Btn| {
@@ -1441,30 +1454,86 @@ fn paint_app_button(p: &egui::Painter, r: Rect, hovered: bool) {
     arrow(p, pos2(mark.right() + 7.0, r.center().y), t.text_dim);
 }
 
+/// What stands above the ribbon.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Top {
+    /// The application bar.
+    Bar,
+    /// A macOS title bar with only the window's title: the user hid the application bar.
+    Title,
+    Nothing,
+}
+
+/// What stands above the ribbon: the application bar everywhere but Command Line (where a macOS
+/// integrated title bar still needs it to move the window) unless the user hid it; hidden, a macOS
+/// integrated title bar keeps a row showing the window's title, as the system's title bar does
+/// (egui can't give the window back its system title bar while it runs). Elsewhere the window's
+/// title bar shows the title: the system's, or DraftCraft's own on Windows ([`crate::window_frame`]).
+fn top(app: &CadApp) -> Top {
+    if crate::workspaces::shows_app_bar(app) {
+        Top::Bar
+    } else if !app.integrated_titlebar {
+        Top::Nothing
+    } else if crate::workspaces::hides_app_bar(app) {
+        Top::Title
+    } else {
+        Top::Bar
+    }
+}
+
 /// Application bar, ribbon tabs and the active tab's panels.
 pub fn title_and_ribbon(app: &mut CadApp, ui: &mut egui::Ui) {
     let t = Tokens::get();
-    // The ribbon shows in the 2D Drafting and 3D Modeling workspaces; the application bar everywhere
-    // but Command Line (where a macOS integrated title bar still needs it to move the window).
+    // The ribbon shows in the 2D Drafting and 3D Modeling workspaces.
     let ribbon_h = if app.ui.show_toolbar && crate::workspaces::shows_ribbon(app) {
         TAB_ROW + if app.ui.ribbon_minimized { 0.0 } else { BODY + PANEL_TITLE + 4.0 }
     } else {
         0.0
     };
-    if !crate::workspaces::shows_app_bar(app) && !app.integrated_titlebar {
-        context::update(app);
+    context::update(app);
+    let top = top(app);
+    let top_h = if top == Top::Nothing { 0.0 } else { APP_BAR };
+    if top_h + ribbon_h <= 0.0 {
         return;
     }
     let mut out = Out::default();
-    context::update(app);
-    egui::Panel::top("cc_title_ribbon").exact_size(APP_BAR + ribbon_h).frame(egui::Frame::NONE.fill(bar_color(&t))).show(ui, |ui| {
+    egui::Panel::top("cc_title_ribbon").exact_size(top_h + ribbon_h).frame(egui::Frame::NONE.fill(bar_color(&t))).show(ui, |ui| {
         let r = ui.max_rect();
-        app_bar(app, ui, Rect::from_min_size(r.min, vec2(r.width(), APP_BAR)), &mut out);
+        let bar = Rect::from_min_size(r.min, vec2(r.width(), top_h));
+        match top {
+            Top::Bar => app_bar(app, ui, bar, &mut out),
+            Top::Title => title_row(app, ui, bar),
+            Top::Nothing => {}
+        }
         if ribbon_h > 0.0 {
-            ribbon(app, ui, Rect::from_min_max(pos2(r.left(), r.top() + APP_BAR), r.max), &mut out);
+            ribbon(app, ui, Rect::from_min_max(pos2(r.left(), r.top() + top_h), r.max), &mut out);
         }
     });
     finish(app, out);
+}
+
+/// The title row a macOS integrated title bar keeps while the application bar is hidden: the
+/// window's title, centred as the system draws it, right of the window buttons; the row moves the
+/// window.
+fn title_row(app: &CadApp, ui: &mut egui::Ui, bar: Rect) {
+    let t = Tokens::get();
+    craft_window::title_bar::empty_area(ui, bar);
+    let galley = ui.painter().layout_no_wrap(crate::chrome::window_title(app), FontId::proportional(13.0), t.text);
+    let free = (bar.left() + MAC_CONTENT_LEFT, bar.right() - 8.0);
+    if let Some(x) = centred_title_x(bar.center().x, free, galley.size().x) {
+        ui.painter().galley(pos2(x, bar.center().y - galley.size().y / 2.0), galley, t.text);
+    }
+}
+
+/// Where a title `width` wide starts: centred on `centre` (the window's middle) when it fits in
+/// `free` (left and right ends), otherwise centred in `free`; `None` when `free` is too narrow.
+pub(crate) fn centred_title_x(centre: f32, free: (f32, f32), width: f32) -> Option<f32> {
+    let (left, right) = free;
+    if !(width.is_finite() && left.is_finite() && right.is_finite()) || width > right - left {
+        return None;
+    }
+    let x = centre - width / 2.0;
+    Some(if x >= left && x + width <= right { x } else { left + (right - left - width) / 2.0 })
 }
 
 /// The Classic Layers and Properties toolbar's lists, in one row: the layer list, then the
@@ -1630,39 +1699,14 @@ fn app_bar(app: &mut CadApp, ui: &mut egui::Ui, bar: Rect, out: &mut Out) {
         qat_end = ws_ltr.right() + 14.0;
     }
     // Search box on the right: typed text runs as a command, like the command line.
-    let search_w = 220.0;
-    let sr_ltr = Rect::from_min_size(pos2(within.right() - search_w - 14.0, cy - 11.0), vec2(search_w, 22.0));
+    let sr_ltr = Rect::from_min_size(pos2(within.right() - SEARCH_W - 14.0, cy - 11.0), vec2(SEARCH_W, 22.0));
     let sr = f(sr_ltr);
     if sr_ltr.left() > qat_end + 120.0 {
         let id = ui.scope_id().with("ribbon_search");
-        let mut scratch: Scratch = ui.data(|d| d.get_temp(id)).unwrap_or_default();
-        p.rect_filled(sr, 2.0, t.field);
-        p.rect_stroke(sr, 2.0, Stroke::new(1.0, t.border), egui::StrokeKind::Inside);
-        let (icon_x, field) = if rtl {
-            (sr.left() + 12.0, Rect::from_min_max(sr.min + vec2(24.0, 2.0), sr.max - vec2(4.0, 2.0)))
-        } else {
-            (sr.right() - 12.0, Rect::from_min_max(sr.min + vec2(4.0, 2.0), sr.max - vec2(24.0, 2.0)))
-        };
-        icons::paint(&p, Rect::from_center_size(pos2(icon_x, cy), vec2(14.0, 14.0)), Icon::Search, false);
-        let resp = ui.put(
-            field,
-            egui::TextEdit::singleline(&mut scratch.search)
-                .frame(egui::Frame::NONE)
-                .hint_text(egui::RichText::new(crate::tl!("Type a keyword or phrase")).italics().color(t.text_faint))
-                .font(label_font())
-                .text_color(t.text)
-                .align(egui::Align2::LEFT_CENTER),
-        );
-        // Screen readers name the field like its placeholder.
-        resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, crate::tl!("Type a keyword or phrase")));
-        if resp.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
-            let text = scratch.search.trim().to_string();
-            if !text.is_empty() {
-                out.typed = Some(text);
-            }
-            scratch.search.clear();
+        let (_, typed) = search_box(ui, sr, id);
+        if typed.is_some() {
+            out.typed = typed;
         }
-        ui.data_mut(|d| d.insert_temp(id, scratch));
     }
     // Help button near the search box: opens the Help panel.
     let help_r = Rect::from_min_size(pos2(sr.left() - 28.0, cy - 12.0), vec2(24.0, 24.0));
@@ -1684,6 +1728,84 @@ fn app_bar(app: &mut CadApp, ui: &mut egui::Ui, bar: Rect, out: &mut Out) {
     if tx + galley.size().x < right_limit {
         let tr = f(Rect::from_min_size(pos2(tx, cy - galley.size().y / 2.0), galley.size()));
         p.galley(tr.min, galley, t.text);
+    }
+}
+
+/// The application bar's search box in `sr`: typed text runs as a command, like the command line.
+/// Returns the field and, when Enter was pressed on it, the text typed (not empty).
+fn search_box(ui: &mut egui::Ui, sr: Rect, id: egui::Id) -> (egui::Response, Option<String>) {
+    let t = Tokens::get();
+    let p = ui.painter().clone();
+    let rtl = ui.style().right_to_left;
+    let mut scratch: Scratch = ui.data(|d| d.get_temp(id)).unwrap_or_default();
+    p.rect_filled(sr, 2.0, t.field);
+    p.rect_stroke(sr, 2.0, Stroke::new(1.0, t.border), egui::StrokeKind::Inside);
+    let (icon_x, field) = if rtl {
+        (sr.left() + 12.0, Rect::from_min_max(sr.min + vec2(24.0, 2.0), sr.max - vec2(4.0, 2.0)))
+    } else {
+        (sr.right() - 12.0, Rect::from_min_max(sr.min + vec2(4.0, 2.0), sr.max - vec2(24.0, 2.0)))
+    };
+    icons::paint(&p, Rect::from_center_size(pos2(icon_x, sr.center().y), vec2(14.0, 14.0)), Icon::Search, false);
+    let resp = ui.put(
+        field,
+        egui::TextEdit::singleline(&mut scratch.search)
+            .id(id.with("field"))
+            .frame(egui::Frame::NONE)
+            .hint_text(egui::RichText::new(crate::tl!("Type a keyword or phrase")).italics().color(t.text_faint))
+            .font(label_font())
+            .text_color(t.text)
+            .align(egui::Align2::LEFT_CENTER),
+    );
+    // Screen readers name the field like its placeholder.
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, crate::tl!("Type a keyword or phrase")));
+    let mut typed = None;
+    if resp.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+        let text = scratch.search.trim().to_string();
+        if !text.is_empty() {
+            typed = Some(text);
+        }
+        scratch.search.clear();
+    }
+    ui.data_mut(|d| d.insert_temp(id, scratch));
+    (resp, typed)
+}
+
+/// Width of the search box, in the application bar and in Tools ▸ Search's popup.
+const SEARCH_W: f32 = 220.0;
+
+/// Tools ▸ Search: the application bar's search box as a small popup at the top right of `body`
+/// (the area under the window's bars), where the bar has it. Enter runs what was typed, as in
+/// the bar; Escape or a click elsewhere closes it.
+pub fn search_popup(app: &mut CadApp, ctx: &egui::Context, body: Rect) {
+    let open_id = egui::Id::unique("dc_search_popup");
+    if !app.search_popup {
+        ctx.data_mut(|d| d.remove::<bool>(open_id));
+        return;
+    }
+    let first = !ctx.data(|d| d.get_temp::<bool>(open_id).unwrap_or(false));
+    ctx.data_mut(|d| d.insert_temp(open_id, true));
+    let rtl = ctx.global_style().right_to_left;
+    let w = SEARCH_W + 16.0;
+    let x = if rtl { body.left() + 8.0 } else { body.right() - w - 8.0 };
+    let mut typed = None;
+    let mut close = false;
+    egui::Area::new(open_id).order(egui::Order::Foreground).fixed_pos(pos2(x, body.top() + 6.0)).show(ctx, |ui| {
+        egui::Frame::popup(ui.style()).inner_margin(egui::Margin::same(6)).show(ui, |ui| {
+            let (r, _) = ui.allocate_exact_size(vec2(SEARCH_W, 22.0), Sense::hover());
+            let (resp, text) = search_box(ui, r, open_id.with("box"));
+            if first {
+                resp.request_focus();
+            }
+            typed = text;
+            close = !first && (resp.lost_focus() || ui.input(|i| i.key_pressed(egui::Key::Escape)));
+        });
+    });
+    if typed.is_some() || close {
+        app.search_popup = false;
+        ctx.data_mut(|d| d.remove::<bool>(open_id));
+    }
+    if let Some(text) = typed {
+        app.cmdline(&text);
     }
 }
 
@@ -1934,7 +2056,7 @@ fn ribbon(app: &mut CadApp, ui: &mut egui::Ui, area: Rect, out: &mut Out) {
             continue;
         }
         // Panel title with its expand arrow; the title opens the panel's full command list.
-        let tresp = ui.interact(title_r, title_id, Sense::click());
+        let tresp = ui.interact(title_r, title_id, Sense::click_and_drag());
         if tresp.hovered() {
             clip.rect_filled(title_r.shrink2(vec2(2.0, 1.0)), 2.0, t.control_hover.gamma_multiply(0.45));
         }
@@ -1945,6 +2067,13 @@ fn ribbon(app: &mut CadApp, ui: &mut egui::Ui, area: Rect, out: &mut Out) {
         clip.text(pos2(title_r.center().x - 6.0 * side, title_r.center().y), Align2::CENTER_CENTER, title, label_font(), t.text_dim);
         arrow(&clip, pos2(title_r.center().x + side * (-6.0 + tw / 2.0 + 9.0), title_r.center().y), t.text_dim);
         icons::describe_control(ui, &tresp, &panel_name(panel.title), None, false);
+        // Dragging the title tears the panel off; near the bottom edge, dock it along the bottom.
+        if tresp.drag_started()
+            && let Some(pos) = ui.ctx().pointer_interact_pos()
+        {
+            let width = panel_width(&p, panel, false, &app.ui).clamp(220.0, 900.0);
+            tear_off(app, tab, panel, pos, width, ui.max_rect());
+        }
         // The title opens the panel's slide-out, or for a panel without one, its commands.
         let more = slide_out(tab.name, panel.title);
         egui::Popup::menu(&tresp).show(|ui| {
@@ -2025,6 +2154,7 @@ pub(crate) fn lit(app: &CadApp, cmd: &str) -> bool {
         "ui.toggle.statusbar" => app.ui.show_status_bar,
         "ui.toggle.cmdline" => app.ui.show_command_line,
         "ui.toggle.menubar" => app.ui.in_window_menu,
+        "ui.toggle.appbar" => crate::workspaces::shows_app_bar(app),
         "ui.toggle.toolsets" => app.ui.show_toolsets,
         "ui.toggle.palettes" => app.ui.show_palettes,
         #[cfg(feature = "solids")]
@@ -2450,6 +2580,174 @@ fn layer_list(app: &CadApp, ui: &mut egui::Ui, rect: Rect, id: egui::Id) -> Opti
     picked
 }
 
+/// What a torn-off panel last measured of itself, for the docking layer to size its window or
+/// card to (see [`tearoff_panel_body`]).
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct Fit {
+    /// The body height that shows every tool without scrolling, at the width it has now.
+    pub needed: f32,
+    /// The body height it has now.
+    pub body: f32,
+    /// Where the body is.
+    pub rect: Rect,
+    /// The least body width that shows its widest column whole.
+    pub min_w: f32,
+    /// The panel was drawn this frame (entries of panels that are gone are dropped).
+    pub seen: bool,
+}
+
+impl Default for Fit {
+    fn default() -> Self {
+        Fit { needed: 0.0, body: 0.0, rect: Rect::ZERO, min_w: 0.0, seen: false }
+    }
+}
+
+/// The ribbon tab named `tab` that has a panel titled `title`, and that panel (any case). The 3D
+/// Modeling workspace has a Home tab of its own, so the tab's name alone does not say which.
+pub(crate) fn find_panel(tab: &str, title: &str) -> Option<(&'static RibbonTab, &'static RibbonPanel)> {
+    tabs().filter(|t| t.name.eq_ignore_ascii_case(tab)).find_map(|t| t.panels.iter().find(|p| p.title.eq_ignore_ascii_case(title)).map(|p| (t, p)))
+}
+
+/// The `ui.dock` id of a torn-off ribbon panel ([`crate::docking::Panel::Ribbon`]).
+fn tearoff_id(tab: &RibbonTab, panel: &RibbonPanel) -> String {
+    format!("ribbon:{}:{}", tab.name, panel.title)
+}
+
+/// Tear `panel` off the ribbon where its title was dragged from `pos`: it floats under the
+/// pointer, or docks along the bottom of the drawing when the drag starts by its bottom edge.
+fn tear_off(app: &mut CadApp, tab: &RibbonTab, panel: &RibbonPanel, pos: egui::Pos2, width: f32, fallback: Rect) {
+    let id = tearoff_id(tab, panel);
+    let area = app.canvas.rect.unwrap_or(fallback);
+    let placed = crate::docking::command(app, false, &json!({ "operation": "open", "panel": id })).and_then(|_| {
+        if pos.y > area.bottom() - 24.0 {
+            crate::docking::command(app, false, &json!({ "operation": "move", "panel": id, "target": "canvas", "zone": "bottom" }))
+        } else {
+            let rect = [pos.x - width / 2.0, pos.y - 40.0, width, 180.0];
+            crate::docking::command(app, false, &json!({ "operation": "float", "panel": id, "rect": rect }))
+        }
+    });
+    if let Err(error) = placed {
+        app.set_status(format!("{}: {error}", crate::tl!("The panel could not be torn off")));
+    }
+}
+
+/// A torn-off panel's column width: the Icons columns show their tools' names there, as the
+/// Small columns do: with room to spare, no tool is left without its name.
+fn tearoff_col_width(p: &egui::Painter, col: &Col, st: &crate::UiState) -> f32 {
+    match col {
+        Icons(btns) => col_width(p, &Small(btns), false, st),
+        _ => col_width(p, col, false, st),
+    }
+}
+
+/// Margin around the tools of a torn-off panel.
+const TEAROFF_PAD: f32 = 5.0;
+/// Width kept free at the right of a torn-off panel's first row for its "return" arrow.
+const TEAROFF_RETURN: f32 = 22.0;
+/// Height of a row of tools in a torn-off panel: a large button, or three small ones stacked.
+const TEAROFF_ROW: f32 = 3.0 * (ROW + 1.0);
+
+/// Where the columns of a torn-off panel sit so that none is cut off: left to right while they
+/// fit in `avail` points, then onto a new row below. A column is never split, and the first of a
+/// row stays put however wide it is. The first row leaves room for the return arrow at its right.
+/// Returns each column's top-left corner and the size of the whole, from the panel's top left.
+pub(crate) fn tearoff_flow(widths: &[f32], avail: f32) -> (Vec<egui::Pos2>, egui::Vec2) {
+    let mut at = Vec::with_capacity(widths.len());
+    let (mut x, mut y, mut right, mut first_row) = (TEAROFF_PAD, 3.0, TEAROFF_PAD, true);
+    for &w in widths {
+        let limit = avail - TEAROFF_PAD - if first_row { TEAROFF_RETURN } else { 0.0 };
+        if x > TEAROFF_PAD && x + w > limit {
+            x = TEAROFF_PAD;
+            y += TEAROFF_ROW + 2.0;
+            first_row = false;
+        }
+        at.push(pos2(x, y));
+        x += w;
+        right = right.max(x);
+    }
+    (at, vec2(right + TEAROFF_PAD, y + TEAROFF_ROW + 3.0))
+}
+
+/// Draw the body of one ribbon panel as a tear-off floating panel (inside a docking window). The
+/// tools reflow to the window's width, wrapping onto new rows as it narrows and flowing back as it
+/// widens; right to left they flow from the right. It never scrolls: the panel reports the size
+/// its tools need ([`Fit`]), and the docking layer makes the window or card at least that big.
+pub(crate) fn tearoff_panel_body(app: &mut CadApp, ui: &mut egui::Ui, tab: &str, title: &str) {
+    let Some((tab, panel)) = find_panel(tab, title) else { return };
+    let mut out = Out::default();
+    let prect = ui.max_rect();
+    let rtl = ui.style().right_to_left;
+    let p = ui.painter().clone();
+    // No compaction in a tear-off: every tool shows its name.
+    let widths: Vec<f32> = panel.cols.iter().map(|col| tearoff_col_width(&p, col, &app.ui)).collect();
+    let (at, size) = tearoff_flow(&widths, prect.width());
+    let widest = widths.iter().copied().fold(0.0, f32::max);
+    let min_w = widest + 2.0 * TEAROFF_PAD + TEAROFF_RETURN;
+    let fit = app.ribbon_fit.entry((tab.name, panel.title)).or_default();
+    if (fit.needed - size.y).abs() > 0.5 || (fit.min_w - min_w).abs() > 0.5 {
+        ui.ctx().request_repaint();
+    }
+    *fit = Fit { needed: size.y, body: prect.height(), rect: prect, min_w, seen: true };
+    // No scroll area: the window or card is made as big as the tools need (see [`Fit`]).
+    let origin = ui.allocate_exact_size(size.max(vec2(ui.available_width(), 0.0)), Sense::hover()).0.min;
+    let body = Rect::from_min_size(origin, vec2(prect.width(), size.y));
+    let body_h = TEAROFF_ROW;
+    for (ci, ((col, corner), cw)) in panel.cols.iter().zip(&at).zip(&widths).enumerate() {
+        let (cx, top, cw) = (origin.x + corner.x, origin.y + corner.y, *cw);
+        let id = ui.scope_id().with(("ribbon-tearoff", tab.name, panel.title, ci));
+        match col {
+            Large(btn) => large_button(app, ui, &p, flip(rtl, body, Rect::from_min_size(pos2(cx, top), vec2(cw - 3.0, body_h))), btn, id, &mut out),
+            // The Icons columns carry their names here too.
+            Small(btns) | Icons(btns) => {
+                for (ri, btn) in btns.iter().enumerate().take(3) {
+                    let r = flip(rtl, body, Rect::from_min_size(pos2(cx, top + ri as f32 * (ROW + 1.0)), vec2(cw - 3.0, ROW)));
+                    small_button(app, ui, &p, r, btn, true, id.with(ri), &mut out);
+                }
+            }
+            Layers(rows, labelled) => {
+                let lr = flip(rtl, body, Rect::from_min_size(pos2(cx, top + 1.0), vec2(cw - 8.0, ROW - 1.0)));
+                match layer_list(app, ui, lr, id.with("list")) {
+                    Some(LayerPick::Layer(name)) => {
+                        out.prop = Some(Prop { key: "layer", value: json!(name), current: ("layer.current", json!({ "name": name })) });
+                    }
+                    Some(LayerPick::Toggle(params)) => out.run = Some(("layer.set", params)),
+                    None => {}
+                }
+                for (ri, (row, last)) in rows.iter().zip(labelled.iter()).enumerate() {
+                    let y = top + (ri as f32 + 1.0) * (ROW + 1.0);
+                    let mut bx = cx;
+                    for (k, btn) in row.iter().enumerate() {
+                        let r = flip(rtl, body, Rect::from_min_size(pos2(bx, y), vec2(MINI, ROW)));
+                        small_button(app, ui, &p, r, btn, false, id.with((ri, k)), &mut out);
+                        bx += MINI;
+                    }
+                    let r = flip(rtl, body, Rect::from_min_max(pos2(bx + 2.0, y), pos2(cx + cw - 8.0, y + ROW)));
+                    small_button(app, ui, &p, r, last, true, id.with((ri, "last")), &mut out);
+                }
+            }
+            Props => {
+                props_lists(app, ui, flip(rtl, body, Rect::from_min_size(pos2(cx, top), vec2(cw - 6.0, body_h))), id, &mut out);
+            }
+        }
+    }
+    // The panel's own Return to Ribbon button, at the end of its first row (which leaves room).
+    let t = Tokens::get();
+    let laid = Rect::from_min_size(pos2(prect.right() - 20.0, prect.top() + 2.0), vec2(16.0, 16.0));
+    let btn = flip(rtl, prect, laid);
+    let bresp = ui.interact(btn, ui.scope_id().with(("ribbon-tearoff-return", tab.name, panel.title)), Sense::click());
+    if bresp.hovered() {
+        p.rect_filled(btn.expand(2.0), 2.0, t.control_hover.gamma_multiply(0.6));
+    }
+    icons::paint(&p, btn, Icon::ReturnPanel, false);
+    icons::describe_control(ui, &bresp, "Return panel to ribbon", None, false);
+    if bresp.on_hover_text(crate::tl!("Return panel to ribbon")).clicked()
+        && let Err(error) = crate::docking::command(app, false, &json!({ "operation": "close", "panel": tearoff_id(tab, panel) }))
+    {
+        app.set_status(error);
+    }
+    finish(app, out);
+}
+
 #[cfg(test)]
 mod tests {
 
@@ -2507,6 +2805,40 @@ mod tests {
         assert_eq!(flip(true, within, r), Rect::from_min_max(pos2(250.0, 2.0), pos2(290.0, 8.0)));
     }
     use super::*;
+
+    /// The columns of a torn-off panel stay on one row while they fit, wrap onto new rows as the
+    /// window narrows (every column whole, in order), flow back as it widens, and never sit
+    /// under the return arrow at the first row's right.
+    #[test]
+    fn tearoff_columns_wrap_to_the_width_and_flow_back() {
+        let widths = [50.0, 55.0, 50.0, 50.0, 40.0, 40.0];
+        let total: f32 = widths.iter().sum();
+        // Wide: one row.
+        let (at, size) = tearoff_flow(&widths, total + 100.0);
+        assert!(at.iter().all(|p| p.y == at[0].y), "{at:?}");
+        assert!(size.x <= total + 100.0);
+        // Narrow: more than one row, in order, each row inside the width, none taller than the rows.
+        for avail in [220.0, 180.0, 120.0, 80.0] {
+            let (at, size) = tearoff_flow(&widths, avail);
+            assert!(at.windows(2).all(|w| w[1].y > w[0].y || w[1].x > w[0].x), "{avail}: in reading order {at:?}");
+            assert!(at.iter().zip(&widths).all(|(p, w)| p.x + w <= avail - TEAROFF_PAD || p.x == TEAROFF_PAD), "{avail}: {at:?}");
+            let last = at.last().unwrap();
+            assert!(size.y >= last.y + TEAROFF_ROW, "{avail}: the content is as tall as its last row");
+            // The first row leaves room for the return arrow.
+            assert!(
+                at.iter()
+                    .zip(&widths)
+                    .filter(|(p, _)| p.y == at[0].y)
+                    .all(|(p, w)| p.x + w <= avail - TEAROFF_RETURN - TEAROFF_PAD || p.x == TEAROFF_PAD)
+            );
+        }
+        // Narrower never makes the content shorter, so growing the window flows the tools back up.
+        let heights: Vec<f32> = [400.0, 300.0, 220.0, 150.0, 90.0].iter().map(|w| tearoff_flow(&widths, *w).1.y).collect();
+        assert!(heights.windows(2).all(|h| h[1] >= h[0]), "{heights:?}");
+        assert!(heights[4] > heights[0]);
+        // Nothing to lay out: still a valid size.
+        assert_eq!(tearoff_flow(&[], 200.0).0.len(), 0);
+    }
 
     fn layer_of(app: &CadApp, h: draftcraft_engine::doc::Handle) -> String {
         app.session.doc().unwrap().entity(h).unwrap().common.layer.clone()
@@ -2840,5 +3172,50 @@ mod insert_block_button {
                 btn.more
             );
         }
+    }
+}
+
+#[cfg(test)]
+mod app_bar_tests {
+    use super::*;
+
+    #[test]
+    fn a_title_is_centred_on_the_window_clear_of_what_is_beside_it() {
+        // Room on both sides: centred on the window.
+        assert_eq!(centred_title_x(500.0, (100.0, 900.0), 200.0), Some(400.0));
+        // The menus reach past where it would be centred: centred in the room they leave.
+        assert_eq!(centred_title_x(500.0, (450.0, 900.0), 200.0), Some(575.0));
+        // Too narrow, or no width to measure: no title.
+        assert_eq!(centred_title_x(500.0, (450.0, 600.0), 200.0), None);
+        assert_eq!(centred_title_x(500.0, (100.0, 900.0), f32::NAN), None);
+        assert_eq!(centred_title_x(500.0, (f32::NEG_INFINITY, 900.0), 10.0), None);
+    }
+
+    #[test]
+    fn what_stands_above_the_ribbon() {
+        let mut app = CadApp::new(draftcraft_engine::Session::new(), crate::Services::default());
+        assert_eq!(top(&app), Top::Bar);
+        assert!(lit(&app, "ui.toggle.appbar"));
+        app.ui.show_app_bar = false;
+        assert_eq!(top(&app), Top::Nothing, "the window's title bar shows the title");
+        assert!(!lit(&app, "ui.toggle.appbar"));
+        app.integrated_titlebar = true;
+        assert_eq!(top(&app), Top::Title, "a macOS title bar keeps a row with the title");
+        // Command Line keeps what it had: on macOS the bar, to move the window by.
+        assert!(app.run("workspace", serde_json::json!({ "name": "Command Line" })).is_ok());
+        assert_eq!(top(&app), Top::Bar);
+        app.integrated_titlebar = false;
+        assert_eq!(top(&app), Top::Nothing);
+    }
+
+    #[test]
+    fn the_application_bar_button_is_in_view_interface_with_its_icon() {
+        let view = TABS.iter().find(|t| t.name == "View").and_then(|t| t.panels.iter().find(|p| p.title == "Interface"));
+        let tools = view.map(all_tools).unwrap_or_default();
+        assert!(
+            tools.iter().any(|(icon, cmd, label)| *icon == Icon::AppBar && *cmd == "ui.toggle.appbar" && *label == "Application Bar"),
+            "{tools:?}"
+        );
+        assert!(known("ui.toggle.appbar") && known("ui.search"));
     }
 }

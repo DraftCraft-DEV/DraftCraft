@@ -514,12 +514,13 @@ fn an_inch_or_foot_mark_suffix_is_not_doubled() {
         .value
     };
     // Architectural and engineering values end in their own mark.
-    for post in ["<>\"", "\"", "<>'", "'"] {
+    for post in ["<>\"", "\"", "<>'", "'", "<> in", "<> ft"] {
         assert_eq!(value(4, post), "5'-6 1/2\"", "DIMPOST {post:?}");
         assert_eq!(value(3, post), value(3, ""), "DIMPOST {post:?}");
     }
     // Other suffixes stay, and fractional and decimal values take the mark.
     assert_eq!(value(4, "<> TYP"), "5'-6 1/2\" TYP");
+    assert_eq!(value(4, "<> in TYP"), "5'-6 1/2\" TYP", "a spelled-out mark goes too, the rest stays");
     assert_eq!(value(5, "<>\""), "66 1/2\"");
     assert_eq!(value(2, "<>\""), format!("{}\"", value(2, "")));
 }

@@ -1,4 +1,5 @@
 mod animation_effects;
+mod app_bar;
 mod attach_dialog;
 mod block_description_palette;
 mod blockspalette_command;
@@ -34,7 +35,10 @@ mod properties_units;
 mod rapid_clicks;
 mod reset_palettes;
 mod ribbon_double_click;
+mod ribbon_native_drag;
 mod ribbon_split_last_used;
+mod ribbon_tearoff;
+mod ribbon_tearoff_fit;
 mod rtl_window;
 mod selection_cycling;
 mod shared_controls;
