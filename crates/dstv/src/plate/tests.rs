@@ -182,3 +182,47 @@ fn small_bevels_are_square_only_when_asked() {
     assert!(squared.losses.iter().any(|l| l.code == "nc1.edge-bevel-small" && l.subject == "2 edge(s)"));
     assert!((squared.area() - plain.area()).abs() < 1e-9);
 }
+
+/// The files round to 0.01 mm. A half circle whose radius was rounded up is still a half circle,
+/// not an arc a third of a millimetre too shallow.
+#[test]
+fn a_half_circle_with_a_rounded_radius_is_a_half_circle() {
+    // A slot 23.81 wide (radius 11.905) and 40 between its centres, clockwise.
+    for r in ["11.91", "11.90", "11.905"] {
+        let p = part(&format!(
+            "{HEAD}AK\n v 0 0\n v 100 0\n v 100 100\n v 0 100\nIK\n v 30 30 -{r}\n v 30 53.81\n v 70 53.81 -{r}\n v 70 30\n v 30 30\nEN\n"
+        ));
+        let plate = Plate::new(&p, None).expect("plate");
+        assert!(plate.losses.is_empty(), "{:?}", plate.losses);
+        let slot = std::f64::consts::PI * 11.905 * 11.905 + 40.0 * 23.81;
+        assert!((plate.area() - (10_000.0 - slot)).abs() < 1e-6, "{r}: {}", plate.area());
+    }
+    // An arc that is less than a half circle by more than the rounding keeps its radius.
+    let mut c = vec![Corner { p: P { x: 0.0, y: 0.0 }, r: 12.0 }, Corner { p: P { x: 23.9, y: 0.0 }, r: 0.0 }];
+    half_circles(&mut c, false);
+    assert_eq!(c[0].r, 12.0);
+}
+
+/// Cutting a wide arc in two leaves the shape as it is, both ways round, and rounding what is left
+/// moves it by no more than the rounding.
+#[test]
+fn wide_arcs_are_cut_in_two() {
+    let slot = Slot::new(P { x: 30.0, y: 30.0 }, P { x: 70.0, y: 45.0 }, 23.81).expect("a slot").contour;
+    let mut back: Contour = slot.iter().rev().copied().collect();
+    let radii: Vec<f64> = (0..4).map(|i| -back[(i + 1) % 4].r).collect();
+    back.iter_mut().zip(radii).for_each(|(k, r)| k.r = r);
+    let round = |v: f64| (v * 100.0).round() / 100.0;
+    for c in [slot, back] {
+        let cut = narrow_arcs(&c, true);
+        assert_eq!(cut.len(), 6);
+        assert!((contour_area(&cut) - contour_area(&c)).abs() < 1e-9);
+        let rounded: Contour = cut.iter().map(|k| Corner { p: P { x: round(k.p.x), y: round(k.p.y) }, r: round(k.r) }).collect();
+        assert!((contour_area(&rounded) - contour_area(&c)).abs() < 1.0, "{} {}", contour_area(&rounded), contour_area(&c));
+        let ((w, h), (w2, h2)) = (plate_extent(&c), plate_extent(&rounded));
+        assert!((w - w2).abs() < 0.03 && (h - h2).abs() < 0.03, "{w} {w2} {h} {h2}");
+        assert_eq!(narrow_arcs(&cut, true).len(), 6, "cut once is enough");
+    }
+    // A quarter circle stays whole, and an open path has no arc after its last point.
+    let quarter = [Corner { p: P { x: 0.0, y: 0.0 }, r: 10.0 }, Corner { p: P { x: 10.0, y: 10.0 }, r: 10.0 }];
+    assert_eq!(narrow_arcs(&quarter, false).len(), 2);
+}

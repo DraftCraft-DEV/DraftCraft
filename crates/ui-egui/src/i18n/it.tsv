@@ -1926,11 +1926,50 @@ menu	Workspaces	Aree di lavoro
 	Select cross sections in lofting order or	Selezionare le sezioni trasversali nell'ordine del loft o
 	No solid face or closed area there.	Nessuna faccia di solido o area chiusa in quel punto.
 	Look at it from the side to set the height with a click, or type the height.	Guardare di lato per impostare l'altezza con un clic, oppure digitare l'altezza.
-	Export NC1 Plate (DSTV)...	Esporta piastra NC1 (DSTV)...
-	NC1 Plate	Piastra NC1
 	DSTV steel part (NC1)	Pezzo in acciaio DSTV (NC1)
 	DSTV steel parts (NC1, NC)	Pezzi in acciaio DSTV (NC1, NC)
 	Enter NC1 file name	Immettere il nome del file NC1
+	Export NC1 (DSTV)...	Esporta NC1 (DSTV)...
+	Export NC1	Esporta NC1
+	Import NC1 Parts...	Importa pezzi NC1...
+	NC1 Parts...	Pezzi NC1...
+	NC1 Parts	Pezzi NC1
+	Export Plain Geometry...	Esporta geometria semplice...
+	Export Plain Geometry	Esporta geometria semplice
+	Part	Pezzo
+	Make Part...	Crea pezzo...
+	Make Part	Crea pezzo
+	Part Data...	Dati pezzo...
+	Part Data	Dati pezzo
+	Mark	Marca
+	Quantity	Quantità
+	Material	Materiale
+	Grade	Qualità
+	Grain angle	Angolo della fibra
+	May rotate	Rotazione ammessa
+	May mirror	Specularità ammessa
+	Priority	Priorità
+	Order	Commessa
+	Drawing	Disegno
+	Phase	Fase
+	Revision	Revisione
+	Profile	Profilo
+	Profile code	Codice profilo
+	Enter part mark	Immettere la marca del pezzo
+	Are these objects that part's new shape?	Questi oggetti sono la nuova forma di quel pezzo?
+	Enter material	Immettere il materiale
+	Enter grade	Immettere la qualità
+	Specify thickness	Specificare lo spessore
+	Enter quantity	Immettere la quantità
+	Enter new value	Immettere il nuovo valore
+	Enter an option to change	Immettere l'opzione da modificare
+	May nesting do that?	Il nesting può farlo?
+	Give the part these objects as its new shape, or make a new part	Dare al pezzo questi oggetti come nuova forma, o creare un nuovo pezzo
+	Select parts to write	Selezionare i pezzi da scrivere
+	Enter the folder for the NC1 files	Immettere la cartella per i file NC1
+	There are files of that name already. Replace them?	Esistono già file con questo nome. Sostituirli?
+	Enter the name of an NC1 file, or of a folder of them	Immettere il nome di un file NC1, o di una cartella che ne contiene
+	Specify the lower left corner	Specificare l'angolo inferiore sinistro
 	Specify plate thickness	Specificare lo spessore della piastra
 	Select the plate outline <largest closed polyline>	Selezionare il contorno della piastra <polilinea chiusa più grande>
 	Apply to Selected Dimensions	Applica alle quote selezionate

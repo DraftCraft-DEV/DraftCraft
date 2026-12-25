@@ -31,7 +31,7 @@ use crate::{Accept, AttribAsk, AttribEntry, EngineError, Input, Interactive, Ori
 mod attdef;
 mod attedit;
 mod attio;
-mod burst;
+pub(in crate::cmd) mod burst;
 mod description;
 mod dyngrip;
 mod extract;
@@ -211,6 +211,7 @@ pub(crate) fn make_block(s: &mut Session, name: &str, base: Vec2, hs: &[Handle],
         e.handle = doc.new_handle();
         b.entities.push(e);
     }
+    super::parts::keep_part_data(doc, name, &mut b);
     doc.blocks.insert(name.to_string(), Arc::new(b));
     match keep {
         Keep::Retain => {}

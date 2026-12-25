@@ -44,8 +44,20 @@ pub fn specs() -> Vec<CommandSpec> {
         CommandSpec::new("export", "Export...", run_export)
             .menu(&["File", "Export..."])
             .alias(&["exp"])
-            .params("{path? (else returns base64 `data`), format?: dxf|dwg|svg|png|pdf (with 3D solids also step|stp: the solids as an AP242 file in millimetres; sat|sab: the solids as an ACIS file in millimetres, SAT text or SAB binary; smb: the drawing's one solid as a solidcore body in millimetres, exact; SMBOUT writes several) (default: the path's extension)} → {format, bytes, path? | data}")
+            .params("{path? (else returns base64 `data`), plain?: true (DXF and DWG: plain geometry for a machine or a customer, with every block exploded and no part data or other applications' data), format?: dxf|dwg|svg|png|pdf (with 3D solids also step|stp: the solids as an AP242 file in millimetres; sat|sab: the solids as an ACIS file in millimetres, SAT text or SAB binary; smb: the drawing's one solid as a solidcore body in millimetres, exact; SMBOUT writes several) (default: the path's extension)} → {format, bytes, path? | data}")
             .noundo(),
+        CommandSpec::new("exportplain", "Export Plain Geometry...", |s, p| {
+            // Parameters that are no object name nothing.
+            let mut p = if p.is_object() { p.clone() } else { json!({}) };
+            p["plain"] = json!(true);
+            if str_param(&p, "path").is_none() && str_param(&p, "format").is_none() {
+                p["format"] = json!("dxf");
+            }
+            run_export(s, &p)
+        })
+        .menu(&["File", "Export Plain Geometry..."])
+        .params("{path?: a .dxf or .dwg file (else returns base64 `data`), format?: dxf|dwg (default dxf)}: the drawing as EXPORT writes it, with every block exploded and no part data or other applications' data")
+        .noundo(),
         CommandSpec::new("preview", "Plot Preview", run_preview)
             .menu(&["File", "Plot Preview"])
             .alias(&["pre"])
@@ -80,7 +92,7 @@ pub fn specs() -> Vec<CommandSpec> {
             .params("{path | data: base64, name?: \"x.sab\"} an ACIS file, SAT text (.sat) or SAB binary (.sab): its bodies come in as 3D solids, scaled from the file's unit (its header says how many millimetres) to the drawing's → {imported, handles, notes}"),
         CommandSpec::new("acisout", "Export ACIS...", run_acisout)
             .menu(&["File", "Export ACIS..."])
-            .params("{path? (else returns base64 `data`), format?: sat|sab (default: the path's extension, else sab), handles?: [3D solids] (default: the selected 3D solids, else every 3D solid in model space)} → {format, bytes, solids, path? | data}: the solids as an ACIS file in millimetres, SAT text (save format 400) or SAB binary (save format 700)")
+            .params("{path? (else returns base64 `data`), format?: sat|sab (default: the path's extension, else sab), handles?: [3D solids] (default: the selected 3D solids, else every 3D solid in model space, those in blocks included)} → {format, bytes, solids, path? | data}: the solids as an ACIS file in millimetres, SAT text (save format 400) or SAB binary (save format 700)")
             .noundo(),
         CommandSpec::new("smbin", "Solid Body File...", run_smbin)
             .menu(&["Insert", "Solid Body File..."])
@@ -165,7 +177,15 @@ fn run_export(s: &mut Session, p: &Value) -> Result<Value> {
         return Err(bad("export", format!("`format` must be one of {} (or give a `path` with one of those extensions)", EXPORT_FORMATS.join(", "))));
     }
     let file = format!("export.{format}");
-    let bytes = (hooks.write)(s.doc()?, &file).map_err(|e| bad("export", e))?;
+    let plain = if super::bool_or(p, "plain", false) {
+        if !matches!(format.as_str(), "dxf" | "dwg") {
+            return Err(bad("export", "`plain` is for DXF and DWG files"));
+        }
+        Some(super::parts::plain(s.doc()?).map_err(|e| bad("export", e))?)
+    } else {
+        None
+    };
+    let bytes = (hooks.write)(plain.as_ref().map_or(s.doc()?, |(d, _)| d), &file).map_err(|e| bad("export", e))?;
     let folder = path.and_then(super::file::new_folder);
     let mut r = match path {
         Some(path) => {
@@ -174,6 +194,10 @@ fn run_export(s: &mut Session, p: &Value) -> Result<Value> {
         }
         None => json!({ "data": base64_encode(&bytes), "format": format, "bytes": bytes.len() }),
     };
+    if let Some((_, left)) = plain.filter(|(_, left)| *left > 0) {
+        s.echo(format!("{left} block reference(s) could not be exploded, because their blocks are missing, and are in the file as they were."));
+        r["notExploded"] = json!(left);
+    }
     super::file::report_new_folder(s, &mut r, folder);
     super::file::report_loss(s, &mut r, &file);
     Ok(r)
@@ -200,7 +224,6 @@ fn run_import(s: &mut Session, p: &Value) -> Result<Value> {
         let data = str_param(p, "data").ok_or_else(|| bad("import", "`path` or `data` (base64) is required"))?;
         (base64_decode(data).ok_or_else(|| bad("import", "invalid base64"))?, str_param(p, "name").unwrap_or("import.dxf").to_string())
     };
-    #[cfg_attr(not(feature = "solids"), allow(unused_mut))]
     let mut src = (hooks.read)(&bytes, &name).map_err(|e| bad("import", e))?;
     let file = std::path::Path::new(&name).file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
     #[cfg(feature = "solids")]
@@ -209,7 +232,8 @@ fn run_import(s: &mut Session, p: &Value) -> Result<Value> {
     #[cfg(not(feature = "solids"))]
     let solids_file = false;
     // A drawing comes in at its true size too, heights and solids included.
-    let units = if solids_file || is_nc1_name(&name) { 1.0 } else { s.doc()?.insertion_factor(src.insertion_units()) };
+    let nc1 = super::parts::is_nc1_name(&name);
+    let units = if solids_file || nc1 { 1.0 } else { s.doc()?.insertion_factor(src.insertion_units()) };
     // A STEP file's solids are in millimetres: they come in at the drawing's units (and `scale`),
     // scaled in 3D (the import's own scale is a plan scale, which would flatten them).
     #[cfg(feature = "solids")]
@@ -220,35 +244,26 @@ fn run_import(s: &mut Session, p: &Value) -> Result<Value> {
     } else {
         scale
     };
-    // A DSTV NC file's part is in millimetres too: its solid scaled in 3D, or its faces drawn
-    // flat scaled in plan, to the drawing's units.
-    let scale = if is_nc1_name(&name) {
+    // A DSTV NC file's part is a block in millimetres: its reference brings it to the drawing's
+    // units, in 3D.
+    let scale = if nc1 {
         let k = scale * src.mm_per_unit() / s.doc()?.mm_per_unit();
-        #[cfg(feature = "solids")]
-        if src.model.iter().any(|e| matches!(e.kind, EntityKind::Solid3d(_))) {
-            solids_scaled(&mut src, k);
-            1.0
-        } else {
-            k
-        }
-        #[cfg(not(feature = "solids"))]
-        k
+        super::parts::resize(&mut src, k);
+        1.0
     } else {
         scale
     };
     let notes = src.read_notes.clone();
     let mut r = import_drawing(s, &src, at, scale, units, &file)?;
+    if let Some(n) = r.get("renamed").and_then(Value::as_str).map(str::to_string) {
+        s.echo(n);
+    }
     if !notes.is_empty()
         && let Some(o) = r.as_object_mut()
     {
         o.insert("notes".into(), json!(notes));
     }
     Ok(r)
-}
-
-/// Whether a file name is a DSTV NC file's (`.nc1`, `.nc`).
-fn is_nc1_name(name: &str) -> bool {
-    matches!(extension(name).as_str(), "nc1" | "nc")
 }
 
 /// Whether a file name is a STEP file's (`.step`, `.stp`).
@@ -306,14 +321,15 @@ fn run_acisout(s: &mut Session, p: &Value) -> Result<Value> {
     let chosen = chosen_solids(s, p, "acisout")?;
     // A copy of the drawing holding only the chosen solids in model space.
     let mut only = s.doc()?.clone();
+    let wanted: std::collections::HashSet<_> = chosen.iter().copied().collect();
     for h in only.model.handles() {
-        if !chosen.contains(&h) {
+        if !wanted.contains(&h) {
             only.model.remove(h);
         }
     }
     let file = format!("export.{format}");
     let bytes = (hooks.write)(&only, &file).map_err(|e| bad("acisout", e))?;
-    let n = chosen.len();
+    let n = super::file::solids_in(&only, only.model.iter(), usize::MAX, &mut std::collections::HashMap::new());
     let folder = path.and_then(super::file::new_folder);
     let mut r = match path {
         Some(path) => {
@@ -326,20 +342,23 @@ fn run_acisout(s: &mut Session, p: &Value) -> Result<Value> {
     Ok(r)
 }
 
-/// The model-space 3D solids ACISOUT and SMBOUT write: those of `handles`, else those selected,
-/// else every one. None at all is an error.
+/// The model-space 3D solids, and block references that place some, which ACISOUT and SMBOUT
+/// write: those of `handles`, else those selected, else every one. None at all is an error.
 #[cfg(feature = "solids")]
 fn chosen_solids(s: &Session, p: &Value, cmd: &str) -> Result<Vec<draftcraft_doc::Handle>> {
     let given = p.get("handles").is_some();
     let picked = if given { super::targets(s, p)? } else { s.selection() };
     let d = s.doc()?;
-    let model_solids = |hs: &[draftcraft_doc::Handle]| -> Vec<draftcraft_doc::Handle> {
-        hs.iter().copied().filter(|h| d.model.get(*h).is_some_and(|e| matches!(e.kind, EntityKind::Solid3d(_)))).collect()
+    let mut known = std::collections::HashMap::new();
+    let mut model_solids = |hs: &[draftcraft_doc::Handle]| -> Vec<draftcraft_doc::Handle> {
+        let mut holds =
+            |h: &draftcraft_doc::Handle| d.model.get(*h).is_some_and(|e| super::file::solids_in(d, std::iter::once(e), 1, &mut known) > 0);
+        hs.iter().copied().filter(|h| holds(h)).collect()
     };
     let mut chosen = model_solids(&picked);
     if chosen.is_empty() {
         if given {
-            return Err(bad(cmd, "none of `handles` is a 3D solid in model space"));
+            return Err(bad(cmd, "none of `handles` is or holds a 3D solid in model space"));
         }
         chosen = model_solids(&d.model.handles());
     }
@@ -386,12 +405,15 @@ fn run_smbout(s: &mut Session, p: &Value) -> Result<Value> {
         Some(Value::Bool(b)) => *b,
         Some(_) => return Err(bad("smbout", "`overwrite` must be true or false")),
     };
-    let chosen = chosen_solids(s, p, "smbout")?;
-    if chosen.len() > MAX_SMB_FILES {
-        return Err(bad(
-            "smbout",
-            format!("{} solids would make as many files (the most is {MAX_SMB_FILES}): select some of them, or write one STEP file", chosen.len()),
-        ));
+    // A block reference with several solids makes a file for each of them.
+    let d = s.doc()?;
+    let mut chosen = Vec::new();
+    for h in chosen_solids(s, p, "smbout")? {
+        let Some(e) = d.model.get(h) else { continue };
+        let each = super::parts::one_solid_each(d, e, MAX_SMB_FILES).filter(|v| chosen.len() + v.len() <= MAX_SMB_FILES).ok_or_else(|| {
+            bad("smbout", format!("more than {MAX_SMB_FILES} solids would make as many files: select some of them, or write one STEP file"))
+        })?;
+        chosen.extend(each.into_iter().map(|e| (h, e)));
     }
     let paths: Vec<String> = match path {
         Some(one) if chosen.len() == 1 => vec![one.to_string()],
@@ -409,16 +431,14 @@ fn run_smbout(s: &mut Session, p: &Value) -> Result<Value> {
     #[cfg(target_arch = "wasm32")]
     let _ = overwrite;
     // Every body is made before the first file is written, so a solid that fails leaves no files.
-    let d = s.doc()?;
     let mut empty = d.clone();
     for h in empty.model.handles() {
         empty.model.remove(h);
     }
     let mut made = Vec::with_capacity(chosen.len());
-    for h in &chosen {
-        let Some(e) = d.model.get(*h) else { continue };
+    for (h, e) in chosen {
         let mut only = empty.clone();
-        only.model.push((**e).clone());
+        only.model.push(e);
         made.push((h.hex(), (hooks.write)(&only, "export.smb").map_err(|e| bad("smbout", format!("solid {}: {e}", h.hex())))?));
     }
     let total: usize = made.iter().map(|(_, b)| b.len()).sum();
@@ -485,7 +505,7 @@ fn solids_scaled(d: &mut Drawing, k: f64) {
 /// Copy `src`'s model space into the current space (scaled about the origin, then moved to
 /// `at`), with the layers, linetypes, styles and blocks it needs. `scale` is a plan scale;
 /// `units`, from the file's units to the drawing's, scales the heights too.
-fn import_drawing(s: &mut Session, src: &Drawing, at: Vec2, scale: f64, units: f64, file: &str) -> Result<Value> {
+pub(super) fn import_drawing(s: &mut Session, src: &Drawing, at: Vec2, scale: f64, units: f64, file: &str) -> Result<Value> {
     let k = scale * units;
     let m = Mat3::scale(k, k).then(Mat3::translate(at));
     let moved = at != Vec2::ZERO || k != 1.0;
@@ -527,14 +547,19 @@ fn import_drawing(s: &mut Session, src: &Drawing, at: Vec2, scale: f64, units: f
         }
     }
     s.set_selection(handles.clone());
-    Ok(json!({
+    let renamed = super::parts::renamed_note(src, &renames);
+    let mut r = json!({
         "imported": handles.len(),
         "handles": handles.iter().map(|h| h.hex()).collect::<Vec<_>>(),
         "layers": layers,
         "styles": styles,
         "blocks": renames.len(),
         "message": format!("{} objects imported from {file}", handles.len()),
-    }))
+    });
+    if let Some(n) = renamed {
+        r["renamed"] = json!(n);
+    }
+    Ok(r)
 }
 
 fn read_file(_path: &str) -> Result<Vec<u8>> {

@@ -1926,11 +1926,50 @@
 	Select cross sections in lofting order or	בחר חתכי רוחב לפי סדר הלופט או
 	No solid face or closed area there.	אין שם פאה של גוף מוצק או אזור סגור.
 	Look at it from the side to set the height with a click, or type the height.	הביטו מהצד כדי לקבוע את הגובה בלחיצה, או הקלידו את הגובה.
-	Export NC1 Plate (DSTV)...	ייצוא לוח NC1 (DSTV)...
-	NC1 Plate	לוח NC1
 	DSTV steel part (NC1)	חלק פלדה DSTV (NC1)
 	DSTV steel parts (NC1, NC)	חלקי פלדה DSTV (NC1, NC)
 	Enter NC1 file name	הזן שם קובץ NC1
+	Export NC1 (DSTV)...	ייצוא NC1 (DSTV)...
+	Export NC1	ייצוא NC1
+	Import NC1 Parts...	ייבוא חלקי NC1...
+	NC1 Parts...	חלקי NC1...
+	NC1 Parts	חלקי NC1
+	Export Plain Geometry...	ייצוא גאומטריה פשוטה...
+	Export Plain Geometry	ייצוא גאומטריה פשוטה
+	Part	חלק
+	Make Part...	יצירת חלק...
+	Make Part	יצירת חלק
+	Part Data...	נתוני חלק...
+	Part Data	נתוני חלק
+	Mark	סימון
+	Quantity	כמות
+	Material	חומר
+	Grade	דרגת חומר
+	Grain angle	זווית כיוון הסיבים
+	May rotate	מותר לסובב
+	May mirror	מותר לשקף
+	Priority	עדיפות
+	Order	הזמנה
+	Drawing	שרטוט
+	Phase	שלב
+	Revision	מהדורה
+	Profile	פרופיל
+	Profile code	קוד פרופיל
+	Enter part mark	הזן את סימון החלק
+	Are these objects that part's new shape?	האם האובייקטים האלה הם הצורה החדשה של החלק?
+	Enter material	הזן חומר
+	Enter grade	הזן דרגת חומר
+	Specify thickness	ציין עובי
+	Enter quantity	הזן כמות
+	Enter new value	הזן ערך חדש
+	Enter an option to change	הזן אפשרות לשינוי
+	May nesting do that?	האם מותר בסידור על הלוח?
+	Give the part these objects as its new shape, or make a new part	קבע את האובייקטים האלה כצורה החדשה של החלק, או צור חלק חדש
+	Select parts to write	בחר חלקים לכתיבה
+	Enter the folder for the NC1 files	הזן את התיקייה לקובצי NC1
+	There are files of that name already. Replace them?	כבר קיימים קבצים בשם זה. להחליף אותם?
+	Enter the name of an NC1 file, or of a folder of them	הזן שם של קובץ NC1, או של תיקייה עם קובצי NC1
+	Specify the lower left corner	ציין את הפינה השמאלית התחתונה
 	Specify plate thickness	ציין את עובי הלוח
 	Select the plate outline <largest closed polyline>	בחר את קו המתאר של הלוח <קו מרובה סגור הגדול ביותר>
 	Apply to Selected Dimensions	החל על המידות שנבחרו

@@ -318,6 +318,17 @@ fn retain<T>(v: &mut Vec<T>, name: impl Fn(&T) -> &String, n: &str) -> bool {
 /// block, its layer, that layer's linetype).
 const MAX_PASSES: usize = 64;
 
+/// Remove the blocks drawing `d` doesn't use, nested ones included.
+pub(in crate::cmd) fn purge_blocks(d: &mut Drawing) {
+    for _ in 0..MAX_PASSES {
+        let unused = candidates(d, Kind::Blocks);
+        if unused.is_empty() {
+            break;
+        }
+        d.blocks.retain(|_, b| !unused.iter().any(|n| n.eq_ignore_ascii_case(&b.name)));
+    }
+}
+
 /// Remove every named object drawing `d` doesn't use, as PURGE All would, nested ones included;
 /// the defaults and the current ones stay. For a drawing being written (WBLOCK's), not the one
 /// being edited: nothing goes through the session or its undo.
@@ -431,8 +442,12 @@ fn purge_kind(s: &mut Session, kind: Kind, names: &str, r: &mut Report) -> Resul
         }
         _ => {
             for n in matching(s.doc()?, kind, names) {
+                let part = matches!(kind, Kind::Blocks) && s.doc()?.block(&n).is_some_and(|b| draftcraft_doc::parts::is_part(b));
                 if purge_one(s, kind, &n)? {
                     r.add(kind, &n);
+                    if part {
+                        r.lines.push(format!("\"{n}\" was a part: its data is gone from the drawing."));
+                    }
                 }
             }
         }

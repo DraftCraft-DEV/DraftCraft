@@ -266,6 +266,12 @@ pub enum Icon {
     Perspective,
     /// NC1OUT: a steel plate written for a cutting machine.
     Nc1Plate,
+    /// NC1IN: steel plates coming in from their files.
+    Nc1In,
+    /// MAKEPART: a plate with its tag.
+    MakePart,
+    /// PARTDATA: a part's tag with its lines.
+    PartData,
     Union,
     Subtract,
     Intersect,
@@ -692,6 +698,29 @@ fn paint_solid_tools(pen: &Pen<'_>, icon: Icon, b: Color32, a: Color32) {
             pen.c(11.0, 17.0, 1.6, a);
             pen.la(14.0, 5.0, 21.0, 5.0);
             pen.arrow_tip(22.0, 5.0, 1.0, 0.0, a);
+        }
+        Nc1In => {
+            // The same plate, and the arrow in to it.
+            pen.poly(&[(9.0, 9.0), (21.0, 9.0), (21.0, 21.0), (9.0, 21.0)], true, b);
+            pen.c(13.0, 13.0, 1.6, a);
+            pen.c(17.0, 17.0, 1.6, a);
+            pen.la(2.0, 5.0, 10.0, 5.0);
+            pen.arrow_tip(11.0, 5.0, 1.0, 0.0, a);
+        }
+        MakePart => {
+            // A plate with a cut corner and a hole, and the tag tied to it.
+            pen.poly(&[(3.0, 11.0), (12.0, 11.0), (15.0, 14.0), (15.0, 21.0), (3.0, 21.0)], true, b);
+            pen.c(7.0, 16.0, 1.8, b);
+            pen.poly(&[(12.0, 6.0), (14.5, 3.0), (22.0, 3.0), (22.0, 9.0), (14.5, 9.0)], true, a);
+            pen.la(12.0, 6.0, 9.0, 11.0);
+        }
+        PartData => {
+            // The tag, with what is written on it.
+            pen.poly(&[(2.0, 12.0), (7.0, 5.0), (22.0, 5.0), (22.0, 19.0), (7.0, 19.0)], true, b);
+            pen.c(6.5, 12.0, 1.4, b);
+            pen.la(11.0, 9.0, 19.0, 9.0);
+            pen.la(11.0, 12.0, 19.0, 12.0);
+            pen.la(11.0, 15.0, 16.0, 15.0);
         }
         Osnap3d => {
             // A vertex marker on the corner of a box.

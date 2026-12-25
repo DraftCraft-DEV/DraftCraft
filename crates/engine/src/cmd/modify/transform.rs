@@ -8,6 +8,9 @@ pub(crate) fn transform_entities(s: &mut Session, hs: &[Handle], m: &Mat3, copy:
     if s.ucs_run_frame().is_some() {
         return transform_in_ucs(s, hs, &Mat4::from_mat3(m), copy);
     }
+    if m.det() < 0.0 {
+        crate::cmd::parts::warn_mirrored(s, hs);
+    }
     edit_entities(s, hs, copy, |e| e.transform(m))
 }
 

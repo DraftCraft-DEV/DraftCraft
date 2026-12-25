@@ -1673,11 +1673,50 @@
 	Select cross sections in lofting order or	Sélectionnez les sections dans l'ordre du lissage ou
 	No solid face or closed area there.	Aucune face de solide ni zone fermée à cet endroit.
 	Look at it from the side to set the height with a click, or type the height.	Regardez de côté pour définir la hauteur d'un clic, ou saisissez la hauteur.
-	Export NC1 Plate (DSTV)...	Exporter une tôle NC1 (DSTV)...
-	NC1 Plate	Tôle NC1
 	DSTV steel part (NC1)	Pièce acier DSTV (NC1)
 	DSTV steel parts (NC1, NC)	Pièces acier DSTV (NC1, NC)
 	Enter NC1 file name	Entrez le nom du fichier NC1
+	Export NC1 (DSTV)...	Exporter en NC1 (DSTV)...
+	Export NC1	Exporter NC1
+	Import NC1 Parts...	Importer des pièces NC1...
+	NC1 Parts...	Pièces NC1...
+	NC1 Parts	Pièces NC1
+	Export Plain Geometry...	Exporter la géométrie simple...
+	Export Plain Geometry	Exporter la géométrie simple
+	Part	Pièce
+	Make Part...	Créer une pièce...
+	Make Part	Créer une pièce
+	Part Data...	Données de pièce...
+	Part Data	Données de pièce
+	Mark	Repère
+	Quantity	Quantité
+	Material	Matériau
+	Grade	Nuance
+	Grain angle	Angle du sens de laminage
+	May rotate	Rotation permise
+	May mirror	Symétrie permise
+	Priority	Priorité
+	Order	Commande
+	Drawing	Plan
+	Phase	Phase
+	Revision	Révision
+	Profile	Profil
+	Profile code	Code de profil
+	Enter part mark	Entrez le repère de la pièce
+	Are these objects that part's new shape?	Ces objets sont-ils la nouvelle forme de cette pièce ?
+	Enter material	Entrez le matériau
+	Enter grade	Entrez la nuance
+	Specify thickness	Spécifiez l'épaisseur
+	Enter quantity	Entrez la quantité
+	Enter new value	Entrez la nouvelle valeur
+	Enter an option to change	Entrez l'option à modifier
+	May nesting do that?	L'imbrication peut-elle le faire ?
+	Give the part these objects as its new shape, or make a new part	Donner ces objets à la pièce comme nouvelle forme, ou créer une nouvelle pièce
+	Select parts to write	Sélectionnez les pièces à écrire
+	Enter the folder for the NC1 files	Entrez le dossier des fichiers NC1
+	There are files of that name already. Replace them?	Des fichiers de ce nom existent déjà. Les remplacer ?
+	Enter the name of an NC1 file, or of a folder of them	Entrez le nom d'un fichier NC1, ou d'un dossier qui en contient
+	Specify the lower left corner	Spécifiez le coin inférieur gauche
 	Specify plate thickness	Spécifiez l'épaisseur de la tôle
 	Select the plate outline <largest closed polyline>	Sélectionnez le contour de la tôle <plus grande polyligne fermée>
 	Apply to Selected Dimensions	Appliquer aux cotes sélectionnées

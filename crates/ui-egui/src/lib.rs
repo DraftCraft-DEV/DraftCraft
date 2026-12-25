@@ -353,6 +353,11 @@ pub struct Services {
     /// Pick a file to read of the given kind: a filter label and its extensions (ATTACH,
     /// PDFATTACH, PDFIMPORT, IMAGEATTACH). `None` where there is no native file dialog.
     pub pick_file: Option<Box<dyn Fn(&str, &[&str]) -> Option<String>>>,
+    /// Pick files to read of the given kind, as [`Self::pick_file`] picks one (NC1IN).
+    #[allow(clippy::type_complexity)]
+    pub pick_files: Option<Box<dyn Fn(&str, &[&str]) -> Option<Vec<String>>>>,
+    /// Pick a folder to write files into (NC1OUT of several parts).
+    pub pick_folder: Option<Box<dyn Fn() -> Option<String>>>,
     /// The host has no file system to read a path from (the browser): a dropped file's contents
     /// are what it loads, and APPLOAD says so instead of asking for a name it cannot read.
     pub no_file_system: bool,

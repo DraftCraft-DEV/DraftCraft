@@ -62,7 +62,11 @@ fn explode_block_ref(d: &draftcraft_doc::Drawing, e: &Entity, ins: &draftcraft_d
     let blk = d.block(&ins.block)?;
     let m = ins.transform(blk.base.xy());
     let stretched = m.similarity_scale().is_none();
-    Some(
+    // The reference's own Z: the pieces keep the heights they are drawn at.
+    let z = if ins.scale.z.is_finite() && ins.scale.z != 0.0 { ins.scale.z } else { 1.0 };
+    let lift = Some(ins.insert.z - blk.base.z * z).filter(|l| l.is_finite()).unwrap_or(0.0);
+    let mut out: Vec<Entity> = Vec::new();
+    out.extend(
         blk.entities
             .iter()
             .flat_map(|be| {
@@ -79,10 +83,15 @@ fn explode_block_ref(d: &draftcraft_doc::Drawing, e: &Entity, ins: &draftcraft_d
                 if ne.common.color == draftcraft_color::Color::ByBlock {
                     ne.common.color = e.common.color;
                 }
+                if z != 1.0 || lift != 0.0 {
+                    ne.kind.map_heights(z, lift);
+                    ne.common.thickness *= z;
+                }
                 ne
-            })
-            .collect(),
-    )
+            }),
+    );
+    crate::cmd::parts::tag_exploded(blk, e, &mut out);
+    Some(out)
 }
 
 fn explode_mtext(e: &Entity, m: &draftcraft_doc::MText) -> Vec<Entity> {
@@ -257,6 +266,7 @@ pub(crate) fn explode_with(
 ) -> Result<Vec<Handle>> {
     let space = s.space();
     let mut out = Vec::new();
+    let mut plain = 0usize;
     for h in hs {
         if crate::cmd::curves::is_locked(s, *h) {
             continue;
@@ -267,6 +277,7 @@ pub(crate) fn explode_with(
         // pieces are copies of the block's objects and keep theirs.
         let own_pieces = !matches!(e.kind, EntityKind::Insert(_));
         let d = s.doc_mut()?;
+        plain += usize::from(draftcraft_doc::parts::part_block(d, &e).is_some());
         d.remove_entity(*h);
         for mut p in parts {
             if own_pieces {
@@ -280,6 +291,9 @@ pub(crate) fn explode_with(
         }
     }
     s.set_selection(Vec::new());
+    if plain > 0 {
+        s.echo(format!("{plain} part(s) became plain geometry. MAKEPART on their objects makes them parts again."));
+    }
     Ok(out)
 }
 

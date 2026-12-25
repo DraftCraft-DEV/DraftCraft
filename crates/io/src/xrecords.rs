@@ -1,17 +1,20 @@
 //! Extension records that travel with their object.
 //!
 //! A file keeps an object's XRECORDs in its extension dictionary, apart from the object. Kept that
-//! way (in [`draftcraft_doc::Foreign`], by handle) a copy of the object would lose them, so reading
+//! way (in [`draftcraft_doc::foreign::Foreign`], by handle) a copy of the object would lose them, so reading
 //! moves those holding plain values into [`draftcraft_doc::Common::xrecords`], and saving puts
 //! them back. Dictionaries, other object types and records that refer to other objects stay where
 //! the file had them. Records named `ACAD…`, `ACDB…` or `DRAFTCRAFT…` stay too: they belong to
 //! features that read them where they are.
+//!
+//! A block definition's records (in its BLOCK_RECORD's extension dictionary) are handled the same
+//! way, in [`draftcraft_doc::Block::xrecords`].
 
 use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::Arc;
 
-use draftcraft_doc::foreign::ForeignObject;
+use draftcraft_doc::foreign::{Foreign, ForeignKey, ForeignObject};
 use draftcraft_doc::{Drawing, Entity, EntityStore, Handle, RawTag, XRecord};
 
 /// The longest record name written or moved (a DXF symbol name).
@@ -51,12 +54,34 @@ fn plain(key: &str, o: &ForeignObject) -> Option<XRecord> {
     (!data.iter().any(|t| refers(t.code))).then(|| XRecord { key: key.to_string(), cloning, tags: data.to_vec() })
 }
 
+/// What an extension dictionary belongs to: an entity, or a block definition by its upper-case
+/// name.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+enum Owner {
+    Entity(Handle),
+    Block(String),
+}
+
+/// A block definition's key in [`draftcraft_doc::foreign::Foreign::records`].
+fn block_key(name: &str) -> ForeignKey {
+    ("BLOCK_RECORD".to_string(), name.to_ascii_uppercase())
+}
+
+/// The extension dictionary kept for an owner.
+fn kept_dict(f: &Foreign, owner: &Owner) -> Option<Handle> {
+    match owner {
+        Owner::Entity(h) => f.entities.get(h),
+        Owner::Block(n) => f.records.get(&block_key(n)),
+    }
+    .and_then(|x| x.xdict)
+}
+
 /// The entity stores of a drawing: model space, layouts and blocks.
 fn stores(d: &Drawing) -> impl Iterator<Item = &EntityStore> {
     std::iter::once(&d.model).chain(d.layouts.iter().map(|l| &l.entities)).chain(d.blocks.values().map(|b| &b.entities))
 }
 
-fn set_records(d: &mut Drawing, mut records: BTreeMap<Handle, Vec<XRecord>>) {
+fn set_records(d: &mut Drawing, all: BTreeMap<Owner, Vec<XRecord>>) {
     fn apply(s: &mut EntityStore, records: &mut BTreeMap<Handle, Vec<XRecord>>) {
         if !s.iter().any(|e| records.contains_key(&e.handle)) {
             return;
@@ -70,6 +95,22 @@ fn set_records(d: &mut Drawing, mut records: BTreeMap<Handle, Vec<XRecord>>) {
             out.push(e);
         }
         *s = out;
+    }
+    let mut records = BTreeMap::new();
+    for (owner, r) in all {
+        match owner {
+            Owner::Entity(h) => {
+                records.insert(h, r);
+            }
+            Owner::Block(n) => {
+                if let Some(b) = d.blocks.values_mut().find(|b| b.name.to_ascii_uppercase() == n) {
+                    Arc::make_mut(b).xrecords.extend(r);
+                }
+            }
+        }
+    }
+    if records.is_empty() {
+        return;
     }
     apply(&mut d.model, &mut records);
     for l in &mut d.layouts {
@@ -94,28 +135,36 @@ fn positions(objects: &[ForeignObject]) -> HashMap<Handle, usize> {
     at
 }
 
-/// After reading: move the plain extension records of entities onto the entities.
+/// After reading: move the plain extension records of entities and block definitions onto them.
 pub(crate) fn lift(d: &mut Drawing) {
-    if d.foreign.entities.values().all(|x| x.xdict.is_none()) {
+    // Blocks first: few have a dictionary.
+    let mut owners: Vec<Owner> = d
+        .blocks
+        .values()
+        .filter(|b| d.foreign.records.get(&block_key(&b.name)).is_some_and(|x| x.xdict.is_some()))
+        .map(|b| Owner::Block(b.name.to_ascii_uppercase()))
+        .collect();
+    if owners.is_empty() && d.foreign.entities.values().all(|x| x.xdict.is_none()) {
         return;
     }
+    owners.extend(stores(d).flat_map(|s| s.iter()).filter(|e| d.foreign.entities.contains_key(&e.handle)).map(|e| Owner::Entity(e.handle)));
     let mut index: BTreeMap<Handle, &ForeignObject> = BTreeMap::new();
     for o in &d.foreign.objects {
         index.entry(o.handle).or_insert(o);
     }
-    // A dictionary that more than one entity names stays where it is: moving its records to one of
+    // A dictionary that more than one owner names stays where it is: moving its records to one of
     // them would take them from the others.
     let mut users: HashMap<Handle, usize> = HashMap::new();
-    for x in d.foreign.entities.values().filter_map(|x| x.xdict) {
+    for x in d.foreign.entities.values().chain(d.foreign.records.values()).filter_map(|x| x.xdict) {
         let n = users.entry(x).or_insert(0);
         *n = n.saturating_add(1);
     }
-    let mut records: BTreeMap<Handle, Vec<XRecord>> = BTreeMap::new();
+    let mut records: BTreeMap<Owner, Vec<XRecord>> = BTreeMap::new();
     let mut gone = BTreeSet::new();
     // Dictionaries that lose entries, with their new groups; `None` for one left empty.
-    let mut dicts: BTreeMap<Handle, (Handle, Option<Vec<RawTag>>)> = BTreeMap::new();
-    for e in stores(d).flat_map(|s| s.iter()) {
-        let Some(x) = d.foreign.entities.get(&e.handle).and_then(|x| x.xdict) else { continue };
+    let mut dicts: BTreeMap<Handle, (Owner, Option<Vec<RawTag>>)> = BTreeMap::new();
+    for owner in owners {
+        let Some(x) = kept_dict(&d.foreign, &owner) else { continue };
         if users.get(&x) != Some(&1) {
             continue;
         }
@@ -132,7 +181,7 @@ pub(crate) fn lift(d: &mut Drawing) {
                 match record {
                     Some((h, r)) => {
                         gone.insert(h);
-                        records.entry(e.handle).or_default().push(r);
+                        records.entry(owner.clone()).or_default().push(r);
                     }
                     None => {
                         entries_left = true;
@@ -144,8 +193,8 @@ pub(crate) fn lift(d: &mut Drawing) {
             }
             kept.push(t.clone());
         }
-        if records.contains_key(&e.handle) {
-            dicts.insert(x, (e.handle, entries_left.then_some(kept)));
+        if records.contains_key(&owner) {
+            dicts.insert(x, (owner, entries_left.then_some(kept)));
         }
     }
     if records.is_empty() {
@@ -153,7 +202,7 @@ pub(crate) fn lift(d: &mut Drawing) {
     }
     let f = Arc::make_mut(&mut d.foreign);
     let at = positions(&f.objects);
-    for (x, (entity, tags)) in dicts {
+    for (x, (owner, tags)) in dicts {
         match tags {
             Some(tags) => {
                 if let Some(o) = at.get(&x).and_then(|&i| f.objects.get_mut(i)) {
@@ -162,10 +211,23 @@ pub(crate) fn lift(d: &mut Drawing) {
             }
             None => {
                 gone.insert(x);
-                if let Some(extra) = f.entities.get_mut(&entity) {
-                    extra.xdict = None;
-                    if extra.is_empty() {
-                        f.entities.remove(&entity);
+                match owner {
+                    Owner::Entity(h) => {
+                        if let Some(extra) = f.entities.get_mut(&h) {
+                            extra.xdict = None;
+                            if extra.is_empty() {
+                                f.entities.remove(&h);
+                            }
+                        }
+                    }
+                    Owner::Block(n) => {
+                        let key = block_key(&n);
+                        if let Some(extra) = f.records.get_mut(&key) {
+                            extra.xdict = None;
+                            if extra.is_empty() {
+                                f.records.remove(&key);
+                            }
+                        }
                     }
                 }
             }
@@ -175,12 +237,16 @@ pub(crate) fn lift(d: &mut Drawing) {
     set_records(d, records);
 }
 
-/// For saving: the drawing with each entity's records back in its extension dictionary.
+/// For saving: the drawing with the records of each entity and block definition back in its
+/// extension dictionary.
 pub(crate) fn lower(d: &Drawing) -> Cow<'_, Drawing> {
-    let with: Vec<(Handle, &Vec<XRecord>)> = stores(d)
+    // An xref's objects and data are its own file's.
+    let blocks = d.blocks.values().filter(|b| !b.xrecords.is_empty() && b.xref_path.is_none());
+    let with: Vec<(Owner, &Vec<XRecord>)> = stores(d)
         .flat_map(|s| s.iter())
         .filter(|e| e.handle.0 != 0 && !e.common.xrecords.is_empty())
-        .map(|e| (e.handle, &e.common.xrecords))
+        .map(|e| (Owner::Entity(e.handle), &e.common.xrecords))
+        .chain(blocks.map(|b| (Owner::Block(b.name.to_ascii_uppercase()), &b.xrecords)))
         .collect();
     if with.is_empty() {
         return Cow::Borrowed(d);
@@ -189,8 +255,8 @@ pub(crate) fn lower(d: &Drawing) -> Cow<'_, Drawing> {
     let mut added: Vec<ForeignObject> = Vec::new();
     // `added` goes in after the loop, so these positions hold throughout.
     let at = positions(&out.foreign.objects);
-    for (entity, records) in with {
-        let old = out.foreign.entities.get(&entity).and_then(|x| x.xdict).and_then(|x| at.get(&x).map(|&i| (x, i)));
+    for (owner, records) in with {
+        let old = kept_dict(&out.foreign, &owner).and_then(|x| at.get(&x).map(|&i| (x, i)));
         let dict = match old {
             Some((x, _)) => x,
             None => out.new_handle(),
@@ -212,14 +278,27 @@ pub(crate) fn lower(d: &Drawing) -> Cow<'_, Drawing> {
             entries.push(tag(3, r.key.clone()));
             entries.push(tag(360, h.hex()));
         }
+        // A block record gets its handle when it is written: this one stands for it.
+        let owned_by = match &owner {
+            Owner::Entity(h) => *h,
+            Owner::Block(_) => out.new_handle(),
+        };
         let f = Arc::make_mut(&mut out.foreign);
         match old.and_then(|(_, i)| f.objects.get_mut(i)) {
             Some(o) => o.tags.extend(entries),
             None => {
-                let mut tags = vec![tag(5, dict.hex()), tag(330, entity.hex()), tag(100, "AcDbDictionary"), tag(280, "1"), tag(281, "1")];
+                let mut tags = vec![tag(5, dict.hex()), tag(330, owned_by.hex()), tag(100, "AcDbDictionary"), tag(280, "1"), tag(281, "1")];
                 tags.extend(entries);
                 added.push(ForeignObject { handle: dict, kind: "DICTIONARY".into(), tags });
-                f.entities.entry(entity).or_default().xdict = Some(dict);
+                let extra = match owner {
+                    Owner::Entity(h) => f.entities.entry(h).or_default(),
+                    Owner::Block(n) => {
+                        let key = block_key(&n);
+                        f.targets.insert(owned_by, key.clone());
+                        f.records.entry(key).or_default()
+                    }
+                };
+                extra.xdict = Some(dict);
             }
         }
     }
@@ -367,6 +446,47 @@ mod tests {
             .iter()
             .find(|o| o.kind == "XRECORD" && o.tags.contains(&tag(330, DICT.hex())) && o.handle != Handle(0x301) && o.handle != Handle(0x302));
         assert!(mv.is_some());
+    }
+
+    #[test]
+    fn a_block_definitions_records_survive_dxf_and_dwg_and_follow_its_name() {
+        use draftcraft_doc::Block;
+        let record =
+            |key: &str, v: &str| XRecord { key: key.into(), cloning: 1, tags: vec![tag(1, v), tag(40, "12.7"), tag(90, "3"), tag(290, "1")] };
+        let mut d = Drawing::new_metric();
+        for (name, v) in [("P-104", "first"), ("Größe 2", "second"), ("PLAIN", "")] {
+            let mut b = Block::new(name);
+            let h = d.new_handle();
+            b.entities.push(Entity::new(h, EntityKind::Line(Line { a: Vec3::ZERO, b: Vec3::new(1.0, 0.0, 0.0) })));
+            if !v.is_empty() {
+                b.xrecords = vec![record("DEV_PART", v), record("DEV_NC1", "kept")];
+            }
+            d.blocks.insert(name.into(), Arc::new(b));
+        }
+        let mut now = d.clone();
+        for file in ["a.dxf", "a.dwg", "b.dxf", "b.dwg"] {
+            now = crate::read(&crate::write(&now, file).unwrap(), file).unwrap();
+            for (name, v) in [("P-104", "first"), ("Größe 2", "second")] {
+                let b = now.blocks.get(name).unwrap_or_else(|| panic!("{file}: {name}"));
+                let got: BTreeMap<&str, &XRecord> = b.xrecords.iter().map(|r| (r.key.as_str(), r)).collect();
+                assert_eq!(got.len(), 2, "{file}: {name}");
+                assert_eq!(got["DEV_PART"].tags[0], tag(1, v), "{file}: {name}");
+                let number = |i: usize| got["DEV_PART"].tags[i].value.trim().parse::<f64>().unwrap();
+                assert_eq!((number(1), number(2), number(3)), (12.7, 3.0, 1.0), "{file}: {name}");
+            }
+            assert!(now.blocks["PLAIN"].xrecords.is_empty(), "{file}");
+            // Renamed, the block keeps its data.
+            if file == "a.dwg" {
+                let mut b = Block::clone(&now.blocks.remove("P-104").unwrap());
+                b.name = "MOVED".into();
+                now.blocks.insert("MOVED".into(), Arc::new(b));
+                now = crate::read(&crate::write(&now, file).unwrap(), file).unwrap();
+                assert_eq!(now.blocks["MOVED"].xrecords.len(), 2);
+                let mut b = Block::clone(&now.blocks.remove("MOVED").unwrap());
+                b.name = "P-104".into();
+                now.blocks.insert("P-104".into(), Arc::new(b));
+            }
+        }
     }
 
     #[test]

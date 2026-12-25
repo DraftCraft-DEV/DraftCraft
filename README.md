@@ -130,7 +130,7 @@ and the ribbon gets the Solid and Visualize tabs.
 | Moving in 3D | 3DMOVE, 3DROTATE, 3DSCALE, MIRROR3D, 3DARRAY, 3DALIGN, LINE and other commands with z coordinates, 3D object snaps |
 | Views | ViewCube, 3DORBIT, VPOINT, Wireframe, Hidden, X-ray, Shades of Gray, Realistic, Conceptual and Shaded with edges |
 | Inquiry | MASSPROP (volume, centroid, moments of inertia) |
-| Files | 3DSOLID in DWG and DXF, read and written (AutoCAD's solids open too), STEP import and export, NC1 steel plates (NC1, NC1OUT) |
+| Files | 3DSOLID in DWG and DXF, read and written (AutoCAD's solids open too), STEP import and export, NC1 steel parts (NC1IN, NC1OUT; [parts](docs/parts.md)) |
 
 ```text
 box 0,0,0 100,60 10             a plate
