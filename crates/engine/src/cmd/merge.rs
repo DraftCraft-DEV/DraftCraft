@@ -7,7 +7,7 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
-use draftcraft_doc::Drawing;
+use draftcraft_doc::{Block, Drawing, parts};
 
 /// Add the entries of `theirs` whose names `ours` lacks (compared without letter case; a name that
 /// exists keeps `ours`' definition). Returns how many were added.
@@ -26,8 +26,32 @@ pub(crate) fn merge_named<T: Clone>(ours: &mut Vec<T>, theirs: &[T], name: fn(&T
 /// Which blocks of `src` to copy into `d`, and under which name: a new name keeps its own, a
 /// generated (anonymous `*…`) block whose name is taken gets a fresh generated name, and a named
 /// block `d` already has (or `defining`, the block being defined from `src`) keeps `d`'s
-/// definition (not copied).
+/// definition (not copied). A part whose name a different block has comes in beside it as
+/// `P-104 (2)`: two shops' P-104 are two parts, and cutting one for the other is scrap.
 pub(crate) fn block_renames(d: &Drawing, src: &Drawing, defining: Option<&str>) -> BTreeMap<String, String> {
+    renames(d, src, defining, true)
+}
+
+/// [`block_renames`] for objects copied from `d` itself: a part that has changed since then is
+/// still `d`'s part.
+pub(crate) fn own_block_renames(d: &Drawing, src: &Drawing) -> BTreeMap<String, String> {
+    renames(d, src, None, false)
+}
+
+/// The name for the part `b` of another drawing, whose own name is taken: that of the same part in
+/// `d`, else the next free numbered one. `None` when `d`'s block of its name is the same part.
+fn part_name(d: &Drawing, b: &Block, taken: &BTreeSet<String>, defining: Option<&str>) -> Option<String> {
+    let same = |n: &str| !defining.is_some_and(|x| x.eq_ignore_ascii_case(n)) && d.block(n).is_some_and(|mine| parts::same_part(mine, b));
+    if same(&b.name) {
+        return None;
+    }
+    let is_taken = |n: &str| taken.contains(&n.to_ascii_uppercase());
+    let numbered = (2..=1_000_000u32).map(|i| format!("{} ({i})", b.name)).take_while(|n| is_taken(n));
+    let there = numbered.filter(|n| same(n)).find_map(|n| d.block(&n).map(|m| m.name.clone()));
+    there.or_else(|| Some(parts::block_name(&b.name, is_taken)))
+}
+
+fn renames(d: &Drawing, src: &Drawing, defining: Option<&str>, new_parts: bool) -> BTreeMap<String, String> {
     let mut out = BTreeMap::new();
     let mut taken: BTreeSet<String> = d.blocks.keys().map(|k| k.to_ascii_uppercase()).collect();
     taken.extend(defining.map(str::to_ascii_uppercase));
@@ -50,6 +74,9 @@ pub(crate) fn block_renames(d: &Drawing, src: &Drawing, defining: Option<&str>) 
                 }
                 None => continue,
             }
+        } else if new_parts && parts::is_part(b) {
+            let Some(n) = part_name(d, b, &taken, defining) else { continue };
+            n
         } else {
             continue;
         };
@@ -63,7 +90,7 @@ pub(crate) fn block_renames(d: &Drawing, src: &Drawing, defining: Option<&str>) 
 mod tests {
     use std::sync::Arc;
 
-    use draftcraft_doc::{Block, Layer};
+    use draftcraft_doc::Layer;
 
     use super::*;
 

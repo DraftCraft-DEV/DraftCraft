@@ -326,6 +326,7 @@ fn commit_block(nd: &mut Drawing, r: &RefEdit) -> Result<usize> {
     let key = nd.blocks.keys().find(|k| k.eq_ignore_ascii_case(&r.block)).cloned().unwrap_or_else(|| r.block.clone());
     let mut nb = (*blk).clone();
     nb.entities = store;
+    draftcraft_doc::parts::mark_reshaped(&blk, &mut nb);
     nd.blocks.insert(key, Arc::new(nb));
     for h in moved {
         nd.remove_entity(h);

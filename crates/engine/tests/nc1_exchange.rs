@@ -54,24 +54,13 @@ fn an_nc1_file_imports_at_the_drawings_units() {
     let r = inch.execute("import", &json!({ "data": base64_encode(text.as_bytes()), "name": "p1.nc1" })).unwrap();
     assert!(r["imported"].as_u64().unwrap() >= 1, "{r}");
     let d = inch.doc().unwrap();
-    let solids: Vec<f64> = d
-        .model
-        .iter()
-        .filter_map(|e| match &e.kind {
-            EntityKind::Solid3d(so) => Some(so.volume),
-            _ => None,
-        })
-        .collect();
-    if cfg!(feature = "solids") {
-        // The solid's volume in cubic inches: (200 × 100 × 12 − π 10² × 12) mm³.
-        let mm3 = 200.0 * 100.0 * 12.0 - std::f64::consts::PI * 100.0 * 12.0;
-        let in3 = mm3 / 25.4f64.powi(3);
-        assert_eq!(solids.len(), 1);
-        assert!((solids[0] - in3).abs() < in3 * 1e-6, "{solids:?} vs {in3}");
-    } else {
-        let e = d.extents(&draftcraft_engine::doc::Space::Model);
-        assert!((e.max.x - e.min.x - 200.0 / 25.4).abs() < 1e-6, "{e:?}");
-    }
+    let e = d.extents(&draftcraft_engine::doc::Space::Model);
+    assert!((e.max.x - e.min.x - 200.0 / 25.4).abs() < 1e-6, "{e:?}");
+    // It comes in as a part, sized in three dimensions.
+    let (e, b) = draftcraft_engine::doc::parts::single_part(d).unwrap();
+    let EntityKind::Insert(i) = &e.kind else { panic!("a reference") };
+    assert_eq!(b.units, 4);
+    assert!([i.scale.x, i.scale.y, i.scale.z].iter().all(|k| (k - 1.0 / 25.4).abs() < 1e-12), "{:?}", i.scale);
 }
 
 /// An arc of more than a half turn (a 270° rounded end) is written in two halves: a reader takes

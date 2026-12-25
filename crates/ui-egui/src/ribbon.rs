@@ -534,6 +534,10 @@ const TABS: &[RibbonTab] = &[
                 ],
             },
             RibbonPanel {
+                title: "Part",
+                cols: &[Large(b(Icon::MakePart, "makepart", "Make Part")), Large(b(Icon::PartData, "partdata", "Part Data"))],
+            },
+            RibbonPanel {
                 title: "Import",
                 cols: &[
                     Large(b(Icon::Import, "import", "Import")),
@@ -543,7 +547,11 @@ const TABS: &[RibbonTab] = &[
                         b(Icon::Pdf, "pdfattach", "PDF Underlay"),
                         b(Icon::List, "ulayers", "Underlay Layers"),
                     ]),
-                    Small(&[b(Icon::AcisIn, "acisin", "ACIS File"), b(Icon::SmbIn, "smbin", "Solid Body File")]),
+                    Small(&[
+                        b(Icon::AcisIn, "acisin", "ACIS File"),
+                        b(Icon::SmbIn, "smbin", "Solid Body File"),
+                        b(Icon::Nc1In, "nc1in", "NC1 Parts"),
+                    ]),
                 ],
             },
             RibbonPanel { title: "Point Cloud", cols: &[Large(b(Icon::PointCloud, "pointcloudattach", "Attach"))] },
@@ -796,9 +804,13 @@ const TABS: &[RibbonTab] = &[
                     Small(&[
                         b(Icon::Export, "export", "Export"),
                         b(Icon::Publish, "publish", "Batch Plot"),
-                        b(Icon::Nc1Plate, "nc1out", "NC1 Plate"),
+                        b(Icon::Nc1Plate, "nc1out", "Export NC1"),
                     ]),
-                    Small(&[b(Icon::AcisOut, "acisout", "Export ACIS"), b(Icon::SmbOut, "smbout", "Export Solid Bodies")]),
+                    Small(&[
+                        b(Icon::AcisOut, "acisout", "Export ACIS"),
+                        b(Icon::SmbOut, "smbout", "Export Solid Bodies"),
+                        b(Icon::Export, "exportplain", "Export Plain Geometry"),
+                    ]),
                 ],
             },
         ],

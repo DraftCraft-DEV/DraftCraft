@@ -1726,11 +1726,50 @@ menu	View	عرض
 	Select cross sections in lofting order or	حدد المقاطع العرضية بترتيب الرفع أو
 	No solid face or closed area there.	لا يوجد وجه صلب أو منطقة مغلقة هناك.
 	Look at it from the side to set the height with a click, or type the height.	انظر إليه من الجانب لتحديد الارتفاع بالنقر، أو اكتب الارتفاع.
-	Export NC1 Plate (DSTV)...	تصدير لوح NC1 (DSTV)...
-	NC1 Plate	لوح NC1
 	DSTV steel part (NC1)	قطعة فولاذية DSTV (NC1)
 	DSTV steel parts (NC1, NC)	قطع فولاذية DSTV (NC1, NC)
 	Enter NC1 file name	أدخل اسم ملف NC1
+	Export NC1 (DSTV)...	تصدير NC1 (DSTV)...
+	Export NC1	تصدير NC1
+	Import NC1 Parts...	استيراد قطع NC1...
+	NC1 Parts...	قطع NC1...
+	NC1 Parts	قطع NC1
+	Export Plain Geometry...	تصدير هندسة بسيطة...
+	Export Plain Geometry	تصدير هندسة بسيطة
+	Part	قطعة
+	Make Part...	إنشاء قطعة...
+	Make Part	إنشاء قطعة
+	Part Data...	بيانات القطعة...
+	Part Data	بيانات القطعة
+	Mark	العلامة
+	Quantity	الكمية
+	Material	المادة
+	Grade	الرتبة
+	Grain angle	زاوية اتجاه الألياف
+	May rotate	يسمح بالتدوير
+	May mirror	يسمح بالعكس
+	Priority	الأولوية
+	Order	الطلب
+	Drawing	الرسم
+	Phase	المرحلة
+	Revision	المراجعة
+	Profile	المقطع
+	Profile code	رمز المقطع
+	Enter part mark	أدخل علامة القطعة
+	Are these objects that part's new shape?	هل هذه الكائنات هي الشكل الجديد لتلك القطعة؟
+	Enter material	أدخل المادة
+	Enter grade	أدخل الرتبة
+	Specify thickness	حدد السماكة
+	Enter quantity	أدخل الكمية
+	Enter new value	أدخل القيمة الجديدة
+	Enter an option to change	أدخل الخيار المراد تغييره
+	May nesting do that?	هل يسمح بذلك عند التعشيش؟
+	Give the part these objects as its new shape, or make a new part	اجعل هذه الكائنات الشكل الجديد للقطعة، أو أنشئ قطعة جديدة
+	Select parts to write	حدد القطع المراد كتابتها
+	Enter the folder for the NC1 files	أدخل مجلد ملفات NC1
+	There are files of that name already. Replace them?	توجد ملفات بهذا الاسم بالفعل. هل تريد استبدالها؟
+	Enter the name of an NC1 file, or of a folder of them	أدخل اسم ملف NC1 أو مجلد يحتوي على ملفات NC1
+	Specify the lower left corner	حدد الزاوية السفلية اليسرى
 	Specify plate thickness	حدد سماكة اللوح
 	Select the plate outline <largest closed polyline>	حدد محيط اللوح <أكبر خط متعدد مغلق>
 	Apply to Selected Dimensions	تطبيق على الأبعاد المحددة

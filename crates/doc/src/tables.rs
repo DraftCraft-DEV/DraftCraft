@@ -730,6 +730,11 @@ pub struct Block {
     /// The parameters of an associative array when this is an array block.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub array: Option<crate::ArrayParams>,
+    /// The XRECORDs of the definition's extension dictionary (its BLOCK_RECORD's) that hold plain
+    /// values, as [`crate::Common::xrecords`] are an object's: a copy of the definition, in this
+    /// drawing or another, carries them.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub xrecords: Vec<crate::XRecord>,
 }
 
 /// The load state of an external reference.
@@ -777,6 +782,7 @@ impl Block {
             units: 0,
             scale_uniformly: false,
             array: None,
+            xrecords: Vec::new(),
         }
     }
 }

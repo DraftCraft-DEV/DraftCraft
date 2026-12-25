@@ -16,6 +16,7 @@ mod gdt;
 mod header;
 pub mod library;
 mod names;
+pub mod parts;
 mod plotstyle;
 mod plotter;
 mod raster;

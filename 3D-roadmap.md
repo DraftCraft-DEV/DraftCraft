@@ -45,7 +45,8 @@ every 3D pull request**: add the PR to the log, move finished items out of "Left
   a moved AutoCAD solid keeps AutoCAD's own geometry (only its transform changes).
 - STEP: OPEN, IMPORT and export with assemblies, colours and units; spline edges on spline faces traced;
   solids whose edges miss their corners by a few microns healed instead of refused.
-- DSTV NC1 steel parts: open and insert as solids; plates with many holes built in one pass.
+- DSTV NC1 steel parts: rolled profiles open and import as parts that hold their solid (`docs/parts.md`);
+  plates open flat, on the cutting layers.
 
 ## Log of 3D pull requests
 
@@ -94,6 +95,7 @@ every 3D pull request**: add the PR to the log, move finished items out of "Left
 | next | 3D interface plan, step 34: the move, rotate and scale gizmos in the 3D view (C, in part; `canvas/view3d/gizmo.rs`, DEFAULTGIZMO and `defaultgizmo.*`): on the selection at the Command prompt, lined up with the UCS; axis, plane and view-plane moves, rings, uniform scale, by drag or click-move-click, running 3DMOVE, 3DROTATE and 3DSCALE. The Solid tab's Modify and Selection panels (3D tools in 2D Drafting); ribbon toggles lit when on; View ▸ ViewCube and UCS Icon get On and Off items (the "On" item toggled the cube off) |
 | next | solidcore body files: SMBIN and SMBOUT, and OPEN, IMPORT, EXPORT and Save As of `.smb`, exact, one body a file, in millimetres (`crates/io/src/smb_file.rs`) |
 | 3.5.0 | Units: solids inserted, attached, pasted or imported (DWG, DXF, STEP, ACIS, NC1) from a drawing or file of another unit keep their true size; one table of all 24 insertion units (`dimunits::insunits_mm`); kernel accuracy measured in seven units (`crates/solid/tests/units.rs`): exact from microns to metres, kilometre drawings refused by the fixed tolerance |
+| next | NC1 parts as blocks (`doc::parts`): a rolled profile keeps its solid inside a millimetre block and its reference scales it, so it keeps its size in any drawing; EXPLODE keeps a reference's Z scale and height; plates open flat instead of as solids |
 | next | ACIS files: ACISIN and ACISOUT, and OPEN, IMPORT and EXPORT of `.sat` and `.sab`, through the ACIS translator (several bodies a file, the header's unit) |
 | 3.3.0 | SWEEP along a path with sharp corners (`sweep3::mitered`): the path is cut at each corner and the pieces joined, each cut on the corner's miter plane; a straight run is an extrusion past its corners (a disc makes a cylinder, the miter an ellipse), a curved run is swept corner to corner (whole circles of the profile halved, so its faces have no seam) with a straight lead past each corner; turns over 175° refused. Every piece reads back from SAT and SAB. Was: solidcore status 1001 at every corner |
 | 3.3.0 | ACIS spheres with several holes: the writer chains a face's loops end to start once its seams are out, whatever their order (a seam running between two holes was kept); the reader checks every solid with a sphere encloses a volume and tries the sphere's poles and seam elsewhere where it doesn't (`turned_sphere`): a ball cut by two planes at an angle was read inside out or not at all |

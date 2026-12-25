@@ -403,7 +403,7 @@ impl Plate {
                 Severity::Dropped,
                 "Punch marks left out",
                 format!("{marks} mark(s)"),
-                "BO lines with a diameter of 0 mark a point (a centre punch); they are not drawn or written back.",
+                "BO lines with a diameter of 0 mark a point (a centre punch), not a hole; a 3D solid does not carry them.",
                 "nc1.hole-mark",
             ));
         }
@@ -436,8 +436,8 @@ impl Plate {
         }
         for b in &part.other {
             let what = match b.code.as_str() {
-                "SI" => "Markings (SI) are kept in the drawing's read notes, not drawn on the plate.",
-                "PU" | "KO" | "KA" => "Marking and scribing blocks are kept in the drawing's read notes, not drawn on the plate.",
+                "SI" | "PU" | "KO" => "A 3D solid does not carry markings; they stay in the file the part keeps.",
+                "KA" => "The bending block is kept in the drawing's read notes, not drawn on the plate.",
                 _ => "This block is kept in the drawing's read notes, as the file wrote it.",
             };
             losses.push(loss(Severity::Info, "Parts of the file kept as text", b.code.clone(), what, "nc1.kept-block"));
@@ -515,6 +515,49 @@ fn loop_of(points: &[Nc1Point]) -> Contour {
     }
     while out.len() > 1 && out.first().zip(out.last()).is_some_and(|(a, b)| a.p.dist(b.p) <= JOIN) {
         out.pop();
+    }
+    half_circles(&mut out, true);
+    out
+}
+
+/// Makes each arc whose chord is its diameter, to within what the files round (0.01 mm), the half
+/// circle it was before the rounding. Near a half circle a rounded radius moves the centre by far
+/// more than itself: a slot end 23.81 mm wide with its radius given as 11.91 would come out 0.34 mm
+/// too shallow.
+pub(crate) fn half_circles(c: &mut [Corner], closed: bool) {
+    let n = c.len();
+    for i in 0..if closed { n } else { n.saturating_sub(1) } {
+        let Some(next) = c.get((i + 1) % n).map(|k| k.p) else { break };
+        let Some(k) = c.get_mut(i) else { break };
+        let chord = k.p.dist(next);
+        if k.r.abs() > 1e-9 && chord >= JOIN && (2.0 * k.r.abs() - chord).abs() <= ARC_SLACK + 1e-9 {
+            k.r = k.r.signum() * chord / 2.0;
+        }
+    }
+}
+
+/// The corners with each arc of more than 120 degrees cut in two at its middle, so that rounding
+/// its corners and its radius to the files' 0.01 mm moves it no more than about as much, in whatever
+/// program reads the file (see [`half_circles`]).
+pub fn narrow_arcs(c: &[Corner], closed: bool) -> Contour {
+    let n = c.len();
+    let mut out = Vec::with_capacity(n);
+    for (i, k) in c.iter().enumerate() {
+        out.push(*k);
+        let Some(next) = c.get((i + 1) % n).filter(|_| closed || i + 1 < n) else { continue };
+        if arc_center(k.p, next.p, k.r).is_none() {
+            continue;
+        }
+        let chord = k.p.dist(next.p);
+        let r = k.r.abs().max(chord / 2.0);
+        // The chord of 120 degrees is the radius times the root of 3.
+        if chord <= r * 1.733 {
+            continue;
+        }
+        // The arc lies to the right of its chord when it runs counter-clockwise.
+        let rise = (r - (r * r - chord * chord / 4.0).max(0.0).sqrt()) * k.r.signum() / chord;
+        let p = P { x: (k.p.x + next.p.x) / 2.0 + (next.p.y - k.p.y) * rise, y: (k.p.y + next.p.y) / 2.0 - (next.p.x - k.p.x) * rise };
+        out.push(Corner { p, r: k.r });
     }
     out
 }

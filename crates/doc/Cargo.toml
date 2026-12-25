@@ -11,6 +11,8 @@ workspace = true
 [dependencies]
 draftcraft-geom = { workspace = true }
 draftcraft-color = { workspace = true }
+draftcraft-dstv = { workspace = true }
+draftcraft-part = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }

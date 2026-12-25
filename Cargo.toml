@@ -15,6 +15,7 @@ repository = "https://github.com/DraftCraft-DEV/DraftCraft"
 draftcraft-geom = { path = "crates/geom" }
 draftcraft-dxf = { path = "crates/dxf" }
 draftcraft-dstv = { path = "crates/dstv" }
+draftcraft-part = { path = "crates/part" }
 draftcraft-dwg = { path = "crates/dwg" }
 draftcraft-color = { path = "crates/color" }
 draftcraft-doc = { path = "crates/doc" }

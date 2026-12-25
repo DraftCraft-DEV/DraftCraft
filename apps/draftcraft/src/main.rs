@@ -221,6 +221,11 @@ fn services() -> Services {
                 .pick_file()
                 .map(|p| p.to_string_lossy().to_string())
         })),
+        pick_files: Some(Box::new(|label, exts| {
+            let files = rfd::FileDialog::new().add_filter(label, exts).pick_files()?;
+            Some(files.iter().map(|p| p.display().to_string()).collect())
+        })),
+        pick_folder: Some(Box::new(|| rfd::FileDialog::new().pick_folder().map(|p| p.display().to_string()))),
         no_file_system: false,
         // The desktop reads installed and embedded fonts; nothing is downloaded.
         fetch: None,

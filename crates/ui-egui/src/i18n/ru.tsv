@@ -1673,11 +1673,50 @@
 	Select cross sections in lofting order or	Выберите сечения в порядке лофтинга или
 	No solid face or closed area there.	Здесь нет грани тела или замкнутой области.
 	Look at it from the side to set the height with a click, or type the height.	Посмотрите сбоку, чтобы задать высоту щелчком, или введите высоту.
-	Export NC1 Plate (DSTV)...	Экспорт пластины NC1 (DSTV)...
-	NC1 Plate	Пластина NC1
 	DSTV steel part (NC1)	Стальная деталь DSTV (NC1)
 	DSTV steel parts (NC1, NC)	Стальные детали DSTV (NC1, NC)
 	Enter NC1 file name	Введите имя файла NC1
+	Export NC1 (DSTV)...	Экспорт NC1 (DSTV)...
+	Export NC1	Экспорт NC1
+	Import NC1 Parts...	Импорт деталей NC1...
+	NC1 Parts...	Детали NC1...
+	NC1 Parts	Детали NC1
+	Export Plain Geometry...	Экспорт простой геометрии...
+	Export Plain Geometry	Экспорт простой геометрии
+	Part	Деталь
+	Make Part...	Создать деталь...
+	Make Part	Создать деталь
+	Part Data...	Данные детали...
+	Part Data	Данные детали
+	Mark	Марка
+	Quantity	Количество
+	Material	Материал
+	Grade	Марка материала
+	Grain angle	Угол направления проката
+	May rotate	Можно поворачивать
+	May mirror	Можно отражать
+	Priority	Приоритет
+	Order	Заказ
+	Drawing	Чертёж
+	Phase	Фаза
+	Revision	Ревизия
+	Profile	Профиль
+	Profile code	Код профиля
+	Enter part mark	Введите марку детали
+	Are these objects that part's new shape?	Эти объекты — новая форма этой детали?
+	Enter material	Введите материал
+	Enter grade	Введите марку материала
+	Specify thickness	Укажите толщину
+	Enter quantity	Введите количество
+	Enter new value	Введите новое значение
+	Enter an option to change	Введите изменяемый параметр
+	May nesting do that?	Разрешить это при раскрое?
+	Give the part these objects as its new shape, or make a new part	Сделать эти объекты новой формой детали или создать новую деталь
+	Select parts to write	Выберите записываемые детали
+	Enter the folder for the NC1 files	Введите папку для файлов NC1
+	There are files of that name already. Replace them?	Файлы с такими именами уже есть. Заменить их?
+	Enter the name of an NC1 file, or of a folder of them	Введите имя файла NC1 или папки с такими файлами
+	Specify the lower left corner	Укажите левый нижний угол
 	Specify plate thickness	Укажите толщину пластины
 	Select the plate outline <largest closed polyline>	Выберите контур пластины <наибольшая замкнутая полилиния>
 	Apply to Selected Dimensions	Применить к выбранным размерам

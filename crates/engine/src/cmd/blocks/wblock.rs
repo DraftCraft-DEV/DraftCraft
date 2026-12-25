@@ -111,6 +111,11 @@ fn write(s: &Session, cmd: &str, path: &str, what: Source) -> Result<(usize, usi
         Source::Whole => src.clone(),
         Source::Block(name, base) => {
             let b = src.block(name).ok_or_else(|| bad(cmd, format!("no block `{name}`")))?;
+            // A part stays a part: the file holds one copy of it.
+            if draftcraft_doc::parts::is_part(b) {
+                let at = (b.base.xy() - base.unwrap_or(b.base.xy())) * src.insertion_factor(b.units);
+                return write_drawing(cmd, path, &with_objects(src, std::iter::once(draftcraft_doc::parts::part_reference(src, b, at.to3(0.0), 1))));
+            }
             let m = Mat3::translate(-base.unwrap_or(b.base.xy()));
             with_objects(src, b.entities.iter().map(|e| moved(e, &m)))
         }
@@ -119,12 +124,16 @@ fn write(s: &Session, cmd: &str, path: &str, what: Source) -> Result<(usize, usi
             with_objects(src, hs.iter().filter_map(|h| src.entity(*h)).map(|e| moved(e, &m)))
         }
     };
+    write_drawing(cmd, path, &d)
+}
+
+fn write_drawing(cmd: &str, path: &str, d: &Drawing) -> Result<(usize, usize, BTreeMap<String, usize>)> {
     let hooks = super::super::file::io().ok_or_else(|| bad(cmd, "file formats are not available in this build"))?;
-    let bytes = (hooks.write)(&d, path).map_err(|e| bad(cmd, e))?;
+    let bytes = (hooks.write)(d, path).map_err(|e| bad(cmd, e))?;
     // Through a temporary file, as SAVE writes, so a failed write keeps the file it replaces.
     #[cfg(not(target_arch = "wasm32"))]
     crate::atomic_write::write_atomic_making_folders(std::path::Path::new(path), &bytes).map_err(|e| bad(cmd, format!("{path}: {e}")))?;
-    let lost = if drops_unknown(path) { not_saved(&d) } else { BTreeMap::new() };
+    let lost = if drops_unknown(path) { not_saved(d) } else { BTreeMap::new() };
     Ok((d.model.len(), bytes.len(), lost))
 }
 

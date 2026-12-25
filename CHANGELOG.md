@@ -12,7 +12,24 @@ How to write it (see AGENTS.md):
 ## Unreleased
 
 ### New
+- Parts: MAKEPART (Insert ▸ Part) makes a part of drawn objects, with a mark, material, grade, thickness and quantity. A part is a block, so every copy follows when it changes, and it stays a part in DWG and DXF files.
+- Explode a part, edit it, and MAKEPART gives the part its new shape, wherever the exploded copy lies and however it is turned or mirrored, or makes a new part of it under another mark.
+- PARTDATA, and a new Part section in the Properties palette, show and change the data of one part or many at once: mark, material, grade, thickness, grain, whether nesting may rotate or mirror it, priority, order, drawing, phase, revision, profile and quantity.
+- NC1IN (Insert ▸ Import ▸ NC1 Parts) brings in many NC1 files at once, laid out in a grid, and lists the ones it couldn't read.
+- NC1OUT writes an NC1 file for each part you choose, or for all of them, with the quantities of their copies added up. An unchanged part is written exactly as the file it came from; an edited plate is written from its geometry.
+- Export Plain Geometry (File menu, or EXPORT with `plain`) writes a DXF or DWG with every block exploded and no part data, for a machine or a customer.
 - Solid body files (.smb), the exact form of the solidcore kernel that DraftCraft and SolidCraft build on, open and import as 3D solids, and SMBOUT (File › Export Solid Bodies, or the Output tab) writes the selected solids, or all of them, one file for each. Nothing is approximated, and a part keeps its true size whatever the drawing's unit.
+
+### Improved
+- NC1 files open and import as parts, with each kind of path on its own layer: CUT-EXTERNAL, CUT-INTERNAL, ETCH, PUNCH and TEXT. Scribed lines, punch marks and marking texts are now drawn. Plates open flat, ready to edit; beams, channels, angles and tubes keep their 3D solid.
+- An NC1 part can be edited and saved as NC1 again; before, only an unedited one could.
+- When two drawings have different parts of the same name, pasting, importing or inserting numbers the second one instead of using the first one's shape.
+- PURGE says when a block it removes was a part.
+- ACISOUT also writes the 3D solids inside blocks, each where the block is placed.
+
+### Fixed
+- EXPLODE keeps the height a block reference is placed at, and its Z scale: the objects no longer drop to height 0, and a 3D solid keeps its proportions.
+- NC1: the round ends of slots, and round plates and openings made of two arcs, are true half circles. When the file had rounded their radius up they came out too shallow, by up to 0.9 mm.
 
 ## 3.5.0
 

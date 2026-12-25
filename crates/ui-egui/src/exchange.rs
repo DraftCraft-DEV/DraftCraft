@@ -97,7 +97,59 @@ pub fn route(app: &mut CadApp, id: &str) -> Result<Value, String> {
                 None => Ok(Value::Null),
             }
         }
-        // NC1OUT: the file first, then the thickness and the outline at the command line.
+        // NC1IN: the files, laid out from 0,0.
+        "nc1in" => {
+            let Some(pick) = app.services.pick_files.as_ref() else {
+                app.start("nc1in");
+                return Ok(Value::Null);
+            };
+            match pick(crate::i18n::t("DSTV steel parts (NC1, NC)"), &["nc1", "nc"]) {
+                Some(paths) => app.run("nc1in", json!({ "paths": paths })),
+                None => Ok(Value::Null),
+            }
+        }
+        "exportplain" => {
+            let Some(pick) = app.services.pick_save.as_ref() else { return no_picker(app, "EXPORTPLAIN", r#"exportplain {"path": "plain.dxf"}"#) };
+            match pick(&format!("{stem}.dxf")) {
+                Some(path) => app.run("exportplain", json!({ "path": path })),
+                None => Ok(Value::Null),
+            }
+        }
+        // NC1OUT of the selected parts: the file of one, the folder for several.
+        "nc1out" if !selected_parts(app).is_empty() => {
+            let (handles, marks): (Vec<String>, Vec<String>) = selected_parts(app).into_iter().unzip();
+            let mut names = marks.clone();
+            names.sort_unstable();
+            names.dedup();
+            // The file dialog has asked about a file that is there; a folder's files are asked about
+            // at the command line.
+            if let ([mark], Some(pick)) = (names.as_slice(), app.services.pick_save.as_ref()) {
+                let name = draftcraft_engine::doc::parts::file_name(mark, |_| false);
+                return match pick(&format!("{name}.nc1")) {
+                    Some(path) => app.run("nc1out", json!({ "handles": handles, "path": path, "overwrite": true })),
+                    None => Ok(Value::Null),
+                };
+            }
+            let folder = match app.services.pick_folder.as_ref() {
+                Some(pick) if names.len() > 1 => match pick() {
+                    Some(f) => Some(f),
+                    None => return Ok(Value::Null),
+                },
+                _ => None,
+            };
+            app.start("nc1out");
+            if let Some(f) = folder {
+                let _ = app.session.input(draftcraft_engine::Input::Text(f));
+            }
+            Ok(Value::Null)
+        }
+        // With parts in the drawing and none selected, the command line asks which.
+        "nc1out" if has_parts(app) => {
+            app.start("nc1out");
+            Ok(Value::Null)
+        }
+        // NC1OUT of a plate that is only drawn: the file first, then the thickness and the outline
+        // at the command line.
         "nc1out" => {
             let Some(pick) = app.services.pick_save.as_ref() else {
                 app.start("nc1out");
@@ -127,6 +179,22 @@ pub fn route(app: &mut CadApp, id: &str) -> Result<Value, String> {
             }
         }
     }
+}
+
+/// The selected parts: each copy's handle and its block.
+fn selected_parts(app: &CadApp) -> Vec<(String, String)> {
+    let Ok(st) = app.session.state() else { return Vec::new() };
+    let part = |h: &draftcraft_engine::doc::Handle| {
+        let e = st.doc.entity(*h)?;
+        Some((h.hex(), draftcraft_engine::doc::parts::part_block(&st.doc, e)?.name.clone()))
+    };
+    st.selection.iter().filter_map(part).collect()
+}
+
+/// Whether the current space has parts.
+fn has_parts(app: &CadApp) -> bool {
+    let Ok(d) = app.session.doc() else { return false };
+    d.space(&app.session.space()).is_some_and(|st| st.iter().any(|e| draftcraft_engine::doc::parts::part_block(d, e).is_some()))
 }
 
 /// The one PDF underlay selected, if that is the selection: PDFIMPORT from the ribbon imports it.

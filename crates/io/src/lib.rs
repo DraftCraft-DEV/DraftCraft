@@ -166,7 +166,7 @@ pub fn read(bytes: &[u8], name: impl AsRef<Path>) -> Result<Drawing> {
     }
     // DSTV NC files (steel parts): a `.nc1`, or a `.nc` that starts with an `ST` block.
     if nc1::is_nc1(&name.to_string_lossy(), bytes) {
-        return nc1::read(bytes);
+        return nc1::read(bytes, &name.to_string_lossy());
     }
     match (Format::from_path(name), ext(name).as_str()) {
         (Some(Format::Svg | Format::Svgz), _) => svg_read::read(bytes),

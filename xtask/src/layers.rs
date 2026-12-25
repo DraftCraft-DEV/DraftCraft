@@ -36,6 +36,7 @@ pub const TABLE: &[(&str, Class)] = &[
     ("geom", Class::Layer(0)),
     ("dxf", Class::Standalone),
     ("dstv", Class::Standalone),
+    ("part", Class::Standalone),
     ("dwg", Class::Standalone),
     ("color", Class::Layer(0)),
     // 3D solids: the facade over solidcore, the B-rep kernel (docs/solids.md), the only crate that may

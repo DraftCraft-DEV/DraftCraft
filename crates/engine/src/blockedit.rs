@@ -171,6 +171,13 @@ impl BlockEdit {
         b.base.x = self.base.x;
         b.base.y = self.base.y;
         b.entities = entities;
+        if let Some(t) = template {
+            draftcraft_doc::parts::mark_reshaped(t, &mut b);
+        }
+        // A copy of a part is another part: it is named after its block.
+        if !name.eq_ignore_ascii_case(&self.name) {
+            crate::cmd::parts::rename_copy(&mut b);
+        }
         d.blocks.insert(key, Arc::new(b));
         Ok(d)
     }

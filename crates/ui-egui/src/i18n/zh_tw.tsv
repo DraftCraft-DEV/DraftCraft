@@ -1887,11 +1887,50 @@ menu	CAD Standards	CAD 標準
 	Select cross sections in lofting order or	依放樣順序選取橫斷面或
 	No solid face or closed area there.	該處沒有實體面或封閉區域。
 	Look at it from the side to set the height with a click, or type the height.	請從側面觀察，以點擊指定高度，或直接輸入高度。
-	Export NC1 Plate (DSTV)...	輸出 NC1 板 (DSTV)...
-	NC1 Plate	NC1 板
 	DSTV steel part (NC1)	DSTV 鋼構件 (NC1)
 	DSTV steel parts (NC1, NC)	DSTV 鋼構件 (NC1, NC)
 	Enter NC1 file name	輸入 NC1 檔案名稱
+	Export NC1 (DSTV)...	匯出 NC1 (DSTV)...
+	Export NC1	匯出 NC1
+	Import NC1 Parts...	匯入 NC1 零件...
+	NC1 Parts...	NC1 零件...
+	NC1 Parts	NC1 零件
+	Export Plain Geometry...	匯出純幾何圖形...
+	Export Plain Geometry	匯出純幾何圖形
+	Part	零件
+	Make Part...	建立零件...
+	Make Part	建立零件
+	Part Data...	零件資料...
+	Part Data	零件資料
+	Mark	零件編號
+	Quantity	數量
+	Material	材料
+	Grade	材質等級
+	Grain angle	紋理角度
+	May rotate	允許旋轉
+	May mirror	允許鏡射
+	Priority	優先順序
+	Order	訂單
+	Drawing	圖面
+	Phase	階段
+	Revision	修訂
+	Profile	型材
+	Profile code	型材代碼
+	Enter part mark	輸入零件編號
+	Are these objects that part's new shape?	這些物件是該零件的新形狀嗎？
+	Enter material	輸入材料
+	Enter grade	輸入材質等級
+	Specify thickness	指定厚度
+	Enter quantity	輸入數量
+	Enter new value	輸入新值
+	Enter an option to change	輸入要變更的選項
+	May nesting do that?	排料時允許嗎？
+	Give the part these objects as its new shape, or make a new part	將這些物件作為零件的新形狀，或建立新零件
+	Select parts to write	選取要匯出的零件
+	Enter the folder for the NC1 files	輸入 NC1 檔案的資料夾
+	There are files of that name already. Replace them?	已有同名檔案。是否取代？
+	Enter the name of an NC1 file, or of a folder of them	輸入 NC1 檔案名稱或包含 NC1 檔案的資料夾名稱
+	Specify the lower left corner	指定左下角點
 	Specify plate thickness	指定板厚
 	Select the plate outline <largest closed polyline>	選取板的輪廓 <最大的封閉聚合線>
 	Apply to Selected Dimensions	套用至選取的標註
