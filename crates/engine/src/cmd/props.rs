@@ -10,9 +10,11 @@ mod rename;
 
 pub use matchprop::MatchProps;
 
+use std::collections::HashMap;
+
 use draftcraft_color::Color;
-use draftcraft_doc::{EntityKind, Handle, Lineweight, Transparency};
-use draftcraft_geom::Vec3;
+use draftcraft_doc::{EntityKind, HAlign, Handle, Lineweight, Text, Transparency, VAlign};
+use draftcraft_geom::{Vec2, Vec3};
 use serde_json::{Value, json};
 
 use super::{CommandSpec, always, bad, bool_or, f64_req, find_command, ok, point_req, point_value, str_param, targets};
@@ -22,7 +24,7 @@ use crate::{Accept, Input, Interactive, Prompt, Result, Session, Step};
 pub fn specs() -> Vec<CommandSpec> {
     vec![
         CommandSpec::new("properties", "Properties", run_get).menu(&["Modify", "Properties"]).alias(&["pr", "props", "ch"]).params("{handles?} → properties of the selection").noundo(),
-        CommandSpec::new("properties.set", "Set Properties", run_set).params("{handles?, layer?, color?, linetype?, lineweight?, ltscale?, thickness?, transparency?: \"ByLayer\" | \"ByBlock\" | 0..90, visible?, <geometry fields: radius, center, start, end, text, height, rotation…>; text: backwards?, upsideDown?; dimensions: textOverride, dimStyle, textHeight, arrowSize, dimScale, precision, textStyle, unitFormat: 1-6 (DIMLUNIT), fractionFormat: 0-2 (DIMFRAC), unitMark: \"\" | \"\\\"\" | \" in\" | \"'\" | \" ft\" | \" mm\" | \" cm\" | \" m\" (after the measurement, DIMPOST), toleranceMethod: none | symmetrical | deviation | limits | basic (per-dimension overrides); conic splines: rho (0 < rho < 1: under 0.5 an ellipse, 0.5 a parabola, over 0.5 a hyperbola)}"),
+        CommandSpec::new("properties.set", "Set Properties", run_set).params("{handles?, layer?, color?, linetype?, lineweight?, ltscale?, thickness?, transparency?: \"ByLayer\" | \"ByBlock\" | 0..90, visible?, <geometry fields: radius, center, start, end, text, height, rotation…>; text: textStyle?, justify? (Left | Center | Right | Align | Middle | Fit | TL | TC | TR | ML | MC | MR | BL | BC | BR: the point the text is placed by stays, the text moves; Align and Fit end the text's width as drawn from it), oblique? (degrees, -85 to 85), backwards?, upsideDown?; mtext: textStyle?, justify? (TL … BR: the attachment point; the insertion point stays); dimensions: textOverride, dimStyle, textHeight, arrowSize, dimScale, precision, textStyle, unitFormat: 1-6 (DIMLUNIT), fractionFormat: 0-2 (DIMFRAC), unitMark: \"\" | \"\\\"\" | \" in\" | \"'\" | \" ft\" | \" mm\" | \" cm\" | \" m\" (after the measurement, DIMPOST), toleranceMethod: none | symmetrical | deviation | limits | basic (per-dimension overrides); conic splines: rho (0 < rho < 1: under 0.5 an ellipse, 0.5 a parabola, over 0.5 a hyperbola)}"),
         CommandSpec::new("chprop", "Change Properties", run_set)
             .params("as properties.set, leaving out objects on locked layers → {changed, locked} (the command line asks Color, LAyer, LType, ltScale, LWeight, Thickness and TRansparency in turn)")
             .interactive(|_| Ok(Box::new(chprop::ChpropM::new()))),
@@ -314,6 +316,18 @@ fn run_set(s: &mut Session, p: &Value) -> Result<Value> {
         .transpose()?;
     let dim_over = dim_overrides(p)?;
     let dim_formats = dim_format_overrides(d, &hs, p, text_style.as_ref())?;
+    let justify = Justify::param(p)?;
+    // TEXT made aligned or fit: its width as drawn, before anything changes.
+    let widths: HashMap<Handle, f64> = match justify {
+        Some(j) if matches!(j.text.0, HAlign::Aligned | HAlign::Fit) => hs
+            .iter()
+            .filter_map(|h| match &d.entity(*h)?.kind {
+                EntityKind::Text(t) => Some((*h, super::text_justify::drawn_width(d, t))),
+                _ => None,
+            })
+            .collect(),
+        _ => HashMap::new(),
+    };
     let anno_scale = d.current_anno_scale();
     let common = CommonEntityProperties { anno_scale: &anno_scale, color, linetype: linetype.as_deref(), lineweight: lw, transparency, thickness };
     for h in &hs {
@@ -321,9 +335,10 @@ fn run_set(s: &mut Session, p: &Value) -> Result<Value> {
         if let Some(own) = dim_formats.get(h) {
             over.extend(own.clone());
         }
+        let text = TextEdits { style: text_style.as_ref(), justify, width: widths.get(h).copied() };
         d.modify_entity(*h, |e| {
             set_common_properties(e, p, &common);
-            apply_kind_properties(e, p, dim_style.as_ref(), text_style.as_ref(), mleader_style.as_ref(), &over, common.anno_scale);
+            apply_kind_properties(e, p, dim_style.as_ref(), &text, mleader_style.as_ref(), &over, common.anno_scale);
         })?;
     }
     Ok(left_out.result(hs.len()))
@@ -351,6 +366,66 @@ fn proxy_flags_needed(p: &Value) -> u32 {
             _ => super::modify::NO_PROXY_FLAG,
         }
     })
+}
+
+/// A justification given to `properties.set`: TEXT's, and the MTEXT attachment (1..=9) when it
+/// names one of the nine (TL to BR).
+#[derive(Clone, Copy, Debug)]
+struct Justify {
+    text: (HAlign, VAlign),
+    attach: Option<u8>,
+}
+
+impl Justify {
+    /// `justify`, when given: a justification TEXT takes (L, C, R, A, M, F, TL to BR, or their
+    /// names), or an error.
+    fn param(p: &Value) -> Result<Option<Justify>> {
+        let Some(v) = p.get("justify").filter(|v| !v.is_null()) else { return Ok(None) };
+        let unknown = || {
+            bad("properties.set", format!("unknown justification {v}: Left, Center, Right, Align, Middle, Fit, TL, TC, TR, ML, MC, MR, BL, BC or BR"))
+        };
+        let name = v.as_str().ok_or_else(unknown)?;
+        let text = super::draw::justify(name.trim()).ok_or_else(unknown)?;
+        Ok(Some(Justify { text, attach: super::mtext_opts::attach_code(name) }))
+    }
+}
+
+/// What `properties.set` changes in a TEXT or an MTEXT besides its geometry: its style, and its
+/// justification with, for TEXT made aligned or fit, its width as drawn.
+struct TextEdits<'a> {
+    style: Option<&'a (String, bool)>,
+    justify: Option<Justify>,
+    width: Option<f64>,
+}
+
+/// Give TEXT a justification. It keeps the point it is placed by, so the text moves (as
+/// AutoCAD's Properties Justify does); aligned and fit text then end `width` (the text's width as
+/// drawn) along the text from it. Between aligned and fit the two points stay.
+///
+/// Ported from storytold/cadcraft@b70c8609 (MIT OR Apache-2.0, "ArtCraft Team and the
+/// CADCraft contributors"): only this function of that change, its second point taken from the
+/// text as drawn ([`super::text_justify::drawn_width`]) and kept finite.
+fn set_justify(t: &mut Text, (h, v): (HAlign, VAlign), width: Option<f64>) {
+    let at = t.justify_point();
+    let z = t.insert.z;
+    let was_two_points = matches!(t.halign, HAlign::Aligned | HAlign::Fit) && t.align_pt.is_some();
+    let two_points = matches!(h, HAlign::Aligned | HAlign::Fit);
+    t.halign = h;
+    t.valign = if two_points { VAlign::Baseline } else { v };
+    if two_points {
+        if !was_two_points {
+            let w = width.filter(|w| w.is_finite() && *w > 1e-9).unwrap_or_else(|| t.height.max(1e-9));
+            let end = Some(Vec2::polar(at, w, t.rotation)).filter(|e| e.is_finite()).unwrap_or(Vec2::new(at.x + w, at.y));
+            t.insert = at.to3(z);
+            t.align_pt = Some(end.to3(z));
+        }
+    } else if (h, v) == (HAlign::Left, VAlign::Baseline) {
+        t.insert = at.to3(z);
+        t.align_pt = None;
+    } else {
+        t.insert = at.to3(z);
+        t.align_pt = Some(at.to3(z));
+    }
 }
 
 /// A conic's new rho must be a number strictly between 0 and 1, and the selection must hold a
@@ -391,9 +466,9 @@ fn set_circle_properties(c: &mut draftcraft_doc::Circle, params: &Value) {
     }
 }
 
-fn set_text_properties(t: &mut draftcraft_doc::Text, params: &Value, text_style: Option<&(String, bool)>) {
+fn set_text_properties(t: &mut Text, params: &Value, text: &TextEdits<'_>) {
     let num = |key: &str| finite_num(params, key);
-    if let Some((name, _)) = text_style {
+    if let Some((name, _)) = text.style {
         t.style.clone_from(name);
     }
     if let Some(v) = str_param(params, "text") {
@@ -408,12 +483,19 @@ fn set_text_properties(t: &mut draftcraft_doc::Text, params: &Value, text_style:
     if let Some(x) = num("widthFactor").filter(|x| *x > 0.0) {
         t.width_factor = x;
     }
+    // Obliquing in degrees from the vertical, within AutoCAD's -85 to 85.
+    if let Some(x) = num("oblique").filter(|x| x.abs() <= 85.0) {
+        t.oblique = x.to_radians();
+    }
     // The text's own Backwards and Upside down (DXF 71), whatever its style says.
     if let Some(b) = params.get("backwards").and_then(Value::as_bool) {
         t.backwards = b;
     }
     if let Some(b) = params.get("upsideDown").and_then(Value::as_bool) {
         t.upside_down = b;
+    }
+    if let Some(j) = text.justify {
+        set_justify(t, j.text, text.width);
     }
     // The position is the point the text is placed by: moving it moves the text.
     if let Some(to) = params.get("position").and_then(point_value) {
@@ -429,7 +511,7 @@ fn apply_kind_properties(
     entity: &mut draftcraft_doc::Entity,
     params: &Value,
     dim_style: Option<&(String, bool)>,
-    text_style: Option<&(String, bool)>,
+    text: &TextEdits<'_>,
     mleader_style: Option<&(String, bool)>,
     dim_overrides: &serde_json::Map<String, Value>,
     anno_scale: &draftcraft_doc::AnnoScale,
@@ -470,10 +552,14 @@ fn apply_kind_properties(
                 a.end = draftcraft_geom::norm_angle(x.to_radians());
             }
         }
-        EntityKind::Text(t) => set_text_properties(t, params, text_style),
+        EntityKind::Text(t) => set_text_properties(t, params, text),
         EntityKind::MText(t) => {
-            if let Some((name, _)) = text_style {
+            if let Some((name, _)) = text.style {
                 t.style.clone_from(name);
+            }
+            // The insertion point stays where it is; the text moves around it.
+            if let Some(n) = text.justify.and_then(|j| j.attach) {
+                t.attach = n;
             }
             set_mtext_properties(t, params);
         }
@@ -514,7 +600,7 @@ fn apply_kind_properties(
     // request also sets annotative (set_common_properties already applied that).
     if params.get("annotative").is_none() {
         let want = match &entity.kind {
-            EntityKind::Text(_) | EntityKind::MText(_) => text_style.map(|(_, a)| *a),
+            EntityKind::Text(_) | EntityKind::MText(_) => text.style.map(|(_, a)| *a),
             EntityKind::MLeader(_) => mleader_style.map(|(_, a)| *a),
             _ => None,
         };

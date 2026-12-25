@@ -2037,7 +2037,35 @@ menu	View	عرض
 	Copies objects in rows and columns	ينسخ الكائنات في صفوف وأعمدة
 	Copies objects along a path	ينسخ الكائنات على طول مسار
 	Copies objects around a center point	ينسخ الكائنات حول نقطة مركزية
+	Justify Text	ضبط محاذاة النص
+	Scale Text	تحجيم النص
+	Tween Curves	منحنيات وسيطة
+	Draws curves between two curves	يرسم منحنيات بين منحنيين
+	Select first curve to tween	حدد المنحنى الأول لإنشاء منحنيات وسيطة
+	Select second curve to tween	حدد المنحنى الثاني لإنشاء منحنيات وسيطة
+	Enter number of curves	أدخل عدد المنحنيات
+	Enter match method	أدخل طريقة المطابقة
+	Enter number of samples	أدخل عدد العينات
+	Select a line, arc, circle, ellipse, polyline or spline.	حدد خطًا أو قوسًا أو دائرة أو قطعًا ناقصًا أو خطًا متعددًا أو سبلاين.
+	Select two different curves.	حدد منحنيين مختلفين.
+	The number of curves must be from 1 to 100.	يجب أن يكون عدد المنحنيات من 1 إلى 100.
+	The number of samples must be from 3 to 1000.	يجب أن يكون عدد العينات من 3 إلى 1000.
+	Both curves must be open, or both closed.	يجب أن يكون المنحنيان مفتوحين معًا أو مغلقين معًا.
+	A curve has no length.	أحد المنحنيين بلا طول.
+	The curves are too complex to tween.	المنحنيان معقدان جدًا لإنشاء منحنيات وسيطة بينهما.
 	Style	النمط
+	Obliquing	زاوية الميل
+	Middle	منتصف
+	Fit	ملاءمة
+	Top center	أعلى الوسط
+	Middle left	منتصف اليسار
+	Middle center	منتصف الوسط
+	Middle right	منتصف اليمين
+	Bottom center	أسفل الوسط
+	Enter a justification option	أدخل خيار ضبط المحاذاة
+	Enter a base point option for scaling	أدخل خيار نقطة الأساس للتحجيم
+	Specify new height	حدد الارتفاع الجديد
+	Select a text object with the height to match	حدد كائن نص لمطابقة ارتفاعه
 	Mask	قناع
 	Justification	الضبط
 	Top Left TL	أعلى اليسار TL

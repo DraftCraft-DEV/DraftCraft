@@ -23,6 +23,8 @@ pub mod patterns;
 pub mod quickcalc;
 /// The Sheet Set Manager (SHEETSET).
 pub mod sheetset;
+/// The Properties palette's Text rows (Style, Justify, Obliquing).
+mod text_props;
 /// The Tool Palettes window (TOOLPALETTES).
 pub mod toolpalettes;
 
@@ -76,6 +78,7 @@ pub const DRAFTING: &[(&str, &[Tool], &[Tool])] = &[
             (Icon::Arc, "arc", "Arc"),
             (Icon::Spline, "spline", "Spline"),
             (Icon::Conic, "conic", "Conic"),
+            (Icon::Tween, "tween", "Tween Curves"),
             (Icon::XLine, "xline", "Construction Line"),
             (Icon::Ray, "ray", "Ray"),
             (Icon::Ellipse, "ellipse", "Ellipse"),
@@ -1185,6 +1188,8 @@ pub(crate) fn properties_section(app: &mut CadApp, ui: &mut egui::Ui) {
             });
         });
     });
+    // TEXT or MTEXT, one or several of one type: their style, justification and obliquing.
+    text_props::rows(ui, d, &sel, &ids, &mut set, &mut bad, &group);
     if sel.len() == 1 {
         group(ui, "Geometry");
         let real = |v: f64| format!("{v:.4}");

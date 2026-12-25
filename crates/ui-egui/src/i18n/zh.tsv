@@ -2208,7 +2208,35 @@ menu	CAD Standards	CAD 标准
 	Copies objects in rows and columns	按行和列复制对象
 	Copies objects along a path	沿路径复制对象
 	Copies objects around a center point	绕中心点复制对象
+	Justify Text	文字对正
+	Scale Text	文字缩放
+	Tween Curves	补间曲线
+	Draws curves between two curves	在两条曲线之间绘制曲线
+	Select first curve to tween	选择要补间的第一条曲线
+	Select second curve to tween	选择要补间的第二条曲线
+	Enter number of curves	输入曲线数目
+	Enter match method	输入匹配方式
+	Enter number of samples	输入采样点数
+	Select a line, arc, circle, ellipse, polyline or spline.	选择直线、圆弧、圆、椭圆、多段线或样条曲线。
+	Select two different curves.	选择两条不同的曲线。
+	The number of curves must be from 1 to 100.	曲线数目必须在 1 到 100 之间。
+	The number of samples must be from 3 to 1000.	采样点数必须在 3 到 1000 之间。
+	Both curves must be open, or both closed.	两条曲线必须都是开放的，或都是闭合的。
+	A curve has no length.	曲线没有长度。
+	The curves are too complex to tween.	曲线过于复杂，无法补间。
 	Style	样式
+	Obliquing	倾斜角度
+	Middle	中间
+	Fit	布满
+	Top center	中上
+	Middle left	左中
+	Middle center	正中
+	Middle right	右中
+	Bottom center	中下
+	Enter a justification option	输入对正选项
+	Enter a base point option for scaling	输入缩放的基点选项
+	Specify new height	指定新高度
+	Select a text object with the height to match	选择要匹配其高度的文字对象
 	Mask	遮罩
 	Justification	对正
 	Top Left TL	左上 TL

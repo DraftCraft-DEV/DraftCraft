@@ -61,6 +61,11 @@ pub enum Icon {
     MText,
     /// FIELD: a line of text with a shaded field in it.
     Field,
+    /// JUSTIFYTEXT: a letter in its box of nine justification points, the point it is placed by
+    /// moving from one corner to another.
+    JustifyText,
+    /// SCALETEXT: a small letter and the same letter larger, scaled about a base point.
+    ScaleText,
     /// A layout viewport (MVIEW): a sheet with a window onto the model.
     Viewport,
     /// A new layout: a sheet with a plus.
@@ -219,6 +224,8 @@ pub enum Icon {
     // drop-down tells them apart (the same icon in every workspace).
     EllipseArc,
     SplineCv,
+    /// TWEEN: curves between two curves.
+    Tween,
     Helix,
     Centerline,
     RevCloudPolygonal,
@@ -455,6 +462,25 @@ fn paint_variant_tools(pen: &Pen<'_>, icon: Icon, b: Color32, a: Color32) {
             pen.poly(&pts, false, a);
             for (x, y) in cv {
                 pen.rect(x - 1.3, y - 1.3, 2.6, 2.6, b);
+            }
+        }
+        Tween => {
+            // Two curves, and two tweens between them blending one into the other.
+            let wave = |i: usize| {
+                let t = i as f32 / 24.0;
+                (3.0 + 18.0 * t, 5.0 - 2.5 * (t * std::f32::consts::TAU).sin())
+            };
+            let bow = |i: usize| {
+                let t = i as f32 / 24.0;
+                (3.0 + 18.0 * t, 20.0 - 6.0 * (t * std::f32::consts::PI).sin())
+            };
+            let top: Vec<(f32, f32)> = (0..=24).map(wave).collect();
+            let bottom: Vec<(f32, f32)> = (0..=24).map(bow).collect();
+            pen.poly(&top, false, b);
+            pen.poly(&bottom, false, b);
+            for f in [1.0f32 / 3.0, 2.0 / 3.0] {
+                let mid: Vec<(f32, f32)> = top.iter().zip(&bottom).map(|(p, q)| (p.0, p.1 + (q.1 - p.1) * f)).collect();
+                pen.poly(&mid, false, a);
             }
         }
         Helix => {
@@ -1251,6 +1277,26 @@ fn paint_draw_tools(pen: &Pen<'_>, icon: Icon, b: Color32, a: Color32, dim: bool
             pen.fill_rect(10.0, 6.0, 12.0, 12.0, a.gamma_multiply(0.35));
             pen.rect(10.0, 6.0, 12.0, 12.0, a);
             pen.text(16.0, 12.0, "#", 10.0, a);
+        }
+        JustifyText => {
+            // The letter in its box, the box's nine justification points, and an arrow from the
+            // point it was placed by (bottom left) to the one it is placed by now (bottom right).
+            pen.rect(3.0, 3.0, 18.0, 14.0, b);
+            pen.text(12.0, 10.0, "A", 11.0, b);
+            for (x, y) in [(3.0, 3.0), (12.0, 3.0), (21.0, 3.0), (3.0, 10.0), (12.0, 10.0), (21.0, 10.0), (12.0, 17.0)] {
+                pen.fill_c(x, y, 0.9, b);
+            }
+            pen.fill_c(3.0, 17.0, 1.2, a);
+            pen.la(4.5, 21.0, 18.0, 21.0);
+            pen.arrow_tip(21.0, 21.0, 1.0, 0.0, a);
+            pen.dot(21.0, 17.0);
+        }
+        ScaleText => {
+            // A small letter, the same letter larger in the scaling colour, both on the base point.
+            pen.text(6.5, 16.0, "A", 9.0, b);
+            pen.text(14.5, 11.0, "A", 19.0, a);
+            pen.la(4.0, 21.0, 21.0, 21.0);
+            pen.dot(4.0, 21.0);
         }
         _ => {}
     }

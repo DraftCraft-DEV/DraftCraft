@@ -60,6 +60,7 @@ pub mod sheetset;
 pub(crate) mod solids;
 mod spline_opts;
 mod table;
+mod text_justify;
 mod tolerance;
 mod trimextend;
 mod txt2mtxt;
@@ -217,6 +218,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
         v.extend(draworder::specs());
         v.extend(array::specs());
         v.extend(modify2::specs());
+        v.extend(text_justify::specs());
         v.extend(groups::specs());
         v.extend(gripcmds::specs());
         v.extend(file::compare::specs());
