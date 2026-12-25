@@ -704,7 +704,23 @@ fn part_report(ui: &egui::Ui, app: &CadApp, sel: &[draftcraft_engine::doc::Handl
     r
 }
 
-/// The Part section: what the parts have in common, or *VARIES*. Returns what PARTDATA is to set.
+/// The Part section under its heading, when the selection is parts. Returns what PARTDATA is to set.
+fn part_section(ui: &mut egui::Ui, part: Option<&Value>, ids: &[String], group: impl Fn(&mut egui::Ui, &str)) -> Option<Value> {
+    let r = part?;
+    group(ui, "Part");
+    part_rows(ui, r, ids)
+}
+
+/// Sets what the Part section returned. A value PARTDATA refuses is reported at the command line,
+/// and the field shows the part's value again.
+fn send_part(app: &mut CadApp, set: Option<Value>) {
+    if let Some(p) = set {
+        let _ = app.run("partdata", p);
+    }
+}
+
+/// The rows of the Part section: what the parts have in common, or *VARIES*. Returns what PARTDATA
+/// is to set.
 fn part_rows(ui: &mut egui::Ui, r: &Value, ids: &[String]) -> Option<Value> {
     let mut out = None;
     let one = r["parts"].as_array().is_some_and(|a| a.len() == 1);
@@ -1486,18 +1502,11 @@ pub(crate) fn properties_section(app: &mut CadApp, ui: &mut egui::Ui) {
             }
         });
     }
-    let part_set = part.as_ref().and_then(|r| {
-        group(ui, "Part");
-        part_rows(ui, r, &ids)
-    });
+    let part_set = part_section(ui, part.as_deref(), &ids, group);
     if let Some(p) = set {
         send_properties(app, p);
     }
-    // A value PARTDATA refuses is reported at the command line, and the field shows the part's
-    // value again.
-    if let Some(p) = part_set {
-        let _ = app.run("partdata", p);
-    }
+    send_part(app, part_set);
     report_bad(app, bad);
     if open_objectscale_dialog {
         let _ = app.run("ui.objectscale.dialog", json!({}));

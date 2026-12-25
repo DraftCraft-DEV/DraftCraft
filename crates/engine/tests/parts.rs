@@ -327,7 +327,7 @@ fn an_imported_part_is_written_back_as_its_file() {
         for format in ["dwg", "dxf"] {
             let data = run(&mut s, "export", json!({ "format": format }))["data"].as_str().unwrap().to_string();
             let mut t = drawing(4);
-            *t.doc_mut().unwrap() = draftcraft_io::read(&base64_decode(&data).unwrap(), &format!("x.{format}")).unwrap();
+            *t.doc_mut().unwrap() = draftcraft_io::read(&base64_decode(&data).unwrap(), format!("x.{format}")).unwrap();
             assert_eq!(nc1(&mut t, json!({})).1, file, "{unit} {format}");
         }
         let one = inserts(&s)[0].hex();
@@ -542,7 +542,7 @@ fn a_plain_export_has_no_blocks_and_no_data() {
         let format = r["format"].as_str().unwrap().to_string();
         let text = String::from_utf8_lossy(&bytes);
         assert!(!text.contains("DEV_PART") && !text.contains("P1"), "{format}");
-        let d = draftcraft_io::read(&bytes, &format!("x.{format}")).unwrap();
+        let d = draftcraft_io::read(&bytes, format!("x.{format}")).unwrap();
         assert_eq!((d.model.len(), d.model.iter().filter(|e| matches!(e.kind, EntityKind::Insert(_))).count()), (4, 0));
         let e = d.extents(&Space::Model);
         assert!((e.max.x - e.min.x - before.0).abs() < 1e-9);
