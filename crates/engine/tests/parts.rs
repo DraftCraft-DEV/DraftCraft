@@ -645,3 +645,64 @@ fn an_exploded_profile_keeps_its_size() {
     let in3 = volume(&s);
     assert!((in3 * 25.4f64.powi(3) - mm3).abs() < mm3 * 1e-9, "{in3}");
 }
+
+/// A plate drawn with LINE and ARC is a part like one drawn with PLINE: its loose outline is closed,
+/// and never is one of its holes taken for the plate.
+#[test]
+fn a_plate_of_loose_lines_is_a_part() {
+    let mut s = drawing(4);
+    let lines = |s: &mut Session, ps: &[[f64; 2]]| {
+        for w in ps.windows(2) {
+            run(s, "line", json!({ "points": [w[0], w[1]] }));
+        }
+        for x in [100.0, 300.0] {
+            run(s, "circle", json!({ "center": [ps[0][0] + x, ps[0][1] + 100.0], "radius": 20.0 }));
+        }
+    };
+    lines(&mut s, &[[50.0, 0.0], [450.0, 0.0], [450.0, 200.0], [50.0, 200.0], [50.0, 0.0]]);
+    let all: Vec<String> = s.doc().unwrap().model.handles().iter().map(|h| h.hex()).collect();
+    let r = run(&mut s, "makepart", json!({ "handles": all, "mark": "L1", "thickness": 10.0 }));
+    assert!(r["message"].as_str().unwrap().contains("3 contour(s) went onto the layers"), "{r}");
+    let d = s.doc().unwrap();
+    let b = d.block("L1").unwrap();
+    assert_eq!((b.entities.len(), b.base.x, b.base.y), (3, 50.0, 0.0));
+    let (_, t) = nc1(&mut s, json!({}));
+    let (_, p) = plate(&t);
+    assert_eq!((p.holes.len(), p.cutouts.len()), (2, 0));
+    let area = 80_000.0 - 2.0 * std::f64::consts::PI * 400.0;
+    assert!((p.area() - area).abs() < 1.0, "{}", p.area());
+
+    // With a gap in the outline the part is made and says what is wrong, and NC1OUT refuses it.
+    let mut s = drawing(4);
+    lines(&mut s, &[[0.0, 0.0], [400.0, 0.0], [400.0, 200.0], [0.0, 200.0], [0.0, 1.0]]);
+    let all: Vec<String> = s.doc().unwrap().model.handles().iter().map(|h| h.hex()).collect();
+    let r = run(&mut s, "makepart", json!({ "handles": all, "mark": "L2", "thickness": 10.0 }));
+    let m = r["message"].as_str().unwrap();
+    assert!(m.contains("4 of its lines and arcs lie outside its largest closed contour") && !m.contains("went onto"), "{m}");
+    unselect(&mut s);
+    let e = fails(&mut s, "nc1out", json!({}));
+    assert!(e.contains("L2: 4 lines or arcs of the part lie outside its outline"), "{e}");
+}
+
+/// EXPLODE twice leaves lines and arcs. They are the part's shape again, and an edit of them too.
+#[test]
+fn a_part_exploded_into_lines_is_made_again() {
+    let mut s = drawing(4);
+    make(&mut s, "P1");
+    let copy = inserts(&s)[0].hex();
+    run(&mut s, "explode", json!({ "handles": [copy] }));
+    let outline: Vec<String> = plain_handles(&s, |k| matches!(k, EntityKind::LwPolyline(_)));
+    run(&mut s, "explode", json!({ "handles": outline }));
+    assert_eq!(plain_handles(&s, |k| matches!(k, EntityKind::Line(_))).len(), 5);
+    let all = plain_handles(&s, |_| true);
+    let r = run(&mut s, "makepart", json!({ "handles": all, "mark": "P1", "redefine": true }));
+    assert_eq!(r["part"], "P1");
+    let b = s.doc().unwrap().block("P1").unwrap();
+    assert_eq!(b.entities.len(), 2);
+    let (_, t) = nc1(&mut s, json!({}));
+    assert!((plate(&t).1.area() - (19_000.0 - std::f64::consts::PI * 100.0)).abs() < 1.0, "{t}");
+}
+
+fn plain_handles(s: &Session, of: impl Fn(&EntityKind) -> bool) -> Vec<String> {
+    s.doc().unwrap().model.iter().filter(|e| of(&e.kind) && !matches!(e.kind, EntityKind::Insert(_))).map(|e| e.handle.hex()).collect()
+}

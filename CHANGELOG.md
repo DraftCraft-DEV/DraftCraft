@@ -14,6 +14,7 @@ How to write it (see AGENTS.md):
 ### New
 - Parts: MAKEPART (Insert ▸ Part) makes a part of drawn objects, with a mark, material, grade, thickness and quantity. A part is a block, so every copy follows when it changes, and it stays a part in DWG and DXF files.
 - Explode a part, edit it, and MAKEPART gives the part its new shape, wherever the exploded copy lies and however it is turned or mirrored, or makes a new part of it under another mark.
+- MAKEPART closes an outline drawn as separate lines and arcs when their ends meet. When there is a gap it says so, and NC1OUT refuses the part instead of writing a hole as the plate.
 - PARTDATA, and a new Part section in the Properties palette, show and change the data of one part or many at once: mark, material, grade, thickness, grain, whether nesting may rotate or mirror it, priority, order, drawing, phase, revision, profile and quantity.
 - NC1IN (Insert ▸ Import ▸ NC1 Parts) brings in many NC1 files at once, laid out in a grid, and lists the ones it couldn't read.
 - NC1OUT writes an NC1 file for each part you choose, or for all of them, with the quantities of their copies added up. An unchanged part is written exactly as the file it came from; an edited plate is written from its geometry.
