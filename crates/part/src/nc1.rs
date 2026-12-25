@@ -145,9 +145,9 @@ fn from_hex(groups: &[Group]) -> Option<Vec<u8>> {
         if t.len() % 2 != 0 {
             return None;
         }
-        for pair in t.chunks_exact(2) {
-            let digit = |i: usize| pair.get(i).and_then(|c| char::from(*c).to_digit(16));
-            out.push(u8::try_from(digit(0)? * 16 + digit(1)?).ok()?);
+        for [high, low] in t.as_chunks::<2>().0 {
+            let digit = |c: &u8| char::from(*c).to_digit(16);
+            out.push(u8::try_from(digit(high)? * 16 + digit(low)?).ok()?);
         }
     }
     Some(out)
