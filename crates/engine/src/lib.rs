@@ -52,7 +52,9 @@ pub use draftcraft_doc as doc;
 pub use draftcraft_fonts as fonts;
 pub use draftcraft_geom as geom;
 pub use draftcraft_render as render;
-pub use prompt::{Accept, DisplayOnly, Drag, EditorKind, Input, Interactive, Picker, Prompt, Step, SubObject, TextEditor};
+pub use prompt::{
+    Accept, AttribAsk, AttribEntry, DisplayOnly, Drag, EditorKind, Input, Interactive, MAX_ATTRIB_ROWS, Picker, Prompt, Step, SubObject, TextEditor,
+};
 
 mod doc_state;
 mod error;
@@ -81,6 +83,19 @@ pub fn build_version() -> &'static str {
     &VERSION
 }
 
+/// Who started the command running now ([`Session::start`]): a person at the command line or
+/// from a menu, toolbar or palette, or a program (a script, an AutoLISP `(command …)`, a JSON
+/// call). The origin is fixed when the command starts and kept for its whole life: only a
+/// person's INSERT opens the Edit Attributes dialog or the file dialog `~` asks for, since nobody
+/// is there to answer one that a program opened. (From storytold/cadcraft#3411, MIT OR
+/// Apache-2.0.)
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Origin {
+    #[default]
+    Person,
+    Program,
+}
+
 /// The editor session: open drawings, settings, the running command and the command log.
 pub struct Session {
     pub docs: Vec<DocState>,
@@ -90,8 +105,20 @@ pub struct Session {
     pub doc_epoch: u64,
     pub settings: Settings,
     pub running: Option<Running>,
+    /// How many commands were started, nested transparent ones left out: the number of the
+    /// command running now, which a dialog draft belongs to ([`Session::attribute_entry`]).
+    pub commands_started: u64,
+    /// Who started the command running now ([`Origin`]): a command keeps the origin it started
+    /// with, so a scripted or LISP-started INSERT never opens a dialog, even when the user then
+    /// answers its prompts by hand.
+    command_origin: Origin,
     /// A script is running ([`Session::script`]); a SCRIPT command inside it is refused.
     in_script: bool,
+    /// A LISP routine is running a slice of its steps (`Session::lisp_drive`): what it feeds the
+    /// command line (the command it starts, or a `'command` token it types into a running one)
+    /// is the program's input, so [`Session::start`] records [`Origin::Program`] for it. Saved
+    /// and restored around each slice, so nesting keeps the outer answer.
+    program_input: bool,
     /// The command suspended while a transparent command (`'ZOOM`, `'PAN`…) prompts inside it;
     /// it resumes when that command ends. One level, as in AutoCAD.
     pub suspended: Option<Running>,
@@ -205,7 +232,10 @@ impl Session {
             doc_epoch: 0,
             settings: Settings::default(),
             running: None,
+            commands_started: 0,
+            command_origin: Origin::Person,
             in_script: false,
+            program_input: false,
             suspended: None,
             log: Vec::new(),
             last_command: None,

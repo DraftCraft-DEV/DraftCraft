@@ -58,6 +58,13 @@ pub(super) fn file_ref(s: &Session, t: &str) -> Option<FileRef> {
     Some(FileRef { name: stem(t), path: t.to_string(), explicit: false })
 }
 
+/// A path chosen in the file dialog or typed at INSERT's drawing file prompt (`~`): always a
+/// file, even without a folder or extension, its block named after it.
+pub(super) fn path_ref(path: &str) -> FileRef {
+    let path = path.trim();
+    FileRef { name: stem(path), path: path.to_string(), explicit: false }
+}
+
 /// The file name without folders and extension (either separator, so Windows paths work anywhere).
 pub(super) fn stem(path: &str) -> String {
     let file = path.rsplit(['/', '\\']).next().unwrap_or(path);

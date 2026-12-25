@@ -2208,6 +2208,12 @@ menu	CAD Standards	CAD 标准
 	Copies objects in rows and columns	按行和列复制对象
 	Copies objects along a path	沿路径复制对象
 	Copies objects around a center point	绕中心点复制对象
+	Block name:	块名：
+	Tag: {tag}	标记：{tag}
+	Values typed at the command line work too	在命令行中键入的值同样有效
+	Enter drawing file name	输入图形文件名
+	Browse for a drawing to insert	浏览要插入的图形
+	Whole drawing: {file}	整个图形：{file}
 # Dimension Style Manager: text placement and zero suppression. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
 	Above	上方
 	Below	下方
@@ -2239,3 +2245,4 @@ menu	CAD Standards	CAD 标准
 	Not shown: these units end in their own inch or foot mark.	不显示：这些单位本身已带有英寸或英尺符号。
 	Search	搜索
 	Windows	Windows
+	Steel part (NC1)	钢构件 (NC1)

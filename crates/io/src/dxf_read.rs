@@ -237,6 +237,7 @@ fn read_tags_budgeted(mut tags: Vec<Tag>, mut table_cells_left: usize) -> Result
     crate::dxf_clip::read(&mut d);
     #[cfg(feature = "solids")]
     crate::solid_file::recover(&mut d);
+    crate::xrecords::lift(&mut d);
     crate::read_finish::finish(&mut d, Some(&rx.named_linetypes));
     // What objects of other applications draw, from their proxy graphics (by table index).
     d.draw_proxies();

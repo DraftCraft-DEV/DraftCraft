@@ -2184,6 +2184,12 @@ menu	CAD Standards	CAD 標準
 	Copies objects in rows and columns	以列和欄複製物件
 	Copies objects along a path	沿路徑複製物件
 	Copies objects around a center point	繞中心點複製物件
+	Block name:	圖塊名稱：
+	Tag: {tag}	標籤：{tag}
+	Values typed at the command line work too	在命令列中輸入的值同樣有效
+	Enter drawing file name	輸入圖形檔名稱
+	Browse for a drawing to insert	瀏覽要插入的圖形
+	Whole drawing: {file}	整個圖形：{file}
 # Dimension Style Manager: text placement and zero suppression. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
 	Above	上方
 	Below	下方
@@ -2215,3 +2221,4 @@ menu	CAD Standards	CAD 標準
 	Not shown: these units end in their own inch or foot mark.	不顯示：這些單位本身已帶有英吋或英呎符號。
 	Search	搜尋
 	Windows	Windows
+	Steel part (NC1)	鋼構件 (NC1)
