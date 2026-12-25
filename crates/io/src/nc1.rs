@@ -2,22 +2,25 @@
 //! opened as a drawing.
 //!
 //! - **Reading.** The part is worked out by `draftcraft-dstv` (a plate, or a rolled profile as
-//!   the plates of its faces). With 3D solids it opens as one 3D solid in millimetres: each face
-//!   plate extruded through its thickness where the section puts it, the faces joined, the holes,
-//!   slots and cut-outs of each face cut through that face. Without 3D solids, or when the solid
-//!   can't be built, each face is drawn flat (its outline, cut-outs, slots and holes), the faces
-//!   one above the other. What the drawing does not say the way the file did is a read note.
+//!   the plates of its faces) and opens as a part (`draftcraft_doc::parts`): a block that holds its
+//!   geometry in millimetres, its part data and the file itself, and one reference to it at 0,0
+//!   that says how many to make. A plate lies flat, each kind of path on its own layer. A rolled
+//!   profile is one 3D solid (with 3D solids): each face plate extruded through its thickness
+//!   where the section puts it, the faces joined, the holes, slots and cut-outs of each face cut
+//!   through that face. Without 3D solids, or when the solid can't be built, its faces are drawn
+//!   flat, one above the other. What the drawing does not say the way the file did is a read note.
+//! - **Writing.** Save As `.nc1` ([`write`]) writes the part of a drawing that holds nothing
+//!   else: the file it came from while nothing changed, else a file made from the plate's geometry.
+//! - **Parts of DraftCraft 3.5** open as a plain solid or flat faces with the file's text as xdata
+//!   (application [`APP`]) on the first of them. They are still written back while unedited.
 //!
-//! - **Keeping the part.** The file's text is kept as xdata (application [`APP`]) on the first
-//!   entity the part opens as, so it travels with the drawing in DWG and DXF. Save As `.nc1`
-//!   ([`write`]) writes it back while the drawing is still the part as it opened.
-//!
-//! Writing a plate drawn in DraftCraft as NC1 is the engine's NC1OUT (`draftcraft-engine`,
-//! `cmd/nc1out.rs`).
+//! Writing chosen parts, or a plate that is only drawn, is the engine's NC1OUT
+//! (`draftcraft-engine`, `cmd/nc1out.rs`).
 
-use draftcraft_doc::{Drawing, Entity, EntityKind, RawTag};
-use draftcraft_dstv::{Corner, Member, member, read_nc1_bytes};
-use draftcraft_geom::{PolyVertex, Vec2, Vec3};
+use draftcraft_doc::parts::{self, Field, KeptNc1};
+use draftcraft_doc::{Block, Drawing, Entity, EntityKind, RawTag};
+use draftcraft_dstv::{Marks, Member, Section, marks, member, read_nc1_bytes};
+use draftcraft_geom::Vec3;
 
 use crate::{IoError, Result};
 
@@ -28,90 +31,104 @@ pub fn is_nc1(name: &str, bytes: &[u8]) -> bool {
     draftcraft_dstv::is_nc1_name(name) || (ext == "nc" && draftcraft_dstv::looks_like_nc1(bytes))
 }
 
-/// An NC1 file as a new millimetre drawing: the member as a 3D solid (with 3D solids), else its
-/// faces drawn flat.
-pub fn read(bytes: &[u8]) -> Result<Drawing> {
+/// The units code of millimetres.
+const MM: u8 = 4;
+
+/// An NC1 file as a new millimetre drawing holding its part. `name` is the file's, for a part whose
+/// file gives it no mark.
+pub fn read(bytes: &[u8], name: &str) -> Result<Drawing> {
     let fail = |e: String| IoError::Format(if e.starts_with("NC1:") { e } else { format!("NC1: {e}") });
-    let part = read_nc1_bytes(bytes).map_err(fail)?;
-    let m = member(&part, None, None).map_err(fail)?;
+    let file = read_nc1_bytes(bytes).map_err(fail)?;
+    let m = member(&file, None, None).map_err(fail)?;
     let mut d = Drawing::new_metric();
-    d.header.set_i64("INSUNITS", 4);
-    let h = &part.header;
+    d.header.set_i64("INSUNITS", i64::from(MM));
+    let h = &file.header;
     let what = [h.piece.trim(), h.profile.trim(), h.steel_grade.trim()].into_iter().filter(|s| !s.is_empty()).collect::<Vec<_>>().join(", ");
-    if !what.is_empty() {
-        d.read_notes.push(format!("NC1: {} {what}", m.section.name()));
-    }
-    for l in &m.losses {
+    d.read_notes.push(format!("NC1: {} {what}", m.section.name()).trim_end().to_string());
+    let plate = m.section == Section::Plate;
+    let mk = marks(&file);
+    let objects = if plate { parts::flat_objects(&m, &mk) } else { objects(&mut d, &m, &mk) };
+    // A flat part has its marks on their layers.
+    let flat = !objects.iter().any(|(_, k)| matches!(k, EntityKind::Solid3d(_)));
+    let drawn = |l: &draftcraft_dstv::Loss| {
+        flat && (l.code == "nc1.hole-mark" || (l.code == "nc1.kept-block" && ["SI", "PU", "KO"].iter().any(|c| l.subject.ends_with(c))))
+    };
+    for l in m.losses.iter().filter(|l| !drawn(l)) {
         d.read_notes.push(format!("NC1 ({}): {}: {}. {}", l.severity.word(), l.title, l.subject, l.message));
     }
-    build(&mut d, &m);
-    match keep_tags(bytes) {
-        Some(tags) => {
-            let first = d.model.iter().next().map(|e| e.handle);
-            if let Some(h) = first {
-                d.model.modify(h, |e| e.common.xdata = tags);
-            }
-        }
-        None => d.read_notes.push(format!(
-            "NC1: the file is too long (or has lines too long) to keep in the drawing, so Save As .nc1 can't write it back; NC1OUT writes a plate (at most {MAX_KEPT} bytes and {MAX_LINE} characters a line are kept)"
-        )),
+    if mk.skipped > 0 {
+        d.read_notes.push(format!("NC1: {} marking line(s) couldn't be read", mk.skipped));
     }
+    let thickness = m.faces.first().filter(|_| plate).map(|f| f.plate.thickness);
+    let (mut part, quantity) = parts::part_from_header(h, thickness);
+    if part.mark.is_empty() {
+        let stem = std::path::Path::new(name).file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
+        // The mark is DraftCraft's: it isn't written into the file.
+        part.mark = parts::block_name(&stem, |_| false);
+        part.extra.push((parts::UNMARKED.to_string(), Field::Flag(true)));
+    }
+    let mut b = Block::new(&parts::block_name(&part.mark, |_| false));
+    b.units = MM;
+    b.entities = store(&mut d, objects);
+    parts::set_part(&mut b, &part);
+    let solid = match b.entities.iter().take(2).collect::<Vec<_>>().as_slice() {
+        [e] => parts::solid_check(&e.kind),
+        _ => None,
+    };
+    if !parts::set_nc1(&mut b, &KeptNc1 { bytes: bytes.to_vec(), changed: false, solid }) {
+        d.read_notes.push("NC1: the file is too long to keep in the drawing, so the part is written from its geometry".to_string());
+    }
+    let mut e = parts::part_reference(&d, &b, Vec3::ZERO, quantity);
+    e.handle = d.new_handle();
+    d.model.push(e);
+    d.blocks.insert(b.name.clone(), std::sync::Arc::new(b));
     Ok(d)
 }
 
-/// The member drawn into `d`: a 3D solid (with 3D solids), else its faces flat.
-fn build(d: &mut Drawing, m: &Member) {
-    #[cfg(feature = "solids")]
-    match solid::member_solid(m) {
-        Ok(so) => {
-            let e = Entity::new(d.new_handle(), EntityKind::Solid3d(so));
-            d.model.push(e);
-            return;
+/// New entities of `objects`, each on its layer (made with its colour when missing).
+fn store(d: &mut Drawing, objects: Vec<(&'static str, EntityKind)>) -> draftcraft_doc::EntityStore {
+    let mut out = draftcraft_doc::EntityStore::new();
+    for (layer, kind) in objects {
+        if layer != "0" {
+            parts::ensure_part_layer(d, layer);
         }
-        Err(e) => d.read_notes.push(format!("NC1: the 3D solid couldn't be built ({e}); the faces are drawn flat")),
+        let mut e = Entity::new(d.new_handle(), kind);
+        e.common.layer = layer.to_string();
+        out.push(e);
     }
-    draw_flat(d, m);
+    out
 }
 
-/// The xdata application that keeps an opened part's NC1 text.
+/// A member's objects, each with its layer: a 3D solid (with 3D solids), else its faces flat.
+fn objects(d: &mut Drawing, m: &Member, mk: &Marks) -> Vec<(&'static str, EntityKind)> {
+    #[cfg(feature = "solids")]
+    match solid::member_solid(m) {
+        Ok(so) => return vec![("0", EntityKind::Solid3d(so))],
+        Err(e) => d.read_notes.push(format!("NC1: the 3D solid couldn't be built ({e}); the faces are drawn flat")),
+    }
+    #[cfg(not(feature = "solids"))]
+    let _ = d;
+    parts::flat_objects(m, mk)
+}
+
+/// The xdata application that DraftCraft 3.5 kept an opened part's NC1 text in.
 pub const APP: &str = "DRAFTCRAFT_NC1";
-/// Longest NC1 text kept: AutoCAD keeps at most 16 KB of xdata on an object.
-pub const MAX_KEPT: usize = 15_000;
-/// Longest line kept (a DXF string group holds 255 characters).
-pub const MAX_LINE: usize = 250;
 /// The version of the kept form.
 const KEPT_FORM: &str = "NC1 1";
 
-/// The NC1 text as xdata groups: the application, the form, whether lines end in CR LF (1070),
-/// whether the text ends with a line end (1070), then one string (1000) a line. `None` when it
-/// can't be kept exactly: too long, a line too long, not UTF-8, or a control character.
-fn keep_tags(bytes: &[u8]) -> Option<Vec<RawTag>> {
-    if bytes.len() > MAX_KEPT {
-        return None;
-    }
-    let text = std::str::from_utf8(bytes).ok()?;
+/// The NC1 text as DraftCraft 3.5 kept it: the application, the form, whether lines end in CR LF
+/// (1070), whether the text ends with a line end (1070), then one string (1000) a line.
+#[cfg(test)]
+fn keep_tags(text: &str) -> Vec<RawTag> {
+    let t = |code: i32, value: &str| RawTag { code, value: value.to_string() };
     let crlf = text.contains("\r\n");
-    let ends = text.ends_with('\n');
-    let body = text.strip_suffix('\n').unwrap_or(text);
-    let body = if crlf { body.strip_suffix('\r').unwrap_or(body) } else { body };
-    let sep = if crlf { "\r\n" } else { "\n" };
-    let mut tags = vec![
-        RawTag { code: 1001, value: APP.to_string() },
-        RawTag { code: 1000, value: KEPT_FORM.to_string() },
-        RawTag { code: 1070, value: i32::from(crlf).to_string() },
-        RawTag { code: 1070, value: i32::from(ends).to_string() },
-    ];
-    for line in body.split(sep) {
-        if line.chars().count() > MAX_LINE || line.chars().any(char::is_control) {
-            return None;
-        }
-        tags.push(RawTag { code: 1000, value: line.to_string() });
-    }
-    // Kept only when it gives back exactly what was read.
-    (unkeep(&tags).as_deref() == Some(bytes)).then_some(tags)
+    let mut tags =
+        vec![t(1001, APP), t(1000, KEPT_FORM), t(1070, if crlf { "1" } else { "0" }), t(1070, if text.ends_with('\n') { "1" } else { "0" })];
+    tags.extend(text.lines().map(|l| t(1000, l)));
+    tags
 }
 
-/// The NC1 text kept in an entity's xdata ([`keep_tags`]).
+/// The NC1 text DraftCraft 3.5 kept in an entity's xdata.
 fn unkeep(xdata: &[RawTag]) -> Option<Vec<u8>> {
     let start = xdata.iter().position(|t| t.code == 1001 && t.value.trim().eq_ignore_ascii_case(APP))?;
     let mut it = xdata.get(start + 1..)?.iter().take_while(|t| t.code != 1001);
@@ -128,28 +145,32 @@ fn unkeep(xdata: &[RawTag]) -> Option<Vec<u8>> {
     Some(text.into_bytes())
 }
 
-/// The NC1 text of the part the drawing was opened from, if it keeps one.
+/// The NC1 text of a part opened by DraftCraft 3.5, if the drawing keeps one.
 pub fn kept_part(d: &Drawing) -> Option<Vec<u8>> {
     d.model.iter().find_map(|e| unkeep(&e.common.xdata))
 }
 
-/// Save As `.nc1`: the kept part written back as it was read. Refused when the drawing doesn't
-/// keep a part, or when its model space is no longer what the part opens as (it was edited:
-/// writing an edited part is a later step of `docs/nc1-plan.md`).
+/// Save As `.nc1`: the drawing's part. Refused when the drawing holds anything else, or its part
+/// can't be written ([`parts::part_nc1`]).
 pub fn write(d: &Drawing) -> Result<Vec<u8>> {
-    let bytes = kept_part(d).ok_or_else(|| {
-        IoError::Format(
-            "NC1: this drawing wasn't opened from an NC1 file, so it has no steel part to save; NC1OUT writes a plate drawn here".to_string(),
-        )
-    })?;
-    let part = read_nc1_bytes(&bytes).map_err(IoError::Format)?;
-    let m = member(&part, None, None).map_err(IoError::Format)?;
-    let mut fresh = Drawing::new_metric();
-    build(&mut fresh, &m);
-    let same = fresh.model.len() == d.model.len() && fresh.model.iter().zip(d.model.iter()).all(|(a, b)| same_geometry(&a.kind, &b.kind));
-    if !same {
+    if let Some((e, b)) = parts::single_part(d) {
+        return parts::part_nc1(d, b, parts::quantity_of(e)).map(|w| w.bytes).map_err(IoError::Format);
+    }
+    let Some(bytes) = kept_part(d) else {
         return Err(IoError::Format(
-            "NC1: the part was edited after it was opened, and saving an edited part as NC1 isn't available yet; NC1OUT writes a plate from its outline".to_string(),
+            "NC1: this drawing is not one steel part; NC1OUT writes the parts you choose, or a plate drawn here".to_string(),
+        ));
+    };
+    let file = read_nc1_bytes(&bytes).map_err(IoError::Format)?;
+    let m = member(&file, None, None).map_err(IoError::Format)?;
+    let mk = marks(&file);
+    let same = |fresh: Vec<(&'static str, EntityKind)>| {
+        fresh.len() == d.model.len() && fresh.iter().zip(d.model.iter()).all(|((_, a), b)| same_geometry(a, &b.kind))
+    };
+    // DraftCraft 3.5 opened it as a solid or flat.
+    if !same(objects(&mut Drawing::new_metric(), &m, &mk)) && !same(parts::flat_objects(&m, &mk)) {
+        return Err(IoError::Format(
+            "NC1: the part was edited after it was opened; MAKEPART makes a part of its outline, and NC1OUT writes that".to_string(),
         ));
     }
     Ok(bytes)
@@ -214,62 +235,6 @@ fn numbers_close(a: &str, b: &str) -> bool {
     }
     let (x, y) = (split(a), split(b));
     x.len() == y.len() && x.iter().zip(&y).all(|(p, q)| p == q || matches!((p.parse::<f64>(), q.parse::<f64>()), (Ok(m), Ok(n)) if close(m, n)))
-}
-
-/// Most entities a flat drawing of a member makes.
-const MAX_FLAT: usize = 1_000_000;
-
-/// Each face drawn flat in its own coordinates (x along the member, y across the face), the faces
-/// one above the other with a gap between.
-fn draw_flat(d: &mut Drawing, m: &Member) {
-    let mut y0 = 0.0;
-    let mut made = 0usize;
-    for f in &m.faces {
-        let p = &f.plate;
-        let (_, width) = draftcraft_dstv::plate::plate_extent(&p.outline);
-        let at = Vec2::new(0.0, y0);
-        let loops = std::iter::once(&p.outline).chain(&p.cutouts).chain(p.slots.iter().map(|s| &s.contour));
-        for c in loops {
-            if made >= MAX_FLAT {
-                return;
-            }
-            let pl = draftcraft_doc::LwPolyline { vertices: vertices(c, at), closed: true, const_width: 0.0, elevation: 0.0, plinegen: false };
-            let e = Entity::new(d.new_handle(), EntityKind::LwPolyline(pl));
-            d.model.push(e);
-            made += 1;
-        }
-        for (c, dia) in &p.holes {
-            if made >= MAX_FLAT {
-                return;
-            }
-            let circle = draftcraft_doc::Circle { center: Vec3::new(c.x + at.x, c.y + at.y, 0.0), radius: dia / 2.0 };
-            let e = Entity::new(d.new_handle(), EntityKind::Circle(circle));
-            d.model.push(e);
-            made += 1;
-        }
-        y0 += width + (width * 0.5).max(50.0);
-    }
-}
-
-/// A contour as polyline vertices (an arc's bulge is the tangent of a quarter of its angle,
-/// negative clockwise), moved by `at`.
-fn vertices(c: &[Corner], at: Vec2) -> Vec<PolyVertex> {
-    let n = c.len();
-    (0..n)
-        .filter_map(|i| {
-            let (k, next) = (c.get(i)?, c.get((i + 1) % n)?);
-            let bulge = draftcraft_dstv::plate::arc_center(k.p, next.p, k.r)
-                .map(|m| {
-                    let (a0, a1) = ((k.p.y - m.y).atan2(k.p.x - m.x), (next.p.y - m.y).atan2(next.p.x - m.x));
-                    let tau = std::f64::consts::TAU;
-                    let sweep = if k.r > 0.0 { (a1 - a0).rem_euclid(tau) } else { -(a0 - a1).rem_euclid(tau) };
-                    (sweep / 4.0).tan()
-                })
-                .filter(|b| b.is_finite())
-                .unwrap_or(0.0);
-            Some(PolyVertex { p: Vec2::new(k.p.x + at.x, k.p.y + at.y), bulge, start_width: 0.0, end_width: 0.0 })
-        })
-        .collect()
 }
 
 /// The member as a 3D solid.

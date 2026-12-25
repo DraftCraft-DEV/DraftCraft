@@ -679,7 +679,8 @@ fn run_ui_command_inner(app: &mut CadApp, id: &str, params: &Value) -> Option<Re
             Ok(Value::Null)
         }
         "export" | "exp" | "import" | "imp" | "publish" | "preview" | "pre" | "attach" | "imageattach" | "iat" | "pdfattach" | "pdfat"
-        | "pdfimport" | "etransmit" | "pointcloudattach" | "pcattach" | "pointcloud" | "nc1out" | "acisin" | "acisout" | "smbin" | "smbout"
+        | "pdfimport" | "etransmit" | "pointcloudattach" | "pcattach" | "pointcloud" | "nc1out" | "nc1in" | "exportplain" | "acisin" | "acisout"
+        | "smbin" | "smbout"
             if params.is_null() && app.session.state().is_ok() =>
         {
             return Some(crate::exchange::route(app, id));

@@ -40,6 +40,7 @@ pub(super) fn model(expected: &Drawing, actual: &Drawing, context: &str) {
             units,
             array,
             scale_uniformly,
+            xrecords,
         } = block.as_ref();
         equal(name, &back.name, &path, "name");
         equal(annotative, &back.annotative, &path, "annotative");
@@ -53,6 +54,7 @@ pub(super) fn model(expected: &Drawing, actual: &Drawing, context: &str) {
         equal(units, &back.units, &path, "units");
         equal(array, &back.array, &path, "array");
         equal(scale_uniformly, &back.scale_uniformly, &path, "scale_uniformly");
+        equal(xrecords, &back.xrecords, &path, "xrecords");
         entities(expected, actual, contents, &back.entities, &path);
     }
 }

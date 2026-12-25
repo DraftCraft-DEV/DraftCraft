@@ -186,6 +186,17 @@ pub fn has_3d_solids(d: &Drawing) -> bool {
 /// How many 3D solids the drawing places, counted up to `most`: those of model space, and of the
 /// blocks references there place, once for each reference and each cell of its array.
 fn solid_count(d: &Drawing, most: usize) -> usize {
+    solids_in(d, d.model.iter(), most, &mut std::collections::HashMap::new())
+}
+
+/// How many 3D solids `entities` are and place, counted up to `most`. `known` keeps what is in
+/// each block looked into, for the next call with the same `most`.
+pub(super) fn solids_in<'a>(
+    d: &Drawing,
+    entities: impl Iterator<Item = &'a std::sync::Arc<draftcraft_doc::Entity>>,
+    most: usize,
+    known: &mut std::collections::HashMap<String, usize>,
+) -> usize {
     use draftcraft_doc::EntityKind;
     fn count<'a>(
         d: &Drawing,
@@ -225,14 +236,14 @@ fn solid_count(d: &Drawing, most: usize) -> usize {
         }
         n
     }
-    count(d, d.model.iter(), 0, most, &mut std::collections::HashMap::new())
+    count(d, entities, 0, most, known)
 }
 
-/// Whether the drawing keeps the steel part it was opened from as NC1 (xdata application
-/// `DRAFTCRAFT_NC1`, which the file reader puts on the part's first entity): Save As `.nc1`
-/// writes it back.
+/// Whether the drawing is one part, or keeps the steel part DraftCraft 3.5 opened from an NC1 file
+/// (xdata application `DRAFTCRAFT_NC1`): Save As `.nc1` writes it.
 pub fn has_nc1_part(d: &Drawing) -> bool {
-    d.model.iter().any(|e| e.common.xdata.iter().any(|t| t.code == 1001 && t.value.trim().eq_ignore_ascii_case("DRAFTCRAFT_NC1")))
+    draftcraft_doc::parts::single_part(d).is_some()
+        || d.model.iter().any(|e| e.common.xdata.iter().any(|t| t.code == 1001 && t.value.trim().eq_ignore_ascii_case("DRAFTCRAFT_NC1")))
 }
 
 /// The file types Save As offers for this drawing, as (label, extension), the drawing formats
@@ -272,7 +283,7 @@ pub fn save_as_refusal(d: &Drawing, path: &str) -> Option<String> {
             Some("SMB holds one 3D solid, and this drawing has several. Use File ▸ Export Solid Bodies (SMBOUT), which writes a file for each, or save it as STEP.".to_string())
         }
         "nc" => Some("Steel parts are saved as .nc1: a .nc name is also used for other machines' programs.".to_string()),
-        "nc1" if !has_nc1_part(d) => Some("NC1 is not a drawing format: it holds one steel part, and this drawing wasn't opened from one. Use File ▸ Export NC1 Plate (NC1OUT), which asks for the plate's outline and thickness.".to_string()),
+        "nc1" if !has_nc1_part(d) => Some("NC1 is not a drawing format: it holds one steel part, and this drawing is not just one part. Use File ▸ Export NC1 (NC1OUT), which writes the parts you choose, or a plate drawn here.".to_string()),
         "dcss" | "zip" | "txt" | "toml" => Some(format!("{upper} is not a drawing format; Save As writes DWG, DXF, DWT, SVG, PNG, PDF and, for 3D solids, STEP and ACIS.")),
         _ => None,
     }

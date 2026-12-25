@@ -30,6 +30,7 @@ mod native_menu_text_keys;
 mod native_windows;
 mod options_dialog;
 mod parameters_rename;
+mod part_properties;
 mod pickdrag;
 mod properties_text_rows;
 mod properties_units;

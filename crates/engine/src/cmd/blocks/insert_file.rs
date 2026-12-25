@@ -37,6 +37,11 @@ impl FileRef {
     /// Read the file and (re)define its block. Returns the block's name.
     pub fn define(&self, s: &mut Session) -> Result<String> {
         let src = read_drawing(&self.path)?;
+        if !self.explicit
+            && let Some(part) = define_part(s, &src, &self.name)?
+        {
+            return Ok(part);
+        }
         define_from(s, &src, &self.name)
     }
 }
@@ -99,6 +104,42 @@ fn read_file(_path: &str) -> Result<Vec<u8>> {
     Err(bad("insert", "paths are not available on the web"))
 }
 
+/// A drawing that is one part (`draftcraft_doc::parts`), such as a part library's, comes in as
+/// that part, not as a block that holds it. Returns its block; `None` when the drawing is
+/// anything else, or a block that is no part has the file's name.
+fn define_part(s: &mut Session, src: &Drawing, name: &str) -> Result<Option<String>> {
+    let Some((_, part)) = draftcraft_doc::parts::single_part(src) else { return Ok(None) };
+    if s.doc()?.block(name).is_some_and(|b| !draftcraft_doc::parts::is_part(b)) {
+        return Ok(None);
+    }
+    let mut d = s.doc()?.clone();
+    merge_tables(&mut d, src);
+    let mut renames = crate::cmd::merge::block_renames(&d, src, None);
+    // The user was asked, and said to take the file's.
+    let replace = name.eq_ignore_ascii_case(&part.name).then(|| d.block(name).map(|b| b.name.clone())).flatten();
+    if let Some(ours) = &replace {
+        renames.insert(part.name.clone(), ours.clone());
+    }
+    let note = crate::cmd::parts::renamed_note(src, &renames).filter(|_| replace.is_none());
+    for (from, to) in &renames {
+        let Some(b) = src.blocks.get(from) else { continue };
+        let mut nb = (**b).clone();
+        nb.name = to.clone();
+        nb.entities = Default::default();
+        for e in b.entities.iter() {
+            let e = adopt(&mut d, src, e, &renames);
+            nb.entities.push(e);
+        }
+        d.blocks.insert(to.clone(), Arc::new(nb));
+    }
+    let to = renames.get(&part.name).cloned().unwrap_or_else(|| part.name.clone());
+    *s.doc_mut()? = d;
+    if let Some(n) = note {
+        s.echo(n);
+    }
+    Ok(Some(to))
+}
+
 /// (Re)define block `name` from `src`'s model space with base point `$INSBASE`, adding the
 /// layers, linetypes, styles and blocks of `src` this drawing doesn't have. Nothing changes when
 /// the definition fails (an invalid name, or a block that would contain itself).
@@ -138,8 +179,12 @@ fn define_from(s: &mut Session, src: &Drawing, name: &str) -> Result<String> {
     for e in ents {
         b.entities.push(e);
     }
+    crate::cmd::parts::keep_part_data(&d, &name, &mut b);
     d.blocks.insert(name.clone(), Arc::new(b));
     *s.doc_mut()? = d;
+    if let Some(n) = crate::cmd::parts::renamed_note(src, &renames) {
+        s.echo(n);
+    }
     Ok(name)
 }
 
@@ -216,8 +261,9 @@ pub(super) fn json_params(s: &mut Session, p: &Value) -> Result<Value> {
         p["explode"] = json!(true);
     }
     if let Some(path) = str_param(&p, "file").map(str::to_string) {
-        let n = name.clone().filter(|n| !n.is_empty()).unwrap_or_else(|| stem(&path));
-        name = Some(FileRef { name: n, path, explicit: true }.define(s)?);
+        let given = name.clone().filter(|n| !n.is_empty());
+        let explicit = given.is_some();
+        name = Some(FileRef { name: given.unwrap_or_else(|| stem(&path)), path, explicit }.define(s)?);
     }
     if let Some(n) = name {
         p["name"] = json!(n);

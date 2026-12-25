@@ -2,7 +2,8 @@
 
 DSTV NC files (`.nc1`, and `.nc` files that start with an `ST` block) describe one steel part for a
 cutting or drilling machine: a plate, or a rolled profile (beam, channel, angle, tube, tee, round bar),
-with its holes, slots, contours and markings. DraftCraft opens and imports them, and writes plates.
+with its holes, slots, contours and markings. DraftCraft opens and imports them as parts
+([parts.md](parts.md)), and writes parts and drawn plates.
 
 The code is in three places:
 
@@ -10,12 +11,13 @@ The code is in three places:
   for SolidCraft; a plate worked out from a part (`plate`: outline, cut-outs, slots, holes, thickness and
   what can't be carried over); and a whole member (`member`), a rolled profile built as the plates of
   its faces.
-- `crates/io/src/nc1.rs`: OPEN and IMPORT (one 3D solid with the `solids` feature, else each face drawn
-  flat), `write_plate` for NC1OUT, and Save As `.nc1`: the opened file's text is kept as xdata
-  (`DRAFTCRAFT_NC1`: the form `NC1 1`, CR LF and final line end flags, one string a line) on the part's
-  first entity and written back while the drawing is unedited.
-- `crates/engine/src/cmd/exchange.rs`: NC1OUT, and IMPORT bringing a part's millimetres to the drawing's
-  units.
+- `crates/doc/src/parts.rs` and `parts/`: a part's flat objects on their layers, a plate worked out from
+  drawn objects, and a part written as NC1.
+- `crates/io/src/nc1.rs`: OPEN and IMPORT (a part block in millimetres: a plate flat, a rolled profile as
+  one 3D solid with the `solids` feature, else its faces flat) and Save As `.nc1`. A drawing DraftCraft 3.5
+  opened keeps the file's text as xdata (`DRAFTCRAFT_NC1`) on the part's first entity; it is still written
+  back while the drawing is unedited.
+- `crates/engine/src/cmd/nc1out.rs` (NC1OUT) and `cmd/parts.rs` (MAKEPART, PARTDATA, NC1IN).
 
 ## How a member is built
 
@@ -44,12 +46,13 @@ customer's file is kept in the repository.
 - Edge bevels (weld preparation) are cut square.
 - Root fillets and tube corner radii are built square.
 - A round bar's or tube's holes and contours are not cut yet.
-- Markings (`SI`), scribing (`KO`, `PU`, `KA`) and other blocks are listed as read notes, not drawn.
-- Holes of diameter 0 (punch marks) are listed, not drawn.
+- Bend lines (`KA`) and other blocks are listed as read notes, not drawn. On a rolled profile that is a 3D
+  solid, markings (`SI`, `KO`, `PU`) and punch marks are listed too; a flat part has them on its layers.
 - Profile codes other than those above (`C`, `SO`, ...) are refused with a reason.
 
 ## NC1OUT
 
+For parts, NC1OUT writes a file for each ([parts.md](parts.md)). For a plate that is only drawn,
 `nc1out {thickness, path?, outline?, piece?, order?, drawing?, phase?, grade?, quantity?}` writes the
 largest closed polyline in model space (or the one given) as the plate's outline, the closed polylines
 inside it as cut-outs and the circles inside it as holes, in millimetres, moved so the plate's lower left

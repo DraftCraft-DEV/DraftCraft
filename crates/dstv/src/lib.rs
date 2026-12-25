@@ -6,6 +6,7 @@
 //!
 //! - [`nc1`]: the reader and the writer, text to values and back. A part read and written reads
 //!   again as the same part. The same code as D.E.V.'s NC1 plugins for SolidCraft.
+//! - [`header`]: a file with some of its header fields changed, the rest byte for byte.
 //! - [`plate`]: a plate worked out from a part: outline, cut-outs, slots, holes, thickness, and
 //!   what could not be carried over ([`plate::Loss`]).
 //! - [`member`]: a whole member, a plate or a rolled profile built as the plates of its faces.
@@ -16,10 +17,14 @@
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 #![forbid(unsafe_code)]
 
+pub mod header;
+pub mod marks;
 pub mod member;
 pub mod nc1;
 pub mod plate;
 
+pub use header::with_header;
+pub use marks::{MarkPath, MarkText, Marks, PathKind, marks};
 pub use member::{FacePlate, Member, Section, member};
 pub use nc1::{MAX_NC1_BYTES, Nc1Face, Nc1Part, read_nc1, read_nc1_bytes, write_nc1};
 pub use plate::{Corner, Loss, Plate, Severity};

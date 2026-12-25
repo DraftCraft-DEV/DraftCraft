@@ -666,6 +666,89 @@ fn custom_properties(ui: &egui::Ui, app: &CadApp, h: draftcraft_engine::doc::Han
     c
 }
 
+/// The Properties rows of a part (PARTDATA's fields), with their labels.
+const PART_ROWS: [(&str, &str); 15] = [
+    ("mark", "Mark"),
+    ("quantity", "Quantity"),
+    ("material", "Material"),
+    ("grade", "Grade"),
+    ("thickness", "Thickness"),
+    ("grain", "Grain angle"),
+    ("mayRotate", "May rotate"),
+    ("mayMirror", "May mirror"),
+    ("priority", "Priority"),
+    ("order", "Order"),
+    ("drawing", "Drawing"),
+    ("phase", "Phase"),
+    ("revision", "Revision"),
+    ("profile", "Profile"),
+    ("code", "Profile code"),
+];
+
+/// What PARTDATA reports of the selection, once for each drawing revision and selection; `None`
+/// unless every selected object is a copy of a part.
+fn part_report(ui: &egui::Ui, app: &CadApp, sel: &[draftcraft_engine::doc::Handle]) -> Option<std::sync::Arc<Value>> {
+    type Report = Option<std::sync::Arc<Value>>;
+    let st = app.session.state().ok()?;
+    let first = st.doc.entity(*sel.first()?)?;
+    draftcraft_engine::doc::parts::part_block(&st.doc, first)?;
+    let id = egui::Id::unique("part-data");
+    let key = egui::Id::unique((st.uid, st.revision, sel));
+    if let Some((k, r)) = ui.data(|d| d.get_temp::<(egui::Id, Report)>(id))
+        && k == key
+    {
+        return r;
+    }
+    let r: Report = draftcraft_engine::cmd::parts::describe(&st.doc, sel).map(std::sync::Arc::new);
+    ui.data_mut(|d| d.insert_temp(id, (key, r.clone())));
+    r
+}
+
+/// The Part section: what the parts have in common, or *VARIES*. Returns what PARTDATA is to set.
+fn part_rows(ui: &mut egui::Ui, r: &Value, ids: &[String]) -> Option<Value> {
+    let mut out = None;
+    let one = r["parts"].as_array().is_some_and(|a| a.len() == 1);
+    // Data a newer version wrote, or damaged data, is shown as such and kept.
+    if let Some(why) = r["parts"].as_array().into_iter().flatten().find_map(|p| p["problem"].as_str()) {
+        ui.label(egui::RichText::new(why).small());
+        return None;
+    }
+    for (field, label) in PART_ROWS {
+        let varies = r["common"].get(field).is_none();
+        let v = &r["common"][field];
+        prop_row(ui, label, |ui| {
+            let set = |v: Value| Some(json!({ "handles": ids, "set": { field: v } }));
+            if matches!(field, "mayRotate" | "mayMirror") {
+                let mut on = v.as_bool().unwrap_or(false);
+                let text = if varies {
+                    "*VARIES*"
+                } else if on {
+                    "Yes"
+                } else {
+                    "No"
+                };
+                if ui.checkbox(&mut on, crate::i18n::t(text)).changed() {
+                    out = set(json!(on));
+                }
+                return;
+            }
+            let shown = match v {
+                _ if varies => "*VARIES*".to_string(),
+                Value::Null => String::new(),
+                Value::String(t) => t.clone(),
+                v => v.to_string(),
+            };
+            // A mark is one part's own; the code says what the geometry is.
+            if field == "code" || (field == "mark" && !one) {
+                value_box(ui, &shown, false, false).on_hover_text(crate::tl!("Read-only"));
+            } else if let Some(t) = edit_field(ui, ui.scope_id().with(("part", ids, field)), shown) {
+                out = if field == "quantity" { Some(json!({ "handles": ids, "quantity": t })) } else { set(json!(t)) };
+            }
+        });
+    }
+    out
+}
+
 /// A greyed value computed from the geometry.
 fn read_only(ui: &mut egui::Ui, text: &str) {
     value_box(ui, crate::i18n::t(text), false, false).on_hover_text(crate::tl!("Read-only"));
@@ -830,6 +913,7 @@ pub(crate) fn properties_section(app: &mut CadApp, ui: &mut egui::Ui) {
     let t = Tokens::get();
     properties_header(app, ui);
     let sel = app.session.selection();
+    let part = part_report(ui, app, &sel);
     let Ok(d) = app.session.doc() else { return };
     ui.add_space(4.0);
     let h = &d.header;
@@ -1402,8 +1486,17 @@ pub(crate) fn properties_section(app: &mut CadApp, ui: &mut egui::Ui) {
             }
         });
     }
+    let part_set = part.as_ref().and_then(|r| {
+        group(ui, "Part");
+        part_rows(ui, r, &ids)
+    });
     if let Some(p) = set {
         send_properties(app, p);
+    }
+    // A value PARTDATA refuses is reported at the command line, and the field shows the part's
+    // value again.
+    if let Some(p) = part_set {
+        let _ = app.run("partdata", p);
     }
     report_bad(app, bad);
     if open_objectscale_dialog {

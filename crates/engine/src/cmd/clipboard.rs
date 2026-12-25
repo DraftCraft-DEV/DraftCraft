@@ -115,9 +115,11 @@ pub(crate) fn paste(s: &mut Session, at: Option<Vec2>) -> Result<Vec<Handle>> {
         super::modify3d::stay_in_limits(ents.iter(), to_units)?;
     }
     let defs = s.clipboard_source.as_ref().map(|c| c.defs.clone());
+    let own = from_active(s);
     let space = s.space();
     let d = s.doc_mut()?;
-    let renames = defs.map(|x| merge(d, &x)).unwrap_or_default();
+    let renames = defs.as_ref().map(|x| merge(d, x, own)).unwrap_or_default();
+    let renamed = defs.and_then(|x| crate::cmd::parts::renamed_note(&x, &renames));
     let mut out = Vec::new();
     for e in &ents {
         let mut e = adopt(d, e, &renames);
@@ -130,6 +132,9 @@ pub(crate) fn paste(s: &mut Session, at: Option<Vec2>) -> Result<Vec<Handle>> {
         }
     }
     s.set_selection(out.clone());
+    if let Some(n) = renamed {
+        s.echo(n);
+    }
     Ok(out)
 }
 
@@ -141,10 +146,12 @@ pub(crate) fn paste_block(s: &mut Session, at: Vec2) -> Result<Handle> {
         return Err(bad("pasteblock", "the clipboard is empty"));
     }
     let defs = s.clipboard_source.as_ref().map(|c| c.defs.clone());
+    let own = from_active(s);
     let base = s.clipboard_base;
     let units = units(s);
     let d = s.doc_mut()?;
-    let renames = defs.map(|x| merge(d, &x)).unwrap_or_default();
+    let renames = defs.as_ref().map(|x| merge(d, x, own)).unwrap_or_default();
+    let renamed = defs.and_then(|x| crate::cmd::parts::renamed_note(&x, &renames));
     let seed = d.handseed;
     let name = (0..1_000_000u64)
         .map(|i| format!("A$C{:08X}", seed.wrapping_add(i) & 0xFFFF_FFFF))
@@ -163,6 +170,9 @@ pub(crate) fn paste_block(s: &mut Session, at: Vec2) -> Result<Handle> {
     d.blocks.insert(name.clone(), Arc::new(b));
     let h = super::blocks::insert(s, &name, at, 1.0, 0.0, &serde_json::Map::new())?;
     s.set_selection(vec![h]);
+    if let Some(n) = renamed {
+        s.echo(n);
+    }
     Ok(h)
 }
 
@@ -184,7 +194,7 @@ fn system_drawing_impl(s: &Session) -> Drawing {
     let renames = match &s.clipboard_source {
         Some(c) => {
             d.header = c.defs.header.clone();
-            merge(&mut d, &c.defs)
+            merge(&mut d, &c.defs, true)
         }
         None => BTreeMap::new(),
     };
@@ -547,8 +557,8 @@ fn defs_for(src: &Drawing, ents: &[Entity]) -> Drawing {
 }
 
 /// Add `defs`' table records and blocks that `d` doesn't have. Returns the blocks copied, from
-/// their name in `defs` to their name in `d`.
-fn merge(d: &mut Drawing, defs: &Drawing) -> BTreeMap<String, String> {
+/// their name in `defs` to their name in `d`. `own`: the objects were copied from `d` itself.
+fn merge(d: &mut Drawing, defs: &Drawing, own: bool) -> BTreeMap<String, String> {
     use crate::cmd::merge::merge_named as add;
     add(&mut d.layers, &defs.layers, |l| &l.name);
     add(&mut d.linetypes, &defs.linetypes, |l| &l.name);
@@ -556,7 +566,7 @@ fn merge(d: &mut Drawing, defs: &Drawing) -> BTreeMap<String, String> {
     add(&mut d.dim_styles, &defs.dim_styles, |t| &t.name);
     add(&mut d.mleader_styles, &defs.mleader_styles, |t| &t.name);
     add(&mut d.table_styles, &defs.table_styles, |t| &t.name);
-    let renames = crate::cmd::merge::block_renames(d, defs, None);
+    let renames = if own { crate::cmd::merge::own_block_renames(d, defs) } else { crate::cmd::merge::block_renames(d, defs, None) };
     for (from, to) in &renames {
         let Some(b) = defs.blocks.get(from) else { continue };
         let mut nb = (**b).clone();

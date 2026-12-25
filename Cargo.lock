@@ -1362,7 +1362,9 @@ name = "draftcraft-doc"
 version = "3.5.0"
 dependencies = [
  "draftcraft-color",
+ "draftcraft-dstv",
  "draftcraft-geom",
+ "draftcraft-part",
  "serde",
  "serde_json",
  "thiserror 2.0.21",
@@ -1473,6 +1475,10 @@ dependencies = [
  "serde_json",
  "tiny-skia",
 ]
+
+[[package]]
+name = "draftcraft-part"
+version = "3.5.0"
 
 [[package]]
 name = "draftcraft-render"

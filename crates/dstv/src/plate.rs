@@ -403,7 +403,7 @@ impl Plate {
                 Severity::Dropped,
                 "Punch marks left out",
                 format!("{marks} mark(s)"),
-                "BO lines with a diameter of 0 mark a point (a centre punch); they are not drawn or written back.",
+                "BO lines with a diameter of 0 mark a point (a centre punch), not a hole; a 3D solid does not carry them.",
                 "nc1.hole-mark",
             ));
         }
@@ -436,8 +436,8 @@ impl Plate {
         }
         for b in &part.other {
             let what = match b.code.as_str() {
-                "SI" => "Markings (SI) are kept in the drawing's read notes, not drawn on the plate.",
-                "PU" | "KO" | "KA" => "Marking and scribing blocks are kept in the drawing's read notes, not drawn on the plate.",
+                "SI" | "PU" | "KO" => "A 3D solid does not carry markings; they stay in the file the part keeps.",
+                "KA" => "The bending block is kept in the drawing's read notes, not drawn on the plate.",
                 _ => "This block is kept in the drawing's read notes, as the file wrote it.",
             };
             losses.push(loss(Severity::Info, "Parts of the file kept as text", b.code.clone(), what, "nc1.kept-block"));

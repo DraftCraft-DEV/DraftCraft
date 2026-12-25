@@ -170,3 +170,53 @@ fn smbin_refuses_what_is_not_a_body() {
     assert!(s.execute("smbin", &json!({})).is_err());
     assert!(solids(&s).is_empty());
 }
+
+/// Solids inside blocks (a steel part is a block) are solids to write: one file for each.
+#[test]
+fn solids_inside_blocks_are_written_too() {
+    let (mut s, a, b) = two_solids(4);
+    s.execute("block", &json!({ "name": "PAIR", "base": [0, 0], "handles": [a, b], "keep": "convert" })).unwrap();
+    let hs = |s: &Session| -> Vec<String> { s.doc().unwrap().model.iter().map(|e| e.handle.hex()).collect() };
+    let pair = hs(&s);
+    assert_eq!(pair.len(), 1);
+    let volumes = |r: &serde_json::Value| -> Vec<f64> {
+        let files = r["files"].as_array().unwrap();
+        let mut v: Vec<f64> = files
+            .iter()
+            .map(|f| {
+                let mut t = drawing(4);
+                t.execute("smbin", &json!({ "data": f["data"] })).unwrap();
+                solids(&t)[0].volume
+            })
+            .collect();
+        v.sort_by(f64::total_cmp);
+        v
+    };
+    let near = |got: Vec<f64>, want: &[f64]| {
+        assert!(got.len() == want.len() && got.iter().zip(want).all(|(g, w)| (g / w - 1.0).abs() < 1e-9), "{got:?} for {want:?}");
+    };
+    for p in [json!({}), json!({ "handles": pair })] {
+        let r = s.execute("smbout", &p).unwrap();
+        assert_eq!((&r["solids"], &r["files"][0]["handle"], &r["files"][1]["handle"]), (&json!(2), &json!(pair[0]), &json!(pair[0])), "{p}");
+        near(volumes(&r), &[8.0, 1000.0]);
+        let r = s.execute("acisout", &p).unwrap();
+        assert_eq!(r["solids"], 2, "{p}");
+        let mut t = drawing(4);
+        t.execute("acisin", &json!({ "data": r["data"] })).unwrap();
+        assert_eq!(solids(&t).len(), 2);
+    }
+    // At half the size, in two columns, beside a solid of its own.
+    s.execute("minsert", &json!({ "name": "PAIR", "at": [100, 0], "scale": 0.5, "columns": 2, "columnSpacing": 50 })).unwrap();
+    let r = s.execute("smbout", &json!({ "handles": hs(&s) })).unwrap();
+    assert_eq!(r["solids"], 6);
+    let got = volumes(&r);
+    assert!((got[5] - 1000.0).abs() < 1e-6 && (got[2] - 8.0).abs() < 1e-6, "{got:?}");
+    s.execute("line", &json!({ "points": [[0, 0], [5, 5]] })).unwrap();
+    s.execute(
+        "block",
+        &json!({ "name": "FLAT", "base": [0, 0], "handles": [s.doc().unwrap().model.last().unwrap().handle.hex()], "keep": "convert" }),
+    )
+    .unwrap();
+    let flat = s.doc().unwrap().model.last().unwrap().handle.hex();
+    assert!(s.execute("smbout", &json!({ "handles": [flat] })).is_err(), "a block without solids");
+}

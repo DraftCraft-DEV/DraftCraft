@@ -2,6 +2,14 @@
 //! file.
 
 use super::*;
+use draftcraft_doc::parts::{ETCH, Found, INSIDE, OUTSIDE, PUNCH, TEXT};
+use draftcraft_geom::Vec3;
+
+/// The one part a drawing holds: its reference and its definition.
+fn the_part(d: &Drawing) -> (Entity, Block) {
+    let (e, b) = parts::single_part(d).expect("one part");
+    (e.clone(), Block::clone(b))
+}
 
 fn head(code: &str, profile: &str, dims: [f64; 6]) -> String {
     let [l, h, b, tf, tw, r] = dims;
@@ -24,27 +32,49 @@ fn nc1_files_are_told_from_other_nc_files() {
 }
 
 #[test]
-fn a_plate_opens_by_its_name() {
+fn a_plate_opens_as_a_part() {
     let d = crate::read(plate_text().as_bytes(), "p.nc1").expect("opens");
     assert_eq!(d.header.i64("INSUNITS", 0), 4);
     assert!(d.read_notes.iter().any(|n| n.contains("plate m1")), "{:?}", d.read_notes);
-    let kinds: Vec<&str> = d.model.iter().map(|e| e.kind.type_name()).collect();
-    if cfg!(feature = "solids") {
-        assert_eq!(kinds, ["3D Solid"]);
-    } else {
-        assert!(kinds.contains(&"Polyline") || kinds.contains(&"LWPolyline"), "{kinds:?}");
-        assert_eq!(d.model.iter().filter(|e| matches!(e.kind, EntityKind::Circle(_))).count(), 1);
-    }
+    let (e, b) = the_part(&d);
+    assert_eq!((b.name.as_str(), b.units, parts::mark_of(&e).as_deref(), parts::quantity_of(&e)), ("m1", 4, Some("m1"), 1));
+    let kinds: Vec<(&str, &str)> = b.entities.iter().map(|e| (e.common.layer.as_str(), e.kind.type_name())).collect();
+    assert_eq!(kinds.len(), 2, "{kinds:?}");
+    assert_eq!((kinds[0].0, kinds[1]), (OUTSIDE, (INSIDE, "Circle")));
+    let Some(Found::Read(p)) = parts::part_of(&b) else { panic!("a part") };
+    assert_eq!((p.grade.as_str(), p.thickness, p.profile.as_str(), p.code.as_str()), ("S355", Some(10.0), "PL10", "B"));
 }
 
 #[test]
-fn the_faces_drawn_flat_are_the_plate_and_its_holes() {
-    let part = read_nc1_bytes(plate_text().as_bytes()).expect("reads");
-    let m = member(&part, None, None).expect("a plate");
-    let mut d = Drawing::new_metric();
-    draw_flat(&mut d, &m);
-    assert_eq!(d.model.iter().filter(|e| matches!(e.kind, EntityKind::LwPolyline(_))).count(), 1);
-    assert_eq!(d.model.iter().filter(|e| matches!(e.kind, EntityKind::Circle(_))).count(), 1);
+fn a_part_without_a_mark_is_named_after_its_file() {
+    let text = plate_text().replace("\n m1\n", "\n\n");
+    let d = crate::read(text.as_bytes(), "bracket 7.nc1").expect("opens");
+    assert_eq!(the_part(&d).1.name, "bracket 7");
+    assert_eq!(crate::write(&d, "out.nc1").expect("saves"), text.as_bytes());
+}
+
+#[test]
+fn a_flat_part_has_each_kind_of_path_on_its_own_layer() {
+    let text = plate_text().replace(
+        "EN\n",
+        "IK\n v 100 20\n v 140 20\n v 140 40\n v 100 20\nKO\n v 10s 10 0\n v 90s 10 0\nPU\n v 20s 80 0\nSI\n v 30u 70 0 8 P104\nEN\n",
+    );
+    let d = crate::read(text.as_bytes(), "p.nc1").expect("opens");
+    let (_, b) = the_part(&d);
+    let got: Vec<(&str, &str)> = b.entities.iter().map(|e| (e.common.layer.as_str(), e.kind.type_name())).collect();
+    let on = |layer: &str| got.iter().filter(|(l, _)| *l == layer).count();
+    assert_eq!((on(OUTSIDE), on(INSIDE), on(ETCH), on(PUNCH), on(TEXT)), (1, 2, 1, 1, 1), "{got:?}");
+    assert_eq!(got.len(), 6, "{got:?}");
+    for layer in [OUTSIDE, INSIDE, ETCH, PUNCH, TEXT] {
+        assert!(d.layer(layer).is_some(), "{layer}");
+    }
+    // Saved back as it was read, also after a round trip.
+    assert_eq!(write(&d).expect("writes"), text.as_bytes());
+    for name in ["a.dxf", "a.dwg"] {
+        let bytes = crate::write(&d, name).expect("saves");
+        let back = crate::read(&bytes, name).expect("reads");
+        assert_eq!(write(&back).expect(name), text.as_bytes());
+    }
 }
 
 #[test]
@@ -112,46 +142,71 @@ fn overlapping_holes_are_both_cut() {
 
 #[test]
 fn an_opened_part_saves_back_as_it_was_read() {
-    for text in [plate_text(), plate_text().replace('\n', "\r\n"), plate_text().trim_end().to_string()] {
+    let beam = format!("{}BO\n v 100.0 150.0 22.0\nEN\n", head("I", "W", [1000.0, 300.0, 150.0, 10.0, 6.0, 0.0]));
+    let long = format!("{}{}EN\n", plate_text().replace("EN\n", ""), "** a comment line that makes the file longer\n".repeat(2000));
+    for text in [plate_text(), plate_text().replace('\n', "\r\n"), plate_text().trim_end().to_string(), beam, long] {
         let d = crate::read(text.as_bytes(), "p.nc1").expect("opens");
-        assert_eq!(kept_part(&d).as_deref(), Some(text.as_bytes()));
         assert_eq!(crate::write(&d, "out.nc1").expect("saves"), text.as_bytes());
+        // It travels with the drawing.
+        for name in ["p.dxf", "p.dwg"] {
+            let back = crate::read(&crate::write(&d, name).expect("writes"), name).expect("reads");
+            assert_eq!(parts::part_of(&the_part(&back).1), parts::part_of(&the_part(&d).1), "{name}");
+            assert_eq!(crate::write(&back, "p.nc1").map_err(|e| e.to_string()), Ok(text.clone().into_bytes()), "{name}");
+        }
     }
 }
 
 #[test]
-fn the_part_travels_with_the_drawing_in_dwg_and_dxf() {
+fn a_part_kept_by_draftcraft_3_5_is_still_written_back() {
     let text = plate_text();
-    let d = crate::read(text.as_bytes(), "p.nc1").expect("opens");
-    for name in ["p.dxf", "p.dwg"] {
-        let bytes = crate::write(&d, name).expect("writes");
-        let back = crate::read(&bytes, name).expect("reads");
-        assert_eq!(kept_part(&back).as_deref(), Some(text.as_bytes()), "{name}");
-        assert_eq!(crate::write(&back, "p.nc1").map_err(|e| e.to_string()), Ok(text.clone().into_bytes()), "{name}");
+    let file = read_nc1_bytes(text.as_bytes()).expect("reads");
+    let (m, mk) = (member(&file, None, None).expect("a plate"), marks(&file));
+    let mut fresh = Drawing::new_metric();
+    for objects in [objects(&mut fresh, &m, &mk), parts::flat_objects(&m, &mk)] {
+        let mut d = Drawing::new_metric();
+        d.model = store(&mut d, objects);
+        let first = d.model.iter().next().expect("an object").handle;
+        d.model.modify(first, |e| e.common.xdata = keep_tags(&text));
+        assert_eq!(kept_part(&d).as_deref(), Some(text.as_bytes()));
+        for name in ["p.dxf", "p.dwg"] {
+            let back = crate::read(&crate::write(&d, name).expect("writes"), name).expect("reads");
+            assert_eq!(crate::write(&back, "p.nc1").map_err(|e| e.to_string()), Ok(text.clone().into_bytes()), "{name}");
+        }
+        // Not once it was edited.
+        let h = d.new_handle();
+        d.model.push(Entity::new(h, EntityKind::Circle(draftcraft_doc::Circle { center: Vec3::new(1.0, 1.0, 0.0), radius: 1.0 })));
+        let e = crate::write(&d, "p.nc1").expect_err("edited");
+        assert!(e.to_string().contains("edited"), "{e}");
     }
 }
 
 #[test]
-fn an_edited_part_or_a_drawing_without_one_is_not_saved_as_nc1() {
+fn only_a_drawing_that_is_one_part_is_saved_as_nc1() {
     let mut d = crate::read(plate_text().as_bytes(), "p.nc1").expect("opens");
     let h = d.new_handle();
     d.model.push(Entity::new(h, EntityKind::Circle(draftcraft_doc::Circle { center: Vec3::new(1.0, 1.0, 0.0), radius: 1.0 })));
-    let e = crate::write(&d, "p.nc1").expect_err("edited");
-    assert!(e.to_string().contains("edited"), "{e}");
-    let e = crate::write(&Drawing::new_metric(), "p.nc1").expect_err("no part");
-    assert!(e.to_string().contains("NC1OUT"), "{e}");
+    for d in [d, Drawing::new_metric()] {
+        let e = crate::write(&d, "p.nc1").expect_err("not one part");
+        assert!(e.to_string().contains("NC1OUT"), "{e}");
+    }
 }
 
+/// A solid changed by any program is told from the one the file made.
+#[cfg(feature = "solids")]
 #[test]
-fn a_part_too_long_to_keep_opens_with_a_note() {
-    let mut text = plate_text().replace("EN\n", "");
-    while text.len() <= MAX_KEPT {
-        text.push_str("** a comment line that makes the file longer\n");
-    }
-    text.push_str("EN\n");
-    let d = crate::read(text.as_bytes(), "p.nc1").expect("opens");
-    assert!(kept_part(&d).is_none());
-    assert!(d.read_notes.iter().any(|n| n.contains("too long")), "{:?}", d.read_notes);
+fn a_changed_profile_is_not_written_as_its_old_file() {
+    let text = format!("{}EN\n", head("I", "W", [1000.0, 300.0, 150.0, 10.0, 6.0, 0.0]));
+    let mut d = crate::read(text.as_bytes(), "p.nc1").expect("opens");
+    let (_, mut b) = the_part(&d);
+    let h = b.entities.iter().next().expect("a solid").handle;
+    b.entities.modify(h, |e| {
+        if let EntityKind::Solid3d(so) = &mut e.kind {
+            so.volume *= 0.9;
+        }
+    });
+    d.blocks.insert(b.name.clone(), std::sync::Arc::new(b));
+    let e = crate::write(&d, "p.nc1").expect_err("changed").to_string();
+    assert!(e.contains("only plates"), "{e}");
 }
 
 #[test]

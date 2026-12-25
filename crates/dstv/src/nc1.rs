@@ -322,7 +322,7 @@ fn fields(line: &str) -> Vec<String> {
 }
 
 /// A number with its trailing letters, or None when the field starts with no digits.
-fn num(field: &str) -> Option<Nc1Num> {
+pub(crate) fn num(field: &str) -> Option<Nc1Num> {
     let end =
         field.char_indices().find(|&(i, c)| !(c.is_ascii_digit() || c == '.' || (i == 0 && (c == '-' || c == '+')))).map_or(field.len(), |(i, _)| i);
     let (digits, suffix) = field.split_at(end);
