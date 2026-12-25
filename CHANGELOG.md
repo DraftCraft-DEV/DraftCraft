@@ -11,6 +11,8 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+## 3.6.0
+
 ### New
 - Parts: MAKEPART (Insert ▸ Part) makes a part of drawn objects, with a mark, material, grade, thickness and quantity. A part is a block, so every copy follows when it changes, and it stays a part in DWG and DXF files.
 - Explode a part, edit it, and MAKEPART gives the part its new shape, wherever the exploded copy lies and however it is turned or mirrored, or makes a new part of it under another mark.
