@@ -25,6 +25,7 @@ How to write it (see AGENTS.md):
 - An NC1 part can be edited and saved as NC1 again; before, only an unedited one could.
 - When two drawings have different parts of the same name, pasting, importing or inserting numbers the second one instead of using the first one's shape.
 - PURGE says when a block it removes was a part.
+- ACISOUT also writes the 3D solids inside blocks, each where the block is placed.
 
 ### Fixed
 - EXPLODE keeps the height a block reference is placed at, and its Z scale: the objects no longer drop to height 0, and a 3D solid keeps its proportions.
