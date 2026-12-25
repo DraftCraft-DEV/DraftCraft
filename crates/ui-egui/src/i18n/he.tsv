@@ -2227,5 +2227,111 @@
 	Return panel to ribbon	החזרת החלונית לרצועת הכלים
 	The panel could not be torn off	לא ניתן לנתק את החלונית
 	Application Bar	סרגל היישום
+	Center the plot area on the printable area	מרכוז אזור ההדפסה באזור הניתן להדפסה
+	A Layout plot area is not centered: the X and Y offsets move the sheet	אזור הדפסה 'פריסה' אינו ממורכז: היסטי X ו-Y מזיזים את הגיליון
+	Block name:	שם בלוק:
+	Tag: {tag}	תג: {tag}
+	Values typed at the command line work too	גם ערכים שמוקלדים בשורת הפקודה עובדים
+	Enter drawing file name	הזן שם קובץ שרטוט
+	Browse for a drawing to insert	עיון אחר שרטוט להוספה
+	Whole drawing: {file}	השרטוט כולו: {file}
+# Dimension Style Manager: text placement and zero suppression. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Above	מעל
+	Below	מתחת
+	Outside	בחוץ
+	Leading	אפסים מובילים
+	Trailing	אפסים נגררים
+	Zero feet	אפס רגל
+	Zero inches	אפס אינץ'
+	Fraction height scale	קנה מידה לגובה שברים
+# Dimension Style Manager and style dialogs: list choices and field labels. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Architectural (stacked)	אדריכלי (מוערם)
+	Fractional (stacked)	שברים (מוערם)
+	Not stacked	לא מוערם
+	Diagonal	אלכסוני
+	Arrowhead size	גודל ראש חץ
+	Arrows	חצים
+	Background	רקע
+	Best	המתאים ביותר
+	Both	שניהם
+	Cell margin	שוליים בתא
+	Header row	שורת כותרות
+	Title row	שורת כותרת
+	Height (0 = ask)	גובה (0 = לשאול)
+	Landing gap	מרווח הקטע האופקי
+	Landing length	אורך הקטע האופקי
+	Align bottom	יישור לתחתית
+	Align middle	יישור לאמצע
+	Align top	יישור לראש
+	Not shown: these units end in their own inch or foot mark.	לא מוצג: יחידות אלה מסתיימות כבר בסימן האינץ' או הרגל שלהן.
 	Search	חיפוש
 	Exit	יציאה
+	Upper value (DIMTP)	ערך עליון (DIMTP)
+	Lower value (DIMTM)	ערך תחתון (DIMTM)
+	Zero suppression (DIMZIN)	השמטת אפסים (DIMZIN)
+	Text style (DIMTXSTY)	סגנון טקסט (DIMTXSTY)
+	Text vertical placement (DIMTAD)	מיקום אנכי של הטקסט (DIMTAD)
+	Justification (DIMTOLJ)	יישור (DIMTOLJ)
+	Alt zero suppression (DIMALTZ)	השמטת אפסים ביחידות חלופיות (DIMALTZ)
+	No drawing units set (INSUNITS 0): presets do not convert lengths.	לא הוגדרו יחידות שרטוט (INSUNITS 0): ההגדרות המוכנות לא ממירות אורכים.
+	Converts drawing {from} to {to} (DIMLFAC × {factor}).	ממיר {from} של השרטוט ל-{to} (DIMLFAC × {factor}).
+	Windows	Windows
+	Steel part (NC1)	חלק פלדה (NC1)
+# Dimension Style dialog, Options and Properties: units presets, show units, format rows and object snap options. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Units preset	הגדרת יחידות מוכנה
+	Architectural, from a millimeter drawing	אדריכלי, משרטוט במילימטרים
+	Fractional inches	אינצ'ים בשברים
+	Decimal inches	אינצ'ים עשרוניים
+	Feet and decimal inches	רגל ואינצ'ים עשרוניים
+	Decimal feet	רגל עשרוני
+	Millimeters, no unit mark	מילימטרים, ללא סימן יחידה
+	Feet and inch marks	סימני רגל ואינץ'
+	Show units	הצג יחידות
+	Adds the unit name or mark after the measurement (DIMPOST)	מוסיף את שם היחידה או את סימנה אחרי המידה (DIMPOST)
+	Architectural and Engineering show feet and inch marks themselves	הפורמטים האדריכלי וההנדסי מציגים בעצמם סימני רגל ואינץ'
+	The measurements read in {have}, not {named}.	המידות הן ביחידות {have}, לא {named}.
+	Convert to {unit}	המר ל{unit}
+	Angular dimensions	מידות זוויתיות
+	Decimal degrees	מעלות עשרוניות
+	Degrees, minutes, seconds	מעלות, דקות, שניות
+	Gradians	גראדים
+	Units format (DIMAUNIT)	תבנית יחידות (DIMAUNIT)
+	Precision (DIMADEC)	דיוק (DIMADEC)
+	Zero suppression (DIMAZIN)	השמטת אפסים (DIMAZIN)
+	Precision (DIMALTD)	דיוק (DIMALTD)
+	Prefix/suffix (DIMAPOST)	קידומת/סיומת (DIMAPOST)
+	Text Style: fonts and new styles	סגנון טקסט: גופנים וסגנונות חדשים
+	This text style has a fixed height of {height}, used instead of the text height above.	לסגנון טקסט זה גובה קבוע של {height}, והוא משמש במקום גובה הטקסט שלמעלה.
+	At extension line 1	ליד קו הארכה 1
+	At extension line 2	ליד קו הארכה 2
+	Over extension line 1	מעל קו הארכה 1
+	Over extension line 2	מעל קו הארכה 2
+	Text horizontal position (DIMJUST)	מיקום אופקי של הטקסט (DIMJUST)
+	Always horizontal	תמיד אופקי
+	Along the dimension line	לאורך קו המידה
+	ISO (aligned inside, horizontal outside)	ISO (מיושר בפנים, אופקי בחוץ)
+	Text alignment (DIMTIH, DIMTOH)	יישור טקסט (DIMTIH, DIMTOH)
+	Move the dimension line with the text	הזז את קו המידה עם הטקסט
+	Add a leader to the text	הוסף קו מוביל לטקסט
+	Move the text alone	הזז את הטקסט בלבד
+	When text is moved (DIMTMOVE)	כשהטקסט מוזז (DIMTMOVE)
+	Draw the dimension line between the extension lines (DIMTOFL)	צייר את קו המידה בין קווי ההארכה (DIMTOFL)
+	Method	שיטה
+	Symmetrical	סימטרי
+	Deviation	סטייה
+	Upper and lower limits	גבול עליון ותחתון
+	Basic	בסיסי
+	Precision (DIMTDEC)	דיוק (DIMTDEC)
+	Value (DIMTP)	ערך (DIMTP)
+	Tolerance zero suppression (DIMTZIN)	השמטת אפסים בסבולת (DIMTZIN)
+	Object snap options	אפשרויות הצמדה לאובייקט
+	Snaps skip hatches	הצמדות מדלגות על קווקוו
+	Snaps skip dimension extension lines	הצמדות מדלגות על קווי הארכה של מידות
+	An extension line starts a small gap away from the point it measures, so a snap to its end lands beside the geometry.	קו הארכה מתחיל במרחק קטן מהנקודה שהוא מודד, ולכן הצמדה לקצהו נופלת לצד הגיאומטריה.
+	Horizontal stack	מוערם אופקית
+	Diagonal stack	מוערם באלכסון
+	Primary Units	יחידות ראשיות
+	Tolerances	סבולות
+	Unit format	תבנית יחידה
+	Fraction format	תבנית שברים
+	Tolerance method	שיטת סבולת

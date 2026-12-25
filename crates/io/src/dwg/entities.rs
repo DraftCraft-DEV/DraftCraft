@@ -33,6 +33,8 @@ struct Names<'a> {
     /// Text styles, blocks and linetypes by handle in hexadecimal, as a dimension's overrides
     /// name them: made once, not per dimension.
     by_hex: (HashMap<String, String>, HashMap<String, String>, HashMap<String, String>),
+    /// The file's drawing format as a proxy names it (DXF group 95).
+    format: u32,
 }
 
 /// What an entity refers to that the objects pass keeps with the drawing's other foreign data:
@@ -2183,18 +2185,34 @@ fn viewport_sun(r: &mut ObjectReader) -> u64 {
     last
 }
 
+/// An entity's shape (`None` for a type read in a later step) and its references. An object of
+/// another application with a drawing of itself is kept as a proxy: its fields and the
+/// references after the common ones become its groups.
+fn shape_and_refs(r: &mut ObjectReader, o: &ObjectRef, n: &Names, partial: &mut Vec<&'static str>) -> DwgResult<(Option<Shape>, EntityRefs)> {
+    if let Some(s) = shape(r, &o.type_name, partial)? {
+        let refs = r.entity_refs()?;
+        return Ok((Some(s), refs));
+    }
+    let Some(p) = super::proxy::fields(r, o, n.format)? else {
+        let refs = r.entity_refs()?;
+        return Ok((None, refs));
+    };
+    let refs = r.entity_refs()?;
+    let tags = p.tags(&r.raw_references(super::proxy::MAX_REFS));
+    Ok((Some(Shape { body: Body::Unknown(super::proxy::PROXY_ENTITY, tags), thickness: 0.0, normal: UP }), refs))
+}
+
 /// One entity. The type's own fields come first, then its references.
 fn entity(r: &mut ObjectReader, o: &ObjectRef, n: &Names) -> DwgResult<(Decoded, EntityRefs)> {
     if o.type_name == "ACAD_TABLE" {
         return table_entity(r, o, n);
     }
     let mut partial = Vec::new();
-    let Some(Shape { body, thickness, normal }) = shape(r, &o.type_name, &mut partial)? else {
+    let (shape, refs) = shape_and_refs(r, o, n, &mut partial)?;
+    let Some(Shape { body, thickness, normal }) = shape else {
         // A type read in a later step: only its place is known.
-        let refs = r.entity_refs()?;
         return Ok((Decoded { partial, ..Decoded::default() }, refs));
     };
-    let refs = r.entity_refs()?;
     let style = |r: &mut ObjectReader| -> DwgResult<String> {
         let h = r.reference()?;
         Ok(n.tables.styles.get(&h).cloned().unwrap_or_else(|| "Standard".into()))
@@ -2218,7 +2236,7 @@ fn entity(r: &mut ObjectReader, o: &ObjectRef, n: &Names) -> DwgResult<(Decoded,
             }
             k => Some(k),
         },
-        Body::Unknown(dxf_type, tags) => Some(EntityKind::Unknown(draftcraft_doc::Unknown { dxf_type: dxf_type.into(), tags })),
+        Body::Unknown(dxf_type, tags) => Some(EntityKind::Unknown(draftcraft_doc::Unknown { dxf_type: dxf_type.into(), tags, graphics: Vec::new() })),
         Body::Text(mut t, align, insert) => {
             t.style = style(r)?;
             if normal.z < 0.0 {
@@ -2874,7 +2892,8 @@ pub(super) fn read(
 ) -> (HashSet<u64>, HashMap<u64, Link>) {
     let by_hex = (super::tables::by_hex(&tables.styles), super::tables::by_hex(&blocks.names), super::tables::by_hex(&tables.linetypes));
     let mut links: HashMap<u64, Link> = HashMap::new();
-    let names = Names { tables, blocks: &blocks.names, objects: objects_named, by_hex };
+    let format = (u32::from(file.maintenance) << 16) | super::proxy::format_number(file.version());
+    let names = Names { tables, blocks: &blocks.names, objects: objects_named, by_hex, format };
     let mut read = HashSet::new();
     let mut decoded: HashMap<u64, Entity> = HashMap::new();
     let mut places: HashMap<u64, Place> = HashMap::new();

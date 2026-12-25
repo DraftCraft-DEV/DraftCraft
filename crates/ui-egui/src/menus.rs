@@ -38,6 +38,9 @@ pub const UI_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
     // LT name
     ("blockspalette", "Blocks Palette", &["Window", "Blocks Palette"], None),
     ("blockspaletteclose", "Close Blocks Palette", &[], None),
+    // The Blocks palette's Browse: `{path?}`; with none, the file dialog (FILEDIA 1) or the
+    // palette's path field.
+    ("ui.blocks.browse", "Browse for a drawing to insert", &[], None),
     ("ui.toggle.quickcalc", "QuickCalc", &["Window", "QuickCalc"], Some("Cmd+8")),
     ("ui.panel.quickcalc", "QuickCalc", &[], None),
     ("qcclose", "Close QuickCalc", &[], None),

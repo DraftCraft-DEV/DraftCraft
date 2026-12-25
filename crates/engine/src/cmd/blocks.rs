@@ -1,5 +1,14 @@
 //! Blocks: BLOCK, INSERT, ATTDEF, ATTEDIT (programmatic), WBLOCK, BASE, PURGE, block listing, the
 //! Block Editor.
+//!
+//! INSERT's Edit Attributes dialog (ATTDIA, `InsertM::attribute_entry`, only for a command a
+//! person started) and its click that is no answer at an attribute prompt are adapted from
+//! storytold/cadcraft#3411 (merge storytold/cadcraft@603852d4, commits 03328362, ed012ca3,
+//! d3419d15, b244b59e, df5063f5 and d759668f; MIT OR Apache-2.0,
+//! "ArtCraft Team and the CADCraft contributors"), changed for DraftCraft: ATTDIA is a profile setting
+//! (`Settings::attdia`, kept between sessions as AutoCAD keeps it in the registry; the value an
+//! old DWG or R12 DXF header carries is ignored, as AutoCAD 2000 and later ignore it), and `~` at
+//! the block name prompt asks for a drawing file (`InsStage::Browse`).
 
 mod bauthor;
 pub(crate) mod bedit;
@@ -17,7 +26,7 @@ use super::machines::{SelOutcome, SelectPhase, number};
 use super::{CommandSpec, bad, bool_or, f64_or, find_command, ok, point_param, point_req, point_value, str_param, targets};
 
 use super::has_doc;
-use crate::{Accept, EngineError, Input, Interactive, Prompt, Result, Session, Step};
+use crate::{Accept, AttribAsk, AttribEntry, EngineError, Input, Interactive, Origin, Picker, Prompt, Result, Session, Step};
 
 mod attdef;
 mod attedit;
@@ -45,11 +54,11 @@ pub fn specs() -> Vec<CommandSpec> {
         CommandSpec::new("insert", "Block...", run_insert)
             .menu(&["Insert", "Block..."])
             .alias(&["i", "-insert", "ddinsert"])
-            .params("{name (\"*NAME\": exploded), file?: DXF/DWG path (defines or redefines block `name`, default the file name, from its model space; base point $INSBASE), at: [x,y], scale?: number | [x, y], rotation? (degrees), basePoint?: [x,y] (block coordinates), attribs?: {TAG: value}, explode?: bool}")
-            .interactive(|_| Ok(Box::new(InsertM::default()))),
+            .params("{name (\"*NAME\": exploded), file?: DXF/DWG path (defines or redefines block `name`, default the file name, from its model space; base point $INSBASE), at: [x,y], scale?: number | [x, y], rotation? (degrees), basePoint?: [x,y] (block coordinates), attribs?: {TAG: value}, explode?: bool} (never asks: ATTREQ and ATTDIA only change typed INSERT; `~` at its block name prompt opens the file dialog)")
+            .interactive(|s| Ok(Box::new(InsertM { person: s.command_origin() == Origin::Person, ..InsertM::default() }))),
         CommandSpec::new("minsert", "Multiple Insert", run_minsert)
             .params("{name, file?: DXF/DWG path (as INSERT), at: [x,y], scale?: number | [x, y], rotation? (degrees), basePoint?: [x,y], attribs?: {TAG: value}, rows?: 1..32767 (default 1), columns?: 1..32767 (default 1), rowSpacing?, columnSpacing? (along the reference's own axes, not scaled with it)}")
-            .interactive(|_| Ok(Box::new(InsertM { minsert: true, ..InsertM::default() }))),
+            .interactive(|s| Ok(Box::new(InsertM { minsert: true, person: s.command_origin() == Origin::Person, ..InsertM::default() }))),
         CommandSpec::new("attdef", "Define Attributes...", run_attdef)
             .menu(&["Draw", "Block", "Define Attributes..."])
             .alias(&["att", "-attdef"])
@@ -176,6 +185,10 @@ pub(crate) fn make_block(s: &mut Session, name: &str, base: Vec2, hs: &[Handle],
     if !valid_block_name(name) {
         return Err(bad("block", "invalid block name"));
     }
+    // An object of another application stays where it is, out of the block (see
+    // `without_kept_foreign`): neither copied into it nor erased or replaced.
+    let hs = super::modify::without_kept_foreign(s, hs, "made into a block")?;
+    let hs = hs.as_slice();
     let d = s.doc()?;
     let ents: Vec<Entity> = hs.iter().filter_map(|h| d.entity(*h).map(|e| (**e).clone())).collect();
     if ents.is_empty() {
@@ -284,7 +297,31 @@ pub(crate) fn insert_with(
     base: Option<Vec2>,
     values: &serde_json::Map<String, Value>,
 ) -> Result<Handle> {
-    insert_scaled(s, name, at, Vec3::new(scale.x, scale.y, scale.x), rotation, base, values, Grid::ONE)
+    insert_scaled(s, name, at, Vec3::new(scale.x, scale.y, scale.x), rotation, base, AttValues::ByTag(values), Grid::ONE)
+}
+
+/// The attribute values [`insert_scaled`] gives (any other attribute takes its default): by tag
+/// (the JSON form, the palettes), or one per attribute definition (typed INSERT and MINSERT,
+/// where each definition has its own answer, even two definitions with one tag, as in AutoCAD).
+enum AttValues<'a> {
+    ByTag(&'a serde_json::Map<String, Value>),
+    /// The index of the definition among the block's objects, its tag and its value, in the
+    /// order of the block's objects.
+    ByDefinition(&'a [(usize, String, String)]),
+}
+
+impl AttValues<'_> {
+    /// The value given to the definition `ad`, the block's object number `index`.
+    fn get(&self, index: usize, ad: &Attrib) -> Option<String> {
+        match self {
+            AttValues::ByTag(m) => attedit::value_for(m, &ad.tag),
+            // The tag is checked too: a block redefined meanwhile never takes another's value.
+            AttValues::ByDefinition(v) => {
+                let at = v.binary_search_by_key(&index, |(i, _, _)| *i).ok()?;
+                v.get(at).filter(|(_, tag, _)| *tag == ad.tag).map(|(_, _, value)| value.clone())
+            }
+        }
+    }
 }
 
 /// [`insert_with`] with a Z scale factor of its own, and MINSERT's grid. A grid has the one set
@@ -297,7 +334,7 @@ fn insert_scaled(
     scale: Vec3,
     rotation: f64,
     base: Option<Vec2>,
-    values: &serde_json::Map<String, Value>,
+    values: AttValues<'_>,
     grid: Grid,
 ) -> Result<Handle> {
     let blk = s.doc()?.block(name).cloned().ok_or_else(|| EngineError::Other(format!("Block \"{name}\" not found.")))?;
@@ -307,7 +344,7 @@ fn insert_scaled(
     let mut ins = insert_entity(&blk, at, scale, rotation, base);
     grid.apply(&mut ins);
     let m = ins.transform(blk.base.xy());
-    for e in blk.entities.iter() {
+    for (index, e) in blk.entities.iter().enumerate() {
         if let EntityKind::AttDef(ad) = &e.kind {
             if ad.constant {
                 continue;
@@ -318,7 +355,7 @@ fn insert_scaled(
             if let EntityKind::Text(tt) = k {
                 t = tt;
             }
-            t.value = attedit::value_for(values, &ad.tag).unwrap_or_else(|| ad.text.value.clone());
+            t.value = values.get(index, ad).unwrap_or_else(|| ad.text.value.clone());
             ins.attribs.push(Attrib {
                 tag: ad.tag.clone(),
                 text: t,
@@ -427,7 +464,7 @@ fn insert_json(s: &mut Session, p: &Value, cmd: &str, grid: Grid) -> Result<Valu
     }
     let rot = f64_or(p, "rotation", 0.0).to_radians();
     let vals = p.get("attribs").and_then(Value::as_object).cloned().unwrap_or_default();
-    let h = insert_scaled(s, &name, at, Vec3::new(scale.x, scale.y, scale.x), rot, point_param(p, "basePoint"), &vals, grid)?;
+    let h = insert_scaled(s, &name, at, Vec3::new(scale.x, scale.y, scale.x), rot, point_param(p, "basePoint"), AttValues::ByTag(&vals), grid)?;
     if cmd == "insert" && bool_or(p, "explode", false) {
         // The EXPLODE command body, not `execute`: INSERT records the one undo step.
         let explode = find_command("explode").ok_or_else(|| EngineError::UnknownCommand("explode".into()))?;
@@ -648,6 +685,9 @@ pub(crate) mod xref;
 enum InsStage {
     #[default]
     Name,
+    /// `~` at the block name prompt: the drawing file to insert, from the file dialog when a
+    /// person started the command, typed otherwise.
+    Browse,
     /// A file whose block already exists: redefine it from the file?
     Redefine,
     Point,
@@ -697,9 +737,19 @@ struct InsertM {
     /// Where the block was dropped to pick a Basepoint on it.
     dropped: Option<Vec2>,
     rotation: Option<f64>,
-    /// The attributes asked for: tag, prompt, default value, and Verify (asked again).
-    attdefs: Vec<(String, String, String, bool)>,
-    values: serde_json::Map<String, Value>,
+    /// The attributes asked for, in the order of the block's objects.
+    attdefs: Vec<InsAttrib>,
+    /// The values given so far, one per definition of `attdefs` in its order: kept by
+    /// definition, not by tag, so two definitions with one tag are each asked once and each keep
+    /// their own value.
+    answers: Vec<String>,
+    /// ATTDIA 1 and a person started the command: the values are asked for in the Edit
+    /// Attributes dialog. A script, LISP routine or JSON call that opened INSERT has nobody to
+    /// answer a dialog, so it asks at the command line, even after the program is done.
+    dialog: bool,
+    /// A person started this command ([`Session::command_origin`]), fixed for its whole life:
+    /// only then may ATTDIA 1 open the Edit Attributes dialog, or `~` the file dialog.
+    person: bool,
     /// Verify attributes asked again so far.
     verified: usize,
     /// `*name`: insert the block's objects (one uniform scale factor, no attribute values).
@@ -714,6 +764,17 @@ struct InsertM {
     col_spacing: Option<f64>,
 }
 
+/// An attribute INSERT asks for: the index of its definition among the block's objects, its
+/// tag, prompt and default value, and Verify (asked again).
+#[derive(Clone, Debug, Default)]
+struct InsAttrib {
+    index: usize,
+    tag: String,
+    prompt: String,
+    default: String,
+    verify: bool,
+}
+
 impl InsertM {
     /// After the insertion point or a scale/rotation answer: the next prompt still needed.
     fn advance(&mut self, s: &mut Session) -> Result<Step> {
@@ -726,11 +787,11 @@ impl InsertM {
         } else {
             InsStage::Attribs
         };
-        if self.stage == InsStage::Attribs && self.values.is_empty() && !self.attdefs.is_empty() {
+        if self.stage == InsStage::Attribs && self.answers.is_empty() && !self.attdefs.is_empty() {
             s.echo("Enter attribute values");
         }
         // Then the Verify attributes are asked again, with the values typed.
-        if self.stage == InsStage::Attribs && self.values.len() >= self.attdefs.len() && self.verified < self.verifying().len() {
+        if self.stage == InsStage::Attribs && self.answers.len() >= self.attdefs.len() && self.verified < self.verifying().len() {
             if self.verified == 0 {
                 s.echo("Verify attribute values");
             }
@@ -738,10 +799,12 @@ impl InsertM {
             return Ok(Step::Continue);
         }
         if self.stage == InsStage::Attribs
-            && self.values.len() >= self.attdefs.len()
+            && self.answers.len() >= self.attdefs.len()
             && let (Some(n), Some(a), Some(sc), Some(r)) = (self.name.clone(), self.at, self.scale, self.rotation)
         {
-            let h = insert_scaled(s, &n, a, self.scale3(sc), r, self.base, &self.values, self.grid())?;
+            let values: Vec<(usize, String, String)> =
+                self.attdefs.iter().zip(&self.answers).map(|(a, v)| (a.index, a.tag.clone(), v.clone())).collect();
+            let h = insert_scaled(s, &n, a, self.scale3(sc), r, self.base, AttValues::ByDefinition(&values), self.grid())?;
             if self.explode {
                 insert_file::explode_insert(s, h)?;
             }
@@ -774,9 +837,9 @@ impl InsertM {
         Grid::new(self.rows.unwrap_or(1), self.cols.unwrap_or(1), self.row_spacing.unwrap_or(0.0), self.col_spacing.unwrap_or(0.0))
     }
 
-    /// The Verify attributes asked for.
-    fn verifying(&self) -> Vec<&(String, String, String, bool)> {
-        self.attdefs.iter().filter(|a| a.3).collect()
+    /// The Verify attributes asked for, by their place in `attdefs` (and `answers`).
+    fn verifying(&self) -> Vec<usize> {
+        self.attdefs.iter().enumerate().filter(|(_, a)| a.verify).map(|(i, _)| i).collect()
     }
 
     /// Block `name` chosen: collect its attribute prompts and ask for the insertion point. Constant
@@ -786,14 +849,25 @@ impl InsertM {
             s.echo(format!("Block \"{name}\" not found."));
             return Ok(());
         };
+        // A program cannot click the dialog: it asks at the command line, as ATTDIA 0 does.
+        self.dialog = attdia(s) && self.person;
+        self.answers.clear();
+        self.verified = 0;
         self.attdefs = if self.explode || !s.settings.attreq {
             Vec::new()
         } else {
             b.entities
                 .iter()
-                .filter_map(|e| {
+                .enumerate()
+                .filter_map(|(index, e)| {
                     if let EntityKind::AttDef(a) = &e.kind {
-                        (!a.constant && !a.modes.preset).then(|| (a.tag.clone(), a.prompt.clone(), a.text.value.clone(), a.modes.verify))
+                        (!a.constant && !a.modes.preset).then(|| InsAttrib {
+                            index,
+                            tag: a.tag.clone(),
+                            prompt: a.prompt.clone(),
+                            default: a.text.value.clone(),
+                            verify: a.modes.verify,
+                        })
                     } else {
                         None
                     }
@@ -804,6 +878,42 @@ impl InsertM {
         self.name = Some(b.name.clone());
         self.stage = InsStage::Point;
         Ok(())
+    }
+
+    /// What was typed at the block name prompt (or chosen in the file dialog): `?` lists the
+    /// blocks, `~` asks for a drawing file, `*name` inserts exploded, a path or `name=path`
+    /// inserts a drawing file, anything else names a block of this drawing.
+    fn take_name(&mut self, s: &mut Session, n: String) -> Result<()> {
+        if n == "?" {
+            let names: Vec<String> = s.doc()?.blocks.values().filter(|b| !b.anonymous).map(|b| b.name.clone()).collect();
+            s.echo(format!("Defined blocks: {}", names.join(", ")));
+            return Ok(());
+        }
+        // `~`: the file dialog, whatever FILEDIA says (as in AutoCAD); a command a program
+        // started asks for the file name at the command line instead.
+        if n == "~" {
+            self.explode = false;
+            self.stage = InsStage::Browse;
+            return Ok(());
+        }
+        // `*name`: insert exploded (INSERT only: a grid has no exploded form).
+        self.explode = !self.minsert && n.starts_with('*');
+        let n = if self.explode { n.strip_prefix('*').map_or(n.as_str(), str::trim).to_string() } else { n };
+        match insert_file::file_ref(s, &n) {
+            Some(f) => self.take_file(s, f),
+            None => self.choose(s, &n),
+        }
+    }
+
+    /// A drawing file to insert: its block is defined from it, after asking whether to redefine
+    /// a block of that name this drawing has.
+    fn take_file(&mut self, s: &mut Session, f: insert_file::FileRef) -> Result<()> {
+        if f.ask_redefine(s) {
+            self.file = Some(f);
+            self.stage = InsStage::Redefine;
+            return Ok(());
+        }
+        self.choose_file(s, &f)
     }
 
     /// Define the block from a file, then choose it; a file that can't be read is reported.
@@ -865,6 +975,10 @@ impl Interactive for InsertM {
                 let p = Prompt::new("Enter block name", Accept::TEXT).kw(&["?"]);
                 if last.is_empty() { p } else { p.default(last) }
             }
+            InsStage::Browse => {
+                let p = Prompt::new("Enter drawing file name", Accept::TEXT);
+                if self.person { p.picker(Picker::DrawingFile) } else { p }
+            }
             InsStage::Redefine => {
                 let name = self.file.as_ref().map(|f| f.name.clone()).unwrap_or_default();
                 Prompt::new(format!("Block \"{name}\" already exists. Redefine it?"), super::curves::KW).kw(&["Yes", "No"]).default("N")
@@ -888,14 +1002,15 @@ impl Interactive for InsertM {
             InsStage::Cell(a) => Prompt::new("Specify opposite corner", Accept::POINT).corner(a),
             InsStage::ColSpacing => Prompt::new("Specify distance between columns (|||)", Accept::NUMBER),
             InsStage::Attribs => {
-                let (_, prompt, default, _) = self.attdefs.get(self.values.len()).cloned().unwrap_or_default();
+                let InsAttrib { prompt, default, .. } = self.attdefs.get(self.answers.len()).cloned().unwrap_or_default();
                 let p = Prompt::new(if prompt.is_empty() { "Enter attribute value".into() } else { prompt }, Accept::TEXT);
                 // No default shown when there is none ("Value:", AutoCAD 2024), not "<>".
                 if default.is_empty() { p } else { p.default(default) }
             }
             InsStage::Verify => {
-                let (tag, prompt) = self.verifying().get(self.verified).map(|a| (a.0.clone(), a.1.clone())).unwrap_or_default();
-                let typed = self.values.get(&tag).and_then(Value::as_str).unwrap_or_default().to_string();
+                let at = self.verifying().get(self.verified).copied();
+                let prompt = at.and_then(|i| self.attdefs.get(i)).map(|a| a.prompt.clone()).unwrap_or_default();
+                let typed = at.and_then(|i| self.answers.get(i)).cloned().unwrap_or_default();
                 Prompt::new(if prompt.is_empty() { "Enter attribute value".into() } else { prompt }, Accept::TEXT).default(typed)
             }
         }
@@ -908,21 +1023,16 @@ impl Interactive for InsertM {
                     Input::Enter => s.doc()?.header.str("INSNAME", ""),
                     _ => return Ok(Step::Continue),
                 };
-                if n == "?" {
-                    let names: Vec<String> = s.doc()?.blocks.values().filter(|b| !b.anonymous).map(|b| b.name.clone()).collect();
-                    s.echo(format!("Defined blocks: {}", names.join(", ")));
-                    return Ok(Step::Continue);
-                }
-                // `*name`: insert exploded (INSERT only: a grid has no exploded form).
-                self.explode = !self.minsert && n.starts_with('*');
-                let n = if self.explode { n.strip_prefix('*').map_or(n.as_str(), str::trim).to_string() } else { n };
-                match insert_file::file_ref(s, &n) {
-                    Some(f) if f.ask_redefine(s) => {
-                        self.file = Some(f);
-                        self.stage = InsStage::Redefine;
-                    }
-                    Some(f) => self.choose_file(s, &f)?,
-                    None => self.choose(s, &n)?,
+                self.take_name(s, n)?;
+            }
+            // The file chosen (or typed) goes on as a path typed at the block name prompt; the
+            // dialog closed without one (Enter) asks for the block name again.
+            InsStage::Browse => {
+                self.stage = InsStage::Name;
+                match i {
+                    // A path, even one without a folder or extension, names a file here.
+                    Input::Text(t) if !t.trim().is_empty() && t.trim() != "~" => self.take_file(s, insert_file::path_ref(&t))?,
+                    _ => {}
                 }
             }
             InsStage::Redefine => {
@@ -1095,20 +1205,26 @@ impl Interactive for InsertM {
                 }
             }
             InsStage::Attribs => {
-                let (tag, _, default, _) = self.attdefs.get(self.values.len()).cloned().unwrap_or_default();
+                let default = self.attdefs.get(self.answers.len()).map(|a| a.default.clone()).unwrap_or_default();
                 let v = match i {
                     Input::Text(t) => t,
-                    _ => default,
+                    Input::Enter => default,
+                    // A click on the drawing is no answer to a text prompt: the value is asked
+                    // for again (and the Edit Attributes dialog stays up), as at Verify. Only
+                    // Enter keeps the default.
+                    _ => return Ok(Step::Continue),
                 };
-                self.values.insert(tag, Value::String(v));
+                self.answers.push(v);
                 return self.advance(s);
             }
             // Enter keeps the value typed.
             InsStage::Verify => {
-                let tag = self.verifying().get(self.verified).map(|a| a.0.clone()).unwrap_or_default();
+                let at = self.verifying().get(self.verified).copied();
                 match i {
                     Input::Text(t) => {
-                        self.values.insert(tag, Value::String(t));
+                        if let Some(v) = at.and_then(|i| self.answers.get_mut(i)) {
+                            *v = t;
+                        }
                     }
                     Input::Enter => {}
                     // A click or anything else is no answer: the value is asked for again.
@@ -1138,6 +1254,31 @@ impl Interactive for InsertM {
         self.grid().apply(&mut ins);
         vec![EntityKind::Insert(ins)]
     }
+    fn attribute_entry(&self) -> Option<AttribEntry> {
+        // Only before the first answer: values typed at the command line go on there. A block
+        // with more attributes than the dialog lists asks at the command line.
+        if !self.dialog
+            || self.stage != InsStage::Attribs
+            || !self.answers.is_empty()
+            || self.attdefs.is_empty()
+            || self.attdefs.len() > crate::MAX_ATTRIB_ROWS
+        {
+            return None;
+        }
+        let rows = self
+            .attdefs
+            .iter()
+            .map(|a| AttribAsk { tag: a.tag.clone(), prompt: a.prompt.clone(), default: a.default.clone(), verify: a.verify })
+            .collect();
+        Some(AttribEntry::idle(self.name.clone().unwrap_or_default(), rows))
+    }
+}
+
+/// ATTDIA: an INSERT a person started asks for its attribute values in the Edit Attributes
+/// dialog (1, the default, AutoCAD's initial value) or at the command line (0). A profile
+/// setting: the value a drawing's header carries is ignored.
+fn attdia(s: &Session) -> bool {
+    s.settings.attdia
 }
 
 mod attribs;

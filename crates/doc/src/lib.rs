@@ -8,6 +8,7 @@
 
 mod array;
 mod constraint;
+pub mod dimunits;
 mod entity;
 mod extents;
 mod format;
@@ -448,7 +449,13 @@ impl Drawing {
         if styles.is_empty() {
             return 0;
         }
-        let stale = |e: &Entity| matches!(&e.kind, EntityKind::Dimension(dm) if dm.block.is_some() && styles.iter().any(|n| n.eq_ignore_ascii_case(&dm.style)));
+        self.regenerate_dims_where(|dm| styles.iter().any(|n| n.eq_ignore_ascii_case(&dm.style)))
+    }
+
+    /// Redraw from their style the dimensions drawn from a block for which `which` holds (see
+    /// [`Drawing::regenerate_dims`]). Returns how many changed.
+    pub fn regenerate_dims_where(&mut self, which: impl Fn(&Dimension) -> bool) -> usize {
+        let stale = |e: &Entity| matches!(&e.kind, EntityKind::Dimension(dm) if dm.block.is_some() && which(dm));
         let clear = |e: &mut Entity| {
             if let EntityKind::Dimension(dm) = &mut e.kind {
                 dm.block = None;

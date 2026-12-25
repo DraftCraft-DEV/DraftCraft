@@ -70,18 +70,28 @@ pub struct PdfOptions {
     pub fit: Option<bool>,
     /// Plot scale in paper units per drawing unit (when not fitting).
     pub scale: Option<f64>,
-    /// Model-space plot placement. `None` keeps the legacy centered behavior.
+    /// Centre the plot on the printable area (model space, and a layout plotting a window, the
+    /// display or the extents). `None`: centred in model space, the page setup's on a layout.
     pub center: Option<bool>,
-    /// Model-space X/Y plot offset in millimetres from the printable area's lower-left corner.
+    /// X/Y plot offset in millimetres from the printable area's lower-left corner, when the plot
+    /// is not centred. A layout's Layout plot area is never centred: the offset moves its sheet,
+    /// as AutoCAD's does. `None`: 0,0 in model space, the page setup's on a layout.
     pub offset: Option<[f64; 2]>,
     /// Plot object lineweights. Default: the layout's setting; on for model space.
     pub lineweights: Option<bool>,
     /// Flate-compress the content stream.
     pub compress: bool,
     pub title: String,
-    /// Model space only: plot this rectangle (drawing units), fitted to the printable area,
-    /// instead of the extents. Ignored for layouts.
+    /// Plot this rectangle (drawing units), fitted to the printable area, instead of the extents.
+    /// A layout takes it only with [`PdfOptions::plot_area`] "window" or "display" (paper
+    /// units); otherwise it plots its saved window.
     pub window: Option<Bounds2>,
+    /// A layout's plot area for this plot, replacing its page setup's: "layout", "extents",
+    /// "display" or "window" (`plotArea`). Ignored for model space.
+    pub plot_area: Option<String>,
+    /// Place the extents on the printable area like a window: set for a layout plotting its
+    /// extents (by [`with_saved_setup`]), as model space always does.
+    pub extents: bool,
     /// Drawing layers become PDF layers (optional content groups). Default on.
     pub layers: bool,
     /// With `layers`: objects on layers that are off are plotted on PDF layers that start
@@ -105,6 +115,9 @@ pub struct PdfOptions {
     pub plot_transparency: Option<bool>,
 }
 
+/// The plot areas a layout plots (AutoCAD's: a layout has no Limits).
+pub const LAYOUT_AREAS: [&str; 4] = ["layout", "extents", "display", "window"];
+
 impl Default for PdfOptions {
     fn default() -> Self {
         PdfOptions {
@@ -120,6 +133,8 @@ impl Default for PdfOptions {
             compress: false,
             title: String::new(),
             window: None,
+            plot_area: None,
+            extents: false,
             layers: true,
             include_off_layers: false,
             links: Vec::new(),
@@ -134,7 +149,7 @@ impl Default for PdfOptions {
 impl PdfOptions {
     /// Parse `{paper?, width?, height?, landscape?, fit?, scale?, center?, offset?: [x,y] mm,
     /// lineweights?, compress?, title?, window?: [[x1, y1], [x2, y2]], margins?: [l, b, r, t] (mm),
-    /// hyperlinks?: bool, plotTransparency?: bool}`.
+    /// hyperlinks?: bool, plotTransparency?: bool, plotArea?: layout|extents|display|window}`.
     pub fn from_json(v: &Value) -> PdfOptions {
         let num = |k: &str| v.get(k).and_then(Value::as_f64).filter(|x| x.is_finite());
         let paper_mm = match (num("width"), num("height")) {
@@ -160,6 +175,8 @@ impl PdfOptions {
             compress: v.get("compress").and_then(Value::as_bool).unwrap_or(true),
             title: v.get("title").and_then(Value::as_str).unwrap_or("").to_string(),
             window: window(v.get("window")),
+            plot_area: v.get("plotArea").and_then(Value::as_str).map(str::to_ascii_lowercase).filter(|a| LAYOUT_AREAS.contains(&a.as_str())),
+            extents: false,
             margins: margins(v.get("margins")),
             hyperlinks: v.get("hyperlinks").and_then(Value::as_bool).unwrap_or(true),
             plot_transparency: v.get("plotTransparency").and_then(Value::as_bool),
@@ -521,20 +538,40 @@ struct SheetPage {
     label: String,
 }
 
-/// `o` with a layout's saved page setup filled in where the options don't say: its plot window,
-/// scale to fit or saved scale, and centring (#2493). Explicit options win; model space has no
-/// saved setup.
+/// `o` with a layout's saved page setup filled in where the options don't say: its plot area
+/// (a window, the display or the extents), scale to fit or saved scale, and centring or the plot
+/// offset (#2493). Explicit options win: a `plotArea` (with its `window` for "window" and
+/// "display") replaces the saved area. Model space has no saved setup.
 pub(crate) fn with_saved_setup(d: &Drawing, space: &Space, o: &PdfOptions) -> PdfOptions {
     let mut o = o.clone();
+    o.extents = false;
     let Some(page) = space.layout().and_then(|n| d.layout(n)).map(|l| &l.page) else { return o };
-    // An explicit `fit: false` without a `scale` asks for the plain 1:1 plot of the sheet.
-    if o.fit == Some(false) && o.scale.is_none() {
+    // An explicit `fit: false` without a `scale` (or a plot area but Layout) asks for the plain
+    // 1:1 plot of the sheet.
+    if o.plot_area.as_deref().is_none_or(|a| a == "layout") && o.fit == Some(false) && o.scale.is_none() {
         o.window = None;
         return o;
     }
-    let saved = paper::saved_plot(page);
-    // A layout is plotted over its own sheet: only its saved window applies, not one in the options.
+    let mut page = page.clone();
+    // The display: the options' window with a "display" plot area of their own (what the layout
+    // shows in the session plotting it), else the layout's saved paper view. Never the corners
+    // the page setup keeps for it, which in a file from AutoCAD are a stale window or zeros.
+    let display = match o.plot_area.clone() {
+        Some(area) => {
+            page.plot_area = area;
+            page.plot_window = o.window.map_or([0.0; 4], |w| [w.min.x, w.min.y, w.max.x, w.max.y]);
+            o.window
+        }
+        // Without a plot area of its own, a layout plots its saved one, not a window in the
+        // options.
+        None => {
+            o.window = None;
+            space.layout().and_then(|n| paper::layout_view_rect(d, n))
+        }
+    };
+    let saved = paper::saved_plot_showing(&page, display);
     o.window = saved.window;
+    o.extents = saved.extents;
     // An explicit scale beats a saved scale to fit (the scale is ignored while fitting).
     if o.fit.is_none() && o.scale.is_none() && saved.fit {
         o.fit = Some(true);
@@ -542,9 +579,13 @@ pub(crate) fn with_saved_setup(d: &Drawing, space: &Space, o: &PdfOptions) -> Pd
     if o.scale.is_none() {
         o.scale = saved.scale;
     }
-    if o.center.is_none() && saved.window.is_some() {
-        o.center = Some(saved.center);
+    // Centring places a window, the display or the extents on the printable area. The plot
+    // offset moves them when they are not centred, and moves the sheet of a Layout plot area,
+    // which is never centred, as AutoCAD's does.
+    if saved.placed() {
+        o.center = o.center.or(Some(saved.center));
     }
+    o.offset = o.offset.or(Some(saved.offset_mm));
     o
 }
 
@@ -586,21 +627,32 @@ fn sheet(d: &Drawing, space: &Space, o: &PdfOptions, links_to: &[(Handle, String
     let list = draftcraft_render::build_plot(d, space, &draftcraft_render::Options { tolerance, view_height, ..ropts });
     let b = window.unwrap_or(list.bounds);
     let s = plot_scale(&b, &sheet, fit, o.scale);
-    // A layout plotted over a window is placed like model space: the window on the printable area.
-    let placed = fit || window.is_some() || matches!(space, Space::Model);
-    let map = if placed {
-        let by = if window.is_some() { &Space::Model } else { space };
-        let (from, to) = placement(by, &b, fit, &sheet, o);
-        Map { from, s, to, k }
+    // A layout plotted over a window, the display or its extents is placed like model space: the
+    // box on the printable area, centred or at the plot offset.
+    let boxed = window.is_some() || o.extents;
+    let placed = fit || boxed || matches!(space, Space::Model);
+    // A placed plot is laid out on the page, whose lower-left corner is the sheet's.
+    let local = sheet.at_origin();
+    let (from, to) = if boxed || matches!(space, Space::Model) {
+        placement(&Space::Model, &b, fit, &local, o)
     } else {
-        // 1:1 layout: place world coordinates so the sheet's lower-left ends up at (0,0).
-        Map { from: Vec2::ZERO, s, to: Vec2::ZERO - sheet.origin, k }
+        // A Layout plot area: the sheet fitted, or at its scale from the printable corner (at
+        // 1:1 the sheet's lower-left corner ends up at 0,0), moved by the plot offset.
+        paper::place_sheet(&sheet, fit.then_some(&b), o.offset.unwrap_or([0.0; 2]))
     };
+    let map = Map { from, s, to, k };
     // Plot style ends, joins and fill patterns at the plot scale (a layout's are already drawn).
     let mut list = list;
     draftcraft_render::pen::apply(&mut list, map.s * unit_mm);
     let media = sheet.size * k;
-    let clip_pt = if placed { Bounds2::new(sheet.printable.min * k, sheet.printable.max * k) } else { Bounds2::new(Vec2::ZERO, media) };
+    let clip_pt = if placed {
+        // A window plot shows only what lies inside the window, not the rest of the printable
+        // area (storytold/cadcraft#3969, storytold/cadcraft@f64846dd).
+        let c = paper::plot_area(&local.printable, window.as_ref().map(|w| (w, map.from, map.s, map.to)));
+        Bounds2::new(c.min * k, c.max * k)
+    } else {
+        Bounds2::new(Vec2::ZERO, media)
+    };
     // The layers drawn on, in order of first use.
     let mut layers: Vec<u32> = Vec::new();
     if o.layers {
@@ -618,20 +670,7 @@ fn sheet(d: &Drawing, space: &Space, o: &PdfOptions, links_to: &[(Handle, String
 /// Source and destination origins for the shared model-space PDF/PNG placement behavior.
 pub(crate) fn placement(space: &Space, bounds: &Bounds2, fit: bool, sheet: &Sheet, o: &PdfOptions) -> (Vec2, Vec2) {
     if matches!(space, Space::Model) {
-        let from = if bounds.is_empty() {
-            Vec2::ZERO
-        } else if o.center.unwrap_or(true) {
-            bounds.center()
-        } else {
-            bounds.min
-        };
-        let to = if o.center.unwrap_or(true) {
-            sheet.printable.center()
-        } else {
-            let offset = o.offset.unwrap_or([0.0, 0.0]);
-            sheet.printable.min + Vec2::new(offset[0] / sheet.unit_mm, offset[1] / sheet.unit_mm)
-        };
-        (from, to)
+        paper::place(bounds, sheet, o.center.unwrap_or(true), o.offset.unwrap_or([0.0, 0.0]))
     } else if fit {
         (if bounds.is_empty() { Vec2::ZERO } else { bounds.center() }, sheet.printable.center())
     } else {
@@ -1165,5 +1204,94 @@ mod saved_setup_tests {
         let m = map(&d, json!({"scale": 0.25}));
         assert!((m.s - 0.25).abs() < 1e-12, "{}", m.s);
         assert!(m.from.dist(Vec2::new(428.0, 297.0)) < 1e-9 && m.to.dist(Vec2::new(148.5, 105.0)) < 1e-9, "still placed: {:?} {:?}", m.from, m.to);
+    }
+
+    /// A window plot is clipped to the window, not to the whole printable area. Ported from
+    /// storytold/cadcraft#3969 (storytold/cadcraft@f64846dd).
+    #[test]
+    fn a_window_plot_is_clipped_to_the_window() {
+        let mut d = Drawing::new_metric();
+        let line = |x0: f64, x1: f64| EntityKind::Line(Line { a: Vec3::new(x0, 50.0, 0.0), b: Vec3::new(x1, 50.0, 0.0) });
+        d.add(&Space::Model, Common::default(), line(0.0, 60.0)).unwrap();
+        d.add(&Space::Model, Common::default(), line(-30.0, -10.0)).unwrap();
+        // A4 landscape, 10 mm margins: the window (0,0)-(60,100) fits 1.9 mm per unit, 114 mm wide,
+        // centred at x = 148.5 mm.
+        let o = json!({"paper": "A4", "landscape": true, "margins": [10, 10, 10, 10], "window": [[0, 0], [60, 100]]});
+        let p = sheet(&d, &Space::Model, &PdfOptions::from_json(&o), &[]).unwrap();
+        let mm = |v: f64| v * PT_PER_MM;
+        let want = Bounds2::new(Vec2::new(mm(91.5), mm(10.0)), Vec2::new(mm(205.5), mm(200.0)));
+        assert!(p.clip_pt.min.dist(want.min) < 1e-6 && p.clip_pt.max.dist(want.max) < 1e-6, "clip {:?}, want {want:?}", p.clip_pt);
+        // Without a window the plot area is still the whole printable area.
+        let p =
+            sheet(&d, &Space::Model, &PdfOptions::from_json(&json!({"paper": "A4", "landscape": true, "margins": [10, 10, 10, 10]})), &[]).unwrap();
+        let want = Bounds2::new(Vec2::new(mm(10.0), mm(10.0)), Vec2::new(mm(287.0), mm(200.0)));
+        assert!(p.clip_pt.min.dist(want.min) < 1e-6 && p.clip_pt.max.dist(want.max) < 1e-6, "clip {:?}, want {want:?}", p.clip_pt);
+    }
+
+    /// A Layout plot area at a scale is scaled from the printable corner, which stays where it is
+    /// on the sheet; at 1:1 the sheet plots where it is.
+    #[test]
+    fn a_layout_plot_area_plots_at_its_scale() {
+        let mut d = drawing(false, 1.0);
+        let page = &mut d.layouts.iter_mut().find(|l| l.name == "L1").unwrap().page;
+        page.plot_area = "layout".into();
+        page.margins_mm = [10.0; 4];
+        let sp = Space::Paper("L1".into());
+        let map = |scale: f64| {
+            let o = with_saved_setup(&d, &sp, &PdfOptions::from_json(&json!({"plotArea": "layout", "fit": false, "scale": scale})));
+            let p = sheet(&d, &sp, &o, &[]).unwrap();
+            assert_eq!(p.clip_pt.min, Vec2::ZERO, "the whole sheet is the plot area");
+            (Vec2::new(100.0, 30.0) - p.map.from) * p.map.s + p.map.to
+        };
+        assert!(map(0.5).dist(Vec2::new(55.0, 20.0)) < 1e-9, "{:?}", map(0.5));
+        assert!(map(1.0).dist(Vec2::new(100.0, 30.0)) < 1e-9, "{:?}", map(1.0));
+    }
+
+    /// A Layout plot area is never centred, but the plot offset moves its sheet, as AutoCAD's X
+    /// and Y offsets do: the page setup's, else the plot's own, at 1:1, at a scale and fitted,
+    /// whatever `center` says.
+    #[test]
+    fn the_plot_offset_moves_a_layout_plot_area() {
+        let mut d = drawing(false, 1.0);
+        let page = &mut d.layouts.iter_mut().find(|l| l.name == "L1").unwrap().page;
+        page.plot_area = "layout".into();
+        page.margins_mm = [10.0; 4];
+        page.center = true;
+        let sp = Space::Paper("L1".into());
+        let at = |d: &Drawing, opts: serde_json::Value| {
+            let p = sheet(d, &sp, &PdfOptions::from_json(&opts), &[]).unwrap();
+            (Vec2::new(100.0, 30.0) - p.map.from) * p.map.s + p.map.to
+        };
+        let calls =
+            [json!({"fit": false, "scale": 1.0}), json!({"fit": false, "scale": 0.5}), json!({"fit": true}), json!({"scale": 1.0, "center": true})];
+        let still: Vec<Vec2> = calls.iter().map(|c| at(&d, c.clone())).collect();
+        assert!(still[0].dist(Vec2::new(100.0, 30.0)) < 1e-9, "1:1, no offset: where it is, {:?}", still[0]);
+        // The page setup's offset.
+        d.layouts.iter_mut().find(|l| l.name == "L1").unwrap().page.plot_offset_mm = [20.0, 10.0];
+        for (c, was) in calls.iter().zip(&still) {
+            let now = at(&d, c.clone());
+            assert!(now.dist(*was + Vec2::new(20.0, 10.0)) < 1e-9, "{c}: {now:?}, was {was:?}");
+        }
+        // The plot's own offset beats it.
+        let now = at(&d, json!({"plotArea": "layout", "fit": false, "scale": 1.0, "offset": [-5, 0]}));
+        assert!(now.dist(Vec2::new(95.0, 30.0)) < 1e-9, "{now:?}");
+    }
+
+    /// A layout's window from the plot (`plotArea` window, paper units) replaces its saved Layout
+    /// area, and is clipped on the sheet to the window like a model-space one.
+    #[test]
+    fn a_layout_plots_a_window_given_in_paper_units() {
+        let mut d = drawing(false, 1.0);
+        d.layouts.iter_mut().find(|l| l.name == "L1").unwrap().page.plot_area = "layout".into();
+        let sp = Space::Paper("L1".into());
+        let o = PdfOptions::from_json(&json!({"plotArea": "window", "window": [[20, 5], [836, 589]], "fit": true}));
+        let s = with_saved_setup(&d, &sp, &o);
+        assert_eq!(s.window, Some(Bounds2::new(Vec2::new(20.0, 5.0), Vec2::new(836.0, 589.0))));
+        assert_eq!(s.center, Some(true), "centred as the page setup says");
+        let p = sheet(&d, &sp, &s, &[]).unwrap();
+        assert!(p.clip_pt.width() > 0.0 && p.clip_pt.height() > 0.0, "{:?}", p.clip_pt);
+        // An unknown plot area is ignored: the saved Layout area plots the sheet.
+        let o = PdfOptions::from_json(&json!({"plotArea": "limits"}));
+        assert!(o.plot_area.is_none());
     }
 }

@@ -31,6 +31,7 @@ pub const PROFILE_VARS: &[&str] = &[
     "DYNDIGRIP",
     "DYNDIVIS",
     "OSNAPHATCH",
+    "OSOPTIONS",
     "3DOSMODE",
     "LWDISPLAY",
     "QPMODE",
@@ -59,6 +60,11 @@ pub const PROFILE_VARS: &[&str] = &[
     "MAXARRAY",
     "MEASUREINIT",
     "MEASUREINITUNITS",
+    // INSERT asks for attribute values (ATTREQ 1) or gives each its default (0), and asks for
+    // them in the Edit Attributes dialog (ATTDIA 1) or at the command line (0); AutoCAD keeps
+    // both in the registry.
+    "ATTREQ",
+    "ATTDIA",
 ];
 
 /// The most profile entries [`restore`] reads (a saved profile is untrusted input).
@@ -143,6 +149,8 @@ pub fn reset(s: &mut Session) {
     st.dynpi_cartesian = d.dynpi_cartesian;
     st.dynpi_absolute = d.dynpi_absolute;
     st.osnaphatch = d.osnaphatch;
+    st.osnap_dim_ext = d.osnap_dim_ext;
+    st.osoptions_neg_z = d.osoptions_neg_z;
     st.lwdisplay = d.lwdisplay;
     st.qpmode = d.qpmode;
     st.pickbox = d.pickbox;
@@ -156,6 +164,8 @@ pub fn reset(s: &mut Session) {
     st.layerdlgmode = d.layerdlgmode;
     st.mbuttonpan = d.mbuttonpan;
     st.maxarray = d.maxarray;
+    st.attreq = d.attreq;
+    st.attdia = d.attdia;
 }
 
 fn run_options(s: &mut Session, p: &Value) -> Result<Value> {

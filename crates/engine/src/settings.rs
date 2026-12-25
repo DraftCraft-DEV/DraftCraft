@@ -21,6 +21,13 @@ pub struct Settings {
     pub snapunit: Vec2,
     /// OSNAPHATCH: object snaps find hatch objects (off by default, as in AutoCAD).
     pub osnaphatch: bool,
+    /// Object snaps find the extension lines of dimensions (OSOPTIONS without bit 4). Off by
+    /// default: an extension line starts a small gap (DIMEXO) away from the point it measures,
+    /// so a snap to its end lands beside the geometry.
+    pub osnap_dim_ext: bool,
+    /// OSOPTIONS bit 2 (in AutoCAD, negative Z of a dynamic UCS): kept and read back so scripts
+    /// see the value they set; object snaps here do not use it.
+    pub osoptions_neg_z: bool,
     /// GRIDUNIT in a drafting settings snapshot; zero components follow SNAPUNIT.
     pub gridunit: Vec2,
     /// Major grid line every N minor lines (GRIDMAJOR).
@@ -82,7 +89,9 @@ pub struct Settings {
     pub acadlspasdoc: bool,
     /// CMDECHO: kept for routines that switch command echo around their commands; no command reads it yet.
     pub cmdecho: bool,
-    /// FILEDIA: kept for routines that switch file dialogs off around a script; no command reads it yet.
+    /// FILEDIA: 0 asks for file names at the command line instead of in the file dialog (the
+    /// Blocks palette's Browse, ATTOUT, ATTIN, CONFIGEXPORT, CONFIGIMPORT); `~` typed at a file
+    /// prompt still opens the dialog.
     pub filedia: bool,
     pub pickadd: bool,
     /// PICKDRAG: false = two-click windows (0), true = clicks or dragging (2).
@@ -156,11 +165,36 @@ pub struct Settings {
     /// AUDITCTL: 1 creates an audit report (.adt) file when AUDIT is run (default: 0).
     pub auditctl: bool,
     /// ATTREQ: 0 inserts blocks with their attributes' default values instead of asking for them
-    /// (default: 1).
+    /// (default: 1). A profile setting, kept between sessions (AutoCAD keeps it in the registry).
     pub attreq: bool,
+    /// ATTDIA: 1 (the default, AutoCAD's initial value) asks for the attribute values of an
+    /// INSERT a person started in the Edit Attributes dialog; 0 asks at the command line. A
+    /// profile setting, kept between sessions (AutoCAD keeps it in the registry and ignores the
+    /// value an old file carries).
+    pub attdia: bool,
 }
 
 impl Settings {
+    /// The bits object snaps take beside OSMODE: [`snap::mode::HATCH`] with OSNAPHATCH, and
+    /// [`snap::mode::DIM_EXT`] when OSOPTIONS lets snaps find dimension extension lines.
+    pub fn snap_extras(&self) -> u32 {
+        (if self.osnaphatch { snap::mode::HATCH } else { 0 }) | (if self.osnap_dim_ext { snap::mode::DIM_EXT } else { 0 })
+    }
+
+    /// OSOPTIONS: 1 object snaps ignore hatches (OSNAPHATCH 0), 4 they ignore dimension
+    /// extension lines. Bit 2 (negative Z in a dynamic UCS) is kept and read back but has no
+    /// effect here.
+    pub fn osoptions(&self) -> u8 {
+        u8::from(!self.osnaphatch) | (u8::from(self.osoptions_neg_z) << 1) | (u8::from(!self.osnap_dim_ext) << 2)
+    }
+
+    /// Set OSOPTIONS ([`Settings::osoptions`]).
+    pub fn set_osoptions(&mut self, bits: u8) {
+        self.osnaphatch = bits & 1 == 0;
+        self.osnap_dim_ext = bits & 4 == 0;
+        self.osoptions_neg_z = bits & 2 != 0;
+    }
+
     /// The INSUNITS of a new drawing made without a template: MEASUREINIT's system, in
     /// MEASUREINITUNITS when that is one of the system's units.
     pub fn new_drawing_units(&self) -> i64 {
@@ -190,6 +224,8 @@ impl Default for Settings {
             snapmode: false,
             snapunit: Vec2::new(0.5, 0.5),
             osnaphatch: false,
+            osnap_dim_ext: false,
+            osoptions_neg_z: false,
             gridunit: Vec2::new(0.5, 0.5),
             gridmajor: 5,
             zoomfactor: 60,
@@ -249,6 +285,7 @@ impl Default for Settings {
             ucs_angle: 0.0,
             auditctl: false,
             attreq: true,
+            attdia: true,
         }
     }
 }

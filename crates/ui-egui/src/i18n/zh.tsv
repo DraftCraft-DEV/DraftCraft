@@ -2212,5 +2212,111 @@ menu	CAD Standards	CAD 标准
 	Return panel to ribbon	将面板返回到功能区
 	The panel could not be torn off	无法分离面板
 	Application Bar	应用程序栏
+	Center the plot area on the printable area	将打印区域居中于可打印区域
+	A Layout plot area is not centered: the X and Y offsets move the sheet	“布局”打印区域不居中：X 和 Y 偏移移动图纸
+	Block name:	块名：
+	Tag: {tag}	标记：{tag}
+	Values typed at the command line work too	在命令行中键入的值同样有效
+	Enter drawing file name	输入图形文件名
+	Browse for a drawing to insert	浏览要插入的图形
+	Whole drawing: {file}	整个图形：{file}
+# Dimension Style Manager: text placement and zero suppression. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Above	上方
+	Below	下方
+	Outside	外部
+	Leading	前导零
+	Trailing	后续零
+	Zero feet	零英尺
+	Zero inches	零英寸
+	Fraction height scale	分数高度比例
+# Dimension Style Manager and style dialogs: list choices and field labels. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Architectural (stacked)	建筑（堆叠）
+	Fractional (stacked)	分数（堆叠）
+	Not stacked	不堆叠
+	Diagonal	对角
+	Arrowhead size	箭头大小
+	Arrows	箭头
+	Background	背景
+	Best	最佳
+	Both	两者
+	Cell margin	单元格边距
+	Header row	表头行
+	Title row	标题行
+	Height (0 = ask)	高度（0 = 询问）
+	Landing gap	水平段间隙
+	Landing length	水平段长度
+	Align bottom	底端对齐
+	Align middle	居中对齐
+	Align top	顶端对齐
+	Not shown: these units end in their own inch or foot mark.	不显示：这些单位本身已带有英寸或英尺符号。
 	Search	搜索
 	Exit	退出
+	Upper value (DIMTP)	上偏差值 (DIMTP)
+	Lower value (DIMTM)	下偏差值 (DIMTM)
+	Zero suppression (DIMZIN)	消零 (DIMZIN)
+	Text style (DIMTXSTY)	文字样式 (DIMTXSTY)
+	Text vertical placement (DIMTAD)	文字垂直位置 (DIMTAD)
+	Justification (DIMTOLJ)	对正 (DIMTOLJ)
+	Alt zero suppression (DIMALTZ)	换算单位消零 (DIMALTZ)
+	No drawing units set (INSUNITS 0): presets do not convert lengths.	图形未设置单位 (INSUNITS 0)：预设不换算长度。
+	Converts drawing {from} to {to} (DIMLFAC × {factor}).	将图形的 {from} 换算为 {to} (DIMLFAC × {factor})。
+	Windows	Windows
+	Steel part (NC1)	钢构件 (NC1)
+# Dimension Style dialog, Options and Properties: units presets, show units, format rows and object snap options. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Units preset	单位预设
+	Architectural, from a millimeter drawing	建筑，用于毫米图形
+	Fractional inches	分数英寸
+	Decimal inches	十进制英寸
+	Feet and decimal inches	英尺和十进制英寸
+	Decimal feet	十进制英尺
+	Millimeters, no unit mark	毫米，不带单位标记
+	Feet and inch marks	英尺和英寸符号
+	Show units	显示单位
+	Adds the unit name or mark after the measurement (DIMPOST)	在测量值后添加单位名称或符号 (DIMPOST)
+	Architectural and Engineering show feet and inch marks themselves	建筑和工程格式自带英尺和英寸符号
+	The measurements read in {have}, not {named}.	测量值的单位是 {have}，而不是 {named}。
+	Convert to {unit}	转换为{unit}
+	Angular dimensions	角度标注
+	Decimal degrees	十进制度数
+	Degrees, minutes, seconds	度/分/秒
+	Gradians	百分度
+	Units format (DIMAUNIT)	单位格式 (DIMAUNIT)
+	Precision (DIMADEC)	精度 (DIMADEC)
+	Zero suppression (DIMAZIN)	消零 (DIMAZIN)
+	Precision (DIMALTD)	精度 (DIMALTD)
+	Prefix/suffix (DIMAPOST)	前缀/后缀 (DIMAPOST)
+	Text Style: fonts and new styles	文字样式：字体和新样式
+	This text style has a fixed height of {height}, used instead of the text height above.	此文字样式的固定高度为 {height}，将代替上面的文字高度。
+	At extension line 1	尺寸界线 1 旁
+	At extension line 2	尺寸界线 2 旁
+	Over extension line 1	尺寸界线 1 上方
+	Over extension line 2	尺寸界线 2 上方
+	Text horizontal position (DIMJUST)	文字水平位置 (DIMJUST)
+	Always horizontal	始终水平
+	Along the dimension line	沿标注线
+	ISO (aligned inside, horizontal outside)	ISO（内部对齐，外部水平）
+	Text alignment (DIMTIH, DIMTOH)	文字对齐 (DIMTIH, DIMTOH)
+	Move the dimension line with the text	标注线随文字移动
+	Add a leader to the text	为文字添加引线
+	Move the text alone	仅移动文字
+	When text is moved (DIMTMOVE)	文字移动时 (DIMTMOVE)
+	Draw the dimension line between the extension lines (DIMTOFL)	在尺寸界线之间绘制标注线 (DIMTOFL)
+	Method	方式
+	Symmetrical	对称
+	Deviation	极限偏差
+	Upper and lower limits	极限尺寸
+	Basic	基本尺寸
+	Precision (DIMTDEC)	精度 (DIMTDEC)
+	Value (DIMTP)	值 (DIMTP)
+	Tolerance zero suppression (DIMTZIN)	公差消零 (DIMTZIN)
+	Object snap options	对象捕捉选项
+	Snaps skip hatches	捕捉时跳过图案填充
+	Snaps skip dimension extension lines	捕捉时跳过标注的尺寸界线
+	An extension line starts a small gap away from the point it measures, so a snap to its end lands beside the geometry.	尺寸界线的起点与所测量的点之间有一小段间隙，因此捕捉到其端点会落在几何图形旁边。
+	Horizontal stack	水平堆叠
+	Diagonal stack	斜向堆叠
+	Primary Units	主单位
+	Tolerances	公差
+	Unit format	单位格式
+	Fraction format	分数格式
+	Tolerance method	公差方式
