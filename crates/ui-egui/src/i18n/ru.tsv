@@ -1987,9 +1987,68 @@
 	Copies objects in rows and columns	Копирует объекты по строкам и столбцам
 	Copies objects along a path	Копирует объекты вдоль траектории
 	Copies objects around a center point	Копирует объекты вокруг центральной точки
+	Center the plot area on the printable area	Центрировать область печати на печатаемой области
+	A Layout plot area is not centered: the X and Y offsets move the sheet	Область печати «Лист» не центрируется: смещения X и Y сдвигают лист
+	Center the plot	Центрировать печать
+	Plot offset	Смещение печати
+	X offset (mm)	Смещение X (мм)
+	Y offset (mm)	Смещение Y (мм)
+	Display	Экран
+	Block name:	Имя блока:
+	Tag: {tag}	Тег: {tag}
+	Values typed at the command line work too	Значения, введённые в командной строке, тоже принимаются
+	Enter drawing file name	Введите имя файла чертежа
+	Browse for a drawing to insert	Выбрать чертёж для вставки
+	Whole drawing: {file}	Весь чертёж: {file}
+	Type the drawing's path, then press Enter.	Введите путь к чертежу и нажмите Enter.
+# Dimension Style Manager: text placement and zero suppression. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Above	Сверху
+	Below	Снизу
+	Outside	Снаружи
+	Leading	Ведущие нули
+	Trailing	Конечные нули
+	Zero feet	Ноль футов
+	Zero inches	Ноль дюймов
+	Fraction height scale	Масштаб высоты дробей
+# Dimension Style Manager and style dialogs: list choices and field labels. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Architectural (stacked)	Архитектурные (в столбик)
+	Fractional (stacked)	Дробные (в столбик)
+	Not stacked	В строку
+	Diagonal	Диагональная
+	Arrowhead size	Размер стрелки
+	Arrows	Стрелки
+	Background	Фон
+	Best	Оптимально
+	Both	Оба
+	Cell margin	Поле ячейки
+	Header row	Строка заголовков
+	Title row	Строка названия
+	Height (0 = ask)	Высота (0 = запрашивать)
+	Landing gap	Зазор полки
+	Landing length	Длина полки
+	Align bottom	По нижнему краю
+	Align middle	По середине
+	Align top	По верхнему краю
+	Architectural	Архитектурные
+	Decimal	Десятичные
+	Engineering	Инженерные
+	Fractional	Дробные
+	Scientific	Научные
+	Not shown: these units end in their own inch or foot mark.	Не отображается: эти единицы уже заканчиваются своим знаком дюйма или фута.
+	Search	Поиск
+	Upper value (DIMTP)	Верхнее значение (DIMTP)
+	Lower value (DIMTM)	Нижнее значение (DIMTM)
+	Zero suppression (DIMZIN)	Подавление нулей (DIMZIN)
+	Text style (DIMTXSTY)	Текстовый стиль (DIMTXSTY)
+	Text vertical placement (DIMTAD)	Вертикальное положение текста (DIMTAD)
+	Justification (DIMTOLJ)	Выравнивание (DIMTOLJ)
+	Alt zero suppression (DIMALTZ)	Подавление нулей альтернативных единиц (DIMALTZ)
+	No drawing units set (INSUNITS 0): presets do not convert lengths.	Единицы чертежа не заданы (INSUNITS 0): готовые наборы не пересчитывают длины.
+	Converts drawing {from} to {to} (DIMLFAC × {factor}).	Пересчитывает единицы чертежа «{from}» в «{to}» (DIMLFAC × {factor}).
+	Windows	Windows
+	Steel part (NC1)	Стальная деталь (NC1)
 # Dimension Style dialog, Options and Properties: units presets, show units, format rows and object snap options. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
 	Units preset	Готовый набор единиц
-	Architectural	Архитектурные
 	Architectural, from a millimeter drawing	Архитектурные, для чертежа в миллиметрах
 	Fractional inches	Дробные дюймы
 	Decimal inches	Десятичные дюймы
@@ -2040,54 +2099,10 @@
 	Snaps skip hatches	Привязки пропускают штриховку
 	Snaps skip dimension extension lines	Привязки пропускают выносные линии размеров
 	An extension line starts a small gap away from the point it measures, so a snap to its end lands beside the geometry.	Выносная линия начинается с небольшим отступом от измеряемой точки, поэтому привязка к её концу попадает рядом с геометрией.
-	Scientific	Научные
-	Decimal	Десятичные
-	Engineering	Инженерные
-	Fractional	Дробные
-	Windows	Windows
 	Horizontal stack	Горизонтальная дробь
 	Diagonal stack	Косая дробь
-	Not stacked	В строку
 	Primary Units	Основные единицы
 	Tolerances	Допуски
 	Unit format	Формат единиц
 	Fraction format	Формат дробей
 	Tolerance method	Метод допуска
-# Dimension Style Manager: text placement and zero suppression. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
-	Above	Сверху
-	Below	Снизу
-	Outside	Снаружи
-	Leading	Ведущие нули
-	Trailing	Конечные нули
-	Zero feet	Ноль футов
-	Zero inches	Ноль дюймов
-	Fraction height scale	Масштаб высоты дробей
-# Dimension Style Manager and style dialogs: list choices and field labels. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
-	Architectural (stacked)	Архитектурные (в столбик)
-	Fractional (stacked)	Дробные (в столбик)
-	Diagonal	Диагональная
-	Arrowhead size	Размер стрелки
-	Arrows	Стрелки
-	Background	Фон
-	Best	Оптимально
-	Both	Оба
-	Cell margin	Поле ячейки
-	Header row	Строка заголовков
-	Title row	Строка названия
-	Height (0 = ask)	Высота (0 = запрашивать)
-	Landing gap	Зазор полки
-	Landing length	Длина полки
-	Align bottom	По нижнему краю
-	Align middle	По середине
-	Align top	По верхнему краю
-	Not shown: these units end in their own inch or foot mark.	Не отображается: эти единицы уже заканчиваются своим знаком дюйма или фута.
-	Search	Поиск
-	Upper value (DIMTP)	Верхнее значение (DIMTP)
-	Lower value (DIMTM)	Нижнее значение (DIMTM)
-	Zero suppression (DIMZIN)	Подавление нулей (DIMZIN)
-	Text style (DIMTXSTY)	Текстовый стиль (DIMTXSTY)
-	Text vertical placement (DIMTAD)	Вертикальное положение текста (DIMTAD)
-	Justification (DIMTOLJ)	Выравнивание (DIMTOLJ)
-	Alt zero suppression (DIMALTZ)	Подавление нулей альтернативных единиц (DIMALTZ)
-	No drawing units set (INSUNITS 0): presets do not convert lengths.	Единицы чертежа не заданы (INSUNITS 0): готовые наборы не пересчитывают длины.
-	Converts drawing {from} to {to} (DIMLFAC × {factor}).	Пересчитывает единицы чертежа «{from}» в «{to}» (DIMLFAC × {factor}).

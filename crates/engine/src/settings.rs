@@ -89,7 +89,9 @@ pub struct Settings {
     pub acadlspasdoc: bool,
     /// CMDECHO: kept for routines that switch command echo around their commands; no command reads it yet.
     pub cmdecho: bool,
-    /// FILEDIA: kept for routines that switch file dialogs off around a script; no command reads it yet.
+    /// FILEDIA: 0 asks for file names at the command line instead of in the file dialog (the
+    /// Blocks palette's Browse, ATTOUT, ATTIN, CONFIGEXPORT, CONFIGIMPORT); `~` typed at a file
+    /// prompt still opens the dialog.
     pub filedia: bool,
     pub pickadd: bool,
     /// PICKDRAG: false = two-click windows (0), true = clicks or dragging (2).
@@ -163,8 +165,13 @@ pub struct Settings {
     /// AUDITCTL: 1 creates an audit report (.adt) file when AUDIT is run (default: 0).
     pub auditctl: bool,
     /// ATTREQ: 0 inserts blocks with their attributes' default values instead of asking for them
-    /// (default: 1).
+    /// (default: 1). A profile setting, kept between sessions (AutoCAD keeps it in the registry).
     pub attreq: bool,
+    /// ATTDIA: 1 (the default, AutoCAD's initial value) asks for the attribute values of an
+    /// INSERT a person started in the Edit Attributes dialog; 0 asks at the command line. A
+    /// profile setting, kept between sessions (AutoCAD keeps it in the registry and ignores the
+    /// value an old file carries).
+    pub attdia: bool,
 }
 
 impl Settings {
@@ -278,6 +285,7 @@ impl Default for Settings {
             ucs_angle: 0.0,
             auditctl: false,
             attreq: true,
+            attdia: true,
         }
     }
 }

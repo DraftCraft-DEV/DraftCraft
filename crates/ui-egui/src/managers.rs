@@ -1067,7 +1067,7 @@ fn page_setup(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action 
         .or(shown)
         .or_else(|| layouts.first().map(|l| l.1.clone()))
         .unwrap_or_default();
-    let mut action = None;
+    let (mut action, mut pick) = (None, false);
     let choices = PageChoices::new(ctx, d);
     egui::Window::new("Page Setup Manager").open(open).default_size(vec2(560.0, 300.0)).resizable(true).show(ctx, |ui| {
         crate::rtl::body(ui, |ui| {
@@ -1087,22 +1087,120 @@ fn page_setup(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action 
                 });
                 let Some((_, name, page)) = layouts.iter().find(|l| l.1 == sel) else { return };
                 right.label(RichText::new(format!("Page setup of {name}")).strong());
-                // Layout plotting always prints the whole sheet, so only that area is offered.
-                let rows = PageRows { areas: &["layout"], scale: true, center: true };
+                // A layout plots its sheet, its extents, the display or a window, as AutoCAD's do.
+                let rows = PageRows { areas: LAYOUT_AREAS, scale: true };
+                let (mut center, mut offset) = (page.center, page.plot_offset_mm);
+                let placement = Placement::of_layout(page, &choices);
                 crate::rtl::grid(right, |right| {
                     egui::Grid::new("pagesetup_grid").num_columns(2).spacing(vec2(10.0, 6.0)).show(right, |ui| {
-                        if let Some((k, v)) = page_rows(ui, egui::Id::unique(("pagesetup", name)), page, &rows, &choices, None) {
-                            action = Some(("pagesetup", json!({ "layout": name, k: v })));
+                        let placement = Some((&mut center, &mut offset, placement));
+                        match page_rows(ui, egui::Id::unique(("pagesetup", name)), page, &rows, &choices, placement) {
+                            // Window with no window saved yet: pick one, as AutoCAD asks for it.
+                            Some(("plotArea", v)) if v == json!("window") && saved_window(page).is_none() => pick = true,
+                            Some((k, v)) => action = Some(("pagesetup", json!({ "layout": name, k: v }))),
+                            None => {}
+                        }
+                        if page.plot_area == "window" {
+                            ui.label("Window");
+                            ui.horizontal(|ui| {
+                                let [x1, y1, x2, y2] = page.plot_window;
+                                ui.label(format!("{}, {} – {}, {}", fmt_num(x1), fmt_num(y1), fmt_num(x2), fmt_num(y2)));
+                                pick |= ui.button("Window <").on_hover_text("Pick the window's corners in the drawing").clicked();
+                            });
+                            ui.end_row();
                         }
                     })
                 });
+                if action.is_none() && !pick {
+                    if center != page.center {
+                        action = Some(("pagesetup", json!({ "layout": name, "center": center })));
+                    } else if offset != page.plot_offset_mm
+                        && offset.iter().all(|v| v.is_finite() && v.abs() <= draftcraft_render::paper::MAX_PLOT_OFFSET_MM)
+                    {
+                        action = Some(("pagesetup", json!({ "layout": name, "offset": offset })));
+                    }
+                }
                 let (w, h) = if page.landscape { (page.height_mm, page.width_mm) } else { (page.width_mm, page.height_mm) };
                 right.label(RichText::new(format!("{w:.1} × {h:.1} mm")).color(t.text_dim));
             });
         })
     });
+    if pick && !sel.is_empty() {
+        // The dialog comes back once the window is picked, in paper space on the layout
+        // (`plot_window_resume`).
+        set_temp(ctx, PICKING_PAGE_WINDOW, Some(sel.clone()));
+        set_temp(ctx, "pagesetup_sel", sel.clone());
+        *open = false;
+        start_window_pick(app, &sel);
+        return action;
+    }
     set_temp(ctx, "pagesetup_sel", sel);
     action
+}
+
+/// The plot areas a layout plots (AutoCAD's: a layout has no Limits).
+const LAYOUT_AREAS: &[&str] = &["layout", "extents", "display", "window"];
+
+/// Set to the layout whose page setup window PLOTWINDOW picks (the Page Setup Manager's
+/// "Window <").
+const PICKING_PAGE_WINDOW: &str = "pagesetup_picking_window";
+
+/// A page setup's saved window, when it has one with a width and a height.
+fn saved_window(page: &draftcraft_doc::PageSetup) -> Option<draftcraft_geom::Bounds2> {
+    draftcraft_render::paper::saved_plot(&draftcraft_doc::PageSetup { plot_area: "window".into(), ..page.clone() }).window
+}
+
+/// What a dialog's "Plot offset" rows can change for a plot, as AutoCAD's Plot dialog enables
+/// them.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Placement {
+    /// "Center the plot", or the X and Y offsets when it is off: model space, and a layout's
+    /// extents, display or window.
+    CenterOrOffset,
+    /// The X and Y offsets only: a layout's Layout plot area, which AutoCAD never centres; the
+    /// offsets move its sheet.
+    OffsetOnly,
+    /// Neither: an SVG device draws a layout's sheet, or model space centred.
+    Fixed,
+}
+
+impl Placement {
+    /// The rows for a plot of model space (`layout` false) or a layout with `page`.
+    fn of(page: &draftcraft_doc::PageSetup, choices: &PageChoices, layout: bool) -> Placement {
+        let svg = choices.devices.iter().find(|dev| dev.name.eq_ignore_ascii_case(&page.device)).is_some_and(|dev| dev.output.as_str() == "svg");
+        if svg {
+            Placement::Fixed
+        } else if layout && page.plot_area == "layout" {
+            Placement::OffsetOnly
+        } else {
+            Placement::CenterOrOffset
+        }
+    }
+
+    /// [`Placement::of`] a layout's page setup.
+    fn of_layout(page: &draftcraft_doc::PageSetup, choices: &PageChoices) -> Placement {
+        Placement::of(page, choices, true)
+    }
+
+    /// Whether the X and Y offsets apply, with "Center the plot" set to `center`.
+    fn offsets(self, center: bool) -> bool {
+        match self {
+            Placement::CenterOrOffset => !center,
+            Placement::OffsetOnly => true,
+            Placement::Fixed => false,
+        }
+    }
+}
+
+/// Start PLOTWINDOW for a plot of `target` ("Model" or a layout) on that tab, so a layout's
+/// window is picked in its paper space.
+fn start_window_pick(app: &mut CadApp, target: &str) {
+    if app.session.layout_space().tab_name() != target {
+        let _ = app.run("layout.set", json!({ "name": target }));
+    }
+    // A cancelled pick leaves no window, not one picked before.
+    app.session.plot_window = None;
+    app.start("plotwindow");
 }
 
 /// Which page-setup rows a dialog shows.
@@ -1110,7 +1208,6 @@ struct PageRows {
     /// Plot area choices (`plotArea` values).
     areas: &'static [&'static str],
     scale: bool,
-    center: bool,
 }
 
 /// The devices and plot style tables the page-setup rows offer.
@@ -1170,18 +1267,19 @@ fn parse_ratio(t: &str) -> Option<f64> {
     (v.is_finite() && v > 0.0).then_some(v)
 }
 
-/// The page-setup rows (device, paper, orientation, plot area, fit, scale, center, lineweights,
-/// transparency, plot style table) shared by the Page Setup Manager and the Plot dialog, inside a
-/// two-column grid. Returns the setting the user changed as a `pagesetup` parameter (`device`,
-/// `paper`, `landscape`, `plotArea`, `scaleToFit`, `scale`, `center`, `lineweights`,
-/// `plotTransparency` or `plotStyleTable`).
+/// The page-setup rows (device, paper, orientation, plot area, fit, centring and plot offset,
+/// scale, lineweights, transparency, plot style table) shared by the Page Setup Manager and the
+/// Plot dialog, inside a two-column grid. Returns the setting the user changed as a `pagesetup`
+/// parameter (`device`, `paper`, `landscape`, `plotArea`, `scaleToFit`, `scale`, `lineweights`,
+/// `plotTransparency` or `plotStyleTable`). `placement` edits the centring and the plot offset
+/// (mm) in place, each enabled when it applies to the plot ([`Placement`]).
 fn page_rows(
     ui: &mut egui::Ui,
     salt: egui::Id,
     page: &draftcraft_doc::PageSetup,
     rows: &PageRows,
     choices: &PageChoices,
-    placement: Option<(&mut bool, &mut [f64; 2], bool)>,
+    placement: Option<(&mut bool, &mut [f64; 2], Placement)>,
 ) -> Option<(&'static str, Value)> {
     let mut change = None;
     ui.label("Printer/plotter");
@@ -1248,17 +1346,29 @@ fn page_rows(
         change = Some(("scaleToFit", json!(fit)));
     }
     ui.end_row();
-    if let Some((center, offset_mm, supported)) = placement {
+    if let Some((center, offset_mm, how)) = placement {
+        let layout = rows.areas.contains(&"layout");
         ui.label("Plot offset");
-        ui.add_enabled_ui(supported, |ui| ui.checkbox(center, "Center the plot")).response.on_hover_text(if supported {
-            "Center the plotted model bounds on the printable area"
-        } else {
-            "Model-space offset placement is not supported by SVG"
-        });
+        // A Layout plot area is never centred: the box shows off, and the setting is kept for
+        // the other plot areas.
+        let mut shown = *center && how != Placement::OffsetOnly;
+        let r = ui.add_enabled_ui(how == Placement::CenterOrOffset, |ui| ui.checkbox(&mut shown, "Center the plot")).response;
+        if how == Placement::CenterOrOffset {
+            *center = shown;
+        }
+        let tip = match (how, layout) {
+            (Placement::CenterOrOffset, false) => "Center the plotted model bounds on the printable area",
+            (Placement::CenterOrOffset, true) => "Center the plot area on the printable area",
+            (Placement::OffsetOnly, _) => "A Layout plot area is not centered: the X and Y offsets move the sheet",
+            (Placement::Fixed, _) => "Model-space offset placement is not supported by SVG",
+        };
+        // The box is disabled but for CenterOrOffset: its tip says why.
+        r.on_hover_text(tip).on_disabled_hover_text(tip);
         ui.end_row();
+        let offsets = how.offsets(*center);
         for (i, label) in [(0, "X offset (mm)"), (1, "Y offset (mm)")] {
             let field_label = ui.label(label);
-            ui.add_enabled_ui(supported && !*center, |ui| {
+            ui.add_enabled_ui(offsets, |ui| {
                 if let Some(v) = num_field(ui, ("plot_offset", i), offset_mm[i], Some(field_label.id)) {
                     offset_mm[i] = v;
                 }
@@ -1267,7 +1377,7 @@ fn page_rows(
             .on_hover_text("Distance from the printable area's lower-left corner; values range from −100000 to 100000 mm");
             ui.end_row();
         }
-        if supported && !*center && offset_mm.iter().any(|v| !v.is_finite() || v.abs() > draftcraft_render::paper::MAX_PLOT_OFFSET_MM) {
+        if offsets && offset_mm.iter().any(|v| !v.is_finite() || v.abs() > draftcraft_render::paper::MAX_PLOT_OFFSET_MM) {
             ui.label("");
             ui.colored_label(Tokens::get().warn, "Offsets must be within ±100000 mm");
             ui.end_row();
@@ -1282,14 +1392,6 @@ fn page_rows(
         })
         .response
         .on_hover_text("Paper units per drawing unit, or a ratio such as 1:50");
-        ui.end_row();
-    }
-    if rows.center {
-        ui.label("");
-        let mut center = page.center;
-        if ui.checkbox(&mut center, "Center the plot").changed() {
-            change = Some(("center", json!(center)));
-        }
         ui.end_row();
     }
     ui.label("");
@@ -1373,7 +1475,19 @@ pub(crate) const PLOT_NOW: &str = "plot_now";
 /// Every frame: once PLOTWINDOW (started by the Plot dialog's "Window <") ends, bring the dialog
 /// back with its settings, plotting the picked window (unchanged if the pick was cancelled).
 pub fn plot_window_resume(app: &mut CadApp, ctx: &egui::Context) {
-    if temp::<bool>(ctx, PICKING_WINDOW) != Some(true) || app.session.running.is_some() {
+    if app.session.running.is_some() {
+        return;
+    }
+    // The Page Setup Manager's "Window <": the picked window becomes the layout's plot window.
+    if let Some(layout) = temp::<Option<String>>(ctx, PICKING_PAGE_WINDOW).flatten() {
+        set_temp::<Option<String>>(ctx, PICKING_PAGE_WINDOW, None);
+        if let Some(w) = app.session.plot_window.take() {
+            let _ = app.run("pagesetup", json!({ "layout": layout, "plotArea": "window", "window": [[w.min.x, w.min.y], [w.max.x, w.max.y]] }));
+        }
+        app.ui.dialog = Some("pagesetup".into());
+        return;
+    }
+    if temp::<bool>(ctx, PICKING_WINDOW) != Some(true) {
         return;
     }
     set_temp(ctx, PICKING_WINDOW, false);
@@ -1390,7 +1504,7 @@ pub(crate) fn set_flag(ctx: &egui::Context, id: &str, on: bool) {
     set_temp(ctx, id, on);
 }
 
-/// Plot areas for model space (a layout always plots its sheet).
+/// Plot areas for model space (a layout's are [`LAYOUT_AREAS`]).
 const MODEL_AREAS: &[&str] = &["extents", "display", "limits", "window"];
 
 /// The Plot dialog's settings until OK.
@@ -1400,19 +1514,49 @@ struct PlotState {
     /// "Model" or a layout name.
     target: String,
     page: draftcraft_doc::PageSetup,
-    /// Plot area "window" corners in drawing units: [x1, y1, x2, y2].
+    /// Plot area "window" corners: [x1, y1, x2, y2], in drawing units (paper units on a layout).
     window: [f64; 4],
-    /// Model-space placement; stays outside PageSetup so layouts keep their existing behavior.
+    /// Centre the plot, else place it at `offset_mm`: model space, and a layout plotting its
+    /// extents, the display or a window (from its page setup).
     center: bool,
     offset_mm: [f64; 2],
 }
 
-/// The page setup a plot of `target` starts from: the layout's, or model-space defaults (fitted
-/// extents on A4 in metric drawings, ANSI A otherwise).
+impl PlotState {
+    /// The dialog's settings for a plot of `target`: its page setup (model space: centred), and
+    /// for the window the saved one, else the model extents or the layout's sheet.
+    fn new(d: &draftcraft_doc::Drawing, target: &str, generation: u32) -> PlotState {
+        let page = plot_page(d, target);
+        let fallback = match draftcraft_render::paper::sheet(d, target) {
+            Some(sheet) => sheet.bounds(),
+            None => {
+                let ext = d.extents(&draftcraft_doc::Space::Model);
+                if ext.is_empty() { draftcraft_geom::Bounds2::new(draftcraft_geom::Vec2::ZERO, draftcraft_geom::Vec2::new(12.0, 9.0)) } else { ext }
+            }
+        };
+        let layout = target != "Model";
+        let w = saved_window(&page).filter(|_| layout).unwrap_or(fallback);
+        PlotState {
+            generation,
+            target: target.into(),
+            window: [w.min.x, w.min.y, w.max.x, w.max.y],
+            center: !layout || page.center,
+            offset_mm: if layout { draftcraft_render::paper::sane_offset(page.plot_offset_mm) } else { [0.0; 2] },
+            page,
+        }
+    }
+}
+
+/// The page setup a plot of `target` starts from: the layout's (Limits, which a layout does not
+/// plot, and a window that is not a box read as Layout), or model-space defaults (fitted extents
+/// on A4 in metric drawings, ANSI A otherwise).
 fn plot_page(d: &draftcraft_doc::Drawing, target: &str) -> draftcraft_doc::PageSetup {
     if let Some(l) = d.layouts.iter().find(|l| l.name == target) {
         let mut page = l.page.clone();
-        page.plot_area = "layout".into();
+        page.plot_area = page.plot_area.to_ascii_lowercase();
+        if !LAYOUT_AREAS.contains(&page.plot_area.as_str()) || (page.plot_area == "window" && saved_window(&page).is_none()) {
+            page.plot_area = "layout".into();
+        }
         return page;
     }
     let mut page = draftcraft_doc::PageSetup { plot_area: "extents".into(), scale_to_fit: true, ..Default::default() };
@@ -1467,7 +1611,20 @@ fn plot_params(st: &PlotState, preview_dpi: Option<f64>) -> Value {
         if style_label(page) != "None" {
             o.insert("plotStyleTable".into(), json!(page.plot_style_table));
         }
-        if st.target == "Model" {
+        // A layout plotting its sheet: fitted, or at its scale from the printable corner, moved by
+        // the plot offset.
+        let sheet = st.target != "Model" && page.plot_area == "layout";
+        if sheet {
+            o.insert("plotArea".into(), json!("layout"));
+            // The Scale field and the X and Y offsets apply to a Layout plot area too, which is
+            // never centred, as AutoCAD's does (an SVG device draws the sheet as it is).
+            if output != "svg" {
+                o.insert("offset".into(), json!(st.offset_mm));
+            }
+            if !page.scale_to_fit {
+                o.insert("scale".into(), json!(page.scale));
+            }
+        } else {
             o.insert("plotArea".into(), json!(page.plot_area));
             if output != "svg" {
                 o.insert("center".into(), json!(st.center));
@@ -1500,25 +1657,12 @@ fn plot(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
     layouts.sort_by_key(|l| l.0);
     targets.extend(layouts.into_iter().map(|l| l.1));
     let generation = PLOT_GEN.load(Ordering::Relaxed);
-    let mut st = temp::<PlotState>(ctx, "plot_state").filter(|s| s.generation == generation && targets.contains(&s.target)).unwrap_or_else(|| {
-        let target = app.session.layout_space().tab_name().to_string();
-        let mut ext = d.extents(&draftcraft_doc::Space::Model);
-        if ext.is_empty() {
-            ext = draftcraft_geom::Bounds2::new(draftcraft_geom::Vec2::ZERO, draftcraft_geom::Vec2::new(12.0, 9.0));
-        }
-        PlotState {
-            generation,
-            page: plot_page(d, &target),
-            target,
-            window: [ext.min.x, ext.min.y, ext.max.x, ext.max.y],
-            center: true,
-            offset_mm: [0.0, 0.0],
-        }
-    });
+    let mut st = temp::<PlotState>(ctx, "plot_state")
+        .filter(|s| s.generation == generation && targets.contains(&s.target))
+        .unwrap_or_else(|| PlotState::new(d, app.session.layout_space().tab_name(), generation));
     let model = st.target == "Model";
     let choices = PageChoices::new(ctx, d);
-    let offset_supported =
-        choices.devices.iter().find(|dev| dev.name.eq_ignore_ascii_case(&st.page.device)).is_none_or(|dev| dev.output.as_str() != "svg");
+    let placement = Placement::of(&st.page, &choices, !model);
     // Print... in a preview opened from here plots with these settings.
     let mut ok = temp::<bool>(ctx, PLOT_NOW) == Some(true);
     set_temp(ctx, PLOT_NOW, false);
@@ -1532,8 +1676,7 @@ fn plot(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
                     craft_ui::ComboBox::from_id_salt("plot_layout").selected_text(st.target.as_str()).width(190.0).show_ui(ui, |ui| {
                         for n in &targets {
                             if ui.selectable_label(*n == st.target, n).clicked() && *n != st.target {
-                                st.page = plot_page(d, n);
-                                st.target = n.clone();
+                                st = PlotState::new(d, n, generation);
                             }
                         }
                     });
@@ -1544,16 +1687,12 @@ fn plot(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
             ui.horizontal_top(|ui| {
                 crate::rtl::grid(ui, |ui| {
                     egui::Grid::new("plot_grid").num_columns(2).spacing(vec2(10.0, 6.0)).show(ui, |ui| {
-                        let rows = if model {
-                            PageRows { areas: MODEL_AREAS, scale: true, center: false }
-                        } else {
-                            PageRows { areas: &["layout"], scale: false, center: false }
-                        };
-                        let placement = model.then_some((&mut st.center, &mut st.offset_mm, offset_supported));
+                        let rows = PageRows { areas: if model { MODEL_AREAS } else { LAYOUT_AREAS }, scale: true };
+                        let placement = Some((&mut st.center, &mut st.offset_mm, placement));
                         if let Some((k, v)) = page_rows(ui, egui::Id::unique(("plot", st.target.as_str())), &st.page, &rows, &choices, placement) {
                             apply_page_change(&mut st.page, k, &v);
                         }
-                        if model && st.page.plot_area == "window" {
+                        if st.page.plot_area == "window" {
                             for (i, label) in [(0, "First corner"), (2, "Opposite corner")] {
                                 ui.label(label);
                                 ui.horizontal(|ui| {
@@ -1580,24 +1719,7 @@ fn plot(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
             ui.separator();
             ui.horizontal(|ui| {
                 if !model && ui.button("Apply to Layout").on_hover_text("Save these settings in the layout's page setup").clicked() {
-                    let page = &st.page;
-                    action = Some((
-                        "pagesetup",
-                        json!({
-                            "layout": st.target,
-                            // Carry the chosen device (or \"None\") so the layout keeps its plotter/printer.
-                            "device": device_label(page),
-                            "paper": page.paper,
-                            "landscape": page.landscape,
-                            "scaleToFit": page.scale_to_fit,
-                            // Retain a non-default numeric scale too when fit is off.
-                            "scale": page.scale,
-                            // Plot options saved on the layout's page setup.
-                            "lineweights": page.lineweights,
-                            "plotTransparency": page.plot_transparency,
-                            "plotStyleTable": if draftcraft_doc::no_plot_style_table(&page.plot_style_table) { Value::String("None".into()) } else { Value::String(page.plot_style_table.clone()) },
-                        }),
-                    ));
+                    action = Some(("pagesetup", apply_to_layout_params(&st)));
                 }
                 preview = ui.button("Preview").on_hover_text("The sheet as these settings plot it").clicked();
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -1614,12 +1736,52 @@ fn plot(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
         *open = false;
     }
     if pick {
-        // The dialog comes back with these settings and the picked window (`plot_window_resume`).
+        // The dialog comes back with these settings and the picked window (`plot_window_resume`),
+        // picked in paper space for a layout.
         set_temp(ctx, PICKING_WINDOW, true);
         *open = false;
-        app.start("plotwindow");
+        start_window_pick(app, &st.target);
         return action;
     }
+    plot_finish(app, ctx, open, &st, ext, ok, preview, action)
+}
+
+/// The `pagesetup` parameters of the Plot dialog's "Apply to Layout": every setting it shows,
+/// the plot area with its window, centring and the plot offset included.
+fn apply_to_layout_params(st: &PlotState) -> Value {
+    let page = &st.page;
+    let mut p = json!({
+                            "layout": st.target,
+                            // Carry the chosen device (or \"None\") so the layout keeps its plotter/printer.
+                            "device": device_label(page),
+                            "paper": page.paper,
+                            "landscape": page.landscape,
+                            "scaleToFit": page.scale_to_fit,
+                            // Retain a non-default numeric scale too when fit is off.
+                            "scale": page.scale,
+                            // Plot options saved on the layout's page setup.
+                            "lineweights": page.lineweights,
+                            "plotTransparency": page.plot_transparency,
+                            "plotStyleTable": if draftcraft_doc::no_plot_style_table(&page.plot_style_table) { Value::String("None".into()) } else { Value::String(page.plot_style_table.clone()) },
+                            "plotArea": page.plot_area,
+                            "center": st.center,
+    });
+    if let Some(o) = p.as_object_mut() {
+        if st.offset_mm.iter().all(|v| v.is_finite() && v.abs() <= draftcraft_render::paper::MAX_PLOT_OFFSET_MM) {
+            o.insert("offset".into(), json!(st.offset_mm));
+        }
+        if page.plot_area == "window" {
+            let [x1, y1, x2, y2] = st.window;
+            o.insert("window".into(), json!([[x1, y1], [x2, y2]]));
+        }
+    }
+    p
+}
+
+/// What the Plot dialog does once drawn: show the preview, or plot on OK (asking where to save
+/// it where the host has a file dialog). Returns the dialog's `action`.
+#[allow(clippy::too_many_arguments)]
+fn plot_finish(app: &mut CadApp, ctx: &egui::Context, open: &mut bool, st: &PlotState, ext: &str, ok: bool, preview: bool, action: Action) -> Action {
     if preview {
         // A sheet about 1600 pixels on its long side.
         let long_in = st.page.width_mm.max(st.page.height_mm).max(1.0) / 25.4;
@@ -1627,11 +1789,11 @@ fn plot(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
         if st.page.landscape {
             info.push_str(" · landscape");
         }
-        crate::exchange::preview_plot(app, ctx, plot_params(&st, Some((1600.0 / long_in).clamp(50.0, 300.0))), info);
+        crate::exchange::preview_plot(app, ctx, plot_params(st, Some((1600.0 / long_in).clamp(50.0, 300.0))), info);
         return action;
     }
     if ok {
-        let mut params = plot_params(&st, None);
+        let mut params = plot_params(st, None);
         if let Some(pick) = app.services.pick_save.as_ref() {
             let title = app.session.state().map(|s| s.title.clone()).unwrap_or_default();
             let stem = std::path::Path::new(&title).file_stem().map(|s| s.to_string_lossy().to_string()).filter(|s| !s.is_empty());
@@ -1813,7 +1975,7 @@ mod plot_dialog_tests {
     }
 
     #[test]
-    fn plot_center_and_offsets_are_model_only_and_omitted_for_svg() {
+    fn plot_center_and_offsets_reach_the_plot_and_are_omitted_for_svg() {
         let mut st = state("Model");
         assert_eq!(plot_params(&st, None)["center"], json!(true));
         st.center = false;
@@ -1835,10 +1997,63 @@ mod plot_dialog_tests {
             "disabled SVG placement controls cannot affect preview output either"
         );
 
+        // A layout's Layout plot area is never centred, but its X and Y offsets move the sheet, as
+        // AutoCAD's do, whatever "Center the plot" said for the other plot areas.
         st.target = "Layout1".into();
         st.page = plot_page(&draftcraft_doc::Drawing::new_metric(), "Layout1");
+        assert_eq!(st.page.plot_area, "layout");
+        for center in [false, true] {
+            st.center = center;
+            for p in [plot_params(&st, None), plot_params(&st, Some(150.0))] {
+                assert!(p.get("center").is_none(), "a Layout plot area is never centred: {p}");
+                assert_eq!(p["offset"], json!([12.5, -7.0]), "{p}");
+            }
+        }
+        // An SVG device draws the sheet as it is.
+        apply_page_change(&mut st.page, "device", &json!(svg.name));
         let params = plot_params(&st, None);
-        assert!(params.get("center").is_none() && params.get("offset").is_none(), "layout plots retain their page setup mapping");
+        assert!(params.get("center").is_none() && params.get("offset").is_none(), "{params}");
+    }
+
+    /// The Plot offset rows as AutoCAD enables them: "Center the plot" or the offsets for model
+    /// space and a layout's extents, display or window; only the offsets for a layout's Layout
+    /// plot area; neither for an SVG device.
+    #[test]
+    fn the_plot_offset_rows_follow_the_plot_area() {
+        let choices = PageChoices { devices: std::sync::Arc::new(draftcraft_engine::cmd::plotters::devices()), styles: Vec::new() };
+        let mut page = plot_page(&draftcraft_doc::Drawing::new_metric(), "Layout1");
+        assert_eq!(Placement::of(&page, &choices, true), Placement::OffsetOnly);
+        assert!(Placement::OffsetOnly.offsets(true) && Placement::OffsetOnly.offsets(false), "offsets whatever the box says");
+        for area in ["extents", "display", "window"] {
+            page.plot_area = area.into();
+            assert_eq!(Placement::of_layout(&page, &choices), Placement::CenterOrOffset, "{area}");
+        }
+        assert!(Placement::CenterOrOffset.offsets(false) && !Placement::CenterOrOffset.offsets(true));
+        let model = plot_page(&draftcraft_doc::Drawing::new_metric(), "Model");
+        assert_eq!(Placement::of(&model, &choices, false), Placement::CenterOrOffset);
+        let svg = choices.devices.iter().find(|dev| dev.output.as_str() == "svg").map(|dev| dev.name.clone()).unwrap_or_default();
+        for (mut p, layout) in [(page, true), (model, false)] {
+            p.device = svg.clone();
+            p.plot_area = "layout".into();
+            assert_eq!(Placement::of(&p, &choices, layout), Placement::Fixed, "{layout}");
+        }
+        assert!(!Placement::Fixed.offsets(false));
+    }
+
+    /// The Scale field the Plot dialog shows for a Layout plot area reaches the plot (and its
+    /// preview) when Fit to paper is off, so 1:2 plots the sheet at half its size.
+    #[test]
+    fn a_layout_plot_area_plots_at_the_scale_typed() {
+        let mut st = state("Layout1");
+        st.page = plot_page(&draftcraft_doc::Drawing::new_metric(), "Layout1");
+        assert_eq!(st.page.plot_area, "layout");
+        apply_page_change(&mut st.page, "scaleToFit", &json!(false));
+        apply_page_change(&mut st.page, "scale", &json!(0.5));
+        for p in [plot_params(&st, None), plot_params(&st, Some(150.0))] {
+            assert_eq!((&p["plotArea"], &p["fit"], &p["scale"]), (&json!("layout"), &json!(false), &json!(0.5)), "{p}");
+        }
+        apply_page_change(&mut st.page, "scaleToFit", &json!(true));
+        assert!(plot_params(&st, None).get("scale").is_none(), "fitted: no scale");
     }
 
     #[test]
@@ -1864,6 +2079,60 @@ mod plot_dialog_tests {
         plot_window_resume(&mut app, &ctx);
         assert_eq!(app.ui.dialog.as_deref(), Some("plot"));
         assert_eq!(temp::<PlotState>(&ctx, "plot_state").unwrap().window, [2.0, 3.0, 12.0, 9.0]);
+    }
+
+    /// A layout plotting a window: the Plot dialog starts from its page setup (the window in paper
+    /// units, centring and the offset) and sends them to PLOT; Apply to Layout saves them.
+    #[test]
+    fn a_layout_window_plot_starts_from_and_goes_back_to_the_page_setup() {
+        let mut s = Session::new();
+        s.execute("pagesetup", &json!({ "layout": "Layout1", "window": [[1, 2], [5, 6]], "center": false, "offset": [3, 4] })).unwrap();
+        let st = PlotState::new(s.doc().unwrap(), "Layout1", 0);
+        assert_eq!((st.page.plot_area.as_str(), st.window, st.center, st.offset_mm), ("window", [1.0, 2.0, 5.0, 6.0], false, [3.0, 4.0]));
+        let p = plot_params(&st, None);
+        assert_eq!((&p["plotArea"], &p["window"]), (&json!("window"), &json!([[1.0, 2.0], [5.0, 6.0]])));
+        assert_eq!((&p["center"], &p["offset"]), (&json!(false), &json!([3.0, 4.0])));
+        // Apply to Layout keeps them all, and they read back the same.
+        let mut st = st;
+        st.center = true;
+        s.execute("pagesetup", &apply_to_layout_params(&st)).unwrap();
+        let page = &s.doc().unwrap().layout("Layout1").unwrap().page;
+        assert_eq!((page.plot_area.as_str(), page.plot_window, page.center), ("window", [1.0, 2.0, 5.0, 6.0], true));
+        // The Layout plot area plots the sheet where it is: no centring sent.
+        apply_page_change(&mut st.page, "plotArea", &json!("layout"));
+        let p = plot_params(&st, None);
+        assert_eq!(p["plotArea"], json!("layout"));
+        assert!(p.get("center").is_none() && p.get("window").is_none(), "{p}");
+        // A layout's Limits, which a layout does not plot, starts as Layout.
+        s.doc_mut().unwrap().layouts.iter_mut().find(|l| l.name == "Layout1").unwrap().page.plot_area = "limits".into();
+        assert_eq!(plot_page(s.doc().unwrap(), "Layout1").plot_area, "layout");
+    }
+
+    /// The Page Setup Manager's "Window <": the pick happens on the layout's tab, in paper space,
+    /// and the picked window becomes the layout's plot window; the dialog comes back.
+    #[test]
+    fn page_setup_window_pick_saves_the_window_on_the_layout() {
+        let ctx = egui::Context::default();
+        let mut app = CadApp::new(Session::new(), crate::Services::default());
+        set_temp(&ctx, PICKING_PAGE_WINDOW, Some("Layout1".to_string()));
+        start_window_pick(&mut app, "Layout1");
+        assert_eq!(app.session.layout_space(), draftcraft_doc::Space::Paper("Layout1".into()), "picked on the layout");
+        plot_window_resume(&mut app, &ctx);
+        assert_eq!(app.ui.dialog, None, "still picking");
+        app.session.cmdline("10,20").unwrap();
+        app.session.cmdline("110,70").unwrap();
+        plot_window_resume(&mut app, &ctx);
+        assert_eq!(app.ui.dialog.as_deref(), Some("pagesetup"));
+        let page = &app.session.doc().unwrap().layout("Layout1").unwrap().page;
+        assert_eq!((page.plot_area.as_str(), page.plot_window), ("window", [10.0, 20.0, 110.0, 70.0]));
+        // A cancelled pick changes nothing, even with a window picked before.
+        app.ui.dialog = None;
+        set_temp(&ctx, PICKING_PAGE_WINDOW, Some("Layout1".to_string()));
+        start_window_pick(&mut app, "Layout1");
+        app.session.input(draftcraft_engine::Input::Cancel).ok();
+        plot_window_resume(&mut app, &ctx);
+        assert_eq!(app.ui.dialog.as_deref(), Some("pagesetup"));
+        assert_eq!(app.session.doc().unwrap().layout("Layout1").unwrap().page.plot_window, [10.0, 20.0, 110.0, 70.0]);
     }
 }
 

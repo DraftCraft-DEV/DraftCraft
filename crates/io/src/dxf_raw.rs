@@ -925,8 +925,15 @@ fn entity_extra<'a>(f: &'a Foreign, xd: &XdataOf, h: Handle) -> Option<Cow<'a, F
     }
 }
 
+/// A GROUP record's tags with only the members (340) that are written: the writer lists the
+/// entities of unmodeled types it leaves to [`finish`], and one that wasn't placed leaves its group.
+/// `None` for any other record.
+fn group_members(r: &Rec, b: &[Tag], written: &HashSet<String>) -> Option<Vec<Tag>> {
+    (r.sec == "OBJECTS" && r.kind == "GROUP").then(|| b.iter().filter(|t| t.code != 340 || written.contains(&t.str())).cloned().collect())
+}
+
 /// Every Unknown entity's handle (upper case).
-fn unknown_handles(d: &Drawing) -> HashSet<String> {
+pub(crate) fn unknown_handles(d: &Drawing) -> HashSet<String> {
     all_entities(d).filter(|e| matches!(e.kind, EntityKind::Unknown(_))).map(|e| e.handle.hex()).collect()
 }
 
@@ -1054,7 +1061,8 @@ pub(crate) fn finish(tags: &mut Vec<Tag>, d: &Drawing, reactors: &HashMap<Handle
     let mut out: Vec<Tag> = Vec::with_capacity(tags.len() + f.objects.iter().map(|o| o.tags.len() + 1).sum::<usize>());
     let mut block = String::new();
     for r in &recs {
-        let b = body(r);
+        let members = group_members(r, body(r), &written);
+        let b = members.as_deref().unwrap_or_else(|| body(r));
         if r.kind == "BLOCK" {
             block = up(&val(b, 2).unwrap_or_default());
         }

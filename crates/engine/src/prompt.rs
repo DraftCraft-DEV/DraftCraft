@@ -157,6 +157,10 @@ pub fn parse_polar_text(text: &str, angles: &crate::units::AngleSettings) -> Opt
 pub enum Picker {
     /// A hatch pattern by name (see [`crate::pattern_choices`]); holds the current pattern.
     HatchPattern(String),
+    /// A drawing file (DWG or DXF) chosen in the file dialog: `~` at -INSERT's block name
+    /// prompt. The UI opens its dialog once and enters the chosen path, or Enter when it is
+    /// closed without one; where there is no file dialog the path is typed at the prompt.
+    DrawingFile,
 }
 
 impl Prompt {
@@ -347,6 +351,60 @@ pub trait Interactive: Send {
     /// only its preview set); `None` shows the drawing.
     fn display_only(&self, _s: &Session) -> Option<DisplayOnly> {
         None
+    }
+    /// The attribute values the command waits for, all at once, when the UI should ask for them
+    /// in the Edit Attributes dialog (INSERT with ATTDIA 1). Typed answers still work.
+    fn attribute_entry(&self) -> Option<AttribEntry> {
+        None
+    }
+}
+
+/// See [`Interactive::attribute_entry`]: the block being inserted and the attributes asked for,
+/// in order. (The shape of storytold/cadcraft#3411's, MIT OR Apache-2.0, so that later syncs
+/// stay easy.)
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AttribEntry {
+    pub block: String,
+    pub rows: Vec<AttribAsk>,
+    /// The drawing the command runs in ([`crate::DocState::uid`]) and its number in
+    /// [`Session::commands_started`], stamped by [`Session::attribute_entry`]: a dialog draft
+    /// belongs to one command, so a command started afterwards never takes it.
+    pub drawing: u64,
+    pub command: u64,
+}
+
+/// One attribute an INSERT asks for: its tag, prompt and default value; the value of a Verify
+/// one is asked again once every value is in.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct AttribAsk {
+    pub tag: String,
+    pub prompt: String,
+    pub default: String,
+    pub verify: bool,
+}
+
+/// The most answers [`AttribEntry::answers`] gives: every row and each Verify row again.
+const MAX_ANSWERS: usize = 2 * MAX_ATTRIB_ROWS;
+
+/// The most attributes the Edit Attributes dialog lists (a block's definitions are file input).
+pub const MAX_ATTRIB_ROWS: usize = 4096;
+
+impl AttribEntry {
+    /// An entry as the command builds it, before [`Session::attribute_entry`] stamps the drawing
+    /// and command number it belongs to.
+    pub(crate) fn idle(block: String, rows: Vec<AttribAsk>) -> Self {
+        AttribEntry { block, rows, drawing: 0, command: 0 }
+    }
+
+    /// The answers that give the attributes `values` (one per row, in order; a missing one is
+    /// the default) when typed in turn: every value, then each Verify attribute's again, as
+    /// INSERT asks them once the dialog has shown the values.
+    pub fn answers(&self, values: &[String]) -> Vec<String> {
+        let value = |i: usize| values.get(i).cloned().unwrap_or_else(|| self.rows.get(i).map(|r| r.default.clone()).unwrap_or_default());
+        let mut out: Vec<String> = (0..self.rows.len()).map(value).collect();
+        out.extend(self.rows.iter().enumerate().filter(|(_, r)| r.verify).map(|(i, _)| value(i)));
+        out.truncate(MAX_ANSWERS);
+        out
     }
 }
 

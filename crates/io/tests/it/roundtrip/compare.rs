@@ -239,6 +239,7 @@ fn common(expected: &Common, actual: &Common, context: &str) {
         anno_authored,
         anno_contexts,
         xdata,
+        xrecords,
     } = expected;
     equal(layer, &actual.layer, context, "layer");
     equal(color, &actual.color, context, "color");
@@ -254,6 +255,7 @@ fn common(expected: &Common, actual: &Common, context: &str) {
     equal(anno_authored, &actual.anno_authored, context, "anno_authored");
     equal(anno_contexts, &actual.anno_contexts, context, "anno_contexts");
     equal(xdata, &actual.xdata, context, "xdata");
+    equal(xrecords, &actual.xrecords, context, "xrecords");
 }
 
 fn text(expected: &Text, actual: &Text, context: &str) {

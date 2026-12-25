@@ -2184,6 +2184,55 @@ menu	CAD Standards	CAD 標準
 	Copies objects in rows and columns	以列和欄複製物件
 	Copies objects along a path	沿路徑複製物件
 	Copies objects around a center point	繞中心點複製物件
+	Center the plot area on the printable area	將出圖區域置中於可列印區域
+	A Layout plot area is not centered: the X and Y offsets move the sheet	「配置」出圖區域不置中：X 和 Y 偏移會移動圖紙
+	Block name:	圖塊名稱：
+	Tag: {tag}	標籤：{tag}
+	Values typed at the command line work too	在命令列中輸入的值同樣有效
+	Enter drawing file name	輸入圖形檔名稱
+	Browse for a drawing to insert	瀏覽要插入的圖形
+	Whole drawing: {file}	整個圖形：{file}
+# Dimension Style Manager: text placement and zero suppression. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Above	上方
+	Below	下方
+	Outside	外部
+	Leading	前導零
+	Trailing	後續零
+	Zero feet	零英尺
+	Zero inches	零英寸
+	Fraction height scale	分數高度比例
+# Dimension Style Manager and style dialogs: list choices and field labels. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Architectural (stacked)	建築（堆疊）
+	Fractional (stacked)	分數（堆疊）
+	Not stacked	不堆疊
+	Diagonal	對角
+	Arrowhead size	箭頭大小
+	Arrows	箭頭
+	Background	背景
+	Best	最佳
+	Both	兩者
+	Cell margin	儲存格邊距
+	Header row	表頭列
+	Title row	標題列
+	Height (0 = ask)	高度（0 = 詢問）
+	Landing gap	水平段間隙
+	Landing length	水平段長度
+	Align bottom	底端對齊
+	Align middle	置中對齊
+	Align top	頂端對齊
+	Not shown: these units end in their own inch or foot mark.	不顯示：這些單位本身已帶有英吋或英呎符號。
+	Search	搜尋
+	Upper value (DIMTP)	上偏差值 (DIMTP)
+	Lower value (DIMTM)	下偏差值 (DIMTM)
+	Zero suppression (DIMZIN)	消零 (DIMZIN)
+	Text style (DIMTXSTY)	文字樣式 (DIMTXSTY)
+	Text vertical placement (DIMTAD)	文字垂直位置 (DIMTAD)
+	Justification (DIMTOLJ)	對正 (DIMTOLJ)
+	Alt zero suppression (DIMALTZ)	替代單位消零 (DIMALTZ)
+	No drawing units set (INSUNITS 0): presets do not convert lengths.	圖面未設定單位 (INSUNITS 0)：預設不換算長度。
+	Converts drawing {from} to {to} (DIMLFAC × {factor}).	將圖面的 {from} 換算為 {to} (DIMLFAC × {factor})。
+	Windows	Windows
+	Steel part (NC1)	鋼構件 (NC1)
 # Dimension Style dialog, Options and Properties: units presets, show units, format rows and object snap options. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
 	Units preset	單位預設
 	Architectural, from a millimeter drawing	建築，用於公釐圖面
@@ -2235,50 +2284,10 @@ menu	CAD Standards	CAD 標準
 	Snaps skip hatches	鎖點時略過填充線
 	Snaps skip dimension extension lines	鎖點時略過標註的尺寸界線
 	An extension line starts a small gap away from the point it measures, so a snap to its end lands beside the geometry.	尺寸界線的起點與所量測的點之間有一小段間隙，因此鎖點到其端點會落在幾何圖形旁邊。
-	Windows	Windows
 	Horizontal stack	水平堆疊
 	Diagonal stack	斜向堆疊
-	Not stacked	不堆疊
 	Primary Units	主單位
 	Tolerances	公差
 	Unit format	單位格式
 	Fraction format	分數格式
 	Tolerance method	公差方式
-# Dimension Style Manager: text placement and zero suppression. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
-	Above	上方
-	Below	下方
-	Outside	外部
-	Leading	前導零
-	Trailing	後續零
-	Zero feet	零英尺
-	Zero inches	零英寸
-	Fraction height scale	分數高度比例
-# Dimension Style Manager and style dialogs: list choices and field labels. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
-	Architectural (stacked)	建築（堆疊）
-	Fractional (stacked)	分數（堆疊）
-	Diagonal	對角
-	Arrowhead size	箭頭大小
-	Arrows	箭頭
-	Background	背景
-	Best	最佳
-	Both	兩者
-	Cell margin	儲存格邊距
-	Header row	表頭列
-	Title row	標題列
-	Height (0 = ask)	高度（0 = 詢問）
-	Landing gap	水平段間隙
-	Landing length	水平段長度
-	Align bottom	底端對齊
-	Align middle	置中對齊
-	Align top	頂端對齊
-	Not shown: these units end in their own inch or foot mark.	不顯示：這些單位本身已帶有英吋或英呎符號。
-	Search	搜尋
-	Upper value (DIMTP)	上偏差值 (DIMTP)
-	Lower value (DIMTM)	下偏差值 (DIMTM)
-	Zero suppression (DIMZIN)	消零 (DIMZIN)
-	Text style (DIMTXSTY)	文字樣式 (DIMTXSTY)
-	Text vertical placement (DIMTAD)	文字垂直位置 (DIMTAD)
-	Justification (DIMTOLJ)	對正 (DIMTOLJ)
-	Alt zero suppression (DIMALTZ)	替代單位消零 (DIMALTZ)
-	No drawing units set (INSUNITS 0): presets do not convert lengths.	圖面未設定單位 (INSUNITS 0)：預設不換算長度。
-	Converts drawing {from} to {to} (DIMLFAC × {factor}).	將圖面的 {from} 換算為 {to} (DIMLFAC × {factor})。

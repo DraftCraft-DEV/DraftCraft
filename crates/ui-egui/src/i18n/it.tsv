@@ -2173,6 +2173,59 @@ menu	Workspaces	Aree di lavoro
 	Copies objects in rows and columns	Copia gli oggetti in righe e colonne
 	Copies objects along a path	Copia gli oggetti lungo un percorso
 	Copies objects around a center point	Copia gli oggetti attorno a un punto centrale
+	Center the plot area on the printable area	Centra l'area di stampa sull'area stampabile
+	A Layout plot area is not centered: the X and Y offsets move the sheet	L'area di stampa Layout non viene centrata: gli offset X e Y spostano il foglio
+	Center the plot	Centra la stampa
+	Plot offset	Offset di stampa
+	X offset (mm)	Offset X (mm)
+	Y offset (mm)	Offset Y (mm)
+	Block name:	Nome blocco:
+	Tag: {tag}	Etichetta: {tag}
+	Values typed at the command line work too	Funzionano anche i valori digitati nella riga di comando
+	Enter drawing file name	Digitare il nome del file di disegno
+	Browse for a drawing to insert	Sfoglia per un disegno da inserire
+	Whole drawing: {file}	Disegno intero: {file}
+# Dimension Style Manager: text placement and zero suppression. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Above	Sopra
+	Below	Sotto
+	Outside	Esterno
+	Leading	Zeri iniziali
+	Trailing	Zeri finali
+	Zero feet	Zero piedi
+	Zero inches	Zero pollici
+	Fraction height scale	Scala altezza frazioni
+# Dimension Style Manager and style dialogs: list choices and field labels. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Architectural (stacked)	Architettoniche (impilate)
+	Fractional (stacked)	Frazionarie (impilate)
+	Not stacked	Non impilata
+	Diagonal	Diagonale
+	Arrowhead size	Dimensione freccia
+	Arrows	Frecce
+	Background	Sfondo
+	Best	Ottimale
+	Both	Entrambi
+	Cell margin	Margine cella
+	Header row	Riga di intestazione
+	Title row	Riga del titolo
+	Height (0 = ask)	Altezza (0 = chiedi)
+	Landing gap	Distanza del tratto orizzontale
+	Landing length	Lunghezza del tratto orizzontale
+	Align bottom	Allinea in basso
+	Align middle	Allinea al centro
+	Align top	Allinea in alto
+	Not shown: these units end in their own inch or foot mark.	Non mostrato: queste unità terminano già con il proprio simbolo di pollice o piede.
+	Search	Cerca
+	Upper value (DIMTP)	Valore superiore (DIMTP)
+	Lower value (DIMTM)	Valore inferiore (DIMTM)
+	Zero suppression (DIMZIN)	Soppressione degli zeri (DIMZIN)
+	Text style (DIMTXSTY)	Stile di testo (DIMTXSTY)
+	Text vertical placement (DIMTAD)	Posizione verticale del testo (DIMTAD)
+	Justification (DIMTOLJ)	Giustificazione (DIMTOLJ)
+	Alt zero suppression (DIMALTZ)	Soppressione degli zeri delle unità alternative (DIMALTZ)
+	No drawing units set (INSUNITS 0): presets do not convert lengths.	Nessuna unità di disegno (INSUNITS 0): le preimpostazioni non convertono le lunghezze.
+	Converts drawing {from} to {to} (DIMLFAC × {factor}).	Converte {from} del disegno in {to} (DIMLFAC × {factor}).
+	Windows	Windows
+	Steel part (NC1)	Pezzo in acciaio (NC1)
 # Dimension Style dialog, Options and Properties: units presets, show units, format rows and object snap options. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
 	Units preset	Preimpostazione delle unità
 	Architectural, from a millimeter drawing	Architettonico, da un disegno in millimetri
@@ -2225,50 +2278,10 @@ menu	Workspaces	Aree di lavoro
 	Snaps skip hatches	Gli snap saltano i tratteggi
 	Snaps skip dimension extension lines	Gli snap saltano le linee di estensione delle quote
 	An extension line starts a small gap away from the point it measures, so a snap to its end lands beside the geometry.	Una linea di estensione inizia a una piccola distanza dal punto che misura, quindi uno snap alla sua estremità cade accanto alla geometria.
-	Windows	Windows
 	Horizontal stack	Impilata orizzontale
 	Diagonal stack	Impilata diagonale
-	Not stacked	Non impilata
 	Primary Units	Unità primarie
 	Tolerances	Tolleranze
 	Unit format	Formato unità
 	Fraction format	Formato frazioni
 	Tolerance method	Metodo di tolleranza
-# Dimension Style Manager: text placement and zero suppression. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
-	Above	Sopra
-	Below	Sotto
-	Outside	Esterno
-	Leading	Zeri iniziali
-	Trailing	Zeri finali
-	Zero feet	Zero piedi
-	Zero inches	Zero pollici
-	Fraction height scale	Scala altezza frazioni
-# Dimension Style Manager and style dialogs: list choices and field labels. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
-	Architectural (stacked)	Architettoniche (impilate)
-	Fractional (stacked)	Frazionarie (impilate)
-	Diagonal	Diagonale
-	Arrowhead size	Dimensione freccia
-	Arrows	Frecce
-	Background	Sfondo
-	Best	Ottimale
-	Both	Entrambi
-	Cell margin	Margine cella
-	Header row	Riga di intestazione
-	Title row	Riga del titolo
-	Height (0 = ask)	Altezza (0 = chiedi)
-	Landing gap	Distanza del tratto orizzontale
-	Landing length	Lunghezza del tratto orizzontale
-	Align bottom	Allinea in basso
-	Align middle	Allinea al centro
-	Align top	Allinea in alto
-	Not shown: these units end in their own inch or foot mark.	Non mostrato: queste unità terminano già con il proprio simbolo di pollice o piede.
-	Search	Cerca
-	Upper value (DIMTP)	Valore superiore (DIMTP)
-	Lower value (DIMTM)	Valore inferiore (DIMTM)
-	Zero suppression (DIMZIN)	Soppressione degli zeri (DIMZIN)
-	Text style (DIMTXSTY)	Stile di testo (DIMTXSTY)
-	Text vertical placement (DIMTAD)	Posizione verticale del testo (DIMTAD)
-	Justification (DIMTOLJ)	Giustificazione (DIMTOLJ)
-	Alt zero suppression (DIMALTZ)	Soppressione degli zeri delle unità alternative (DIMALTZ)
-	No drawing units set (INSUNITS 0): presets do not convert lengths.	Nessuna unità di disegno (INSUNITS 0): le preimpostazioni non convertono le lunghezze.
-	Converts drawing {from} to {to} (DIMLFAC × {factor}).	Converte {from} del disegno in {to} (DIMLFAC × {factor}).

@@ -12,6 +12,12 @@ How to write it (see AGENTS.md):
 ## Unreleased
 
 ### New
+- INSERT asks for a block's attribute values all at once in the Edit Attributes dialog: OK places the block straight away with the values shown, which you can change later. Values typed at the command line still work, scripts and LISP routines are still asked at the command line, and ATTDIA 0 asks there every time.
+- A Browse button at the top of the Blocks palette chooses a DWG or DXF drawing: Libraries shows it, first the whole drawing and then the blocks in it, and Recent remembers it. With FILEDIA 0, or where there is no file dialog, you type the drawing's path instead.
+- Typing ~ at -INSERT's block name prompt opens the file dialog to choose a drawing to insert.
+- A layout can now plot its extents, the display or a window, not only the whole sheet: choose the plot area in the Page Setup Manager or the Plot dialog, and pick a window with "Window <" in paper space.
+- "Center the plot" now works for layouts, for every plot area but Layout, as in AutoCAD, so a window plotted to PDF lands in the middle of the paper without placing it by hand.
+- The X and Y plot offsets now work for layouts, for every plot area as in AutoCAD, and are saved with the drawing: they place the plot when it is not centred, and they move the sheet of a Layout plot area, which is never centred.
 - Dimension styles have a Units preset on the Primary Units and Alternate Units tabs: one pick sets the format, precision, zero suppression, unit mark and scale factor, such as Architectural 1/16", Fractional inches with the inch mark, Decimal inches, Feet and decimal inches, Millimeters 0.0 mm, Centimeters, Meters or Architectural from a millimeter drawing, each shown with a sample.
 - The Units preset says when its scale factor converts the drawing's units, for example inches to millimeters (× 25.4), in its list and under it. In a drawing whose units are not set (INSUNITS 0), presets show lengths as drawn instead of converting them from inches.
 - A Show units choice in the Dimension Style dialog puts mm, cm, m, in, ", ft or ' after the measurement, never a second mark on Architectural or Engineering dimensions, and offers to convert the numbers when they are in another unit.
@@ -21,13 +27,28 @@ How to write it (see AGENTS.md):
 - Options › Drafting has "Snaps skip hatches" and "Snaps skip dimension extension lines" (OSOPTIONS), to choose whether object snaps skip them.
 - The Properties palette shows the text style, unit format, precision, fraction format, unit shown and tolerance method of the selected dimensions, also of several at once (*VARIES* where they differ), and changes them as each dimension's own style overrides, which AutoCAD and other programs read from DWG and DXF.
 - Scripts and AI apps can set dimension styles with `unitsPreset` and `altUnitsPreset`, and dimensions with `textStyle`, `unitFormat`, `fractionFormat`, `unitMark` and `toleranceMethod` in `properties.set`.
-- The Text Style dialog (STYLE) can now change a style's font: it lists DraftCraft's stroke font, the TrueType and SHX fonts found on your computer and the fonts the drawing uses, with a box to search the list. Text and dimensions that use the style, through their dimension style or their own override, are drawn again in the font you pick.
-- The Dimension Style Manager's Primary Units tab has a fraction height scale (DIMTFAC) beside the fraction format for architectural and fractional units.
 
 ### Improved
+- Extra data that add-ons and other programs store on an object (XRECORDs) now goes with the object when it is copied, mirrored, arrayed, exploded or pasted, and is saved in DXF and DWG.
+- A steel part opened from an NC1 file keeps its part data, also when saved as DWG or DXF, and Save As offers NC1 to write the part back as it was read.
+- ATTREQ and ATTDIA are kept between sessions and are the same in every drawing: set ATTREQ to 0 once to insert blocks without being asked for attribute values, or ATTDIA to 0 to be asked at the command line.
+- A click in the drawing while INSERT asks for an attribute value no longer takes the default value: press Enter for that.
+- INSERT of a block with two attribute definitions that share a tag asks for each value once and gives each its own value, at the command line and in the Edit Attributes dialog, instead of asking for ever.
+- Before its options were ever changed, the Blocks palette started INSERT with a scale of 0, which INSERT refused; it now starts at scale 1, with the point, scale and rotation specified in the drawing.
+- A window plot shows only what lies inside the window, in the PDF, the PNG and the plot preview alike, even where the window leaves paper to spare beside it.
+- A layout plotting its Layout area now plots at the scale in the Plot dialog or its page setup, as AutoCAD does: at 1:2 the sheet plots at half its size from the corner of the printable area, in the PDF, the PNG and the preview, instead of at 1:1 whatever the Scale field said.
 - The Dimension Style dialog's tabs always show their scrollbar and are taller, so the settings below the first screen, such as the angular units on Primary Units, are easy to find.
 - Stacked fractions and tolerances leave a little room before and after them, so the R, the digits, the inch mark or ± beside them no longer touch the fraction.
 - Precision lists in the Dimension Style dialog read in the chosen format: 0'-0 1/16", 0'-0.00", 0 1/16 or 0.00.
+
+### Fixed
+- More of the Dimension Style Manager shows in your interface language: its zero suppression, tolerance value, text style, text placement and justification labels.
+
+## 3.4.2
+
+### New
+- The Text Style dialog (STYLE) can now change a style's font: it lists DraftCraft's stroke font, the TrueType and SHX fonts found on your computer and the fonts the drawing uses, with a box to search the list. Text and dimensions that use the style, through their dimension style or their own override, are drawn again in the font you pick.
+- The Dimension Style Manager's Primary Units tab has a fraction height scale (DIMTFAC) beside the fraction format for architectural and fractional units.
 
 ### Fixed
 - Object snaps no longer find points on dimension extension lines, as in AutoCAD: aiming at a corner that a dimension measures now snaps to the corner, not to the start of the extension line just beside it. The centre mark of a radius or diameter dimension still snaps. Node also snaps to the middle of a dimension's text.
@@ -38,7 +59,10 @@ How to write it (see AGENTS.md):
 - The zero suppression boxes in the Dimension Style Manager (Primary Units and Alternate Units) now set the leading, trailing, zero feet and zero inches options they show; before, each box changed a different option. Only the boxes that apply to the chosen unit format can be ticked.
 - The Dimension Style Manager's text placement list now offers Below, and JIS sets JIS placement instead of putting the text below the line.
 - For architectural and engineering units, the Dimension Style Manager no longer offers an inch or foot unit suffix, which those units show already.
-- The choices in the Dimension Style Manager's lists, its zero suppression, tolerance value, text style, text placement and justification labels, and the field names in the Text Style, Table Style and Multileader Style dialogs, now show in your interface language.
+- The choices in the Dimension Style Manager's lists, and the field names in the Text Style, Table Style and Multileader Style dialogs, now show in your interface language.
+- A DWG file made with a plug-in DraftCraft doesn't have, such as a piping drawing from a plant-design application, no longer opens with an empty model space: the plug-in's objects (proxy objects) are drawn from the picture they saved of themselves, in plan and in 3D views, as AutoCAD draws them, and saving keeps them unchanged in DWG and DXF files.
+- Objects made by other applications are selected as one object and can be erased when their application allows it; Move, Rotate, Scale, Copy, Block, Array, Write Block and the clipboard leave them as they are, and their colour, layer, linetype and other properties change only when their application allows it.
+- The PROXYSHOW system variable says how objects made by other applications are shown: 0 hides them, 1 draws their pictures (the default), 2 draws a box around each.
 
 ## 3.4.1
 

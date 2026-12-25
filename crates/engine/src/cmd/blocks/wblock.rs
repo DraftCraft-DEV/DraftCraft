@@ -57,6 +57,7 @@ fn run_wblock(s: &mut Session, p: &Value) -> Result<Value> {
         None if whole => write(s, "wblock", &path, Source::Whole)?,
         None => {
             let hs = targets(s, p)?;
+            let hs = keep_foreign(s, &hs)?;
             let written = write(s, "wblock", &path, Source::Objects(&hs, base.unwrap_or(Vec2::ZERO)))?;
             if delete {
                 erase(s, &hs)?;
@@ -81,6 +82,7 @@ fn run_dash_wblock(s: &mut Session, p: &Value) -> Result<Value> {
         Some(name) => write(s, "-wblock", &path, Source::Block(name, base))?,
         None => {
             let hs = targets(s, p)?;
+            let hs = keep_foreign(s, &hs)?;
             // As at the command line, nothing selected writes no file.
             if !hs.iter().any(|h| s.doc().is_ok_and(|d| d.entity(*h).is_some())) {
                 return Err(bad("-wblock", "no objects selected"));
@@ -166,6 +168,12 @@ fn moved(e: &Entity, m: &Mat3) -> Entity {
     let mut e = e.clone();
     e.kind.transform(m);
     e
+}
+
+/// `hs` without the objects of other applications: they are neither written nor erased (see
+/// `without_kept_foreign`).
+fn keep_foreign(s: &mut Session, hs: &[Handle]) -> Result<Vec<Handle>> {
+    crate::cmd::modify::without_kept_foreign(s, hs, "written to another drawing")
 }
 
 fn erase(s: &mut Session, hs: &[Handle]) -> Result<()> {
@@ -354,6 +362,8 @@ impl DashWblockM {
     }
 
     fn write_objects(&self, s: &mut Session, hs: &[Handle]) -> Result<Step> {
+        let hs = keep_foreign(s, hs)?;
+        let hs = hs.as_slice();
         if hs.is_empty() {
             return Ok(Step::Done);
         }

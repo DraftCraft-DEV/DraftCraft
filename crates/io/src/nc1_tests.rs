@@ -109,3 +109,67 @@ fn overlapping_holes_are_both_cut() {
     // Two holes' worth and a sliver: the two overlapping ones are a little more than one.
     assert!(v < full - 2.0 * one && v > full - 2.2 * one, "{v} vs {}", full - 2.0 * one);
 }
+
+#[test]
+fn an_opened_part_saves_back_as_it_was_read() {
+    for text in [plate_text(), plate_text().replace('\n', "\r\n"), plate_text().trim_end().to_string()] {
+        let d = crate::read(text.as_bytes(), "p.nc1").expect("opens");
+        assert_eq!(kept_part(&d).as_deref(), Some(text.as_bytes()));
+        assert_eq!(crate::write(&d, "out.nc1").expect("saves"), text.as_bytes());
+    }
+}
+
+#[test]
+fn the_part_travels_with_the_drawing_in_dwg_and_dxf() {
+    let text = plate_text();
+    let d = crate::read(text.as_bytes(), "p.nc1").expect("opens");
+    for name in ["p.dxf", "p.dwg"] {
+        let bytes = crate::write(&d, name).expect("writes");
+        let back = crate::read(&bytes, name).expect("reads");
+        assert_eq!(kept_part(&back).as_deref(), Some(text.as_bytes()), "{name}");
+        assert_eq!(crate::write(&back, "p.nc1").map_err(|e| e.to_string()), Ok(text.clone().into_bytes()), "{name}");
+    }
+}
+
+#[test]
+fn an_edited_part_or_a_drawing_without_one_is_not_saved_as_nc1() {
+    let mut d = crate::read(plate_text().as_bytes(), "p.nc1").expect("opens");
+    let h = d.new_handle();
+    d.model.push(Entity::new(h, EntityKind::Circle(draftcraft_doc::Circle { center: Vec3::new(1.0, 1.0, 0.0), radius: 1.0 })));
+    let e = crate::write(&d, "p.nc1").expect_err("edited");
+    assert!(e.to_string().contains("edited"), "{e}");
+    let e = crate::write(&Drawing::new_metric(), "p.nc1").expect_err("no part");
+    assert!(e.to_string().contains("NC1OUT"), "{e}");
+}
+
+#[test]
+fn a_part_too_long_to_keep_opens_with_a_note() {
+    let mut text = plate_text().replace("EN\n", "");
+    while text.len() <= MAX_KEPT {
+        text.push_str("** a comment line that makes the file longer\n");
+    }
+    text.push_str("EN\n");
+    let d = crate::read(text.as_bytes(), "p.nc1").expect("opens");
+    assert!(kept_part(&d).is_none());
+    assert!(d.read_notes.iter().any(|n| n.contains("too long")), "{:?}", d.read_notes);
+}
+
+#[test]
+fn damaged_kept_part_data_does_not_panic() {
+    let t = |code: i32, v: &str| RawTag { code, value: v.to_string() };
+    let cases: Vec<Vec<RawTag>> = vec![
+        vec![t(1001, APP)],
+        vec![t(1001, APP), t(1000, "NC1 9")],
+        vec![t(1001, APP), t(1000, KEPT_FORM), t(1070, "x")],
+        vec![t(1001, APP), t(1000, KEPT_FORM), t(1070, "1"), t(1070, "1"), t(1000, "not an nc1 file")],
+        vec![t(1001, "OTHER"), t(1001, APP), t(1000, KEPT_FORM), t(1070, "0"), t(1070, "0")],
+    ];
+    for xdata in cases {
+        let mut d = Drawing::new_metric();
+        let mut e = Entity::new(d.new_handle(), EntityKind::Circle(draftcraft_doc::Circle { center: Vec3::new(0.0, 0.0, 0.0), radius: 1.0 }));
+        e.common.xdata = xdata;
+        d.model.push(e);
+        let _ = kept_part(&d);
+        assert!(crate::write(&d, "p.nc1").is_err());
+    }
+}

@@ -112,6 +112,22 @@ pub struct Common {
     /// object (COPY, MIRROR, ARRAY, paste) carries it, as in AutoCAD.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub xdata: Vec<RawTag>,
+    /// The XRECORDs of the object's extension dictionary that hold plain values (no references to
+    /// other objects). Like xdata they are part of the object, so a copy of it carries them.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub xrecords: Vec<XRecord>,
+}
+
+/// A named extension record of an object.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct XRecord {
+    /// Its name in the object's extension dictionary.
+    pub key: String,
+    /// The duplicate record cloning flag (group 280).
+    pub cloning: i16,
+    /// Its data groups, as DXF has them.
+    pub tags: Vec<RawTag>,
 }
 
 impl Default for Common {
@@ -131,6 +147,7 @@ impl Default for Common {
             anno_authored: None,
             anno_contexts: Vec::new(),
             xdata: Vec::new(),
+            xrecords: Vec::new(),
         }
     }
 }

@@ -2223,6 +2223,55 @@
 	Copies objects in rows and columns	מעתיק אובייקטים בשורות ובעמודות
 	Copies objects along a path	מעתיק אובייקטים לאורך מסלול
 	Copies objects around a center point	מעתיק אובייקטים סביב נקודת מרכז
+	Center the plot area on the printable area	מרכוז אזור ההדפסה באזור הניתן להדפסה
+	A Layout plot area is not centered: the X and Y offsets move the sheet	אזור הדפסה 'פריסה' אינו ממורכז: היסטי X ו-Y מזיזים את הגיליון
+	Block name:	שם בלוק:
+	Tag: {tag}	תג: {tag}
+	Values typed at the command line work too	גם ערכים שמוקלדים בשורת הפקודה עובדים
+	Enter drawing file name	הזן שם קובץ שרטוט
+	Browse for a drawing to insert	עיון אחר שרטוט להוספה
+	Whole drawing: {file}	השרטוט כולו: {file}
+# Dimension Style Manager: text placement and zero suppression. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Above	מעל
+	Below	מתחת
+	Outside	בחוץ
+	Leading	אפסים מובילים
+	Trailing	אפסים נגררים
+	Zero feet	אפס רגל
+	Zero inches	אפס אינץ'
+	Fraction height scale	קנה מידה לגובה שברים
+# Dimension Style Manager and style dialogs: list choices and field labels. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Architectural (stacked)	אדריכלי (מוערם)
+	Fractional (stacked)	שברים (מוערם)
+	Not stacked	לא מוערם
+	Diagonal	אלכסוני
+	Arrowhead size	גודל ראש חץ
+	Arrows	חצים
+	Background	רקע
+	Best	המתאים ביותר
+	Both	שניהם
+	Cell margin	שוליים בתא
+	Header row	שורת כותרות
+	Title row	שורת כותרת
+	Height (0 = ask)	גובה (0 = לשאול)
+	Landing gap	מרווח הקטע האופקי
+	Landing length	אורך הקטע האופקי
+	Align bottom	יישור לתחתית
+	Align middle	יישור לאמצע
+	Align top	יישור לראש
+	Not shown: these units end in their own inch or foot mark.	לא מוצג: יחידות אלה מסתיימות כבר בסימן האינץ' או הרגל שלהן.
+	Search	חיפוש
+	Upper value (DIMTP)	ערך עליון (DIMTP)
+	Lower value (DIMTM)	ערך תחתון (DIMTM)
+	Zero suppression (DIMZIN)	השמטת אפסים (DIMZIN)
+	Text style (DIMTXSTY)	סגנון טקסט (DIMTXSTY)
+	Text vertical placement (DIMTAD)	מיקום אנכי של הטקסט (DIMTAD)
+	Justification (DIMTOLJ)	יישור (DIMTOLJ)
+	Alt zero suppression (DIMALTZ)	השמטת אפסים ביחידות חלופיות (DIMALTZ)
+	No drawing units set (INSUNITS 0): presets do not convert lengths.	לא הוגדרו יחידות שרטוט (INSUNITS 0): ההגדרות המוכנות לא ממירות אורכים.
+	Converts drawing {from} to {to} (DIMLFAC × {factor}).	ממיר {from} של השרטוט ל-{to} (DIMLFAC × {factor}).
+	Windows	Windows
+	Steel part (NC1)	חלק פלדה (NC1)
 # Dimension Style dialog, Options and Properties: units presets, show units, format rows and object snap options. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
 	Units preset	הגדרת יחידות מוכנה
 	Architectural, from a millimeter drawing	אדריכלי, משרטוט במילימטרים
@@ -2274,50 +2323,10 @@
 	Snaps skip hatches	הצמדות מדלגות על קווקוו
 	Snaps skip dimension extension lines	הצמדות מדלגות על קווי הארכה של מידות
 	An extension line starts a small gap away from the point it measures, so a snap to its end lands beside the geometry.	קו הארכה מתחיל במרחק קטן מהנקודה שהוא מודד, ולכן הצמדה לקצהו נופלת לצד הגיאומטריה.
-	Windows	Windows
 	Horizontal stack	מוערם אופקית
 	Diagonal stack	מוערם באלכסון
-	Not stacked	לא מוערם
 	Primary Units	יחידות ראשיות
 	Tolerances	סבולות
 	Unit format	תבנית יחידה
 	Fraction format	תבנית שברים
 	Tolerance method	שיטת סבולת
-# Dimension Style Manager: text placement and zero suppression. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
-	Above	מעל
-	Below	מתחת
-	Outside	בחוץ
-	Leading	אפסים מובילים
-	Trailing	אפסים נגררים
-	Zero feet	אפס רגל
-	Zero inches	אפס אינץ'
-	Fraction height scale	קנה מידה לגובה שברים
-# Dimension Style Manager and style dialogs: list choices and field labels. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
-	Architectural (stacked)	אדריכלי (מוערם)
-	Fractional (stacked)	שברים (מוערם)
-	Diagonal	אלכסוני
-	Arrowhead size	גודל ראש חץ
-	Arrows	חצים
-	Background	רקע
-	Best	המתאים ביותר
-	Both	שניהם
-	Cell margin	שוליים בתא
-	Header row	שורת כותרות
-	Title row	שורת כותרת
-	Height (0 = ask)	גובה (0 = לשאול)
-	Landing gap	מרווח הקטע האופקי
-	Landing length	אורך הקטע האופקי
-	Align bottom	יישור לתחתית
-	Align middle	יישור לאמצע
-	Align top	יישור לראש
-	Not shown: these units end in their own inch or foot mark.	לא מוצג: יחידות אלה מסתיימות כבר בסימן האינץ' או הרגל שלהן.
-	Search	חיפוש
-	Upper value (DIMTP)	ערך עליון (DIMTP)
-	Lower value (DIMTM)	ערך תחתון (DIMTM)
-	Zero suppression (DIMZIN)	השמטת אפסים (DIMZIN)
-	Text style (DIMTXSTY)	סגנון טקסט (DIMTXSTY)
-	Text vertical placement (DIMTAD)	מיקום אנכי של הטקסט (DIMTAD)
-	Justification (DIMTOLJ)	יישור (DIMTOLJ)
-	Alt zero suppression (DIMALTZ)	השמטת אפסים ביחידות חלופיות (DIMALTZ)
-	No drawing units set (INSUNITS 0): presets do not convert lengths.	לא הוגדרו יחידות שרטוט (INSUNITS 0): ההגדרות המוכנות לא ממירות אורכים.
-	Converts drawing {from} to {to} (DIMLFAC × {factor}).	ממיר {from} של השרטוט ל-{to} (DIMLFAC × {factor}).

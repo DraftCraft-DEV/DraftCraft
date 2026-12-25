@@ -208,6 +208,14 @@ pub(crate) struct Opened<'a> {
     /// entity stores it; `None` when the next object of the file follows.
     pub next_entity: Option<u64>,
     pub s: Streams<'a>,
+    /// The object's bytes, from its type on.
+    pub obj: &'a [u8],
+    /// Where its references start, in bits into `obj` (its data, and from 2007 its text, end
+    /// there).
+    pub handle_start: usize,
+    /// An entity's drawing of itself (proxy graphics): where it starts, in bits into `obj`, and
+    /// its size in bytes.
+    pub graphics: Option<(usize, usize)>,
 }
 
 /// Read the common fields of the object whose modular-short size begins
@@ -245,10 +253,13 @@ pub(crate) fn open<'a>(ctx: &DecodeCtx, data: &'a [u8], offset: usize) -> Result
     let num_reactors;
     let xdic_missing;
     let mut has_ds_data = false;
+    let mut graphics = None;
     if is_entity {
         if dat.b()? {
             let gsize = if ver >= V::R2010 { dat.bll()? } else { dat.rl()? as u64 };
-            let bits = (gsize as usize).checked_mul(8).ok_or_else(|| Error::format("graphics size overflow"))?;
+            let gsize = usize::try_from(gsize).map_err(|_| Error::format("graphics size overflow"))?;
+            let bits = gsize.checked_mul(8).ok_or_else(|| Error::format("graphics size overflow"))?;
+            graphics = Some((dat.position(), gsize));
             dat.skip_bits(bits)?;
         }
         if ver <= V::R14 {
@@ -360,6 +371,9 @@ pub(crate) fn open<'a>(ctx: &DecodeCtx, data: &'a [u8], offset: usize) -> Result
         xdata,
         next_entity: None,
         s: Streams { ver, codepage: ctx.codepage, dat, strs, hdl: Some(hdl), text: ctx.text },
+        obj,
+        handle_start: bitsize,
+        graphics,
     })
 }
 
