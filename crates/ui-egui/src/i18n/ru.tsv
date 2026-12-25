@@ -1987,6 +1987,13 @@
 	Copies objects in rows and columns	Копирует объекты по строкам и столбцам
 	Copies objects along a path	Копирует объекты вдоль траектории
 	Copies objects around a center point	Копирует объекты вокруг центральной точки
+	Center the plot area on the printable area	Центрировать область печати на печатаемой области
+	A Layout plot area is not centered: the X and Y offsets move the sheet	Область печати «Лист» не центрируется: смещения X и Y сдвигают лист
+	Center the plot	Центрировать печать
+	Plot offset	Смещение печати
+	X offset (mm)	Смещение X (мм)
+	Y offset (mm)	Смещение Y (мм)
+	Display	Экран
 	Block name:	Имя блока:
 	Tag: {tag}	Тег: {tag}
 	Values typed at the command line work too	Значения, введённые в командной строке, тоже принимаются

@@ -2037,6 +2037,12 @@ menu	View	عرض
 	Copies objects in rows and columns	ينسخ الكائنات في صفوف وأعمدة
 	Copies objects along a path	ينسخ الكائنات على طول مسار
 	Copies objects around a center point	ينسخ الكائنات حول نقطة مركزية
+	Center the plot area on the printable area	توسيط منطقة الطباعة على المنطقة القابلة للطباعة
+	A Layout plot area is not centered: the X and Y offsets move the sheet	لا تُوسَّط منطقة الطباعة «تخطيط»: إزاحتا X وY تحرّكان الورقة
+	Center the plot	توسيط الطباعة
+	Plot offset	إزاحة الطباعة
+	X offset (mm)	إزاحة X (مم)
+	Y offset (mm)	إزاحة Y (مم)
 	Block name:	اسم الكتلة:
 	Tag: {tag}	الوسم: {tag}
 	Values typed at the command line work too	القيم المكتوبة في سطر الأوامر تعمل أيضًا

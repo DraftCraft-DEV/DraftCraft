@@ -2223,6 +2223,8 @@
 	Copies objects in rows and columns	Copia objetos en filas y columnas
 	Copies objects along a path	Copia objetos a lo largo de una trayectoria
 	Copies objects around a center point	Copia objetos alrededor de un punto central
+	Center the plot area on the printable area	Centrar el área de trazado en el área imprimible
+	A Layout plot area is not centered: the X and Y offsets move the sheet	El área de trazado Presentación no se centra: los desfases X e Y mueven la hoja
 	Block name:	Nombre del bloque:
 	Tag: {tag}	Etiqueta: {tag}
 	Values typed at the command line work too	Los valores escritos en la línea de comandos también funcionan
