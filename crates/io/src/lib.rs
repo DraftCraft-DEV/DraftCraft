@@ -25,11 +25,14 @@ pub mod pdf_read;
 pub mod plotter;
 /// Raster image files (PNG, JPEG, BMP, TIFF) decoded to pixels.
 pub mod raster;
+/// What the DXF and DWG readers do last, so a save writes what the file held.
+mod read_finish;
 /// Open → save → reopen comparison and the real-file corpus harness (gaps FF1, FF5).
 pub mod roundtrip;
 pub mod svg;
 mod svg_read;
 mod text_marks;
+mod xrecords;
 
 /// Multilines and their styles (MLINE, MLINESTYLE).
 mod dxf_mline;
@@ -120,6 +123,7 @@ pub fn read_dwg_with(bytes: &[u8], reader: DwgReader) -> Result<Drawing> {
     match reader {
         DwgReader::Direct => {
             let (mut d, unread) = dwg::read(bytes)?;
+            xrecords::lift(&mut d);
             d.read_notes.extend(unread.note());
             Ok(d)
         }
@@ -129,6 +133,7 @@ pub fn read_dwg_with(bytes: &[u8], reader: DwgReader) -> Result<Drawing> {
                 return Err(IoError::Format(format!("DWG: the file is larger than the {} MB DraftCraft opens", limit >> 20)));
             }
             let (mut d, cov) = dwg_read::read(bytes)?;
+            xrecords::lift(&mut d);
             if !cov.is_whole() {
                 d.read_notes.push(format!("DWG: left out of the drawing: {}", cov.summary()));
             }
@@ -304,6 +309,10 @@ pub fn write_framed(d: &Drawing, name: impl AsRef<Path>, window: Option<Bounds2>
     #[cfg(feature = "solids")]
     if acis_file::is_acis_name(&name.to_string_lossy()) {
         return acis_file::write(d, acis_file::is_sab_name(&name.to_string_lossy()));
+    }
+    // A steel part opened from an NC1 file, written back.
+    if draftcraft_dstv::is_nc1_name(&name.to_string_lossy()) {
+        return nc1::write(d);
     }
     // A drawing template (.dwt) is DWG content.
     let format = Format::from_path(name);

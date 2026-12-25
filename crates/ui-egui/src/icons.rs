@@ -12,6 +12,8 @@ use crate::theme::Tokens;
 pub enum Icon {
     New,
     Open,
+    /// Browse for a file: an open folder with three dots (the Blocks palette's Browse).
+    Browse,
     Save,
     SaveAs,
     Undo,
@@ -146,6 +148,11 @@ pub enum Icon {
     Close,
     Search,
     Menu,
+    /// A torn-off panel going back up into the ribbon.
+    ReturnPanel,
+    /// The application bar along the top of the window: the application button, the Quick
+    /// Access Toolbar and the search box.
+    AppBar,
     Constraint,
     Coincident,
     Parallel,
@@ -190,6 +197,14 @@ pub enum Icon {
     Bullets,
     Numbering,
     Symbol,
+    /// The Text Editor tab's MText Justification: the nine attachment points.
+    Justification,
+    LineSpacing,
+    /// The Paragraph dialog: a pilcrow.
+    ParagraphDialog,
+    AlignDistribute,
+    TextColumns,
+    BackgroundMask,
     Adjust,
     ClipFrame,
     CloseTab,
@@ -209,6 +224,8 @@ pub enum Icon {
     // drop-down tells them apart (the same icon in every workspace).
     EllipseArc,
     SplineCv,
+    /// TWEEN: curves between two curves.
+    Tween,
     Helix,
     Centerline,
     RevCloudPolygonal,
@@ -445,6 +462,25 @@ fn paint_variant_tools(pen: &Pen<'_>, icon: Icon, b: Color32, a: Color32) {
             pen.poly(&pts, false, a);
             for (x, y) in cv {
                 pen.rect(x - 1.3, y - 1.3, 2.6, 2.6, b);
+            }
+        }
+        Tween => {
+            // Two curves, and two tweens between them blending one into the other.
+            let wave = |i: usize| {
+                let t = i as f32 / 24.0;
+                (3.0 + 18.0 * t, 5.0 - 2.5 * (t * std::f32::consts::TAU).sin())
+            };
+            let bow = |i: usize| {
+                let t = i as f32 / 24.0;
+                (3.0 + 18.0 * t, 20.0 - 6.0 * (t * std::f32::consts::PI).sin())
+            };
+            let top: Vec<(f32, f32)> = (0..=24).map(wave).collect();
+            let bottom: Vec<(f32, f32)> = (0..=24).map(bow).collect();
+            pen.poly(&top, false, b);
+            pen.poly(&bottom, false, b);
+            for f in [1.0f32 / 3.0, 2.0 / 3.0] {
+                let mid: Vec<(f32, f32)> = top.iter().zip(&bottom).map(|(p, q)| (p.0, p.1 + (q.1 - p.1) * f)).collect();
+                pen.poly(&mid, false, a);
             }
         }
         Helix => {
@@ -893,6 +929,15 @@ fn paint_file_view(pen: &Pen<'_>, icon: Icon, b: Color32, a: Color32, dim: bool)
         Open => {
             pen.poly(&[(3.0, 6.0), (9.0, 6.0), (11.0, 8.0), (20.0, 8.0), (20.0, 19.0), (3.0, 19.0)], true, b);
             pen.poly(&[(3.0, 19.0), (6.0, 11.0), (22.0, 11.0), (20.0, 19.0)], false, b);
+        }
+        Browse => {
+            // DraftCraft's own: a smaller open folder up and to the left, and three dots in the
+            // accent colour along the bottom, the ellipsis of a button that opens a file dialog.
+            pen.poly(&[(3.0, 3.0), (8.0, 3.0), (10.0, 5.0), (17.0, 5.0), (17.0, 14.0), (3.0, 14.0)], true, b);
+            pen.poly(&[(3.0, 14.0), (5.5, 8.0), (19.0, 8.0), (17.0, 14.0)], false, b);
+            for x in [8.0, 13.0, 18.0] {
+                pen.fill_c(x, 19.5, 1.7, a);
+            }
         }
         Save | SaveAs => {
             pen.poly(&[(4.0, 4.0), (17.0, 4.0), (20.0, 7.0), (20.0, 20.0), (4.0, 20.0)], true, b);
@@ -1752,6 +1797,20 @@ fn paint_navigation_controls(pen: &Pen<'_>, icon: Icon, b: Color32, a: Color32, 
                 pen.l(4.0, y, 20.0, y);
             }
         }
+        ReturnPanel => {
+            // The ribbon's strip along the top, and an arrow from a panel below up into it.
+            pen.fill_rect(3.0, 3.0, 18.0, 4.0, a);
+            pen.rect(6.0, 13.0, 12.0, 8.0, b);
+            pen.l(12.0, 16.0, 12.0, 9.5);
+            pen.arrow_tip(12.0, 8.0, 0.0, -1.0, b);
+        }
+        AppBar => {
+            // A window, its top bar marked: the application button, the toolbar and the search box.
+            pen.rect(2.5, 3.5, 19.0, 17.0, b);
+            pen.fill_rect(2.5, 3.5, 19.0, 5.0, a);
+            pen.fill_c(5.5, 6.0, 1.4, b);
+            pen.rect(13.0, 4.8, 7.0, 2.4, b);
+        }
         _ => {}
     }
 }
@@ -1973,6 +2032,54 @@ fn paint_context_tools(pen: &Pen<'_>, icon: Icon, b: Color32, a: Color32) {
             }
         }
         Symbol => pen.text(12.0, 12.5, "@", 18.0, b),
+        Justification => {
+            // A text block and its nine attachment points, the top left one picked.
+            pen.rect(5.0, 5.0, 14.0, 14.0, b);
+            for (i, x) in [5.0, 12.0, 19.0].into_iter().enumerate() {
+                for (j, y) in [5.0, 12.0, 19.0].into_iter().enumerate() {
+                    if i + j == 0 {
+                        pen.fill_c(x, y, 2.4, a);
+                    } else {
+                        pen.fill_c(x, y, 1.3, b);
+                    }
+                }
+            }
+        }
+        LineSpacing => {
+            lines([(11.0, 21.0), (11.0, 21.0), (11.0, 21.0), (11.0, 21.0)]);
+            // A double arrow beside the lines.
+            pen.l(5.0, 4.0, 5.0, 20.0);
+            pen.poly(&[(2.5, 7.0), (5.0, 4.0), (7.5, 7.0)], false, a);
+            pen.poly(&[(2.5, 17.0), (5.0, 20.0), (7.5, 17.0)], false, a);
+        }
+        ParagraphDialog => {
+            // A pilcrow: its bowl filled, two stems.
+            pen.fill_c(10.0, 8.0, 4.0, a);
+            pen.l(10.0, 4.0, 18.0, 4.0);
+            pen.l(13.0, 4.0, 13.0, 20.0);
+            pen.l(17.0, 4.0, 17.0, 20.0);
+        }
+        AlignDistribute => {
+            lines([(4.0, 20.0), (4.0, 20.0), (4.0, 20.0), (4.0, 20.0)]);
+            // The last line spread too: arrows at both ends.
+            pen.poly(&[(6.0, 16.5), (3.0, 18.8), (6.0, 21.0)], false, a);
+            pen.poly(&[(18.0, 16.5), (21.0, 18.8), (18.0, 21.0)], false, a);
+        }
+        TextColumns => {
+            for x0 in [3.0, 13.0] {
+                for i in 0..4 {
+                    let y = 5.0 + i as f32 * 4.6;
+                    pen.l(x0, y, x0 + 8.0, y);
+                }
+            }
+            pen.poly(&[(12.0, 3.0), (12.0, 21.0)], false, a);
+        }
+        BackgroundMask => {
+            // Text on a filled box that hides the line behind it.
+            pen.l(2.0, 12.0, 22.0, 12.0);
+            pen.fill_rect(5.0, 6.0, 14.0, 12.0, a);
+            pen.text(12.0, 12.0, "A", 11.0, b);
+        }
         Adjust => {
             // Three sliders.
             for (i, k) in [7.0, 15.0, 10.0].iter().enumerate() {

@@ -1989,6 +1989,20 @@
 	Copies objects around a center point	Копирует объекты вокруг центральной точки
 	Justify Text	Выровнять текст
 	Scale Text	Масштабировать текст
+	Tween Curves	Промежуточные кривые
+	Draws curves between two curves	Строит кривые между двумя кривыми
+	Select first curve to tween	Выберите первую кривую для интерполяции
+	Select second curve to tween	Выберите вторую кривую для интерполяции
+	Enter number of curves	Введите число кривых
+	Enter match method	Введите метод сопоставления
+	Enter number of samples	Введите число точек выборки
+	Select a line, arc, circle, ellipse, polyline or spline.	Выберите отрезок, дугу, окружность, эллипс, полилинию или сплайн.
+	Select two different curves.	Выберите две разные кривые.
+	The number of curves must be from 1 to 100.	Число кривых должно быть от 1 до 100.
+	The number of samples must be from 3 to 1000.	Число точек выборки должно быть от 3 до 1000.
+	Both curves must be open, or both closed.	Обе кривые должны быть разомкнутыми или обе замкнутыми.
+	A curve has no length.	Кривая не имеет длины.
+	The curves are too complex to tween.	Кривые слишком сложны для интерполяции.
 	Style	Стиль
 	Obliquing	Угол наклона
 	Middle	Середина
@@ -2002,3 +2016,199 @@
 	Enter a base point option for scaling	Введите вариант базовой точки для масштабирования
 	Specify new height	Укажите новую высоту
 	Select a text object with the height to match	Выберите текстовый объект, высоту которого нужно взять
+	Mask	Маска
+	Justification	Выравнивание
+	Top Left TL	Вверху слева TL
+	Top Center TC	Вверху по центру TC
+	Top Right TR	Вверху справа TR
+	Middle Left ML	Посередине слева ML
+	Middle Center MC	Посередине по центру MC
+	Middle Right MR	Посередине справа MR
+	Bottom Left BL	Внизу слева BL
+	Bottom Center BC	Внизу по центру BC
+	Bottom Right BR	Внизу справа BR
+	Distribute	Распределить
+	Bullets and Numbering	Маркеры и нумерация
+	Lettered Lowercase	Строчные буквы
+	Lettered Uppercase	Прописные буквы
+	Line Spacing	Межстрочный интервал
+	1.0x	1,0x
+	1.5x	1,5x
+	2.0x	2,0x
+	2.5x	2,5x
+	Clear Paragraph Spacing	Сбросить интервалы абзаца
+	Paragraph…	Абзац…
+	More…	Дополнительно…
+	Columns	Колонки
+	No Columns	Без колонок
+	Dynamic Columns	Динамические колонки
+	Static Columns	Статические колонки
+	Insert Column Break	Вставить разрыв колонки
+	Column Settings…	Параметры колонок…
+	Almost Equal	Приблизительно равно
+	Boundary Line	Линия границы
+	Delta	Дельта
+	Electrical Phase	Электрическая фаза
+	Flow Line	Линия потока
+	Identity	Тождественно
+	Initial Length	Начальная длина
+	Monument Line	Линия межевого знака
+	Not Equal	Не равно
+	Ohm	Ом
+	Omega	Омега
+	Property Line	Граница участка
+	Subscript 2	Нижний индекс 2
+	Squared	В квадрате
+	Cubed	В кубе
+	Non-breaking Space	Неразрывный пробел
+	Other…	Другое…
+	Object color	Цвет объекта
+	More Colors...	Другие цвета...
+	Column Settings	Параметры колонок
+	Background Mask	Маскировка фона
+	Character Map	Таблица символов
+	Tab	Табуляция
+	Left Indent	Отступ слева
+	First line	Первая строка
+	Hanging	Выступ
+	Right Indent	Отступ справа
+	Paragraph Spacing	Интервал абзаца
+	Before	Перед
+	After	После
+	Spacing factor	Коэффициент интервала
+	Exactly	Точно
+	Paragraph Alignment	Выравнивание абзаца
+	Return Ribbon Panels to Ribbon	Вернуть панели на ленту
+	Return panel to ribbon	Вернуть панель на ленту
+	The panel could not be torn off	Не удалось открепить панель
+	Application Bar	Панель приложения
+	Center the plot area on the printable area	Центрировать область печати на печатаемой области
+	A Layout plot area is not centered: the X and Y offsets move the sheet	Область печати «Лист» не центрируется: смещения X и Y сдвигают лист
+	Center the plot	Центрировать печать
+	Plot offset	Смещение печати
+	X offset (mm)	Смещение X (мм)
+	Y offset (mm)	Смещение Y (мм)
+	Display	Экран
+	Block name:	Имя блока:
+	Tag: {tag}	Тег: {tag}
+	Values typed at the command line work too	Значения, введённые в командной строке, тоже принимаются
+	Enter drawing file name	Введите имя файла чертежа
+	Browse for a drawing to insert	Выбрать чертёж для вставки
+	Whole drawing: {file}	Весь чертёж: {file}
+	Type the drawing's path, then press Enter.	Введите путь к чертежу и нажмите Enter.
+# Dimension Style Manager: text placement and zero suppression. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Above	Сверху
+	Below	Снизу
+	Outside	Снаружи
+	Leading	Ведущие нули
+	Trailing	Конечные нули
+	Zero feet	Ноль футов
+	Zero inches	Ноль дюймов
+	Fraction height scale	Масштаб высоты дробей
+# Dimension Style Manager and style dialogs: list choices and field labels. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Architectural (stacked)	Архитектурные (в столбик)
+	Fractional (stacked)	Дробные (в столбик)
+	Not stacked	В строку
+	Diagonal	Диагональная
+	Arrowhead size	Размер стрелки
+	Arrows	Стрелки
+	Background	Фон
+	Best	Оптимально
+	Both	Оба
+	Cell margin	Поле ячейки
+	Header row	Строка заголовков
+	Title row	Строка названия
+	Height (0 = ask)	Высота (0 = запрашивать)
+	Landing gap	Зазор полки
+	Landing length	Длина полки
+	Align bottom	По нижнему краю
+	Align middle	По середине
+	Align top	По верхнему краю
+	Architectural	Архитектурные
+	Decimal	Десятичные
+	Column Type	Тип колонок
+	Auto Height	Автовысота
+	Manual Height	Высота вручную
+	Column Number	Число колонок
+	Gutter	Промежуток
+	Use background mask	Использовать маскировку фона
+	Border offset factor	Коэффициент отступа рамки
+	Fill Color	Цвет заливки
+	Use drawing background color	Использовать цвет фона чертежа
+	Character code	Код символа
+	Engineering	Инженерные
+	Fractional	Дробные
+	Scientific	Научные
+	Not shown: these units end in their own inch or foot mark.	Не отображается: эти единицы уже заканчиваются своим знаком дюйма или фута.
+	Search	Поиск
+	Exit	Выход
+	Upper value (DIMTP)	Верхнее значение (DIMTP)
+	Lower value (DIMTM)	Нижнее значение (DIMTM)
+	Zero suppression (DIMZIN)	Подавление нулей (DIMZIN)
+	Text style (DIMTXSTY)	Текстовый стиль (DIMTXSTY)
+	Text vertical placement (DIMTAD)	Вертикальное положение текста (DIMTAD)
+	Justification (DIMTOLJ)	Выравнивание (DIMTOLJ)
+	Alt zero suppression (DIMALTZ)	Подавление нулей альтернативных единиц (DIMALTZ)
+	No drawing units set (INSUNITS 0): presets do not convert lengths.	Единицы чертежа не заданы (INSUNITS 0): готовые наборы не пересчитывают длины.
+	Converts drawing {from} to {to} (DIMLFAC × {factor}).	Пересчитывает единицы чертежа «{from}» в «{to}» (DIMLFAC × {factor}).
+	Windows	Windows
+	Steel part (NC1)	Стальная деталь (NC1)
+# Dimension Style dialog, Options and Properties: units presets, show units, format rows and object snap options. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Units preset	Готовый набор единиц
+	Architectural, from a millimeter drawing	Архитектурные, для чертежа в миллиметрах
+	Fractional inches	Дробные дюймы
+	Decimal inches	Десятичные дюймы
+	Feet and decimal inches	Футы и десятичные дюймы
+	Decimal feet	Десятичные футы
+	Millimeters, no unit mark	Миллиметры без обозначения единиц
+	Feet and inch marks	Знаки футов и дюймов
+	Show units	Показывать единицы
+	Adds the unit name or mark after the measurement (DIMPOST)	Добавляет название или знак единицы после размера (DIMPOST)
+	Architectural and Engineering show feet and inch marks themselves	Архитектурный и инженерный форматы сами показывают знаки футов и дюймов
+	The measurements read in {have}, not {named}.	Размеры указаны в единицах «{have}», а не «{named}».
+	Convert to {unit}	Пересчитать: {unit}
+	Angular dimensions	Угловые размеры
+	Decimal degrees	Десятичные градусы
+	Degrees, minutes, seconds	Градусы, минуты, секунды
+	Gradians	Грады
+	Radians	Радианы
+	Units format (DIMAUNIT)	Формат единиц (DIMAUNIT)
+	Precision (DIMADEC)	Точность (DIMADEC)
+	Zero suppression (DIMAZIN)	Подавление нулей (DIMAZIN)
+	Precision (DIMALTD)	Точность (DIMALTD)
+	Prefix/suffix (DIMAPOST)	Префикс/суффикс (DIMAPOST)
+	Text Style: fonts and new styles	Стиль текста: шрифты и новые стили
+	This text style has a fixed height of {height}, used instead of the text height above.	У этого стиля текста фиксированная высота {height}; она используется вместо высоты текста выше.
+	At extension line 1	У выносной линии 1
+	At extension line 2	У выносной линии 2
+	Over extension line 1	Над выносной линией 1
+	Over extension line 2	Над выносной линией 2
+	Text horizontal position (DIMJUST)	Положение текста по горизонтали (DIMJUST)
+	Always horizontal	Всегда горизонтально
+	Along the dimension line	Вдоль размерной линии
+	ISO (aligned inside, horizontal outside)	ISO (вдоль линии внутри, горизонтально снаружи)
+	Text alignment (DIMTIH, DIMTOH)	Выравнивание текста (DIMTIH, DIMTOH)
+	Move the dimension line with the text	Перемещать размерную линию вместе с текстом
+	Add a leader to the text	Добавлять выноску к тексту
+	Move the text alone	Перемещать только текст
+	When text is moved (DIMTMOVE)	При перемещении текста (DIMTMOVE)
+	Draw the dimension line between the extension lines (DIMTOFL)	Рисовать размерную линию между выносными линиями (DIMTOFL)
+	Method	Метод
+	Symmetrical	Симметричный
+	Deviation	Отклонения
+	Upper and lower limits	Предельные размеры
+	Basic	Номинальный
+	Precision (DIMTDEC)	Точность (DIMTDEC)
+	Value (DIMTP)	Значение (DIMTP)
+	Tolerance zero suppression (DIMTZIN)	Подавление нулей допуска (DIMTZIN)
+	Object snap options	Параметры объектной привязки
+	Snaps skip hatches	Привязки пропускают штриховку
+	Snaps skip dimension extension lines	Привязки пропускают выносные линии размеров
+	An extension line starts a small gap away from the point it measures, so a snap to its end lands beside the geometry.	Выносная линия начинается с небольшим отступом от измеряемой точки, поэтому привязка к её концу попадает рядом с геометрией.
+	Horizontal stack	Горизонтальная дробь
+	Diagonal stack	Косая дробь
+	Primary Units	Основные единицы
+	Tolerances	Допуски
+	Unit format	Формат единиц
+	Fraction format	Формат дробей
+	Tolerance method	Метод допуска

@@ -40,10 +40,25 @@ fn png() -> Vec<u8> {
 
 /// A one-page PDF file at `path`.
 fn pdf(path: &Path) {
+    pdf_of_line(path, [10, 0]);
+}
+
+/// A one-page PDF file at `path` showing a line from the origin to `to`.
+fn pdf_of_line(path: &Path, to: [i32; 2]) {
     let mut s = Session::new();
-    s.execute("line", &json!({"points": [[0, 0], [10, 0]]})).unwrap();
+    s.execute("line", &json!({"points": [[0, 0], to]})).unwrap();
     let bytes = draftcraft_io::pdf(s.doc().unwrap(), &Space::Model, &draftcraft_io::PdfOptions::default()).unwrap();
     std::fs::write(path, bytes).unwrap();
+}
+
+/// The pixels the drawing shows for image or underlay `i`.
+fn shown(s: &Session, i: &Image) -> Option<Vec<u8>> {
+    s.doc().unwrap().rasters.get(&i.raster_key()).map(|r| r.rgba().to_vec())
+}
+
+/// The first page of the PDF file at `path`, rendered at `dpi`.
+fn page_pixels(path: &Path, dpi: f64) -> Option<Vec<u8>> {
+    Some(draftcraft_io::pdf_read::rasterize(&std::fs::read(path).unwrap(), 0, dpi).unwrap().rgba().to_vec())
 }
 
 fn images(s: &Session) -> Vec<Image> {
@@ -311,4 +326,91 @@ fn a_relative_path_is_saved_from_the_drawings_folder_and_moves_with_it() {
         assert!(s.doc().unwrap().rasters.get(path).is_some(), "{path} loaded: {:?}", s.log);
     }
     let _ = std::fs::remove_dir_all(&moved);
+}
+
+/// Two different PDF files of the same name, attached with no path: each underlay shows its own
+/// file, also when a closer view renders the pages again. The file name can't tell them apart,
+/// so the second keeps its whole path.
+#[test]
+fn two_pdfs_of_the_same_name_each_show_their_own_file() {
+    hooks();
+    let (a, b) = (folder("same-name-a").join("plan.pdf"), folder("same-name-b").join("plan.pdf"));
+    pdf_of_line(&a, [10, 0]);
+    pdf_of_line(&b, [3, 8]);
+    // Pixels are compared with `assert!`: a failing `assert_eq!` would print every byte of both.
+    assert!(page_pixels(&a, 150.0) != page_pixels(&b, 150.0), "two different pages");
+    let mut s = Session::new();
+    for (path, x) in [(&a, 0), (&b, 100)] {
+        s.execute("pdfattach", &json!({ "path": path.to_string_lossy(), "pathType": "none", "at": [x, 0], "scale": 1 })).unwrap();
+    }
+    let [first, second] = <[Image; 2]>::try_from(images(&s)).unwrap();
+    assert_eq!(first.path, "plan.pdf");
+    assert_eq!(second.path, b.to_string_lossy(), "the name is taken by another file");
+    assert!(shown(&s, &first) == page_pixels(&a, 150.0), "the first shows its own file");
+    assert!(shown(&s, &second) == page_pixels(&b, 150.0), "the second shows its own file");
+    s.execute("pdfunderlay.refresh", &json!({ "pxPerUnit": 200 })).unwrap();
+    assert!(shown(&s, &first) == page_pixels(&a, 200.0), "the first rendered again from its own file");
+    assert!(shown(&s, &second) == page_pixels(&b, 200.0), "the second rendered again from its own file");
+    // The same file again under its name is the same file: no whole path.
+    let r = s.execute("pdfattach", &json!({ "path": a.to_string_lossy(), "pathType": "none", "scale": 1 })).unwrap();
+    assert_eq!(r["path"], "plan.pdf");
+}
+
+/// A file PDFATTACH refuses (a page it doesn't have, or no PDF at all) changes nothing: the
+/// underlay attached under that name keeps showing its own file.
+#[test]
+fn a_refused_pdf_leaves_the_one_attached_under_its_name_alone() {
+    hooks();
+    let (a, b, c) = (folder("refused-a").join("plan.pdf"), folder("refused-b").join("plan.pdf"), folder("refused-c").join("plan.pdf"));
+    pdf_of_line(&a, [10, 0]);
+    pdf_of_line(&b, [3, 8]);
+    std::fs::write(&c, b"not a PDF").unwrap();
+    let mut s = Session::new();
+    s.execute("pdfattach", &json!({ "path": a.to_string_lossy(), "pathType": "none", "scale": 1 })).unwrap();
+    assert!(s.execute("pdfattach", &json!({ "path": b.to_string_lossy(), "pathType": "none", "page": 5, "scale": 1 })).is_err());
+    assert!(s.execute("pdfattach", &json!({ "path": c.to_string_lossy(), "pathType": "none", "scale": 1 })).is_err());
+    let [first] = <[Image; 1]>::try_from(images(&s)).unwrap();
+    s.execute("pdfunderlay.refresh", &json!({ "pxPerUnit": 200 })).unwrap();
+    assert!(shown(&s, &first) == page_pixels(&a, 200.0), "the underlay shows another file");
+}
+
+/// A drawing that names `plan.pdf` shows the file beside it, not another drawing's file of that
+/// name attached earlier in the session.
+#[test]
+fn each_drawing_shows_its_own_file_of_a_name() {
+    hooks();
+    let (one, two) = (folder("own-1"), folder("own-2"));
+    pdf_of_line(&one.join("plan.pdf"), [10, 0]);
+    pdf_of_line(&two.join("plan.pdf"), [3, 8]);
+    let host = two.join("host.dxf");
+    let mut first = Session::new();
+    first.execute("pdfattach", &json!({ "path": two.join("plan.pdf").to_string_lossy(), "pathType": "none", "scale": 1 })).unwrap();
+    std::fs::write(&host, draftcraft_io::write(first.doc().unwrap(), "host.dxf").unwrap()).unwrap();
+
+    let mut s = Session::new();
+    s.execute("pdfattach", &json!({ "path": one.join("plan.pdf").to_string_lossy(), "pathType": "none", "scale": 1 })).unwrap();
+    open(&mut s, &host);
+    let [img] = <[Image; 1]>::try_from(images(&s)).unwrap();
+    assert_eq!(img.path, "plan.pdf");
+    assert!(shown(&s, &img) == page_pixels(&two.join("plan.pdf"), 150.0), "another drawing's file: {:?}", s.log);
+}
+
+/// Two different images of the same name, attached with no path: each shows its own pixels.
+#[test]
+fn two_images_of_the_same_name_each_show_their_own_pixels() {
+    hooks();
+    let (a, b) = (folder("image-same-a").join("photo.png"), folder("image-same-b").join("photo.png"));
+    std::fs::write(&a, png()).unwrap();
+    let other = draftcraft_io::raster::encode_png(&Raster::new(3, 3, vec![90; 36]).unwrap()).unwrap();
+    std::fs::write(&b, other).unwrap();
+    let decoded = |p: &Path| Some(draftcraft_io::raster::decode(&std::fs::read(p).unwrap()).unwrap().rgba().to_vec());
+    let mut s = Session::new();
+    for path in [&a, &b] {
+        s.execute("imageattach", &json!({ "path": path.to_string_lossy(), "pathType": "none", "width": 1 })).unwrap();
+    }
+    let [first, second] = <[Image; 2]>::try_from(images(&s)).unwrap();
+    assert_eq!(first.path, "photo.png");
+    assert!(shown(&s, &first) == decoded(&a), "the first shows its own pixels");
+    assert!(shown(&s, &second) == decoded(&b), "the second shows its own pixels");
+    assert_ne!(first.name, second.name, "two images, two names");
 }

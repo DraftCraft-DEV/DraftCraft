@@ -96,6 +96,7 @@ every 3D pull request**: add the PR to the log, move finished items out of "Left
 | 3.3.0 | SWEEP along a path with sharp corners (`sweep3::mitered`): the path is cut at each corner and the pieces joined, each cut on the corner's miter plane; a straight run is an extrusion past its corners (a disc makes a cylinder, the miter an ellipse), a curved run is swept corner to corner (whole circles of the profile halved, so its faces have no seam) with a straight lead past each corner; turns over 175° refused. Every piece reads back from SAT and SAB. Was: solidcore status 1001 at every corner |
 | 3.3.0 | ACIS spheres with several holes: the writer chains a face's loops end to start once its seams are out, whatever their order (a seam running between two holes was kept); the reader checks every solid with a sphere encloses a volume and tries the sphere's poles and seam elsewhere where it doesn't (`turned_sphere`): a ball cut by two planes at an angle was read inside out or not at all |
 | 3.3.0 | B-spline edges that are lines, circles or ellipses written as ACIS's exact curves (`acis/exact.rs`): AutoCAD 2027 refused, with 75004 or 75005, every solid with such an `intcurve` (a tapered extrusion's or an extruded arc's rational circles, a partial revolve, a fillet corner's conic, a loft section's straight sides raised to degree 2, the cubic a plane cuts from a cylinder 4e-6 off it); now written as the ellipse- or straight-curve they are, within a millionth of their size, the pcurves on spline faces refitted on the new parameter. DWG 2007 data pages hold their section's whole page size, 0xF800, but the last (`compose/r2007`: AutoCAD finds an object's page from its offset over that size, and with pages of 0xF480 it looked for about one object in fifty after the first page in the wrong one: "errors while opening", and a 3D drawing lost every solid on recovery). DXF 2000 leaves out header variables newer than 2000 in groups 290 and 440 (`$INTERSECTIONDISPLAY` stopped AutoCAD reading the file). Transforms refuse to take a solid past 1e7 units or under 1e-6 (`Solid3d::within_limits`): 3DSCALE by 1e-9 made a solid the file could only keep as its mesh |
+| next | Outside fixes for AutoCAD drawings with solids (patches by CyberHegemon on Discord): ACIS reading: an edge starting on a seam traced from the other end of u or v; a transform's shift without the header's scale (inch drawings 25.4 times too far out); a slit loop along a line of contact left out; a pcurve longer than its edge (split circle) taken along the edge; a refused moved solid read again in its own coordinates (far from the origin). DWG: least section budget 256 MB (a data store section kept at its old size); an LZ77 stream opening with its literal count in one byte. 3D view: blocks and dimensions on a tilted plane stood up on it; shaded faces drawn into a picture that keeps the nearest face per pixel (`faces_picture`, on the CPU; X-Ray still back to front), at most one pixel per point and 2 million pixels while the view moves, in buffers kept for the next frame, then at the screen's pixels (at most 4 million) once it has been still 0.2 s, and none without faces (timings under G5); hidden objects and layers off or frozen left out, solids in blocks in the plan view's colour (`render::Within`); ZOOM In, Out, a factor and All change the 3D view, Extents frames tilted blocks and dimensions where they stand; Shift + middle button orbits from the plan view |
 | next | 3D interface plan, step 10: orbit about the model's middle, not the drawing origin (E5 in part; the typed 3DORBIT angles and an orbit about the selection are still to do) |
 | next | 3D interface plan, step 9: a Pan hand on the 3D navigation bar |
 | next | 3D interface plan, step 8: LIST and properties describe a solid (D3, D5 in part; the palette's editable primitive sizes need A8) |
@@ -512,6 +513,18 @@ All need the checklist of section 2.
   (the paint cache). So the first GPU step is a depth buffer for the edges (draw the faces into depth,
   test the edges against it): it removes the cost that misses the target; shading the faces on the GPU
   matters less.
+  *Measured 2026-12-22*, after the faces moved into a CPU picture that keeps the nearest face per pixel
+  (`paint_10k_faces`; ui-egui at opt-level 3 in a dev build, the other crates at 1 and 2, Windows, 4
+  cores shared with other builds, so rough): Realistic now paints a frame in 18 ms, Hidden in 45-63 ms and
+  Conceptual in 45 ms, the picture taking about 15 ms of each. The picture alone, 1600 × 900 points,
+  best of 5: for the boxes, 16 ms at one pixel per point and 48 ms at two (3200 × 1800) with fresh
+  buffers each frame as first written; 15 ms at one, and while the view moves also at two (1600 × 900,
+  the buffers kept), and 30 ms for a still view at two (2666 × 1500, the 4 million cap). For 400
+  spheres (300,000 triangles, `MAX_TRIANGLES`) it is the triangles that cost: 45 ms at one pixel per
+  point, 70 ms at two before and 43 ms moving after. The texture sent to the graphics card while
+  orbiting at two pixels per point went from 23 MB a frame to 5.8 MB. Before the picture, Realistic
+  painted in 3.9 ms (on the machine above): filling the faces on the GPU into a depth buffer takes
+  that cost off the CPU again.
 
 ### H. Surface and mesh modelling (the Surface and Mesh ribbon tabs are absent)
 

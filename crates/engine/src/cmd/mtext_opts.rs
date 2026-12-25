@@ -63,15 +63,17 @@ impl MTextOpts {
 
     /// The text box from the first corner and either the opposite corner or the Width answer:
     /// the insertion point is the box's attachment point, the box turned by the rotation about
-    /// the first corner.
-    pub(super) fn mtext(&self, first: Vec2, second: Option<Vec2>, contents: String) -> MText {
+    /// the first corner. `attach` (1..=9) is the Justify option's, or the in-place editor's
+    /// Justification, which moves the insertion point within the same box.
+    pub(super) fn mtext_attached(&self, first: Vec2, second: Option<Vec2>, contents: String, attach: u8) -> MText {
+        let attach = attach.clamp(1, 9);
         let (insert, width) = match (second, self.width) {
             (Some(b), _) => {
                 // The opposite corner in the box's own (rotated) frame.
                 let l = (b - first).rotate(-self.rotation);
                 let (x0, x1) = (l.x.min(0.0), l.x.max(0.0));
                 let (y0, y1) = (l.y.min(0.0), l.y.max(0.0));
-                let i = usize::from(self.attach.clamp(1, 9) - 1);
+                let i = usize::from(attach - 1);
                 let x = [x0, (x0 + x1) / 2.0, x1][i % 3];
                 let y = [y1, (y0 + y1) / 2.0, y0][i / 3];
                 (first + Vec2::new(x, y).rotate(self.rotation), x1 - x0)
@@ -82,7 +84,7 @@ impl MTextOpts {
             insert: Vec3::new(insert.x, insert.y, 0.0),
             height: self.height,
             width,
-            attach: self.attach.clamp(1, 9),
+            attach,
             rotation: self.rotation,
             style: self.style.clone(),
             contents,

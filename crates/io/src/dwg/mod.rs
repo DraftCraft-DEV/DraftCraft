@@ -16,6 +16,7 @@ mod dynblock;
 mod entities;
 mod header;
 mod objects;
+pub mod proxy;
 mod table;
 mod tables;
 pub mod write;
@@ -217,6 +218,7 @@ pub fn read(bytes: &[u8]) -> Result<(Drawing, Unread)> {
         &mut d,
         &mut unread,
     );
+    proxy::keep_classes(&file, &mut d);
     // The ACIS geometry of solids, regions and bodies, from AutoCAD 2013 on in a section of its own.
     if let Some(section) = file.section("AcDb:AcDsPrototype_1b") {
         match draftcraft_dwg::datastore::read(section) {
@@ -234,6 +236,9 @@ pub fn read(bytes: &[u8]) -> Result<(Drawing, Unread)> {
     #[cfg(feature = "solids")]
     crate::solid_file::recover(&mut d);
     let left: Vec<&draftcraft_dwg::file::ObjectRef> = objects.iter().filter(|o| !done.contains(&o.handle) && !carried.contains(&o.handle)).collect();
+    crate::read_finish::finish(&mut d, None);
+    // What objects of other applications draw, from their proxy graphics (by table index).
+    d.draw_proxies();
     crate::text_marks::record(&mut d);
     let orphans = orphans(&file, &objects, &left);
     for o in left {

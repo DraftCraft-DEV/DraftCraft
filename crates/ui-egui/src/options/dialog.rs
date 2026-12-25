@@ -362,6 +362,22 @@ fn drafting(app: &CadApp, ui: &mut egui::Ui, changes: &mut Map<String, Value>, s
     });
     hint(ui, crate::tl!("The aperture is how near the cursor must come to a point for an object snap to find it."));
     ui.add_space(8.0);
+    // OSOPTIONS: what object snaps leave out (bit 1 hatches, bit 4 dimension extension lines).
+    heading(ui, crate::tl!("Object snap options"));
+    let st = &app.session.settings;
+    let (mut hatches, mut ext_lines) = (!st.osnaphatch, !st.osnap_dim_ext);
+    let a = ui.checkbox(&mut hatches, crate::tl!("Snaps skip hatches")).changed();
+    let b = ui
+        .checkbox(&mut ext_lines, crate::tl!("Snaps skip dimension extension lines"))
+        .on_hover_text(crate::tl!(
+            "An extension line starts a small gap away from the point it measures, so a snap to its end lands beside the geometry."
+        ))
+        .changed();
+    if a || b {
+        let keep = st.osoptions() & !(1 | 4);
+        changes.insert("OSOPTIONS".into(), json!(keep | u8::from(hatches) | (u8::from(ext_lines) << 2)));
+    }
+    ui.add_space(8.0);
     ui.horizontal(|ui| {
         ui.label(crate::tl!("Snap, grid, polar tracking and Dynamic Input:"));
         if ui.button(crate::tl!("Drafting Settings...")).clicked() {

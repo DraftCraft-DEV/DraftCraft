@@ -17,13 +17,14 @@ pub fn hit_polylines(d: &Drawing, e: &Entity, tol: f64) -> Vec<Vec<Vec2>> {
         | EntityKind::Table(_)
         | EntityKind::Tolerance(_)
         | EntityKind::MLeader(_)
-        | EntityKind::Image(_) => {
+        | EntityKind::Image(_)
+        | EntityKind::Unknown(_) => {
             // Dimensions, multileaders and blocks are hit on what they draw (lines, arrows) and
             // inside the boxes around their words, not on the outline of their axis-aligned
             // bounds: its edges run through empty space, away from the lines (through a
             // dimension's defining points, past a block's corners), so the cursor found the object
             // there rather than near its lines.
-            if matches!(e.kind, EntityKind::Dimension(_) | EntityKind::MLeader(_) | EntityKind::Insert(_)) {
+            if matches!(e.kind, EntityKind::Dimension(_) | EntityKind::MLeader(_) | EntityKind::Insert(_) | EntityKind::Unknown(_)) {
                 let list = draftcraft_render::build_entities(
                     d,
                     std::iter::once(e),
@@ -31,6 +32,11 @@ pub fn hit_polylines(d: &Drawing, e: &Entity, tol: f64) -> Vec<Vec<Vec2>> {
                 );
                 let mut v: Vec<Vec<Vec2>> = list.prims.iter().map(|p| list.points(p).to_vec()).collect();
                 v.extend(annotation_text_boxes(d, e).iter().map(|c| vec![c[0], c[1], c[2], c[3], c[0]]));
+                // An object of another application is also hit inside the boxes of the words its
+                // proxy graphics draw.
+                if let EntityKind::Unknown(u) = &e.kind {
+                    v.extend(u.graphics.iter().filter_map(|g| text_quad(d, g)).map(|c| vec![c[0], c[1], c[2], c[3], c[0]]));
+                }
                 return v;
             }
             // Text-like objects are hit inside their box: text turned with it, not the (much

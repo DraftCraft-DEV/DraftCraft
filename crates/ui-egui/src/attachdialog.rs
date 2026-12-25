@@ -284,7 +284,7 @@ pub fn image_dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
                 path_type_row(ui, "img_path_type", &mut v.path_type);
                 v.place.rows(ui, crate::tl!("Scale (width in drawing units)"));
                 ui.separator();
-                image_preview(ui, &mut v);
+                image_preview(app, ui, &mut v);
                 if let Some(e) = &v.refused {
                     ui.colored_label(Tokens::get().warn, e);
                 }
@@ -306,11 +306,12 @@ pub fn image_dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
 }
 
 /// The image's preview, read once per file and made small: a large photo would make a texture
-/// larger than the graphics card draws.
-fn image_preview(ui: &mut egui::Ui, v: &mut ImageDlg) {
+/// larger than the graphics card draws. The file is found as IMAGEATTACH finds it: a relative
+/// path from the drawing's folder.
+fn image_preview(app: &CadApp, ui: &mut egui::Ui, v: &mut ImageDlg) {
     let path = v.path.trim();
     if v.preview.is_none() && v.preview_error.is_none() && !path.is_empty() {
-        let read = std::fs::read(path).map_err(|_| crate::tl!("File not found."));
+        let read = draftcraft_engine::cmd::image_file_bytes(&app.session, path).map_err(|_| crate::tl!("File not found."));
         match read.and_then(|bytes| image::load_from_memory(&bytes).map_err(|_| crate::tl!("Could not load the image file."))) {
             Ok(img) => {
                 let img = if img.width().max(img.height()) > PREVIEW_PX { img.thumbnail(PREVIEW_PX, PREVIEW_PX) } else { img };
@@ -333,6 +334,12 @@ fn image_preview(ui: &mut egui::Ui, v: &mut ImageDlg) {
 fn attach_image(app: &mut CadApp, ctx: &egui::Context, v: &mut ImageDlg) -> bool {
     let path = v.path.trim().to_string();
     if v.place.picks() {
+        // The file is read first, as without picks: one the command refuses keeps the dialog open
+        // and says why, instead of leaving the user at the command's file prompt.
+        if let Err(e) = draftcraft_engine::cmd::image_attach_check(&app.session, &path) {
+            v.refused = Some(e);
+            return false;
+        }
         let mut steps = vec![("Enter image file path", Feed::Text(path)), ("Path type", Feed::Keyword(v.path_type.keyword()))];
         v.place.steps(&mut steps, "Specify width");
         start_with_steps(app, ctx, "imageattach", steps);
@@ -522,6 +529,11 @@ fn page_preview(app: &mut CadApp, ui: &mut egui::Ui, v: &mut PdfDlg) {
 fn attach_pdf(app: &mut CadApp, ctx: &egui::Context, v: &mut PdfDlg) -> bool {
     let path = v.path.trim().to_string();
     if v.place.picks() {
+        let page = usize::try_from(v.page).unwrap_or(0);
+        if let Err(e) = draftcraft_engine::cmd::underlay::attach_check(&app.session, &path, page) {
+            v.refused = Some(e);
+            return false;
+        }
         let mut steps = vec![
             ("Enter PDF file path", Feed::Text(path)),
             ("Path type", Feed::Keyword(v.path_type.keyword())),

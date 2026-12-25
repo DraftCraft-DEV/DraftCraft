@@ -12,10 +12,11 @@
 use draftcraft_engine::doc::EntityKind;
 use serde_json::Value;
 
-use super::Col::{Large, Small};
-use super::{RibbonPanel, RibbonTab, b};
+use super::Col::{Icons, Large, Small, Text};
+use super::{RibbonPanel, RibbonTab, TextCol, b, d};
 use crate::CadApp;
 use crate::icons::Icon;
+use crate::presets::{ATTACH_MORE, COLUMNS_MORE, LIST_MORE, SPACING_MORE, SYMBOL_MORE};
 
 pub(crate) const TEXT_EDITOR: &str = "Text Editor";
 pub(crate) const BLOCK_EDITOR: &str = "Block Editor";
@@ -56,36 +57,43 @@ pub(crate) const CONTEXT_TABS: &[RibbonTab] = &[
         name: TEXT_EDITOR,
         panels: &[
             RibbonPanel {
+                title: "Style",
+                cols: &[
+                    Text(TextCol::Style),
+                    Small(&[b(Icon::Annotation, "ui.mtext.annotative", "Annotative"), b(Icon::BackgroundMask, "ui.mtext.mask", "Mask")]),
+                ],
+            },
+            RibbonPanel {
                 title: "Formatting",
                 cols: &[
                     Small(&[b(Icon::Bold, "ui.mtext.bold", "Bold"), b(Icon::Italic, "ui.mtext.italic", "Italic")]),
                     Small(&[b(Icon::Underline, "ui.mtext.underline", "Underline"), b(Icon::Overline, "ui.mtext.overline", "Overline")]),
+                    Text(TextCol::Font),
                 ],
             },
             RibbonPanel {
                 title: "Paragraph",
                 cols: &[
+                    Large(d(Icon::Justification, "ui.mtext.justification", "Justification", ATTACH_MORE)),
                     Small(&[
+                        d(Icon::Bullets, "ui.mtext.lists", "Bullets and Numbering", LIST_MORE),
+                        d(Icon::LineSpacing, "ui.mtext.linespacing", "Line Spacing", SPACING_MORE),
+                        b(Icon::ParagraphDialog, "ui.mtext.paragraph", "Paragraph…"),
+                    ]),
+                    Icons(&[
                         b(Icon::AlignLeft, "ui.mtext.left", "Left"),
                         b(Icon::AlignCenter, "ui.mtext.center", "Center"),
                         b(Icon::AlignRight, "ui.mtext.right", "Right"),
                     ]),
-                    Small(&[
-                        b(Icon::AlignJustify, "ui.mtext.justify", "Justify"),
-                        b(Icon::Bullets, "ui.mtext.bullets", "Bulleted list"),
-                        b(Icon::Numbering, "ui.mtext.numbers", "Numbered list"),
-                    ]),
+                    Icons(&[b(Icon::AlignJustify, "ui.mtext.justify", "Justify"), b(Icon::AlignDistribute, "ui.mtext.distribute", "Distribute")]),
                 ],
             },
             RibbonPanel {
                 title: "Insert",
                 cols: &[
-                    Small(&[
-                        b(Icon::Symbol, "ui.mtext.degree", "Degree"),
-                        b(Icon::Symbol, "ui.mtext.plusminus", "Plus/minus"),
-                        b(Icon::DimDiameter, "ui.mtext.diameter", "Diameter"),
-                    ]),
-                    Small(&[b(Icon::AlignJustify, "ui.mtext.tab", "Insert tab"), b(Icon::Field, "ui.mtext.field", "Field")]),
+                    Large(d(Icon::TextColumns, "ui.mtext.columns", "Columns", COLUMNS_MORE)),
+                    Large(d(Icon::Symbol, "ui.mtext.symbol", "Symbol", SYMBOL_MORE)),
+                    Large(b(Icon::Field, "ui.mtext.field", "Field")),
                 ],
             },
             RibbonPanel { title: "Close", cols: &[Large(b(Icon::CloseTab, "ui.mtext.ok", "Close Text Editor"))] },
@@ -204,8 +212,11 @@ pub(crate) const CONTEXT_TABS: &[RibbonTab] = &[
 pub struct State {
     shown: Option<&'static str>,
     before: Option<String>,
-    /// A Text Editor tab button for the MTEXT editor to apply on its next frame.
-    pub(crate) text_action: Option<&'static str>,
+    /// A Text Editor tab button (and its parameters: a style, height, font or colour picked from
+    /// a list) for the MTEXT editor to apply on its next frame.
+    pub(crate) text_action: Option<(&'static str, Value)>,
+    /// What the open text editor shows, for the Text Editor tab's lists and lit buttons.
+    pub(crate) text_view: Option<crate::mtext_editor::View>,
 }
 
 fn tab(name: &str) -> Option<&'static RibbonTab> {
@@ -284,7 +295,7 @@ pub(crate) fn update(app: &mut CadApp) {
 }
 
 /// The Text Editor buttons and the Close button of the selection tabs.
-pub(crate) fn route(app: &mut CadApp, id: &str, _params: &Value) -> Option<Result<Value, String>> {
+pub(crate) fn route(app: &mut CadApp, id: &str, params: &Value) -> Option<Result<Value, String>> {
     if id == "ui.context.close" {
         app.session.set_selection(Vec::new());
         return Some(Ok(Value::Null));
@@ -343,7 +354,7 @@ pub(crate) fn route(app: &mut CadApp, id: &str, _params: &Value) -> Option<Resul
     if !crate::mtext_editor::is_open(app) {
         return Some(Err("The text editor is not open.".into()));
     }
-    app.ribbon_context.text_action = Some(known);
+    app.ribbon_context.text_action = Some((known, params.clone()));
     Some(Ok(Value::Null))
 }
 

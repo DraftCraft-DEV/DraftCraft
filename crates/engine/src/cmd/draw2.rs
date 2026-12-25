@@ -1,6 +1,6 @@
 //! Draw menu depth (M1/M2): every ARC and CIRCLE variant, ELLIPSE axis/arc entries, RECTANG
 //! options, DIVIDE/MEASURE, REVCLOUD, WIPEOUT, XLINE options, 3DPOLY, MLINE, HELIX, spline by
-//! control vertices, CONIC, CENTERMARK and CENTERLINE. Each has a JSON form and a prompt sequence.
+//! control vertices, CONIC, TWEEN, CENTERMARK and CENTERLINE. Each has a JSON form and a prompt sequence.
 
 use draftcraft_doc::{EntityKind, Handle, Helix, HelixConstrain, Point, Polyline3d, RayLine, Wipeout};
 use draftcraft_geom::{Arc, Circle, Ellipse, Line, PolyVertex, Polyline, Spline, TAU, Vec2, Vec3, norm_angle, shoelace};
@@ -23,6 +23,7 @@ mod ellipse;
 mod rect;
 mod revcloud;
 mod tancircle;
+mod tween;
 mod wipeout;
 mod xline;
 
@@ -37,6 +38,7 @@ pub(crate) use rect::{RectM2, run_rectang2};
 use revcloud::{CloudKind, RevcloudM, run_revcloud};
 pub(crate) use tancircle::TanCircleM;
 use tancircle::{run_circle_ttr, run_circle_ttt, run_circle_variant};
+use tween::{TweenM, run_tween};
 use wipeout::{WipeoutM, run_wipeout};
 pub(crate) use xline::{XlineM2, run_xline2};
 
@@ -148,6 +150,15 @@ pub fn specs() -> Vec<CommandSpec> {
             .menu(&["Draw", "Spline", "Conic"])
             .params("{start, apex (where the end tangents meet), end, rho?: 0..1 (default 0.5: a parabola; less an ellipse, more a hyperbola) | through?: [x,y] (a point on the curve, inside the triangle)} → {handle, rho, type} (a rational SPLINE)")
             .interactive(|_| Ok(Box::new(ConicM::default()))),
+        CommandSpec::new("tween", "Tween Curves", run_tween)
+            .menu(&["Draw", "Spline", "Tween Curves"])
+            .alias(&["tweencurves"])
+            .params(
+                "{h1, h2 | handles: [first, second] (lines, arcs, circles, polylines, ellipses, splines; both open or both closed), \
+                 count?: 1..100 (default 1), match?: parameter|length (default parameter), samples?: 3..1000 (default 50, with length)} \
+                 → {handles, count, type: spline|polyline, match} (two polylines of straight segments with the same number of vertices give polylines)",
+            )
+            .interactive(|_| Ok(Box::new(TweenM::default()))),
         CommandSpec::new("helix", "Helix", run_helix)
             .menu(&["Draw", "Helix"])
             .params("{center, baseRadius, topRadius?, height?, turns?, ccw?, startAngle? (degrees)} → {handle}")

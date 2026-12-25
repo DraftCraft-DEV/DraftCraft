@@ -273,6 +273,7 @@ pub fn description(cmd: &str) -> Option<&'static str> {
         "point" | "point.multiple" => "Places point objects",
         "spline" => "Draws a smooth curve through fit points",
         "spline.cv" => "Draws a smooth curve from control vertices",
+        "tween" => "Draws curves between two curves",
         "helix" => "Draws a spiral",
         "centerline" => "Draws a centerline between two lines",
         "hatch" => "Fills an area with a pattern or a fill",

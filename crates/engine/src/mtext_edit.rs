@@ -29,11 +29,13 @@ pub struct CharFmt {
     pub italic: bool,
     pub underline: bool,
     pub overline: bool,
-    /// Font family set inline (`\f`); `None`: the text style's.
+    /// Font set inline: a family (`\f`), or a shape font file (`romans.shx`, written `\F`);
+    /// `None`: the text style's.
     pub font: Option<String>,
     /// Absolute character height set inline (`\H`); `None`: the text's.
     pub height: Option<f64>,
-    /// Colour set inline (`\C`, `\c`); `None`: the entity's (ByLayer/ByBlock).
+    /// Colour set inline (`\C`, `\c`; `Aci(256)` is ByLayer, `Aci(0)` ByBlock); `None`: the
+    /// object's own colour.
     pub color: Option<MTextColor>,
 }
 
@@ -180,7 +182,9 @@ impl Formatted {
                                 'f' | 'F' => apply_font(&mut cur, &a),
                                 'H' => cur.height = parse_height(&a, cur.height),
                                 'C' => {
-                                    cur.color = a.trim().parse::<u16>().ok().and_then(|v| (v > 0 && v < 256).then_some(MTextColor::Aci(v)));
+                                    // 0 is ByBlock and 256 ByLayer: kept, so they are written back. (After
+                                    // storytold/cadcraft@a4e71569 by jayzed80, MIT OR Apache-2.0.)
+                                    cur.color = a.trim().parse::<u16>().ok().and_then(|v| (v <= 256).then_some(MTextColor::Aci(v)));
                                 }
                                 'c' => {
                                     if let Ok(v) = a.trim().parse::<u32>() {
@@ -210,6 +214,13 @@ impl Formatted {
                         }
                     }
                 }
+                // A character that is one of the atoms' placeholders (a private use character,
+                // such as AutoCAD's property line symbol) is kept as its `\U+` code.
+                c if is_atom_char(c) => {
+                    whole &= f.atoms.len() < MAX_ATOMS;
+                    f.push_atom(format!("\\U+{:04X}", c as u32), &cur);
+                    i += 1;
+                }
                 _ => {
                     f.push_char(c, &cur);
                     i += 1;
@@ -231,6 +242,56 @@ impl Formatted {
         let ch = char::from_u32(ATOM_BASE + self.atoms.len() as u32).unwrap_or('\u{FFFD}');
         self.atoms.push(code);
         self.push_char(ch, fmt);
+    }
+
+    /// The placeholder character of a new atom holding `code` (a code the editor has no control
+    /// for: a column break `\N`, a non-breaking space `\~`, a character by its `\U+` code), to put
+    /// in the text where the code goes; `None` when no more atoms fit.
+    pub fn atom(&mut self, code: &str) -> Option<char> {
+        if self.atoms.len() >= MAX_ATOMS {
+            return None;
+        }
+        let ch = char::from_u32(ATOM_BASE + self.atoms.len() as u32)?;
+        self.atoms.push(code.to_string());
+        Some(ch)
+    }
+
+    /// The code an atom's placeholder `c` stands for.
+    pub fn atom_code(&self, c: char) -> Option<&str> {
+        is_atom_char(c).then(|| self.atoms.get((c as u32 - ATOM_BASE) as usize).map(String::as_str)).flatten()
+    }
+
+    /// Take the list labels (`1.`, `a.`, `•` … and their tab) off the paragraphs `range` touches
+    /// and give them back the indents and tabs of plain paragraphs (Bullets and Numbering ▸ Off).
+    pub fn remove_list(&mut self, range: std::ops::Range<usize>) {
+        let ps = self.paras_of(range);
+        let mut out = String::new();
+        let mut fmts: Vec<CharFmt> = Vec::new();
+        let mut at = 0usize;
+        for (k, line) in self.text.split('\n').enumerate() {
+            let chars: Vec<char> = line.chars().collect();
+            if k > 0 {
+                out.push('\n');
+                fmts.push(self.fmt.get(at).cloned().unwrap_or_default());
+                at += 1;
+            }
+            let skip = if ps.contains(&k) { list_label_len(&chars) } else { 0 };
+            out.extend(chars.iter().skip(skip));
+            fmts.extend(self.fmt.get(at + skip..at + chars.len()).unwrap_or_default().iter().cloned());
+            at += chars.len();
+        }
+        if fmts.len() != out.chars().count() {
+            return;
+        }
+        self.text = out;
+        self.fmt = fmts;
+        for p in ps {
+            if let Some(q) = self.paras.get_mut(p) {
+                q.first = 0.0;
+                q.left = 0.0;
+                q.tabs.clear();
+            }
+        }
     }
 
     /// The text as the editor shows it.
@@ -376,7 +437,8 @@ impl Formatted {
     }
 
     /// Make the paragraphs `range` touches a list: a hanging indent of `indent` drawing units
-    /// with a tab stop there, and each paragraph a label and a tab.
+    /// with a tab stop there, and each paragraph a label and a tab. Their alignment, spacing and
+    /// line spacing stay.
     pub fn make_list(&mut self, range: std::ops::Range<usize>, style: ListStyle, indent: f64) {
         let indent = if indent.is_finite() && indent > 0.0 { indent.min(MAX_INDENT) } else { 3.0 };
         let ps = self.paras_of(range);
@@ -406,10 +468,11 @@ impl Formatted {
         }
         self.text = out;
         self.fmt = fmts;
-        let props = ParaProps { first: -indent, left: indent, tabs: vec![(indent, TabKind::Left)], ..ParaProps::default() };
         for p in ps {
             if let Some(q) = self.paras.get_mut(p) {
-                *q = props.clone();
+                q.first = -indent;
+                q.left = indent;
+                q.tabs = vec![(indent, TabKind::Left)];
             }
         }
     }
@@ -425,7 +488,7 @@ impl Formatted {
                 out.push_str("\\P");
             }
             if *props != emitted {
-                out.push_str(&props.code());
+                out.push_str(&props.code_after(&emitted));
                 emitted = props.clone();
             }
             let end = chars.iter().skip(i).position(|c| *c == '\n').map_or(chars.len(), |n| i + n);
@@ -454,9 +517,7 @@ impl Formatted {
     fn escape(&self, c: char) -> String {
         match c {
             '\\' | '{' | '}' => format!("\\{c}"),
-            c if (c as u32) >= ATOM_BASE && (c as u32) < ATOM_BASE + MAX_ATOMS as u32 => {
-                self.atoms.get((c as u32 - ATOM_BASE) as usize).cloned().unwrap_or_default()
-            }
+            c if is_atom_char(c) => self.atom_code(c).map_or_else(|| format!("\\U+{:04X}", c as u32), str::to_string),
             c => c.to_string(),
         }
     }
@@ -472,7 +533,12 @@ impl Formatted {
         if f.bold || f.italic || f.font.is_some() {
             let fam = f.font.clone().unwrap_or_else(|| self.base_font.clone());
             let fam: String = fam.chars().filter(|c| !matches!(c, ';' | '|' | '{' | '}' | '\\')).collect();
-            s.push_str(&format!("\\f{fam}|b{}|i{};", u8::from(f.bold), u8::from(f.italic)));
+            if is_shape_font(&fam) {
+                // A shape font is switched to by its file (`\F`), and has no bold or italic.
+                s.push_str(&format!("\\F{fam};"));
+            } else {
+                s.push_str(&format!("\\f{fam}|b{}|i{};", u8::from(f.bold), u8::from(f.italic)));
+            }
         }
         if let Some(h) = f.height {
             s.push_str(&format!("\\H{};", trim(h)));
@@ -484,6 +550,31 @@ impl Formatted {
         }
         s
     }
+}
+
+/// Whether `c` is one of the atoms' placeholder characters.
+fn is_atom_char(c: char) -> bool {
+    (ATOM_BASE..ATOM_BASE + MAX_ATOMS as u32).contains(&(c as u32))
+}
+
+/// Whether font `name` is a shape font file (`romans.shx`), switched to with `\F`.
+pub fn is_shape_font(name: &str) -> bool {
+    name.trim().to_ascii_lowercase().ends_with(".shx")
+}
+
+/// The length of the list label and tab a paragraph starts with (`1.`, `12.`, `a.`, `AB.`, `•`,
+/// then a tab), 0 when it has none.
+fn list_label_len(chars: &[char]) -> usize {
+    let Some(tab) = chars.iter().take(18).position(|c| *c == '\t') else { return 0 };
+    let label = chars.get(..tab).unwrap_or_default();
+    let ok = match label {
+        ['•'] => true,
+        [body @ .., '.'] if !body.is_empty() => {
+            body.iter().all(char::is_ascii_digit) || body.iter().all(char::is_ascii_lowercase) || body.iter().all(char::is_ascii_uppercase)
+        }
+        _ => false,
+    };
+    if ok { tab + 1 } else { 0 }
 }
 
 fn trim(v: f64) -> String {
@@ -617,5 +708,76 @@ mod tests {
         assert!(Formatted::fits_plain(&"x".repeat(MAX_CHARS)));
         assert!(!Formatted::fits_plain(&"x".repeat(MAX_CHARS + 1)));
         assert!(!Formatted::fits_plain(&"\n".repeat(MAX_PARAS)));
+    }
+
+    /// ByLayer (`\C256;`) and ByBlock (`\C0;`) runs keep their codes through the editor.
+    #[test]
+    fn bylayer_and_byblock_colours_are_kept() {
+        let f = Formatted::from_contents("{\\C256;a}{\\C0;b}c");
+        assert_eq!(f.fmt_at(0).color, Some(MTextColor::Aci(256)));
+        assert_eq!(f.fmt_at(1).color, Some(MTextColor::Aci(0)));
+        assert_eq!(f.to_contents(), "{\\C256;a}{\\C0;b}c");
+    }
+
+    /// A shape font is written with `\F` and its file name; a family with `\f` and its flags.
+    #[test]
+    fn shape_fonts_are_switched_to_by_file() {
+        let mut f = Formatted::from_contents("ab");
+        f.edit(0..1, |c| c.font = Some("romans.shx".into()));
+        f.edit(1..2, |c| c.font = Some("Arial".into()));
+        assert_eq!(f.to_contents(), "{\\Fromans.shx;a}{\\fArial|b0|i0;b}");
+        assert_eq!(Formatted::from_contents(&f.to_contents()), f);
+    }
+
+    /// Codes inserted as atoms (a column break, a non-breaking space, a private use symbol) and
+    /// private use characters read from a file are written back as codes.
+    #[test]
+    fn atoms_inserted_and_read() {
+        let mut f = Formatted::from_contents("ab");
+        let brk = f.atom("\\N").unwrap();
+        let nbsp = f.atom("\\~").unwrap();
+        let pl = f.atom("\\U+214A").unwrap();
+        assert!(f.set_text(&format!("a{brk}{nbsp}{pl}b"), &CharFmt::default()));
+        assert_eq!(f.to_contents(), "a\\N\\~\\U+214Ab");
+        let g = Formatted::from_contents("x\u{E100}y");
+        assert_eq!(g.to_contents(), "x\\U+E100y");
+    }
+
+    /// Lettered lists, and Off taking the labels away.
+    #[test]
+    fn lettered_lists_and_off() {
+        let mut f = Formatted::from_contents("one\ntwo\nthree");
+        f.make_list(0..f.len(), ListStyle::LowerLetter, 3.0);
+        assert_eq!(f.text(), "a.\tone\nb.\ttwo\nc.\tthree");
+        f.remove_list(0..f.len());
+        assert_eq!(f.text(), "one\ntwo\nthree");
+        assert_eq!(f.to_contents(), "one\\Ptwo\\Pthree");
+        f.make_list(0..3, ListStyle::UpperLetter, 3.0);
+        assert!(f.text().starts_with("A.\tone\ntwo"), "{}", f.text());
+        // A list keeps the paragraphs' alignment and line spacing.
+        f.edit_paras(0..0, |p| {
+            p.align = ParaAlign::Center;
+            p.set_line_spacing(Some((1.5, false)));
+        });
+        f.make_list(0..0, ListStyle::Bullet, 3.0);
+        assert_eq!((f.para(0).align, f.para(0).line_spacing(), f.para(0).left), (ParaAlign::Center, Some((1.5, false)), 3.0));
+        // Text that only looks like a label part way is left alone.
+        let mut g = Formatted::from_contents("a1.\tx\n•\ty");
+        g.remove_list(0..g.len());
+        assert_eq!(g.text(), "a1.\tx\ny");
+    }
+
+    /// Distributed paragraphs and space before and after go through `\p`.
+    #[test]
+    fn distributed_and_paragraph_spacing() {
+        let mut f = Formatted::from_contents("one\ntwo");
+        f.edit_paras(0..0, |p| {
+            p.align = ParaAlign::Distributed;
+            p.before = 0.5;
+            p.after = 1.0;
+        });
+        let c = f.to_contents();
+        assert!(c.starts_with("\\pxi0,l0,b0.5,a1,qd;one\\P"), "{c}");
+        assert_eq!(Formatted::from_contents(&c), f);
     }
 }

@@ -163,7 +163,10 @@ pub(crate) fn export_framed(s: &Session, out: &Path, window: Option<Bounds2>, io
 pub(crate) fn undrawn_message(d: &draftcraft_engine::doc::Drawing, path: &str) -> Option<String> {
     let mut types: std::collections::BTreeMap<&str, usize> = std::collections::BTreeMap::new();
     for e in d.model.iter() {
-        if let draftcraft_engine::doc::EntityKind::Unknown(u) = &e.kind {
+        // An object of another application with proxy graphics is drawn from them.
+        if let draftcraft_engine::doc::EntityKind::Unknown(u) = &e.kind
+            && u.graphics.is_empty()
+        {
             let n = types.entry(u.dxf_type.as_str()).or_insert(0);
             *n = n.saturating_add(1);
         }

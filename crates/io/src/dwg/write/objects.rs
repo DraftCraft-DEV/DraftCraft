@@ -93,6 +93,7 @@ pub(super) fn object(cx: &Cx<'_>, r: &Rec<'_>) -> Option<ObjectWriter> {
             w.text(g.s(2));
             w
         }
+        "ACAD_PROXY_OBJECT" => super::proxy::object(cx, r)?,
         _ => return super::dynblock::object(cx, r),
     })
 }

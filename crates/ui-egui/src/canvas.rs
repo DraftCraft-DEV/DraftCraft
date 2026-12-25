@@ -358,6 +358,21 @@ fn handle_button_navigation(app: &mut CadApp, nav: &Navigation<'_>, inside: bool
     let p = nav.pointer;
     let middle_pressed = nav.response.ctx.input(|i| i.pointer.button_pressed(egui::PointerButton::Middle));
     let focused = nav.response.ctx.input(|i| i.focused);
+    // Shift + middle button orbits, as in AutoCAD, and not only once the view is 3D: the plan view
+    // goes on as the top view it is, which turns while the button is held (`view3d::show`).
+    #[cfg(feature = "solids")]
+    if p.middle_down
+        && p.mods.shift
+        && inside
+        && focused
+        && nav.response.ctx.input(|i| i.pointer.delta() != egui::Vec2::ZERO)
+        && let Some(top) = app.session.plan_as_view3d()
+    {
+        app.canvas.pan_last = None;
+        app.session.set_view3d(Some(top));
+        nav.response.ctx.request_repaint();
+        return;
+    }
     if p.middle_down
         && app.session.settings.mbuttonpan
         && focused

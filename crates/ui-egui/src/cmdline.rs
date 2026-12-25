@@ -1066,6 +1066,38 @@ mod tests {
         assert!(out.platform_output.ime.is_none());
     }
 
+    /// Shift + middle button panned the plan view; in AutoCAD it orbits from there.
+    #[cfg(feature = "solids")]
+    #[test]
+    fn shift_and_the_middle_button_orbit_out_of_the_plan_view() {
+        let mut app = CadApp::new(Session::empty(), crate::Services::default());
+        app.start("ui.sample");
+        app.session.execute("box", &serde_json::json!({"corner1": [0, 0], "corner2": [10, 10], "height": 10})).unwrap();
+        let ctx = egui::Context::default();
+        frame(&mut app, &ctx, Vec::new());
+        frame(&mut app, &ctx, Vec::new());
+        let at = app.canvas.rect.unwrap_or(Rect::NOTHING).center() + vec2(0.0, -100.0);
+        let drag = |app: &mut CadApp, shift: bool| {
+            let modifiers = egui::Modifiers { shift, ..Default::default() };
+            let button = |pos, pressed| Event::PointerButton { pos, button: PointerButton::Middle, pressed, modifiers };
+            frame(app, &ctx, vec![Event::ModifiersChanged(modifiers), Event::PointerMoved(at)]);
+            frame(app, &ctx, vec![button(at, true)]);
+            for i in 1..=5 {
+                frame(app, &ctx, vec![Event::PointerMoved(at + vec2(10.0, -8.0) * i as f32)]);
+            }
+            frame(app, &ctx, vec![button(at + vec2(50.0, -40.0), false), Event::ModifiersChanged(egui::Modifiers::NONE)]);
+        };
+        // Without Shift it pans, and the view stays flat.
+        let before = app.session.state().unwrap().view().center;
+        drag(&mut app, false);
+        assert!(app.session.view3d().is_none());
+        assert!((app.session.state().unwrap().view().center - before).len() > 1e-6, "it pans");
+        // With it the view is a 3D one, tilted off straight down by the drag up.
+        drag(&mut app, true);
+        let v = app.session.view3d().expect("a 3D view");
+        assert!(v.dir.x.hypot(v.dir.y) > 0.05, "{:?}", v.dir);
+    }
+
     #[test]
     fn history_expands_by_click_chevron_f2_and_resizes_by_drag_without_touching_the_drawing() {
         let mut app = CadApp::new(Session::empty(), crate::Services::default());

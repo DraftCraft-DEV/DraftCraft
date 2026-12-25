@@ -42,6 +42,21 @@ c6016720	2026-10-14	model	feat	ADAPTED	#159	TEXT own Backwards/Upside down; merg
 7ecf836d	2026-11-20	ui	fix	ADAPTED	-	a draft is kept by object and drawing (DocState uid) in our editor's state, with its test
 afcf5d34	2026-11-20	ui	fix	ADAPTED	-	each box starts with no undo history (clear_undoer) in our editor, with its test
 1e02e6f2	2026-10-28	engine+ui	fix	ADAPTED	-	only the long-text check (Formatted::fits, fits_plain), with #3345's port: TEXTEDIT asks for such text at the command line; relative heights written back as relative and the focus rule are not taken here, for a later text-editor sync
+03328362	2026-10-27	engine+ui	feat	ADAPTED	-	the Edit Attributes dialog and ATTDIA (storytold/cadcraft#3411, merge storytold/cadcraft@603852d4): AttribEntry, AttribAsk, Interactive::attribute_entry and the dialog (ui attentry.rs) taken; Verify, Preset and ATTREQ were ours already; ATTDIA is a profile setting next to ATTREQ, as AutoCAD keeps it in the registry, and a file header's ATTDIA is ignored; tests in insert_attrib_entry.rs and the kittest insert_attrib_dialog.rs
+d3ec8efe	2026-10-29	engine	fix	SKIPPED	-	ATTDIA 0 by default was turned back to 1 by d759668f; ours starts at 1, AutoCAD's documented initial value
+5b00e362	2026-11-23	engine+ui	fix	ADAPTED	-	a dialog draft belongs to the drawing (DocState uid) and the command (Session::commands_started) that asked; the window and its fields are keyed by them; tests
+ed012ca3	2026-11-23	engine	fix	ADAPTED	-	a command a script starts is the program's (Origin::Program) and asks at the command line; test
+21cd2844	2026-11-23	ui	fix	ADAPTED	-	a replacement dialog takes no answer in its first frame and drops the input queued for the old one; kittest
+d3419d15	2026-11-23	engine	fix	ADAPTED	-	Session::command_origin and start_programmatic (LISP's command and ssget): only an INSERT or MINSERT a person started opens the dialog; tests
+b244b59e	2026-11-23	engine	fix	ADAPTED	-	Session::program_input during a LISP slice, so a token that replaces a running command is the program's; tests
+df5063f5	2026-11-23	engine	fix	ADAPTED	-	the origin and number are set after the running command is cancelled, so a cancel handler's command never takes the person's; last_finished not taken (we have none), the tests check the origin and the entry's number
+d759668f	2026-11-24	engine	fix	ADAPTED	-	a point at an attribute prompt is no answer, only Enter keeps the default; ATTDIA starts at 1; tests
+2017653a	2026-11-24	engine	docs	ADAPTED	-	the comment on ATTDIA's initial value, written for our Settings field
+f64846dd	2026-12-08	io+engine	fix	ADAPTED	-	window plots clip to the window: the PDF plot, the PNG plot and the preview, for a layout's window in paper units too; its tests ported (storytold/cadcraft#3969)
+5dbb5a3b	2026-12-08	io	test	PULLED	-	a window plot at a fixed scale shows only the window (png_clips_a_window_plot_at_a_fixed_scale_to_the_window)
+e63c1c2f	2026-12-08	engine	test	PULLED	-	the preview at a fixed scale shows only the window (preview_clips_a_saved_window_at_a_fixed_scale)
+e29357ac	2026-12-13	io+engine+render	refactor	ADAPTED	-	one plot-area function (paper::plot_area) for the PDF plot, the PNG plot and the preview, with paper::place for centring and the plot offset of layout plot areas (storytold/cadcraft#4103)
+317a5a86	2026-12-14	render	fix	PULLED	-	a scale that is not a number shows nothing; its tests beside paper::plot_area
 723a3061	2026-11-20	engine+ui	feat	ADAPTED	-	JUSTIFYTEXT and SCALETEXT (storytold/cadcraft#3329, issue #3033) in cmd/text_justify.rs: placed in Modify > Object > Text and on the Annotate tab's Text panel with icons and help topics, not in Tools > Additional Tools; locked layers by our is_locked; a text measured by the renderer's character cap; SCALETEXT refuses a height or point that is not finite; its tests ported to justify_scale_text.rs
 e18e74a8	2026-12-01	engine	fix	ADAPTED	-	MTEXT in columns is placed by its whole block, with its test
 9f822f59	2026-12-05	engine	fix	ADAPTED	-	a TEXT is mirrored by its own flags in JUSTIFYTEXT's frame, with its test; the file_access list and parity checklist parts left out (we have neither)

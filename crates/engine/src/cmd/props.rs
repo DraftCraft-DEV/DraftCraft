@@ -24,7 +24,7 @@ use crate::{Accept, Input, Interactive, Prompt, Result, Session, Step};
 pub fn specs() -> Vec<CommandSpec> {
     vec![
         CommandSpec::new("properties", "Properties", run_get).menu(&["Modify", "Properties"]).alias(&["pr", "props", "ch"]).params("{handles?} → properties of the selection").noundo(),
-        CommandSpec::new("properties.set", "Set Properties", run_set).params("{handles?, layer?, color?, linetype?, lineweight?, ltscale?, thickness?, transparency?: \"ByLayer\" | \"ByBlock\" | 0..90, visible?, <geometry fields: radius, center, start, end, text, height, rotation…>; text: textStyle?, justify? (Left | Center | Right | Align | Middle | Fit | TL | TC | TR | ML | MC | MR | BL | BC | BR: the point the text is placed by stays, the text moves; Align and Fit end the text's width as drawn from it), oblique? (degrees, -85 to 85), backwards?, upsideDown?; mtext: textStyle?, justify? (TL … BR: the attachment point; the insertion point stays); dimensions: textOverride, dimStyle, textHeight, arrowSize, dimScale, precision (per-dimension overrides); conic splines: rho (0 < rho < 1: under 0.5 an ellipse, 0.5 a parabola, over 0.5 a hyperbola)}"),
+        CommandSpec::new("properties.set", "Set Properties", run_set).params("{handles?, layer?, color?, linetype?, lineweight?, ltscale?, thickness?, transparency?: \"ByLayer\" | \"ByBlock\" | 0..90, visible?, <geometry fields: radius, center, start, end, text, height, rotation…>; text: textStyle?, justify? (Left | Center | Right | Align | Middle | Fit | TL | TC | TR | ML | MC | MR | BL | BC | BR: the point the text is placed by stays, the text moves; Align and Fit end the text's width as drawn from it), oblique? (degrees, -85 to 85), backwards?, upsideDown?; mtext: textStyle?, justify? (TL … BR: the attachment point; the insertion point stays); dimensions: textOverride, dimStyle, textHeight, arrowSize, dimScale, precision, textStyle, unitFormat: 1-6 (DIMLUNIT), fractionFormat: 0-2 (DIMFRAC), unitMark: \"\" | \"\\\"\" | \" in\" | \"'\" | \" ft\" | \" mm\" | \" cm\" | \" m\" (after the measurement, DIMPOST), toleranceMethod: none | symmetrical | deviation | limits | basic (per-dimension overrides); conic splines: rho (0 < rho < 1: under 0.5 an ellipse, 0.5 a parabola, over 0.5 a hyperbola)}"),
         CommandSpec::new("chprop", "Change Properties", run_set)
             .params("as properties.set, leaving out objects on locked layers → {changed, locked} (the command line asks Color, LAyer, LType, ltScale, LWeight, Thickness and TRansparency in turn)")
             .interactive(|_| Ok(Box::new(chprop::ChpropM::new()))),
@@ -65,7 +65,7 @@ pub fn specs() -> Vec<CommandSpec> {
         CommandSpec::new("dimstyle", "Dimension Style...", run_dimstyle)
             .menu(&["Format", "Dimension Style..."])
             .alias(&["d", "dst", "ddim"])
-            .params("{name, current?, <style fields or DIM* variables, e.g. arrowSize / DIMASZ, DIMTSZ, DIMBLK, DIMTAD, DIMLUNIT…>} → styles"),
+            .params("{name, current?, unitsPreset?: architectural | architectural-from-mm | fractional-inches | decimal-inches | decimal-inches-mark | feet-decimal-inches | decimal-feet | millimeters | millimeters-plain | centimeters | meters, altUnitsPreset?: millimeters | millimeters-plain | centimeters | meters | decimal-inches | fractional-inches | architectural (a preset sets the unit format, precision, zero suppression, unit mark and scale factor in one go, from the drawing's units), <style fields or DIM* variables, e.g. arrowSize / DIMASZ, DIMTSZ, DIMBLK, DIMTAD, DIMLUNIT…>} → styles"),
         CommandSpec::new("dimstyle.dimension", "Dimension Style...", run_dimstyle).menu(&["Dimension", "Dimension Style..."]).params("same as `dimstyle`"),
         CommandSpec::new("dimstyle.list", "List Dimension Styles", run_dimstyle_list).params("{name?} → styles (with all variables for `name`)").noundo(),
         CommandSpec::new("dimstyle.rename", "Rename Dimension Style", run_dimstyle_rename).params("{from, to}"),
@@ -273,6 +273,7 @@ fn run_set(s: &mut Session, p: &Value) -> Result<Value> {
         .map(|v| v.as_f64().filter(|x| x.is_finite()).ok_or_else(|| bad("properties.set", "thickness must be a finite number")))
         .transpose()?;
     let lw = p.get("lineweight").map(|v| super::layer::parse_lw(v).ok_or_else(|| bad("properties.set", "bad lineweight"))).transpose()?;
+    let hs = super::modify::without_unchangeable(s, &hs, proxy_flags_needed(p))?;
     if hs.is_empty() {
         // Every object was on a locked layer: the drawing stays as it was, with no undo step.
         return Ok(left_out.result(0));
@@ -314,6 +315,7 @@ fn run_set(s: &mut Session, p: &Value) -> Result<Value> {
         })
         .transpose()?;
     let dim_over = dim_overrides(p)?;
+    let dim_formats = dim_format_overrides(d, &hs, p, text_style.as_ref())?;
     let justify = Justify::param(p)?;
     // TEXT made aligned or fit: its width as drawn, before anything changes.
     let widths: HashMap<Handle, f64> = match justify {
@@ -329,13 +331,41 @@ fn run_set(s: &mut Session, p: &Value) -> Result<Value> {
     let anno_scale = d.current_anno_scale();
     let common = CommonEntityProperties { anno_scale: &anno_scale, color, linetype: linetype.as_deref(), lineweight: lw, transparency, thickness };
     for h in &hs {
+        let mut over = dim_over.clone();
+        if let Some(own) = dim_formats.get(h) {
+            over.extend(own.clone());
+        }
         let text = TextEdits { style: text_style.as_ref(), justify, width: widths.get(h).copied() };
         d.modify_entity(*h, |e| {
             set_common_properties(e, p, &common);
-            apply_kind_properties(e, p, dim_style.as_ref(), &text, mleader_style.as_ref(), &dim_over, common.anno_scale);
+            apply_kind_properties(e, p, dim_style.as_ref(), &text, mleader_style.as_ref(), &over, common.anno_scale);
         })?;
     }
     Ok(left_out.result(hs.len()))
+}
+
+/// The proxy capability flags an object of another application needs to take the changes `p`
+/// asks for (see `modify::changeable`): its colour, layer, linetype, linetype scale, lineweight
+/// and visibility each have one; any other change (transparency, thickness, annotative, or a
+/// property only some kinds of object have) has none.
+fn proxy_flags_needed(p: &Value) -> u32 {
+    use draftcraft_doc::{
+        PROXY_COLOR_CHANGE_ALLOWED, PROXY_LAYER_CHANGE_ALLOWED, PROXY_LINETYPE_CHANGE_ALLOWED, PROXY_LINEWEIGHT_CHANGE_ALLOWED,
+        PROXY_LTSCALE_CHANGE_ALLOWED, PROXY_VISIBILITY_CHANGE_ALLOWED,
+    };
+    let Some(o) = p.as_object() else { return 0 };
+    o.keys().fold(0, |need, k| {
+        need | match k.as_str() {
+            "handle" | "handles" => 0,
+            "color" => PROXY_COLOR_CHANGE_ALLOWED,
+            "layer" => PROXY_LAYER_CHANGE_ALLOWED,
+            "linetype" => PROXY_LINETYPE_CHANGE_ALLOWED,
+            "ltscale" => PROXY_LTSCALE_CHANGE_ALLOWED,
+            "lineweight" => PROXY_LINEWEIGHT_CHANGE_ALLOWED,
+            "visible" => PROXY_VISIBILITY_CHANGE_ALLOWED,
+            _ => super::modify::NO_PROXY_FLAG,
+        }
+    })
 }
 
 /// A justification given to `properties.set`: TEXT's, and the MTEXT attachment (1..=9) when it
@@ -993,6 +1023,7 @@ fn run_style(s: &mut Session, p: &Value) -> Result<Value> {
         }
     };
     let num = |k: &str| p.get(k).and_then(Value::as_f64).filter(|v| v.is_finite());
+    let before = d.text_styles.get(idx).cloned();
     if let Some(st) = d.text_styles.get_mut(idx) {
         if let Some(f) = str_param(p, "font").map(str::trim).filter(|f| !f.is_empty()) {
             st.font = f.to_string();
@@ -1019,6 +1050,20 @@ fn run_style(s: &mut Session, p: &Value) -> Result<Value> {
                 *slot = b;
             }
         }
+    }
+    // Dimensions keep the text they were drawn with (their `*D` block): when the style changed,
+    // those that use it, through their dimension style or their own override of it (DIMTXSTY),
+    // are drawn again, in its new font and size.
+    if d.text_styles.get(idx) != before.as_ref() {
+        let (dim_styles, fallback) = (d.dim_styles.clone(), draftcraft_doc::DimStyle::default());
+        d.regenerate_dims_where(|dm| {
+            let ds = dim_styles.iter().find(|ds| ds.name.eq_ignore_ascii_case(&dm.style)).unwrap_or(&fallback);
+            if dm.overrides.is_empty() {
+                ds.text_style.eq_ignore_ascii_case(&name)
+            } else {
+                ds.with_overrides(&dm.overrides).text_style.eq_ignore_ascii_case(&name)
+            }
+        });
     }
     if bool_or(p, "current", true) {
         d.header.set_str("TEXTSTYLE", &name);
@@ -1151,7 +1196,13 @@ fn run_dimstyle(s: &mut Session, p: &Value) -> Result<Value> {
     if name.is_empty() || name.len() > 255 {
         return Err(bad("dimstyle", "bad style name"));
     }
+    let preset = |key: &str, find: fn(&str) -> Option<&'static draftcraft_doc::dimunits::UnitsPreset>| {
+        str_param(p, key).map(|id| find(id).ok_or_else(|| bad("dimstyle", format!("no units preset `{id}`")))).transpose()
+    };
+    let units_preset = preset("unitsPreset", draftcraft_doc::dimunits::preset_by_id)?;
+    let alt_preset = preset("altUnitsPreset", draftcraft_doc::dimunits::alt_preset_by_id)?;
     let d = s.doc_mut()?;
+    let drawing_unit = draftcraft_doc::dimunits::DrawingUnit::of_header(d.header.i64("INSUNITS", 0), d.header.i64("MEASUREMENT", 0) == 1);
     let base = d.dim_style(&d.header.str("DIMSTYLE", "Standard")).cloned().unwrap_or_default();
     let idx = match d.dim_styles.iter().position(|t| t.name.eq_ignore_ascii_case(&name)) {
         Some(i) => i,
@@ -1163,8 +1214,18 @@ fn run_dimstyle(s: &mut Session, p: &Value) -> Result<Value> {
     let mut rejected = Vec::new();
     let before = d.dim_styles.get(idx).cloned();
     if let (Some(st), Some(src)) = (d.dim_styles.get_mut(idx), p.as_object()) {
-        let fields: serde_json::Map<String, Value> =
-            src.iter().filter(|(k, _)| !matches!(k.as_str(), "name" | "current")).map(|(k, v)| (k.clone(), v.clone())).collect();
+        // A preset first, so fields given with it change what it sets.
+        if let Some(pr) = units_preset {
+            pr.apply(st, drawing_unit);
+        }
+        if let Some(pr) = alt_preset {
+            pr.apply_alt(st, drawing_unit);
+        }
+        let fields: serde_json::Map<String, Value> = src
+            .iter()
+            .filter(|(k, _)| !matches!(k.as_str(), "name" | "current" | "unitsPreset" | "altUnitsPreset"))
+            .map(|(k, v)| (k.clone(), v.clone()))
+            .collect();
         rejected = st.apply_fields(&fields);
     }
     // The style's dimensions show the change, those read from a file included.
@@ -1328,6 +1389,76 @@ fn dim_overrides(p: &Value) -> Result<serde_json::Map<String, Value>> {
         o.insert("decimals".into(), json!(n));
     }
     Ok(o)
+}
+
+/// The number-format changes Properties makes to dimensions (`textStyle`, `unitFormat`,
+/// `fractionFormat`, `unitMark`, `toleranceMethod`), worked out for each selected dimension from
+/// its own style and overrides, as the overrides that change it: a unit mark keeps each one's
+/// prefix and other text, a feet-and-inch format drops an inch or foot mark it would print twice,
+/// and a tolerance method keeps each one's values.
+fn dim_format_overrides(
+    d: &draftcraft_doc::Drawing,
+    hs: &[Handle],
+    p: &Value,
+    text_style: Option<&(String, bool)>,
+) -> Result<std::collections::HashMap<Handle, serde_json::Map<String, Value>>> {
+    use draftcraft_doc::dimunits::{ToleranceMethod, UNIT_MARKS, with_unit_mark, without_doubled_marks};
+    let given = |key: &str| p.get(key).filter(|v| !v.is_null());
+    let unit = given("unitFormat")
+        .map(|v| v.as_u64().filter(|n| (1..=6).contains(n)).ok_or_else(|| bad("properties.set", "`unitFormat` must be 1 to 6 (DIMLUNIT)")))
+        .transpose()?;
+    let frac = given("fractionFormat")
+        .map(|v| v.as_u64().filter(|n| *n <= 2).ok_or_else(|| bad("properties.set", "`fractionFormat` must be 0, 1 or 2 (DIMFRAC)")))
+        .transpose()?;
+    let mark = given("unitMark")
+        .map(|v| {
+            v.as_str()
+                .filter(|m| m.is_empty() || UNIT_MARKS.iter().any(|(x, _)| x == m))
+                .ok_or_else(|| bad("properties.set", "`unitMark` must be \"\", \"\\\"\", \" in\", \"'\", \" ft\", \" mm\", \" cm\" or \" m\""))
+        })
+        .transpose()?;
+    let method = given("toleranceMethod")
+        .map(|v| {
+            v.as_str()
+                .and_then(ToleranceMethod::from_id)
+                .ok_or_else(|| bad("properties.set", "`toleranceMethod` must be none, symmetrical, deviation, limits or basic"))
+        })
+        .transpose()?;
+    let mut out = std::collections::HashMap::new();
+    if unit.is_none() && frac.is_none() && mark.is_none() && method.is_none() && text_style.is_none() {
+        return Ok(out);
+    }
+    for h in hs {
+        let Some(EntityKind::Dimension(dm)) = d.entity(*h).map(|e| &e.kind) else { continue };
+        let before = d.dim_style(&dm.style).cloned().unwrap_or_default().with_overrides(&dm.overrides);
+        let mut st = before.clone();
+        if let Some(u) = unit.and_then(|u| u8::try_from(u).ok()) {
+            st.linear_unit = u;
+        }
+        if let Some(f) = frac.and_then(|f| u8::try_from(f).ok()) {
+            st.fraction_format = f;
+        }
+        if let Some(m) = mark {
+            st.post = with_unit_mark(&st.post, m);
+        }
+        if unit.is_some() || mark.is_some() {
+            st.post = without_doubled_marks(st.linear_unit, &st.post);
+        }
+        if let Some(m) = method {
+            st.set_tolerance_method(m);
+        }
+        if let Some((name, _)) = text_style {
+            st.text_style.clone_from(name);
+        }
+        let (a, b) = (serde_json::to_value(&before).unwrap_or(Value::Null), serde_json::to_value(&st).unwrap_or(Value::Null));
+        let (Some(a), Some(b)) = (a.as_object(), b.as_object()) else { continue };
+        let changed: serde_json::Map<String, Value> =
+            b.iter().filter(|(k, v)| *k != "name" && a.get(*k) != Some(*v)).map(|(k, v)| (k.clone(), v.clone())).collect();
+        if !changed.is_empty() {
+            out.insert(*h, changed);
+        }
+    }
+    Ok(out)
 }
 
 /// Per-dimension style overrides (DIMOVERRIDE): merge fields, or `clear` them.

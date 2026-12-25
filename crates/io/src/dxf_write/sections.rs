@@ -441,6 +441,8 @@ fn layout_obj(w: &mut W, context: LayoutWriteContext<'_>, data: LayoutWriteData<
     // per 143 drawing units).
     let scale = if page.scale.is_finite() && page.scale > 0.0 { page.scale } else { 1.0 };
     let standard = page.scale_to_fit || scale == 1.0;
+    // Plot offset (mm from the printable corner); hostile values are written as 0.
+    let offset = draftcraft_render::paper::sane_offset(page.plot_offset_mm);
     let plot_flags = 512
         | 32
         | if standard { 16 } else { 0 }
@@ -470,8 +472,8 @@ fn layout_obj(w: &mut W, context: LayoutWriteContext<'_>, data: LayoutWriteData<
         (43, page.margins_mm[3]),
         (44, page.width_mm),
         (45, page.height_mm),
-        (46, 0.0),
-        (47, 0.0),
+        (46, offset[0]),
+        (47, offset[1]),
         (48, page.plot_window[0]),
         (49, page.plot_window[1]),
         (140, page.plot_window[2]),
@@ -843,7 +845,10 @@ fn write_associative_objects(w: &mut W, cx: &Ctx) {
 fn write_objects(w: &mut W, plan: ObjectWritePlan<'_>) {
     // Groups (members that still exist) and multileader styles.
     let group_owner = plan.group_dict.clone();
-    let written: std::collections::HashSet<String> = w.t.iter().filter(|t| t.code == 5).map(Tag::str).collect();
+    let mut written: std::collections::HashSet<String> = w.t.iter().filter(|t| t.code == 5).map(Tag::str).collect();
+    // Entities of types DraftCraft doesn't model (an object of another application) are placed
+    // after this, by `dxf_raw::finish`, which takes a member it didn't write out of its group.
+    written.extend(crate::dxf_raw::unknown_handles(plan.d));
     let groups: Vec<(&Group, String)> = plan.d.groups.iter().filter(|g| !g.name.is_empty()).map(|g| (g, w.h())).collect();
     let mleader_dict = w.h();
     let mleader_handles: Vec<String> = plan.cx.mleader_styles.iter().map(|(_, h)| h.clone()).collect();
@@ -873,6 +878,19 @@ fn dimension_block_definitions(
         for e in st.iter() {
             if let EntityKind::Dimension(dm) = &e.kind {
                 let reused = dim_plan.reuse.get(&e.handle);
+                // Still linked to a block that is written anyway, as an ordinary block (older
+                // files name their dimensions' blocks otherwise than `*D`, or share one): the
+                // dimension keeps it, drawn as read, rather than a block regenerated anew.
+                let kept = dm
+                    .block
+                    .as_deref()
+                    .filter(|_| reused.is_none())
+                    .and_then(|n| d.block(n))
+                    .filter(|b| !b.entities.is_empty() && !dim_plan.skip.contains(&b.name.to_ascii_uppercase()));
+                if let Some(b) = kept {
+                    cx.dim_blocks.insert(e.handle, b.name.clone());
+                    continue;
+                }
                 let ents: Vec<Entity>;
                 let name = match reused {
                     // A dimension still linked to the block it was read with hasn't changed since

@@ -180,6 +180,73 @@ fn a_file_the_command_refuses_keeps_the_dialog_open_and_esc_closes_it() {
     assert!(images(&h).is_empty());
 }
 
+/// Open Insert > PDF Underlay, Browse to the file, tick `on_screen` boxes (see [`attach_image`]),
+/// and press OK.
+fn attach_pdf(h: &mut Harness<'_, CadApp>, on_screen: &[usize]) {
+    h.state_mut().start("pdfattach");
+    h.run_steps(3);
+    h.get_by_label("Browse…").click();
+    h.run_steps(3);
+    if !on_screen.is_empty() {
+        h.get_by_label("Fit to view").click();
+        h.run_steps(1);
+    }
+    for &i in on_screen {
+        h.get_all_by_label("Specify on screen").nth(i).unwrap().click();
+        h.run_steps(1);
+    }
+    h.get_by_label("OK").click();
+    h.run_steps(3);
+}
+
+/// "Specify on screen" with a file that isn't there, or that is no image or PDF: the dialog
+/// stays open and says why, as it does without on-screen picks, instead of closing and leaving
+/// the user at the command's file prompt.
+#[test]
+fn specify_on_screen_checks_the_file_before_the_prompts() {
+    let dir = std::env::temp_dir().join(format!("dc-attach-on-screen-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("notes.png"), b"not a picture").unwrap();
+    std::fs::write(dir.join("notes.pdf"), b"not a PDF").unwrap();
+    for (file, pdf) in [("gone.png", false), ("notes.png", false), ("gone.pdf", true), ("notes.pdf", true)] {
+        let mut h = harness(dir.join(file).to_string_lossy().into_owned());
+        if pdf {
+            attach_pdf(&mut h, &[0]);
+        } else {
+            attach_image(&mut h, &[0]);
+        }
+        let dialog = if pdf { "attach.pdf" } else { "attach.image" };
+        assert_eq!(running(&h), None, "{file}: no prompt is left waiting: {}", prompt(&h));
+        assert_eq!(h.state().ui.dialog.as_deref(), Some(dialog), "{file}: the dialog stays open");
+        assert!(images(&h).is_empty(), "{file}");
+        h.key_press(egui::Key::Escape);
+        h.run_steps(2);
+        assert_eq!(h.state().ui.dialog, None, "{file}");
+    }
+}
+
+/// A relative path in the Attach Image dialog is found as IMAGEATTACH finds it, from the drawing's
+/// folder: the preview shows the picture the command attaches.
+#[test]
+fn the_image_preview_finds_a_relative_path_from_the_drawings_folder() {
+    let dir = std::env::temp_dir().join(format!("dc-attach-relative-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    image::RgbImage::from_pixel(8, 4, image::Rgb([20, 120, 40])).save(dir.join("beside.png")).unwrap();
+    let mut h = harness("beside.png".into());
+    let host = dir.join("host.dxf").to_string_lossy().into_owned();
+    h.state_mut().session.open_drawing(draftcraft_engine::doc::Drawing::new_metric(), "host", Some(host));
+    h.run_steps(3);
+    h.state_mut().start("imageattach");
+    h.run_steps(3);
+    h.get_by_label("Browse…").click();
+    h.run_steps(3);
+    assert!(h.query_by_label("File not found.").is_none(), "the preview finds the file beside the drawing");
+    assert!(h.query_by_label("Preview").is_some());
+    h.get_by_label("OK").click();
+    h.run_steps(3);
+    assert_eq!(images(&h).len(), 1, "{:?}", h.state().session.log);
+}
+
 #[test]
 fn a_pdf_page_is_chosen_by_clicking_its_thumbnail() {
     let dir = std::env::temp_dir().join(format!("dc-attach-pdf-{}", std::process::id()));

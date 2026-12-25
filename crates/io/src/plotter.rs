@@ -86,8 +86,10 @@ fn png(d: &Drawing, space: &Space, opts: &Value) -> Result<Vec<u8>> {
     // `scale` option or 1:1, as PDF plots it.
     let fit = matches!(space, Space::Model) || o.fit == Some(true);
     let window = o.window.filter(|w| !w.is_empty());
-    // A layout over a saved window is placed like model space, the window on the printable area.
-    let placed = fit || window.is_some();
+    // A layout over a window, the display or its extents is placed like model space, the box on
+    // the printable area.
+    let boxed = window.is_some() || o.extents;
+    let placed = fit || boxed;
     let est = if fit {
         fit_scale(&window.unwrap_or_else(|| d.extents(space)), &sheet, &o)
     } else {
@@ -104,12 +106,15 @@ fn png(d: &Drawing, space: &Space, opts: &Value) -> Result<Vec<u8>> {
     // Plot style ends, joins and fill patterns at the plot scale, as PDF draws them (a layout's
     // are already drawn).
     draftcraft_render::pen::apply(&mut list, s * sheet.unit_mm);
-    let (from, to) = if placed {
-        // A window is placed like model space, whatever the space (as in PDF).
-        pdf::placement(if window.is_some() { &Space::Model } else { space }, &b, fit, &sheet, &o)
+    // A placed plot is laid out on the image, whose lower-left corner is the sheet's (as in PDF).
+    let local = sheet.at_origin();
+    let (from, to) = if boxed || matches!(space, Space::Model) {
+        // A window or the extents is placed like model space, whatever the space (as in PDF).
+        pdf::placement(&Space::Model, &b, fit, &local, &o)
     } else {
-        // 1:1 layout: place so the sheet origin appears at the image origin.
-        (Vec2::ZERO, Vec2::ZERO - sheet.origin)
+        // A Layout plot area: the sheet fitted, or at its scale from the printable corner (at
+        // 1:1 the sheet origin appears at the image origin), moved by the plot offset, as in PDF.
+        paper::place_sheet(&sheet, fit.then_some(&b), o.offset.unwrap_or([0.0; 2]))
     };
     // The world point at the image centre, mapped through the same paper origin as PDF.
     let center = from + (half - to) / s;
@@ -118,8 +123,10 @@ fn png(d: &Drawing, space: &Space, opts: &Value) -> Result<Vec<u8>> {
     let ro = raster::RasterOptions { background: Rgb(255, 255, 255), hairline: 1.0, px_per_mm, antialias: true };
     let mut pm = raster::render(&list, &view, &ro).ok_or_else(|| IoError::Format("render failed".into()))?;
     if placed {
-        // PDF clips a placed plot to the printable area: blank the rest of the sheet.
-        raster::blank_outside_printable(&mut pm, &sheet.printable, k);
+        // PDF clips a placed plot to the printable area, and a window plot to the window
+        // (storytold/cadcraft#3969, storytold/cadcraft@f64846dd): blank the rest of the sheet.
+        let area = paper::plot_area(&local.printable, window.as_ref().map(|w| (w, from, s, to)));
+        raster::blank_outside_printable(&mut pm, &area, k);
     }
     pm.encode_png().map_err(|_| IoError::Format("render failed".into()))
 }
@@ -325,6 +332,153 @@ mod tests {
         let png = plot(&d, &Space::Paper("L1".into()), &serde_json::from_str(LAYOUT_PNG).unwrap()).unwrap();
         // The line 3 units left of the window lands about 1.7 mm from the sheet edge, in the margin.
         assert!(!inked(&png, 0.0, 9.0, 105.0), "the margin stays blank");
+    }
+
+    /// A model-space window plot shows only what lies inside the window, even where the window's
+    /// shape leaves paper to spare beside it. The window (0,0)-(60,100) fitted on A4 landscape
+    /// with 10 mm margins is 190 mm tall and 114 mm wide, from x = 91.5 to 205.5 mm; a line 10
+    /// units left of it would land at x = 72.5 mm, inside the printable area.
+    /// Ported from storytold/cadcraft#3969 (storytold/cadcraft@f64846dd).
+    #[test]
+    fn png_clips_a_model_window_plot_to_the_window() {
+        let mut d = Drawing::new_metric();
+        let mut line = |a: (f64, f64), b: (f64, f64)| {
+            d.add(&Space::Model, Common::default(), EntityKind::Line(Line { a: Vec3::new(a.0, a.1, 0.0), b: Vec3::new(b.0, b.1, 0.0) })).unwrap();
+        };
+        line((0.0, 50.0), (60.0, 50.0));
+        line((-10.0, 0.0), (-10.0, 100.0));
+        let o = json!({"output": "png", "resolution": 100, "width": 210, "height": 297, "landscape": true, "margins": [10, 10, 10, 10],
+            "window": [[0, 0], [60, 100]]});
+        let png = plot(&d, &Space::Model, &o).unwrap();
+        assert!(inked(&png, 100.0, 200.0, 105.0), "the line inside the window is drawn");
+        assert!(!inked(&png, 69.0, 76.0, 105.0), "the line outside the window is clipped away");
+    }
+
+    /// At a fixed scale, with fit to paper off, a window plot also shows only the window: the
+    /// window (0,0)-(100,20) at 1:1 is 100 x 20 mm in the middle of the sheet (98.5 to 198.5 mm
+    /// across), with printable paper on every side of it. Ported from storytold/cadcraft@5dbb5a3b.
+    #[test]
+    fn png_clips_a_window_plot_at_a_fixed_scale_to_the_window() {
+        let mut d = Drawing::new_metric();
+        // One line through the window and beyond it on both sides, one 30 units above it.
+        for y in [10.0, 40.0] {
+            d.add(&Space::Model, Common::default(), EntityKind::Line(Line { a: Vec3::new(-100.0, y, 0.0), b: Vec3::new(200.0, y, 0.0) })).unwrap();
+        }
+        let o = json!({"output": "png", "resolution": 100, "width": 210, "height": 297, "landscape": true, "margins": [5, 5, 5, 5],
+            "window": [[0, 0], [100, 20]], "fit": false, "scale": 1.0});
+        let png = plot(&d, &Space::Model, &o).unwrap();
+        assert!(inked(&png, 120.0, 180.0, 105.0), "the line across the window is drawn");
+        assert!(!inked(&png, 20.0, 90.0, 105.0), "its part left of the window is clipped away");
+        assert!(!inked(&png, 205.0, 280.0, 105.0), "its part right of the window is clipped away");
+        assert!(!inked(&png, 120.0, 180.0, 135.0), "the line above the window is clipped away");
+    }
+
+    /// A layout plotting a window in paper units, at 1:1: centred, the window's line crosses
+    /// the sheet's centre; not centred, its corner goes to the printable corner moved by the
+    /// plot offset (10 mm margin + 20 mm = 30 mm from the left edge).
+    #[test]
+    fn a_layout_window_is_centred_or_placed_at_the_plot_offset() {
+        let mut d = layout_drawing(false);
+        let sp = Space::Paper("L1".into());
+        let centred = plot(&d, &sp, &serde_json::from_str(LAYOUT_PNG).unwrap()).unwrap();
+        assert!(inked(&centred, 140.0, 160.0, 105.0) && !inked(&centred, 20.0, 90.0, 105.0), "centred on the sheet");
+        let page = &mut d.layouts.iter_mut().find(|l| l.name == "L1").unwrap().page;
+        page.center = false;
+        page.plot_offset_mm = [20.0, 0.0];
+        let offset = plot(&d, &sp, &serde_json::from_str(LAYOUT_PNG).unwrap()).unwrap();
+        // The window's y = 30 line is 30 mm above the printable corner (10 mm): y = 40 mm.
+        assert!(inked(&offset, 35.0, 125.0, 40.0), "from 30 to 130 mm across");
+        assert!(!inked(&offset, 135.0, 280.0, 40.0), "nothing right of the window");
+        assert!(!inked(&offset, 140.0, 160.0, 105.0), "nothing at the centre");
+        // The PDF places it the same way.
+        let o = pdf::with_saved_setup(&d, &sp, &PdfOptions::from_json(&json!({})));
+        assert_eq!((o.center, o.offset), (Some(false), Some([20.0, 0.0])));
+    }
+
+    /// A layout plotting its extents, centred: the box around what it holds goes to the centre
+    /// of the printable area, as a window would; a Layout plot area keeps the sheet where it is.
+    #[test]
+    fn a_layout_plots_its_extents_centred_and_its_sheet_where_it_is() {
+        let mut d = layout_drawing(false);
+        let sp = Space::Paper("L1".into());
+        d.layouts.iter_mut().find(|l| l.name == "L1").unwrap().page.plot_area = "extents".into();
+        let o = pdf::with_saved_setup(&d, &sp, &PdfOptions::from_json(&json!({})));
+        assert!(o.extents && o.window.is_none() && o.center == Some(true));
+        let png = plot(&d, &sp, &serde_json::from_str(LAYOUT_PNG).unwrap()).unwrap();
+        // The extents (-3,0)-(100,60) centred: the y = 30 line is at y = 105 mm, around x = 150.
+        assert!(inked(&png, 140.0, 160.0, 105.0), "the extents are centred");
+        // The plot's own area beats the saved one.
+        let sheet = plot(&d, &sp, &json!({"output": "png", "resolution": 100, "plotArea": "layout", "fit": false})).unwrap();
+        assert!(inked(&sheet, 10.0, 90.0, 30.0), "the sheet plotted where it is: the line from 0 to 100 mm at y = 30");
+        assert!(!inked(&sheet, 140.0, 160.0, 105.0), "nothing at the centre");
+    }
+
+    /// A Layout plot area honours the plot scale: at 1:2 the sheet plots at half its size from
+    /// the printable corner (10 mm in), so the line from 0 to 100 mm at y = 30 runs from 5 to
+    /// 55 mm at y = 20. At 1:1 it stays where it is. The PDF maps it the same way.
+    #[test]
+    fn a_layout_plot_area_plots_at_its_scale_from_the_printable_corner() {
+        let mut d = layout_drawing(false);
+        d.layouts.iter_mut().find(|l| l.name == "L1").unwrap().page.plot_area = "layout".into();
+        let sp = Space::Paper("L1".into());
+        let opts = |scale: f64| json!({"output": "png", "resolution": 100, "plotArea": "layout", "fit": false, "scale": scale});
+        let half = plot(&d, &sp, &opts(0.5)).unwrap();
+        assert!(inked(&half, 10.0, 50.0, 20.0), "the line at half size");
+        assert!(!inked(&half, 60.0, 95.0, 20.0) && !inked(&half, 20.0, 90.0, 30.0), "nothing where the 1:1 line would be");
+        let full = plot(&d, &sp, &opts(1.0)).unwrap();
+        assert!(inked(&full, 10.0, 90.0, 30.0) && !inked(&full, 10.0, 50.0, 20.0), "1:1: the sheet where it is");
+    }
+
+    /// A Layout plot area is never centred, but the plot offset moves its sheet, as AutoCAD's X
+    /// and Y offsets do: the page setup's offset (20, 10) mm puts the line from 0 to 100 mm at
+    /// y = 30 from 20 to 120 mm at y = 40, and the plot's own offset beats it.
+    #[test]
+    fn the_plot_offset_moves_a_layout_plot_area() {
+        let mut d = layout_drawing(false);
+        let page = &mut d.layouts.iter_mut().find(|l| l.name == "L1").unwrap().page;
+        page.plot_area = "layout".into();
+        page.plot_offset_mm = [20.0, 10.0];
+        let sp = Space::Paper("L1".into());
+        let opts = json!({"output": "png", "resolution": 100, "fit": false, "scale": 1.0, "center": true});
+        let moved = plot(&d, &sp, &opts).unwrap();
+        assert!(inked(&moved, 25.0, 115.0, 40.0), "moved by the offset");
+        assert!(!inked(&moved, 2.0, 12.0, 40.0) && !inked(&moved, 25.0, 115.0, 30.0), "nothing where it was");
+        let given = json!({"output": "png", "resolution": 100, "plotArea": "layout", "fit": false, "scale": 1.0, "offset": [0, 0]});
+        let back = plot(&d, &sp, &given).unwrap();
+        assert!(inked(&back, 10.0, 90.0, 30.0) && !inked(&back, 25.0, 115.0, 40.0), "the plot's own offset: none");
+    }
+
+    /// A Display plot area read from a file (DXF and DWG, as AutoCAD saves it) keeps a stale
+    /// window, or zeros, in the plot window corners: it plots the layout's saved paper view, else
+    /// the sheet, never those corners.
+    #[test]
+    fn a_display_from_a_file_plots_the_saved_view_or_the_sheet_not_the_stored_corners() {
+        let sp = Space::Paper("L1".into());
+        for corners in [[0.0, 0.0, 100.0, 60.0], [0.0; 4]] {
+            let mut d = layout_drawing(false);
+            let page = &mut d.layouts.iter_mut().find(|l| l.name == "L1").unwrap().page;
+            page.plot_area = "display".into();
+            page.plot_window = corners;
+            let back = crate::read(crate::write_dxf(&d).as_bytes(), "display.dxf").unwrap();
+            assert_eq!(back.layouts.iter().find(|l| l.name == "L1").unwrap().page.plot_area, "display");
+            let o = pdf::with_saved_setup(&back, &sp, &PdfOptions::from_json(&json!({})));
+            assert!(o.window.is_none() && !o.extents, "{corners:?}: no display known, the sheet: {:?}", o.window);
+            let mut sheet = back.clone();
+            sheet.layouts.iter_mut().find(|l| l.name == "L1").unwrap().page.plot_area = "layout".into();
+            let want = plot(&sheet, &sp, &serde_json::from_str(LAYOUT_PNG).unwrap()).unwrap();
+            assert!(plot(&back, &sp, &serde_json::from_str(LAYOUT_PNG).unwrap()).unwrap() == want, "{corners:?}: plotted as the sheet");
+        }
+        // With a saved paper view, that view is the display (the sheet's proportions).
+        let mut d = layout_drawing(false);
+        let l = d.layouts.iter_mut().find(|l| l.name == "L1").unwrap();
+        l.page.plot_area = "display".into();
+        l.view = Some((Vec2::new(50.0, 30.0), 60.0));
+        let o = pdf::with_saved_setup(&d, &sp, &PdfOptions::from_json(&json!({})));
+        let w = o.window.unwrap();
+        assert!(w.center().dist(Vec2::new(50.0, 30.0)) < 1e-9 && (w.height() - 60.0).abs() < 1e-9, "{w:?}");
+        // A display given with the plot (the session's view) beats the saved view.
+        let given = json!({"plotArea": "display", "window": [[0, 0], [10, 10]]});
+        assert_eq!(pdf::with_saved_setup(&d, &sp, &PdfOptions::from_json(&given)).window, Some(Bounds2::new(Vec2::ZERO, Vec2::new(10.0, 10.0))));
     }
 
     /// A layout with `window`/`scale` saved (any values, hostile ones included).
