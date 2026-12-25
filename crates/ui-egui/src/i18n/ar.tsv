@@ -2100,6 +2100,52 @@ menu	View	عرض
 	Spacing factor	معامل التباعد
 	Exactly	بالضبط
 	Paragraph Alignment	محاذاة الفقرة
+	Return Ribbon Panels to Ribbon	إرجاع لوحات الشريط إلى الشريط
+	Return panel to ribbon	إرجاع اللوحة إلى الشريط
+	The panel could not be torn off	تعذّر فصل اللوحة عن الشريط
+	Application Bar	شريط التطبيق
+	Center the plot area on the printable area	توسيط منطقة الطباعة على المنطقة القابلة للطباعة
+	A Layout plot area is not centered: the X and Y offsets move the sheet	لا تُوسَّط منطقة الطباعة «تخطيط»: إزاحتا X وY تحرّكان الورقة
+	Center the plot	توسيط الطباعة
+	Plot offset	إزاحة الطباعة
+	X offset (mm)	إزاحة X (مم)
+	Y offset (mm)	إزاحة Y (مم)
+	Block name:	اسم الكتلة:
+	Tag: {tag}	الوسم: {tag}
+	Values typed at the command line work too	القيم المكتوبة في سطر الأوامر تعمل أيضًا
+	Enter drawing file name	أدخل اسم ملف الرسم
+	Browse for a drawing to insert	استعراض رسم لإدراجه
+	Whole drawing: {file}	الرسم بأكمله: {file}
+	Type the drawing's path, then press Enter.	اكتب مسار الرسم، ثم اضغط Enter.
+# Dimension Style Manager: text placement and zero suppression. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Above	أعلى
+	Below	أسفل
+	Outside	خارج
+	Leading	الأصفار البادئة
+	Trailing	الأصفار اللاحقة
+	Zero feet	صفر قدم
+	Zero inches	صفر بوصة
+	Fraction height scale	مقياس ارتفاع الكسر
+# Dimension Style Manager and style dialogs: list choices and field labels. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Architectural (stacked)	معماري (مكدّس)
+	Fractional (stacked)	كسري (مكدّس)
+	Not stacked	غير مكدس
+	Diagonal	قطري
+	Arrowhead size	حجم رأس السهم
+	Arrows	الأسهم
+	Background	الخلفية
+	Best	الأنسب
+	Both	كلاهما
+	Cell margin	هامش الخلية
+	Header row	صف الرؤوس
+	Title row	صف العنوان
+	Height (0 = ask)	الارتفاع (0 = اسأل)
+	Landing gap	فجوة الخط الأفقي
+	Landing length	طول الخط الأفقي
+	Align bottom	محاذاة للأسفل
+	Align middle	محاذاة للوسط
+	Align top	محاذاة للأعلى
+	Architectural	معماري
 	Decimal	عشري
 	Column Type	نوع الأعمدة
 	Auto Height	ارتفاع تلقائي
@@ -2111,3 +2157,79 @@ menu	View	عرض
 	Fill Color	لون التعبئة
 	Use drawing background color	استخدام لون خلفية الرسم
 	Character code	رمز الحرف
+	Engineering	هندسي
+	Fractional	كسري
+	Scientific	علمي
+	Not shown: these units end in their own inch or foot mark.	لا تظهر: هذه الوحدات تنتهي بعلامة البوصة أو القدم الخاصة بها.
+	Search	بحث
+	Exit	خروج
+	Upper value (DIMTP)	القيمة العليا (DIMTP)
+	Lower value (DIMTM)	القيمة الدنيا (DIMTM)
+	Zero suppression (DIMZIN)	إخفاء الأصفار (DIMZIN)
+	Text style (DIMTXSTY)	نمط النص (DIMTXSTY)
+	Text vertical placement (DIMTAD)	الموضع الرأسي للنص (DIMTAD)
+	Justification (DIMTOLJ)	المحاذاة (DIMTOLJ)
+	Alt zero suppression (DIMALTZ)	إخفاء أصفار الوحدات البديلة (DIMALTZ)
+	No drawing units set (INSUNITS 0): presets do not convert lengths.	لا وحدات محددة للرسم (INSUNITS 0): الإعدادات الجاهزة لا تحوّل الأطوال.
+	Converts drawing {from} to {to} (DIMLFAC × {factor}).	يحوّل {from} الرسم إلى {to} (DIMLFAC × {factor}).
+	Windows	Windows
+	Steel part (NC1)	جزء فولاذي (NC1)
+# Dimension Style dialog, Options and Properties: units presets, show units, format rows and object snap options. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Units preset	إعداد وحدات جاهز
+	Architectural, from a millimeter drawing	معماري، من رسم بالمليمترات
+	Fractional inches	بوصات كسرية
+	Decimal inches	بوصات عشرية
+	Feet and decimal inches	أقدام وبوصات عشرية
+	Decimal feet	أقدام عشرية
+	Millimeters, no unit mark	مليمترات، بلا رمز وحدة
+	Feet and inch marks	علامتا القدم والبوصة
+	Show units	إظهار الوحدات
+	Adds the unit name or mark after the measurement (DIMPOST)	يضيف اسم الوحدة أو رمزها بعد القياس (DIMPOST)
+	Architectural and Engineering show feet and inch marks themselves	يعرض التنسيقان المعماري والهندسي علامتي القدم والبوصة بنفسيهما
+	The measurements read in {have}, not {named}.	القياسات بوحدة {have}، لا {named}.
+	Convert to {unit}	تحويل إلى {unit}
+	Angular dimensions	الأبعاد الزاوية
+	Decimal degrees	درجات عشرية
+	Degrees, minutes, seconds	درجات ودقائق وثوانٍ
+	Gradians	غراد
+	Radians	راديان
+	Units format (DIMAUNIT)	تنسيق الوحدات (DIMAUNIT)
+	Precision (DIMADEC)	الدقة (DIMADEC)
+	Zero suppression (DIMAZIN)	إخفاء الأصفار (DIMAZIN)
+	Precision (DIMALTD)	الدقة (DIMALTD)
+	Prefix/suffix (DIMAPOST)	البادئة/اللاحقة (DIMAPOST)
+	Text Style: fonts and new styles	نمط النص: الخطوط والأنماط الجديدة
+	This text style has a fixed height of {height}, used instead of the text height above.	لنمط النص هذا ارتفاع ثابت قدره {height}، يُستخدم بدلًا من ارتفاع النص أعلاه.
+	At extension line 1	عند خط الإسناد 1
+	At extension line 2	عند خط الإسناد 2
+	Over extension line 1	فوق خط الإسناد 1
+	Over extension line 2	فوق خط الإسناد 2
+	Text horizontal position (DIMJUST)	الموضع الأفقي للنص (DIMJUST)
+	Always horizontal	أفقي دائمًا
+	Along the dimension line	على طول خط البعد
+	ISO (aligned inside, horizontal outside)	ISO (موازٍ في الداخل، أفقي في الخارج)
+	Text alignment (DIMTIH, DIMTOH)	محاذاة النص (DIMTIH, DIMTOH)
+	Move the dimension line with the text	نقل خط التأشير مع النص
+	Add a leader to the text	إضافة خط إشارة إلى النص
+	Move the text alone	نقل النص وحده
+	When text is moved (DIMTMOVE)	عند نقل النص (DIMTMOVE)
+	Draw the dimension line between the extension lines (DIMTOFL)	رسم خط التأشير بين خطي الإسناد (DIMTOFL)
+	Method	الطريقة
+	Symmetrical	متماثل
+	Deviation	انحراف
+	Upper and lower limits	الحدان الأعلى والأدنى
+	Basic	أساسي
+	Precision (DIMTDEC)	الدقة (DIMTDEC)
+	Value (DIMTP)	القيمة (DIMTP)
+	Tolerance zero suppression (DIMTZIN)	إخفاء أصفار التفاوت (DIMTZIN)
+	Object snap options	خيارات التقاط الكائن
+	Snaps skip hatches	الالتقاط يتخطى التهشير
+	Snaps skip dimension extension lines	الالتقاط يتخطى خطوط الإسناد في الأبعاد
+	An extension line starts a small gap away from the point it measures, so a snap to its end lands beside the geometry.	يبدأ خط الإسناد على مسافة صغيرة من النقطة التي يقيسها، لذا يقع الالتقاط عند طرفه بجانب الشكل الهندسي.
+	Horizontal stack	تكديس أفقي
+	Diagonal stack	تكديس قطري
+	Primary Units	الوحدات الأساسية
+	Tolerances	التفاوتات
+	Unit format	تنسيق الوحدة
+	Fraction format	تنسيق الكسور
+	Tolerance method	طريقة التفاوت

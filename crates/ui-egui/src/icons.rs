@@ -12,6 +12,8 @@ use crate::theme::Tokens;
 pub enum Icon {
     New,
     Open,
+    /// Browse for a file: an open folder with three dots (the Blocks palette's Browse).
+    Browse,
     Save,
     SaveAs,
     Undo,
@@ -141,6 +143,11 @@ pub enum Icon {
     Close,
     Search,
     Menu,
+    /// A torn-off panel going back up into the ribbon.
+    ReturnPanel,
+    /// The application bar along the top of the window: the application button, the Quick
+    /// Access Toolbar and the search box.
+    AppBar,
     Constraint,
     Coincident,
     Parallel,
@@ -896,6 +903,15 @@ fn paint_file_view(pen: &Pen<'_>, icon: Icon, b: Color32, a: Color32, dim: bool)
         Open => {
             pen.poly(&[(3.0, 6.0), (9.0, 6.0), (11.0, 8.0), (20.0, 8.0), (20.0, 19.0), (3.0, 19.0)], true, b);
             pen.poly(&[(3.0, 19.0), (6.0, 11.0), (22.0, 11.0), (20.0, 19.0)], false, b);
+        }
+        Browse => {
+            // DraftCraft's own: a smaller open folder up and to the left, and three dots in the
+            // accent colour along the bottom, the ellipsis of a button that opens a file dialog.
+            pen.poly(&[(3.0, 3.0), (8.0, 3.0), (10.0, 5.0), (17.0, 5.0), (17.0, 14.0), (3.0, 14.0)], true, b);
+            pen.poly(&[(3.0, 14.0), (5.5, 8.0), (19.0, 8.0), (17.0, 14.0)], false, b);
+            for x in [8.0, 13.0, 18.0] {
+                pen.fill_c(x, 19.5, 1.7, a);
+            }
         }
         Save | SaveAs => {
             pen.poly(&[(4.0, 4.0), (17.0, 4.0), (20.0, 7.0), (20.0, 20.0), (4.0, 20.0)], true, b);
@@ -1734,6 +1750,20 @@ fn paint_navigation_controls(pen: &Pen<'_>, icon: Icon, b: Color32, a: Color32, 
             for y in [7.0, 12.0, 17.0] {
                 pen.l(4.0, y, 20.0, y);
             }
+        }
+        ReturnPanel => {
+            // The ribbon's strip along the top, and an arrow from a panel below up into it.
+            pen.fill_rect(3.0, 3.0, 18.0, 4.0, a);
+            pen.rect(6.0, 13.0, 12.0, 8.0, b);
+            pen.l(12.0, 16.0, 12.0, 9.5);
+            pen.arrow_tip(12.0, 8.0, 0.0, -1.0, b);
+        }
+        AppBar => {
+            // A window, its top bar marked: the application button, the toolbar and the search box.
+            pen.rect(2.5, 3.5, 19.0, 17.0, b);
+            pen.fill_rect(2.5, 3.5, 19.0, 5.0, a);
+            pen.fill_c(5.5, 6.0, 1.4, b);
+            pen.rect(13.0, 4.8, 7.0, 2.4, b);
         }
         _ => {}
     }

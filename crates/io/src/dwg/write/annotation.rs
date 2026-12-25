@@ -111,6 +111,7 @@ pub(super) fn entity(cx: &Cx<'_>, r: &Rec<'_>) -> Option<ObjectWriter> {
         "REGION" => super::solid::modeler(cx, r, 0x25)?,
         "3DSOLID" => super::solid::modeler(cx, r, 0x26)?,
         "BODY" => super::solid::modeler(cx, r, 0x27)?,
+        "ACAD_PROXY_ENTITY" => super::proxy::entity(cx, r)?,
         _ => return None,
     })
 }

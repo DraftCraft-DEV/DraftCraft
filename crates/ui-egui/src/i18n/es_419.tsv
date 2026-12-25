@@ -2296,3 +2296,115 @@
 	Fill Color	Color de relleno
 	Use drawing background color	Usar color de fondo del dibujo
 	Character code	Código de carácter
+	Return Ribbon Panels to Ribbon	Devolver los paneles a la cinta de opciones
+	Return panel to ribbon	Devolver el panel a la cinta de opciones
+	The panel could not be torn off	No se pudo desprender el panel
+	Application Bar	Barra de aplicación
+	Center the plot area on the printable area	Centrar el área de trazado en el área imprimible
+	A Layout plot area is not centered: the X and Y offsets move the sheet	El área de trazado Presentación no se centra: los desfases X e Y mueven la hoja
+	Block name:	Nombre del bloque:
+	Tag: {tag}	Etiqueta: {tag}
+	Values typed at the command line work too	Los valores escritos en la línea de comandos también funcionan
+	Enter drawing file name	Ingrese el nombre del archivo de dibujo
+	Browse for a drawing to insert	Buscar un dibujo para insertar
+	Whole drawing: {file}	Dibujo completo: {file}
+# Dimension Style Manager: text placement and zero suppression. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Above	Arriba
+	Below	Abajo
+	Outside	Fuera
+	Leading	Ceros iniciales
+	Trailing	Ceros finales
+	Zero feet	Cero pies
+	Zero inches	Cero pulgadas
+	Fraction height scale	Escala de altura de fracciones
+# Dimension Style Manager and style dialogs: list choices and field labels. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Architectural (stacked)	Arquitectónico (apilado)
+	Fractional (stacked)	Fraccionario (apilado)
+	Not stacked	Sin apilar
+	Diagonal	Diagonal
+	Arrowhead size	Tamaño de flecha
+	Arrows	Flechas
+	Background	Fondo
+	Best	Óptimo
+	Both	Ambos
+	Cell margin	Margen de celda
+	Header row	Fila de encabezado
+	Title row	Fila de título
+	Height (0 = ask)	Altura (0 = preguntar)
+	Landing gap	Separación del tramo horizontal
+	Landing length	Longitud del tramo horizontal
+	Align bottom	Alinear abajo
+	Align middle	Alinear al centro
+	Align top	Alinear arriba
+	Not shown: these units end in their own inch or foot mark.	No se muestra: estas unidades ya terminan en su propia marca de pulgada o pie.
+	Search	Buscar
+	Exit	Salir
+	Upper value (DIMTP)	Valor superior (DIMTP)
+	Lower value (DIMTM)	Valor inferior (DIMTM)
+	Zero suppression (DIMZIN)	Supresión de ceros (DIMZIN)
+	Text style (DIMTXSTY)	Estilo de texto (DIMTXSTY)
+	Text vertical placement (DIMTAD)	Posición vertical del texto (DIMTAD)
+	Justification (DIMTOLJ)	Justificación (DIMTOLJ)
+	Alt zero suppression (DIMALTZ)	Supresión de ceros de unidades alternativas (DIMALTZ)
+	No drawing units set (INSUNITS 0): presets do not convert lengths.	Sin unidades de dibujo (INSUNITS 0): los ajustes predefinidos no convierten las longitudes.
+	Converts drawing {from} to {to} (DIMLFAC × {factor}).	Convierte {from} del dibujo a {to} (DIMLFAC × {factor}).
+	Windows	Windows
+	Steel part (NC1)	Pieza de acero (NC1)
+# Dimension Style dialog, Options and Properties: units presets, show units, format rows and object snap options. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Units preset	Ajuste predefinido de unidades
+	Architectural, from a millimeter drawing	Arquitectónico, desde un dibujo en milímetros
+	Fractional inches	Pulgadas fraccionarias
+	Decimal inches	Pulgadas decimales
+	Feet and decimal inches	Pies y pulgadas decimales
+	Decimal feet	Pies decimales
+	Millimeters, no unit mark	Milímetros, sin símbolo de unidad
+	Feet and inch marks	Símbolos de pies y pulgadas
+	Show units	Mostrar unidades
+	Adds the unit name or mark after the measurement (DIMPOST)	Agrega el nombre o el símbolo de la unidad después de la medida (DIMPOST)
+	Architectural and Engineering show feet and inch marks themselves	Los formatos Arquitectónico e Ingeniería ya muestran los símbolos de pies y pulgadas
+	The measurements read in {have}, not {named}.	Las medidas están en {have}, no en {named}.
+	Convert to {unit}	Convertir a {unit}
+	Angular dimensions	Cotas angulares
+	Decimal degrees	Grados decimales
+	Degrees, minutes, seconds	Grados, minutos, segundos
+	Gradians	Gradianes
+	Units format (DIMAUNIT)	Formato de unidades (DIMAUNIT)
+	Precision (DIMADEC)	Precisión (DIMADEC)
+	Zero suppression (DIMAZIN)	Supresión de ceros (DIMAZIN)
+	Precision (DIMALTD)	Precisión (DIMALTD)
+	Prefix/suffix (DIMAPOST)	Prefijo/sufijo (DIMAPOST)
+	Text Style: fonts and new styles	Estilo de texto: fuentes y estilos nuevos
+	This text style has a fixed height of {height}, used instead of the text height above.	Este estilo de texto tiene una altura fija de {height}, que se usa en lugar de la altura de texto de arriba.
+	At extension line 1	En la línea de extensión 1
+	At extension line 2	En la línea de extensión 2
+	Over extension line 1	Sobre la línea de extensión 1
+	Over extension line 2	Sobre la línea de extensión 2
+	Text horizontal position (DIMJUST)	Posición horizontal del texto (DIMJUST)
+	Always horizontal	Siempre horizontal
+	Along the dimension line	A lo largo de la línea de cota
+	ISO (aligned inside, horizontal outside)	ISO (alineado adentro, horizontal afuera)
+	Text alignment (DIMTIH, DIMTOH)	Alineación del texto (DIMTIH, DIMTOH)
+	Move the dimension line with the text	Mover la línea de cota con el texto
+	Add a leader to the text	Agregar una directriz al texto
+	Move the text alone	Mover solo el texto
+	When text is moved (DIMTMOVE)	Al mover el texto (DIMTMOVE)
+	Draw the dimension line between the extension lines (DIMTOFL)	Dibujar la línea de cota entre las líneas de extensión (DIMTOFL)
+	Method	Método
+	Symmetrical	Simétrica
+	Deviation	Desviación
+	Upper and lower limits	Límites superior e inferior
+	Basic	Básica
+	Precision (DIMTDEC)	Precisión (DIMTDEC)
+	Value (DIMTP)	Valor (DIMTP)
+	Tolerance zero suppression (DIMTZIN)	Supresión de ceros de tolerancia (DIMTZIN)
+	Object snap options	Opciones de referencia a objetos
+	Snaps skip hatches	Las referencias omiten los sombreados
+	Snaps skip dimension extension lines	Las referencias omiten las líneas de extensión de las cotas
+	An extension line starts a small gap away from the point it measures, so a snap to its end lands beside the geometry.	Una línea de extensión empieza a una pequeña distancia del punto que mide, así que una referencia a su extremo queda al lado de la geometría.
+	Horizontal stack	Apilado horizontal
+	Diagonal stack	Apilado diagonal
+	Primary Units	Unidades principales
+	Tolerances	Tolerancias
+	Unit format	Formato de unidad
+	Fraction format	Formato de fracción
+	Tolerance method	Método de tolerancia

@@ -177,9 +177,27 @@ fn pagesetup_paper_table() {
     assert!(s.execute("pagesetup", &json!({"layout": "Layout1", "margins": [1, 2]})).is_err());
     assert!(s.execute("pagesetup", &json!({"layout": "Layout1", "width": 1e308, "height": 5})).is_err());
     assert!(s.execute("pagesetup", &json!({"paper": "A4"})).is_err(), "model tab needs a layout");
-    for area in ["extents", "display", "window", "limits"] {
-        let e = s.execute("pagesetup", &json!({"layout": "Layout1", "plotArea": area})).unwrap_err();
-        assert!(e.to_string().contains("not available yet"), "{area}: {e}");
+    // A layout plots its sheet, its extents, the display or a window (paper units); not limits.
+    let e = s.execute("pagesetup", &json!({"layout": "Layout1", "plotArea": "limits"})).unwrap_err();
+    assert!(e.to_string().contains("layout, extents, display or window"), "{e}");
+    let e = s.execute("pagesetup", &json!({"layout": "Layout1", "plotArea": "window"})).unwrap_err();
+    assert!(e.to_string().contains("needs `window`"), "a window needs its corners: {e}");
+    let r = s.execute("pagesetup", &json!({"layout": "Layout1", "plotArea": "extents"})).unwrap();
+    assert_eq!(r["page"]["plotArea"], "extents");
+    let r = s.execute("pagesetup", &json!({"layout": "Layout1", "plotArea": "display"})).unwrap();
+    assert_eq!(r["page"]["plotArea"], "display");
+    let w = r["page"]["plotWindow"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect::<Vec<_>>();
+    assert!(w[2] > w[0] && w[3] > w[1], "the display is kept as a rectangle: {w:?}");
+    // A window alone plots it.
+    let r = s.execute("pagesetup", &json!({"layout": "Layout1", "window": [[5, 6], [1, 2]]})).unwrap();
+    assert_eq!((r["page"]["plotArea"].as_str(), &r["page"]["plotWindow"]), (Some("window"), &json!([1.0, 2.0, 5.0, 6.0])));
+    for bad in [json!([[0, 0], [0, 5]]), json!([[0, 0]]), json!("x"), json!([[f64::NAN, 0], [1, 1]])] {
+        assert!(s.execute("pagesetup", &json!({"layout": "Layout1", "window": bad})).is_err(), "{bad}");
+    }
+    let r = s.execute("pagesetup", &json!({"layout": "Layout1", "center": false, "offset": [12.5, -3]})).unwrap();
+    assert_eq!((&r["page"]["center"], &r["page"]["plotOffsetMm"]), (&json!(false), &json!([12.5, -3.0])));
+    for bad in [json!([1]), json!([1e9, 0]), json!(["a", 0])] {
+        assert!(s.execute("pagesetup", &json!({"layout": "Layout1", "offset": bad})).is_err(), "{bad}");
     }
     let r = s.execute("pagesetup", &json!({"layout": "Layout1", "plotArea": "Layout"})).unwrap();
     assert_eq!(r["page"]["plotArea"], "layout");
@@ -228,7 +246,32 @@ fn plot_goes_through_the_hook() {
     assert!(s.execute("plot", &json!({"layout": "Model", "output": "svg", "center": false, "offset": [0, 0]})).is_err());
     assert!(opts(s.execute("plot", &json!({"layout": "Model", "plotArea": "limits"})).unwrap()).contains(r#""window":[[0.0,0.0],"#));
     assert!(s.execute("plot", &json!({"layout": "Model", "plotArea": "window"})).is_err(), "window needs corners");
-    assert!(s.execute("plot", &json!({"layout": "Layout1", "plotArea": "display"})).is_err(), "layouts plot their sheet");
+    // A layout plots a window in paper units, its extents or the display; one sheet at a time.
+    let text = opts(s.execute("plot", &json!({"layout": "Layout1", "plotArea": "window", "window": [[1, 2], [5, 6]]})).unwrap());
+    assert!(text.contains(r#""plotArea":"window""#) && text.contains(r#""window":[[1.0,2.0],[5.0,6.0]]"#), "{text}");
+    let display = opts(s.execute("plot", &json!({"layout": "Layout1", "plotArea": "display"})).unwrap());
+    assert!(display.contains(r#""window":"#), "{display}");
+    // A page setup's Display plots what the layout shows now, never the corners it keeps (a file
+    // from AutoCAD has a stale window or zeros there).
+    for stale in [[1000.0, 1000.0, 1001.0, 1001.0], [0.0; 4]] {
+        let page = &mut s.doc_mut().unwrap().layouts.iter_mut().find(|l| l.name == "Layout1").unwrap().page;
+        page.plot_area = "display".into();
+        page.plot_window = stale;
+        let text = opts(s.execute("plot", &json!({"layout": "Layout1"})).unwrap());
+        let shown = |t: &str| t.split(r#""window":"#).nth(1).map(|w| w.split(']').take(2).collect::<Vec<_>>().join("]"));
+        assert!(text.contains(r#""plotArea":"display""#) && shown(&text) == shown(&display), "{stale:?}: {text}");
+        let plain = opts(s.execute("plot", &json!({"layout": "Layout1", "fit": false})).unwrap());
+        assert!(!plain.contains(r#""window":"#), "an explicit plain plot stays the sheet: {plain}");
+    }
+    let text = opts(s.execute("plot", &json!({"layout": "Layout1", "plotArea": "extents", "center": false, "offset": [3, 4]})).unwrap());
+    assert!(text.contains(r#""plotArea":"extents""#) && text.contains(r#""offset":[3,4]"#), "{text}");
+    // A Layout plot area takes the offset too (it moves the sheet), and a bad one is refused.
+    let text = opts(s.execute("plot", &json!({"layout": "Layout1", "plotArea": "layout", "scale": 1, "offset": [5, 6]})).unwrap());
+    assert!(text.contains(r#""plotArea":"layout""#) && text.contains(r#""offset":[5,6]"#), "{text}");
+    assert!(s.execute("plot", &json!({"layout": "Layout1", "plotArea": "layout", "offset": [1e9, 0]})).is_err());
+    assert!(s.execute("plot", &json!({"layout": "Layout1", "plotArea": "limits"})).is_err(), "a layout has no limits to plot");
+    assert!(s.execute("plot", &json!({"layout": "Layout1", "plotArea": "window"})).is_err(), "window needs corners");
+    assert!(s.execute("plot", &json!({"layouts": "all", "plotArea": "extents", "layout": "Layout1"})).is_err(), "one sheet at a time");
     assert!(s.execute("plot", &json!({"layout": "Model", "scale": -1})).is_err());
     #[cfg(not(target_arch = "wasm32"))]
     {
@@ -306,4 +349,28 @@ fn plot_help_names_the_device_and_the_built_in_devices() {
         assert!(super::super::plotters::find_device(name).is_some(), "{name} is not a device");
         assert!(help.contains(name), "plot help lacks {name}");
     }
+}
+
+/// PLOTWINDOW on a layout picks in paper space, as a layout plots its window: working inside a
+/// viewport, the pick leaves it and goes back in when the pick ends (or is cancelled).
+#[test]
+fn plotwindow_picks_a_layout_window_in_paper_space() {
+    let mut s = session_with_model();
+    s.execute("layout.new", &json!({"name": "L"})).unwrap();
+    s.execute("layout.set", &json!({"name": "L"})).unwrap();
+    let (_, vp) = viewports(&s, "L").into_iter().find(|(_, v)| v.id != 1).unwrap();
+    s.execute("mspace", &json!({"at": [vp.center.x, vp.center.y]})).unwrap();
+    assert_eq!(s.space(), Space::Model);
+    s.cmdline("plotwindow").unwrap();
+    assert_eq!(s.space(), Space::Paper("L".into()), "the corners are picked in paper space");
+    s.cmdline("1,2").unwrap();
+    s.cmdline("5,6").unwrap();
+    assert!(s.running.is_none());
+    assert_eq!(s.space(), Space::Model, "back in the viewport");
+    let w = s.plot_window.unwrap();
+    assert_eq!((w.min.x, w.min.y, w.max.x, w.max.y), (1.0, 2.0, 5.0, 6.0));
+    // Cancelled, the pick also goes back into the viewport.
+    s.cmdline("plotwindow").unwrap();
+    s.input(crate::Input::Cancel).ok();
+    assert_eq!(s.space(), Space::Model);
 }

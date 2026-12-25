@@ -794,13 +794,22 @@ pub struct PageSetup {
     pub landscape: bool,
     /// "layout" | "extents" | "display" | "window" | "limits".
     pub plot_area: String,
-    /// Plot window corners `[x1, y1, x2, y2]` (DXF plot layout groups 48, 49, 140, 141); used when `plot_area` is "window".
+    /// Plot window corners `[x1, y1, x2, y2]` (DXF plot layout groups 48, 49, 140, 141), in the
+    /// layout's paper units; used when `plot_area` is "window", and for "display" the rectangle
+    /// shown when the page setup was made (written to the file only: a Display plot plots what
+    /// the layout shows when it is plotted, as AutoCAD does).
     pub plot_window: [f64; 4],
     pub scale_to_fit: bool,
     /// Paper units per drawing unit.
     pub scale: f64,
     pub plot_style_table: String,
+    /// Centre the plot on the printable area ("Center the plot"; DXF plot layout flag 4). Applies
+    /// to every plot area but "layout", which AutoCAD never centres: it prints the sheet where it
+    /// is, moved by the plot offset.
     pub center: bool,
+    /// Plot offset `[x, y]` in millimetres from the printable area's lower-left corner, used
+    /// when the plot is not centred, and always for a "layout" plot area (DXF groups 46 and 47).
+    pub plot_offset_mm: [f64; 2],
     pub lineweights: bool,
     /// Draw the layout on screen (and in its PNG/SVG exports) with its plot style table
     /// applied ("Display plot styles"; DXF plot layout flag 2).
@@ -832,6 +841,7 @@ impl Default for PageSetup {
             scale: 1.0,
             plot_style_table: String::new(),
             center: false,
+            plot_offset_mm: [0.0; 2],
             lineweights: true,
             show_plot_styles: false,
             plot_transparency: false,

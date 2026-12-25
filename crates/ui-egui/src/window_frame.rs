@@ -46,7 +46,10 @@ pub fn draws_own_frame_here() -> bool {
 pub fn sync_os_title(app: &CadApp, ctx: &egui::Context) {
     let title = crate::chrome::window_title(app);
     let id = egui::Id::unique("draftcraft_os_window_title");
-    if ctx.data(|d| d.get_temp::<String>(id)).as_deref() != Some(title.as_str()) {
+    // Right after launch the window system may not have shown the window yet and drop a title
+    // sent then: send it again with each frame of the first two seconds.
+    let starting = ctx.input(|i| i.time) < 2.0;
+    if starting || ctx.data(|d| d.get_temp::<String>(id)).as_deref() != Some(title.as_str()) {
         ctx.send_viewport_cmd(ViewportCommand::Title(title.clone()));
         ctx.data_mut(|d| d.insert_temp(id, title));
     }
@@ -71,20 +74,26 @@ pub fn title_bar(app: &mut CadApp, ui: &mut egui::Ui) {
         // First, so the controls drawn over it keep their own clicks.
         let title = crate::chrome::window_title(app);
         craft_window::title_bar::empty_area(ui, free).on_hover_text(title.clone());
+        // The room the menus leave for the title.
+        let mut room = (free.left() + 12.0, free.right() - 12.0);
         if crate::workspaces::shows_menu_bar(app) {
             let menus = Rect::from_min_max(pos2(r.left() + MENU_INSET, r.top()), pos2(free.right(), r.bottom()));
             ui.scope_builder(egui::UiBuilder::new().max_rect(menus).layout(egui::Layout::left_to_right(egui::Align::Center)), |ui| {
                 ui.set_clip_rect(menus);
                 clicked = crate::menus::menu_titles(app, ui);
             });
+            if let Some(titles) = crate::menus::titles_rect(ui.ctx()) {
+                // Right to left the titles stand at the right: the room is left of them.
+                room = if ui.style().right_to_left { (room.0, titles.left() - 12.0) } else { (titles.right() + 12.0, room.1) };
+            }
         }
         if !crate::workspaces::shows_app_bar(app) {
-            // Command Line hides the application bar, which shows the title and the workspace
-            // list: the title bar keeps the title, centred; the status bar's Workspace button is the way back.
+            // Without the application bar (Command Line, or hidden by the user) the title bar
+            // shows the title, centred, clear of the menus; in Command Line the status bar's
+            // Workspace button is the way back.
             let galley = ui.painter().layout_no_wrap(title, crate::theme::body(), t.text_dim);
-            let at = pos2(r.center().x - galley.size().x / 2.0, r.center().y - galley.size().y / 2.0);
-            if galley.size().x < free.width() - 24.0 {
-                ui.painter().galley(at, galley, t.text_dim);
+            if let Some(x) = crate::ribbon::centred_title_x(r.center().x, room, galley.size().x) {
+                ui.painter().galley(pos2(x, r.center().y - galley.size().y / 2.0), galley, t.text_dim);
             }
         }
         caption_buttons(ui, buttons);

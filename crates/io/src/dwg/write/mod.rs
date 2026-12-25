@@ -18,6 +18,7 @@ mod header;
 mod mleader;
 mod objects;
 mod preview;
+mod proxy;
 mod rec;
 mod solid;
 mod table;

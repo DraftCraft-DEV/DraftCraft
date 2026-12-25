@@ -173,3 +173,85 @@ fn exploded_json_insert_is_one_undo_step() {
         assert_eq!(lines(&s), vec![(0.0, 0.0, 10.0, 0.0)], "{params}");
     }
 }
+
+fn picker(s: &Session) -> Option<draftcraft_engine::Picker> {
+    s.current_prompt().and_then(|p| p.picker)
+}
+
+#[test]
+fn tilde_at_the_block_name_prompt_asks_for_a_drawing_file() {
+    hooks();
+    let dir = TempDir::new("insert-tilde");
+    let bolt = dir.file("bolt.dxf", "10,10");
+    // A file the dialog chose may have no extension and no folder of its own: it is a file.
+    let plain = dir.file("washer", "0,0");
+    let mut s = Session::new();
+
+    // Typed by a person: the file dialog (FILEDIA does not matter for `~`).
+    s.execute("setvar", &json!({ "name": "FILEDIA", "value": 0 })).unwrap();
+    s.cmdline("-INSERT").unwrap();
+    s.cmdline("~").unwrap();
+    assert_eq!(s.prompt_text(), "INSERT Enter drawing file name:");
+    assert_eq!(picker(&s), Some(draftcraft_engine::Picker::DrawingFile), "the file dialog");
+    // The path the dialog gives goes on as INSERT's file form.
+    s.input(draftcraft_engine::Input::Text(bolt.clone())).unwrap();
+    s.script("100,100 1 1 0\n").unwrap();
+    assert!(s.running.is_none(), "INSERT finished: {}", s.prompt_text());
+    assert_eq!(inserts(&s), vec![("bolt".into(), 100.0, 100.0)]);
+    assert!(s.doc().unwrap().block("NUT").is_some(), "the file's blocks come along");
+
+    // The dialog closed without a file: the block name is asked for again.
+    s.cmdline("-INSERT ~").unwrap();
+    s.input(draftcraft_engine::Input::Enter).unwrap();
+    assert!(s.prompt_text().contains("block name"), "{}", s.prompt_text());
+    assert_eq!(picker(&s), None);
+    // `~` again, then the file named again: its block exists, so INSERT asks before redefining.
+    s.cmdline("~").unwrap();
+    s.input(draftcraft_engine::Input::Text(bolt.clone())).unwrap();
+    assert!(s.prompt_text().contains("Redefine"), "{}", s.prompt_text());
+    s.cancel();
+
+    // A path without an extension is still a file, its block named after it.
+    s.cmdline("-INSERT ~").unwrap();
+    s.input(draftcraft_engine::Input::Text(plain)).unwrap();
+    s.script("5,5 1 1 0\n").unwrap();
+    assert!(s.running.is_none(), "INSERT finished: {}", s.prompt_text());
+    assert!(inserts(&s).iter().any(|i| i.0 == "washer"));
+
+    // A point or a stray `~` at the file prompt is no file: the block name is asked again.
+    s.cmdline("-INSERT ~").unwrap();
+    s.input(draftcraft_engine::Input::Point(draftcraft_engine::geom::Vec2::new(1.0, 1.0))).unwrap();
+    assert!(s.prompt_text().contains("block name"), "{}", s.prompt_text());
+    s.cancel();
+
+    // A file that can't be read is reported, and nothing is inserted.
+    let n = inserts(&s).len();
+    s.cmdline("-INSERT ~").unwrap();
+    s.input(draftcraft_engine::Input::Text("/no/such/part.dxf".into())).unwrap();
+    assert!(s.log.iter().any(|m| m.contains("/no/such/part.dxf")), "{:?}", s.log.last());
+    assert!(s.prompt_text().contains("block name"), "{}", s.prompt_text());
+    assert_eq!(inserts(&s).len(), n);
+    s.cancel();
+}
+
+#[test]
+fn a_script_or_lisp_tilde_asks_for_the_file_at_the_command_line() {
+    hooks();
+    let dir = TempDir::new("insert-tilde-script");
+    let bolt = dir.file("bolt.dxf", "10,10");
+    let mut s = Session::new();
+    // A script cannot answer a dialog: the file name is typed.
+    s.script("-INSERT ~\n").unwrap();
+    assert_eq!(s.prompt_text(), "INSERT Enter drawing file name:");
+    assert_eq!(picker(&s), None, "no file dialog for a script");
+    s.cancel();
+    s.script(&format!("-INSERT ~\n{bolt}\n20,20 1 1 0\n")).unwrap();
+    assert!(s.running.is_none(), "INSERT finished: {}", s.prompt_text());
+    assert_eq!(inserts(&s), vec![("bolt".into(), 20.0, 20.0)]);
+    // Nor a LISP routine.
+    let r = s.execute("lisp", &json!({ "code": "(command \"-INSERT\" \"~\")" })).unwrap();
+    assert!(r.get("error").is_none(), "{r}");
+    assert_eq!(s.prompt_text(), "INSERT Enter drawing file name:");
+    assert_eq!(picker(&s), None, "no file dialog for a LISP routine");
+    s.cancel();
+}
