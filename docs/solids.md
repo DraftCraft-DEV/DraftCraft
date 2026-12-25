@@ -238,6 +238,8 @@ The three checks from the advisory's section 5:
    - at survey coordinates, within 1e-3.
 
    Each body is held near its own origin with a placement, as the advisory expected.
+
+   The kernel has no unit and gets the drawing's own numbers: nothing is converted while modelling, only on the way in and out of a file. `crates/solid/tests/units.rs` makes seven parts in seven units, made in the unit, brought in from millimetres, and written in millimetres and read back. From microns to metres, inches and feet included, the volume is off by at most 2e-11 of itself. A part of ordinary size drawn in **kilometres** is refused or wrong, because the kernel's fixed tolerance (1e-5 units) is then 10 mm. The sizes of the units are in one table, `draftcraft_doc::dimunits::insunits_mm`, used by STEP, ACIS, NC1, PDF underlays, geographic locations, INSERT and external references (dimensions have their own list of five units).
 2. **Panics in the browser.** solidcore runs every call inside its session, which turns a panic into an error with `catch_unwind`. On `wasm32-unknown-unknown` a panic aborts, so that guard (and DraftCraft's own `guard.rs`) does nothing there. A kernel panic in the browser ends the app, where on desktop it would become an error. **So the web build keeps `solids` off** (open question 1). The kernel builds for wasm: see the wasm row above.
 3. **Determinism.** `crates/solid/src/tests.rs::determinism` repeats the same operations and gets byte-identical bodies. Undo and the tests compare drawings, so this matters. `Body::encode` writes the form a decoded body writes, so a solid opened and saved again keeps its bytes (`native_round_trip_is_exact`).
 

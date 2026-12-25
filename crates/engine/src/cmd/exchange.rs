@@ -40,7 +40,7 @@ pub fn specs() -> Vec<CommandSpec> {
         CommandSpec::new("import", "Import...", run_import)
             .menu(&["File", "Import..."])
             .alias(&["imp"])
-            .params("{path | data: base64, name?: \"x.dwg\"} (DXF or DWG; DSTV NC files, .nc1, a steel plate or profile in millimetres brought to the drawing's units; with 3D solids also STEP, .step or .stp, and ACIS, .sat or .sab, whose solids come in at the drawing's units), at?: [x,y] (default 0,0), scale?: (default 1) → {imported, handles, layers, styles, blocks, notes}"),
+            .params("{path | data: base64, name?: \"x.dwg\"} (DXF or DWG, brought from the file's units to the drawing's; DSTV NC files, .nc1, a steel plate or profile in millimetres brought to the drawing's units; with 3D solids also STEP, .step or .stp, and ACIS, .sat or .sab, whose solids come in at the drawing's units), at?: [x,y] (default 0,0), scale?: (default 1) → {imported, handles, layers, styles, blocks, notes}"),
         CommandSpec::new("export", "Export...", run_export)
             .menu(&["File", "Export..."])
             .alias(&["exp"])
@@ -194,12 +194,17 @@ fn run_import(s: &mut Session, p: &Value) -> Result<Value> {
     #[cfg_attr(not(feature = "solids"), allow(unused_mut))]
     let mut src = (hooks.read)(&bytes, &name).map_err(|e| bad("import", e))?;
     let file = std::path::Path::new(&name).file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+    #[cfg(feature = "solids")]
+    let solids_file = is_step_name(&name) || is_acis_name(&name) || (extension(&name).is_empty() && bytes.starts_with(b"ACIS BinaryFile"));
+    #[cfg(not(feature = "solids"))]
+    let solids_file = false;
+    // A drawing comes in at its true size too, heights and solids included.
+    let units = if solids_file || is_nc1_name(&name) { 1.0 } else { s.doc()?.insertion_factor(src.insertion_units()) };
     // A STEP file's solids are in millimetres: they come in at the drawing's units (and `scale`),
     // scaled in 3D (the import's own scale is a plan scale, which would flatten them).
     #[cfg(feature = "solids")]
-    let scale = if is_step_name(&name) || is_acis_name(&name) || (extension(&name).is_empty() && bytes.starts_with(b"ACIS BinaryFile")) {
-        let mm = |d: &Drawing| 25.4 / super::underlay::units_per_inch(d);
-        let k = scale * mm(&src) / mm(s.doc()?);
+    let scale = if solids_file {
+        let k = scale * src.mm_per_unit() / s.doc()?.mm_per_unit();
         solids_scaled(&mut src, k);
         1.0
     } else {
@@ -208,8 +213,7 @@ fn run_import(s: &mut Session, p: &Value) -> Result<Value> {
     // A DSTV NC file's part is in millimetres too: its solid scaled in 3D, or its faces drawn
     // flat scaled in plan, to the drawing's units.
     let scale = if is_nc1_name(&name) {
-        let mm = |d: &Drawing| 25.4 / super::underlay::units_per_inch(d);
-        let k = scale * mm(&src) / mm(s.doc()?);
+        let k = scale * src.mm_per_unit() / s.doc()?.mm_per_unit();
         #[cfg(feature = "solids")]
         if src.model.iter().any(|e| matches!(e.kind, EntityKind::Solid3d(_))) {
             solids_scaled(&mut src, k);
@@ -223,7 +227,7 @@ fn run_import(s: &mut Session, p: &Value) -> Result<Value> {
         scale
     };
     let notes = src.read_notes.clone();
-    let mut r = import_drawing(s, &src, at, scale, &file)?;
+    let mut r = import_drawing(s, &src, at, scale, units, &file)?;
     if !notes.is_empty()
         && let Some(o) = r.as_object_mut()
     {
@@ -339,10 +343,24 @@ fn solids_scaled(d: &mut Drawing, k: f64) {
 }
 
 /// Copy `src`'s model space into the current space (scaled about the origin, then moved to
-/// `at`), with the layers, linetypes, styles and blocks it needs.
-fn import_drawing(s: &mut Session, src: &Drawing, at: Vec2, scale: f64, file: &str) -> Result<Value> {
-    let m = Mat3::scale(scale, scale).then(Mat3::translate(at));
-    let moved = at != Vec2::ZERO || scale != 1.0;
+/// `at`), with the layers, linetypes, styles and blocks it needs. `scale` is a plan scale;
+/// `units`, from the file's units to the drawing's, scales the heights too.
+fn import_drawing(s: &mut Session, src: &Drawing, at: Vec2, scale: f64, units: f64, file: &str) -> Result<Value> {
+    let k = scale * units;
+    let m = Mat3::scale(k, k).then(Mat3::translate(at));
+    let moved = at != Vec2::ZERO || k != 1.0;
+    let to_units = |e: &mut Entity| {
+        if moved {
+            e.kind.transform(&m);
+        }
+        if units != 1.0 {
+            e.kind.scale_heights(0.0, units);
+            e.common.thickness *= units;
+        }
+    };
+    if units != 1.0 {
+        super::modify3d::stay_in_limits(src.model.iter().map(|e| &**e), to_units)?;
+    }
     let space = s.space();
     let d = s.doc_mut()?;
     let (layers, styles) = merge_tables(d, src);
@@ -361,9 +379,7 @@ fn import_drawing(s: &mut Session, src: &Drawing, at: Vec2, scale: f64, file: &s
     let mut handles = Vec::new();
     for e in src.model.iter() {
         let mut e = adopt(d, e, &renames);
-        if moved {
-            e.kind.transform(&m);
-        }
+        to_units(&mut e);
         d.ensure_layer(&e.common.layer);
         handles.push(e.handle);
         if let Some(st) = d.space_mut(&space) {
@@ -873,7 +889,7 @@ mod tests {
         let mut s = session();
         s.doc_mut().unwrap().blocks.insert("PART".into(), block("PART", 5.0));
         s.doc_mut().unwrap().blocks.insert("*U1".into(), block("*U1", 6.0));
-        let r = import_drawing(&mut s, &src, Vec2::new(100.0, 0.0), 2.0, "parts.dxf").unwrap();
+        let r = import_drawing(&mut s, &src, Vec2::new(100.0, 0.0), 2.0, 1.0, "parts.dxf").unwrap();
         assert_eq!(r["imported"], 4);
         assert_eq!(r["message"], "4 objects imported from parts.dxf");
         let d = s.doc().unwrap();

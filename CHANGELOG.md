@@ -58,6 +58,8 @@ How to write it (see AGENTS.md):
 - The Properties palette shows Style and Justify for single-line and multiline text, and Obliquing for single-line text, also when several texts of one type are selected (*VARIES* where they differ); Justify keeps the point the text is placed by, as in AutoCAD.
 
 ### Fixed
+- Blocks, drawing files, external references, imported DWG and DXF files and objects pasted from another drawing now keep their true size in a drawing of another unit, as in AutoCAD: a millimeter part placed in an inch drawing no longer comes in 25.4 times too big. Blocks already in a drawing keep the scale they have; no longer type a scale of 25.4 or 1/25.4 to make up for the units.
+- Importing STEP, ACIS and NC1 files, exporting NC1 plates, attaching PDFs and geographic locations now know every drawing unit, US survey feet and microns among them, so sizes no longer come out wrong in those drawings.
 - More of the Dimension Style Manager shows in your interface language: its zero suppression, tolerance value, text style, text placement and justification labels.
 - Making paragraphs a bulleted, numbered or lettered list in the text editor no longer takes away their alignment, space before and after, or line spacing.
 - Multiline text now lays out a paragraph's own line spacing (as AutoCAD writes it) instead of the whole text's.

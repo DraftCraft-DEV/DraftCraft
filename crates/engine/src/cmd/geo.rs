@@ -32,20 +32,7 @@ pub fn specs() -> Vec<CommandSpec> {
 
 /// Metres per drawing unit for INSUNITS (unitless drawings count as metres).
 fn metres_per_unit(insunits: i64) -> f64 {
-    match insunits {
-        1 => 0.0254,
-        2 => 0.3048,
-        3 => 1609.344,
-        4 => 0.001,
-        5 => 0.01,
-        7 => 1000.0,
-        8 => 2.54e-8,
-        9 => 2.54e-5,
-        10 => 0.9144,
-        14 => 0.1,
-        21 => 1200.0 / 3937.0,
-        _ => 1.0,
-    }
+    draftcraft_doc::dimunits::insunits_mm(insunits).map_or(1.0, |mm| mm / 1000.0)
 }
 
 /// The location: (latitude, longitude, north in radians), if one is set.

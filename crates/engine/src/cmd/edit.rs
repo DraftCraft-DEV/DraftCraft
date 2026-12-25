@@ -1,7 +1,7 @@
 //! Edit menu: undo/redo, clipboard, selection.
 
 use draftcraft_doc::{Entity, Handle, entity_bounds};
-use draftcraft_geom::{Bounds2, Mat3, Vec2};
+use draftcraft_geom::{Bounds2, Vec2};
 use serde_json::{Value, json};
 
 use super::machines::{SelOutcome, SelectPhase, SelectRun};
@@ -530,22 +530,12 @@ fn run_cutbase(s: &mut Session, p: &Value) -> Result<Value> {
     Ok(cut_result(n, msg))
 }
 
-/// Paste the clipboard moved by `offset` (the clipboard brings the layers, styles and blocks its
-/// objects need).
-fn paste(s: &mut Session, offset: Vec2) -> Result<Vec<Handle>> {
-    clipboard::paste(s, &Mat3::translate(offset))
-}
-
 fn run_paste(s: &mut Session, p: &Value) -> Result<Value> {
     clipboard::prepare_system_paste(s);
     if s.clipboard.is_empty() {
         return Err(bad("pasteclip", "the clipboard is empty"));
     }
-    let off = match point_param(p, "at") {
-        Some(at) => at - s.clipboard_base,
-        None => Vec2::ZERO,
-    };
-    let r = paste(s, off)?;
+    let r = clipboard::paste(s, point_param(p, "at"))?;
     Ok(json!({ "handles": r.iter().map(|h| h.hex()).collect::<Vec<_>>() }))
 }
 
@@ -562,7 +552,7 @@ fn run_pasteblock(s: &mut Session, p: &Value) -> Result<Value> {
 
 fn run_pasteorig(s: &mut Session, _p: &Value) -> Result<Value> {
     clipboard::prepare_system_paste(s);
-    let r = paste(s, Vec2::ZERO)?;
+    let r = clipboard::paste(s, None)?;
     Ok(json!({ "handles": r.iter().map(|h| h.hex()).collect::<Vec<_>>() }))
 }
 
@@ -648,7 +638,7 @@ impl Interactive for PasteM {
             return Ok(Step::Done);
         }
         if self.mode == PasteMode::Orig {
-            paste(s, Vec2::ZERO)?;
+            clipboard::paste(s, None)?;
             return Ok(Step::Done);
         }
         Ok(Step::Continue)
@@ -663,8 +653,7 @@ impl Interactive for PasteM {
                 Ok(Step::Done)
             }
             Input::Point(p) => {
-                let base = s.clipboard_base;
-                paste(s, p - base)?;
+                clipboard::paste(s, Some(p))?;
                 Ok(Step::Done)
             }
             Input::Enter => Ok(Step::Done),
@@ -675,10 +664,10 @@ impl Interactive for PasteM {
         if self.mode == PasteMode::Orig || s.clipboard.is_empty() {
             return None;
         }
-        Some(crate::prompt::Drag { handles: Vec::new(), matrix: Mat3::translate(c - s.clipboard_base), extra: Vec::new(), clipboard: true })
+        Some(crate::prompt::Drag { handles: Vec::new(), matrix: clipboard::placement(s, Some(c)), extra: Vec::new(), clipboard: true })
     }
     fn preview(&self, s: &Session, c: Vec2) -> Vec<draftcraft_doc::EntityKind> {
-        let m = Mat3::translate(c - s.clipboard_base);
+        let m = clipboard::placement(s, Some(c));
         s.clipboard
             .iter()
             .take(500)

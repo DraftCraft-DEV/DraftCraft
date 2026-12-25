@@ -17,7 +17,7 @@ pub(in crate::cmd) mod purge;
 
 use std::sync::Arc;
 
-use draftcraft_doc::{Attrib, Block, Entity, EntityKind, HAlign, Handle, Insert, Text, VAlign};
+use draftcraft_doc::{Attrib, Block, Drawing, Entity, EntityKind, HAlign, Handle, Insert, Text, VAlign};
 use draftcraft_geom::{Vec2, Vec3};
 use serde_json::{Value, json};
 
@@ -54,7 +54,7 @@ pub fn specs() -> Vec<CommandSpec> {
         CommandSpec::new("insert", "Block...", run_insert)
             .menu(&["Insert", "Block..."])
             .alias(&["i", "-insert", "ddinsert"])
-            .params("{name (\"*NAME\": exploded), file?: DXF/DWG path (defines or redefines block `name`, default the file name, from its model space; base point $INSBASE), at: [x,y], scale?: number | [x, y], rotation? (degrees), basePoint?: [x,y] (block coordinates), attribs?: {TAG: value}, explode?: bool} (never asks: ATTREQ and ATTDIA only change typed INSERT; `~` at its block name prompt opens the file dialog)")
+            .params("{name (\"*NAME\": exploded), file?: DXF/DWG path (defines or redefines block `name`, default the file name, from its model space; base point $INSBASE), at: [x,y], scale?: number | [x, y] (times the factor from the block's units to the drawing's), rotation? (degrees), basePoint?: [x,y] (block coordinates), attribs?: {TAG: value}, explode?: bool} (never asks: ATTREQ and ATTDIA only change typed INSERT; `~` at its block name prompt opens the file dialog)")
             .interactive(|s| Ok(Box::new(InsertM { person: s.command_origin() == Origin::Person, ..InsertM::default() }))),
         CommandSpec::new("minsert", "Multiple Insert", run_minsert)
             .params("{name, file?: DXF/DWG path (as INSERT), at: [x,y], scale?: number | [x, y], rotation? (degrees), basePoint?: [x,y], attribs?: {TAG: value}, rows?: 1..32767 (default 1), columns?: 1..32767 (default 1), rowSpacing?, columnSpacing? (along the reference's own axes, not scaled with it)}")
@@ -131,7 +131,7 @@ fn referenced_block(e: &Entity) -> Option<String> {
 
 /// Whether any of `ents` refers to block `name`, directly or through nested block references,
 /// dimension blocks and multileader block content.
-pub(crate) fn references_block(d: &draftcraft_doc::Drawing, ents: &[Entity], name: &str) -> bool {
+pub(crate) fn references_block(d: &Drawing, ents: &[Entity], name: &str) -> bool {
     let mut todo: Vec<String> = ents.iter().filter_map(referenced_block).collect();
     let mut seen = std::collections::HashSet::new();
     while let Some(b) = todo.pop() {
@@ -235,6 +235,13 @@ pub(crate) fn make_block(s: &mut Session, name: &str, base: Vec2, hs: &[Handle],
 /// Insert a block reference, filling attributes from `values` (else their defaults).
 pub(crate) fn insert(s: &mut Session, name: &str, at: Vec2, scale: f64, rotation: f64, values: &serde_json::Map<String, Value>) -> Result<Handle> {
     insert_with(s, name, at, Vec2::new(scale, scale), rotation, None, values)
+}
+
+/// Scale factors times what turns the block's units into the drawing's, as AutoCAD scales what it
+/// inserts: a millimetre part keeps its size in an inch drawing.
+fn to_drawing_units(d: &Drawing, blk: &Block, scale: Vec3) -> Vec3 {
+    let k = d.insertion_factor(blk.units);
+    Vec3::new(scale.x * k, scale.y * k, scale.z * k)
 }
 
 /// The block reference INSERT places: X/Y/Z scale factors, and an optional base point (in block
@@ -341,6 +348,10 @@ fn insert_scaled(
     // A block that scales uniformly takes the X factor for Y and Z, however it is inserted (typed,
     // JSON, the palettes, DesignCenter).
     let scale = if blk.scale_uniformly { Vec3::new(scale.x, scale.x, scale.x) } else { scale };
+    let scale = to_drawing_units(s.doc()?, &blk, scale);
+    if !(scale.x.is_finite() && scale.y.is_finite() && scale.z.is_finite()) {
+        return Err(EngineError::Other("The scale factor is too large.".into()));
+    }
     let mut ins = insert_entity(&blk, at, scale, rotation, base);
     grid.apply(&mut ins);
     let m = ins.transform(blk.base.xy());
@@ -380,7 +391,7 @@ fn run_block(s: &mut Session, p: &Value) -> Result<Value> {
     description::check_text("block", description)?;
     let units = match p.get("units") {
         None | Some(Value::Null) => None,
-        Some(v) => Some(v.as_u64().filter(|u| *u <= 20).map(|u| u as u8).ok_or_else(|| bad("block", "`units` is an INSUNITS code, 0 to 20"))?),
+        Some(v) => Some(v.as_u64().filter(|u| *u <= 24).map(|u| u as u8).ok_or_else(|| bad("block", "`units` is an INSUNITS code, 0 to 24"))?),
     };
     let hyperlink = str_param(p, "hyperlink").map(str::trim).filter(|u| !u.is_empty());
     // PE_URL keeps the address in one extended-data string, and DXF allows 255 bytes in one.
@@ -1250,7 +1261,7 @@ impl Interactive for InsertM {
             _ => Vec2::new(1.0, 1.0),
         });
         let rot = self.rotation.unwrap_or(if self.stage == InsStage::Rotation { at.angle_to(c) } else { 0.0 });
-        let mut ins = insert_entity(b, at, self.scale3(scale), rot, self.base);
+        let mut ins = insert_entity(b, at, to_drawing_units(d, b, self.scale3(scale)), rot, self.base);
         self.grid().apply(&mut ins);
         vec![EntityKind::Insert(ins)]
     }
