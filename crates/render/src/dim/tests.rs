@@ -447,3 +447,106 @@ fn mtext_contents_write_the_diameter_sign_as_a_code() {
         assert!(!g.mtext_contents().contains('⌀'));
     }
 }
+
+#[test]
+fn a_stacked_fraction_keeps_the_gap_from_the_dimension_line() {
+    // Text above the line: the fraction's denominator, the lowest thing drawn, stays clear of it.
+    let d = lin((0.0, 0.0), (66.5, 0.0), (0.0, 20.0), 0.0);
+    for (unit, frac) in [(4, 0), (4, 1), (5, 0), (5, 1)] {
+        let st = st_with(|s| {
+            s.linear_unit = unit;
+            s.decimals = 4;
+            s.fraction_format = frac;
+            s.text_above = 1;
+        });
+        let g = dimension_geometry(&d, &st, 1.0);
+        assert!(g.mtext.contains("\\S1"), "{}", g.mtext);
+        let lowest = bbox(&g.text).min.y;
+        assert!(lowest > 20.0 + st.text_gap, "DIMLUNIT {unit} DIMFRAC {frac}: lowest stroke {lowest}, the line at 20");
+    }
+    // Centred: the dimension line's break is as wide as the fraction is drawn.
+    let st = st_with(|s| {
+        s.linear_unit = 5;
+        s.decimals = 4;
+    });
+    let g = dimension_geometry(&d, &st, 1.0);
+    let ink = bbox(&g.text);
+    let dim: Vec<_> = g.lines_of(LineRole::Dim).collect();
+    assert_eq!(dim.len(), 2, "the line is broken for the text");
+    for l in dim {
+        for p in l {
+            assert!(p.x <= ink.min.x - st.text_gap * 0.99 || p.x >= ink.max.x + st.text_gap * 0.99, "{p:?} runs into the text {ink:?}");
+        }
+    }
+}
+
+#[test]
+fn dimtfac_sizes_the_stacked_fraction() {
+    let d = lin((0.0, 0.0), (66.5, 0.0), (0.0, 20.0), 0.0);
+    let drawn = |tfac: f64| {
+        let st = st_with(|s| {
+            s.linear_unit = 5;
+            s.decimals = 4;
+            s.tol_scale = tfac;
+        });
+        dimension_geometry(&d, &st, 1.0)
+    };
+    let (full, small) = (drawn(1.0), drawn(0.5));
+    assert_eq!((full.mtext.as_str(), small.mtext.as_str()), ("66\\S1/2;", "66{\\H0.5x;\\S1/2;}"));
+    assert_eq!((full.value.as_str(), small.value.as_str()), ("66 1/2", "66 1/2"));
+    let (hf, hs) = (bbox(&full.text).height(), bbox(&small.text).height());
+    assert!(hs < hf * 0.8, "DIMTFAC 0.5 draws a smaller fraction: {hs} against {hf}");
+}
+
+#[test]
+fn an_inch_or_foot_mark_suffix_is_not_doubled() {
+    let d = lin((0.0, 0.0), (66.5, 0.0), (0.0, 5.0), 0.0);
+    let value = |unit: u8, post: &str| {
+        dimension_geometry(
+            &d,
+            &st_with(|s| {
+                s.linear_unit = unit;
+                s.decimals = 4;
+                s.post = post.into();
+            }),
+            1.0,
+        )
+        .value
+    };
+    // Architectural and engineering values end in their own mark.
+    for post in ["<>\"", "\"", "<>'", "'", "<> in", "<> ft"] {
+        assert_eq!(value(4, post), "5'-6 1/2\"", "DIMPOST {post:?}");
+        assert_eq!(value(3, post), value(3, ""), "DIMPOST {post:?}");
+    }
+    // Other suffixes stay, and fractional and decimal values take the mark.
+    assert_eq!(value(4, "<> TYP"), "5'-6 1/2\" TYP");
+    assert_eq!(value(4, "<> in TYP"), "5'-6 1/2\" TYP", "a spelled-out mark goes too, the rest stays");
+    assert_eq!(value(5, "<>\""), "66 1/2\"");
+    assert_eq!(value(2, "<>\""), format!("{}\"", value(2, "")));
+}
+
+#[test]
+fn mtext_contents_keep_stacks() {
+    let d = lin((0.0, 0.0), (66.5, 0.0), (0.0, 5.0), 0.0);
+    let arch = dimension_geometry(
+        &d,
+        &st_with(|s| {
+            s.linear_unit = 4;
+            s.decimals = 4;
+            s.tol_scale = 0.75;
+        }),
+        1.0,
+    );
+    assert_eq!(arch.mtext_contents(), "5'-6{\\H0.75x;\\S1/2;}\"");
+    let with = |mtext: &str| DimGeometry { mtext: mtext.into(), value: "ignored".into(), ..DimGeometry::default() };
+    for (mtext, contents) in [
+        ("⌀6\\S1/2;", "%%c6\\S1/2;"),
+        ("5%⌀6\\S1/2;", "5%%%%%c6\\S1/2;"),
+        ("12{\\H0.7x;\\S+0.1^-0.2;}", "12{\\H0.7x;\\S+0.1^-0.2;}"),
+        ("12%%p\\S1/2;", "12%%p\\S1/2;"),
+    ] {
+        assert_eq!(with(mtext).mtext_contents(), contents, "{mtext:?}");
+    }
+    // Without a stack, the plain value as before.
+    assert_eq!(DimGeometry { mtext: "⌀60".into(), value: "⌀60".into(), ..DimGeometry::default() }.mtext_contents(), "%%c60");
+}

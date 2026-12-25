@@ -175,6 +175,79 @@ pub(crate) const SWEEP_MORE: &[Tool] =
 pub(crate) const BOOLEAN_MORE: &[Tool] =
     &[(Icon::Union, "union", "Union"), (Icon::Subtract, "subtract", "Subtract"), (Icon::Intersect, "intersect", "Intersect")];
 
+/// MText Justification: the nine attachment points (DXF group 71).
+pub(crate) const ATTACH_MORE: &[Tool] = &[
+    (Icon::Justification, "ui.mtext.attach.tl", "Top Left TL"),
+    (Icon::Justification, "ui.mtext.attach.tc", "Top Center TC"),
+    (Icon::Justification, "ui.mtext.attach.tr", "Top Right TR"),
+    SEP,
+    (Icon::Justification, "ui.mtext.attach.ml", "Middle Left ML"),
+    (Icon::Justification, "ui.mtext.attach.mc", "Middle Center MC"),
+    (Icon::Justification, "ui.mtext.attach.mr", "Middle Right MR"),
+    SEP,
+    (Icon::Justification, "ui.mtext.attach.bl", "Bottom Left BL"),
+    (Icon::Justification, "ui.mtext.attach.bc", "Bottom Center BC"),
+    (Icon::Justification, "ui.mtext.attach.br", "Bottom Right BR"),
+];
+
+/// Bullets and Numbering: off, numbered, lettered and bulleted lists.
+pub(crate) const LIST_MORE: &[Tool] = &[
+    (Icon::Bullets, "ui.mtext.list.off", "Off"),
+    SEP,
+    (Icon::Numbering, "ui.mtext.numbers", "Numbered list"),
+    (Icon::Numbering, "ui.mtext.letters.lower", "Lettered Lowercase"),
+    (Icon::Numbering, "ui.mtext.letters.upper", "Lettered Uppercase"),
+    (Icon::Bullets, "ui.mtext.bullets", "Bulleted list"),
+];
+
+/// Line Spacing: the text's line spacing factor (DXF group 44), and the Paragraph dialog.
+pub(crate) const SPACING_MORE: &[Tool] = &[
+    (Icon::LineSpacing, "ui.mtext.spacing.1", "1.0x"),
+    (Icon::LineSpacing, "ui.mtext.spacing.1.5", "1.5x"),
+    (Icon::LineSpacing, "ui.mtext.spacing.2", "2.0x"),
+    (Icon::LineSpacing, "ui.mtext.spacing.2.5", "2.5x"),
+    SEP,
+    (Icon::ParagraphDialog, "ui.mtext.paragraph", "More…"),
+    (Icon::LineSpacing, "ui.mtext.spacing.clear", "Clear Paragraph Spacing"),
+];
+
+/// Columns: none, static or dynamic (DXF group 75), a column break, and the settings.
+pub(crate) const COLUMNS_MORE: &[Tool] = &[
+    (Icon::TextColumns, "ui.mtext.columns.none", "No Columns"),
+    (Icon::TextColumns, "ui.mtext.columns.dynamic", "Dynamic Columns"),
+    (Icon::TextColumns, "ui.mtext.columns.static", "Static Columns"),
+    SEP,
+    (Icon::TextColumns, "ui.mtext.columns.break", "Insert Column Break"),
+    (Icon::TextColumns, "ui.mtext.columns.settings", "Column Settings…"),
+];
+
+/// Symbol: the symbols the Windows Text Editor offers, then any character (Other…).
+pub(crate) const SYMBOL_MORE: &[Tool] = &[
+    (Icon::Symbol, "ui.mtext.degree", "Degree"),
+    (Icon::Symbol, "ui.mtext.plusminus", "Plus/minus"),
+    (Icon::Symbol, "ui.mtext.diameter", "Diameter"),
+    SEP,
+    (Icon::Symbol, "ui.mtext.symbol.almostequal", "Almost Equal"),
+    (Icon::Symbol, "ui.mtext.symbol.angle", "Angle"),
+    (Icon::Symbol, "ui.mtext.symbol.boundary", "Boundary Line"),
+    (Icon::Symbol, "ui.mtext.symbol.centerline", "Center Line"),
+    (Icon::Symbol, "ui.mtext.symbol.delta", "Delta"),
+    (Icon::Symbol, "ui.mtext.symbol.phase", "Electrical Phase"),
+    (Icon::Symbol, "ui.mtext.symbol.flowline", "Flow Line"),
+    (Icon::Symbol, "ui.mtext.symbol.identity", "Identity"),
+    (Icon::Symbol, "ui.mtext.symbol.initiallength", "Initial Length"),
+    (Icon::Symbol, "ui.mtext.symbol.monument", "Monument Line"),
+    (Icon::Symbol, "ui.mtext.symbol.notequal", "Not Equal"),
+    (Icon::Symbol, "ui.mtext.symbol.ohm", "Ohm"),
+    (Icon::Symbol, "ui.mtext.symbol.omega", "Omega"),
+    (Icon::Symbol, "ui.mtext.symbol.propertyline", "Property Line"),
+    (Icon::Symbol, "ui.mtext.symbol.subscript2", "Subscript 2"),
+    (Icon::Symbol, "ui.mtext.symbol.squared", "Squared"),
+    (Icon::Symbol, "ui.mtext.symbol.cubed", "Cubed"),
+    SEP,
+    (Icon::Symbol, "ui.mtext.symbol.nbsp", "Non-breaking Space"),
+    (Icon::Symbol, "ui.mtext.symbol.other", "Other…"),
+];
 const fn p(id: &'static str, name: &'static str, tools: &'static [Tool]) -> Preset {
     Preset { id, name, tools }
 }
@@ -199,6 +272,11 @@ const PRESETS: &[Preset] = &[
     p("measure", "Measure", MEASURE_MORE),
     p("paste", "Paste", PASTE_MORE),
     p("copy", "Copy Clip", COPYCLIP_MORE),
+    p("mtext-justification", "Justification", ATTACH_MORE),
+    p("mtext-lists", "Bullets and Numbering", LIST_MORE),
+    p("mtext-spacing", "Line Spacing", SPACING_MORE),
+    p("mtext-columns", "Columns", COLUMNS_MORE),
+    p("mtext-symbols", "Symbol", SYMBOL_MORE),
 ];
 
 /// The 3D lists (built with solids).

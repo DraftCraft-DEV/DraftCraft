@@ -22,6 +22,9 @@ pub struct NativeMenu {
     last_refresh: f64,
     /// The recent files File ▸ Open Recent lists now (it is rebuilt when they change).
     recent: Vec<String>,
+    /// The workspaces Tools ▸ Workspaces lists now and the current one (it is rebuilt when they
+    /// change).
+    workspaces: (Vec<String>, String),
     counter: usize,
     events: mpsc::Receiver<MenuEvent>,
 }
@@ -86,9 +89,42 @@ impl NativeMenu {
             language,
             last_refresh: f64::NEG_INFINITY,
             recent: app.ui.recent_files.clone(),
+            workspaces: workspace_list(app),
             counter,
             events,
         }
+    }
+
+    /// Rebuild Tools ▸ Workspaces after a workspace was saved, renamed, deleted or made current:
+    /// its list names the workspaces by position and checks the current one.
+    fn refresh_workspaces(&mut self, app: &CadApp) {
+        let now = workspace_list(app);
+        if self.workspaces == now {
+            return;
+        }
+        self.workspaces = now;
+        let Some(sub) = self.submenus.iter().find(|(label, _)| label == "Workspaces").map(|(_, s)| s.clone()) else { return };
+        for _ in sub.items() {
+            sub.remove_at(0);
+        }
+        let entries = workspaces_menu(app);
+        let rebuilt: Vec<String> = entries
+            .iter()
+            .filter_map(|e| match e {
+                Entry::Item { id, .. } => Some(id.clone()),
+                Entry::Sub { .. } => None,
+            })
+            .collect();
+        let ids: Vec<String> = self
+            .items
+            .iter()
+            .filter(|(_, (cmd, _, _))| cmd.starts_with(draftcraft_ui_egui::workspaces::MENU_ITEM) || rebuilt.contains(cmd))
+            .map(|(id, _)| id.clone())
+            .collect();
+        for id in ids {
+            self.items.remove(&id);
+        }
+        build(&sub, &entries, &mut self.items, &mut self.submenus, &mut self.counter, self.language);
     }
 
     /// Rebuild File ▸ Open Recent after a drawing was opened or the list was cleared: the native
@@ -118,6 +154,7 @@ impl NativeMenu {
             }
         }
         self.refresh_recent(app);
+        self.refresh_workspaces(app);
         let language = app.language();
         if self.language != language {
             self.language = language;
@@ -142,6 +179,26 @@ impl NativeMenu {
             item.set_enabled(en);
         }
     }
+}
+
+/// The workspaces by name and the current one: when they change, Tools ▸ Workspaces is rebuilt.
+fn workspace_list(app: &CadApp) -> (Vec<String>, String) {
+    (draftcraft_ui_egui::workspaces::names(app), draftcraft_ui_egui::workspaces::current(app))
+}
+
+/// The items of Tools ▸ Workspaces as the menu tree has them now: the workspaces, then the
+/// menu's own items.
+fn workspaces_menu(app: &CadApp) -> Vec<Entry> {
+    menus::tree(app)
+        .into_iter()
+        .find(|(title, _)| title == "Tools")
+        .and_then(|(_, tools)| {
+            tools.into_iter().find_map(|e| match e {
+                Entry::Sub { label, children } if label == "Workspaces" => Some(children),
+                _ => None,
+            })
+        })
+        .unwrap_or_default()
 }
 
 /// The periodic enablement refresh is due every 300 ms. Split out so the first-poll sentinel is

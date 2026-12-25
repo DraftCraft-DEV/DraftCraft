@@ -326,6 +326,7 @@ fn run_laymcur(s: &mut Session, p: &Value) -> Result<Value> {
 
 fn run_laymch(s: &mut Session, p: &Value) -> Result<Value> {
     let hs = targets(s, p)?;
+    let hs = super::modify::without_unchangeable(s, &hs, draftcraft_doc::PROXY_LAYER_CHANGE_ALLOWED)?;
     let layer = str_param(p, "layer").ok_or_else(|| bad("laymch", "`layer` is required"))?.to_string();
     let d = s.doc_mut()?;
     d.ensure_layer(&layer);
@@ -337,6 +338,7 @@ fn run_laymch(s: &mut Session, p: &Value) -> Result<Value> {
 
 fn run_laycur(s: &mut Session, p: &Value) -> Result<Value> {
     let hs = targets(s, p)?;
+    let hs = super::modify::without_unchangeable(s, &hs, draftcraft_doc::PROXY_LAYER_CHANGE_ALLOWED)?;
     let d = s.doc_mut()?;
     let cur = d.header.str("CLAYER", "0");
     for h in &hs {

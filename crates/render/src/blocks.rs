@@ -182,3 +182,34 @@ fn by_block() -> draftcraft_doc::Common {
         ..draftcraft_doc::Common::default()
     }
 }
+
+/// What object `e` of another application draws (`u`, kept as read): the entities of its proxy
+/// graphics, as the contents of a block with the object's layer, colour, linetype and lineweight
+/// standing for ByBlock. PROXYSHOW as AutoCAD's: 0 draws nothing, 1 the graphics, 2 a box around
+/// them.
+pub(crate) fn proxy(b: &mut Builder, ctx: &Ctx, e: &Entity, u: &draftcraft_doc::Unknown, rgb: Ink, lw: f32) {
+    if u.graphics.is_empty() || ctx.depth >= draftcraft_doc::MAX_BLOCK_DEPTH {
+        return;
+    }
+    match ctx.d.header.i64("PROXYSHOW", 1) {
+        0 => {}
+        2 => {
+            let bounds = draftcraft_doc::entity_bounds(ctx.d, e, ctx.depth);
+            if bounds.is_empty() {
+                return;
+            }
+            let (lo, hi) = (bounds.min, bounds.max);
+            let frame = [lo, Vec2::new(hi.x, lo.y), hi, Vec2::new(lo.x, hi.y), lo];
+            b.polyline(ctx, rgb, lw, &frame);
+        }
+        _ => {
+            let sub = Ctx { block_pstyle: b.named, block_transparency: b.transparency, ..sub_ctx(ctx, e, Mat3::IDENTITY) };
+            for g in &u.graphics {
+                if !b.expand() {
+                    break;
+                }
+                entity(b, &sub, g);
+            }
+        }
+    }
+}

@@ -157,6 +157,10 @@ pub fn parse_polar_text(text: &str, angles: &crate::units::AngleSettings) -> Opt
 pub enum Picker {
     /// A hatch pattern by name (see [`crate::pattern_choices`]); holds the current pattern.
     HatchPattern(String),
+    /// A drawing file (DWG or DXF) chosen in the file dialog: `~` at -INSERT's block name
+    /// prompt. The UI opens its dialog once and enters the chosen path, or Enter when it is
+    /// closed without one; where there is no file dialog the path is typed at the prompt.
+    DrawingFile,
 }
 
 impl Prompt {
@@ -343,10 +347,70 @@ pub trait Interactive: Send {
     fn text_editor(&self) -> Option<TextEditor> {
         self.editing_mtext().map(|mtext| TextEditor { mtext, kind: EditorKind::NewMText, key: String::new(), extents: None })
     }
+    /// The in-place editor's object properties for the multiline text it edits (justification,
+    /// line spacing, columns, background mask, text style, height, annotative), applied with
+    /// the text it answers next. `false` when this command edits no multiline text.
+    fn set_text_props(&mut self, _props: &TextProps) -> bool {
+        false
+    }
     /// What the drawing area shows in place of the drawing while the command runs (DVIEW draws
     /// only its preview set); `None` shows the drawing.
     fn display_only(&self, _s: &Session) -> Option<DisplayOnly> {
         None
+    }
+    /// The attribute values the command waits for, all at once, when the UI should ask for them
+    /// in the Edit Attributes dialog (INSERT with ATTDIA 1). Typed answers still work.
+    fn attribute_entry(&self) -> Option<AttribEntry> {
+        None
+    }
+}
+
+/// See [`Interactive::attribute_entry`]: the block being inserted and the attributes asked for,
+/// in order. (The shape of storytold/cadcraft#3411's, MIT OR Apache-2.0, so that later syncs
+/// stay easy.)
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AttribEntry {
+    pub block: String,
+    pub rows: Vec<AttribAsk>,
+    /// The drawing the command runs in ([`crate::DocState::uid`]) and its number in
+    /// [`Session::commands_started`], stamped by [`Session::attribute_entry`]: a dialog draft
+    /// belongs to one command, so a command started afterwards never takes it.
+    pub drawing: u64,
+    pub command: u64,
+}
+
+/// One attribute an INSERT asks for: its tag, prompt and default value; the value of a Verify
+/// one is asked again once every value is in.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct AttribAsk {
+    pub tag: String,
+    pub prompt: String,
+    pub default: String,
+    pub verify: bool,
+}
+
+/// The most answers [`AttribEntry::answers`] gives: every row and each Verify row again.
+const MAX_ANSWERS: usize = 2 * MAX_ATTRIB_ROWS;
+
+/// The most attributes the Edit Attributes dialog lists (a block's definitions are file input).
+pub const MAX_ATTRIB_ROWS: usize = 4096;
+
+impl AttribEntry {
+    /// An entry as the command builds it, before [`Session::attribute_entry`] stamps the drawing
+    /// and command number it belongs to.
+    pub(crate) fn idle(block: String, rows: Vec<AttribAsk>) -> Self {
+        AttribEntry { block, rows, drawing: 0, command: 0 }
+    }
+
+    /// The answers that give the attributes `values` (one per row, in order; a missing one is
+    /// the default) when typed in turn: every value, then each Verify attribute's again, as
+    /// INSERT asks them once the dialog has shown the values.
+    pub fn answers(&self, values: &[String]) -> Vec<String> {
+        let value = |i: usize| values.get(i).cloned().unwrap_or_else(|| self.rows.get(i).map(|r| r.default.clone()).unwrap_or_default());
+        let mut out: Vec<String> = (0..self.rows.len()).map(value).collect();
+        out.extend(self.rows.iter().enumerate().filter(|(_, r)| r.verify).map(|(i, _)| value(i)));
+        out.truncate(MAX_ANSWERS);
+        out
     }
 }
 
@@ -365,6 +429,75 @@ pub struct TextEditor {
     /// The drawn text's extents in drawing units, when known (one line of text): the box covers
     /// them, whatever the justification.
     pub extents: Option<draftcraft_geom::Bounds2>,
+}
+
+/// What the in-place editor's Text Editor tab sets on the multiline text as an object, beside its
+/// contents ([`Interactive::set_text_props`]): the MTEXT's attachment (DXF 71), height (40), text
+/// style (7), line spacing factor and style (44, 73), columns (75…), background mask (90, 63/421,
+/// 45) and whether it is annotative. Values from outside are hostile: [`TextProps::apply_to`]
+/// keeps them in range.
+#[derive(Clone, Debug, PartialEq)]
+pub struct TextProps {
+    pub attach: u8,
+    pub height: f64,
+    pub style: String,
+    pub line_spacing: f64,
+    pub line_spacing_exact: bool,
+    pub columns: Option<draftcraft_doc::MTextColumns>,
+    pub background: Option<draftcraft_doc::MTextBackground>,
+    /// `Some`: make the text annotative or not; `None`: as its text style says (new text) or as
+    /// it is (existing text).
+    pub annotative: Option<bool>,
+}
+
+impl TextProps {
+    /// The properties `m` has now (annotative left as it is).
+    pub fn of(m: &draftcraft_doc::MText) -> TextProps {
+        TextProps {
+            attach: m.attach,
+            height: m.height,
+            style: m.style.clone(),
+            line_spacing: m.line_spacing,
+            line_spacing_exact: m.line_spacing_exact,
+            columns: m.columns.clone(),
+            background: m.background.clone(),
+            annotative: None,
+        }
+    }
+
+    /// Set these properties on `m`, each kept in its valid range: attachment 1..=9, a positive
+    /// height, line spacing 0.25..=4 (as AutoCAD takes it), 1..=100 columns of positive height
+    /// and a mask offset of 1..=5.
+    pub fn apply_to(&self, m: &mut draftcraft_doc::MText) {
+        m.attach = self.attach.clamp(1, 9);
+        if self.height.is_finite() && self.height > 0.0 && self.height < 1e6 {
+            m.height = self.height;
+        }
+        let style: String = self.style.chars().filter(|c| !c.is_control()).take(255).collect();
+        if !style.trim().is_empty() {
+            m.style = style;
+        }
+        if self.line_spacing.is_finite() {
+            m.line_spacing = self.line_spacing.clamp(0.25, 4.0);
+        }
+        m.line_spacing_exact = self.line_spacing_exact;
+        m.columns = self.columns.clone().and_then(|mut c| {
+            let ok = |v: f64| v.is_finite() && v > 0.0 && v < 1e6;
+            c.count = c.count.clamp(1, 100);
+            c.gutter = if c.gutter.is_finite() { c.gutter.clamp(0.0, 1e6) } else { 0.0 };
+            c.heights.retain(|h| ok(*h));
+            c.heights.truncate(100);
+            if !ok(c.height) {
+                c.height = c.heights.iter().copied().reduce(f64::max)?;
+            }
+            Some(c)
+        });
+        m.background = self.background.clone().map(|mut b| {
+            b.mask &= 0x13;
+            b.scale = if b.scale.is_finite() { b.scale.clamp(1.0, 5.0) } else { 1.5 };
+            b
+        });
+    }
 }
 
 /// The kind of text the in-place editor edits.

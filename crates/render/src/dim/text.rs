@@ -13,17 +13,21 @@ pub(super) fn linear_text(meas: f64, d: &Dimension, st: &DimStyle, prefix: &str)
     let v = meas * st.linear_factor;
     let nf = NumFormat::from_style(st);
     let main = if st.limits {
-        let up = format_linear(v + st.tol_plus, &nf).1;
-        let lo = format_linear(v - st.tol_minus, &nf).1;
+        // Limits and tolerances are sized as a whole by DIMTFAC already.
+        let lf = NumFormat { frac_scale: 1.0, ..nf.clone() };
+        let up = format_linear(v + st.tol_plus, &lf).1;
+        let lo = format_linear(v - st.tol_minus, &lf).1;
         format!("{{\\H{};\\S{up}^{lo};}}", tol_height_code(st))
     } else {
         format!("{prefix}{}", format_linear(v, &nf).1)
     };
-    let mut s = post(&st.post, &main);
+    let primary_post = unit_post(&st.post, st.linear_unit);
+    let primary_post = primary_post.as_str();
+    let mut s = post(primary_post, &main);
     if st.tolerance && !st.limits {
-        let tf = NumFormat { decimals: st.tol_decimals, zin: st.tol_zero_suppression, round: 0.0, ..nf.clone() };
+        let tf = NumFormat { decimals: st.tol_decimals, zin: st.tol_zero_suppression, round: 0.0, frac_scale: 1.0, ..nf.clone() };
         // DIMPOST's suffix (what follows `<>`, or all of it) also goes on the tolerance values.
-        let suffix = st.post.split_once("<>").map_or(st.post.as_str(), |(_, after)| after);
+        let suffix = primary_post.split_once("<>").map_or(primary_post, |(_, after)| after);
         if (st.tol_plus - st.tol_minus).abs() < 1e-12 {
             s += &format!("%%p{}{suffix}", format_linear(st.tol_plus, &tf).1);
         } else {
@@ -47,9 +51,17 @@ pub(super) fn linear_text(meas: f64, d: &Dimension, st: &DimStyle, prefix: &str)
         };
         let af = NumFormat { unit, decimals: st.alt_decimals, zin: st.alt_zero_suppression, round: st.alt_round, frac, ..nf };
         let alt = format_linear(v * st.alt_factor, &af).1;
-        s += &format!(" [{}]", post(&st.alt_post, &alt));
+        s += &format!(" [{}]", post(&unit_post(&st.alt_post, unit), &alt));
     }
     inspected(apply_override(&s, d), d)
+}
+
+/// The DIMPOST (or DIMAPOST) a value in linear format `unit` takes: without an inch or foot mark
+/// (`"`, `'`, ` in`, ` ft`) that engineering and architectural values already end in, so they
+/// don't read `5'-6 1/2""`; otherwise `post` as it is. The rule the Dimension Style dialog and
+/// Properties use ([`draftcraft_doc::dimunits::without_doubled_marks`]).
+pub fn unit_post(post: &str, unit: u8) -> String {
+    draftcraft_doc::dimunits::without_doubled_marks(unit, post)
 }
 
 /// DIMINSPECT: the label and the rate either side of the value, two spaces apart.

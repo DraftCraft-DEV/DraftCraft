@@ -157,6 +157,7 @@ pub fn write(d: &Drawing) -> String {
 pub fn tags(d: &Drawing, version: Version) -> Vec<Tag> {
     #[cfg(feature = "solids")]
     let d = &*crate::solid_acis::for_saving(d, version);
+    let d = &*crate::xrecords::lower(d);
     tags_for(d, version, version, version < Version::R2004)
 }
 
@@ -172,6 +173,7 @@ pub(crate) fn write_interim(d: &Drawing) -> String {
 pub(crate) fn dwg_records(d: &Drawing, dwg: Version) -> Vec<Tag> {
     #[cfg(feature = "solids")]
     let d = &*crate::solid_acis::for_saving(d, dwg);
+    let d = &*crate::xrecords::lower(d);
     tags_for(d, Version::R2000, dwg, false)
 }
 

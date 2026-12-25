@@ -111,6 +111,7 @@ pub(super) fn entity(cx: &Cx<'_>, r: &Rec<'_>) -> Option<ObjectWriter> {
         "REGION" => super::solid::modeler(cx, r, 0x25)?,
         "3DSOLID" => super::solid::modeler(cx, r, 0x26)?,
         "BODY" => super::solid::modeler(cx, r, 0x27)?,
+        "ACAD_PROXY_ENTITY" => super::proxy::entity(cx, r)?,
         _ => return None,
     })
 }
@@ -133,7 +134,10 @@ pub(super) fn mtext_fields(cx: &Cx<'_>, w: &mut ObjectWriter, g: Groups<'_>, all
     let x_axis = if own.has(11) {
         own.p3(11)
     } else {
-        let (sin, cos) = own.f(50).to_radians().sin_cos();
+        // The rotation is the group 50 before the column groups (75 …): after them, 50 is the
+        // count of column heights (static columns in a file before AutoCAD 2018).
+        let end = own.0.iter().position(|t| t.code == 75).unwrap_or(own.0.len());
+        let (sin, cos) = Groups(own.0.get(..end).unwrap_or(own.0)).f(50).to_radians().sin_cos();
         [cos, sin, 0.0]
     };
     let height = own.f(40);

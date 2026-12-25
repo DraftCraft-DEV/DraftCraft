@@ -197,12 +197,22 @@ pub(super) struct MTextM {
     opts: crate::cmd::mtext_opts::MTextOpts,
     /// An option asking a further question.
     ask: Option<crate::cmd::mtext_opts::MTextAsk>,
+    /// What the in-place editor set on the text as an object (justification, spacing, columns,
+    /// mask, style, height, annotative).
+    props: Option<crate::TextProps>,
 }
 
 impl MTextM {
     /// The box is known: the opposite corner was picked or the Width option answered.
     fn boxed(&self) -> bool {
         self.second.is_some() || self.opts.width.is_some()
+    }
+
+    /// The text in its box, attached where the editor's Justification says (the box stays where
+    /// it was picked; the insertion point moves within it), else where the Justify option said.
+    fn build(&self, first: Vec2, contents: String) -> MText {
+        let attach = self.props.as_ref().map_or(self.opts.attach, |p| p.attach);
+        self.opts.mtext_attached(first, self.second, contents, attach)
     }
 }
 
@@ -256,7 +266,16 @@ impl Interactive for MTextM {
                 if self.lines.is_empty() {
                     return Ok(Step::Done);
                 }
-                s.add_entity(EntityKind::MText(self.opts.mtext(a, self.second, self.lines.join("\\P"))))?;
+                let mut m = self.build(a, self.lines.join("\\P"));
+                if let Some(p) = &self.props {
+                    p.apply_to(&mut m);
+                }
+                let h = s.add_entity(EntityKind::MText(m))?;
+                if let Some(on) = self.props.as_ref().and_then(|p| p.annotative) {
+                    let d = s.doc_mut()?;
+                    let cur = d.current_anno_scale();
+                    d.modify_entity(h, |e| draftcraft_doc::set_annotative(e, on, &cur))?;
+                }
                 return Ok(Step::Done);
             }
             (_, _, Input::Enter) => return Ok(Step::Done),
@@ -266,7 +285,22 @@ impl Interactive for MTextM {
     }
     fn editing_mtext(&self) -> Option<MText> {
         let a = self.first?;
-        (self.boxed() && self.ask.is_none()).then(|| self.opts.mtext(a, self.second, String::new()))
+        (self.boxed() && self.ask.is_none()).then(|| {
+            let mut m = self.build(a, String::new());
+            if let Some(p) = &self.props {
+                p.apply_to(&mut m);
+            }
+            m
+        })
+    }
+    /// The editor's justification, spacing, columns, mask, style, height and annotative go on
+    /// the new text.
+    fn set_text_props(&mut self, props: &crate::TextProps) -> bool {
+        if self.editing_mtext().is_none() {
+            return false;
+        }
+        self.props = Some(props.clone());
+        true
     }
     fn preview(&self, _s: &Session, c: Vec2) -> Vec<EntityKind> {
         match (self.first, self.boxed(), self.ask) {

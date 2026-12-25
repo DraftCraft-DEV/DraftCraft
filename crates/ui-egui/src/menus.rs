@@ -38,6 +38,9 @@ pub const UI_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
     // LT name
     ("blockspalette", "Blocks Palette", &["Window", "Blocks Palette"], None),
     ("blockspaletteclose", "Close Blocks Palette", &[], None),
+    // The Blocks palette's Browse: `{path?}`; with none, the file dialog (FILEDIA 1) or the
+    // palette's path field.
+    ("ui.blocks.browse", "Browse for a drawing to insert", &[], None),
     ("ui.toggle.quickcalc", "QuickCalc", &["Window", "QuickCalc"], Some("Cmd+8")),
     ("ui.panel.quickcalc", "QuickCalc", &[], None),
     ("qcclose", "Close QuickCalc", &[], None),
@@ -51,6 +54,7 @@ pub const UI_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
     ("ui.animations.on", "On", &["View", "Accessibility", "Animation Effects", "On"], None),
     ("ui.animations.off", "Off", &["View", "Accessibility", "Animation Effects", "Off"], None),
     ("ui.animations", "Animation Effects", &[], None),
+    ("ui.toggle.appbar", "Application Bar", &["Window", "Application Bar"], None),
     ("ui.toggle.toolbar", "Ribbon", &["Window", "Ribbon"], None),
     ("ui.toggle.filetabs", "File Tab", &["Window", "File Tab"], None),
     ("ui.toggle.statusbar", "Status Bar", &["Window", "Status Bar"], None),
@@ -82,6 +86,7 @@ pub const UI_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
     ("ui.toggle.menubar", "In-window Menu Bar", &["Window", "In-window Menu Bar"], None),
     ("ui.hidepalettes", "Hide Palettes", &["Window", "Hide Palettes"], None),
     ("ui.resetpalettes", "Reset Palettes", &["Window", "Reset Palettes"], None),
+    ("ui.ribbon.returnpanels", "Return Ribbon Panels to Ribbon", &["Window", "Return Ribbon Panels to Ribbon"], None),
     ("ui.start", "Start", &["Window", "Start"], None),
     ("ui.dialog.layers", "Layer Properties Manager", &["Window", "Layers"], None),
     ("ui.dialog.blocks", "Blocks", &["Window", "Blocks"], None),
@@ -127,6 +132,60 @@ pub const UI_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
     ("ui.mtext.tab", "Insert tab", &[], None),
     ("ui.mtext.ok", "Close Text Editor", &[], None),
     ("ui.mtext.cancel", "Cancel", &[], None),
+    ("ui.mtext.annotative", "Annotative", &[], None),
+    ("ui.mtext.mask", "Mask", &[], None),
+    ("ui.mtext.style", "Text Style", &[], None),
+    ("ui.mtext.height", "Text Height", &[], None),
+    ("ui.mtext.font", "Font", &[], None),
+    ("ui.mtext.color", "Text color", &[], None),
+    ("ui.mtext.justification", "Justification", &[], None),
+    ("ui.mtext.attach.tl", "Top Left TL", &[], None),
+    ("ui.mtext.attach.tc", "Top Center TC", &[], None),
+    ("ui.mtext.attach.tr", "Top Right TR", &[], None),
+    ("ui.mtext.attach.ml", "Middle Left ML", &[], None),
+    ("ui.mtext.attach.mc", "Middle Center MC", &[], None),
+    ("ui.mtext.attach.mr", "Middle Right MR", &[], None),
+    ("ui.mtext.attach.bl", "Bottom Left BL", &[], None),
+    ("ui.mtext.attach.bc", "Bottom Center BC", &[], None),
+    ("ui.mtext.attach.br", "Bottom Right BR", &[], None),
+    ("ui.mtext.distribute", "Distribute", &[], None),
+    ("ui.mtext.lists", "Bullets and Numbering", &[], None),
+    ("ui.mtext.letters.lower", "Lettered Lowercase", &[], None),
+    ("ui.mtext.letters.upper", "Lettered Uppercase", &[], None),
+    ("ui.mtext.list.off", "Off", &[], None),
+    ("ui.mtext.linespacing", "Line Spacing", &[], None),
+    ("ui.mtext.spacing.1", "1.0x", &[], None),
+    ("ui.mtext.spacing.1.5", "1.5x", &[], None),
+    ("ui.mtext.spacing.2", "2.0x", &[], None),
+    ("ui.mtext.spacing.2.5", "2.5x", &[], None),
+    ("ui.mtext.spacing.clear", "Clear Paragraph Spacing", &[], None),
+    ("ui.mtext.paragraph", "Paragraph…", &[], None),
+    ("ui.mtext.columns", "Columns", &[], None),
+    ("ui.mtext.columns.none", "No Columns", &[], None),
+    ("ui.mtext.columns.dynamic", "Dynamic Columns", &[], None),
+    ("ui.mtext.columns.static", "Static Columns", &[], None),
+    ("ui.mtext.columns.break", "Insert Column Break", &[], None),
+    ("ui.mtext.columns.settings", "Column Settings…", &[], None),
+    ("ui.mtext.symbol", "Symbol", &[], None),
+    ("ui.mtext.symbol.almostequal", "Almost Equal", &[], None),
+    ("ui.mtext.symbol.angle", "Angle", &[], None),
+    ("ui.mtext.symbol.boundary", "Boundary Line", &[], None),
+    ("ui.mtext.symbol.centerline", "Center Line", &[], None),
+    ("ui.mtext.symbol.delta", "Delta", &[], None),
+    ("ui.mtext.symbol.phase", "Electrical Phase", &[], None),
+    ("ui.mtext.symbol.flowline", "Flow Line", &[], None),
+    ("ui.mtext.symbol.identity", "Identity", &[], None),
+    ("ui.mtext.symbol.initiallength", "Initial Length", &[], None),
+    ("ui.mtext.symbol.monument", "Monument Line", &[], None),
+    ("ui.mtext.symbol.notequal", "Not Equal", &[], None),
+    ("ui.mtext.symbol.ohm", "Ohm", &[], None),
+    ("ui.mtext.symbol.omega", "Omega", &[], None),
+    ("ui.mtext.symbol.propertyline", "Property Line", &[], None),
+    ("ui.mtext.symbol.subscript2", "Subscript 2", &[], None),
+    ("ui.mtext.symbol.squared", "Squared", &[], None),
+    ("ui.mtext.symbol.cubed", "Cubed", &[], None),
+    ("ui.mtext.symbol.nbsp", "Non-breaking Space", &[], None),
+    ("ui.mtext.symbol.other", "Other…", &[], None),
     ("ui.hatch.pick", "Pick Points", &[], None),
     ("ui.hatch.select", "Select", &[], None),
     ("ui.hatch.remove", "Remove", &[], None),
@@ -138,6 +197,8 @@ pub const UI_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
     ("ui.hatch.close", "Close Hatch Creation", &[], None),
     ("ui.hatch.cancel", "Cancel", &[], None),
     ("ui.quit", "Quit DraftCraft", &[], Some("Cmd+Q")),
+    // The application bar's search box, as a small popup (for when the bar is hidden).
+    ("ui.search", "Search", &["Tools", "Search"], None),
     ("cui", "Customize User Interface", &["Tools", "Customize", "Interface..."], None),
     ("workspace", "Workspaces", &["Tools", "Workspaces", "Workspace Settings..."], None),
     ("-workspace", "Workspaces", &[], None),
@@ -186,6 +247,9 @@ fn route_ui_subsystems(app: &mut CadApp, id: &str, params: &Value) -> Option<Res
     }
     if matches!(id, "ui.dock" | "ui.dock.reset") {
         return Some(crate::docking::command(app, id == "ui.dock.reset", params));
+    }
+    if id == "ui.ribbon.returnpanels" {
+        return Some(crate::docking::close_ribbon_panels(app));
     }
     if matches!(id, "ui.panel.properties" | "ui.panel.layers") {
         let panel = if id == "ui.panel.properties" { "properties" } else { "layers" };
@@ -354,6 +418,11 @@ fn run_ui_toggle_command(app: &mut CadApp, id: &str, params: &Value) -> Option<R
         "ui.toggle.menubar" => {
             toggle(&mut app.ui.in_window_menu, params);
             Ok(Value::Null)
+        }
+        // Kept with the workspace; Command Line never shows the bar (`shown` says so).
+        "ui.toggle.appbar" => {
+            toggle(&mut app.ui.show_app_bar, params);
+            Ok(json!({ "on": app.ui.show_app_bar, "shown": crate::workspaces::shows_app_bar(app) }))
         }
         "ui.toggle.history" | "textscr" => {
             let open = json!({"on": true});
@@ -628,6 +697,11 @@ fn run_ui_command_inner(app: &mut CadApp, id: &str, params: &Value) -> Option<Re
             app.ui.start_tab = true;
             Ok(Value::Null)
         }
+        // Tools ▸ Search: the application bar's search box, in a small popup.
+        "ui.search" => {
+            app.search_popup = true;
+            Ok(Value::Null)
+        }
         // The expanded command history (AutoCAD's text window; TEXTSCR opens it).
         "ui.cmdline.lines" => {
             if let Some(n) = params.get("lines").and_then(Value::as_u64) {
@@ -898,11 +972,45 @@ pub fn tree(app: &CadApp) -> Vec<(String, Vec<Entry>)> {
             add(menu, label, id, *sc, enabled);
         }
     }
+    // With the application bar hidden, its Application Menu is reached from File: what no menu
+    // has already (Options... stays at Tools ▸ Options..., where AutoCAD has it), then Exit.
+    let extra: Vec<Entry> = if crate::workspaces::hides_app_bar(app) {
+        crate::ribbon::app_menu_commands()
+            .filter(|(id, _)| !out.iter().any(|(_, entries)| holds(entries, id)))
+            .map(|(id, label)| {
+                let enabled = draftcraft_engine::find_command(id).is_none_or(|c| (c.enabled)(&app.session).is_ok());
+                Entry::Item { label: label.into(), id: id.into(), shortcut: None, enabled }
+            })
+            .collect()
+    } else {
+        Vec::new()
+    };
     if let Some((_, file)) = out.iter_mut().find(|(m, _)| m == "File") {
         let at = file.iter().position(|e| matches!(e, Entry::Item { id, .. } if id == "open")).map_or(0, |i| i + 1);
         file.insert(at, Entry::Sub { label: OPEN_RECENT.into(), children: recent_entries(app) });
+        file.extend(extra);
+    }
+    // The workspace list at the top of Tools ▸ Workspaces, as AutoCAD has it.
+    let workspaces = out.iter_mut().find(|(m, _)| m == "Tools").and_then(|(_, tools)| {
+        tools.iter_mut().find_map(|e| match e {
+            Entry::Sub { label, children } if label == "Workspaces" => Some(children),
+            _ => None,
+        })
+    });
+    if let Some(children) = workspaces {
+        let own = std::mem::take(children);
+        children.extend(crate::workspaces::menu_entries(app));
+        children.extend(own);
     }
     out
+}
+
+/// Whether `entries` (or a submenu of them) has an item for command `id`.
+fn holds(entries: &[Entry], id: &str) -> bool {
+    entries.iter().any(|e| match e {
+        Entry::Item { id: i, .. } => i == id,
+        Entry::Sub { children, .. } => holds(children, id),
+    })
 }
 
 /// The items of File ▸ Open Recent: the recent files by name, newest first, then Clear Recent Files.
@@ -1020,6 +1128,10 @@ fn add_titles(ui: &mut egui::Ui, tree: &[(String, Vec<Entry>)], clicked: &mut Op
     {
         // Titles first, so a hovered title can take over before any menu is drawn.
         let titles: Vec<egui::Response> = tree.iter().map(|(name, _)| ui.add(egui::Button::new(crate::i18n::menu(name)))).collect();
+        // Where the titles stand, for a title drawn beside them ([`titles_rect`]).
+        if let Some(r) = titles.iter().map(|t| t.rect).reduce(|a, b| a.union(b)) {
+            ui.ctx().data_mut(|d| d.insert_temp(titles_rect_id(), r));
+        }
         switch_on_hover(ui.ctx(), &titles);
         for ((_, entries), title) in tree.iter().zip(&titles) {
             egui::Popup::menu(title).show(|ui| {
@@ -1029,6 +1141,16 @@ fn add_titles(ui: &mut egui::Ui, tree: &[(String, Vec<Entry>)], clicked: &mut Op
             });
         }
     }
+}
+
+fn titles_rect_id() -> egui::Id {
+    egui::Id::unique("dc_menu_titles_rect")
+}
+
+/// Where the menu titles were last drawn (the titles alone, not the whole bar); `None` before
+/// they were.
+pub fn titles_rect(ctx: &egui::Context) -> Option<egui::Rect> {
+    ctx.data(|d| d.get_temp::<egui::Rect>(titles_rect_id()))
 }
 
 /// While one menu of the bar is open, pointing at another title opens that menu instead.

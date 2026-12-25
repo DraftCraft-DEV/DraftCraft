@@ -57,6 +57,10 @@ fn a_font_in_a_user_folder_is_found_listed_and_dropped_with_the_folder() {
     assert!(listed.first().is_some_and(|f| f.user), "the user's fonts come first");
     if let Some(family) = entry.and_then(|f| f.family.clone()) {
         assert!(ttf::find(&family).is_some(), "found by its family name: {family}");
+        // The text editor's font list names it by its family, once, in order.
+        let families = ttf::families();
+        assert!(families.contains(&family), "{family} in {families:?}");
+        assert!(families.windows(2).all(|w| w[0].to_lowercase() < w[1].to_lowercase()), "sorted without repeats");
     }
     ttf::set_font_dirs::<&str>(&[]);
     assert!(ttf::find("DraftcraftTestFace.ttf").is_none());

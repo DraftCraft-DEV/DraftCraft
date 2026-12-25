@@ -1,6 +1,12 @@
 //! Blocks palette: browse and insert blocks from the current drawing, a recent list, or another
 //! drawing file. Shows thumbnail previews, a filter box, and basic insert options.
 //!
+//! Browse at the top (`ui.blocks.browse`) chooses a drawing in the file dialog (a typed path
+//! with FILEDIA 0, or where there is no file dialog): Libraries then lists it, first the whole
+//! drawing, which INSERT's file form inserts as a block named after it, then the blocks in it,
+//! and Recent remembers it. [`prompt_browse`] is the file dialog `~` asks for at -INSERT's block
+//! name prompt.
+//!
 //! Non-GUI logic (filtering, recent list persistence, and parameter mapping) is kept testable.
 
 use std::sync::Arc;
@@ -27,6 +33,21 @@ pub struct Recent {
     /// Optional source drawing file for library blocks.
     #[serde(default)]
     pub file: Option<String>,
+    /// The whole drawing `file`, inserted as a block named after it (`name`), not a block in it.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub whole: bool,
+}
+
+/// What a tile or a Recent entry inserts.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct Chosen {
+    /// The block; for a whole drawing, the block it becomes (the file's name).
+    pub name: String,
+    /// The drawing a library block or a whole drawing comes from.
+    pub file: Option<String>,
+    /// The whole drawing `file`, inserted by INSERT's file form.
+    pub whole: bool,
+    pub explode: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
@@ -76,7 +97,7 @@ impl InsertOptions {
 }
 
 /// Blocks palette state.
-#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct State {
     #[serde(default)]
     tab: TabSer,
@@ -110,9 +131,34 @@ pub struct State {
     /// When Repeat Placement is on: the chosen block to arm for the next placement, and the
     /// document revision at arming time. Not persisted.
     #[serde(skip)]
-    repeat_armed: Option<(String, Option<String>, bool)>, // (name, file, explode)
+    repeat_armed: Option<Chosen>,
     #[serde(skip)]
     repeat_after_rev: u64,
+}
+
+/// A first start (no saved preferences) has the defaults [`State::load_prefs`] gives: the point,
+/// scale and rotation specified on screen, at scale 1. (All-zero defaults used to preset a scale
+/// of 0, which INSERT refuses.)
+impl Default for State {
+    fn default() -> Self {
+        Self {
+            tab: TabSer::default(),
+            filter: String::new(),
+            specify_point_on_screen: true,
+            scale_specify_on_screen: true,
+            uniform_scale: true,
+            scale_uniform: 1.0,
+            scale_x: 1.0,
+            scale_y: 1.0,
+            rotation_specify_on_screen: true,
+            rotation_deg: 0.0,
+            repeat: false,
+            recent: Vec::new(),
+            lib: LibraryState::default(),
+            repeat_armed: None,
+            repeat_after_rev: 0,
+        }
+    }
 }
 
 /// Serializable form of Tab.
@@ -152,9 +198,16 @@ struct LibraryState {
     /// Listing returned by ADCENTER for the current path (blocks only).
     #[serde(default)]
     listing_blocks: Vec<(String, usize)>,
+    /// The drawing the listing is of: Libraries shows it as a whole first, even when it has no
+    /// blocks.
+    #[serde(default)]
+    loaded: Option<String>,
     /// Error message to show in the UI.
     #[serde(default)]
     error: Option<String>,
+    /// Browse with no file dialog: the path field takes the keyboard focus once.
+    #[serde(skip)]
+    focus_path: bool,
 }
 
 impl State {
@@ -195,12 +248,22 @@ impl State {
 
     /// Record a block as recently inserted; newest first, deduping by (name,file).
     pub fn record_recent(&mut self, name: &str, file: Option<&str>) {
-        let key = (name.to_string(), file.map(|s| s.to_string()));
-        self.recent.retain(|r| {
-            !(r.name.eq_ignore_ascii_case(&key.0)
-                && r.file.as_deref().map(|p| p.eq_ignore_ascii_case(key.1.as_deref().unwrap_or(""))).unwrap_or(key.1.is_none()))
-        });
-        self.recent.insert(0, Recent { name: key.0, file: key.1 });
+        self.remember(Recent { name: name.to_string(), file: file.map(str::to_string), whole: false });
+    }
+
+    /// Record a whole drawing as recently chosen or inserted; newest first.
+    pub fn record_recent_drawing(&mut self, path: &str) {
+        self.remember(Recent { name: file_stem(path), file: Some(path.to_string()), whole: true });
+    }
+
+    fn remember(&mut self, entry: Recent) {
+        let same_file = |r: &Recent| match (&r.file, &entry.file) {
+            (Some(a), Some(b)) => a.eq_ignore_ascii_case(b),
+            (None, None) => true,
+            _ => false,
+        };
+        self.recent.retain(|r| !(r.whole == entry.whole && r.name.eq_ignore_ascii_case(&entry.name) && same_file(r)));
+        self.recent.insert(0, entry);
         if self.recent.len() > MAX_RECENT {
             self.recent.truncate(MAX_RECENT);
         }
@@ -250,23 +313,36 @@ pub(crate) fn open(app: &mut CadApp) -> Result<Value, String> {
     crate::docking::open_on_demand(app, crate::docking::Panel::Blocks, 320.0)
 }
 
-/// Start INSERT interactively for `name`, applying LT-style preset options from `st`:
+/// Start INSERT interactively for what a tile or Recent entry chose, applying LT-style preset
+/// options from `st`:
 /// - a uniform scale with the Scale keyword, or X/Y factors with X/Y keywords;
 /// - a rotation preset with the Rotate keyword;
 /// - explode by prefixing the name with `*`.
 ///
-/// If `file` is given and the block is not defined, it is defined first from that file's model space.
-pub(crate) fn start_insert_with_presets(app: &mut CadApp, name: &str, file: Option<&str>, explode: bool, st: &State) {
+/// A library block not defined yet is copied first from its file. A whole drawing is inserted by
+/// its path at the block name prompt, INSERT's file form: the block is defined from the file,
+/// after asking whether to redefine one of that name the drawing has.
+pub(crate) fn start_chosen(app: &mut CadApp, c: &Chosen, st: &State) {
     // If this came from a library and the block isn't defined yet, copy it first.
-    if let Some(f) = file
-        && app.session.doc().is_ok_and(|d| d.block(name).is_none())
+    if !c.whole
+        && let Some(f) = &c.file
+        && app.session.doc().is_ok_and(|d| d.block(&c.name).is_none())
     {
-        let _ = app.run("adcenter", json!({ "path": f, "kind": "blocks", "names": [name] }));
+        let _ = app.run("adcenter", json!({ "path": f, "kind": "blocks", "names": [c.name] }));
     }
     // Start interactive INSERT, then seed presets before the point when requested.
     app.cmdline("-insert");
-    let typed = if explode { format!("*{name}") } else { name.to_string() };
+    let what = match (&c.file, c.whole) {
+        (Some(f), true) => f.clone(),
+        _ => c.name.clone(),
+    };
+    let typed = if c.explode { format!("*{what}") } else { what };
     if app.session.input(draftcraft_engine::Input::Text(typed)).is_err() {
+        return;
+    }
+    // The presets answer the insertion point prompt's keywords: not the Redefine question, nor
+    // the block name asked again when there was no such block.
+    if !app.session.current_prompt().is_some_and(|p| p.keywords.iter().any(|k| k == "Scale")) {
         return;
     }
     // Scale presets (before the insertion point) when not "specify on screen".
@@ -300,7 +376,7 @@ pub(crate) fn repeat_tick(app: &mut CadApp) {
         st_repeat = st.repeat;
         explode = app.ui.blocks_explode;
     }
-    let Some((name, file, armed_explode)) = armed else { return };
+    let Some(chosen) = armed else { return };
     if !st_repeat {
         return;
     }
@@ -309,7 +385,7 @@ pub(crate) fn repeat_tick(app: &mut CadApp) {
     if app.session.running.is_none() && rev_now > after_rev && app.session.last_command.as_deref() == Some("insert") {
         // Start again with the same options.
         let st = app.side_palettes.blocks.clone();
-        start_insert_with_presets(app, &name, file.as_deref(), armed_explode || explode, &st);
+        start_chosen(app, &Chosen { explode: chosen.explode || explode, ..chosen }, &st);
         // Record the new revision threshold.
         let mut st_mut = std::mem::take(&mut app.side_palettes.blocks);
         st_mut.repeat_after_rev = rev_now;
@@ -321,11 +397,12 @@ pub(crate) fn repeat_tick(app: &mut CadApp) {
 pub fn show(app: &mut CadApp, ui: &mut egui::Ui) {
     let t = Tokens::get();
     let mut st = std::mem::take(&mut app.side_palettes.blocks);
-    let mut start_insert_interactive: Option<(String, Option<String>, bool)> = None; // (name, file, explode)
+    let mut start_insert_interactive: Option<Chosen> = None;
+    let mut browse_clicked = false;
 
     ui.add_space(6.0);
     ui.spacing_mut().item_spacing = vec2(6.0, 6.0);
-    // Tabs
+    // Tabs, and Browse at the end of the row, for any tab.
     ui.horizontal(|ui| {
         ui.add_space(6.0);
         for (tab, label) in
@@ -337,6 +414,12 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui) {
                 st.tab = TabSer::from(tab);
             }
         }
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            ui.add_space(6.0);
+            if icons::button(ui, Icon::Browse, 22.0, crate::tl!("Browse for a drawing to insert"), false).clicked() {
+                browse_clicked = true;
+            }
+        });
     });
     // Filter
     ui.horizontal(|ui| {
@@ -457,7 +540,8 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui) {
                         }
                         if clicked_or_dragged && !ui.input(|i| i.pointer.any_released()) {
                             // Interactive insertion: -insert then block name (prefix * for explode).
-                            start_insert_interactive = Some((b.name.clone(), None, app.ui.blocks_explode));
+                            start_insert_interactive =
+                                Some(Chosen { name: b.name.clone(), file: None, whole: false, explode: app.ui.blocks_explode });
                             st.record_recent(&b.name, None);
                         }
                         row += 1;
@@ -478,17 +562,23 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui) {
                     });
                 }
                 for r in st.recent.clone() {
-                    let label = if let Some(f) = &r.file { format!("{}  ({})", r.name, file_name(f)) } else { r.name.clone() };
+                    // A whole drawing shows as its file; a library block with the file it comes from.
+                    let label = match (&r.file, r.whole) {
+                        (Some(f), true) => file_name(f).to_string(),
+                        (Some(f), false) => format!("{}  ({})", r.name, file_name(f)),
+                        (None, _) => r.name.clone(),
+                    };
                     ui.horizontal(|ui| {
                         ui.add_space(6.0);
-                        if ui.button(label).clicked() {
-                            // If library block, ensure it's copied into the drawing first.
-                            if let Some(f) = &r.file
-                                && app.session.doc().is_ok_and(|d| d.block(&r.name).is_none())
-                            {
-                                let _ = app.run("adcenter", json!({ "path": f, "kind": "blocks", "names": [r.name.clone()] }));
-                            }
-                            start_insert_interactive = Some((r.name.clone(), r.file.clone(), app.ui.blocks_explode));
+                        let button = ui.button(label);
+                        let button = match (&r.file, r.whole) {
+                            (Some(f), true) => button.on_hover_text(f.as_str()),
+                            _ => button,
+                        };
+                        if button.clicked() {
+                            // A library block is copied into the drawing first ([`start_chosen`]).
+                            start_insert_interactive =
+                                Some(Chosen { name: r.name.clone(), file: r.file.clone(), whole: r.whole, explode: app.ui.blocks_explode });
                         }
                     });
                 }
@@ -500,39 +590,133 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui) {
     }
 
     // Execute interactive insert action
-    if let Some((name, file, explode)) = start_insert_interactive {
+    if let Some(c) = start_insert_interactive {
+        if c.whole
+            && let Some(f) = &c.file
+        {
+            st.record_recent_drawing(f);
+        }
         // Seed interactive INSERT with presets from options.
-        start_insert_with_presets(app, &name, file.as_deref(), explode, &st);
-        // Arm repeat placement if requested: re-run after the next insertion finishes.
-        st.repeat_armed = st.repeat.then_some((name.clone(), file.clone(), explode));
+        start_chosen(app, &c, &st);
+        // Arm repeat placement if requested: re-run after the next insertion finishes. A whole
+        // drawing is a block of this drawing once inserted: the next one inserts that block.
+        let again = if c.whole { Chosen { file: None, whole: false, ..c } } else { c };
+        st.repeat_armed = st.repeat.then_some(again);
         st.repeat_after_rev = app.session.state().map(|s| s.revision).unwrap_or(0);
     }
     app.side_palettes.blocks = st;
+    if browse_clicked {
+        // Errors show in Libraries ([`LibraryState::error`]).
+        let _ = browse(app, &Value::Null);
+    }
     // Repeat-placement driver: re-arm after a finished placement.
     repeat_tick(app);
 }
 
-fn libraries_body(app: &mut CadApp, ui: &mut egui::Ui, st: &mut State, start_insert_interactive: &mut Option<(String, Option<String>, bool)>) {
+/// The path field of Libraries, which Browse focuses when it cannot show a file dialog.
+fn path_field_id() -> egui::Id {
+    egui::Id::unique("blocks-library-path")
+}
+
+/// Browse (`ui.blocks.browse`): `{path}` lists that drawing in Libraries. The button (no
+/// parameters) asks for one in the file dialog; with FILEDIA 0, no file dialog here, or a
+/// program's call without a path (programs never open dialogs), Libraries' path field takes the
+/// typed path. A listed drawing is remembered in Recent. Returns the file and its blocks.
+pub(crate) fn browse(app: &mut CadApp, params: &Value) -> Result<Value, String> {
+    let path = match params.get("path") {
+        None | Some(Value::Null) => None,
+        Some(Value::String(p)) => Some(p.trim().to_string()).filter(|p| !p.is_empty()),
+        Some(_) => return Err("`path` must be the drawing file's path".into()),
+    };
+    // The palette shows where the drawing went (or where to type its path).
+    open(app)?;
+    let path = match path {
+        Some(p) => p,
+        None => {
+            let pick = app.services.pick_file.as_ref().filter(|_| app.session.settings.filedia && params.is_null());
+            let Some(pick) = pick else {
+                let st = &mut app.side_palettes.blocks;
+                st.tab = TabSer::Libraries;
+                st.lib.focus_path = true;
+                st.lib.error = Some(crate::i18n::t("Type the drawing's path, then press Enter.").to_string());
+                return Ok(json!({ "typed": true }));
+            };
+            match pick("Drawings (DWG, DXF)", &["dwg", "dxf"]) {
+                Some(p) => p,
+                None => return Ok(Value::Null),
+            }
+        }
+    };
+    let mut st = std::mem::take(&mut app.side_palettes.blocks);
+    st.tab = TabSer::Libraries;
+    st.lib.path = path.clone();
+    load_listing(app, &mut st, &path);
+    let result = match (&st.lib.loaded, &st.lib.error) {
+        (Some(_), _) => {
+            st.record_recent_drawing(&path);
+            Ok(json!({ "file": path, "blocks": st.lib.listing_blocks.iter().map(|(n, _)| n.clone()).collect::<Vec<_>>() }))
+        }
+        (None, Some(e)) => Err(e.clone()),
+        (None, None) => Err(format!("{path}: not a drawing")),
+    };
+    app.side_palettes.blocks = st;
+    result
+}
+
+/// `~` at -INSERT's block name prompt ([`draftcraft_engine::Picker::DrawingFile`]): the file
+/// dialog, once; the chosen drawing goes to INSERT, and closing the dialog asks for the block
+/// name again. Where there is no file dialog the prompt takes the typed path.
+pub(crate) fn prompt_browse(app: &mut CadApp) {
+    if !app.session.current_prompt().is_some_and(|p| p.picker == Some(draftcraft_engine::Picker::DrawingFile)) {
+        return;
+    }
+    let Some(pick) = app.services.pick_file.as_ref() else { return };
+    let input = match pick("Drawings (DWG, DXF)", &["dwg", "dxf"]) {
+        Some(path) => draftcraft_engine::Input::Text(path),
+        None => draftcraft_engine::Input::Enter,
+    };
+    app.cmd.buffer.clear();
+    if let Err(e) = app.session.input(input) {
+        app.session.echo(e.to_string());
+    }
+}
+
+fn libraries_body(app: &mut CadApp, ui: &mut egui::Ui, st: &mut State, start_insert_interactive: &mut Option<Chosen>) {
     let t = Tokens::get();
     // Open...
     ui.horizontal(|ui| {
         ui.add_space(6.0);
         if ui.button(crate::tl!("Open...")).clicked() {
-            match app.services.pick_file.as_ref() {
+            match app.services.pick_file.as_ref().filter(|_| app.session.settings.filedia) {
                 Some(pick) => {
                     if let Some(p) = pick("Drawings (DWG, DXF)", &["dwg", "dxf"]) {
                         st.lib.path = p.clone();
                         load_listing(app, st, &p);
+                        if st.lib.loaded.is_some() {
+                            st.record_recent_drawing(&p);
+                        }
                     }
                 }
-                None => st.lib.error = Some(crate::i18n::t("Type the drawing's path, then press Enter.").to_string()),
+                None => {
+                    st.lib.focus_path = true;
+                    st.lib.error = Some(crate::i18n::t("Type the drawing's path, then press Enter.").to_string());
+                }
             }
         }
-        let field = egui::TextEdit::singleline(&mut st.lib.path).hint_text(crate::tl!("Drawing file")).desired_width(ui.available_width() - 8.0);
+        let field = egui::TextEdit::singleline(&mut st.lib.path)
+            .id(path_field_id())
+            .hint_text(crate::tl!("Drawing file"))
+            .desired_width(ui.available_width() - 8.0);
         let r = ui.add(field);
+        if std::mem::take(&mut st.lib.focus_path) {
+            r.request_focus();
+        }
         if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) && !st.lib.path.trim().is_empty() {
             let p = st.lib.path.trim().to_string();
             load_listing(app, st, &p);
+            if st.lib.loaded.is_some() {
+                st.record_recent_drawing(&p);
+            }
         }
     });
     if let Some(e) = &st.lib.error {
@@ -542,43 +726,64 @@ fn libraries_body(app: &mut CadApp, ui: &mut egui::Ui, st: &mut State, start_ins
         });
     }
     ui.separator();
-    // Grid of blocks in the file (names only; no external preview yet).
-    if st.lib.listing_blocks.is_empty() {
+    // The drawing listed (an older listing saved before `loaded` was kept is its path's).
+    let shown = st.lib.loaded.clone().or_else(|| (!st.lib.listing_blocks.is_empty()).then(|| st.lib.path.clone()));
+    let Some(lib_path) = shown else {
         ui.horizontal(|ui| {
             ui.add_space(6.0);
             ui.label(egui::RichText::new(crate::tl!("Open a drawing to see its blocks.")).color(t.text_dim));
         });
         return;
-    }
+    };
     let mut add_recent: Vec<String> = Vec::new();
+    let explode = app.ui.blocks_explode;
     egui::ScrollArea::vertical().id_salt("blocks-library").auto_shrink([false, false]).show(ui, |ui| {
         ui.horizontal_wrapped(|ui| {
             ui.spacing_mut().item_spacing = vec2(10.0, 10.0);
+            // First the whole drawing, inserted as a block named after the file (INSERT's file
+            // form), then the blocks in it. Library tiles: icon + name (no preview for an
+            // external file without importing it).
+            let whole = crate::tf!("Whole drawing: {file}", file = file_name(&lib_path));
+            if library_tile(ui, &whole, Icon::Insert).on_hover_text(lib_path.as_str()).clicked() {
+                *start_insert_interactive = Some(Chosen { name: file_stem(&lib_path), file: Some(lib_path.clone()), whole: true, explode });
+            }
             for (name, _count) in
                 st.lib.listing_blocks.iter().filter(|(n, _)| st.filter.is_empty() || n.to_lowercase().contains(&st.filter.to_ascii_lowercase()))
             {
-                // Library tile: use icon + name (no preview for external file without import).
-                let (rect, resp) = ui.allocate_exact_size(vec2((ui.available_width() - 16.0).clamp(120.0, 280.0), 40.0), egui::Sense::click());
-                let p = ui.painter();
-                p.rect_filled(rect, 3.0, Tokens::get().control);
-                icons::paint(p, Rect::from_min_size(rect.min + vec2(6.0, 10.0), vec2(18.0, 18.0)), Icon::Blocks, false);
-                p.text(egui::pos2(rect.left() + 30.0, rect.center().y), egui::Align2::LEFT_CENTER, name, crate::theme::body(), Tokens::get().text);
-                if resp.clicked() {
+                if library_tile(ui, name, Icon::Blocks).clicked() {
                     // Copy into drawing, then interactive insert.
-                    *start_insert_interactive = Some((name.clone(), Some(st.lib.path.clone()), app.ui.blocks_explode));
+                    *start_insert_interactive = Some(Chosen { name: name.clone(), file: Some(lib_path.clone()), whole: false, explode });
                     // Defer recording recent to avoid mutating while iterating.
                     add_recent.push(name.clone());
                 }
             }
         });
     });
-    let lib_path = st.lib.path.clone();
     for n in add_recent {
         st.record_recent(&n, Some(&lib_path));
     }
 }
 
+/// One Libraries tile: an icon and a name, a button for screen readers.
+fn library_tile(ui: &mut egui::Ui, name: &str, icon: Icon) -> egui::Response {
+    let (rect, resp) = ui.allocate_exact_size(vec2((ui.available_width() - 16.0).clamp(120.0, 280.0), 40.0), egui::Sense::click());
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), name));
+    let p = ui.painter();
+    p.rect_filled(rect, 3.0, if resp.hovered() { Tokens::get().control_hover } else { Tokens::get().control });
+    icons::paint(p, Rect::from_min_size(rect.min + vec2(6.0, 10.0), vec2(18.0, 18.0)), icon, false);
+    let text_rect = Rect::from_min_max(egui::pos2(rect.left() + 30.0, rect.top()), egui::pos2(rect.right() - 4.0, rect.bottom()));
+    p.with_clip_rect(text_rect).text(
+        egui::pos2(text_rect.left(), rect.center().y),
+        egui::Align2::LEFT_CENTER,
+        name,
+        crate::theme::body(),
+        Tokens::get().text,
+    );
+    resp
+}
+
 fn load_listing(app: &mut CadApp, st: &mut State, path: &str) {
+    st.lib.loaded = None;
     match app.run("adcenter", json!({ "path": path })) {
         Ok(v) => {
             let blocks: Vec<(String, usize)> = v
@@ -598,14 +803,27 @@ fn load_listing(app: &mut CadApp, st: &mut State, path: &str) {
             let mut blocks = blocks;
             blocks.sort_by_key(|a| a.0.to_ascii_lowercase());
             st.lib.listing_blocks = blocks;
+            st.lib.loaded = Some(path.to_string());
             st.lib.error = None;
         }
-        Err(e) => st.lib.error = Some(e),
+        Err(e) => {
+            st.lib.listing_blocks.clear();
+            st.lib.error = Some(e);
+        }
     }
 }
 
 fn file_name(path: &str) -> &str {
     path.rsplit(['/', '\\']).next().unwrap_or(path)
+}
+
+/// The file name without folders and extension: the block INSERT's file form makes of it.
+fn file_stem(path: &str) -> String {
+    let file = file_name(path);
+    match file.rsplit_once('.') {
+        Some((stem, _)) if !stem.is_empty() => stem.to_string(),
+        _ => file.to_string(),
+    }
 }
 
 #[cfg(test)]
@@ -647,6 +865,63 @@ mod tests {
     }
 
     #[test]
+    fn recent_remembers_whole_drawings_apart_from_their_blocks() {
+        let mut st = State::default();
+        st.record_recent_drawing("C:\\parts\\Bolt.dxf");
+        st.record_recent("Bolt", Some("C:\\parts\\Bolt.dxf"));
+        // The same drawing again (in any case) moves to the top instead of being listed twice.
+        st.record_recent_drawing("c:\\PARTS\\bolt.DXF");
+        assert_eq!(st.recent.len(), 2, "{:?}", st.recent);
+        assert!(st.recent[0].whole && st.recent[0].name == "bolt");
+        assert!(!st.recent[1].whole && st.recent[1].name == "Bolt");
+        // Kept between sessions; a list saved before `whole` existed still loads.
+        let mut st2 = State::default();
+        st2.load_prefs(&st.prefs());
+        assert_eq!(st2.recent, st.recent);
+        st2.load_prefs(&json!({ "recent": [{ "name": "A", "file": "lib.dwg" }] }));
+        assert_eq!(st2.recent, vec![Recent { name: "A".into(), file: Some("lib.dwg".into()), whole: false }]);
+        // Never longer than MAX_RECENT.
+        for i in 0..MAX_RECENT + 5 {
+            st.record_recent_drawing(&format!("/d/{i}.dwg"));
+        }
+        assert_eq!(st.recent.len(), MAX_RECENT);
+    }
+
+    #[test]
+    fn a_first_start_specifies_on_screen_at_scale_1() {
+        // The same as preferences saved without these options.
+        let st = State::default();
+        let mut loaded = State::default();
+        loaded.load_prefs(&json!({}));
+        assert_eq!(st.prefs(), loaded.prefs());
+        assert!(st.specify_point_on_screen && st.scale_specify_on_screen && st.rotation_specify_on_screen && st.uniform_scale);
+        assert_eq!((st.scale_uniform, st.scale_x, st.scale_y, st.rotation_deg), (1.0, 1.0, 1.0, 0.0));
+    }
+
+    #[test]
+    fn a_whole_drawing_is_named_after_its_file() {
+        assert_eq!(file_stem("C:\\parts\\bolt.dxf"), "bolt");
+        assert_eq!(file_stem("/parts/nut.v2.DWG"), "nut.v2");
+        assert_eq!(file_stem("washer"), "washer");
+        assert_eq!(file_stem(".hidden"), ".hidden");
+        assert_eq!(file_name("/a/b/c.dwg"), "c.dwg");
+    }
+
+    #[test]
+    fn browse_refuses_hostile_parameters_and_types_without_a_dialog() {
+        let mut app = CadApp::new(Session::new(), Services::default());
+        for bad in [json!({ "path": 1 }), json!({ "path": {} }), json!({ "path": [] }), json!({ "path": false })] {
+            assert!(browse(&mut app, &bad).is_err(), "{bad}");
+        }
+        // No file dialog: Libraries' path field asks for the path.
+        assert_eq!(browse(&mut app, &json!({ "path": "  " })).unwrap(), json!({ "typed": true }));
+        let st = &app.side_palettes.blocks;
+        assert_eq!(st.tab, TabSer::Libraries);
+        assert!(st.lib.focus_path && st.lib.error.is_some());
+        assert!(st.recent.is_empty());
+    }
+
+    #[test]
     fn filter_is_case_insensitive() {
         let st = State { filter: "win".into(), ..State::default() };
         assert!(st.filter.to_ascii_lowercase().contains("win"));
@@ -676,7 +951,7 @@ mod tests {
             rotation_deg: 45.0,
             ..State::default()
         };
-        start_insert_with_presets(&mut app, "B", None, false, &st);
+        start_chosen(&mut app, &Chosen { name: "B".into(), file: None, whole: false, explode: false }, &st);
         // Should be waiting for the insertion point now.
         assert!(app.session.running.is_some());
         // Place it.
@@ -713,9 +988,9 @@ mod tests {
         };
         // Record into app state so repeat_tick can see it.
         app.side_palettes.blocks = st.clone();
-        start_insert_with_presets(&mut app, "R", None, false, &st);
+        start_chosen(&mut app, &Chosen { name: "R".into(), file: None, whole: false, explode: false }, &st);
         let mut st2 = app.side_palettes.blocks.clone();
-        st2.repeat_armed = Some(("R".into(), None, false));
+        st2.repeat_armed = Some(Chosen { name: "R".into(), file: None, whole: false, explode: false });
         st2.repeat_after_rev = app.session.state().map(|s| s.revision).unwrap_or(0);
         app.side_palettes.blocks = st2;
         // Place once.

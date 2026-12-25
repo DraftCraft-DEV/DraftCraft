@@ -22,6 +22,7 @@ pub const UPDATE_APP: craft_update::app::App = craft_update::app::App {
 pub mod agents;
 pub mod aliasdlg;
 pub mod animation;
+pub mod attentry;
 pub mod autosave;
 pub mod bedit;
 pub mod blockdlg;
@@ -135,6 +136,10 @@ pub struct UiState {
     pub interface_fallback: std::collections::BTreeMap<String, String>,
     pub show_toolsets: bool,
     pub show_palettes: bool,
+    /// The application bar shows (Window ▸ Application Bar): the application button, the Quick
+    /// Access Toolbar, the workspace list, the search box and the title. Kept with the workspace;
+    /// Command Line never shows it ([`workspaces::shows_app_bar`]).
+    pub show_app_bar: bool,
     pub show_toolbar: bool,
     /// The ribbon tab shown ("Home", "Insert", …).
     pub ribbon_tab: String,
@@ -161,6 +166,10 @@ pub struct UiState {
     pub in_window_menu: bool,
     pub start_tab: bool,
     pub dialog: Option<String>,
+    /// A dialog opened from another and the one to show again when it closes (the Text Style
+    /// dialog from the Dimension Style dialog's "..." button). Not saved.
+    #[serde(skip)]
+    pub dialog_return: Option<(String, String)>,
     /// The Help panel's question and topic (not saved).
     #[serde(skip)]
     pub help: help::State,
@@ -280,6 +289,7 @@ impl Default for UiState {
             // from the ribbon's View tab).
             show_toolsets: false,
             show_palettes: false,
+            show_app_bar: true,
             show_toolbar: true,
             ribbon_tab: "Home".into(),
             ribbon_minimized: false,
@@ -296,6 +306,7 @@ impl Default for UiState {
             in_window_menu: !cfg!(target_os = "macos"),
             start_tab: false,
             dialog: None,
+            dialog_return: None,
             help: help::State::default(),
             history_lines: 3,
             theme: theme::ThemePref::default(),
@@ -412,6 +423,10 @@ pub struct CadApp {
     /// A panel opened from a menu or command, whose floating window comes to the front on the
     /// next frame (craft-ui's `DockArea::raise_panel`).
     pub raise_panel: Option<docking::Panel>,
+    /// What each torn-off ribbon panel measured of itself last frame (see [`ribbon::Fit`]).
+    pub(crate) ribbon_fit: std::collections::BTreeMap<(&'static str, &'static str), ribbon::Fit>,
+    /// Tools ▸ Search's popup is open ([`ribbon::search_popup`]).
+    pub search_popup: bool,
     /// The on-demand palettes opened this session; one saved over the ViewCube is moved aside
     /// only the first time (`docking::open_on_demand`).
     pub(crate) palettes_placed: Vec<docking::Panel>,
@@ -531,6 +546,8 @@ impl CadApp {
             forwarded_modifiers: None,
             restore_modifiers: None,
             raise_panel: None,
+            ribbon_fit: Default::default(),
+            search_popup: false,
             palettes_placed: Vec::new(),
             pending_palette_close: None,
             synthetic_injected: false,
@@ -901,6 +918,20 @@ impl CadApp {
         if on {
             self.ui.system_cursor = true;
         }
+    }
+
+    /// How many points the tools of a torn-off ribbon panel stand taller than its window or card
+    /// (the panel scrolls by that much); [`None`] while the panel is not shown. About 0 or less when
+    /// the panel is sized to its tools.
+    pub fn torn_off_overflow(&self, tab: &str, panel: &str) -> Option<f32> {
+        let fit = self.ribbon_fit.iter().find(|((t, p), _)| t.eq_ignore_ascii_case(tab) && p.eq_ignore_ascii_case(panel))?.1;
+        Some(fit.needed - fit.body)
+    }
+
+    /// Where the body of a torn-off ribbon panel is, as last drawn; None while it is not shown.
+    pub fn torn_off_rect(&self, tab: &str, panel: &str) -> Option<egui::Rect> {
+        let fit = self.ribbon_fit.iter().find(|((t, p), _)| t.eq_ignore_ascii_case(tab) && p.eq_ignore_ascii_case(panel))?.1;
+        Some(fit.rect)
     }
 
     pub fn set_status(&mut self, s: impl Into<String>) {
@@ -1383,6 +1414,8 @@ impl CadApp {
             self.seen_docs = docs;
         }
         let has_doc = !self.session.docs.is_empty() && !self.ui.start_tab;
+        // Under the window's bars: where Tools ▸ Search's popup opens.
+        let body = ui.available_rect_before_wrap();
         egui::CentralPanel::default().frame(egui::Frame::NONE.fill(t.canvas)).show(ui, |ui| {
             if has_doc {
                 docking::show(self, ui);
@@ -1400,6 +1433,7 @@ impl CadApp {
         updates_ui::show(self, ui.ctx());
         whats_new::show(self, ui.ctx());
         dialogs::show(self, ui.ctx());
+        ribbon::search_popup(self, ui.ctx(), body);
         palettes::patterns::prompt_picker(self, ui.ctx());
         closing::prompt(self, ui.ctx());
         workspaces::confirm_prompt(self, ui.ctx());

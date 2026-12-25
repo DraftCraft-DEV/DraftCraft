@@ -9,6 +9,7 @@ pub use viewport::ViewportPoint;
 
 use draftcraft_doc::{Drawing, EntityKind, Insert, MAX_BLOCK_DEPTH, Prim, Space};
 use draftcraft_geom::{Bounds2, Circle, EPS, Ellipse, Mat3, PI, Segment, Vec2, intersect_ext};
+use draftcraft_render::LineRole;
 use serde::Serialize;
 
 /// OSMODE bits.
@@ -31,6 +32,11 @@ pub mod mode {
     pub const OFF: u32 = 16384;
     /// Not an OSMODE bit: snaps also find hatch objects (OSNAPHATCH = 1).
     pub const HATCH: u32 = 1 << 16;
+    /// Not an OSMODE bit: snaps also find dimension extension lines (OSOPTIONS without bit 4;
+    /// [`crate::Settings::snap_extras`]).
+    pub const DIM_EXT: u32 = 1 << 17;
+    /// The bits that say what snaps find rather than which snaps are on.
+    pub const EXTRAS: u32 = HATCH | DIM_EXT;
     pub const ALL: [(u32, &str); 14] = [
         (END, "Endpoint"),
         (MID, "Midpoint"),
@@ -487,11 +493,20 @@ fn gather_in(
             block_leaves(d, ins, &Mat3::IDENTITY, 0, &mut budget, frozen, &mut |k, m| sink.object(k, Some(m)));
         }
         if let EntityKind::Dimension(dm) = &e.kind {
+            let from = sink.cands.len();
             sink.dimension(d, dm, &mut budget, frozen);
+            // What a dimension offers gives way to the geometry it measures (see `snap_score`).
+            for c in sink.cands.iter_mut().skip(from) {
+                c.0 |= ANNOTATION;
+            }
         }
     }
     Some((cands, near_prims))
 }
+
+/// Not a snap mode: marks a candidate a dimension offers (its line ends, midpoints and nodes),
+/// which an object's own point of the same kind nearby beats.
+const ANNOTATION: u32 = 1 << 30;
 
 /// Picks the best of the gathered candidates, adding the base-dependent and deferred snaps.
 #[allow(clippy::too_many_arguments)]
@@ -549,7 +564,8 @@ fn finish(
         da.total_cmp(&db)
     });
     if let Some((m, p)) = best {
-        return Some(SnapHit { point: *p, mode: *m, name: name_of(*m), viewport: None, deferred: None });
+        let m = *m & !ANNOTATION;
+        return Some(SnapHit { point: *p, mode: m, name: name_of(m), viewport: None, deferred: None });
     }
     if base.is_none()
         && deferred
@@ -581,7 +597,13 @@ fn finish(
     None
 }
 
+/// How far a candidate is from the cursor, less a bonus for Endpoint and Intersection. A point a
+/// dimension offers ([`ANNOTATION`]) takes no bonus and as much again in penalty, so an object's own
+/// point nearby wins: the corner a dimension measures, not the dimension's point beside it.
 fn snap_score(mode: u32, point: Vec2, cursor: Vec2, aperture: f64) -> f64 {
+    if mode & ANNOTATION != 0 {
+        return point.dist(cursor) + aperture * 0.15;
+    }
     point.dist(cursor) - if mode == mode::INT || mode == mode::END { aperture * 0.15 } else { 0.0 }
 }
 
@@ -734,14 +756,21 @@ impl Sink<'_> {
 impl Sink<'_> {
     /// A dimension snaps to what it draws, as in AutoCAD (into its block): the objects of its
     /// block when the drawing has one (read from a file), else the lines generated from it
-    /// (Endpoint on their ends); Node on its definition points.
+    /// (Endpoint on their ends); Node on its definition points and its text's middle.
+    ///
+    /// Extension lines give no snap points unless OSOPTIONS lets them ([`mode::DIM_EXT`]), as
+    /// AutoCAD's default (OSOPTIONS bit 4): one starts DIMEXO short of the
+    /// point it measures, so its end would win over the corner the user is aiming at. A radius or
+    /// diameter dimension's centre mark (DIMCEN) is not an extension line: it snaps.
     fn dimension(&mut self, d: &Drawing, dm: &draftcraft_doc::Dimension, budget: &mut usize, frozen: &[String]) {
+        let keep_ext = self.osmode & mode::DIM_EXT != 0;
         match dm.block.as_ref().and_then(|n| d.block(n)) {
             Some(blk) => {
-                // The block holds world geometry: a reference at its own base point places it as is.
+                // The block holds world geometry: a reference at its own base point places it as is,
+                // moved by the insertion point (group 12) as it is drawn (#2634).
                 let ins = Insert {
                     block: blk.name.clone(),
-                    insert: blk.base,
+                    insert: blk.base + dm.insertion_point,
                     scale: draftcraft_geom::Vec3::new(1.0, 1.0, 1.0),
                     rotation: 0.0,
                     attribs: Vec::new(),
@@ -751,11 +780,38 @@ impl Sink<'_> {
                     row_spacing: 0.0,
                     clip: None,
                 };
-                block_leaves(d, &ins, &Mat3::IDENTITY, 0, budget, frozen, &mut |k, m| self.object(k, Some(m)));
+                // The block's extension lines run along the extension lines the dimension's own
+                // geometry draws, whatever DIMEXO the other program used. That geometry (its text
+                // laid out too) is worked out only when the block has a LINE to test.
+                let mut ext: Option<Vec<(Vec2, Vec2)>> = None;
+                block_leaves(d, &ins, &Mat3::IDENTITY, 0, budget, frozen, &mut |k, m| {
+                    if !keep_ext && matches!(k, EntityKind::Line(_)) {
+                        let ext = ext.get_or_insert_with(|| {
+                            draftcraft_render::dimension_in(d, dm)
+                                .extension_lines()
+                                .filter_map(|l| Some((*l.first()?, *l.last()?)))
+                                .filter(|(a, b)| a.is_finite() && b.is_finite() && a.dist(*b) > 1e-12)
+                                .collect()
+                        });
+                        if is_extension_line(k, m, ext) {
+                            return;
+                        }
+                    }
+                    self.object(k, Some(m));
+                });
+                if self.osmode & mode::NOD != 0 {
+                    let at = dm.text_mid.xy();
+                    if at.is_finite() {
+                        self.cands.push((mode::NOD, at));
+                    }
+                }
             }
             None => {
                 let g = draftcraft_render::dimension_in(d, dm);
-                for line in &g.lines {
+                for (i, (line, role)) in g.lines.iter().zip(&g.line_roles).enumerate() {
+                    if *role == LineRole::Ext && !keep_ext && !g.centre_lines.contains(&i) {
+                        continue;
+                    }
                     let (Some(a), Some(b)) = (line.first(), line.last()) else { continue };
                     if self.osmode & mode::END != 0 {
                         self.cands.extend([(mode::END, *a), (mode::END, *b)]);
@@ -772,12 +828,38 @@ impl Sink<'_> {
                         }
                     }
                 }
+                if self.osmode & mode::NOD != 0 && !g.mtext.is_empty() && g.text_pos.is_finite() {
+                    self.cands.push((mode::NOD, g.text_pos));
+                }
             }
         }
         if self.osmode & mode::NOD != 0 {
             self.cands.extend(dim_def_points(dm).into_iter().map(|p| (mode::NOD, p)));
         }
     }
+}
+
+/// Whether a LINE of a dimension's block, placed by `m`, lies along one of the extension lines
+/// `ext` (their ends) of the dimension's own geometry: on the same line, and overlapping it, so
+/// that a dimension line that only happens to be in line with one (or its centre mark) stays.
+fn is_extension_line(k: &EntityKind, m: &Mat3, ext: &[(Vec2, Vec2)]) -> bool {
+    let EntityKind::Line(l) = k else { return false };
+    let (a, b) = (m.apply(l.a.xy()), m.apply(l.b.xy()));
+    if !(a.is_finite() && b.is_finite()) || a.dist(b) <= 1e-12 {
+        return false;
+    }
+    ext.iter().any(|(p, q)| {
+        let len = p.dist(*q);
+        let u = (*q - *p) * (1.0 / len);
+        let tol = 1e-9 + 1e-7 * p.len().max(q.len()).max(a.len()).max(b.len()).max(len);
+        if ![a, b].iter().all(|x| (*x - *p).cross(u).abs() <= tol) {
+            return false;
+        }
+        // Where the LINE runs along the extension line (0 at `p`, `len` at `q`): the two must
+        // share more than a point.
+        let (ta, tb) = ((a - *p).dot(u), (b - *p).dot(u));
+        ta.max(tb).min(len) - ta.min(tb).max(0.0) > tol
+    })
 }
 
 /// The definition points of a dimension that its kind uses.
