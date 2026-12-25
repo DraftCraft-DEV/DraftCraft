@@ -29,6 +29,7 @@ How to write it (see AGENTS.md):
 
 ### Fixed
 - EXPLODE keeps the height a block reference is placed at, and its Z scale: the objects no longer drop to height 0, and a 3D solid keeps its proportions.
+- NC1: the round ends of slots, and round plates and openings made of two arcs, are true half circles. When the file had rounded their radius up they came out too shallow, by up to 0.9 mm.
 
 ## 3.5.0
 

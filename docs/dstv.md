@@ -73,6 +73,11 @@ the thinnest that fits is the thickness); a slot is a `BO` line with `l` after i
 angle; an arc is the radius on the corner it leaves, positive counter-clockwise; bevel fields follow
 the radius in pairs; each face's coordinates are as in the table above.
 
+The files round to 0.01 mm. Near a half circle that moves an arc's centre by far more than the rounding
+(a radius of 11.905 written as 11.91 makes a slot end 0.34 mm too shallow), so an arc whose chord is its
+diameter to within the rounding is read as a half circle, and DraftCraft writes no arc of more than 120
+degrees: it cuts a wider one in two (`half_circles` and `narrow_arcs` in `crates/dstv/src/plate.rs`).
+
 ## Testing on real files
 
 `crates/io/examples/nc1_corpus.rs` and `step_corpus.rs` open every NC1 or STEP file under a folder and

@@ -12,7 +12,7 @@
 //! `y` is taken as written, as it is for holes and contours.
 
 use crate::nc1::{Nc1Block, Nc1Face, Nc1Num, Nc1Part};
-use crate::plate::{Corner, P};
+use crate::plate::{Corner, P, half_circles};
 
 /// The most mark points and texts taken from one part, together.
 pub const MAX_MARKS: usize = 200_000;
@@ -133,6 +133,9 @@ fn paths(b: &Nc1Block, kind: PathKind, out: &mut Marks, taken: &mut usize) {
         }
     }
     out.paths.extend(open);
+    for path in out.paths.iter_mut().filter(|p| p.kind == kind) {
+        half_circles(&mut path.points, false);
+    }
 }
 
 fn texts(b: &Nc1Block, out: &mut Marks, taken: &mut usize) {

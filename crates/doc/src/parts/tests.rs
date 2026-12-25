@@ -262,3 +262,26 @@ fn the_outline_of_exploded_objects_is_the_largest_outside_cut() {
     assert_eq!(outline_index(&objects), Some(i));
     assert_eq!(outline_index(&[]), None);
 }
+
+/// A plate drawn with half circles whose radius the file rounds up is written so that every reader
+/// gives the same shape: no arc of the file is wide enough for the rounding to matter.
+#[test]
+fn half_circles_survive_the_rounding_of_the_file() {
+    // A disc of 47.63 with a slot of 14.29 (radii 23.815 and 7.145).
+    let disc = Entity::new(crate::Handle(1), circle(50.0, 50.0, 23.815));
+    let slot = poly(&[(45.0, 42.855, 0.0), (55.0, 42.855, 1.0), (55.0, 57.145, 0.0), (45.0, 57.145, 1.0)]);
+    let shape = plate_shape(&[&disc, &Entity::new(crate::Handle(2), slot)], None, 1.0, true).unwrap();
+    let made = shape.nc1(&Default::default(), 5.0).unwrap();
+    for c in made.outlines.iter().chain(&made.cutouts) {
+        for w in c.points.windows(2) {
+            let r = w[0].radius.as_ref().map_or(0.0, |r| r.value.abs());
+            let chord = (w[1].x.value - w[0].x.value).hypot(w[1].y.value - w[0].y.value);
+            assert!(r == 0.0 || chord < 1.75 * r, "{r} {chord}");
+        }
+    }
+    let back = draftcraft_dstv::read_nc1(&draftcraft_dstv::write_nc1(&made)).unwrap();
+    let plate = draftcraft_dstv::Plate::new(&back, None).unwrap();
+    let pi = std::f64::consts::PI;
+    let area = pi * 23.815 * 23.815 - (pi * 7.145 * 7.145 + 10.0 * 14.29);
+    assert!((plate.area() - area).abs() < 1.5, "{} {area}", plate.area());
+}

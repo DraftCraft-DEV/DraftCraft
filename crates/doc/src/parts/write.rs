@@ -1,7 +1,7 @@
 //! A plate drawn flat, and a part, written as an NC1 file.
 
 use draftcraft_dstv::nc1::{Nc1Block, Nc1Contour, Nc1Face, Nc1Header, Nc1Hole, Nc1Num, Nc1Part, Nc1Point};
-use draftcraft_dstv::plate::{Corner, MAX_THICKNESS, P, contour_area, polygon};
+use draftcraft_dstv::plate::{Corner, MAX_THICKNESS, P, contour_area, narrow_arcs, polygon};
 use draftcraft_dstv::{PathKind, Plate, Section, marks, member, read_nc1_bytes, with_header, write_nc1};
 use draftcraft_geom::{PolyVertex, Vec2, point_in_polygon};
 
@@ -260,6 +260,7 @@ impl PlateShape {
                     k.r = r;
                 }
             }
+            let c = narrow_arcs(&c, true);
             let close = c.first().map(|k| point(k.p, 0.0));
             Nc1Contour { points: c.iter().map(|k| point(k.p, k.r)).chain(close).collect() }
         };
@@ -275,7 +276,10 @@ impl PlateShape {
         }));
         for (kind, c) in &self.paths {
             let code = if *kind == PathKind::Punch { "PU" } else { "KO" };
-            let lines = c.iter().map(|k| format!("  v  {:.2}  {:.2}  {:.2}", num(k.p.x).value, num(k.p.y).value, num(k.r).value)).collect();
+            let lines = narrow_arcs(c, false)
+                .iter()
+                .map(|k| format!("  v  {:.2}  {:.2}  {:.2}", num(k.p.x).value, num(k.p.y).value, num(k.r).value))
+                .collect();
             part.other.push(Nc1Block { code: code.into(), lines });
         }
         if !self.texts.is_empty() {
