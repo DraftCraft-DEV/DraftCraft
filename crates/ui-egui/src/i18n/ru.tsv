@@ -1987,6 +1987,8 @@
 	Copies objects in rows and columns	Копирует объекты по строкам и столбцам
 	Copies objects along a path	Копирует объекты вдоль траектории
 	Copies objects around a center point	Копирует объекты вокруг центральной точки
+	Justify Text	Выровнять текст
+	Scale Text	Масштабировать текст
 	Tween Curves	Промежуточные кривые
 	Draws curves between two curves	Строит кривые между двумя кривыми
 	Select first curve to tween	Выберите первую кривую для интерполяции
@@ -2002,6 +2004,18 @@
 	A curve has no length.	Кривая не имеет длины.
 	The curves are too complex to tween.	Кривые слишком сложны для интерполяции.
 	Style	Стиль
+	Obliquing	Угол наклона
+	Middle	Середина
+	Fit	По ширине
+	Top center	Вверху по центру
+	Middle left	Посередине слева
+	Middle center	Посередине по центру
+	Middle right	Посередине справа
+	Bottom center	Внизу по центру
+	Enter a justification option	Введите вариант выравнивания
+	Enter a base point option for scaling	Введите вариант базовой точки для масштабирования
+	Specify new height	Укажите новую высоту
+	Select a text object with the height to match	Выберите текстовый объект, высоту которого нужно взять
 	Mask	Маска
 	Justification	Выравнивание
 	Top Left TL	Вверху слева TL

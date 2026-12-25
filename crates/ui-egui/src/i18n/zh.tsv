@@ -2208,6 +2208,8 @@ menu	CAD Standards	CAD 标准
 	Copies objects in rows and columns	按行和列复制对象
 	Copies objects along a path	沿路径复制对象
 	Copies objects around a center point	绕中心点复制对象
+	Justify Text	文字对正
+	Scale Text	文字缩放
 	Tween Curves	补间曲线
 	Draws curves between two curves	在两条曲线之间绘制曲线
 	Select first curve to tween	选择要补间的第一条曲线
@@ -2223,6 +2225,18 @@ menu	CAD Standards	CAD 标准
 	A curve has no length.	曲线没有长度。
 	The curves are too complex to tween.	曲线过于复杂，无法补间。
 	Style	样式
+	Obliquing	倾斜角度
+	Middle	中间
+	Fit	布满
+	Top center	中上
+	Middle left	左中
+	Middle center	正中
+	Middle right	右中
+	Bottom center	中下
+	Enter a justification option	输入对正选项
+	Enter a base point option for scaling	输入缩放的基点选项
+	Specify new height	指定新高度
+	Select a text object with the height to match	选择要匹配其高度的文字对象
 	Mask	遮罩
 	Justification	对正
 	Top Left TL	左上 TL

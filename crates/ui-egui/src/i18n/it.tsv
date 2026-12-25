@@ -2175,6 +2175,8 @@ menu	Workspaces	Aree di lavoro
 	Copies objects in rows and columns	Copia gli oggetti in righe e colonne
 	Copies objects along a path	Copia gli oggetti lungo un percorso
 	Copies objects around a center point	Copia gli oggetti attorno a un punto centrale
+	Justify Text	Giustifica testo
+	Scale Text	Scala testo
 	Tween Curves	Curve intermedie
 	Draws curves between two curves	Disegna curve tra due curve
 	Select first curve to tween	Selezionare la prima curva da interpolare
@@ -2190,6 +2192,18 @@ menu	Workspaces	Aree di lavoro
 	A curve has no length.	Una curva non ha lunghezza.
 	The curves are too complex to tween.	Le curve sono troppo complesse da interpolare.
 	Style	Stile
+	Obliquing	Angolo obliquo
+	Middle	Mezzo
+	Fit	Adattata
+	Top center	In alto al centro
+	Middle left	Al centro a sinistra
+	Middle center	Al centro
+	Middle right	Al centro a destra
+	Bottom center	In basso al centro
+	Enter a justification option	Digitare un'opzione di giustificazione
+	Enter a base point option for scaling	Digitare un'opzione di punto base per la scala
+	Specify new height	Specificare la nuova altezza
+	Select a text object with the height to match	Selezionare l'oggetto di testo di cui riprendere l'altezza
 	Mask	Maschera
 	Justification	Giustificazione
 	Top Left TL	In alto a sinistra TL
