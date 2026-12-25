@@ -138,12 +138,12 @@ pub(super) fn draw_radius_or_diameter(config: &DimConfig<'_>, g: &mut DimGeometr
     let line_outside = !st.force_line_inside && tpos.dist(center) >= r;
     if line_outside && st.center_mark != 0.0 && st.center_mark.is_finite() {
         let c = st.center_mark.abs() * k;
-        g.ext(vec![center - Vec2::X * c, center + Vec2::X * c]);
-        g.ext(vec![center - Vec2::Y * c, center + Vec2::Y * c]);
+        g.centre(vec![center - Vec2::X * c, center + Vec2::X * c]);
+        g.centre(vec![center - Vec2::Y * c, center + Vec2::Y * c]);
         if st.center_mark < 0.0 && r > 2.0 * c {
             // Centre lines out past the circle.
             for dv in [Vec2::X, -Vec2::X, Vec2::Y, -Vec2::Y] {
-                g.ext(vec![center + dv * (2.0 * c), center + dv * (r + c)]);
+                g.centre(vec![center + dv * (2.0 * c), center + dv * (r + c)]);
             }
         }
     }

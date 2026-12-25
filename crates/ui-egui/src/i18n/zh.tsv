@@ -2214,3 +2214,35 @@ menu	CAD Standards	CAD 标准
 	Enter drawing file name	输入图形文件名
 	Browse for a drawing to insert	浏览要插入的图形
 	Whole drawing: {file}	整个图形：{file}
+# Dimension Style Manager: text placement and zero suppression. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Above	上方
+	Below	下方
+	Outside	外部
+	Leading	前导零
+	Trailing	后续零
+	Zero feet	零英尺
+	Zero inches	零英寸
+	Fraction height scale	分数高度比例
+# Dimension Style Manager and style dialogs: list choices and field labels. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Architectural (stacked)	建筑（堆叠）
+	Fractional (stacked)	分数（堆叠）
+	Not stacked	不堆叠
+	Diagonal	对角
+	Arrowhead size	箭头大小
+	Arrows	箭头
+	Background	背景
+	Best	最佳
+	Both	两者
+	Cell margin	单元格边距
+	Header row	表头行
+	Title row	标题行
+	Height (0 = ask)	高度（0 = 询问）
+	Landing gap	水平段间隙
+	Landing length	水平段长度
+	Align bottom	底端对齐
+	Align middle	居中对齐
+	Align top	顶端对齐
+	Not shown: these units end in their own inch or foot mark.	不显示：这些单位本身已带有英寸或英尺符号。
+	Search	搜索
+	Windows	Windows
+	Steel part (NC1)	钢构件 (NC1)

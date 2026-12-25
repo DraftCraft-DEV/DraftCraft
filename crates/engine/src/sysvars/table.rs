@@ -72,6 +72,9 @@ const HEADER: &[(&str, Kind, Def)] = &[
     ("OFFSETLAYER", Kind::Choice(&[0, 1]), Def::Int(0)),
     ("POLYSIDES", Kind::Int(3, 1024), Def::Int(4)),
     ("PROJMODE", Kind::Choice(&[0, 1, 2]), Def::Int(1)),
+    // Objects of other applications (proxies): 0 not drawn, 1 drawn by their proxy graphics,
+    // 2 a box around them.
+    ("PROXYSHOW", Kind::Choice(&[0, 1, 2]), Def::Int(1)),
     ("REVCLOUDARCLEN", Kind::Real { min: 0.0, strict: true }, Def::Units(0.5, 15.0)),
     ("SPLINESEGS", Kind::Int(-32768, 32767), Def::Int(8)),
     ("SPLKNOTS", Kind::Choice(&[0, 1, 2]), Def::Int(0)),

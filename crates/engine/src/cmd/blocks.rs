@@ -185,6 +185,10 @@ pub(crate) fn make_block(s: &mut Session, name: &str, base: Vec2, hs: &[Handle],
     if !valid_block_name(name) {
         return Err(bad("block", "invalid block name"));
     }
+    // An object of another application stays where it is, out of the block (see
+    // `without_kept_foreign`): neither copied into it nor erased or replaced.
+    let hs = super::modify::without_kept_foreign(s, hs, "made into a block")?;
+    let hs = hs.as_slice();
     let d = s.doc()?;
     let ents: Vec<Entity> = hs.iter().filter_map(|h| d.entity(*h).map(|e| (**e).clone())).collect();
     if ents.is_empty() {

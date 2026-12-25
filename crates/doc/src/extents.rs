@@ -411,6 +411,14 @@ fn bounds_in<'a>(d: &'a Drawing, e: &Entity, depth: usize, blocks: &mut HashMap<
             Bounds2::from_points([o, o + u, o + v, o + u + v])
         }
         EntityKind::LwPolyline(p) => lwpolyline_bounds(p),
+        // An object of another application measures as its proxy graphics draw (nothing with
+        // PROXYSHOW 0), text included.
+        EntityKind::Unknown(u) => {
+            if depth >= MAX_BLOCK_DEPTH || d.header.i64("PROXYSHOW", 1) == 0 {
+                return Bounds2::EMPTY;
+            }
+            u.graphics.iter().fold(Bounds2::EMPTY, |b, g| b.union(&bounds_in(d, g, depth + 1, blocks, off_counts)))
+        }
         kind => {
             let mut b = Bounds2::EMPTY;
             for p in kind.prims() {

@@ -365,7 +365,7 @@ fn as_3dsolid(e: &Entity, so: &Solid3d, version: Version) -> Option<(Unknown, Op
     if version >= Version::R2007 && !so.body_entity {
         tags.extend([tag(100, "AcDb3dSolid"), tag(350, "0")]);
     }
-    Some((Unknown { dxf_type: if so.body_entity { "BODY" } else { "3DSOLID" }.into(), tags }, sab))
+    Some((Unknown { dxf_type: if so.body_entity { "BODY" } else { "3DSOLID" }.into(), tags, graphics: Vec::new() }, sab))
 }
 
 /// The REGION entity for a region in a file of `version`, and its SAB for the data store (2013
@@ -383,7 +383,7 @@ fn as_region(e: &Entity, r: &Region, version: Version) -> Option<(Unknown, Optio
         sat_groups(&acis::scramble(&sat), &mut tags);
         None
     };
-    Some((Unknown { dxf_type: "REGION".into(), tags }, sab))
+    Some((Unknown { dxf_type: "REGION".into(), tags, graphics: Vec::new() }, sab))
 }
 
 /// Whether entity `kind` is still what it was read as (`read`): the same body where it was, or
@@ -413,7 +413,7 @@ fn as_read(e: &Entity, src: &AcisSource, version: Version) -> Option<(Unknown, O
     // foreign data's.
     let own: Vec<&RawTag> = src.entity.tags.iter().take_while(|t| t.code < 1000).collect();
     let from = own.iter().position(|t| t.code == 100 && t.value.trim() == "AcDbModelerGeometry")?;
-    let mut u = Unknown { dxf_type: src.entity.dxf_type.clone(), tags: own.into_iter().skip(from).cloned().collect() };
+    let mut u = Unknown { dxf_type: src.entity.dxf_type.clone(), tags: own.into_iter().skip(from).cloned().collect(), graphics: Vec::new() };
     // From 2007 a 3D solid's groups end with its history (none known here), as `as_3dsolid` writes them.
     let solid = u.dxf_type.trim().eq_ignore_ascii_case("3DSOLID");
     if solid && version >= Version::R2007 && !u.tags.iter().any(|t| t.code == 100 && t.value.trim() == "AcDb3dSolid") {
