@@ -547,6 +547,13 @@ impl Session {
         self.running.as_ref().and_then(|r| r.machine.text_editor())
     }
 
+    /// Give the running command the in-place editor's object properties of the multiline text it
+    /// edits, applied with the text it answers next ([`Interactive::set_text_props`]). `false`
+    /// when no running command edits multiline text.
+    pub fn set_text_props(&mut self, props: &crate::TextProps) -> bool {
+        self.running.as_mut().is_some_and(|r| r.machine.set_text_props(props))
+    }
+
     /// The attribute values the running command asks for in the Edit Attributes dialog
     /// ([`Interactive::attribute_entry`]), stamped with the drawing it runs in and its number in
     /// [`Session::commands_started`]: a dialog draft kept for a cancelled command never belongs

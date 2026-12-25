@@ -29,6 +29,14 @@ How to write it (see AGENTS.md):
 - Scripts and AI apps can set dimension styles with `unitsPreset` and `altUnitsPreset`, and dimensions with `textStyle`, `unitFormat`, `fractionFormat`, `unitMark` and `toleranceMethod` in `properties.set`.
 - Ribbon panels tear off: drag a panel's title off the ribbon and it floats, with its tools rearranged to fit the window. Drop it at the left, right or bottom edge of the drawing to dock it there, or on another torn-off panel to join them. Each panel's arrow, or Window › Return Ribbon Panels to Ribbon, puts them back.
 - The application bar (the application button, Quick Access Toolbar, workspace list, search box and title) can be hidden with Window › Application Bar or View › Interface › Application Bar, in 2D Drafting, Classic and 3D Modeling, and each workspace keeps your choice. While it is hidden, the window's title bar shows the title, the menu bar shows and its File menu holds the Application Menu's items, and Tools › Search opens the search box. Tools › Workspaces now lists the workspaces at its top.
+- The Text Editor tab has a Style panel: pick the text style, make the text annotative, set its height from a list of common heights or type one, and give it a background mask.
+- The text editor's font lists offer the fonts installed on your computer and the shape fonts (such as romans.shx) as well as the common families.
+- The Text Editor tab's Justification list sets where multiline text is attached (the nine points from Top Left to Bottom Right), and Line Spacing (1.0x to 2.5x) sets the line spacing of the selected paragraphs; Clear Paragraph Spacing takes it away again.
+- Paragraphs of multiline text can be distributed (every line spread to the full width), and lists can be lettered (a. b. c. or A. B. C.); Bullets and Numbering › Off takes a list away.
+- The new Paragraph dialog sets a paragraph's tab stops, first-line, hanging and right indents, alignment, space before and after, and line spacing.
+- Multiline text can be set in columns from the Text Editor tab: no columns, dynamic or static columns, a column break, and Column Settings for their number, height and gutter.
+- The Background Mask dialog puts a mask behind multiline text, filled with a colour or the drawing's background, with its border offset.
+- The Symbol list offers the full set of drafting symbols (among them angle, delta, centre line, property line, boundary line, squared and cubed, and the non-breaking space), and Other… inserts any character from a table or by its code.
 
 ### Improved
 - Extra data that add-ons and other programs store on an object (XRECORDs) now goes with the object when it is copied, mirrored, arrayed, exploded or pasted, and is saved in DXF and DWG.
@@ -45,6 +53,12 @@ How to write it (see AGENTS.md):
 
 ### Fixed
 - More of the Dimension Style Manager shows in your interface language: its zero suppression, tolerance value, text style, text placement and justification labels.
+- Making paragraphs a bulleted, numbered or lettered list in the text editor no longer takes away their alignment, space before and after, or line spacing.
+- Multiline text now lays out a paragraph's own line spacing (as AutoCAD writes it) instead of the whole text's.
+- In the text editor's colour list, ByLayer now writes a ByLayer colour, so the text takes its layer's colour; ByBlock is added, and Object color takes away a run's own colour. Thanks to jayzed80, whose CADCraft fixes these follow.
+- Multiline text whose colour is set to ByLayer or ByBlock inside the text is now drawn in the layer's or the block's colour instead of the object's.
+- In the multiline text editor, a paragraph after one with an alignment, tab stops, a right indent or space before and after no longer takes them on when the text is saved.
+- Multiline text set in columns is no longer turned slightly when saved as a DWG of AutoCAD 2013 or earlier.
 
 ## 3.4.2
 

@@ -45,6 +45,17 @@ pub(crate) enum Col {
     Layers([&'static [Btn]; 2], [Btn; 2]),
     /// Current colour, linetype and lineweight lists.
     Props,
+    /// Lists of the Text Editor tab that show and set what the text editor edits.
+    Text(TextCol),
+}
+
+/// The lists of a [`Col::Text`] column, two rows each.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(crate) enum TextCol {
+    /// The Style panel: text style, text height (with presets).
+    Style,
+    /// The Formatting panel: font (installed and shape fonts), text colour.
+    Font,
 }
 
 pub(crate) struct RibbonPanel {
@@ -57,7 +68,7 @@ pub(crate) struct RibbonTab {
     pub panels: &'static [RibbonPanel],
 }
 
-use Col::{Icons, Large, Layers, Props, Small};
+use Col::{Icons, Large, Layers, Props, Small, Text};
 
 use crate::presets::{
     ARC_MORE, ARRAY_MORE, ATT_MORE, CIRCLE_MORE, COPYCLIP_MORE, DIM_MORE, ELLIPSE_MORE, FILLET_MORE, HATCH_MORE, INSERT_MORE, LEADER_MORE,
@@ -898,6 +909,8 @@ const MINI: f32 = 26.0;
 const ARROW: f32 = 11.0;
 const LAYER_LIST: f32 = 200.0;
 const PROP_LIST: f32 = 140.0;
+/// Width of the Text Editor tab's lists (style, height, font, colour).
+const TEXT_LIST: f32 = 150.0;
 /// Where title-row content may start right of the macOS traffic lights.
 const MAC_CONTENT_LEFT: f32 = 78.0;
 
@@ -1013,7 +1026,7 @@ pub(crate) fn split_buttons() -> Vec<Btn> {
                     Large(b) => vec![b],
                     Small(bs) | Icons(bs) => bs.iter().collect(),
                     Layers(rows, labelled) => rows.iter().flat_map(|r| r.iter()).chain(labelled.iter()).collect(),
-                    Props => Vec::new(),
+                    Props | Text(_) => Vec::new(),
                 };
                 for b in btns {
                     if !b.more.is_empty() && !out.iter().any(|o| o.cmd == b.cmd) {
@@ -1036,6 +1049,11 @@ pub(crate) fn split_button(cmd: &str) -> Option<Btn> {
 /// Dimension (DIM), Measure (MEASUREGEOM) and Visual Styles (VSCURRENT) don't list their own tool:
 /// they keep showing and running it, or one pick would take it off the ribbon.
 pub(crate) fn default_mode(btn: &Btn) -> SplitMode {
+    // The Text Editor tab's lists (Justification, Bullets and Numbering, Line Spacing, Columns,
+    // Symbol) open from the whole button, as on Windows.
+    if btn.cmd.starts_with("ui.mtext.") {
+        return SplitMode::DropDown;
+    }
     if follows(btn) { SplitMode::Follow } else { SplitMode::Split }
 }
 
@@ -1144,6 +1162,7 @@ fn col_width(p: &egui::Painter, col: &Col, compact: bool, st: &crate::UiState) -
             if compact { (icons + label).max(150.0) + 6.0 } else { LAYER_LIST.max(icons + label) + 6.0 }
         }
         Props => PROP_LIST + 30.0,
+        Text(_) => TEXT_LIST + 8.0,
     }
 }
 
@@ -1166,6 +1185,8 @@ fn first_icon(panel: &RibbonPanel) -> Icon {
             Small(b) | Icons(b) => b.first().map(|b| b.icon),
             Layers(_, _) => Some(Icon::LayerProps),
             Props => Some(Icon::MatchProp),
+            Text(TextCol::Style) => Some(Icon::TextStyle),
+            Text(TextCol::Font) => Some(Icon::Bold),
         })
         .unwrap_or(Icon::Menu)
 }
@@ -1205,6 +1226,14 @@ pub(crate) fn all_tools(panel: &RibbonPanel) -> Vec<Tool> {
                 push(&b(Icon::Properties, "color", "Color"));
                 push(&b(Icon::Lineweight, "linetype", "Linetype"));
                 push(&b(Icon::Lineweight, "lweight", "Lineweight"));
+            }
+            Text(TextCol::Style) => {
+                push(&b(Icon::TextStyle, "ui.mtext.style", "Text Style"));
+                push(&b(Icon::TextStyle, "ui.mtext.height", "Text Height"));
+            }
+            Text(TextCol::Font) => {
+                push(&b(Icon::TextStyle, "ui.mtext.font", "Font"));
+                push(&b(Icon::Properties, "ui.mtext.color", "Text color"));
             }
         }
     }
@@ -2135,6 +2164,14 @@ fn ribbon(app: &mut CadApp, ui: &mut egui::Ui, area: Rect, out: &mut Out) {
                 Props => {
                     props_lists(app, ui, flip(rtl, prect, Rect::from_min_size(pos2(cx, top), vec2(cw - 6.0, body_h))), id, out);
                 }
+                Text(which) => {
+                    for row in 0..2 {
+                        let r = flip(rtl, prect, Rect::from_min_size(pos2(cx, top + 1.0 + row as f32 * (ROW + 1.0)), vec2(cw - 8.0, ROW - 1.0)));
+                        if let Some(run) = crate::mtext_editor::ribbon_list(app, ui, r, *which, row, id.with(row)) {
+                            out.run = Some(run);
+                        }
+                    }
+                }
             }
             cx += cw;
         }
@@ -2157,6 +2194,7 @@ pub(crate) fn lit(app: &CadApp, cmd: &str) -> bool {
         "ui.toggle.appbar" => crate::workspaces::shows_app_bar(app),
         "ui.toggle.toolsets" => app.ui.show_toolsets,
         "ui.toggle.palettes" => app.ui.show_palettes,
+        c if c.starts_with("ui.mtext.") => crate::mtext_editor::lit(app, c),
         #[cfg(feature = "solids")]
         _ => draftcraft_engine::view3d::GIZMOS.iter().any(|(id, _, g)| *id == cmd && app.session.settings.defaultgizmo == *g),
         #[cfg(not(feature = "solids"))]
@@ -2723,6 +2761,14 @@ pub(crate) fn tearoff_panel_body(app: &mut CadApp, ui: &mut egui::Ui, tab: &str,
                     }
                     let r = flip(rtl, body, Rect::from_min_max(pos2(bx + 2.0, y), pos2(cx + cw - 8.0, y + ROW)));
                     small_button(app, ui, &p, r, last, true, id.with((ri, "last")), &mut out);
+                }
+            }
+            Text(which) => {
+                for row in 0..2 {
+                    let r = flip(rtl, body, Rect::from_min_size(pos2(cx, top + 1.0 + row as f32 * (ROW + 1.0)), vec2(cw - 8.0, ROW - 1.0)));
+                    if let Some(run) = crate::mtext_editor::ribbon_list(app, ui, r, *which, row, id.with(row)) {
+                        out.run = Some(run);
+                    }
                 }
             }
             Props => {

@@ -1987,6 +1987,69 @@
 	Copies objects in rows and columns	Copie des objets en lignes et en colonnes
 	Copies objects along a path	Copie des objets le long d'une trajectoire
 	Copies objects around a center point	Copie des objets autour d'un point central
+	Style	Style
+	Mask	Masque
+	Justification	Justification
+	Top Left TL	En haut à gauche TL
+	Top Center TC	En haut au centre TC
+	Top Right TR	En haut à droite TR
+	Middle Left ML	Au milieu à gauche ML
+	Middle Center MC	Au milieu au centre MC
+	Middle Right MR	Au milieu à droite MR
+	Bottom Left BL	En bas à gauche BL
+	Bottom Center BC	En bas au centre BC
+	Bottom Right BR	En bas à droite BR
+	Distribute	Distribuer
+	Bullets and Numbering	Puces et numérotation
+	Lettered Lowercase	Lettres minuscules
+	Lettered Uppercase	Lettres majuscules
+	Line Spacing	Interligne
+	1.0x	1,0x
+	1.5x	1,5x
+	2.0x	2,0x
+	2.5x	2,5x
+	Clear Paragraph Spacing	Effacer l'espacement des paragraphes
+	Paragraph…	Paragraphe…
+	More…	Plus…
+	Columns	Colonnes
+	No Columns	Pas de colonnes
+	Dynamic Columns	Colonnes dynamiques
+	Static Columns	Colonnes statiques
+	Insert Column Break	Insérer un saut de colonne
+	Column Settings…	Paramètres des colonnes…
+	Almost Equal	Presque égal
+	Boundary Line	Ligne de limite
+	Delta	Delta
+	Electrical Phase	Phase électrique
+	Flow Line	Ligne d'écoulement
+	Identity	Identité
+	Initial Length	Longueur initiale
+	Monument Line	Ligne de borne
+	Not Equal	Différent
+	Ohm	Ohm
+	Omega	Oméga
+	Property Line	Limite de propriété
+	Subscript 2	Indice 2
+	Squared	Au carré
+	Cubed	Au cube
+	Non-breaking Space	Espace insécable
+	Other…	Autre…
+	Object color	Couleur de l'objet
+	More Colors...	Plus de couleurs...
+	Column Settings	Paramètres des colonnes
+	Background Mask	Masque d'arrière-plan
+	Character Map	Table des caractères
+	Tab	Tabulation
+	Left Indent	Retrait gauche
+	First line	Première ligne
+	Hanging	Suspendu
+	Right Indent	Retrait droit
+	Paragraph Spacing	Espacement des paragraphes
+	Before	Avant
+	After	Après
+	Spacing factor	Facteur d'espacement
+	Exactly	Exactement
+	Paragraph Alignment	Alignement du paragraphe
 	Return Ribbon Panels to Ribbon	Renvoyer les panneaux dans le ruban
 	Return panel to ribbon	Renvoyer le panneau dans le ruban
 	The panel could not be torn off	Impossible de détacher le panneau
@@ -2035,6 +2098,16 @@
 	Align top	Aligner en haut
 	Architectural	Architectural
 	Decimal	Décimal
+	Column Type	Type de colonnes
+	Auto Height	Hauteur automatique
+	Manual Height	Hauteur manuelle
+	Column Number	Nombre de colonnes
+	Gutter	Gouttière
+	Use background mask	Utiliser un masque d'arrière-plan
+	Border offset factor	Facteur de décalage de bordure
+	Fill Color	Couleur de remplissage
+	Use drawing background color	Utiliser la couleur d'arrière-plan du dessin
+	Character code	Code du caractère
 	Engineering	Ingénierie
 	Fractional	Fractionnaire
 	Scientific	Scientifique

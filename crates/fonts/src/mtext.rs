@@ -86,7 +86,8 @@ pub fn plain_mtext(s: &str) -> String {
     out
 }
 
-/// A colour set inline with `\C` (ACI) or `\c` (24-bit RGB as 0xRRGGBB).
+/// A colour set inline with `\C` (ACI; 0 is ByBlock, 256 ByLayer) or `\c` (24-bit RGB as
+/// 0xRRGGBB).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MTextColor {
     Aci(u16),
@@ -376,7 +377,9 @@ fn parse(contents: &str, base: Fmt) -> (Vec<Atom>, Vec<Fmt>) {
                         let (a, n) = arg(&chars, i);
                         i = n;
                         if let Ok(v) = a.trim().parse::<u16>() {
-                            let col = if v == 0 || v >= 256 { None } else { Some(MTextColor::Aci(v)) };
+                            // 0 is ByBlock and 256 ByLayer: kept, so they are drawn in the block's
+                            // or the layer's colour, not the object's.
+                            let col = if v > 256 { None } else { Some(MTextColor::Aci(v)) };
                             derive(&mut fmts, &mut cur, &|f| f.color = col);
                         }
                     }
@@ -876,6 +879,10 @@ mod tests {
         assert_eq!(cols, vec![None, Some(MTextColor::Aci(1)), None]);
         let l = lay("\\c16711680;R", 0.0);
         assert_eq!(l.pieces.first().map(|p| p.color), Some(Some(MTextColor::Rgb(0xFF0000))));
+        // ByLayer and ByBlock runs are told apart from the object's colour.
+        let l = lay("{\\C256;A}{\\C0;B}{\\C999;C}", 0.0);
+        let cols: Vec<Option<MTextColor>> = l.pieces.iter().map(|p| p.color).collect();
+        assert_eq!(cols, vec![Some(MTextColor::Aci(256)), Some(MTextColor::Aci(0)), None]);
     }
 
     #[test]

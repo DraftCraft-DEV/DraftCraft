@@ -2223,6 +2223,79 @@
 	Copies objects in rows and columns	Copia objetos en filas y columnas
 	Copies objects along a path	Copia objetos a lo largo de una trayectoria
 	Copies objects around a center point	Copia objetos alrededor de un punto central
+	Style	Estilo
+	Mask	Máscara
+	Justification	Justificación
+	Top Left TL	Superior izquierda TL
+	Top Center TC	Superior centro TC
+	Top Right TR	Superior derecha TR
+	Middle Left ML	Medio izquierda ML
+	Middle Center MC	Medio centro MC
+	Middle Right MR	Medio derecha MR
+	Bottom Left BL	Inferior izquierda BL
+	Bottom Center BC	Inferior centro BC
+	Bottom Right BR	Inferior derecha BR
+	Distribute	Distribuir
+	Bullets and Numbering	Viñetas y numeración
+	Lettered Lowercase	Letras minúsculas
+	Lettered Uppercase	Letras mayúsculas
+	Line Spacing	Interlineado
+	1.0x	1.0x
+	1.5x	1.5x
+	2.0x	2.0x
+	2.5x	2.5x
+	Clear Paragraph Spacing	Borrar espaciado de párrafo
+	Paragraph…	Párrafo…
+	More…	Más…
+	Columns	Columnas
+	No Columns	Sin columnas
+	Dynamic Columns	Columnas dinámicas
+	Static Columns	Columnas estáticas
+	Insert Column Break	Insertar salto de columna
+	Column Settings…	Parámetros de columnas…
+	Almost Equal	Casi igual
+	Boundary Line	Línea de límite
+	Delta	Delta
+	Electrical Phase	Fase eléctrica
+	Flow Line	Línea de flujo
+	Identity	Identidad
+	Initial Length	Longitud inicial
+	Monument Line	Línea de monumento
+	Not Equal	No igual
+	Ohm	Ohm
+	Omega	Omega
+	Property Line	Límite de propiedad
+	Subscript 2	Subíndice 2
+	Squared	Al cuadrado
+	Cubed	Al cubo
+	Non-breaking Space	Espacio de no separación
+	Other…	Otro…
+	Object color	Color del objeto
+	More Colors...	Más colores...
+	Column Settings	Parámetros de columnas
+	Background Mask	Máscara de fondo
+	Character Map	Mapa de caracteres
+	Tab	Tabulación
+	Left Indent	Sangría izquierda
+	First line	Primera línea
+	Hanging	Francesa
+	Right Indent	Sangría derecha
+	Paragraph Spacing	Espaciado de párrafo
+	Before	Antes
+	After	Después
+	Spacing factor	Factor de espaciado
+	Exactly	Exactamente
+	Paragraph Alignment	Alineación de párrafo
+	Column Type	Tipo de columnas
+	Auto Height	Altura automática
+	Manual Height	Altura manual
+	Column Number	Número de columnas
+	Gutter	Medianil
+	Use background mask	Usar máscara de fondo
+	Border offset factor	Factor de desfase del borde
+	Fill Color	Color de relleno
+	Use drawing background color	Usar color de fondo del dibujo
+	Character code	Código de carácter
 	Return Ribbon Panels to Ribbon	Devolver los paneles a la cinta de opciones
 	Return panel to ribbon	Devolver el panel a la cinta de opciones
 	The panel could not be torn off	No se pudo desprender el panel

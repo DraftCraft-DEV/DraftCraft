@@ -80,8 +80,12 @@ pub fn layout_mtext_entity(d: &Drawing, t: &draftcraft_doc::MText) -> draftcraft
     draftcraft_fonts::layout_mtext_with(&t.contents, &params)
 }
 
-fn mtext_color(c: Option<draftcraft_fonts::MTextColor>, rgb: Ink) -> Ink {
+/// The ink of a run of MTEXT: its inline colour (`\C0;` ByBlock and `\C256;` ByLayer drawn in the
+/// block's or the layer's colour), else the object's `rgb`.
+fn mtext_color(c: Option<draftcraft_fonts::MTextColor>, rgb: Ink, layer: Color, block: Color) -> Ink {
     match c {
+        Some(draftcraft_fonts::MTextColor::Aci(0)) => ink(Color::ByBlock, layer, block),
+        Some(draftcraft_fonts::MTextColor::Aci(256)) => ink(Color::ByLayer, layer, block),
         Some(draftcraft_fonts::MTextColor::Aci(i)) => {
             u8::try_from(i).ok().filter(|i| *i > 0).map(|i| ink(Color::Index(i), Color::Index(7), Color::Index(7))).unwrap_or(rgb)
         }
@@ -113,7 +117,7 @@ pub(crate) fn mtext(b: &mut Builder, ctx: &Ctx, layer: &str, t: &draftcraft_doc:
         }
     }
     for p in &l.pieces {
-        b.shaped(ctx, mtext_color(p.color, rgb), lw, &p.shaped);
+        b.shaped(ctx, mtext_color(p.color, rgb, layer_color, ctx.block_color), lw, &p.shaped);
     }
 }
 

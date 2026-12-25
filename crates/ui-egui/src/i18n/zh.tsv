@@ -2208,6 +2208,79 @@ menu	CAD Standards	CAD 标准
 	Copies objects in rows and columns	按行和列复制对象
 	Copies objects along a path	沿路径复制对象
 	Copies objects around a center point	绕中心点复制对象
+	Style	样式
+	Mask	遮罩
+	Justification	对正
+	Top Left TL	左上 TL
+	Top Center TC	正上 TC
+	Top Right TR	右上 TR
+	Middle Left ML	左中 ML
+	Middle Center MC	正中 MC
+	Middle Right MR	右中 MR
+	Bottom Left BL	左下 BL
+	Bottom Center BC	正下 BC
+	Bottom Right BR	右下 BR
+	Distribute	分布
+	Bullets and Numbering	项目符号和编号
+	Lettered Lowercase	小写字母
+	Lettered Uppercase	大写字母
+	Line Spacing	行距
+	1.0x	1.0x
+	1.5x	1.5x
+	2.0x	2.0x
+	2.5x	2.5x
+	Clear Paragraph Spacing	清除段落间距
+	Paragraph…	段落…
+	More…	更多…
+	Columns	分栏
+	No Columns	不分栏
+	Dynamic Columns	动态栏
+	Static Columns	静态栏
+	Insert Column Break	插入分栏符
+	Column Settings…	分栏设置…
+	Almost Equal	约等于
+	Boundary Line	边界线
+	Delta	差值
+	Electrical Phase	电相角
+	Flow Line	流线
+	Identity	恒等于
+	Initial Length	初始长度
+	Monument Line	界碑线
+	Not Equal	不相等
+	Ohm	欧姆
+	Omega	欧米加
+	Property Line	地界线
+	Subscript 2	下标 2
+	Squared	平方
+	Cubed	立方
+	Non-breaking Space	不间断空格
+	Other…	其他…
+	Object color	对象颜色
+	More Colors...	更多颜色...
+	Column Settings	分栏设置
+	Background Mask	背景遮罩
+	Character Map	字符映射表
+	Tab	制表位
+	Left Indent	左缩进
+	First line	第一行
+	Hanging	悬挂
+	Right Indent	右缩进
+	Paragraph Spacing	段落间距
+	Before	段前
+	After	段后
+	Spacing factor	间距系数
+	Exactly	精确
+	Paragraph Alignment	段落对齐
+	Column Type	分栏类型
+	Auto Height	自动高度
+	Manual Height	手动高度
+	Column Number	栏数
+	Gutter	栏间距
+	Use background mask	使用背景遮罩
+	Border offset factor	边界偏移因子
+	Fill Color	填充颜色
+	Use drawing background color	使用图形背景颜色
+	Character code	字符代码
 	Return Ribbon Panels to Ribbon	将功能区面板返回到功能区
 	Return panel to ribbon	将面板返回到功能区
 	The panel could not be torn off	无法分离面板

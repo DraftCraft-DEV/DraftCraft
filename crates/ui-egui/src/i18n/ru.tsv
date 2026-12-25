@@ -1987,6 +1987,69 @@
 	Copies objects in rows and columns	Копирует объекты по строкам и столбцам
 	Copies objects along a path	Копирует объекты вдоль траектории
 	Copies objects around a center point	Копирует объекты вокруг центральной точки
+	Style	Стиль
+	Mask	Маска
+	Justification	Выравнивание
+	Top Left TL	Вверху слева TL
+	Top Center TC	Вверху по центру TC
+	Top Right TR	Вверху справа TR
+	Middle Left ML	Посередине слева ML
+	Middle Center MC	Посередине по центру MC
+	Middle Right MR	Посередине справа MR
+	Bottom Left BL	Внизу слева BL
+	Bottom Center BC	Внизу по центру BC
+	Bottom Right BR	Внизу справа BR
+	Distribute	Распределить
+	Bullets and Numbering	Маркеры и нумерация
+	Lettered Lowercase	Строчные буквы
+	Lettered Uppercase	Прописные буквы
+	Line Spacing	Межстрочный интервал
+	1.0x	1,0x
+	1.5x	1,5x
+	2.0x	2,0x
+	2.5x	2,5x
+	Clear Paragraph Spacing	Сбросить интервалы абзаца
+	Paragraph…	Абзац…
+	More…	Дополнительно…
+	Columns	Колонки
+	No Columns	Без колонок
+	Dynamic Columns	Динамические колонки
+	Static Columns	Статические колонки
+	Insert Column Break	Вставить разрыв колонки
+	Column Settings…	Параметры колонок…
+	Almost Equal	Приблизительно равно
+	Boundary Line	Линия границы
+	Delta	Дельта
+	Electrical Phase	Электрическая фаза
+	Flow Line	Линия потока
+	Identity	Тождественно
+	Initial Length	Начальная длина
+	Monument Line	Линия межевого знака
+	Not Equal	Не равно
+	Ohm	Ом
+	Omega	Омега
+	Property Line	Граница участка
+	Subscript 2	Нижний индекс 2
+	Squared	В квадрате
+	Cubed	В кубе
+	Non-breaking Space	Неразрывный пробел
+	Other…	Другое…
+	Object color	Цвет объекта
+	More Colors...	Другие цвета...
+	Column Settings	Параметры колонок
+	Background Mask	Маскировка фона
+	Character Map	Таблица символов
+	Tab	Табуляция
+	Left Indent	Отступ слева
+	First line	Первая строка
+	Hanging	Выступ
+	Right Indent	Отступ справа
+	Paragraph Spacing	Интервал абзаца
+	Before	Перед
+	After	После
+	Spacing factor	Коэффициент интервала
+	Exactly	Точно
+	Paragraph Alignment	Выравнивание абзаца
 	Return Ribbon Panels to Ribbon	Вернуть панели на ленту
 	Return panel to ribbon	Вернуть панель на ленту
 	The panel could not be torn off	Не удалось открепить панель
@@ -2035,6 +2098,16 @@
 	Align top	По верхнему краю
 	Architectural	Архитектурные
 	Decimal	Десятичные
+	Column Type	Тип колонок
+	Auto Height	Автовысота
+	Manual Height	Высота вручную
+	Column Number	Число колонок
+	Gutter	Промежуток
+	Use background mask	Использовать маскировку фона
+	Border offset factor	Коэффициент отступа рамки
+	Fill Color	Цвет заливки
+	Use drawing background color	Использовать цвет фона чертежа
+	Character code	Код символа
 	Engineering	Инженерные
 	Fractional	Дробные
 	Scientific	Научные

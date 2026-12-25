@@ -56,6 +56,7 @@ mod model_layout_plot_type;
 mod mtext_background_mask;
 mod mtext_caret_spaces;
 mod mtext_columns_roundtrip;
+mod mtext_editor_codes;
 mod mtext_embedded_object;
 mod mtext_line_spacing;
 mod multiline_attributes;
