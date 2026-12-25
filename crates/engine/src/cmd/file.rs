@@ -180,34 +180,52 @@ fn save_options(cmd: &str, p: &Value) -> Result<SaveAs> {
 /// Whether the drawing holds a 3D solid: in model space, or in a block a reference there places
 /// (as deep as [`draftcraft_doc::MAX_BLOCK_DEPTH`]). STEP and ACIS files hold only solids.
 pub fn has_3d_solids(d: &Drawing) -> bool {
+    solid_count(d, 1) > 0
+}
+
+/// How many 3D solids the drawing places, counted up to `most`: those of model space, and of the
+/// blocks references there place, once for each reference and each cell of its array.
+fn solid_count(d: &Drawing, most: usize) -> usize {
     use draftcraft_doc::EntityKind;
-    fn any<'a>(
+    fn count<'a>(
         d: &Drawing,
         entities: impl Iterator<Item = &'a std::sync::Arc<draftcraft_doc::Entity>>,
         depth: usize,
-        seen: &mut std::collections::HashSet<String>,
-    ) -> bool {
+        most: usize,
+        known: &mut std::collections::HashMap<String, usize>,
+    ) -> usize {
         if depth > draftcraft_doc::MAX_BLOCK_DEPTH {
-            return false;
+            return 0;
         }
+        let mut n = 0usize;
         for e in entities {
-            match &e.kind {
-                EntityKind::Solid3d(_) => return true,
+            n = n.saturating_add(match &e.kind {
+                EntityKind::Solid3d(_) => 1,
                 EntityKind::Insert(ins) => {
-                    // Each block is looked into once, so a drawing of many references stays quick.
-                    if seen.insert(ins.block.to_uppercase())
-                        && let Some(b) = d.blocks.get(&ins.block)
-                        && any(d, b.entities.iter(), depth + 1, seen)
-                    {
-                        return true;
-                    }
+                    // Each block is looked into once, so a drawing of many references stays quick
+                    // (and a block inside itself counts as empty there).
+                    let name = ins.block.to_uppercase();
+                    let each = match known.get(&name) {
+                        Some(k) => *k,
+                        None => {
+                            known.insert(name.clone(), 0);
+                            let k = d.blocks.get(&ins.block).map_or(0, |b| count(d, b.entities.iter(), depth + 1, most, known));
+                            known.insert(name, k);
+                            k
+                        }
+                    };
+                    let cells = usize::try_from(ins.cols).unwrap_or(1).max(1).saturating_mul(usize::try_from(ins.rows).unwrap_or(1).max(1));
+                    each.saturating_mul(cells)
                 }
-                _ => {}
+                _ => 0,
+            });
+            if n >= most {
+                return most;
             }
         }
-        false
+        n
     }
-    any(d, d.model.iter(), 0, &mut std::collections::HashSet::new())
+    count(d, d.model.iter(), 0, most, &mut std::collections::HashMap::new())
 }
 
 /// Whether the drawing keeps the steel part it was opened from as NC1 (xdata application
@@ -219,7 +237,7 @@ pub fn has_nc1_part(d: &Drawing) -> bool {
 
 /// The file types Save As offers for this drawing, as (label, extension), the drawing formats
 /// first. STEP and ACIS are offered only for a drawing with 3D solids (and in a build with
-/// them): they hold nothing else. Files other commands write (NC1OUT's plate, ETRANSMIT's
+/// them): they hold nothing else; a solidcore body file only for a drawing with one. Files other commands write (NC1OUT's plate, ETRANSMIT's
 /// package, ATTOUT's text...) aren't drawings and aren't offered.
 pub fn save_as_types(d: &Drawing) -> Vec<(&'static str, &'static str)> {
     let mut types =
@@ -228,6 +246,10 @@ pub fn save_as_types(d: &Drawing) -> Vec<(&'static str, &'static str)> {
         types.push(("STEP model (STEP)", "step"));
         types.push(("ACIS model (SAB)", "sab"));
         types.push(("ACIS model (SAT)", "sat"));
+        // A solidcore body file holds one solid.
+        if solid_count(d, 2) == 1 {
+            types.push(("Solid body (SMB)", "smb"));
+        }
     }
     if has_nc1_part(d) {
         types.push(("Steel part (NC1)", "nc1"));
@@ -242,10 +264,13 @@ pub fn save_as_refusal(d: &Drawing, path: &str) -> Option<String> {
     let ext = std::path::Path::new(path).extension().map(|e| e.to_string_lossy().to_ascii_lowercase()).unwrap_or_default();
     let upper = ext.to_ascii_uppercase();
     match ext.as_str() {
-        "step" | "stp" | "sat" | "sab" if !cfg!(feature = "solids") => Some(format!("{upper} files hold 3D solids, which this build of DraftCraft doesn't have.")),
-        "step" | "stp" | "sat" | "sab" if !has_3d_solids(d) => Some(format!(
+        "step" | "stp" | "sat" | "sab" | "smb" if !cfg!(feature = "solids") => Some(format!("{upper} files hold 3D solids, which this build of DraftCraft doesn't have.")),
+        "step" | "stp" | "sat" | "sab" | "smb" if !has_3d_solids(d) => Some(format!(
             "{upper} is not a valid save format for a 2D drawing: it holds only 3D solids, and this drawing has none. Save it as DWG or DXF, or make solids first (EXTRUDE, PRESSPULL)."
         )),
+        "smb" if solid_count(d, 2) > 1 => {
+            Some("SMB holds one 3D solid, and this drawing has several. Use File ▸ Export Solid Bodies (SMBOUT), which writes a file for each, or save it as STEP.".to_string())
+        }
         "nc" => Some("Steel parts are saved as .nc1: a .nc name is also used for other machines' programs.".to_string()),
         "nc1" if !has_nc1_part(d) => Some("NC1 is not a drawing format: it holds one steel part, and this drawing wasn't opened from one. Use File ▸ Export NC1 Plate (NC1OUT), which asks for the plate's outline and thickness.".to_string()),
         "dcss" | "zip" | "txt" | "toml" => Some(format!("{upper} is not a drawing format; Save As writes DWG, DXF, DWT, SVG, PNG, PDF and, for 3D solids, STEP and ACIS.")),
@@ -1439,6 +1464,14 @@ mod tests {
         let exts: Vec<&str> = super::save_as_types(&d).into_iter().map(|(_, e)| e).collect();
         assert!(["step", "sab", "sat"].iter().all(|e| exts.contains(e)), "{exts:?}");
         assert_eq!(super::save_as_refusal(&d, "part.step"), None);
+        // One solid can be a solidcore body file; two can't.
+        assert!(exts.contains(&"smb"), "{exts:?}");
+        assert_eq!(super::save_as_refusal(&d, "part.smb"), None);
+        let second = s.execute("box", &json!({ "corner1": [30, 0, 0], "corner2": [40, 10], "height": 10 })).unwrap()["handle"].clone();
+        let two = s.state().unwrap().drawing().clone();
+        assert!(!super::save_as_types(&two).iter().any(|(_, e)| *e == "smb"));
+        assert!(super::save_as_refusal(&two, "part.smb").is_some_and(|w| w.contains("SMBOUT")));
+        s.execute("erase", &json!({ "handles": [second] })).unwrap();
         // The box goes into block B (and leaves model space); a reference to B is placed.
         s.execute("block", &json!({ "name": "B", "base": [0, 0], "handles": [h], "keep": "delete" })).unwrap();
         s.execute("insert", &json!({ "name": "B", "at": [50, 0] })).unwrap();
@@ -1447,7 +1480,10 @@ mod tests {
         assert!(d.model.iter().all(|e| matches!(e.kind, EntityKind::Insert(_))), "no solid left in model space");
         assert!(super::has_3d_solids(&d), "in a block placed in model space");
         let exts: Vec<&str> = super::save_as_types(&d).into_iter().map(|(_, e)| e).collect();
-        assert!(["step", "sab", "sat"].iter().all(|e| exts.contains(e)), "{exts:?}");
+        assert!(["step", "sab", "sat", "smb"].iter().all(|e| exts.contains(e)), "{exts:?}");
+        // The same block placed twice is two solids.
+        s.execute("insert", &json!({ "name": "B", "at": [90, 0] })).unwrap();
+        assert_eq!(super::solid_count(s.state().unwrap().drawing(), 9), 2);
     }
 
     #[test]

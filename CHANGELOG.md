@@ -11,6 +11,9 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+### New
+- Solid body files (.smb), the exact form of the solidcore kernel that DraftCraft and SolidCraft build on, open and import as 3D solids, and SMBOUT (File › Export Solid Bodies, or the Output tab) writes the selected solids, or all of them, one file for each. Nothing is approximated, and a part keeps its true size whatever the drawing's unit.
+
 ## 3.5.0
 
 ### New

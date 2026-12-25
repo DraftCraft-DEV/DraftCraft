@@ -623,9 +623,7 @@ impl Body {
     /// The body in solidcore's exact binary format (`.smb`) behind DraftCraft's 8-byte header:
     /// what DraftCraft saves.
     pub fn encode(&self) -> Result<Vec<u8>> {
-        // Read back once and written again: the form a decoded body writes, so a solid that is
-        // opened and saved again keeps its bytes.
-        let smb = ops::Body::from_smb(self.0.to_smb(false)?, false)?.to_smb(false)?;
+        let smb = self.to_smb()?;
         let mut out = Vec::with_capacity(smb.len() + MAGIC.len());
         out.extend_from_slice(MAGIC);
         out.extend_from_slice(&smb);
@@ -636,6 +634,20 @@ impl Body {
     /// body that doesn't decode is an error, never a panic.
     pub fn decode(bytes: &[u8]) -> Result<Body> {
         let smb = bytes.strip_prefix(MAGIC.as_slice()).ok_or_else(|| err("not a DraftCraft solid (unknown format)"))?;
+        Body::from_smb(smb)
+    }
+
+    /// The body as a `.smb` file's contents: solidcore's own binary form, exact and without a
+    /// unit.
+    pub fn to_smb(&self) -> Result<Vec<u8>> {
+        // Read back once and written again: the form a decoded body writes, so a solid that is
+        // opened and saved again keeps its bytes.
+        Ok(ops::Body::from_smb(self.0.to_smb(false)?, false)?.to_smb(false)?)
+    }
+
+    /// A body from a `.smb` file's contents (binary). The bytes come from a file: they are
+    /// checked, and a body that doesn't decode is an error, never a panic.
+    pub fn from_smb(smb: &[u8]) -> Result<Body> {
         if smb.is_empty() || smb.len() > MAX_ENCODED {
             return Err(err("the solid's data is empty or too large"));
         }

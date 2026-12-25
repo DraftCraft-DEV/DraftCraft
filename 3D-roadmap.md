@@ -9,7 +9,7 @@ every 3D pull request**: add the PR to the log, move finished items out of "Left
   works is `docs/solids.md`; the rules are `AGENTS.md` (they outrank both).
 - **Each pull request carries this file updated as if it were merged**, so every PR replaces the same
   document and the newest merged one is the record.
-- Last updated: 19 Dec 2026, with PR #197 (on DraftCraft 3.3.0).
+- Last updated: 25 Dec 2026, with the `.smb` pull request (on DraftCraft 3.5.0).
 
 ## Where we are
 
@@ -92,6 +92,7 @@ every 3D pull request**: add the PR to the log, move finished items out of "Left
 | next | 3D interface plan, step 32: OFFSET, TRIM, EXTEND, FILLET, CHAMFER, STRETCH, BREAK, LENGTHEN, JOIN on a tilted UCS (`cmd::FLAT_IN_UCS`, `flat.rs`): for each step the objects parallel to the UCS are taken into its coordinates and put back after it, unchanged ones as the very same objects; objects across the plane take no part. ZOOM Extents in a 3D view frames objects off the XY plane where they are (`each_model_point` follows `wire3d::placement`). Still to do: their previews between steps (left out on a tilted UCS, as they are worked out in world coordinates) |
 | next | 3D files, step 33: no C0 knots inside spline faces written as ACIS (A1 fix 2, `acis/knots.rs`): each interior knot loses every repeat that leaves the surface where it was (knot removal, within 1e-9 of its size); AutoCAD's loft and sweep go from triple knots (C0) to double (C1), and a real crease keeps its knots |
 | next | 3D interface plan, step 34: the move, rotate and scale gizmos in the 3D view (C, in part; `canvas/view3d/gizmo.rs`, DEFAULTGIZMO and `defaultgizmo.*`): on the selection at the Command prompt, lined up with the UCS; axis, plane and view-plane moves, rings, uniform scale, by drag or click-move-click, running 3DMOVE, 3DROTATE and 3DSCALE. The Solid tab's Modify and Selection panels (3D tools in 2D Drafting); ribbon toggles lit when on; View ▸ ViewCube and UCS Icon get On and Off items (the "On" item toggled the cube off) |
+| next | solidcore body files: SMBIN and SMBOUT, and OPEN, IMPORT, EXPORT and Save As of `.smb`, exact, one body a file, in millimetres (`crates/io/src/smb_file.rs`) |
 | 3.5.0 | Units: solids inserted, attached, pasted or imported (DWG, DXF, STEP, ACIS, NC1) from a drawing or file of another unit keep their true size; one table of all 24 insertion units (`dimunits::insunits_mm`); kernel accuracy measured in seven units (`crates/solid/tests/units.rs`): exact from microns to metres, kilometre drawings refused by the fixed tolerance |
 | next | ACIS files: ACISIN and ACISOUT, and OPEN, IMPORT and EXPORT of `.sat` and `.sab`, through the ACIS translator (several bodies a file, the header's unit) |
 | 3.3.0 | SWEEP along a path with sharp corners (`sweep3::mitered`): the path is cut at each corner and the pieces joined, each cut on the corner's miter plane; a straight run is an extrusion past its corners (a disc makes a cylinder, the miter an ellipse), a curved run is swept corner to corner (whole circles of the profile halved, so its faces have no seam) with a straight lead past each corner; turns over 175° refused. Every piece reads back from SAT and SAB. Was: solidcore status 1001 at every corner |

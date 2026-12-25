@@ -159,6 +159,11 @@ pub fn read(bytes: &[u8], name: impl AsRef<Path>) -> Result<Drawing> {
     if acis_file::is_acis_name(&name.to_string_lossy()) || acis_file::looks_like_sab(bytes) {
         return acis_file::read(bytes);
     }
+    // solidcore body files (3D solids): one body, by the name (the format has no signature).
+    #[cfg(feature = "solids")]
+    if smb_file::is_smb_name(&name.to_string_lossy()) {
+        return smb_file::read(bytes);
+    }
     // DSTV NC files (steel parts): a `.nc1`, or a `.nc` that starts with an `ST` block.
     if nc1::is_nc1(&name.to_string_lossy(), bytes) {
         return nc1::read(bytes);
@@ -189,6 +194,10 @@ pub fn write_with(d: &Drawing, name: impl AsRef<Path>, opts: &SaveOptions) -> Re
     #[cfg(feature = "solids")]
     if acis_file::is_acis_name(&name.to_string_lossy()) {
         return acis_file::write(d, acis_file::is_sab_name(&name.to_string_lossy()));
+    }
+    #[cfg(feature = "solids")]
+    if smb_file::is_smb_name(&name.to_string_lossy()) {
+        return smb_file::write(d);
     }
     let version = opts.version.unwrap_or_else(|| save_version(d));
     match Format::from_path(name) {
@@ -310,6 +319,10 @@ pub fn write_framed(d: &Drawing, name: impl AsRef<Path>, window: Option<Bounds2>
     if acis_file::is_acis_name(&name.to_string_lossy()) {
         return acis_file::write(d, acis_file::is_sab_name(&name.to_string_lossy()));
     }
+    #[cfg(feature = "solids")]
+    if smb_file::is_smb_name(&name.to_string_lossy()) {
+        return smb_file::write(d);
+    }
     // A steel part opened from an NC1 file, written back.
     if draftcraft_dstv::is_nc1_name(&name.to_string_lossy()) {
         return nc1::write(d);
@@ -401,6 +414,9 @@ pub mod acis_file;
 mod dxf_region;
 /// DSTV NC files (`.nc1`): steel plates and profiles opened, and a plate written.
 pub mod nc1;
+/// solidcore body files (`.smb`): one exact solid opened, and one written.
+#[cfg(feature = "solids")]
+pub mod smb_file;
 #[cfg(feature = "solids")]
 mod solid_acis;
 mod solid_file;
