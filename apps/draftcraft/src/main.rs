@@ -180,7 +180,10 @@ fn services() -> Services {
                 .add_filter(i18n::t("DSTV steel parts (NC1, NC)"), &["nc1", "nc"]);
             // STEP solid models open and import with 3D solids.
             let dialog = if cfg!(feature = "solids") {
-                dialog.add_filter(i18n::t("STEP models (STEP, STP)"), &["step", "stp"]).add_filter(i18n::t("ACIS models (SAT, SAB)"), &["sat", "sab"])
+                dialog
+                    .add_filter(i18n::t("STEP models (STEP, STP)"), &["step", "stp"])
+                    .add_filter(i18n::t("ACIS models (SAT, SAB)"), &["sat", "sab"])
+                    .add_filter(i18n::t("Solid bodies (SMB)"), &["smb"])
             } else {
                 dialog
             };
@@ -251,6 +254,8 @@ fn filters_for_save(name: &str) -> Vec<(&'static str, &'static str)> {
         // ACISOUT's and EXPORT's ACIS file.
         filters.push(("ACIS model (SAB)", "sab"));
         filters.push(("ACIS model (SAT)", "sat"));
+        // SMBOUT's and EXPORT's solidcore body.
+        filters.push(("Solid body (SMB)", "smb"));
     }
     let lower = name.to_ascii_lowercase();
     filters.sort_by_key(|(_, ext)| !lower.ends_with(&format!(".{ext}")));

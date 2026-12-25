@@ -82,6 +82,21 @@ pub fn route(app: &mut CadApp, id: &str) -> Result<Value, String> {
                 None => Ok(Value::Null),
             }
         }
+        // SMBIN: a solidcore body file's solid; SMBOUT: the selected solids (else all), a file each.
+        "smbin" => {
+            let Some(pick) = app.services.pick_file.as_ref() else { return no_picker(app, "SMBIN", r#"smbin {"path": "part.smb"}"#) };
+            match pick("Solid bodies (SMB)", &["smb"]) {
+                Some(path) => app.run("smbin", json!({ "path": path })),
+                None => Ok(Value::Null),
+            }
+        }
+        "smbout" => {
+            let Some(pick) = app.services.pick_save.as_ref() else { return no_picker(app, "SMBOUT", r#"smbout {"path": "part.smb"}"#) };
+            match pick(&format!("{stem}.smb")) {
+                Some(path) => app.run("smbout", json!({ "path": path })),
+                None => Ok(Value::Null),
+            }
+        }
         // NC1OUT: the file first, then the thickness and the outline at the command line.
         "nc1out" => {
             let Some(pick) = app.services.pick_save.as_ref() else {

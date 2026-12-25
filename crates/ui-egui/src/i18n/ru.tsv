@@ -209,6 +209,12 @@
 	ACIS models (SAT, SAB)	Модели ACIS (SAT, SAB)
 	ACIS model (SAB)	Модель ACIS (SAB)
 	ACIS model (SAT)	Модель ACIS (SAT)
+	Solid Body File...	Файл твёрдого тела...
+	Solid Body File	Файл твёрдого тела
+	Export Solid Bodies...	Экспорт твёрдых тел...
+	Export Solid Bodies	Экспорт твёрдых тел
+	Solid bodies (SMB)	Твёрдые тела (SMB)
+	Solid body (SMB)	Твёрдое тело (SMB)
 	Dynamic Dimensions	Динамические размеры
 	Dynamic Input	Динамический ввод
 	Dynamic Input (F12)	Динамический ввод (F12)

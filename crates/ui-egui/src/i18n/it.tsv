@@ -277,6 +277,12 @@ menu	Modify	Edita
 	ACIS models (SAT, SAB)	Modelli ACIS (SAT, SAB)
 	ACIS model (SAB)	Modello ACIS (SAB)
 	ACIS model (SAT)	Modello ACIS (SAT)
+	Solid Body File...	File di corpo solido...
+	Solid Body File	File di corpo solido
+	Export Solid Bodies...	Esporta corpi solidi...
+	Export Solid Bodies	Esporta corpi solidi
+	Solid bodies (SMB)	Corpi solidi (SMB)
+	Solid body (SMB)	Corpo solido (SMB)
 	SVG drawings (SVG, SVGZ)	Disegni SVG (SVG, SVGZ)
 	Dynamic	Dinamico
 	Dynamic Dimensions	Quote dinamiche
