@@ -11,6 +11,8 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+## 3.5.0
+
 ### New
 - INSERT asks for a block's attribute values all at once in the Edit Attributes dialog: OK places the block straight away with the values shown, which you can change later. Values typed at the command line still work, scripts and LISP routines are still asked at the command line, and ATTDIA 0 asks there every time.
 - A Browse button at the top of the Blocks palette chooses a DWG or DXF drawing: Libraries shows it, first the whole drawing and then the blocks in it, and Recent remembers it. With FILEDIA 0, or where there is no file dialog, you type the drawing's path instead.
