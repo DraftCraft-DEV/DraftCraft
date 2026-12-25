@@ -2036,5 +2036,73 @@
 	Scientific	Scientifique
 	Not shown: these units end in their own inch or foot mark.	Non affiché : ces unités se terminent déjà par leur propre marque de pouce ou de pied.
 	Search	Rechercher
+	Upper value (DIMTP)	Valeur supérieure (DIMTP)
+	Lower value (DIMTM)	Valeur inférieure (DIMTM)
+	Zero suppression (DIMZIN)	Suppression des zéros (DIMZIN)
+	Text style (DIMTXSTY)	Style de texte (DIMTXSTY)
+	Text vertical placement (DIMTAD)	Position verticale du texte (DIMTAD)
+	Justification (DIMTOLJ)	Justification (DIMTOLJ)
+	Alt zero suppression (DIMALTZ)	Suppression des zéros des unités secondaires (DIMALTZ)
+	No drawing units set (INSUNITS 0): presets do not convert lengths.	Aucune unité de dessin (INSUNITS 0) : les préréglages ne convertissent pas les longueurs.
+	Converts drawing {from} to {to} (DIMLFAC × {factor}).	Convertit les {from} du dessin en {to} (DIMLFAC × {factor}).
 	Windows	Windows
 	Steel part (NC1)	Pièce en acier (NC1)
+# Dimension Style dialog, Options and Properties: units presets, show units, format rows and object snap options. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Units preset	Préréglage d'unités
+	Architectural, from a millimeter drawing	Architectural, depuis un dessin en millimètres
+	Fractional inches	Pouces fractionnaires
+	Decimal inches	Pouces décimaux
+	Feet and decimal inches	Pieds et pouces décimaux
+	Decimal feet	Pieds décimaux
+	Millimeters, no unit mark	Millimètres, sans symbole d'unité
+	Feet and inch marks	Symboles des pieds et des pouces
+	Show units	Afficher les unités
+	Adds the unit name or mark after the measurement (DIMPOST)	Ajoute le nom ou le symbole de l'unité après la mesure (DIMPOST)
+	Architectural and Engineering show feet and inch marks themselves	Les formats Architectural et Ingénierie affichent eux-mêmes les symboles des pieds et des pouces
+	The measurements read in {have}, not {named}.	Les mesures sont en {have}, pas en {named}.
+	Convert to {unit}	Convertir en {unit}
+	Angular dimensions	Cotes angulaires
+	Decimal degrees	Degrés décimaux
+	Degrees, minutes, seconds	Degrés, minutes, secondes
+	Gradians	Grades
+	Radians	Radians
+	Units format (DIMAUNIT)	Format des unités (DIMAUNIT)
+	Precision (DIMADEC)	Précision (DIMADEC)
+	Zero suppression (DIMAZIN)	Suppression des zéros (DIMAZIN)
+	Precision (DIMALTD)	Précision (DIMALTD)
+	Prefix/suffix (DIMAPOST)	Préfixe/suffixe (DIMAPOST)
+	Text Style: fonts and new styles	Style de texte : polices et nouveaux styles
+	This text style has a fixed height of {height}, used instead of the text height above.	Ce style de texte a une hauteur fixe de {height}, utilisée à la place de la hauteur de texte ci-dessus.
+	At extension line 1	Près de la ligne d'attache 1
+	At extension line 2	Près de la ligne d'attache 2
+	Over extension line 1	Au-dessus de la ligne d'attache 1
+	Over extension line 2	Au-dessus de la ligne d'attache 2
+	Text horizontal position (DIMJUST)	Position horizontale du texte (DIMJUST)
+	Always horizontal	Toujours horizontal
+	Along the dimension line	Le long de la ligne de cote
+	ISO (aligned inside, horizontal outside)	ISO (alignée à l'intérieur, horizontale à l'extérieur)
+	Text alignment (DIMTIH, DIMTOH)	Alignement du texte (DIMTIH, DIMTOH)
+	Move the dimension line with the text	Déplacer la ligne de cote avec le texte
+	Add a leader to the text	Ajouter une ligne de repère au texte
+	Move the text alone	Déplacer le texte seul
+	When text is moved (DIMTMOVE)	Quand le texte est déplacé (DIMTMOVE)
+	Draw the dimension line between the extension lines (DIMTOFL)	Tracer la ligne de cote entre les lignes d'attache (DIMTOFL)
+	Method	Méthode
+	Symmetrical	Symétrique
+	Deviation	Écart
+	Upper and lower limits	Limites supérieure et inférieure
+	Basic	Cote de base
+	Precision (DIMTDEC)	Précision (DIMTDEC)
+	Value (DIMTP)	Valeur (DIMTP)
+	Tolerance zero suppression (DIMTZIN)	Suppression des zéros de tolérance (DIMTZIN)
+	Object snap options	Options d'accrochage aux objets
+	Snaps skip hatches	Les accrochages ignorent les hachures
+	Snaps skip dimension extension lines	Les accrochages ignorent les lignes d'attache des cotes
+	An extension line starts a small gap away from the point it measures, so a snap to its end lands beside the geometry.	Une ligne d'attache commence à un petit écart du point qu'elle mesure : un accrochage à son extrémité tombe donc à côté de la géométrie.
+	Horizontal stack	Empilement horizontal
+	Diagonal stack	Empilement diagonal
+	Primary Units	Unités principales
+	Tolerances	Tolérances
+	Unit format	Format d'unité
+	Fraction format	Format des fractions
+	Tolerance method	Méthode de tolérance

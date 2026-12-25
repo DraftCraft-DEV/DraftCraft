@@ -2197,7 +2197,7 @@ menu	Workspaces	Aree di lavoro
 # Dimension Style Manager and style dialogs: list choices and field labels. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
 	Architectural (stacked)	Architettoniche (impilate)
 	Fractional (stacked)	Frazionarie (impilate)
-	Not stacked	Non impilate
+	Not stacked	Non impilata
 	Diagonal	Diagonale
 	Arrowhead size	Dimensione freccia
 	Arrows	Frecce
@@ -2215,5 +2215,73 @@ menu	Workspaces	Aree di lavoro
 	Align top	Allinea in alto
 	Not shown: these units end in their own inch or foot mark.	Non mostrato: queste unità terminano già con il proprio simbolo di pollice o piede.
 	Search	Cerca
+	Upper value (DIMTP)	Valore superiore (DIMTP)
+	Lower value (DIMTM)	Valore inferiore (DIMTM)
+	Zero suppression (DIMZIN)	Soppressione degli zeri (DIMZIN)
+	Text style (DIMTXSTY)	Stile di testo (DIMTXSTY)
+	Text vertical placement (DIMTAD)	Posizione verticale del testo (DIMTAD)
+	Justification (DIMTOLJ)	Giustificazione (DIMTOLJ)
+	Alt zero suppression (DIMALTZ)	Soppressione degli zeri delle unità alternative (DIMALTZ)
+	No drawing units set (INSUNITS 0): presets do not convert lengths.	Nessuna unità di disegno (INSUNITS 0): le preimpostazioni non convertono le lunghezze.
+	Converts drawing {from} to {to} (DIMLFAC × {factor}).	Converte {from} del disegno in {to} (DIMLFAC × {factor}).
 	Windows	Windows
 	Steel part (NC1)	Pezzo in acciaio (NC1)
+# Dimension Style dialog, Options and Properties: units presets, show units, format rows and object snap options. Claude Code (AI-assisted), 2026-12-23; not yet reviewed by a native speaker.
+	Units preset	Preimpostazione delle unità
+	Architectural, from a millimeter drawing	Architettonico, da un disegno in millimetri
+	Fractional inches	Pollici frazionari
+	Decimal inches	Pollici decimali
+	Feet and decimal inches	Piedi e pollici decimali
+	Decimal feet	Piedi decimali
+	Millimeters, no unit mark	Millimetri, senza simbolo dell'unità
+	Feet and inch marks	Simboli di piedi e pollici
+	Show units	Mostra unità
+	Adds the unit name or mark after the measurement (DIMPOST)	Aggiunge il nome o il simbolo dell'unità dopo la misura (DIMPOST)
+	Architectural and Engineering show feet and inch marks themselves	I formati Architettonico e Ingegneristico mostrano già i simboli di piedi e pollici
+	The measurements read in {have}, not {named}.	Le misure sono in {have}, non in {named}.
+	Convert to {unit}	Converti in {unit}
+	Angular dimensions	Quote angolari
+	Decimal degrees	Gradi decimali
+	Degrees, minutes, seconds	Gradi, minuti, secondi
+	Gradians	Gradi centesimali
+	Radians	Radianti
+	Units format (DIMAUNIT)	Formato delle unità (DIMAUNIT)
+	Precision (DIMADEC)	Precisione (DIMADEC)
+	Zero suppression (DIMAZIN)	Soppressione degli zeri (DIMAZIN)
+	Precision (DIMALTD)	Precisione (DIMALTD)
+	Prefix/suffix (DIMAPOST)	Prefisso/suffisso (DIMAPOST)
+	Text Style: fonts and new styles	Stile di testo: caratteri e nuovi stili
+	This text style has a fixed height of {height}, used instead of the text height above.	Questo stile di testo ha un'altezza fissa di {height}, usata al posto dell'altezza del testo sopra.
+	At extension line 1	Presso la linea di estensione 1
+	At extension line 2	Presso la linea di estensione 2
+	Over extension line 1	Sopra la linea di estensione 1
+	Over extension line 2	Sopra la linea di estensione 2
+	Text horizontal position (DIMJUST)	Posizione orizzontale del testo (DIMJUST)
+	Always horizontal	Sempre orizzontale
+	Along the dimension line	Lungo la linea di quota
+	ISO (aligned inside, horizontal outside)	ISO (allineato all'interno, orizzontale all'esterno)
+	Text alignment (DIMTIH, DIMTOH)	Allineamento del testo (DIMTIH, DIMTOH)
+	Move the dimension line with the text	Sposta la linea di quota con il testo
+	Add a leader to the text	Aggiungi una direttrice al testo
+	Move the text alone	Sposta solo il testo
+	When text is moved (DIMTMOVE)	Quando il testo viene spostato (DIMTMOVE)
+	Draw the dimension line between the extension lines (DIMTOFL)	Disegna la linea di quota tra le linee di estensione (DIMTOFL)
+	Method	Metodo
+	Symmetrical	Simmetrica
+	Deviation	Deviazione
+	Upper and lower limits	Limiti superiore e inferiore
+	Basic	Di base
+	Precision (DIMTDEC)	Precisione (DIMTDEC)
+	Value (DIMTP)	Valore (DIMTP)
+	Tolerance zero suppression (DIMTZIN)	Soppressione degli zeri della tolleranza (DIMTZIN)
+	Object snap options	Opzioni di snap ad oggetto
+	Snaps skip hatches	Gli snap saltano i tratteggi
+	Snaps skip dimension extension lines	Gli snap saltano le linee di estensione delle quote
+	An extension line starts a small gap away from the point it measures, so a snap to its end lands beside the geometry.	Una linea di estensione inizia a una piccola distanza dal punto che misura, quindi uno snap alla sua estremità cade accanto alla geometria.
+	Horizontal stack	Impilata orizzontale
+	Diagonal stack	Impilata diagonale
+	Primary Units	Unità primarie
+	Tolerances	Tolleranze
+	Unit format	Formato unità
+	Fraction format	Formato frazioni
+	Tolerance method	Metodo di tolleranza

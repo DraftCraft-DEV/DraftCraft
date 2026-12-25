@@ -18,7 +18,11 @@ use crate::theme::Tokens;
 
 /// The Block Attribute Manager (BATTMAN).
 mod battman;
+/// The Dimension Style dialog's drawn preview.
+mod dimpreview;
 mod dimtabs;
+/// egui memory flag: the Dimension Style dialog's "..." asks for the Text Style dialog.
+pub(crate) use dimtabs::OPEN_TEXT_STYLE;
 /// Layer Translator, Layer Walk and Geographic Location.
 mod layertools;
 /// Named Viewports (View > Viewports > Named Viewports...).
@@ -496,80 +500,15 @@ fn lweight_name(code: i64) -> String {
     }
 }
 
-/// Draw a small live preview of the selected dimension style.
-fn dimstyle_preview(ui: &mut egui::Ui, st: &draftcraft_doc::DimStyle) {
-    use draftcraft_geom::{Vec2, Vec3};
-    let (r, _) = ui.allocate_exact_size(vec2(260.0, 120.0), Sense::hover());
-    let p = ui.painter().with_clip_rect(r);
-    let t = Tokens::get();
-    // Sample linear dimension along X between (10, 50) and (210, 50)
-    let p13 = Vec3::new(10.0, 50.0, 0.0);
-    let p14 = Vec3::new(210.0, 50.0, 0.0);
-    // Place the dimension line above
-    let defpt = Vec3::new(110.0, 80.0, 0.0);
-    let dm = draftcraft_doc::Dimension {
-        kind: draftcraft_doc::DimKind::Linear { rotation: 0.0 },
-        defpt,
-        text_mid: defpt,
-        p13,
-        p14,
-        p15: Vec3::ZERO,
-        p16: Vec3::ZERO,
-        text: "<>".into(),
-        style: st.name.clone(),
-        measurement: 0.0,
-        text_rotation: 0.0,
-        user_text_pos: false,
-        block: None,
-        insertion_point: Vec3::ZERO,
-        overrides: serde_json::Map::new(),
-        assoc: Vec::new(),
-        marks: Default::default(),
-    };
-    let k = 1.0; // drawing scale is abstract in this preview
-    let g = draftcraft_render::dimension_geometry(&dm, st, k);
-    // Fit into the available rect with small margins
-    let mut all = draftcraft_geom::Bounds2::EMPTY;
-    for seg in &g.lines {
-        for v in seg {
-            all.add(*v);
-        }
-    }
-    for tri in &g.fills {
-        for v in tri {
-            all.add(*v);
-        }
-    }
-    if all.is_empty() {
-        return;
-    }
-    let margin = 8.0;
-    let sx = ((r.width() - 2.0 * margin) / (all.width().max(1.0) as f32)) as f64;
-    let sy = ((r.height() - 2.0 * margin) / (all.height().max(1.0) as f32)) as f64;
-    let s = sx.min(sy).max(0.5);
-    let to_screen = |v: Vec2| -> egui::Pos2 {
-        let x = (v.x - all.min.x) * s + margin as f64 + r.left() as f64;
-        let y = (v.y - all.min.y) * s + margin as f64 + r.top() as f64;
-        egui::pos2(x as f32, y as f32)
-    };
-    // Filled triangles
-    for tri in &g.fills {
-        if tri.len() == 3 {
-            let pts: Vec<egui::Pos2> = tri.iter().copied().map(to_screen).collect();
-            p.add(egui::Shape::convex_polygon(pts, t.text, Stroke::NONE));
-        }
-    }
-    // Lines
-    let stroke = Stroke::new(1.5, t.text);
-    for seg in &g.lines {
-        let pts: Vec<egui::Pos2> = seg.iter().copied().map(to_screen).collect();
-        p.add(egui::Shape::line(pts, stroke));
-    }
-    // Text (approximate): center at g.text_pos
-    if let Some(val) = (!g.value.is_empty()).then_some(g.value.clone()) {
-        let tp = to_screen(g.text_pos);
-        p.text(tp, egui::Align2::CENTER_CENTER, val, egui::FontId::proportional(12.0), t.text);
-    }
+/// Draw the live preview of a dimension style (see [`dimpreview`]).
+fn dimstyle_preview(
+    ui: &mut egui::Ui,
+    d: &draftcraft_doc::Drawing,
+    st: &draftcraft_doc::DimStyle,
+    drawing: draftcraft_doc::dimunits::DrawingUnit,
+    height: f32,
+) {
+    dimpreview::show(ui, d, st, drawing, height);
 }
 
 /// Dimension Style Manager: list of styles, editing across tabs, set current, new/rename/delete, compare and live preview.
@@ -599,6 +538,8 @@ fn dim_style(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
     let lists = dimtabs::Lists {
         linetypes: std::iter::once("ByLayer".to_string()).chain(d.linetypes.iter().map(|l| l.name.clone())).collect(),
         text_styles: d.text_styles.iter().map(|s| s.name.clone()).collect(),
+        fixed_heights: d.text_styles.iter().filter(|s| s.height > 0.0).map(|s| (s.name.clone(), s.height)).collect(),
+        drawing: draftcraft_doc::dimunits::DrawingUnit::of_header(d.header.i64("INSUNITS", 0), d.header.i64("MEASUREMENT", 0) == 1),
     };
     // The selected dimensions, which "Apply to Selected Dimensions" gives the style.
     let picked: Vec<String> = app
@@ -704,9 +645,21 @@ fn dim_style(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
                 // edited on a copy, and what changed goes to the style.
                 0..dimtabs::EDIT_TABS => {
                     let mut w = cur.clone();
-                    egui::ScrollArea::vertical().id_salt(("dimstyle", "tab")).max_height(360.0).auto_shrink([false, true]).show(right, |ui| {
-                        dimtabs::tab(ui, tab, &mut w, "dimstyle", &lists);
+                    right.scope(|ui| {
+                        // A tab longer than the box (Primary Units) shows that it scrolls: a solid
+                        // bar, drawn whether or not the pointer is over it.
+                        ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
+                        egui::ScrollArea::vertical()
+                            .id_salt(("dimstyle", "tab"))
+                            .max_height(360.0)
+                            .auto_shrink([false, true])
+                            .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible)
+                            .show(ui, |ui| {
+                                dimtabs::tab(ui, tab, &mut w, "dimstyle", &lists);
+                            });
                     });
+                    right.separator();
+                    dimstyle_preview(right, d, &w, lists.drawing, 120.0);
                     let mut body = dimtabs::changes(&cur, &w);
                     if !body.is_empty() {
                         body.insert("name".into(), json!(sel));
@@ -773,7 +726,7 @@ fn dim_style(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
                 }
                 // Preview
                 _ => {
-                    dimstyle_preview(right, &cur);
+                    dimstyle_preview(right, d, &cur, lists.drawing, 220.0);
                 }
             }
         });
@@ -803,11 +756,21 @@ fn dim_style(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
             });
             ui.separator();
             if ed.tab < dimtabs::EDIT_TABS {
-                egui::ScrollArea::vertical().id_salt(("dimstyle_edit", "tab")).max_height(420.0).auto_shrink([false, true]).show(ui, |ui| {
-                    dimtabs::tab(ui, ed.tab, &mut ed.working, "dimstyle_edit", &lists);
+                ui.scope(|ui| {
+                    ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
+                    egui::ScrollArea::vertical()
+                        .id_salt(("dimstyle_edit", "tab"))
+                        .max_height(400.0)
+                        .auto_shrink([false, true])
+                        .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible)
+                        .show(ui, |ui| {
+                            dimtabs::tab(ui, ed.tab, &mut ed.working, "dimstyle_edit", &lists);
+                        });
                 });
+                ui.separator();
+                dimstyle_preview(ui, d, &ed.working, lists.drawing, 130.0);
             } else {
-                dimstyle_preview(ui, &ed.working);
+                dimstyle_preview(ui, d, &ed.working, lists.drawing, 260.0);
             }
             ui.separator();
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -835,6 +798,14 @@ fn dim_style(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
         } else {
             set_temp(ctx, edit_key, ed);
         }
+    }
+    // The Text tab's "..." button: the Text Style dialog, and back here when it closes (a staged
+    // New or Modify edit waits in egui memory).
+    let text_style_id = egui::Id::unique(OPEN_TEXT_STYLE);
+    if ctx.data(|m| m.get_temp::<bool>(text_style_id)).unwrap_or(false) {
+        ctx.data_mut(|m| m.remove::<bool>(text_style_id));
+        app.ui.dialog = Some("textstyle".into());
+        app.ui.dialog_return = Some(("textstyle".into(), "dimstyle".into()));
     }
     // After a "New (from selected)", if the new style exists and the source was not current, copy fields
     if let Some((cmd, p)) = &action {

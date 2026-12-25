@@ -32,6 +32,11 @@ pub mod mode {
     pub const OFF: u32 = 16384;
     /// Not an OSMODE bit: snaps also find hatch objects (OSNAPHATCH = 1).
     pub const HATCH: u32 = 1 << 16;
+    /// Not an OSMODE bit: snaps also find dimension extension lines (OSOPTIONS without bit 4;
+    /// [`crate::Settings::snap_extras`]).
+    pub const DIM_EXT: u32 = 1 << 17;
+    /// The bits that say what snaps find rather than which snaps are on.
+    pub const EXTRAS: u32 = HATCH | DIM_EXT;
     pub const ALL: [(u32, &str); 14] = [
         (END, "Endpoint"),
         (MID, "Midpoint"),
@@ -753,11 +758,12 @@ impl Sink<'_> {
     /// block when the drawing has one (read from a file), else the lines generated from it
     /// (Endpoint on their ends); Node on its definition points and its text's middle.
     ///
-    /// Extension lines give no snap points, as AutoCAD's default ("Ignore dimension extension
-    /// lines"): one starts DIMEXO short of the point it measures, so its end would win over the
-    /// corner the user is aiming at. A radius or diameter dimension's centre mark (DIMCEN) is not
-    /// an extension line: it snaps.
+    /// Extension lines give no snap points unless OSOPTIONS lets them ([`mode::DIM_EXT`]), as
+    /// AutoCAD's default (OSOPTIONS bit 4): one starts DIMEXO short of the
+    /// point it measures, so its end would win over the corner the user is aiming at. A radius or
+    /// diameter dimension's centre mark (DIMCEN) is not an extension line: it snaps.
     fn dimension(&mut self, d: &Drawing, dm: &draftcraft_doc::Dimension, budget: &mut usize, frozen: &[String]) {
+        let keep_ext = self.osmode & mode::DIM_EXT != 0;
         match dm.block.as_ref().and_then(|n| d.block(n)) {
             Some(blk) => {
                 // The block holds world geometry: a reference at its own base point places it as is,
@@ -779,7 +785,7 @@ impl Sink<'_> {
                 // laid out too) is worked out only when the block has a LINE to test.
                 let mut ext: Option<Vec<(Vec2, Vec2)>> = None;
                 block_leaves(d, &ins, &Mat3::IDENTITY, 0, budget, frozen, &mut |k, m| {
-                    if matches!(k, EntityKind::Line(_)) {
+                    if !keep_ext && matches!(k, EntityKind::Line(_)) {
                         let ext = ext.get_or_insert_with(|| {
                             draftcraft_render::dimension_in(d, dm)
                                 .extension_lines()
@@ -803,7 +809,7 @@ impl Sink<'_> {
             None => {
                 let g = draftcraft_render::dimension_in(d, dm);
                 for (i, (line, role)) in g.lines.iter().zip(&g.line_roles).enumerate() {
-                    if *role == LineRole::Ext && !g.centre_lines.contains(&i) {
+                    if *role == LineRole::Ext && !keep_ext && !g.centre_lines.contains(&i) {
                         continue;
                     }
                     let (Some(a), Some(b)) = (line.first(), line.last()) else { continue };

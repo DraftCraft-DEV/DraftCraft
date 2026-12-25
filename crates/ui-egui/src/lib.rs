@@ -162,6 +162,10 @@ pub struct UiState {
     pub in_window_menu: bool,
     pub start_tab: bool,
     pub dialog: Option<String>,
+    /// A dialog opened from another and the one to show again when it closes (the Text Style
+    /// dialog from the Dimension Style dialog's "..." button). Not saved.
+    #[serde(skip)]
+    pub dialog_return: Option<(String, String)>,
     /// The Help panel's question and topic (not saved).
     #[serde(skip)]
     pub help: help::State,
@@ -297,6 +301,7 @@ impl Default for UiState {
             in_window_menu: !cfg!(target_os = "macos"),
             start_tab: false,
             dialog: None,
+            dialog_return: None,
             help: help::State::default(),
             history_lines: 3,
             theme: theme::ThemePref::default(),

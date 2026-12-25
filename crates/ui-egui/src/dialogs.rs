@@ -14,7 +14,14 @@ pub fn show(app: &mut CadApp, ctx: &egui::Context) {
     crate::attentry::show(app, ctx);
     crate::quick::quick_properties(app, ctx);
     crate::start_recent::properties(app, ctx);
-    let Some(d) = app.ui.dialog.clone() else { return };
+    let Some(d) = app.ui.dialog.clone() else {
+        app.ui.dialog_return = None;
+        return;
+    };
+    // A return belongs to the dialog it was opened with; another dialog in its place drops it.
+    if app.ui.dialog_return.as_ref().is_some_and(|(child, _)| *child != d) {
+        app.ui.dialog_return = None;
+    }
     let mut open = true;
     match d.as_str() {
         "spacemouse" => crate::spacemouse::dialog(app, ctx, &mut open),
@@ -47,8 +54,16 @@ pub fn show(app: &mut CadApp, ctx: &egui::Context) {
         other => crate::managers::dialog(app, ctx, other, &mut open),
     }
     // A dialog that closed by opening another (Plot Preview back to Plot) keeps the new one.
-    if !open && app.ui.dialog.as_deref() == Some(d.as_str()) {
-        app.ui.dialog = None;
+    if !open {
+        closed(app, &d);
+    }
+}
+
+/// Dialog `d` closed: unless it opened another, the one it was opened from shows again (Text
+/// Style back to Dimension Style), or none.
+fn closed(app: &mut CadApp, d: &str) {
+    if app.ui.dialog.as_deref() == Some(d) {
+        app.ui.dialog = app.ui.dialog_return.take().filter(|(child, _)| child == d).map(|(_, parent)| parent);
     }
 }
 
@@ -659,5 +674,64 @@ mod tests {
         super::insert_block(&mut app, "Nope");
         assert!(app.session.running.as_ref().is_some_and(|r| r.id == "insert"));
         assert_eq!(app.session.current_prompt().map(|p| p.message), Some("Enter block name".to_string()));
+    }
+
+    fn frame(app: &mut CadApp, ctx: &egui::Context) {
+        let mut out = ctx.run_ui(Default::default(), |ui| super::show(app, ui.ctx()));
+        out.textures_delta.clear();
+    }
+
+    /// The Dimension Style dialog's "..." beside Text style opens the Text Style dialog, and
+    /// closing that one shows the Dimension Style dialog again; any other dialog drops the way
+    /// back.
+    #[test]
+    fn the_text_style_dialog_opened_from_dimension_style_goes_back_to_it() {
+        let mut app = CadApp::new(Session::new(), Services::default());
+        let ctx = egui::Context::default();
+        app.ui.dialog = Some("dimstyle".into());
+        frame(&mut app, &ctx);
+        assert_eq!(app.ui.dialog.as_deref(), Some("dimstyle"));
+        ctx.data_mut(|d| d.insert_temp(egui::Id::unique(crate::managers::OPEN_TEXT_STYLE), true));
+        frame(&mut app, &ctx);
+        assert_eq!(app.ui.dialog.as_deref(), Some("textstyle"));
+        frame(&mut app, &ctx);
+        assert_eq!(app.ui.dialog.as_deref(), Some("textstyle"), "the Text Style dialog stays open");
+        super::closed(&mut app, "textstyle");
+        assert_eq!(app.ui.dialog.as_deref(), Some("dimstyle"));
+        assert!(app.ui.dialog_return.is_none());
+        // Opened on its own, it closes to nothing.
+        app.ui.dialog = Some("textstyle".into());
+        super::closed(&mut app, "textstyle");
+        assert_eq!(app.ui.dialog, None);
+        // Another dialog in its place drops the way back.
+        app.ui.dialog = Some("linetype".into());
+        app.ui.dialog_return = Some(("textstyle".into(), "dimstyle".into()));
+        frame(&mut app, &ctx);
+        assert!(app.ui.dialog_return.is_none());
+    }
+
+    /// Every tab of the Dimension Style dialog draws, with its preview, in a metric and an
+    /// imperial drawing, for styles in every unit format.
+    #[test]
+    fn every_dimension_style_tab_draws() {
+        for metric in [false, true] {
+            let mut app = CadApp::new(Session::new(), Services::default());
+            app.session.execute("setvar", &json!({ "name": "INSUNITS", "value": if metric { 4 } else { 1 } })).unwrap();
+            app.session.execute("style", &json!({ "name": "Fixed", "height": 0.25 })).unwrap();
+            for (unit, preset) in
+                [(1, "decimal-inches"), (3, "feet-decimal-inches"), (4, "architectural"), (5, "fractional-inches"), (2, "millimeters")]
+            {
+                app.session
+                    .execute("dimstyle", &json!({ "name": "Standard", "unitsPreset": preset, "DIMLUNIT": unit, "textStyle": "Fixed", "DIMTOL": 1 }))
+                    .unwrap();
+                let ctx = egui::Context::default();
+                app.ui.dialog = Some("dimstyle".into());
+                for tab in 0..9_usize {
+                    ctx.data_mut(|d| d.insert_temp(egui::Id::unique("dimstyle_tab"), tab));
+                    frame(&mut app, &ctx);
+                    assert_eq!(app.ui.dialog.as_deref(), Some("dimstyle"), "tab {tab}");
+                }
+            }
+        }
     }
 }
