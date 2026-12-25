@@ -41,7 +41,7 @@ const MAX_WRITE: usize = 500_000;
 /// millimetres, moved so the plate's lower left corner is at 0,0. Returns the file's text and how
 /// many objects inside the outline were not written (open curves, text, other kinds).
 pub fn write_plate(d: &Drawing, outline: Option<Handle>, thickness: f64, info: &PlateInfo) -> std::result::Result<(String, usize), String> {
-    let mm = 25.4 / super::underlay::units_per_inch(d);
+    let mm = d.mm_per_unit();
     let t = thickness * mm;
     if !(t.is_finite() && t > 0.0 && t <= draftcraft_dstv::plate::MAX_THICKNESS) {
         return Err("NC1: the thickness must be more than 0 and at most 500 mm".to_string());

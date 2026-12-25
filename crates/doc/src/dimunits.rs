@@ -6,7 +6,64 @@
 //! DIMALTF, and DIMTOL, DIMLIM, DIMTP, DIMTM and DIMGAP), so a drawing saved with them reads
 //! the same in any program that reads DWG or DXF.
 
-use crate::DimStyle;
+use crate::{DimStyle, Drawing};
+
+/// Millimetres in one unit of an INSUNITS value: every unit AutoCAD has. `None` for a unitless
+/// drawing (0) and for an unknown value. The one table every conversion between units uses.
+pub fn insunits_mm(code: i64) -> Option<f64> {
+    Some(match code {
+        1 => 25.4,
+        2 => 304.8,
+        3 => 1_609_344.0,
+        4 => 1.0,
+        5 => 10.0,
+        6 => 1000.0,
+        7 => 1_000_000.0,
+        8 => 2.54e-5,
+        9 => 0.0254,
+        10 => 914.4,
+        11 => 1e-7,
+        12 => 1e-6,
+        13 => 1e-3,
+        14 => 100.0,
+        15 => 10_000.0,
+        16 => 100_000.0,
+        17 => 1e12,
+        18 => 1.495_978_707e14,
+        19 => 9.460_730_472_580_8e18,
+        20 => 3.085_677_581_491_367e19,
+        // The US survey units: a foot is 1200/3937 m.
+        21 => 1_200_000.0 / 3937.0,
+        22 => 100_000.0 / 3937.0,
+        23 => 3_600_000.0 / 3937.0,
+        24 => 6_336_000_000.0 / 3937.0,
+        _ => return None,
+    })
+}
+
+impl Drawing {
+    /// Millimetres per drawing unit: the drawing's insertion units, else millimetres for a
+    /// metric drawing and inches for an imperial one.
+    pub fn mm_per_unit(&self) -> f64 {
+        insunits_mm(self.header.i64("INSUNITS", 0)).unwrap_or(if self.header.i64("MEASUREMENT", 0) == 1 { 1.0 } else { 25.4 })
+    }
+
+    /// The drawing's insertion units (INSUNITS) as a block stores them: 0, no unit, for a value
+    /// that isn't one.
+    pub fn insertion_units(&self) -> u8 {
+        u8::try_from(self.header.i64("INSUNITS", 0)).unwrap_or(0)
+    }
+
+    /// The factor that keeps a block of insertion units `units` at its true size in this
+    /// drawing: 1 when either has no unit.
+    pub fn insertion_factor(&self, units: u8) -> f64 {
+        let own = self.header.i64("INSUNITS", 0);
+        match (insunits_mm(i64::from(units)), insunits_mm(own)) {
+            (Some(from), Some(to)) if i64::from(units) != own => from / to,
+            _ => 1.0,
+        }
+    }
+}
 
 /// A length unit dimensions can read in.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

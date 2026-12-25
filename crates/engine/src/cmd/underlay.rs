@@ -75,21 +75,7 @@ pub(crate) fn is_pdf_ext(ext: &str) -> bool {
 /// Drawing units per inch for the drawing's insertion units (INSUNITS); without units, by
 /// MEASUREMENT (25.4 for a metric drawing).
 pub fn units_per_inch(d: &Drawing) -> f64 {
-    match d.header.i64("INSUNITS", 0) {
-        1 => 1.0,
-        2 => 1.0 / 12.0,
-        3 => 1.0 / 63_360.0,
-        4 => 25.4,
-        5 => 2.54,
-        6 => 0.0254,
-        7 => 0.0000254,
-        8 => 1_000_000.0,
-        9 => 1000.0,
-        10 => 1.0 / 36.0,
-        14 => 254.0,
-        _ if d.header.i64("MEASUREMENT", 0) == 1 => 25.4,
-        _ => 1.0,
-    }
+    25.4 / d.mm_per_unit()
 }
 
 /// Every underlay of `d` (model space, layouts, blocks) with its handle.
@@ -812,6 +798,8 @@ mod tests {
         assert_eq!(units_per_inch(&d), 1.0);
         d.header.set_i64("INSUNITS", 6);
         assert!((units_per_inch(&d) - 0.0254).abs() < 1e-12);
+        d.header.set_i64("INSUNITS", 21);
+        assert!((units_per_inch(&d) - 0.0254 * 3937.0 / 1200.0).abs() < 1e-12, "US survey feet");
     }
 
     #[test]

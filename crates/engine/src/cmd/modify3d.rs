@@ -94,13 +94,17 @@ fn set_gizmo(s: &mut Session, g: u8) -> Result<Value> {
 /// saved exactly (3DSCALE by 1e-9 left one that came back from the file as a mesh).
 pub(crate) fn solids_stay_in_limits(s: &Session, hs: &[Handle], edit: impl Fn(&mut Entity)) -> Result<()> {
     let d = s.doc()?;
-    for h in hs {
-        let Some(e) = d.entity(*h) else { continue };
+    stay_in_limits(hs.iter().filter_map(|h| d.entity(*h)).map(|e| &**e), edit)
+}
+
+/// [`solids_stay_in_limits`] for objects that aren't in the drawing yet (pasted, imported).
+pub(crate) fn stay_in_limits<'a>(ents: impl Iterator<Item = &'a Entity>, edit: impl Fn(&mut Entity)) -> Result<()> {
+    for e in ents {
         let EntityKind::Solid3d(before) = &e.kind else { continue };
         if !before.within_limits() {
             continue;
         }
-        let mut after = (**e).clone();
+        let mut after = e.clone();
         edit(&mut after);
         if let EntityKind::Solid3d(so) = &after.kind
             && !so.within_limits()

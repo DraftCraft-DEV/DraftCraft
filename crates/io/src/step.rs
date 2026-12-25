@@ -32,35 +32,7 @@ pub fn looks_like_step(bytes: &[u8]) -> bool {
 /// Millimetres per drawing unit: the drawing's insertion units, else millimetres for a metric
 /// drawing and inches for an imperial one.
 pub fn mm_per_unit(d: &Drawing) -> f64 {
-    match d.header.i64("INSUNITS", 0) {
-        1 => 25.4,
-        2 => 304.8,
-        3 => 1_609_344.0,
-        4 => 1.0,
-        5 => 10.0,
-        6 => 1000.0,
-        7 => 1_000_000.0,
-        8 => 2.54e-5,
-        9 => 0.0254,
-        10 => 914.4,
-        11 => 1e-7,
-        12 => 1e-6,
-        13 => 1e-3,
-        14 => 100.0,
-        15 => 10_000.0,
-        16 => 100_000.0,
-        17 => 1e12,
-        18 => 1.495_978_707e14,
-        19 => 9.460_730_472_580_8e18,
-        20 => 3.085_677_581_491_367e19,
-        // The US survey units: a foot is 1200/3937 m.
-        21 => 1_200_000.0 / 3937.0,
-        22 => 100_000.0 / 3937.0,
-        23 => 3_600_000.0 / 3937.0,
-        24 => 6_336_000_000.0 / 3937.0,
-        _ if d.header.i64("MEASUREMENT", 0) == 1 => 1.0,
-        _ => 25.4,
-    }
+    d.mm_per_unit()
 }
 
 /// A STEP file as a new drawing in millimetres, its solids in model space.

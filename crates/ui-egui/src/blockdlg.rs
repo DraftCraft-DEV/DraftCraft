@@ -125,7 +125,7 @@ fn block_exists(app: &CadApp, name: &str) -> bool {
 
 /// Open the Block Definition dialog; objects already selected become its objects.
 pub fn open_block(app: &mut CadApp) {
-    let units = app.session.doc().map(|d| d.header.i64("INSUNITS", 0)).ok().and_then(|u| u8::try_from(u).ok()).filter(|u| *u <= 20).unwrap_or(0);
+    let units = app.session.doc().map(|d| d.header.i64("INSUNITS", 0)).ok().and_then(|u| u8::try_from(u).ok()).filter(|u| *u <= 24).unwrap_or(0);
     let objects = app.session.selection();
     app.block_dlg = Some(BlockDlgState { units, objects, uid: drawing_uid(app), ..BlockDlgState::default() });
     app.ui.dialog = Some("block".into());
@@ -345,7 +345,7 @@ pub fn block_dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
                         ui.label(crate::tl!("Block unit:"));
                         let shown = crate::dialogs::INSERTION_UNITS.get(usize::from(st.units)).copied().unwrap_or("Unitless");
                         craft_ui::ComboBox::from_id_salt("block_units").selected_text(crate::i18n::t(shown)).width(190.0).show_ui(ui, |ui| {
-                            for (i, u) in crate::dialogs::INSERTION_UNITS.iter().enumerate().take(21) {
+                            for (i, u) in crate::dialogs::INSERTION_UNITS.iter().enumerate() {
                                 if let Ok(code) = u8::try_from(i) {
                                     ui.selectable_value(&mut st.units, code, crate::i18n::t(u));
                                 }

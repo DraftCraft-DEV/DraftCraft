@@ -79,10 +79,41 @@ pub fn from_active(s: &Session) -> bool {
     s.clipboard_source.as_ref().is_some_and(|c| c.uid.is_some() && c.uid == active)
 }
 
-/// Paste the clipboard into the active drawing's current space, moved by `m`; selects and
-/// returns the new objects.
-pub(crate) fn paste(s: &mut Session, m: &Mat3) -> Result<Vec<Handle>> {
+/// The insertion units of the clipboard's objects when they came from another drawing; 0 (no
+/// unit, never scaled) for the active drawing's own.
+fn units(s: &Session) -> u8 {
+    s.clipboard_source.as_ref().filter(|_| !from_active(s)).map_or(0, |c| c.defs.insertion_units())
+}
+
+/// What turns the clipboard's units into the active drawing's, as AutoCAD scales what it pastes.
+fn unit_factor(s: &Session) -> f64 {
+    s.doc().map_or(1.0, |d| d.insertion_factor(units(s)))
+}
+
+/// Where a paste puts the clipboard: its base point at `at`, or its original coordinates; scaled
+/// from its drawing's units to the active drawing's.
+pub(crate) fn placement(s: &Session, at: Option<Vec2>) -> Mat3 {
+    let (from, to) = at.map_or((Vec2::ZERO, Vec2::ZERO), |at| (s.clipboard_base, at));
+    let k = unit_factor(s);
+    if k == 1.0 { Mat3::translate(to - from) } else { Mat3::translate(Vec2::ZERO - from).then(Mat3::scale(k, k)).then(Mat3::translate(to)) }
+}
+
+/// Paste the clipboard into the active drawing's current space, its base point at `at` (`None`:
+/// at its original coordinates) and in the drawing's units; selects and returns the new objects.
+pub(crate) fn paste(s: &mut Session, at: Option<Vec2>) -> Result<Vec<Handle>> {
+    let m = placement(s, at);
+    let k = unit_factor(s);
+    let to_units = |e: &mut Entity| {
+        e.kind.transform(&m);
+        if k != 1.0 {
+            e.kind.scale_heights(0.0, k);
+            e.common.thickness *= k;
+        }
+    };
     let ents = s.clipboard.clone();
+    if k != 1.0 {
+        super::modify3d::stay_in_limits(ents.iter(), to_units)?;
+    }
     let defs = s.clipboard_source.as_ref().map(|c| c.defs.clone());
     let space = s.space();
     let d = s.doc_mut()?;
@@ -90,7 +121,7 @@ pub(crate) fn paste(s: &mut Session, m: &Mat3) -> Result<Vec<Handle>> {
     let mut out = Vec::new();
     for e in &ents {
         let mut e = adopt(d, e, &renames);
-        e.kind.transform(m);
+        to_units(&mut e);
         d.ensure_layer(&e.common.layer);
         add_scales(d, &e);
         out.push(e.handle);
@@ -111,6 +142,7 @@ pub(crate) fn paste_block(s: &mut Session, at: Vec2) -> Result<Handle> {
     }
     let defs = s.clipboard_source.as_ref().map(|c| c.defs.clone());
     let base = s.clipboard_base;
+    let units = units(s);
     let d = s.doc_mut()?;
     let renames = defs.map(|x| merge(d, &x)).unwrap_or_default();
     let seed = d.handseed;
@@ -120,6 +152,8 @@ pub(crate) fn paste_block(s: &mut Session, at: Vec2) -> Result<Handle> {
         .ok_or_else(|| bad("pasteblock", "no free block name"))?;
     let mut b = Block::new(&name);
     b.base = base.to3(0.0);
+    // INSERT scales the reference from these to the drawing's.
+    b.units = units;
     for e in &ents {
         let e = adopt(d, e, &renames);
         d.ensure_layer(&e.common.layer);
@@ -383,6 +417,8 @@ pub fn load_plain_mtext(s: &mut Session, text: &str) -> bool {
         }
     }
     let mut d = Drawing::new_imperial();
+    // Words have no unit: their height is in the drawing's own.
+    d.header.set_i64("INSUNITS", 0);
     let m = MText {
         insert: Vec3::ZERO,
         height: 2.5,
