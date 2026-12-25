@@ -2037,6 +2037,10 @@ menu	View	عرض
 	Copies objects in rows and columns	ينسخ الكائنات في صفوف وأعمدة
 	Copies objects along a path	ينسخ الكائنات على طول مسار
 	Copies objects around a center point	ينسخ الكائنات حول نقطة مركزية
+	Return Ribbon Panels to Ribbon	إرجاع لوحات الشريط إلى الشريط
+	Return panel to ribbon	إرجاع اللوحة إلى الشريط
+	The panel could not be torn off	تعذّر فصل اللوحة عن الشريط
+	Application Bar	شريط التطبيق
 	Center the plot area on the printable area	توسيط منطقة الطباعة على المنطقة القابلة للطباعة
 	A Layout plot area is not centered: the X and Y offsets move the sheet	لا تُوسَّط منطقة الطباعة «تخطيط»: إزاحتا X وY تحرّكان الورقة
 	Center the plot	توسيط الطباعة
@@ -2085,6 +2089,7 @@ menu	View	عرض
 	Scientific	علمي
 	Not shown: these units end in their own inch or foot mark.	لا تظهر: هذه الوحدات تنتهي بعلامة البوصة أو القدم الخاصة بها.
 	Search	بحث
+	Exit	خروج
 	Upper value (DIMTP)	القيمة العليا (DIMTP)
 	Lower value (DIMTM)	القيمة الدنيا (DIMTM)
 	Zero suppression (DIMZIN)	إخفاء الأصفار (DIMZIN)

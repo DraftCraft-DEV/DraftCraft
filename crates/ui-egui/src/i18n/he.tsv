@@ -2223,6 +2223,10 @@
 	Copies objects in rows and columns	מעתיק אובייקטים בשורות ובעמודות
 	Copies objects along a path	מעתיק אובייקטים לאורך מסלול
 	Copies objects around a center point	מעתיק אובייקטים סביב נקודת מרכז
+	Return Ribbon Panels to Ribbon	החזרת חלוניות רצועת הכלים לרצועת הכלים
+	Return panel to ribbon	החזרת החלונית לרצועת הכלים
+	The panel could not be torn off	לא ניתן לנתק את החלונית
+	Application Bar	סרגל היישום
 	Center the plot area on the printable area	מרכוז אזור ההדפסה באזור הניתן להדפסה
 	A Layout plot area is not centered: the X and Y offsets move the sheet	אזור הדפסה 'פריסה' אינו ממורכז: היסטי X ו-Y מזיזים את הגיליון
 	Block name:	שם בלוק:
@@ -2261,6 +2265,7 @@
 	Align top	יישור לראש
 	Not shown: these units end in their own inch or foot mark.	לא מוצג: יחידות אלה מסתיימות כבר בסימן האינץ' או הרגל שלהן.
 	Search	חיפוש
+	Exit	יציאה
 	Upper value (DIMTP)	ערך עליון (DIMTP)
 	Lower value (DIMTM)	ערך תחתון (DIMTM)
 	Zero suppression (DIMZIN)	השמטת אפסים (DIMZIN)

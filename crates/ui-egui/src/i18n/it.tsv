@@ -1759,6 +1759,8 @@ menu	Workspaces	Aree di lavoro
 	Total Area and Length	Area e lunghezza totali
 	Total Area	Area totale
 	Specify point to place the totals as text	Specificare il punto in cui inserire i totali come testo
+	Return Ribbon Panels to Ribbon	Riporta i pannelli alla barra multifunzione
+	Return panel to ribbon	Riporta pannello alla barra multifunzione
 	Rho	Rho
 	Unit	Unità
 	Drawing units: {unit}, {format}	Unità del disegno: {unit}, {format}
@@ -2173,6 +2175,8 @@ menu	Workspaces	Aree di lavoro
 	Copies objects in rows and columns	Copia gli oggetti in righe e colonne
 	Copies objects along a path	Copia gli oggetti lungo un percorso
 	Copies objects around a center point	Copia gli oggetti attorno a un punto centrale
+	The panel could not be torn off	Impossibile staccare il pannello
+	Application Bar	Barra dell'applicazione
 	Center the plot area on the printable area	Centra l'area di stampa sull'area stampabile
 	A Layout plot area is not centered: the X and Y offsets move the sheet	L'area di stampa Layout non viene centrata: gli offset X e Y spostano il foglio
 	Center the plot	Centra la stampa

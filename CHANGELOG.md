@@ -27,6 +27,8 @@ How to write it (see AGENTS.md):
 - Options › Drafting has "Snaps skip hatches" and "Snaps skip dimension extension lines" (OSOPTIONS), to choose whether object snaps skip them.
 - The Properties palette shows the text style, unit format, precision, fraction format, unit shown and tolerance method of the selected dimensions, also of several at once (*VARIES* where they differ), and changes them as each dimension's own style overrides, which AutoCAD and other programs read from DWG and DXF.
 - Scripts and AI apps can set dimension styles with `unitsPreset` and `altUnitsPreset`, and dimensions with `textStyle`, `unitFormat`, `fractionFormat`, `unitMark` and `toleranceMethod` in `properties.set`.
+- Ribbon panels tear off: drag a panel's title off the ribbon and it floats, with its tools rearranged to fit the window. Drop it at the left, right or bottom edge of the drawing to dock it there, or on another torn-off panel to join them. Each panel's arrow, or Window › Return Ribbon Panels to Ribbon, puts them back.
+- The application bar (the application button, Quick Access Toolbar, workspace list, search box and title) can be hidden with Window › Application Bar or View › Interface › Application Bar, in 2D Drafting, Classic and 3D Modeling, and each workspace keeps your choice. While it is hidden, the window's title bar shows the title, the menu bar shows and its File menu holds the Application Menu's items, and Tools › Search opens the search box. Tools › Workspaces now lists the workspaces at its top.
 
 ### Improved
 - Extra data that add-ons and other programs store on an object (XRECORDs) now goes with the object when it is copied, mirrored, arrayed, exploded or pasted, and is saved in DXF and DWG.

@@ -2223,6 +2223,10 @@
 	Copies objects in rows and columns	Copia objetos en filas y columnas
 	Copies objects along a path	Copia objetos a lo largo de una trayectoria
 	Copies objects around a center point	Copia objetos alrededor de un punto central
+	Return Ribbon Panels to Ribbon	Devolver los paneles a la cinta de opciones
+	Return panel to ribbon	Devolver el panel a la cinta de opciones
+	The panel could not be torn off	No se pudo desprender el panel
+	Application Bar	Barra de aplicación
 	Center the plot area on the printable area	Centrar el área de trazado en el área imprimible
 	A Layout plot area is not centered: the X and Y offsets move the sheet	El área de trazado Presentación no se centra: los desfases X e Y mueven la hoja
 	Block name:	Nombre del bloque:
@@ -2261,6 +2265,7 @@
 	Align top	Alinear arriba
 	Not shown: these units end in their own inch or foot mark.	No se muestra: estas unidades ya terminan en su propia marca de pulgada o pie.
 	Search	Buscar
+	Exit	Salir
 	Upper value (DIMTP)	Valor superior (DIMTP)
 	Lower value (DIMTM)	Valor inferior (DIMTM)
 	Zero suppression (DIMZIN)	Supresión de ceros (DIMZIN)

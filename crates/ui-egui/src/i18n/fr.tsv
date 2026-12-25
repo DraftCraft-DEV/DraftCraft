@@ -1987,6 +1987,10 @@
 	Copies objects in rows and columns	Copie des objets en lignes et en colonnes
 	Copies objects along a path	Copie des objets le long d'une trajectoire
 	Copies objects around a center point	Copie des objets autour d'un point central
+	Return Ribbon Panels to Ribbon	Renvoyer les panneaux dans le ruban
+	Return panel to ribbon	Renvoyer le panneau dans le ruban
+	The panel could not be torn off	Impossible de détacher le panneau
+	Application Bar	Barre d'application
 	Center the plot area on the printable area	Centrer la zone de traçage sur la zone imprimable
 	A Layout plot area is not centered: the X and Y offsets move the sheet	La zone de traçage Présentation n'est pas centrée : les décalages X et Y déplacent la feuille
 	Center the plot	Centrer le tracé
@@ -2036,6 +2040,7 @@
 	Scientific	Scientifique
 	Not shown: these units end in their own inch or foot mark.	Non affiché : ces unités se terminent déjà par leur propre marque de pouce ou de pied.
 	Search	Rechercher
+	Exit	Quitter
 	Upper value (DIMTP)	Valeur supérieure (DIMTP)
 	Lower value (DIMTM)	Valeur inférieure (DIMTM)
 	Zero suppression (DIMZIN)	Suppression des zéros (DIMZIN)

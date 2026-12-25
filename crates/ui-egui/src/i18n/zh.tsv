@@ -2208,6 +2208,10 @@ menu	CAD Standards	CAD 标准
 	Copies objects in rows and columns	按行和列复制对象
 	Copies objects along a path	沿路径复制对象
 	Copies objects around a center point	绕中心点复制对象
+	Return Ribbon Panels to Ribbon	将功能区面板返回到功能区
+	Return panel to ribbon	将面板返回到功能区
+	The panel could not be torn off	无法分离面板
+	Application Bar	应用程序栏
 	Center the plot area on the printable area	将打印区域居中于可打印区域
 	A Layout plot area is not centered: the X and Y offsets move the sheet	“布局”打印区域不居中：X 和 Y 偏移移动图纸
 	Block name:	块名：
@@ -2246,6 +2250,7 @@ menu	CAD Standards	CAD 标准
 	Align top	顶端对齐
 	Not shown: these units end in their own inch or foot mark.	不显示：这些单位本身已带有英寸或英尺符号。
 	Search	搜索
+	Exit	退出
 	Upper value (DIMTP)	上偏差值 (DIMTP)
 	Lower value (DIMTM)	下偏差值 (DIMTM)
 	Zero suppression (DIMZIN)	消零 (DIMZIN)

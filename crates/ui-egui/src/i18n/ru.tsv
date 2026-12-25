@@ -1987,6 +1987,10 @@
 	Copies objects in rows and columns	Копирует объекты по строкам и столбцам
 	Copies objects along a path	Копирует объекты вдоль траектории
 	Copies objects around a center point	Копирует объекты вокруг центральной точки
+	Return Ribbon Panels to Ribbon	Вернуть панели на ленту
+	Return panel to ribbon	Вернуть панель на ленту
+	The panel could not be torn off	Не удалось открепить панель
+	Application Bar	Панель приложения
 	Center the plot area on the printable area	Центрировать область печати на печатаемой области
 	A Layout plot area is not centered: the X and Y offsets move the sheet	Область печати «Лист» не центрируется: смещения X и Y сдвигают лист
 	Center the plot	Центрировать печать
@@ -2036,6 +2040,7 @@
 	Scientific	Научные
 	Not shown: these units end in their own inch or foot mark.	Не отображается: эти единицы уже заканчиваются своим знаком дюйма или фута.
 	Search	Поиск
+	Exit	Выход
 	Upper value (DIMTP)	Верхнее значение (DIMTP)
 	Lower value (DIMTM)	Нижнее значение (DIMTM)
 	Zero suppression (DIMZIN)	Подавление нулей (DIMZIN)
