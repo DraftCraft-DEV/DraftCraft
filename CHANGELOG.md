@@ -11,6 +11,13 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+## 3.5.1
+
+### Fixed
+- NC1: the round ends of slots, and round plates and openings made of two arcs, are true half circles. When the file had rounded their radius up they came out too shallow, by up to 0.9 mm. A drawing saved from such a file with 3.5.0 keeps the shape it has: open the NC1 file again to correct it.
+- NC1OUT writes arcs wider than 120 degrees in pieces, so that the file's rounding to 0.01 mm no longer makes half circles shallower in the program that reads it.
+- NC1OUT of a plate with round ends now gives the length and width over the ends, and writes the holes that lie in them.
+
 ## 3.5.0
 
 ### New

@@ -516,7 +516,24 @@ fn loop_of(points: &[Nc1Point]) -> Contour {
     while out.len() > 1 && out.first().zip(out.last()).is_some_and(|(a, b)| a.p.dist(b.p) <= JOIN) {
         out.pop();
     }
+    half_circles(&mut out, true);
     out
+}
+
+/// Makes each arc whose chord is its diameter, to within what the files round (0.01 mm), the half
+/// circle it was before the rounding. Near a half circle a rounded radius moves the centre by far
+/// more than itself: a slot end 23.81 mm wide with its radius given as 11.91 would come out 0.34 mm
+/// too shallow.
+fn half_circles(c: &mut [Corner], closed: bool) {
+    let n = c.len();
+    for i in 0..if closed { n } else { n.saturating_sub(1) } {
+        let Some(next) = c.get((i + 1) % n).map(|k| k.p) else { break };
+        let Some(k) = c.get_mut(i) else { break };
+        let chord = k.p.dist(next);
+        if k.r.abs() > 1e-9 && chord >= JOIN && (2.0 * k.r.abs() - chord).abs() <= ARC_SLACK + 1e-9 {
+            k.r = k.r.signum() * chord / 2.0;
+        }
+    }
 }
 
 /// A polygon's signed area (counter-clockwise is positive).
