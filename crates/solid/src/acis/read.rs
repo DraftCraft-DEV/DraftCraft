@@ -15,8 +15,7 @@ use std::collections::HashMap;
 
 use cadmpeg_core::decode::{DecodeArena, DecodeContext, DecodePolicy};
 use serde_json::Value;
-use solidcore_ops as ops;
-use solidcore_ops::pcurve::{EdgeUse, TrimFace, Trims};
+use solidcore_ops::pcurve::{EdgeUse, KernelTrims, TrimFace, Trims};
 use solidcore_record::brep::Curve2;
 use solidcore_record::brep::{Curve as RecCurve, Surface as RecSurface};
 use solidcore_step::geom::{BSplineCurve, BSplineSurface, Curve, CurveForm, KnotSpec, Logical, P3, Placement, Surface, SurfaceForm};
@@ -1317,9 +1316,26 @@ impl Kernel {
 
 impl Trims for Kernel {
     fn trims(&self, face: &TrimFace<'_>) -> std::result::Result<Vec<Vec<Curve2>>, String> {
+        let own = self.own(face)?;
+        known_or_traced(face, &own).or_else(|why| {
+            // The kernel can also trim the face itself, and keeps the pcurves it is given. That
+            // takes longer, so only a face that has no other way goes to it.
+            let mut face = face.clone();
+            for (l, own) in face.loops.iter_mut().zip(own) {
+                for (u, own) in l.iter_mut().zip(own) {
+                    u.pcurve = own.or_else(|| u.pcurve.take());
+                }
+            }
+            KernelTrims.trims(&face).map_err(|_| why)
+        })
+    }
+}
+
+impl Kernel {
+    /// ACIS's pcurve of each of the face's uses that has one, on the kernel's parameter of its edge.
+    fn own(&self, face: &TrimFace<'_>) -> std::result::Result<Vec<Vec<Option<Curve2>>>, String> {
         let surface = face.nurbs.unwrap_or(face.surface);
         let given = if self.faces.is_empty() { Vec::new() } else { self.given(face) };
-        // ACIS's pcurves on the kernel's parameter of their edges, where that differs.
         let mut own: Vec<Vec<Option<Curve2>>> = Vec::with_capacity(face.loops.len());
         for (li, l) in face.loops.iter().enumerate() {
             let mut row = Vec::with_capacity(l.len());
@@ -1348,59 +1364,66 @@ impl Trims for Kernel {
             }
             own.push(row);
         }
-        let mut loops = Vec::new();
-        for (li, l) in face.loops.iter().enumerate() {
-            let mut uses = Vec::new();
-            for (ui, u) in l.iter().enumerate() {
-                let e = face.edges.get(usize::try_from(u.edge).map_err(|e| e.to_string())?).ok_or("an edge out of range")?;
-                let acis = own.get(li).and_then(|g| g.get(ui)).and_then(Option::as_ref);
-                uses.push(EdgeUse {
-                    edge: u.edge,
-                    curve: e.nurbs.unwrap_or(e.curve),
-                    interval: e.interval,
-                    forward: u.forward,
-                    tolerance: e.tolerance,
-                    // ACIS's own first: a seam's two uses each have theirs, a period apart, where
-                    // the closed form the kernel works out once puts both on one side.
-                    given: acis.or(u.pcurve.as_ref()),
-                });
-            }
-            loops.push(uses);
-        }
-        let first = solidcore_ops::pcurve::pcurves_within(surface, &loops, face.tolerance, Some(face.domain));
-        let Err(refused) = first else { return first.map_err(|e| e.to_string()) };
-        // The kernel has no exact pcurve of a spline edge on a spline surface. Where neither the
-        // file nor ACIS gives one, each such use gets one traced on the surface (`traced`), and
-        // the kernel is asked again; the faces it could do itself are never touched.
-        if !matches!(surface, RecSurface::Spline { .. } | RecSurface::RationalSpline { .. }) {
-            return Err(refused.to_string());
-        }
-        let mut traced_curves: Vec<Vec<Option<Curve2>>> = Vec::with_capacity(loops.len());
-        let mut any = false;
-        for l in &loops {
-            let mut row = Vec::with_capacity(l.len());
-            for u in l {
-                let spline_edge = matches!(u.curve, RecCurve::Spline { .. } | RecCurve::RationalSpline { .. });
-                let tc = if u.given.is_none() && spline_edge {
-                    traced(surface, face.domain, u.curve, u.interval, face.tolerance.max(u.tolerance))
-                } else {
-                    None
-                };
-                any |= tc.is_some();
-                row.push(tc);
-            }
-            traced_curves.push(row);
-        }
-        if !any {
-            return Err(refused.to_string());
-        }
-        let loops: Vec<Vec<EdgeUse<'_>>> = loops
-            .iter()
-            .zip(&traced_curves)
-            .map(|(l, t)| l.iter().zip(t).map(|(u, tc)| EdgeUse { given: u.given.or(tc.as_ref()), ..*u }).collect())
-            .collect();
-        solidcore_ops::pcurve::pcurves_within(surface, &loops, face.tolerance, Some(face.domain)).map_err(|e| e.to_string())
+        Ok(own)
     }
+}
+
+/// The pcurves of the face's uses: ACIS's (`own`) or the file's, and the kernel's closed form where
+/// there is neither, or one traced on the surface where it has none.
+fn known_or_traced(face: &TrimFace<'_>, own: &[Vec<Option<Curve2>>]) -> std::result::Result<Vec<Vec<Curve2>>, String> {
+    let surface = face.nurbs.unwrap_or(face.surface);
+    let mut loops = Vec::new();
+    for (li, l) in face.loops.iter().enumerate() {
+        let mut uses = Vec::new();
+        for (ui, u) in l.iter().enumerate() {
+            let e = face.edges.get(usize::try_from(u.edge).map_err(|e| e.to_string())?).ok_or("an edge out of range")?;
+            let acis = own.get(li).and_then(|g| g.get(ui)).and_then(Option::as_ref);
+            uses.push(EdgeUse {
+                edge: u.edge,
+                curve: e.nurbs.unwrap_or(e.curve),
+                interval: e.interval,
+                forward: u.forward,
+                tolerance: e.tolerance,
+                // ACIS's own first: a seam's two uses each have theirs, a period apart, where
+                // the closed form the kernel works out once puts both on one side.
+                given: acis.or(u.pcurve.as_ref()),
+            });
+        }
+        loops.push(uses);
+    }
+    let first = solidcore_ops::pcurve::pcurves_within(surface, &loops, face.tolerance, Some(face.domain));
+    let Err(refused) = first else { return first.map_err(|e| e.to_string()) };
+    // The kernel has no exact pcurve of a spline edge on a spline surface. Where neither the
+    // file nor ACIS gives one, each such use gets one traced on the surface (`traced`), and
+    // the kernel is asked again; the faces it could do itself are never touched.
+    if !matches!(surface, RecSurface::Spline { .. } | RecSurface::RationalSpline { .. }) {
+        return Err(refused.to_string());
+    }
+    let mut traced_curves: Vec<Vec<Option<Curve2>>> = Vec::with_capacity(loops.len());
+    let mut any = false;
+    for l in &loops {
+        let mut row = Vec::with_capacity(l.len());
+        for u in l {
+            let spline_edge = matches!(u.curve, RecCurve::Spline { .. } | RecCurve::RationalSpline { .. });
+            let tc = if u.given.is_none() && spline_edge {
+                traced(surface, face.domain, u.curve, u.interval, face.tolerance.max(u.tolerance))
+            } else {
+                None
+            };
+            any |= tc.is_some();
+            row.push(tc);
+        }
+        traced_curves.push(row);
+    }
+    if !any {
+        return Err(refused.to_string());
+    }
+    let loops: Vec<Vec<EdgeUse<'_>>> = loops
+        .iter()
+        .zip(&traced_curves)
+        .map(|(l, t)| l.iter().zip(t).map(|(u, tc)| EdgeUse { given: u.given.or(tc.as_ref()), ..*u }).collect())
+        .collect();
+    solidcore_ops::pcurve::pcurves_within(surface, &loops, face.tolerance, Some(face.domain)).map_err(|e| e.to_string())
 }
 
 /// Most points of one traced pcurve.
@@ -1582,10 +1605,16 @@ fn to_bodies(v: &Value, mm: f64) -> Result<Vec<Body>> {
     // that way is not touched.
     let moved = v.get("bodies").and_then(Value::as_array).into_iter().flatten().any(|b| b.get("transform").is_some_and(Value::is_array));
     let places: &[bool] = if moved { &[false, true] } else { &[false] };
-    let mut first = None;
+    let (mut first, mut mended) = (None, None);
     for (own_place, turn) in places.iter().flat_map(|p| (0..turns).map(move |t| (*p, t))) {
         match bodies_of(v, mm, turn, own_place) {
-            Ok(b) if !spheres || b.iter().all(|b| b.mass().is_ok_and(|m| m.volume > 0.0)) => return Ok(b),
+            Ok((b, as_given)) if (as_given && !spheres) || b.iter().all(|b| b.mass().is_ok_and(|m| m.volume > 0.0)) => {
+                // One that the kernel had to mend is taken only if none can be read as it is.
+                if as_given {
+                    return Ok(b);
+                }
+                mended.get_or_insert(b);
+            }
             Ok(_) => {
                 first.get_or_insert_with(|| err("the solid can't be read (its faces don't enclose a volume)"));
             }
@@ -1594,10 +1623,10 @@ fn to_bodies(v: &Value, mm: f64) -> Result<Vec<Body>> {
             }
         }
     }
-    Err(first.unwrap_or_else(|| err("the ACIS data holds no solid")))
+    mended.ok_or_else(|| first.unwrap_or_else(|| err("the ACIS data holds no solid")))
 }
 
-fn bodies_of(v: &Value, mm: f64, turn: usize, own_place: bool) -> Result<Vec<Body>> {
+fn bodies_of(v: &Value, mm: f64, turn: usize, own_place: bool) -> Result<(Vec<Body>, bool)> {
     let (text, owners, faces) = step(v, mm, turn, own_place)?;
     if owners.is_empty() {
         return Err(err("the ACIS data holds no solid"));
@@ -1613,23 +1642,24 @@ fn bodies_of(v: &Value, mm: f64, turn: usize, own_place: bool) -> Result<Vec<Bod
     if read.solids.len() != owners.len() {
         return Err(err("the solid can't be read (its pieces don't match its records)"));
     }
-    let mut out: Vec<(usize, Body)> = Vec::new();
+    let mut out: Vec<(usize, Vec<Body>)> = Vec::new();
+    let mut all_as_given = true;
     for (solid, owner) in read.solids.iter().zip(&owners) {
-        let (b, _) = ops::Body::from_record(&solid.brep, false)?;
+        let (b, as_given) = crate::body::from_record(&solid.brep)?;
+        all_as_given &= as_given;
         if let Some(m) = &owner.mirror {
-            b.transform(m)?;
+            b.0.transform(m)?;
         }
         match out.last_mut() {
-            Some((at, whole)) if *at == owner.body => {
-                *whole = crate::body::join(whole, &Body(b))?;
-            }
-            _ => out.push((owner.body, Body(b))),
+            Some((at, pieces)) if *at == owner.body => pieces.push(b),
+            _ => out.push((owner.body, vec![b])),
         }
     }
     if out.is_empty() {
         return Err(err("the ACIS data holds no solid"));
     }
-    Ok(out.into_iter().map(|(_, b)| b).collect())
+    let bodies = out.into_iter().map(|(_, pieces)| crate::body::union(pieces)).collect::<Result<Vec<_>>>()?;
+    Ok((bodies, all_as_given))
 }
 
 #[cfg(test)]
