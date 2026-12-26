@@ -50,16 +50,18 @@ pub(crate) fn world_body(sol: &Solid3d) -> Result<(Body, Vec3)> {
 /// selected too (the region command then combines those).
 pub(crate) fn try_boolean(s: &mut Session, hs: &[Handle], union: bool) -> Result<Option<Value>> {
     let sols = solids(s, hs)?;
-    let Some(((h0, first), rest)) = sols.split_first() else { return Ok(None) };
-    let op = if union { BoolOp::Union } else { BoolOp::Intersect };
-    let mut acc = Some(body_in(first, &first.placement)?);
-    for (_, so) in rest {
-        let b = body_in(so, &first.placement)?;
-        acc = match acc {
-            Some(a) => solid::boolean(&a, &b, op).map_err(super::kernel)?,
-            None => None,
-        };
-    }
+    let Some((h0, first)) = sols.first() else { return Ok(None) };
+    let bodies = sols.iter().map(|(_, so)| body_in(so, &first.placement)).collect::<Result<Vec<_>>>()?;
+    let acc = if union {
+        Some(solid::union(bodies).map_err(super::kernel)?)
+    } else {
+        let mut bodies = bodies.into_iter();
+        let start = bodies.next();
+        bodies.try_fold(start, |common, b| match common {
+            Some(a) => solid::boolean(&a, &b, BoolOp::Intersect).map_err(super::kernel),
+            None => Ok(None),
+        })?
+    };
     let others: Vec<Handle> = sols.iter().skip(1).map(|(h, _)| *h).collect();
     let v = finish(s, *h0, acc, first.placement, &others)?;
     Ok(if has_regions(s, hs)? { None } else { Some(v) })
@@ -68,15 +70,9 @@ pub(crate) fn try_boolean(s: &mut Session, hs: &[Handle], union: bool) -> Result
 /// SUBTRACT with solids: the `remove` solids taken from the union of the `from` solids.
 pub(crate) fn try_subtract(s: &mut Session, from: &[Handle], remove: &[Handle]) -> Result<Option<Value>> {
     let (a, b) = (solids(s, from)?, solids(s, remove)?);
-    let Some(((h0, first), rest)) = a.split_first() else { return Ok(None) };
-    let mut acc = Some(body_in(first, &first.placement)?);
-    for (_, so) in rest {
-        let x = body_in(so, &first.placement)?;
-        acc = match acc {
-            Some(a) => solid::boolean(&a, &x, BoolOp::Union).map_err(super::kernel)?,
-            None => Some(x),
-        };
-    }
+    let Some((h0, first)) = a.first() else { return Ok(None) };
+    let bodies = a.iter().map(|(_, so)| body_in(so, &first.placement)).collect::<Result<Vec<_>>>()?;
+    let mut acc = Some(solid::union(bodies).map_err(super::kernel)?);
     for (h, so) in &b {
         if a.iter().any(|(x, _)| x == h) {
             return Err(other("A solid can't be subtracted from itself."));

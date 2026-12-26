@@ -264,12 +264,12 @@ fn sweep_smooth(frame: &Frame, profile: &Profile, path: &[Curve3], carry: Carry)
     };
     let mut it = loops.into_iter();
     let outer = it.next().ok_or_else(|| err("the profile has no boundary"))?;
-    let (mut body, _, _) = ops::sweep::sweep_placed(&outer, &path, how, true).map_err(swept_error)?;
+    let along = |wire: &_| -> Result<Body> { Ok(Body(ops::sweep::sweep_placed(wire, &path, how, true).map_err(swept_error)?.0)) };
+    let mut body = along(&outer)?;
     for hole in it {
-        let (cut, _, _) = ops::sweep::sweep_placed(&hole, &path, how, true).map_err(swept_error)?;
-        body = ops::boolean::boolean(body, cut, ops::BooleanOp::Subtract)?.ok_or_else(|| err("the holes leave no solid"))?;
+        body = crate::body::boolean(&body, &along(&hole)?, crate::body::BoolOp::Subtract)?.ok_or_else(|| err("the holes leave no solid"))?;
     }
-    Ok(Body(body))
+    Ok(body)
 }
 
 /// The smallest turn between two curves counted as a corner, in radians.
