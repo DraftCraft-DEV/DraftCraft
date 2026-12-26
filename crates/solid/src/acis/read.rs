@@ -1642,7 +1642,7 @@ fn bodies_of(v: &Value, mm: f64, turn: usize, own_place: bool) -> Result<(Vec<Bo
     if read.solids.len() != owners.len() {
         return Err(err("the solid can't be read (its pieces don't match its records)"));
     }
-    let mut out: Vec<(usize, Body)> = Vec::new();
+    let mut out: Vec<(usize, Vec<Body>)> = Vec::new();
     let mut all_as_given = true;
     for (solid, owner) in read.solids.iter().zip(&owners) {
         let (b, as_given) = crate::body::from_record(&solid.brep)?;
@@ -1651,16 +1651,15 @@ fn bodies_of(v: &Value, mm: f64, turn: usize, own_place: bool) -> Result<(Vec<Bo
             b.0.transform(m)?;
         }
         match out.last_mut() {
-            Some((at, whole)) if *at == owner.body => {
-                *whole = crate::body::join(whole, &b)?;
-            }
-            _ => out.push((owner.body, b)),
+            Some((at, pieces)) if *at == owner.body => pieces.push(b),
+            _ => out.push((owner.body, vec![b])),
         }
     }
     if out.is_empty() {
         return Err(err("the ACIS data holds no solid"));
     }
-    Ok((out.into_iter().map(|(_, b)| b).collect(), all_as_given))
+    let bodies = out.into_iter().map(|(_, pieces)| crate::body::union(pieces)).collect::<Result<Vec<_>>>()?;
+    Ok((bodies, all_as_given))
 }
 
 #[cfg(test)]

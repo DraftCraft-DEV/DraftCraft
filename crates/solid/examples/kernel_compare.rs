@@ -4,8 +4,9 @@
 //! kinds of ACIS records it is written as, which is what AutoCAD gets. Then random
 //! booleans, checked against each other (`A ∪ B` and `A ∩ B` have the volume of A and B together),
 //! random fillets, booleans of solids drawn on a grid, which often touch, parts built up of these, and
-//! what is done to solids that touch held against the same done to each by itself. It is for comparing
-//! two versions of the kernel (docs/solids.md, "Moving to another version of the kernel"):
+//! what is done to solids that touch held against the same done to each by itself. Last a body of a
+//! hundred pieces and a plate with 400 holes, for the time they take. It is for comparing two versions of
+//! the kernel (docs/solids.md, "Moving to another version of the kernel"):
 //!
 //! `cargo run -p draftcraft-solid --features kernel --example kernel_compare -- [DIR] [I/N] > out.tsv`
 //! keeps each body in DIR as a drawing stores it. `… -- --read DIR [I/N]` prints the line of each body
@@ -18,7 +19,7 @@ use draftcraft_geom::{Mat4, Vec2, Vec3};
 use draftcraft_solid::step::{StepHeader, StepSolid, read_step, write_step};
 use draftcraft_solid::{
     Body, BoolOp, Carry, Curve3, Frame, Profile, Seen, Seg, SolidError, acis, boolean, box_solid, chamfer, cone, cylinder, extrude, fillet,
-    frame_square_to, loft, loft_to_point, offset_faces, profile_section, project, revolve, section, shell, slice, sphere, sweep, torus,
+    frame_square_to, loft, loft_to_point, offset_faces, profile_section, project, revolve, section, shell, slice, sphere, sweep, torus, union,
 };
 use std::collections::BTreeMap;
 use std::f64::consts::{FRAC_PI_2, FRAC_PI_4, FRAC_PI_6, PI, TAU};
@@ -559,6 +560,32 @@ fn several(d: &mut Dice, apart: bool) -> String {
     held(&both, right, 0, &wrong, &refused)
 }
 
+/// A body of a hundred cubes, `apart` or edge to edge: joined, saved as AutoCAD keeps it and read again, and a
+/// rod cut out of it. Its time shows whether the work grows with the square of their number.
+fn many_pieces(apart: bool) -> Res {
+    let cubes = (0..100).map(|i| {
+        let (row, place) = (f64::from(i / 10), f64::from(i % 10));
+        let at = if apart { v3(place * 6.0, row * 6.0, 0.0) } else { v3((place * 2.0 + row % 2.0) * 4.0, row * 4.0, 0.0) };
+        box_solid(at, at + v3(4.0, 4.0, 4.0))
+    });
+    let all = union(cubes.collect::<Result<_, _>>()?)?;
+    let read = acis::read(acis::write_sat(&all)?.as_bytes())?.pop().ok_or_else(|| err("nothing was read"))?;
+    let cut = kept(boolean(&read, &cylinder(v3(5.0, 5.0, -1.0), Vec3::Z, 2.5, 6.0)?, BoolOp::Subtract)?)?;
+    match cut.solid_count()? {
+        100 => Ok(cut),
+        n => Err(err(&format!("{n} pieces are left of 100"))),
+    }
+}
+
+/// A plate with 400 holes, their boxes `apart` or not.
+fn many_holes(apart: bool) -> Res {
+    let step = if apart { 10.0 } else { 6.5 };
+    let holes = (0..400).map(|i| circle(10.0 + step * f64::from(i % 20) + f64::from(i / 20 % 2) * 3.25, 10.0 + step * f64::from(i / 20), 3.0, 1.0));
+    let (w, h) = (20.0 * step + 20.0, 20.0 * step + 10.0);
+    let outer = chain(&[(0.0, 0.0), (w, 0.0), (w, h), (0.0, h)], 1.0);
+    extrude(&Frame::xy(0.0), &Profile { outer, holes: holes.collect() }, 5.0, 0.0)?.pop().ok_or_else(|| err("there is no plate"))
+}
+
 /// A random box with a random set of its edges rounded or bevelled.
 fn random_blend(d: &mut Dice) -> String {
     let size = v3(d.roll(5.0, 40.0), d.roll(5.0, 40.0), d.roll(5.0, 40.0));
@@ -877,5 +904,17 @@ fn make_all(out: Option<PathBuf>, mut turns: Turns) {
         let mut d = Dice(dice.0 ^ i);
         dice.roll(0.0, 1.0);
         turns.line(&format!("several.{i}"), move || several(&mut d, i % 4 == 3));
+    }
+    let many: [(&str, fn() -> Res); 4] = [
+        ("pieces-apart", || many_pieces(true)),
+        ("pieces-edge-to-edge", || many_pieces(false)),
+        ("holes-apart", || many_holes(true)),
+        ("holes-close", || many_holes(false)),
+    ];
+    for (name, make) in many {
+        turns.line(&format!("many.{name}"), move || match make() {
+            Ok(b) => format!("volume {:.9e}\t{} faces", volume(&b), b.face_count()),
+            Err(e) => format!("refused: {e}"),
+        });
     }
 }

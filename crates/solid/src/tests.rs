@@ -316,7 +316,7 @@ fn a_union_that_lost_a_solid_is_refused() {
 }
 
 /// Given a body of solids that touch, one version of the kernel turned what a cut left of the first inside out,
-/// and the one before cut into one of them only: what comes of such a body is what comes of each solid.
+/// and the one before cut with one of them only: what comes of such a body is what comes of each solid.
 #[test]
 fn a_body_of_solids_that_touch_is_combined_as_each_of_them_is() {
     let cases = [
@@ -350,6 +350,25 @@ fn a_body_of_solids_that_touch_is_combined_as_each_of_them_is() {
             assert!(close(is, want, 1e-6), "{what}, case {i}: {is} for {want}");
         }
     }
+}
+
+/// Joined at once, solids are what they are joined one after another: those apart, or edge to edge, stay
+/// pieces of the body, and those that overlap are one.
+#[test]
+fn many_solids_are_joined_at_once() {
+    let board = (0..25).filter(|i| i % 2 == 0).map(|i| cube(4.0 * f64::from(i % 5), 4.0 * f64::from(i / 5), 0.0, 4.0));
+    let mut solids: Vec<Body> = board.collect();
+    solids.push(cube(50.0, 0.0, 0.0, 4.0));
+    solids.push(cylinder(Vec3::new(2.0, 2.0, -1.0), Vec3::Z, 1.0, 6.0).unwrap());
+    let one_by_one = together(&solids.iter().collect::<Vec<_>>());
+    let at_once = union(solids).unwrap();
+    let want = 14.0 * 64.0 + 2.0 * std::f64::consts::PI;
+    for body in [&one_by_one, &at_once] {
+        assert!(close(volume(body), want, 1e-9), "{} for {want}", volume(body));
+        assert_eq!((body.solid_count().unwrap(), body.face_count()), (14, one_by_one.face_count()));
+    }
+    assert!(close(volume(&union(vec![cube(0.0, 0.0, 0.0, 4.0)]).unwrap()), 64.0, 1e-12));
+    assert!(union(Vec::new()).is_err());
 }
 
 /// The kernel can't take this cone from this cylinder ("every region of it is void"), but it can keep of
@@ -572,6 +591,29 @@ fn extrude_cuts_holes_including_overlapping_ones() {
         let b = extrude(&frame, &p, h, 0.0).unwrap().pop().unwrap();
         let v = b.mass().unwrap().volume;
         assert!(close(v, want, 1e-6), "{v} vs {want}");
+    }
+}
+
+/// Holes that touch or overlap each other, and one drawn past the plate's edge, which takes away only what
+/// lies on the plate.
+#[test]
+fn extrude_cuts_holes_that_touch_and_one_past_the_edge() {
+    let hole = |x: f64, y: f64, r: f64| {
+        let arc = |start: f64| Seg::Arc { center: Vec2::new(x, y), radius: r, start, sweep: std::f64::consts::PI };
+        vec![arc(0.0), arc(std::f64::consts::PI)]
+    };
+    let mut p = rect(60.0, 40.0);
+    // In rows like a sieve, two of them touching at a point.
+    p.holes = (0..12).map(|i| hole(10.0 + 7.0 * f64::from(i % 6) + 3.5 * f64::from(i / 6), 10.0 + 6.1 * f64::from(i / 6), 3.0)).collect();
+    p.holes.push(hole(52.0, 30.0, 3.0));
+    p.holes.push(hole(46.0, 30.0, 3.0));
+    let each = std::f64::consts::PI * 9.0;
+    for (past, want) in [(false, 2400.0 - 14.0 * each), (true, 2400.0 - 14.5 * each)] {
+        if past {
+            p.holes.push(hole(0.0, 30.0, 3.0));
+        }
+        let v = volume(&extrude(&Frame::xy(0.0), &p, 5.0, 0.0).unwrap().pop().unwrap());
+        assert!(close(v, want * 5.0, 1e-6), "{v} for {}", want * 5.0);
     }
 }
 

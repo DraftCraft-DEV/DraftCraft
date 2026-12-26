@@ -15,12 +15,13 @@ How to write it (see AGENTS.md):
 
 ### Improved
 - 3D solids are built on solidcore's version of 25 December 2026, the one SolidCraft's current builds use. A few fillets, shells and moved faces that were refused now work.
+- UNION of many solids takes less time, and so does opening a drawing with a solid of many separate pieces: they are joined all at once, not one after another.
 - FILLETEDGE and CHAMFEREDGE say so when the edge you picked has no corner to round, because its faces run on smoothly across it.
 
 ### Fixed
 - STEP: solids with a face too thin for the file's own accuracy open. DraftCraft refused them with "the healer changed the record's topology", and could not open its own STEP copy of some others.
 - FILLETEDGE, CHAMFEREDGE, SOLIDEDIT Shell and PRESSPULL on a solid of several pieces (a UNION of solids that only touch at a corner or along a line, or lie apart) change the piece you pick and leave the others as they are. Before, a piece could disappear or turn inside out without any message.
-- SUBTRACT, UNION and INTERSECT with a solid of several pieces that touch use every piece. Before, SUBTRACT could leave one of them uncut, or not cut with it, without any message, and some of these were refused.
+- SUBTRACT, UNION and INTERSECT with a solid of several pieces that touch use every piece. Before, SUBTRACT could leave out one of them without any message, and some of these were refused.
 - FILLETEDGE and CHAMFEREDGE take the rim of a cylinder or cone wherever you pick it. At one point of the rim, its 0° point, they refused it.
 
 ## 3.6.1
