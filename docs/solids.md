@@ -57,6 +57,8 @@ Bodies are kept near their own origin. A solid is made around its base point and
 | VPOINT, 3DORBIT, PLAN, VSCURRENT | The 3D view (S4, below). Without the feature, 3DORBIT still says "not available yet". |
 | 3DMOVE, 3DROTATE, ROTATE3D, 3DSCALE, MIRROR3D, 3DALIGN, 3DARRAY | Not behind the feature (`crates/engine/src/cmd/modify3d.rs`). They work on every object through `EntityKind::transform3` (`crates/doc/src/entity/transform3.rs`). A transform that keeps XY level is a plan transform plus mapped heights, for every kind. One that tilts XY moves lines, points, 3D polylines, faces, meshes, circles, arcs, ellipses and polylines into their new plane (extrusion direction and angles) and solids by their placement. The kinds that can't leave the XY plane yet are left as they were, and the command says how many. A typed `x,y,z` keeps its Z; a picked point is at ELEVATION. |
 
+**Solids of several pieces.** UNION of solids that touch only at a point or along a line, or not at all, gives one body of several solids, as in AutoCAD. The kernel's rounds, bevels, shells and face moves can lose one of them or turn it inside out and report nothing (both versions we have used; two boxes corner to corner, 128 in all, came out as 0.05). So FILLETEDGE, CHAMFEREDGE, SOLIDEDIT Shell and PRESSPULL take the solid that was picked out of the body, without the marks its neighbours left on it, change it and join it to the others again (`body::solid_by_solid`). Along a line where two solids each have an edge, both edges are meant; at a corner where they touch, one edge of one of them. The line along which one solid lies on a face of another is no edge of that face, and picked as one it is refused. A union itself can fail in two ways the kernel says nothing about: it doesn't look for lost parts when one of the parts is made of solids that touch, and once in 180 random pairs and threes of touching solids it kept a solid's faces but took its inside for empty space. `body::holding` finds both, and the union is refused. Everything else (booleans, slicing, sections, moving, measuring, STEP and ACIS) works on the whole body.
+
 A command that works through several objects (EXTRUDE of several profiles, SLICE of several solids, FLATSHOT, UNION/SUBTRACT/INTERSECT of solids and regions) changes all of them or, when it fails, none (`Session::all_or_nothing`).
 
 All of them are `CommandSpec`s with tests (`crates/engine/src/cmd/solids/tests.rs`). They are reachable from the command line, scripts, the CLI, the control channel and MCP. 3D object snaps (3DOSNAP, F4 and the status bar's 3D Object Snap button; 3DOSMODE, default 11 = off with Vertex and Center of face chosen) work in the 3D view at any point prompt: Vertex, Midpoint on edge and Center of face (flat faces) on solids, the corners and middles of 3D polylines and other objects in space, and Nearest to face. A snap hidden behind a face is not taken. Clicking a snapped point enters it with its height (`Session::point_z`), so a command gets a point in space. Knot and Perpendicular can be chosen but find nothing yet (`crates/ui-egui/src/canvas/snap3d.rs`).
@@ -88,11 +90,16 @@ AutoCAD keeps a 3D solid as a 3DSOLID entity whose shape is ACIS data: SAT text 
 OPEN, IMPORT and EXPORT read and write STEP (`.step`, `.stp`; ISO 10303-21, the solid models of AP203, AP214
 and AP242). What is still open is in `3D-roadmap.md` (Appendix D).
 
+- **Healing:** the kernel joins what a file's numbers leave a little apart as it builds a solid. When that takes an
+  edge or a thin face away (a slot side 0.001 wide), it can't say any more which face of the file is which;
+  `ops::Body::from_record` refuses such a solid. `body::from_record` takes it if it is closed, since nothing here
+  asks for that order. An ACIS solid can be read in several ways (`to_bodies`), and one that needs no healing goes first.
 - **Reading** (`draftcraft_solid::step::read_step`): solidcore's Part 21 parser and STEP topology reader make
   each solid, with the file's pcurves where it has them and the kernel's fit where not (the ACIS translator's
   trims, `acis::file_trims`). Where the kernel has no fit (a spline edge on a spline surface), the edge is traced
   on the surface (`traced` in `acis/read.rs`: its points found by Newton steps, more of them where the lifted
-  pcurve strays past half the tolerance) and the kernel is asked again; faces it could do itself are untouched. The module then walks the product structure: product definitions, their shape
+  pcurve strays past half the tolerance) and the kernel is asked again; faces it could do itself are untouched. A
+  face that can't be trimmed that way either goes to the kernel's own construction (`pcurve::KernelTrims`). The module then walks the product structure: product definitions, their shape
   representations and the representations linked to them, component occurrences with their placements
   (`rep_1` is normally the component; crossed items are recognised by which representation lists them), mapped
   items, units (bodies come in millimetres) and colours (`STYLED_ITEM`, `COLOUR_RGB` and AP214's predefined
@@ -145,7 +152,7 @@ S1 (native DWG items) was not needed for this. The DWG writer already writes POL
 
 ### Drawings from solids (S6)
 
-- **FLATSHOT.** solidcore has no hidden-line module, so `draftcraft-solid` makes the view (`crates/solid/src/views.rs`):
+- **FLATSHOT.** solidcore had no hidden-line module when this was built, so `draftcraft-solid` makes the view (`crates/solid/src/views.rs`):
   - Each B-rep edge is projected exactly where it can be: a straight edge always, and a line or arc that lies in a plane parallel to the paper, read exactly by the kernel (`prism::planar_edges`). Other curves (a circle seen at an angle) are drawn as short chords.
   - The silhouettes of curved faces are found on the display mesh: the mesh edges, inside one face, between a triangle facing the viewer and one facing away. They are marked inexact.
   - Each line is sampled finely and every sample tested against the triangles of all the solids' meshes in front of it. Runs of visible and hidden samples become pieces, and an exact edge keeps its exact form cut to each run.
@@ -246,9 +253,9 @@ The three checks from the advisory's section 5:
 
 ### Decisions
 
-- **The kernel: solidcore**, the crates `solidcore-ops`, `solidcore-record` and `solidcore-tess` as git dependencies pinned to `tangency-labs/solidcore` `ffcd96e` (Apache-2.0; moved from `ce5c6e9` on 2026-12-03, one API change: `ExportBody::layer`). Choosing solidcore is the owner's decision of 2026-11-14 and replaces SolidCraft's truck-based kernel (`withshalom/solidcraft` `d11d268`), which the branch used first. The facade's API did not change, so the document model, the file form, the engine and the UI are the same with either kernel.
+- **The kernel: solidcore**, the crates `solidcore-ops`, `solidcore-convert`, `solidcore-record`, `solidcore-tess` and `solidcore-step` as git dependencies pinned to `tangency-labs/solidcore` `5dc40ae` (Apache-2.0; the kernel of SolidCraft's nightly build of 2026-12-25; how it was moved there and what changed: "Moving to another version of the kernel" below). Choosing solidcore is the owner's decision of 2026-11-14 and replaces SolidCraft's truck-based kernel (`withshalom/solidcraft` `d11d268`), which the branch used first. The facade's API did not change, so the document model, the file form, the engine and the UI are the same with either kernel.
   - What solidcore brings: primitives, extrude (with draft), revolve, exact booleans, fillets and chamfers (`blend_ordered`), shell, slicing, exact mass properties with the inertia tensor (so MASSPROP now reports moments), point classification, contact tests, a native `.smb` format and a display mesher.
-  - What it doesn't have: a hidden-line module. FLATSHOT's projection is DraftCraft's own (see S6).
+  - Not used from it: its hidden-line module (`solidcore-hlr`, new in December 2026). FLATSHOT's projection is DraftCraft's own (see S6).
   - Its positive shell thickness grows the body outward; the facade passes it negated, so a shell's walls go inside as in AutoCAD.
 - **The ACIS record layer** (owner's call 3):
   - **cadmpeg-asm** (Apache-2.0, v0.6.12) reads ACIS: it frames every dialect and decodes the records. It is a dependency of `draftcraft-solid` under `kernel`, like solidcore (`cargo xtask layers` keeps both kernel families, `solidcore*` and `cadmpeg*`, inside that crate).
@@ -256,10 +263,20 @@ The three checks from the advisory's section 5:
   - **acadrust** (MPL-2.0) is out. DraftCraft no longer depends on it: the DWG writer replaced it.
 - **The interim DWG/DXF form** is mesh plus exact body (owner's call 4), as described under Saving. The body bytes are solidcore's `.smb`; the XRECORD layout is unchanged.
 
+### Moving to another version of the kernel
+
+The facade hides the kernel, so a new version changes no other crate. What it can change is the shape of a solid. `crates/solid/examples/kernel_compare.rs` measures that: it makes a solid with every operation DraftCraft offers, at 1:1, at 1/25.4, far from the origin and 1,000 times larger, and prints its measures, what is left of it after `.smb`, STEP and ACIS, and the ACIS records it takes, one line for each. Then come 200 random booleans, 150 random fillets and chamfers, 400 booleans of solids on a grid, which often touch, 100 parts built up of these, and 120 pairs and 60 threes of solids that touch, each changed in the body they make together and by itself.
+
+1. With the current version: `cargo run -p draftcraft-solid --features kernel --example kernel_compare -- old-bodies > old.tsv` (or in N parts at once, `-- old-bodies 0/3`, `1/3`, `2/3`), and the file sets with `step_corpus`, `nc1_corpus` and `dwg_corpus` (`crates/io/examples`). Keep the programs: the next build overwrites them.
+2. Set the new commit in `Cargo.toml` (five lines), `NOTICE` and `ATTRIBUTION.md` (the list of its crates may have grown: `cargo tree -p draftcraft-solid --features kernel`), and read the kernel's own `LICENSE`, `NOTICE` and `ATTRIBUTION.md` for new material. Every package it brings must be on the licence list (`cargo xtask assets`).
+3. With the new version: the same runs, and `kernel_compare -- --read old-bodies`, which opens what the old version saved.
+4. `kernel_compare -- --diff old.tsv new.tsv` says what differs. A solid that was made and now isn't, a volume that moved by more than the kernel's tolerance, or a file that no longer opens has to be understood before the version is taken.
+5. `cargo xtask ci --solids`, which also builds the kernel for the browser.
+
 ### Open questions
 
 1. **Panics on wasm.** How does solidcore's own browser build survive a kernel panic when `catch_unwind` can't catch it? Is there a panic-free mode, or a plan for one? Until then the web build keeps `solids` off.
-2. **API stability.** `tangency-labs/solidcore` is a read-only mirror of `tangency-labs/solidcraft/solidcore`. How often does its API change, and is there a release to pin instead of a commit?
+2. **API stability.** `tangency-labs/solidcore` is a read-only mirror of the folder `solidcore/` in `tangency-labs/solidcraft` (on 2026-12-25 the two held the same files, bit for bit). No function DraftCraft calls changed in the 2,194 commits between 2026-12-02 and 2026-12-25; four structs we fill got new fields. SolidCraft's releases are cut from a branch the mirror doesn't have, its nightly builds are in the mirror. Is there a release to pin instead of a commit?
 3. **Shell limits.** Which bodies is SOLIDEDIT shell expected to handle (curved faces, several removed faces)? What should a user see when it can't?
 
 ### Next steps

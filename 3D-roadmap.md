@@ -18,11 +18,11 @@ every 3D pull request**: add the PR to the log, move finished items out of "Left
 - **Branch model:** the `3D` branch came back to `main` in PR #100. 3D fixes now go to `main` through
   draft pull requests, one per fix, merged by the owner in ascending number. Each new branch starts on top
   of the previous open PR so they merge cleanly in order.
-- **Kernel:** solidcore, pinned at `ffcd96e` (`Cargo.toml`). Only `crates/solid` names it
+- **Kernel:** solidcore, pinned at `5dc40ae` (25 December 2026, `Cargo.toml`). Only `crates/solid` names it
   (`cargo xtask layers`).
 - **Test sets** (customer files, kept outside the repository; only counts go in reports):
   - DSTV NC1: 705 of 705 in one set; 13,555 of 13,575 in the large set.
-  - STEP: **122 of 159** open (75 before PR #105); 98 of them re-read our own saved copy with the same volume.
+  - STEP: **all 159** open (75 before PR #105, 124 in v3.6.1), and all of them open again from our own saved copy.
 
 ## Finished
 
@@ -93,6 +93,7 @@ every 3D pull request**: add the PR to the log, move finished items out of "Left
 | next | 3D interface plan, step 32: OFFSET, TRIM, EXTEND, FILLET, CHAMFER, STRETCH, BREAK, LENGTHEN, JOIN on a tilted UCS (`cmd::FLAT_IN_UCS`, `flat.rs`): for each step the objects parallel to the UCS are taken into its coordinates and put back after it, unchanged ones as the very same objects; objects across the plane take no part. ZOOM Extents in a 3D view frames objects off the XY plane where they are (`each_model_point` follows `wire3d::placement`). Still to do: their previews between steps (left out on a tilted UCS, as they are worked out in world coordinates) |
 | next | 3D files, step 33: no C0 knots inside spline faces written as ACIS (A1 fix 2, `acis/knots.rs`): each interior knot loses every repeat that leaves the surface where it was (knot removal, within 1e-9 of its size); AutoCAD's loft and sweep go from triple knots (C0) to double (C1), and a real crease keeps its knots |
 | next | 3D interface plan, step 34: the move, rotate and scale gizmos in the 3D view (C, in part; `canvas/view3d/gizmo.rs`, DEFAULTGIZMO and `defaultgizmo.*`): on the selection at the Command prompt, lined up with the UCS; axis, plane and view-plane moves, rings, uniform scale, by drag or click-move-click, running 3DMOVE, 3DROTATE and 3DSCALE. The Solid tab's Modify and Selection panels (3D tools in 2D Drafting); ribbon toggles lit when on; View ▸ ViewCube and UCS Icon get On and Off items (the "On" item toggled the cube off) |
+| next | Kernel moved to `5dc40ae` (25 December 2026): compared with `ffcd96e` over 586 made solids, 400 booleans on a grid, 120 pairs and 60 threes of solids that touch, 59 drawings (266 solids), 159 STEP and 14,005 NC1 files (`crates/solid/examples/kernel_compare.rs`, `docs/solids.md` "Moving to another version of the kernel"). STEP and ACIS solids the kernel's healer changes are taken as it heals them (`body::from_record`: 124 → 159 STEP files open). FILLETEDGE, CHAMFEREDGE, Shell and PRESSPULL work on one solid of a body at a time (`body::solid_by_solid`): on solids that only touch, the kernel (either version) could lose one without a word. Faces our tracer can't trim go to the kernel's (`KernelTrims`). A rim is taken where its seam ends |
 | next | solidcore body files: SMBIN and SMBOUT, and OPEN, IMPORT, EXPORT and Save As of `.smb`, exact, one body a file, in millimetres (`crates/io/src/smb_file.rs`) |
 | 3.5.0 | Units: solids inserted, attached, pasted or imported (DWG, DXF, STEP, ACIS, NC1) from a drawing or file of another unit keep their true size; one table of all 24 insertion units (`dimunits::insunits_mm`); kernel accuracy measured in seven units (`crates/solid/tests/units.rs`): exact from microns to metres, kilometre drawings refused by the fixed tolerance |
 | next | NC1 parts as blocks (`doc::parts`): a rolled profile keeps its solid inside a millimetre block and its reference scales it, so it keeps its size in any drawing; EXPLODE keeps a reference's Z scale and height; plates open flat instead of as solids |
@@ -117,14 +118,11 @@ In order of priority. Letters refer to Appendix B.
   Appendix B, A1. *Fix 1 done (step 28): pcurves on the edge's parameter with their real fit
   tolerance. Fix 2 done (step 33): no C0 knots inside spline faces.* Still to do: write the seam as an intcurve parcur and closed-edge
   pcurves as periodic, check the SAB tail. Needs an AutoCAD check.
-- **STEP files still refused (41 of 159):**
-  - 27: the kernel's heal changes the topology and the gaps are wider than 0.01 mm, or the check fails.
-  - 12: a given pcurve's knots end up out of order. #197 fixes one cause: the tracer's last knot could round
-    past the interval's end (4 files opened in its own run; count to be measured again on main).
-  - 2: other pcurve failures.
-- **Move SolidCore forward** from `ffcd96e` to the latest, validated on the NC1 and STEP sets. The
-  latest adds `Body::from_record_bare` (the kernel makes missing trims itself), which may replace our
-  tracer (`traced` in `crates/solid/src/acis/read.rs`).
+- **STEP:** all 159 test files open with every solid in them since the kernel moved to `5dc40ae`. More files are needed to
+  find what is still refused.
+- **Our own tracer** (`traced` in `crates/solid/src/acis/read.rs`) may give way to the kernel's (`pcurve::KernelTrims`),
+  which now takes the faces ours can't. By itself it reads the 159 STEP files with the same solids and volumes, a little
+  faster. Before ours goes, compare what each writes to ACIS: AutoCAD is strict about pcurves (A1).
 - A1b transparency in DWG 2000; A3 SOLIDEDIT on multi-lump solids; A4 writing mirrored transforms;
   A5 ACIS geometry still refused (conical helix, some pcurves); A6 regions off the XY plane;
   A7 BODY check in AutoCAD; A8 solid history; A9 face colours and materials; A10 surface entities;
@@ -221,7 +219,7 @@ Carried over from `handoff.md` section 3 (last checked against the code on 3 Dec
 snaps (E3), the 3D transform commands and solids in release builds (I2) were finished; see "Finished" above.
 
 Each item says what AutoCAD does, what DraftCraft has, what to build and what kernel support exists
-(solidcore-ops at `ffcd96e` has, among others: `extrude`, `revolve`, `sweep_placed`, `sweep_controlled`,
+(solidcore-ops at `5dc40ae` has, among others: `extrude`, `revolve`, `sweep_placed`, `sweep_controlled`,
 `sweep_stations`, `sweep_two_rails`, `screw_sweep`, `loft`, `loft_rails`, `loft_to_point`, `loft_blend`,
 `thicken`, `offset_faces`, `offset_sheet`, `remove_faces`, `draft`, `imprint`, `split_body`,
 `split_body_by_sheet`, `split_faces`, `split_face_by_curves`, `stitch`, `extend_sheet`, `fillet_sheets`,
@@ -312,7 +310,7 @@ read that.
 **A2. DWG 2004–2010 solids stored as SAB.** *Done 2026-12-03:* the binary stream follows the entity's format number 2 directly, up to the end marker (`binary_modeler` in `crates/io/src/dwg/entities.rs`); it is kept in the entity's groups (70 = 2, 310 chunks) and adopted as a solid like a data store record (`binary_groups` in `solid_acis.rs`); saving writes a new SAT description (a SAB can't go in a DXF or pre-2013 DWG entity), and a solid whose data can't be read is left out of a saved file with a read note. Test `autocads_binary_solids_of_dwg_2004_to_2010_open_as_solids` (MASSPROP of `sab-2004/2007/2010.dwg` to four decimals). Without the `solids` feature these entities are still left out and counted, as before.
 
 **A3. A 3DSOLID or BODY with several separate lumps.** *Reading done (section 1).* Still open: SOLIDEDIT
-Body ▸ seParate, a test against AutoCAD's `acad-solids/lumps-*`, and a check in AutoCAD of a DraftCraft
+Body ▸ seParate (`body::solid_by_solid` already takes one solid out of a body), a test against AutoCAD's `acad-solids/lumps-*`, and a check in AutoCAD of a DraftCraft
 UNION of disjoint solids. Original note: refused and kept as saved ("several separate
 solids"). AutoCAD allows one 3DSOLID made of disjoint pieces (UNION of two apart boxes, SOLIDEDIT
 Separate undoes it). Make the body type hold several lumps (check how solidcore's body/record represent

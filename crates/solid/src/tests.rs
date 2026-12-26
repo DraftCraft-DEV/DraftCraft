@@ -2,6 +2,7 @@
 
 use draftcraft_geom::{Mat4, Vec2, Vec3};
 
+use crate::body::from_arr;
 use crate::*;
 
 fn rect(w: f64, h: f64) -> Profile {
@@ -102,6 +103,240 @@ fn slice_fillet_chamfer() {
     assert!(close(closed.mass().unwrap().volume, 1000.0 - 512.0, 1e-9), "walls inside: {}", closed.mass().unwrap().volume);
     let s = shell(&a, &[Vec3::new(5.0, 5.0, 10.0)], 1.0).unwrap();
     assert!(close(s.mass().unwrap().volume, 1000.0 - 8.0 * 8.0 * 9.0, 1e-9), "{}", s.mass().unwrap().volume);
+}
+
+/// At 0 degrees the rim of a cylinder meets the seam along which its round face is closed. Picked
+/// there, the rim is meant, as it is anywhere else.
+#[test]
+fn a_rim_is_blended_wherever_it_is_picked() {
+    use std::f64::consts::PI;
+    let (r, h, s) = (8.0, 10.0, 2.0);
+    let rod = cylinder(Vec3::ZERO, Vec3::Z, r, h).unwrap();
+    // What is cut off, turned about the axis: a triangle, and a square less a quarter circle.
+    let bevel = PI * s * s * (r - s / 3.0);
+    let round = 2.0 * PI * (s * s * (r - s / 2.0) - PI * s * s / 4.0 * (r - s + 4.0 * s / (3.0 * PI)));
+    for angle in [0.0, 1.0, PI] {
+        let at = Vec3::new(r * f64::cos(angle), r * f64::sin(angle), h);
+        let b = chamfer(&rod, &[at], s).unwrap().mass().unwrap().volume;
+        assert!(close(b, PI * r * r * h - bevel, 1e-6), "bevelled at {angle}: {b}");
+        let f = fillet(&rod, &[at], s).unwrap().mass().unwrap().volume;
+        assert!(close(f, PI * r * r * h - round, 1e-6), "rounded at {angle}: {f}");
+    }
+}
+
+fn cube(x: f64, y: f64, z: f64, s: f64) -> Body {
+    box_solid(Vec3::new(x, y, z), Vec3::new(x + s, y + s, z + s)).unwrap()
+}
+
+fn volume(b: &Body) -> f64 {
+    b.mass().unwrap().volume
+}
+
+/// UNION of solids that only touch, or lie apart, gives one body of several solids. What is done to
+/// one of them comes out as it does on that solid by itself, and the other stays as it is.
+#[test]
+fn one_of_several_solids_is_changed_by_itself() {
+    let round = 4.0 * 0.25 * 0.25 * (1.0 - std::f64::consts::FRAC_PI_4);
+    let other = [
+        ("at a corner", cube(4.0, 4.0, 4.0, 2.0)),
+        ("along an edge", cube(4.0, 4.0, 0.0, 4.0)),
+        ("at the middle of an edge", cube(-2.0, -2.0, 1.0, 2.0)),
+        ("along a side", cylinder(Vec3::new(2.0, 6.0, 1.0), Vec3::Z, 2.0, 9.0).unwrap()),
+        ("at a point of its top", sphere(Vec3::new(2.0, 2.0, 5.0), 1.0).unwrap()),
+        ("nowhere", cube(9.0, 0.0, 0.0, 1.0)),
+    ];
+    for (place, other) in &other {
+        let (a, rest) = (cube(0.0, 0.0, 0.0, 4.0), volume(other));
+        for both in [boolean(&a, other, BoolOp::Union), boolean(other, &a, BoolOp::Union)] {
+            let both = both.unwrap().unwrap();
+            let check = |what: &str, made: Result<Body>, want: f64| {
+                let made = made.unwrap_or_else(|e| panic!("{what}, touched {place}: {e}"));
+                assert!(close(volume(&made), want + rest, 1e-6), "{what}, touched {place}: {} for {}", volume(&made), want + rest);
+                assert_eq!(made.solid_count().unwrap(), 2, "{what}, touched {place}");
+            };
+            // An edge the other may have split in two, and faces it may touch.
+            let edge = Vec3::new(0.0, 0.0, 0.5);
+            check("rounded", fillet(&both, &[edge], 0.25), 64.0 - round);
+            check("bevelled", chamfer(&both, &[edge], 0.25), 64.0 - 4.0 * 0.25 * 0.25 / 2.0);
+            check("the bottom moved out", offset_faces(&both, &[Vec3::new(1.0, 1.0, 0.0)], 0.5), 72.0);
+            check("the top moved in", offset_faces(&both, &[Vec3::new(1.0, 1.0, 4.0)], -0.5), 56.0);
+            check("a side moved in", offset_faces(&both, &[Vec3::new(1.0, 4.0, 2.0)], -0.5), 56.0);
+        }
+    }
+}
+
+/// The walls of every solid of a body are made, inside it.
+#[test]
+fn each_solid_of_a_body_is_hollowed() {
+    for (x, y, z) in [(4.0, 4.0, 4.0), (4.0, 4.0, 0.0), (9.0, 0.0, 0.0)] {
+        let both = boolean(&cube(0.0, 0.0, 0.0, 4.0), &cube(x, y, z, 4.0), BoolOp::Union).unwrap().unwrap();
+        let b = shell(&both, &[], 0.5).unwrap();
+        assert!(close(volume(&b), 2.0 * (64.0 - 27.0), 1e-9), "{} with the second at {x},{y},{z}", volume(&b));
+        // The first opened at a side, the second closed.
+        let b = shell(&both, &[Vec3::new(0.0, 2.0, 2.0)], 0.5).unwrap();
+        assert!(close(volume(&b), 2.0 * (64.0 - 27.0) - 9.0 * 0.5, 1e-9), "{} with the second at {x},{y},{z}", volume(&b));
+    }
+}
+
+/// A solid with a cavity, and one inside that cavity, are each changed with what is theirs.
+#[test]
+fn a_solid_inside_another_is_changed_by_itself() {
+    let hollow = shell(&cube(0.0, 0.0, 0.0, 10.0), &[], 1.0).unwrap();
+    let both = boolean(&hollow, &cube(3.0, 3.0, 3.0, 4.0), BoolOp::Union).unwrap().unwrap();
+    let all = 1000.0 - 512.0 + 64.0;
+    assert!(close(volume(&both), all, 1e-9));
+    let inner = offset_faces(&both, &[Vec3::new(3.0, 5.0, 5.0)], 1.0).unwrap();
+    assert!(close(volume(&inner), all + 16.0, 1e-9), "{}", volume(&inner));
+    let outer = chamfer(&both, &[Vec3::new(5.0, 0.0, 0.0)], 0.5).unwrap();
+    assert!(close(volume(&outer), all - 10.0 * 0.125, 1e-9), "{}", volume(&outer));
+    let cavity = offset_faces(&both, &[Vec3::new(1.0, 5.0, 5.0)], 0.5).unwrap();
+    assert!(close(volume(&cavity), all + 64.0 * 0.5, 1e-9), "{}", volume(&cavity));
+}
+
+/// An edge two solids share is an edge of both.
+#[test]
+fn an_edge_two_solids_share_is_blended_on_both() {
+    // The second beside the first, and half past its end.
+    for z in [0.0, 2.0] {
+        let both = boolean(&cube(0.0, 0.0, 0.0, 4.0), &cube(4.0, 4.0, z, 4.0), BoolOp::Union).unwrap().unwrap();
+        let b = chamfer(&both, &[Vec3::new(4.0, 4.0, 3.0)], 0.5).unwrap();
+        assert!(close(volume(&b), 128.0 - 2.0 * 4.0 * 0.125, 1e-9), "{z}: {}", volume(&b));
+        // Where only the first is, it alone is meant.
+        if z > 0.0 {
+            let b = chamfer(&both, &[Vec3::new(4.0, 4.0, 1.0)], 0.5).unwrap();
+            assert!(close(volume(&b), 128.0 - 4.0 * 0.125, 1e-9), "{}", volume(&b));
+        }
+    }
+}
+
+/// Where a solid only lies against another, the line of contact is no edge of a face it crosses: a
+/// point picked there means the corner that lies there, if there is one, and nothing else.
+#[test]
+fn a_line_of_contact_is_no_edge_of_the_face_it_crosses() {
+    let round = 0.25 * 0.25 * (1.0 - std::f64::consts::FRAC_PI_4);
+    // A round rod along the side of a box: no corner on either.
+    let rod = cylinder(Vec3::new(2.0, 6.0, 1.0), Vec3::Z, 2.0, 2.0).unwrap();
+    let both = boolean(&cube(0.0, 0.0, 0.0, 4.0), &rod, BoolOp::Union).unwrap().unwrap();
+    for made in [fillet(&both, &[Vec3::new(2.0, 4.0, 2.0)], 0.25), chamfer(&both, &[Vec3::new(2.0, 4.0, 2.0)], 0.25)] {
+        let said = made.err().map(|e| e.to_string()).unwrap_or_default();
+        assert!(said.contains("no corner there"), "{said}");
+    }
+    // A three-sided bar standing on its edge in the middle of the top: the bar's edge is meant.
+    let tip = [(0.0, 0.0), (1.0, 1.0), (-1.0, 1.0)].map(|(x, y)| Vec2::new(x, y));
+    let outer = (0..3).map(|i| Seg::Line { a: tip[i], b: tip[(i + 1) % 3] }).collect();
+    let upright = Frame { origin: Vec3::new(0.0, 0.0, 4.0), x: Vec3::X, y: Vec3::Z };
+    let bar = extrude(&upright, &Profile { outer, holes: Vec::new() }, 2.0, 0.0).unwrap().pop().unwrap();
+    let both = boolean(&cube(-2.0, -3.0, 0.0, 4.0), &bar, BoolOp::Union).unwrap().unwrap();
+    assert_eq!(both.solid_count().unwrap(), 2);
+    let b = fillet(&both, &[Vec3::new(0.0, -1.0, 4.0)], 0.25).unwrap();
+    assert!(close(volume(&b), 66.0 - 2.0 * round, 1e-6), "{}", volume(&b));
+    // A ring that lies on the top of a box and crosses the middle of its edge: the whole edge is meant.
+    let ring = torus(Vec3::new(-1.0, 2.0, 8.0), 4.0, 2.0).unwrap();
+    let both = boolean(&box_solid(Vec3::new(-1.0, -3.0, 3.0), Vec3::new(0.0, -1.0, 6.0)).unwrap(), &ring, BoolOp::Union).unwrap().unwrap();
+    let b = fillet(&both, &[Vec3::new(-1.0, -2.0, 6.0)], 0.25).unwrap();
+    assert!(close(volume(&b), volume(&both) - 2.0 * round, 1e-6), "{}", volume(&b));
+}
+
+/// What encloses no volume never takes the place of a solid that does.
+#[test]
+fn what_encloses_no_volume_is_refused() {
+    let a = cube(0.0, 0.0, 0.0, 4.0);
+    let (_, order) = a.0.to_record().unwrap();
+    let open = solidcore_ops::trim::remove_faces(&a.0, &order, &[0]).unwrap();
+    assert!(crate::body::enclosing(&a, open).is_err());
+    assert!(crate::body::enclosing(&a, a.0.copy().unwrap()).is_ok());
+}
+
+/// A corner drawn in the middle of a side parts it in two faces. Moving one leaves the other, also in
+/// a body of several solids.
+#[test]
+fn a_side_in_two_faces_stays_so() {
+    let p = [(0.0, 0.0), (5.0, 0.0), (10.0, 0.0), (10.0, 10.0), (0.0, 10.0)].map(|(x, y)| Vec2::new(x, y));
+    let outer = (0..5).map(|i| Seg::Line { a: p[i], b: p[(i + 1) % 5] }).collect();
+    let a = extrude(&Frame::xy(0.0), &Profile { outer, holes: Vec::new() }, 2.0, 0.0).unwrap().pop().unwrap();
+    let (beside, one, two) = (cube(10.0, 10.0, 0.0, 2.0), cube(20.0, 0.0, 0.0, 1.0), cube(30.0, 0.0, 0.0, 1.0));
+    for (others, more) in [(vec![], 0.0), (vec![&beside], 8.0), (vec![&one, &two], 2.0), (vec![&one, &beside, &two], 10.0)] {
+        let body = together(&others.into_iter().chain([&a]).collect::<Vec<_>>());
+        let moved = offset_faces(&body, &[Vec3::new(2.0, 0.0, 1.0)], 1.0).unwrap();
+        assert!(close(volume(&moved), 200.0 + more + 5.0 * 2.0, 1e-9), "{}", volume(&moved));
+    }
+}
+
+/// The solids as one body, in that order.
+fn together(solids: &[&Body]) -> Body {
+    let first = solids[0].transformed(&Mat4::IDENTITY).unwrap();
+    solids[1..].iter().fold(first, |body, b| boolean(&body, b, BoolOp::Union).unwrap().unwrap())
+}
+
+#[test]
+fn a_solid_is_changed_by_itself_wherever_it_comes_in_its_body() {
+    let (box_, rod) = (cube(0.0, 0.0, 0.0, 4.0), cylinder(Vec3::new(2.0, 6.0, 1.0), Vec3::Z, 2.0, 2.0).unwrap());
+    let (far, corner) = (cylinder(Vec3::new(50.0, 0.0, 0.0), Vec3::Z, 0.5, 1.0).unwrap(), cube(4.0, 4.0, 4.0, 1.0));
+    let rest = volume(&rod) + volume(&far) + volume(&corner);
+    let orders: [[&Body; 4]; 4] =
+        [[&box_, &rod, &far, &corner], [&far, &box_, &rod, &corner], [&rod, &corner, &box_, &far], [&corner, &far, &rod, &box_]];
+    for (i, order) in orders.iter().enumerate() {
+        let body = together(order);
+        assert_eq!(body.solid_count().unwrap(), 4);
+        let check = |what: &str, made: Result<Body>, want: f64| {
+            let made = made.unwrap_or_else(|e| panic!("{what}, order {i}: {e}"));
+            assert!(close(volume(&made), want + rest, 1e-6), "{what}, order {i}: {} for {}", volume(&made), want + rest);
+            made
+        };
+        let side = Vec3::new(1.0, 4.0, 3.5);
+        check("the bottom moved out", offset_faces(&body, &[Vec3::new(1.0, 1.0, 0.0)], 0.5), 72.0);
+        let moved = check("the side with the rod moved in", offset_faces(&body, &[side], -0.5), 56.0);
+        // The rod and the box touch no more, and neither keeps a line from the other.
+        assert_eq!(moved.edge_count(), 12 + 3 + 3 + 12, "order {i}");
+        let round = 4.0 * 0.25 * 0.25 * (1.0 - std::f64::consts::FRAC_PI_4);
+        check("the edge at the corner cube rounded", fillet(&body, &[Vec3::new(4.0, 4.0, 1.0)], 0.25), 64.0 - round);
+    }
+}
+
+#[test]
+fn a_corner_two_solids_share_is_of_one_edge() {
+    let both = together(&[&cube(0.0, 0.0, 0.0, 4.0), &cube(4.0, 4.0, 4.0, 4.0)]);
+    let b = chamfer(&both, &[Vec3::new(4.0, 4.0, 4.0)], 0.5).unwrap();
+    assert!(close(volume(&b), 128.0 - 4.0 * 0.125, 1e-9), "{}", volume(&b));
+}
+
+/// A cone whose side was moved in, and a cylinder that lies along its end. The kernel kept all the faces and
+/// took the inside of one of the two for empty space: such a union must not come back.
+#[test]
+fn a_union_that_lost_a_solid_is_refused() {
+    let cone = cone(Vec3::new(1.0, 7.0, 1.0), Vec3::Y, 2.0, 1.0, 5.0).unwrap();
+    let cone = offset_faces(&cone, &[Vec3::new(1.0, 9.5, 2.5)], -0.25).unwrap();
+    let rod = cylinder(Vec3::new(1.0, 16.0, -2.0), Vec3::Z, 4.0, 4.0).unwrap();
+    for (a, b) in [(&cone, &rod), (&rod, &cone)] {
+        if let Ok(both) = boolean(a, b, BoolOp::Union) {
+            let v = volume(&both.unwrap());
+            assert!(close(v, volume(a) + volume(b), 1e-9), "{v} for {} and {}", volume(a), volume(b));
+        }
+    }
+}
+
+#[test]
+fn an_edge_of_a_sheet_beside_solids_is_not_taken_for_one_of_theirs() {
+    let (two, other) = (together(&[&cube(0.0, 0.0, 0.0, 4.0), &cube(9.0, 0.0, 0.0, 1.0)]), cube(20.0, 0.0, 0.0, 2.0));
+    let (record, order) = other.0.to_record().unwrap();
+    let sheet = solidcore_ops::trim::remove_faces(&other.0, &order, &[1, 2, 3, 4, 5]).unwrap();
+    let edge = record.edges.iter().find(|e| e.uses.iter().any(|u| u.face == 0)).unwrap();
+    let [a, b] = edge.vertices.map(|v| from_arr(record.vertices[v as usize].point));
+    let all = Body(solidcore_ops::boolean::union_all(vec![two.0.copy().unwrap(), sheet]).unwrap());
+    assert_eq!((all.solid_count().unwrap(), all.face_count()), (2, 13));
+    assert!(fillet(&all, &[(a + b) * 0.5], 0.25).is_err());
+    let b = fillet(&all, &[Vec3::new(0.0, 0.0, 2.0)], 0.25).unwrap();
+    assert!(close(volume(&b), 65.0 - 4.0 * 0.25 * 0.25 * (1.0 - std::f64::consts::FRAC_PI_4), 1e-6), "{}", volume(&b));
+    assert_eq!(b.face_count(), 14);
+}
+
+#[test]
+fn solids_far_from_each_other_are_changed_as_one_by_itself_is() {
+    // A plate 0.05 thick, with a cube a kilometre away: the plate's two edges are not one place.
+    let plate = box_solid(Vec3::ZERO, Vec3::new(4.0, 4.0, 0.05)).unwrap();
+    let both = together(&[&cube(1e6, 0.0, 0.0, 1.0), &plate]);
+    let b = chamfer(&both, &[Vec3::new(2.0, 0.0, 0.05)], 0.01).unwrap();
+    assert!(close(volume(&b), 1.8 - 4.0 * 0.01 * 0.01 / 2.0, 1e-9), "{}", volume(&b));
 }
 
 #[test]

@@ -19,7 +19,6 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 use draftcraft_geom::{Mat4, Vec3};
-use solidcore_ops as ops;
 use solidcore_step::p21::{self, Exchange, Param};
 use solidcore_step::write::product::{self, Colour, ExportBody, ExportProduct, Header};
 use solidcore_step::{topology, units};
@@ -101,11 +100,12 @@ pub fn read_step(text: &str) -> Result<StepModel> {
     let mut repaired = 0usize;
     for s in &read.solids {
         repaired = repaired.saturating_add(s.notes.len());
-        match from_file_record(&s.brep) {
-            Ok(b) => {
+        match crate::body::from_record(&s.brep) {
+            Ok((b, as_given)) => {
+                repaired = repaired.saturating_add(usize::from(!as_given));
                 item_body.insert(s.item, bodies.len());
                 let name = if s.name.trim().is_empty() { s.product.clone().unwrap_or_default() } else { s.name.clone() };
-                bodies.push(StepBody { name: name.trim().to_string(), body: Body(b), colour: colours.get(&s.item).copied(), sheet: s.sheet });
+                bodies.push(StepBody { name: name.trim().to_string(), body: b, colour: colours.get(&s.item).copied(), sheet: s.sheet });
             }
             Err(e) => notes.push(format!("a solid (#{}) couldn't be made: {e}", s.item)),
         }
@@ -169,36 +169,6 @@ impl Notes {
         self.kept
     }
 }
-
-/// A file's solid as a kernel body: healed as it is built, or, when that heal changes its
-/// topology (the kernel then can't say which face is which, and refuses), built as the file
-/// gives it, healed of its tolerance-scale defects and kept only if the kernel's check passes.
-fn from_file_record(brep: &solidcore_record::brep::Brep) -> std::result::Result<ops::Body, String> {
-    let first = match ops::Body::from_record(brep, false) {
-        Ok((b, _)) => return Ok(b),
-        Err(e) => e.to_string(),
-    };
-    if !first.contains("record order is not known") {
-        return Err(first);
-    }
-    let (mut body, mut order) = ops::Body::from_record(brep, true).map_err(|_| first.clone())?;
-    if let Ok((Some(h), _)) = ops::heal::repair_bad_gaps(&body, &order, MAX_HEALED_GAP) {
-        body = h.body;
-        order = body.to_record().map_err(|_| first.clone())?.1;
-    }
-    if let Ok((Some(h), _)) = ops::heal::heal_tolerance_defects(&body, &order) {
-        body = h.body;
-    }
-    // The topology must pass and no gap may be left; warnings about the shape of a trim curve
-    // (a near-cusp, repeated control points) are what the healing build accepts too.
-    let topology = body.check(ops::CheckLevel::Basic).map(|r| r.is_valid()).unwrap_or(false);
-    let gaps = body.check(ops::CheckLevel::Geometry).map(|r| r.text.contains("Bad Gap")).unwrap_or(true);
-    if topology && !gaps { Ok(body) } else { Err(first) }
-}
-
-/// The widest gap between a file's edges and vertices that is closed when its solid is healed
-/// (millimetres): a few times a modeller's usual tolerance, far below anything drawn.
-const MAX_HEALED_GAP: f64 = 0.01;
 
 // ------------------------------------------------------------------------------------- colours
 
@@ -667,12 +637,21 @@ pub fn write_step(solids: &[StepSolid<'_>], mm: f64, header: &StepHeader) -> Res
     let mut products: Vec<ExportProduct<'_>> = Vec::with_capacity(parts.len() + 1);
     let root_name =
         std::path::Path::new(&header.file_name).file_stem().and_then(|s| s.to_str()).filter(|s| !s.is_empty()).unwrap_or("Drawing").to_string();
-    products.push(ExportProduct { name: root_name, bodies: Vec::new(), children: placed.iter().map(|(p, m, n)| (p + 1, *m, n.clone())).collect() });
+    // A product's id is its name: a STEP file tells its parts apart by their ids, so none is left empty.
+    products.push(ExportProduct {
+        part_number: root_name.clone(),
+        revision: String::new(),
+        name: root_name,
+        bodies: Vec::new(),
+        children: placed.iter().map(|(p, m, n)| (p + 1, *m, n.clone())).collect(),
+    });
     for ((name, _, colour), record) in parts.iter().zip(&records) {
         let color = colour.map(|rgb| Colour { rgb, opacity: 1.0, name: String::new() });
         products.push(ExportProduct {
+            part_number: name.clone(),
+            revision: String::new(),
             name: name.clone(),
-            bodies: vec![ExportBody { name: name.clone(), record, color, faces: Vec::new(), layer: String::new() }],
+            bodies: vec![ExportBody { name: name.clone(), record, color, faces: Vec::new(), layer: String::new(), material: None }],
             children: Vec::new(),
         });
     }
@@ -684,6 +663,7 @@ pub fn write_step(solids: &[StepSolid<'_>], mm: f64, header: &StepHeader) -> Res
         description: "DraftCraft 3D solids".into(),
         preprocessor_version: header.program.clone(),
         originating_system: header.program.clone(),
+        ..Header::default()
     };
     product::products(&products, 0, &h).map_err(|e| err(format!("the STEP file couldn't be written ({e})")))
 }

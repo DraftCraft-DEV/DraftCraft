@@ -11,6 +11,15 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+### Improved
+- 3D solids are built on solidcore's version of 25 December 2026, the one SolidCraft's current builds use. A few fillets, shells and moved faces that were refused now work.
+- FILLETEDGE and CHAMFEREDGE say so when the edge you picked has no corner to round, because its faces run on smoothly across it.
+
+### Fixed
+- STEP: solids with a face too thin for the file's own accuracy open. DraftCraft refused them with "the healer changed the record's topology", and could not open its own STEP copy of some others.
+- FILLETEDGE, CHAMFEREDGE, SOLIDEDIT Shell and PRESSPULL on a solid of several pieces (a UNION of solids that only touch at a corner or along a line, or lie apart) change the piece you pick and leave the others as they are. Before, a piece could disappear or turn inside out without any message.
+- FILLETEDGE and CHAMFEREDGE take the rim of a cylinder or cone wherever you pick it. At one point of the rim, its 0° point, they refused it.
+
 ## 3.6.1
 
 ### Fixed

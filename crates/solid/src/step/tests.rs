@@ -1,5 +1,10 @@
+use std::f64::consts::PI;
+
+use draftcraft_geom::Vec2;
+use solidcore_record as rec;
+
 use super::*;
-use crate::{box_solid, cylinder};
+use crate::{Frame, Profile, Seg, box_solid, cylinder, extrude};
 
 fn v(x: f64, y: f64, z: f64) -> Vec3 {
     Vec3::new(x, y, z)
@@ -55,6 +60,18 @@ fn solids_round_trip_with_their_volumes() {
     assert_eq!(m.schema, "AP242");
     let (lo, hi) = world_bounds(&m);
     assert!(near(lo.x, 0.0, 1e-9) && near(hi.x, 32.0, 1e-9) && near(hi.y, 20.0, 1e-9) && near(hi.z, 8.0, 1e-9), "{lo:?} {hi:?}");
+}
+
+/// Other programs tell a file's parts apart by their ids: each part's id is its name, none is empty.
+#[test]
+fn every_part_is_identified_by_its_name() {
+    let bx = box_solid(v(0.0, 0.0, 0.0), v(10.0, 20.0, 5.0)).unwrap();
+    let cyl = cylinder(v(30.0, 0.0, 0.0), v(0.0, 0.0, 1.0), 2.0, 8.0).unwrap();
+    let text = write_step(&[solid("Block", &bx, Mat4::IDENTITY, 0), solid("Pin", &cyl, Mat4::IDENTITY, 1)], 1.0, &header()).unwrap();
+    for name in ["test", "Block", "Pin"] {
+        let product = format!("PRODUCT('{name}','{name}'");
+        assert!(text.contains(product.as_str()), "{product}");
+    }
 }
 
 #[test]
@@ -196,8 +213,54 @@ fn a_solid_with_a_small_gap_is_healed_not_refused() {
     // One corner a few microns off its edges: wider than its tolerance, far below anything drawn.
     let p = &mut rec.vertices[0].point;
     p[0] += 0.004;
-    let b = from_file_record(&rec).unwrap();
-    assert!(near(Body(b).mass().unwrap().volume, 1000.0, 1e-4));
+    let (b, _) = crate::body::from_record(&rec).unwrap();
+    assert!(near(b.mass().unwrap().volume, 1000.0, 1e-4));
+}
+
+/// A slot whose side ends 0.001 beside its round end has a face 0.001 wide there. Where the file's own
+/// numbers are no better than that, the kernel takes the face away as it reads the solid. It then can't
+/// tell which face of the file is which any more, which is no reason to refuse the solid.
+#[test]
+fn a_solid_with_a_face_of_no_width_is_read() {
+    let p = |x: f64, y: f64| Vec2::new(x, y);
+    let line = |a: (f64, f64), b: (f64, f64)| Seg::Line { a: p(a.0, a.1), b: p(b.0, b.1) };
+    let slot = vec![
+        line((5.0, 5.0), (4.999, 17.0)),
+        line((4.999, 17.0), (5.0, 17.0)),
+        Seg::Arc { center: p(7.0, 17.0), radius: 2.0, start: PI, sweep: -PI },
+        line((9.0, 17.0), (9.0, 5.0)),
+        Seg::Arc { center: p(7.0, 5.0), radius: 2.0, start: 0.0, sweep: -PI },
+    ];
+    let c = [(0.0, 0.0), (20.0, 0.0), (20.0, 30.0), (0.0, 30.0)];
+    let outer = (0..4).map(|i| line(c[i], c[(i + 1) % 4])).collect();
+    let plate = extrude(&Frame::xy(0.0), &Profile { outer, holes: vec![slot] }, 3.0, 0.0).unwrap().pop().unwrap();
+    assert_eq!(plate.face_count(), 11);
+    let (mut rec, _) = plate.0.to_record().unwrap();
+    // The plane of the slot's side is given upright, as such files have it: its far end lies beside it.
+    for f in &mut rec.faces {
+        if let rec::brep::Surface::Plane { u_axis, v_axis, .. } = &mut f.surface {
+            for a in [u_axis, v_axis] {
+                if a[1].abs() > 0.5 {
+                    *a = [0.0, a[1].signum(), 0.0];
+                }
+            }
+        }
+    }
+    rec.tolerance = 5e-4;
+    rec.edges.iter_mut().for_each(|e| e.tolerance = 5e-4);
+    rec.vertices.iter_mut().for_each(|v| v.tolerance = 5e-4);
+    let want = 3.0 * (600.0 - 48.0 - 4.0 * PI);
+    let (healed, as_given) = crate::body::from_record(&rec).unwrap();
+    assert!(!as_given);
+    assert_eq!(healed.face_count(), 10);
+    assert!(near(healed.mass().unwrap().volume, want, 1e-4));
+    // The same from a file.
+    let as_given = Body(solidcore_ops::Body::from_record(&rec, true).unwrap().0);
+    let text = write_step(&[solid("plate", &as_given, Mat4::IDENTITY, 0)], 1.0, &header()).unwrap();
+    let back = read_step(&text).unwrap();
+    assert_eq!(back.bodies[0].body.face_count(), 10);
+    assert!(near(back.bodies[0].body.mass().unwrap().volume, want, 1e-4));
+    assert!(back.notes.iter().any(|n| n.contains("repaired")), "{:?}", back.notes);
 }
 
 #[test]
