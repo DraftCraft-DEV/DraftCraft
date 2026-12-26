@@ -51,6 +51,13 @@ uninstalls them. The workflow creates the GitHub Release `DraftCraft v<version>`
 made on a macOS 26 runner, whose Xcode compiles the app icon. The workflow can also be started by hand
 (**Actions › Release › Run workflow**) for an existing tag.
 
+### A regular release, unless it is an experiment
+
+New features and fixes go out as a regular release, marked latest, once their tests have passed. A
+GitHub pre-release is only for trying something out: an experimental build, or a special or risky one.
+Bug fixes go into the next patch version of the newest release (3.6.1 after 3.6.0), not into a version
+beside it.
+
 ### In-app updates depend on these names
 
 From 2.0.2, **Update Now** in the app's update window downloads the new release and installs it
