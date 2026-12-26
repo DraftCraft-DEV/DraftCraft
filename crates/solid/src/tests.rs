@@ -315,6 +315,56 @@ fn a_union_that_lost_a_solid_is_refused() {
     }
 }
 
+/// Given a body of solids that touch, one version of the kernel turned what a cut left of the first inside out,
+/// and the one before cut into one of them only: what comes of such a body is what comes of each solid.
+#[test]
+fn a_body_of_solids_that_touch_is_combined_as_each_of_them_is() {
+    let cases = [
+        // A rod under a ball, and a cone across both.
+        (
+            cylinder(Vec3::new(-2.0, 2.0, 2.0), Vec3::Z, 4.0, 4.0),
+            sphere(Vec3::new(1.0, 3.0, 10.0), 4.0),
+            cone(Vec3::new(2.0, -2.0, 3.0), -Vec3::X, 4.0, 2.0, 1.0),
+        ),
+        // A ring with a box standing on it, and a rod across both.
+        (
+            torus(Vec3::new(3.0, 2.0, 0.0), 6.0, 1.0),
+            box_solid(Vec3::new(-3.0, 0.0, 1.0), Vec3::new(-2.0, 3.0, 5.0)),
+            cylinder(Vec3::new(-3.0, 3.0, 3.0), Vec3::X, 3.0, 2.0),
+        ),
+    ];
+    for (i, (a, b, tool)) in cases.into_iter().enumerate() {
+        let (a, b, tool) = (a.unwrap(), b.unwrap(), tool.unwrap());
+        let both = together(&[&a, &b]);
+        assert_eq!(both.solid_count().unwrap(), 2);
+        let of = |x: &Body, y: &Body, op: BoolOp| boolean(x, y, op).unwrap_or_else(|e| panic!("{op:?}, case {i}: {e}")).map_or(0.0, |b| volume(&b));
+        let common = of(&a, &tool, BoolOp::Intersect) + of(&b, &tool, BoolOp::Intersect);
+        let (all, alone) = (volume(&a) + volume(&b), volume(&tool));
+        assert!(common > 0.5, "{common}");
+        for (what, is, want) in [
+            ("joined", of(&both, &tool, BoolOp::Union), all + alone - common),
+            ("cut", of(&both, &tool, BoolOp::Subtract), all - common),
+            ("in common", of(&both, &tool, BoolOp::Intersect), common),
+            ("cut by them", of(&tool, &both, BoolOp::Subtract), alone - common),
+        ] {
+            assert!(close(is, want, 1e-6), "{what}, case {i}: {is} for {want}");
+        }
+    }
+}
+
+/// The kernel can't take this cone from this cylinder ("every region of it is void"), but it can keep of
+/// the cylinder what lies in the space around the cone.
+#[test]
+fn a_cut_the_kernel_refuses_is_made_the_other_way_round() {
+    let rod = cylinder(Vec3::new(-2.0, 2.0, 2.0), Vec3::Z, 4.0, 4.0).unwrap();
+    let tool = cone(Vec3::new(2.0, -2.0, 3.0), -Vec3::X, 4.0, 2.0, 1.0).unwrap();
+    let cut = boolean(&rod, &tool, BoolOp::Subtract).unwrap().unwrap();
+    let common = boolean(&rod, &tool, BoolOp::Intersect).unwrap().unwrap();
+    assert!(close(volume(&cut), volume(&rod) - volume(&common), 1e-6), "{}", volume(&cut));
+    let ((lo, hi), (p, q)) = (cut.bounds().unwrap(), rod.bounds().unwrap());
+    assert!((lo - p).len() < 1e-6 && (hi - q).len() < 1e-6, "{lo:?} {hi:?}");
+}
+
 #[test]
 fn an_edge_of_a_sheet_beside_solids_is_not_taken_for_one_of_theirs() {
     let (two, other) = (together(&[&cube(0.0, 0.0, 0.0, 4.0), &cube(9.0, 0.0, 0.0, 1.0)]), cube(20.0, 0.0, 0.0, 2.0));

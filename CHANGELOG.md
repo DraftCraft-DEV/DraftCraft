@@ -18,6 +18,7 @@ How to write it (see AGENTS.md):
 ### Fixed
 - STEP: solids with a face too thin for the file's own accuracy open. DraftCraft refused them with "the healer changed the record's topology", and could not open its own STEP copy of some others.
 - FILLETEDGE, CHAMFEREDGE, SOLIDEDIT Shell and PRESSPULL on a solid of several pieces (a UNION of solids that only touch at a corner or along a line, or lie apart) change the piece you pick and leave the others as they are. Before, a piece could disappear or turn inside out without any message.
+- SUBTRACT, UNION and INTERSECT with a solid of several pieces that touch use every piece. Before, SUBTRACT could leave one of them uncut, or not cut with it, without any message, and some of these were refused.
 - FILLETEDGE and CHAMFEREDGE take the rim of a cylinder or cone wherever you pick it. At one point of the rim, its 0° point, they refused it.
 
 ## 3.6.1

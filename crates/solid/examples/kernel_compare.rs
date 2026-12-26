@@ -328,20 +328,28 @@ fn volume(b: &Body) -> f64 {
     b.mass().map_or(f64::NAN, |m| m.volume)
 }
 
-/// The volume of what a boolean leaves (0 for nothing), or why it was refused.
-fn left(a: &Body, b: &Body, op: BoolOp) -> Result<f64, String> {
-    boolean(a, b, op).map(|r| r.as_ref().map_or(0.0, volume)).map_err(|e| e.0)
+/// The body as DraftCraft takes it into a drawing: drawn, saved, and read again by the next command. One
+/// that can't be drawn or read is refused there.
+fn taken(b: Body) -> Res {
+    b.display(0.0)?;
+    Body::decode(&b.encode()?)
+}
+
+/// What a boolean leaves (`None` for nothing), or why it is refused.
+fn left(a: &Body, b: &Body, op: BoolOp) -> Result<Option<Body>, SolidError> {
+    boolean(a, b, op)?.map(taken).transpose()
 }
 
 /// Two solids: the volumes of their union, difference and intersection, and by how much these miss
 /// adding up, as a part of the whole.
 fn combined(a: Res, b: Res) -> String {
-    let (a, b) = match (a, b) {
+    let (a, b) = match (a.and_then(taken), b.and_then(taken)) {
         (Ok(a), Ok(b)) => (a, b),
         (Err(e), _) | (_, Err(e)) => return format!("refused\t{e}"),
     };
     let (va, vb) = (volume(&a), volume(&b));
-    let [u, s, x] = [BoolOp::Union, BoolOp::Subtract, BoolOp::Intersect].map(|op| left(&a, &b, op));
+    let [u, s, x] =
+        [BoolOp::Union, BoolOp::Subtract, BoolOp::Intersect].map(|op| left(&a, &b, op).map(|r| r.as_ref().map_or(0.0, volume)).map_err(|e| e.0));
     match (&u, &s, &x) {
         (Ok(u), Ok(s), Ok(x)) => {
             let miss = ((u + x - va - vb).abs()).max((s + x - va).abs()) / (va + vb);
@@ -357,7 +365,7 @@ fn combined(a: Res, b: Res) -> String {
 /// A part built up from solids drawn on a grid, as people do: joined to, cut out, an edge rounded in
 /// between. At each step the three booleans are held against each other.
 fn built_up(d: &mut Dice) -> String {
-    let mut part = match snapped(d) {
+    let mut part = match snapped(d).and_then(taken) {
         Ok(b) => b,
         Err(e) => return format!("refused\t{e}"),
     };
@@ -368,15 +376,15 @@ fn built_up(d: &mut Dice) -> String {
         if d.roll(0.0, 1.0) < 0.25 {
             // The edge nearest a point somewhere in the part.
             let at = v3(d.roll(whole.min.x, whole.max.x), d.roll(whole.min.y, whole.max.y), d.roll(whole.min.z, whole.max.z));
-            match fillet(&part, &[at], 0.25) {
+            match fillet(&part, &[at], 0.25).and_then(taken) {
                 Ok(b) if b.mass().is_ok() => (part, made) = (b, made + 1),
                 Ok(_) => wrong.push(format!("{step} fillet: no volume")),
                 Err(e) => (refused, _) = (refused + 1, why.push(format!("{step} fillet: {e}"))),
             }
             continue;
         }
-        let Ok(tool) = snapped(d) else { continue };
-        let results = [BoolOp::Union, BoolOp::Subtract, BoolOp::Intersect].map(|op| boolean(&part, &tool, op));
+        let Ok(tool) = snapped(d).and_then(taken) else { continue };
+        let results = [BoolOp::Union, BoolOp::Subtract, BoolOp::Intersect].map(|op| left(&part, &tool, op));
         let mut volumes = Vec::new();
         for (op, r) in ["union", "subtract", "intersect"].iter().zip(&results) {
             match r.as_ref().map(|b| b.as_ref().map_or(Ok(0.0), |b| b.mass().map(|m| m.volume))) {
@@ -406,7 +414,7 @@ fn built_up(d: &mut Dice) -> String {
 
 /// A solid drawn on the grid and moved against a side of `a`, if it touches that.
 fn beside(d: &mut Dice, a: &Body) -> Option<Body> {
-    let b = snapped(d).ok()?;
+    let b = taken(snapped(d).ok()?).ok()?;
     let ((a0, a1), (b0, b1)) = (a.bounds().ok()?, b.bounds().ok()?);
     let mut by = Mat4::IDENTITY;
     let along = d.roll(0.0, 3.0) as u32;
@@ -429,9 +437,9 @@ fn beside(d: &mut Dice, a: &Body) -> Option<Body> {
 /// point or along a line: an edge of one rounded and bevelled, a face moved out and in, the walls hollowed.
 /// Each is held against the same done to the solid by itself, the others joined to it afterwards.
 fn touching(d: &mut Dice, three: bool) -> String {
-    let join = |a: &Body, b: &Body| kept(boolean(a, b, BoolOp::Union)?);
+    let join = |a: &Body, b: &Body| kept(left(a, b, BoolOp::Union)?);
     let pair = (0..1000).find_map(|_| {
-        let a = snapped(d).ok()?;
+        let a = taken(snapped(d).ok()?).ok()?;
         let b = beside(d, &a)?;
         let both = join(&a, &b).ok()?;
         (both.solid_count() == Ok(2)).then_some((a, b, both))
@@ -469,7 +477,7 @@ fn touching(d: &mut Dice, three: bool) -> String {
     let (edge, face): (Vec<Vec3>, Vec<Vec3>) = (edge.into_iter().collect(), face.into_iter().collect());
     let (mut right, mut wrong, mut refused, mut neither) = (0, Vec::new(), Vec::new(), 0);
     let mut hold = |what: &str, change: &dyn Fn(&Body, bool) -> Res, every: bool| {
-        let whole = change(&whole, true).map(|b| volume(&b));
+        let whole = change(&whole, true).and_then(taken).map(|b| volume(&b));
         // Where they touch, another solid or several may be meant: the picked one is tried first.
         let all = (1_usize << solids.len()) - 1;
         let mut ways: Vec<usize> = if every { vec![all] } else { (1..=all).collect() };
@@ -480,7 +488,7 @@ fn touching(d: &mut Dice, three: bool) -> String {
         let mut want = Vec::new();
         for way in ways {
             let made = solids.iter().enumerate().try_fold(None, |made: Option<Body>, (i, solid)| {
-                let one = if way & (1 << i) != 0 { change(solid, !every || i == 0)? } else { solid.transformed(&Mat4::IDENTITY)? };
+                let one = if way & (1 << i) != 0 { change(solid, !every || i == 0).and_then(taken)? } else { solid.transformed(&Mat4::IDENTITY)? };
                 Ok::<_, SolidError>(Some(match made {
                     Some(made) => join(&made, &one)?,
                     None => one,
@@ -506,10 +514,49 @@ fn touching(d: &mut Dice, three: bool) -> String {
     hold("face in", &|b, _| offset_faces(b, &face, -0.25), false);
     hold("shell", &|b, _| shell(b, &[], 0.2), true);
     hold("open shell", &|b, picked| shell(b, if picked { &face } else { &[] }, 0.2), true);
+    held(&whole, right, neither, &wrong, &refused)
+}
+
+/// What came of a body that was held against its solids.
+fn held(whole: &Body, right: usize, neither: usize, wrong: &[String], refused: &[String]) -> String {
     let state = if wrong.is_empty() { "ok" } else { "WRONG" };
     let counts = format!("{right} right {} refused {neither} refused either way {} wrong", refused.len(), wrong.len());
-    let said: Vec<String> = wrong.iter().chain(&refused).cloned().collect();
-    format!("{state}\t{counts}\t{:.9e}\t{} faces\t{}", volume(&whole), whole.face_count(), said.join(" | "))
+    let said: Vec<String> = wrong.iter().chain(refused).cloned().collect();
+    format!("{state}\t{counts}\t{:.9e}\t{} faces\t{}", volume(whole), whole.face_count(), said.join(" | "))
+}
+
+/// Two solids drawn on a grid as one body, which touch or lie `apart`, and a third that meets them: joined,
+/// cut either way round, and what they have in common. Each is held against the two solids by themselves.
+fn several(d: &mut Dice, apart: bool) -> String {
+    let pair = (0..1000).find_map(|_| {
+        let a = taken(snapped(d).ok()?).ok()?;
+        let b = if apart { taken(snapped(d).ok()?).ok()? } else { beside(d, &a)? };
+        let both = kept(left(&a, &b, BoolOp::Union).ok()?).ok()?;
+        (both.solid_count() == Ok(2)).then_some((a, b, both))
+    });
+    let Some((a, b, both)) = pair else { return "refused\tno pair".into() };
+    let third = (0..1000).find_map(|_| taken(snapped(d).ok()?).ok().filter(|c| both.meets(c) == Ok(true)));
+    let Some(tool) = third else { return "refused\tno third".into() };
+    let holds = |x: &Body, y: &Body, op: BoolOp| left(x, y, op).map(|made| made.as_ref().map_or(0.0, volume));
+    let common = match (holds(&a, &tool, BoolOp::Intersect), holds(&b, &tool, BoolOp::Intersect)) {
+        (Ok(x), Ok(y)) => x + y,
+        (Err(e), _) | (_, Err(e)) => return format!("refused\tone by one: {e}"),
+    };
+    let (all, alone) = (volume(&a) + volume(&b), volume(&tool));
+    let (mut right, mut wrong, mut refused) = (0, Vec::new(), Vec::new());
+    for (what, is, want) in [
+        ("joined", holds(&both, &tool, BoolOp::Union), all + alone - common),
+        ("cut", holds(&both, &tool, BoolOp::Subtract), all - common),
+        ("in common", holds(&both, &tool, BoolOp::Intersect), common),
+        ("cut by them", holds(&tool, &both, BoolOp::Subtract), alone - common),
+    ] {
+        match is {
+            Ok(v) if (v - want).abs() <= 1e-6 * (all + alone) => right += 1,
+            Ok(v) => wrong.push(format!("{what}: {v} for {want}")),
+            Err(e) => refused.push(format!("{what}: {e}")),
+        }
+    }
+    held(&both, right, 0, &wrong, &refused)
 }
 
 /// A random box with a random set of its edges rounded or bevelled.
@@ -529,7 +576,7 @@ fn random_blend(d: &mut Dice) -> String {
     }
     let r = small * d.roll(0.02, 0.45);
     let made = if d.roll(0.0, 1.0) < 0.6 { fillet(&body, &edges, r) } else { chamfer(&body, &edges, r) };
-    match made {
+    match made.and_then(taken) {
         Ok(b) => format!("ok\t{} edges\t{:.9e}\t{}", edges.len(), volume(&b), b.face_count()),
         Err(e) => format!("refused\t{} edges\t{e}", edges.len()),
     }
@@ -825,5 +872,10 @@ fn make_all(out: Option<PathBuf>, mut turns: Turns) {
         let mut d = Dice(dice.0 ^ i);
         dice.roll(0.0, 1.0);
         turns.line(&format!("trio.{i}"), move || touching(&mut d, true));
+    }
+    for i in 0..160 {
+        let mut d = Dice(dice.0 ^ i);
+        dice.roll(0.0, 1.0);
+        turns.line(&format!("several.{i}"), move || several(&mut d, i % 4 == 3));
     }
 }

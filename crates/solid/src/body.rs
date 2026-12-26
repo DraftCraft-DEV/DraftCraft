@@ -36,6 +36,7 @@ impl From<ops::Error> for SolidError {
             ops::Error::NotSolid => "the operation did not give a closed solid".into(),
             ops::Error::NoRoom => "there is no room for it: the size is too large for the faces".into(),
             ops::Error::EdgeNotBlendable { reason: ops::Unblendable::Smooth, .. } => NO_CORNER.into(),
+            ops::Error::Record(why) => format!("the operation did not give a whole solid ({why})"),
             other => format!("the solid modeler failed ({other})"),
         })
     }
@@ -365,12 +366,11 @@ pub fn extrude(frame: &Frame, profile: &Profile, height: f64, taper: f64) -> Res
     let draft = |segs: &[Seg], angle: f64| -> Result<ops::Body> {
         Ok(ops::sweep::extrude(&curves(segs, &plane)?, dir, height.abs(), angle, ops::sweep::DraftCorner::Curvature, true)?)
     };
-    let mut body = draft(&profile.outer, taper)?;
+    let mut body = Body(draft(&profile.outer, taper)?);
     for hole in &profile.holes {
-        let cut = draft(hole, -taper)?;
-        body = ops::boolean::boolean(body, cut, ops::BooleanOp::Subtract)?.ok_or_else(|| err("the holes leave no solid"))?;
+        body = boolean(&body, &Body(draft(hole, -taper)?), BoolOp::Subtract)?.ok_or_else(|| err("the holes leave no solid"))?;
     }
-    Ok(vec![Body(body)])
+    Ok(vec![body])
 }
 
 /// A full circle drawn as one or two arcs: its centre and radius.
@@ -426,42 +426,47 @@ fn extrude_then_cut(frame: &Frame, plane: &rec::Plane, profile: &Profile, a: f64
     Ok(body)
 }
 
-/// Bodies joined into one (separate pieces stay pieces of one body), by the kernel's
-/// `union_all`.
+/// Bodies joined into one (separate pieces stay pieces of one body), by the kernel's `union_all`. It sets
+/// bodies whose boxes are apart side by side. Of others it can lose one that touches the rest, or turn it
+/// inside out, and report nothing: each is looked for in what it made.
 fn join_all(bodies: &[Body]) -> Result<Body> {
     let copies = bodies.iter().map(|b| b.0.copy()).collect::<std::result::Result<Vec<_>, _>>()?;
-    holding(Body(ops::boolean::union_all(copies)?), &bodies.iter().collect::<Vec<_>>())
-}
-
-/// Most points of a body of several solids that are looked for in a union with it.
-const MAX_WITNESSES: usize = 2000;
-
-/// `made`, the union of `parts`, if every one of them is still in it. The kernel looks for the corners
-/// of lost parts itself, which leaves two gaps:
-/// - Where a solid touches another along a line it can keep the faces and take the inside for empty
-///   space. No record can be made of such a body, so it could not be drawn.
-/// - It doesn't look at all where one of the parts is made of solids that touch.
-fn holding(made: Body, parts: &[&Body]) -> Result<Body> {
-    let lost = || err("the solids can't be united: the solid modeler lost a part of them");
-    // What is asked of a body can leave trims on it, and it would be saved with them: copies are asked.
-    let whole = made.0.copy()?;
-    if matches!(whole.to_record(), Err(ops::Error::Record(_))) {
-        return Err(lost());
-    }
-    let mut closed = true;
-    for part in parts {
-        closed = closed && part.0.is_manifold_solid()?;
-    }
-    if closed || parts.len() < 2 {
-        return Ok(made);
-    }
-    for part in parts {
-        let inside = part.0.copy()?.material_points(MAX_WITNESSES)?;
-        if whole.classify_points(&inside)?.iter().any(|at| matches!(at, Ok(ops::PointClass::Outside))) {
-            return Err(lost());
+    let made = whole(ops::boolean::union_all(copies)?)?;
+    if meeting(&bodies.iter().map(Body::bounds).collect::<Result<Vec<_>>>()?) {
+        // What is asked of a body can leave trims on it, and it would be saved with them: copies are asked.
+        let all = made.0.copy()?;
+        for body in bodies {
+            let inside = body.0.copy()?.material_points(MAX_WITNESSES)?;
+            if all.classify_points(&inside)?.iter().any(|at| matches!(at, Ok(ops::PointClass::Outside))) {
+                return Err(err(LOST));
+            }
         }
     }
     Ok(made)
+}
+
+/// Most points of one body that are looked for in the body it was joined to.
+const MAX_WITNESSES: usize = 500;
+
+const LOST: &str = "the solid modeler lost a part of the solids";
+
+/// Whether two of the boxes meet.
+fn meeting(boxes: &[(Vec3, Vec3)]) -> bool {
+    boxes.iter().enumerate().any(|(i, a)| boxes.iter().skip(i + 1).any(|b| meet(*a, *b)))
+}
+
+/// Whether two boxes meet. What is nearer than the kernel's tolerance it takes as touching.
+fn meet((a0, a1): (Vec3, Vec3), (b0, b1): (Vec3, Vec3)) -> bool {
+    let near = |lo: f64, hi: f64, l: f64, h: f64| lo <= h + 1e-4 + 1e-6 * h.abs() && l <= hi + 1e-4 + 1e-6 * hi.abs();
+    near(a0.x, a1.x, b0.x, b1.x) && near(a0.y, a1.y, b0.y, b1.y) && near(a0.z, a1.z, b0.z, b1.z)
+}
+
+/// A body a boolean made, if a record can be made of it: without one it can't be drawn. The kernel can
+/// leave an edge with no length in it, and where a solid touches another along a line it can keep its
+/// faces and take its inside for empty space.
+fn whole(made: ops::Body) -> Result<Body> {
+    made.copy()?.to_record()?;
+    Ok(Body(made))
 }
 
 /// Revolve a region about the axis through `axis_origin` along `axis_dir` (both in the plane's
@@ -479,27 +484,167 @@ pub fn revolve(frame: &Frame, profile: &Profile, axis_origin: Vec2, axis_dir: Ve
     let axis = arr(if angle < 0.0 { -axis } else { axis });
     let angle = angle.abs().min(std::f64::consts::TAU);
     let turn = |segs: &[Seg]| -> Result<ops::Body> { Ok(ops::sweep::revolve(&curves(segs, &plane)?, origin, axis, angle, true)?) };
-    let mut body = turn(&profile.outer)?;
+    let mut body = Body(turn(&profile.outer)?);
     for hole in &profile.holes {
-        let cut = turn(hole)?;
-        body = ops::boolean::boolean(body, cut, ops::BooleanOp::Subtract)?.ok_or_else(|| err("the holes leave no solid"))?;
+        body = boolean(&body, &Body(turn(hole)?), BoolOp::Subtract)?.ok_or_else(|| err("the holes leave no solid"))?;
     }
-    Ok(vec![Body(body)])
+    Ok(vec![body])
 }
 
 /// `a` combined with `b`; `None` when nothing is left (an empty intersection or subtraction).
+///
+/// The kernel tests what it makes of two solids. Given a body of several solids that touch, it can turn
+/// one of them inside out and report nothing, or refuse what it does for each of them by itself. So what
+/// it makes of such a body must have the volume worked out solid by solid. Where it does not, the result
+/// is put together of what the kernel makes of the solids one by one.
 pub fn boolean(a: &Body, b: &Body, op: BoolOp) -> Result<Option<Body>> {
-    let op = match op {
-        BoolOp::Union => ops::BooleanOp::Union,
-        BoolOp::Subtract => ops::BooleanOp::Subtract,
-        BoolOp::Intersect => ops::BooleanOp::Intersect,
+    let made = at_once(a, b, op);
+    if a.0.solid_count()? < 2 && b.0.solid_count()? < 2 {
+        return made;
+    }
+    let volumes = Volumes::of(a, b)?;
+    let (solids_a, solids_b) = (Solids::of(a)?, Solids::of(b)?);
+    let apart = !solids_a.touch() && !solids_b.touch();
+    let made = match made {
+        // Solids apart the kernel gets right.
+        Ok(made) if apart && volumes.allow(&made, volumes.limits(op))? => return Ok(made),
+        made => made,
     };
-    match ops::boolean::boolean(a.0.copy()?, b.0.copy()?, op) {
-        Ok(Some(r)) if op == ops::BooleanOp::Union => holding(Body(r), &[a, b]).map(Some),
-        Ok(r) => Ok(r.map(Body)),
+    let (near_a, rest_a) = solids_a.near(b.bounds()?)?;
+    let (near_b, rest_b) = solids_b.near(a.bounds()?)?;
+    let mut common = 0.0;
+    for x in &near_a {
+        for y in &near_b {
+            common += shared(x, y)?;
+        }
+    }
+    let must = match op {
+        BoolOp::Union => volumes.a + volumes.b - common,
+        BoolOp::Subtract => volumes.a - common,
+        BoolOp::Intersect => common,
+    };
+    let why = match made {
+        Ok(made) if volumes.allow(&made, (must, must))? => return Ok(made),
+        Ok(_) => err(LOST),
+        Err(why) => why,
+    };
+    let parts = || -> Result<Vec<Body>> {
+        let mut parts = Vec::new();
+        match op {
+            BoolOp::Union => parts.extend(near_a.into_iter().chain(rest_a).chain(near_b).chain(rest_b)),
+            BoolOp::Subtract => {
+                parts.extend(rest_a);
+                for solid in near_a {
+                    let mut left = Some(solid);
+                    for cutter in &near_b {
+                        left = left.map(|l| at_once(&l, cutter, op)).transpose()?.flatten();
+                    }
+                    parts.extend(left);
+                }
+            }
+            BoolOp::Intersect => {
+                for x in &near_a {
+                    for y in &near_b {
+                        parts.extend(at_once(x, y, op)?);
+                    }
+                }
+            }
+        }
+        Ok(parts)
+    };
+    let joined = match parts() {
+        Ok(mut parts) if parts.len() < 2 => Ok(parts.pop()),
+        Ok(parts) => join_all(&parts).map(Some),
+        Err(e) => Err(e),
+    };
+    match joined {
+        Ok(joined) if volumes.allow(&joined, (must, must))? => Ok(joined),
+        _ => Err(why),
+    }
+}
+
+/// The volumes of two bodies, by which what is made of them is measured.
+struct Volumes {
+    a: f64,
+    b: f64,
+    /// How much two ways to work out a volume may differ: by the kernel's accuracy, and by what its
+    /// tolerance lets the faces be off.
+    slack: f64,
+}
+
+impl Volumes {
+    fn of(a: &Body, b: &Body) -> Result<Volumes> {
+        let area = a.0.area(1e-2)? + b.0.area(1e-2)?;
+        let (tolerance, a, b) = (a.0.tolerance()?.max(b.0.tolerance()?), a.volume()?, b.volume()?);
+        Ok(Volumes { a, b, slack: 1e-6 * (a + b) + tolerance * area })
+    }
+
+    /// The least and the most that `op` can leave.
+    fn limits(&self, op: BoolOp) -> (f64, f64) {
+        match op {
+            BoolOp::Union => (self.a.max(self.b), self.a + self.b),
+            BoolOp::Subtract => (self.a - self.b, self.a),
+            BoolOp::Intersect => (0.0, self.a.min(self.b)),
+        }
+    }
+
+    /// Whether `made` holds from `least` to `most`. A solid turned inside out counts as less than nothing.
+    fn allow(&self, made: &Option<Body>, (least, most): (f64, f64)) -> Result<bool> {
+        let is = made.as_ref().map_or(Ok(0.0), Body::volume)?;
+        Ok(least - self.slack <= is && is <= most + self.slack)
+    }
+}
+
+/// [`boolean`] by the kernel, given the bodies as they are. What it refuses it can sometimes do the other
+/// way round: one cone it can't take from a cylinder, but it can keep of the cylinder what lies in the
+/// space around that cone.
+fn at_once(a: &Body, b: &Body, op: BoolOp) -> Result<Option<Body>> {
+    use ops::BooleanOp::{Intersect, Subtract, Union};
+    let make = |a: &Body, b: &Body, op: ops::BooleanOp| match ops::boolean::boolean(a.0.copy()?, b.0.copy()?, op) {
+        Ok(r) => r.map(whole).transpose(),
         Err(ops::Error::Empty) => Ok(None),
         Err(e) => Err(e.into()),
+    };
+    let around = || -> Result<Body> {
+        let ((a0, a1), (b0, b1)) = (a.bounds()?, b.bounds()?);
+        let lo = Vec3::new(a0.x.min(b0.x), a0.y.min(b0.y), a0.z.min(b0.z));
+        let hi = Vec3::new(a1.x.max(b1.x), a1.y.max(b1.y), a1.z.max(b1.z));
+        let space = box_solid(lo - (hi - lo), hi + (hi - lo))?;
+        make(&space, b, Subtract)?.ok_or_else(|| err("there is no space around it"))
+    };
+    let first = match op {
+        BoolOp::Union => make(a, b, Union),
+        BoolOp::Subtract => make(a, b, Subtract),
+        BoolOp::Intersect => make(a, b, Intersect),
+    };
+    let Err(why) = first else { return first };
+    let again = match op {
+        BoolOp::Union => make(b, a, Union),
+        BoolOp::Subtract => around().and_then(|space| make(&space, a, Intersect).or_else(|_| make(a, &space, Intersect))),
+        BoolOp::Intersect => make(b, a, Intersect),
+    };
+    match again {
+        // That nothing is left the kernel would have said at once.
+        Ok(Some(made)) => {
+            let (volumes, made) = (Volumes::of(a, b)?, Some(made));
+            if volumes.allow(&made, volumes.limits(op))? { Ok(made) } else { Err(why) }
+        }
+        _ => Err(why),
     }
+}
+
+/// The volume two solids share. Where the kernel can't intersect them, it can sometimes subtract or join
+/// them.
+fn shared(a: &Body, b: &Body) -> Result<f64> {
+    if !meet(a.bounds()?, b.bounds()?) {
+        return Ok(0.0);
+    }
+    let (in_a, in_b) = (a.volume()?, b.volume()?);
+    let left = |a: &Body, b: &Body, op: BoolOp| at_once(a, b, op)?.map_or(Ok(0.0), |made| made.volume());
+    left(a, b, BoolOp::Intersect)
+        .or_else(|why| left(a, b, BoolOp::Subtract).map(|v| in_a - v).map_err(|_| why))
+        .or_else(|why| left(b, a, BoolOp::Subtract).map(|v| in_b - v).map_err(|_| why))
+        .or_else(|why| left(a, b, BoolOp::Union).map(|v| in_a + in_b - v).map_err(|_| why))
 }
 
 /// Two bodies as one, as UNION makes them: pieces that don't meet stay separate pieces (lumps)
@@ -602,29 +747,86 @@ fn nearest_faces(body: &ops::Body, order: &ops::Order, points: &[Vec3]) -> Resul
 struct Piece {
     /// Its faces in the body's record.
     faces: BTreeSet<usize>,
+    /// The box around it.
+    around: (Vec3, Vec3),
     /// How far apart two things of it may lie and still be at one place.
     slack: f64,
 }
 
-/// The solids of a body. The first region of its record is the space around them all.
-fn pieces(body: &ops::Body, order: &ops::Order, record: &rec::brep::Brep) -> Result<Vec<Piece>> {
-    let boxes = body.face_boxes(order)?;
-    let faces = |shell: &u32| match record.shells.get(*shell as usize) {
-        Some(rec::brep::Shell::Faces { faces, .. }) => faces.iter().map(|f| f.face as usize).collect(),
-        _ => Vec::new(),
-    };
-    let piece = |region: &rec::brep::Region| {
-        let faces: BTreeSet<usize> = region.shells.iter().flat_map(faces).collect();
-        let (mut lo, mut hi) = ([f64::INFINITY; 3], [f64::NEG_INFINITY; 3]);
-        for [a, b] in faces.iter().filter_map(|f| boxes.get(*f)) {
-            for i in 0..3 {
-                lo[i] = lo[i].min(a[i]);
-                hi[i] = hi[i].max(b[i]);
+/// A body and its solids.
+struct Solids<'a> {
+    body: &'a Body,
+    record: rec::brep::Brep,
+    order: ops::Order,
+    pieces: Vec<Piece>,
+}
+
+impl<'a> Solids<'a> {
+    fn of(body: &'a Body) -> Result<Solids<'a>> {
+        let (record, order) = body.0.to_record()?;
+        let boxes = body.0.face_boxes(&order)?;
+        let faces = |shell: &u32| match record.shells.get(*shell as usize) {
+            Some(rec::brep::Shell::Faces { faces, .. }) => faces.iter().map(|f| f.face as usize).collect(),
+            _ => Vec::new(),
+        };
+        let piece = |region: &rec::brep::Region| {
+            let faces: BTreeSet<usize> = region.shells.iter().flat_map(faces).collect();
+            let far = Vec3::new(f64::INFINITY, f64::INFINITY, f64::INFINITY);
+            let (mut lo, mut hi) = (far, -far);
+            for [a, b] in faces.iter().filter_map(|f| boxes.get(*f)) {
+                let (a, b) = (from_arr(*a), from_arr(*b));
+                lo = Vec3::new(lo.x.min(a.x), lo.y.min(a.y), lo.z.min(a.z));
+                hi = Vec3::new(hi.x.max(b.x), hi.y.max(b.y), hi.z.max(b.z));
             }
+            Piece { faces, around: (lo, hi), slack: same_place(&record, (hi - lo).len()) }
+        };
+        // The first region of a record is the space around the solids.
+        let pieces = record.regions.iter().skip(1).filter(|r| !r.void).map(piece).filter(|p| !p.faces.is_empty()).collect();
+        Ok(Solids { body, record, order, pieces })
+    }
+
+    /// Whether two of them may touch.
+    fn touch(&self) -> bool {
+        meeting(&self.pieces.iter().map(|p| p.around).collect::<Vec<_>>())
+    }
+
+    /// Whether no two of them share a face.
+    fn apart(&self) -> bool {
+        self.pieces.iter().map(|p| p.faces.len()).sum::<usize>() == self.pieces.iter().flat_map(|p| &p.faces).collect::<BTreeSet<_>>().len()
+    }
+
+    /// One of them by itself, without the marks of the others.
+    fn alone(&self, piece: &Piece) -> Result<Body> {
+        let others: Vec<usize> = (0..self.record.faces.len()).filter(|f| !piece.faces.contains(f)).collect();
+        let solid = Body(ops::trim::remove_faces(&self.body.0, &self.order, &others)?);
+        Ok(unmarked(&solid, self.body, &self.order, &others, piece.slack)?.unwrap_or(solid))
+    }
+
+    /// The body without the solids of the faces `taken`, and without the marks they left on it: those would
+    /// stay where the solids, once changed, no longer touch it. `None` where nothing is left.
+    fn without(&self, taken: &[usize]) -> Result<Option<Body>> {
+        if taken.is_empty() {
+            return Ok(Some(self.body.copy()?));
         }
-        Piece { faces, slack: same_place(record, (from_arr(hi) - from_arr(lo)).len()) }
-    };
-    Ok(record.regions.iter().skip(1).filter(|r| !r.void).map(piece).filter(|p| !p.faces.is_empty()).collect())
+        if taken.len() >= self.record.faces.len() {
+            return Ok(None);
+        }
+        let rest = Body(ops::trim::remove_faces(&self.body.0, &self.order, taken)?);
+        let slack = self.pieces.iter().map(|p| p.slack).reduce(f64::min).unwrap_or(0.0);
+        Ok(Some(unmarked(&rest, self.body, &self.order, taken, slack).ok().flatten().unwrap_or(rest)))
+    }
+
+    /// Those near a box, each by itself, and the rest of the body. A body with a sheet beside its solids, or
+    /// whose solids share a face, stays in one.
+    fn near(&self, around: (Vec3, Vec3)) -> Result<(Vec<Body>, Option<Body>)> {
+        let faces: usize = self.pieces.iter().map(|p| p.faces.len()).sum();
+        if self.pieces.len() < 2 || !self.apart() || faces != self.record.faces.len() {
+            return Ok((vec![self.body.copy()?], None));
+        }
+        let near: Vec<&Piece> = self.pieces.iter().filter(|p| meet(p.around, around)).collect();
+        let taken: Vec<usize> = near.iter().flat_map(|p| p.faces.iter().copied()).collect();
+        Ok((near.into_iter().map(|p| self.alone(p)).collect::<Result<Vec<_>>>()?, self.without(&taken)?))
+    }
 }
 
 /// `solid`, taken out of `body`, without the marks that the others (their record faces) left on it where
@@ -646,8 +848,7 @@ fn unmarked(solid: &Body, body: &Body, order: &ops::Order, others: &[usize], sla
     let Ok(Ok(clean)) = ops::stitch::merge_faces_with(copy, keep, ops::stitch::MergeOptions::default()) else { return Ok(None) };
     let clean = Body(clean);
     // That one solid, or several apart, stay closed the kernel sees to itself, but not for solids that touch.
-    let volume = |b: &Body| b.mass().map(|m| m.volume);
-    let whole = solid.0.is_manifold_solid()? || matches!((volume(solid), volume(&clean)), (Ok(a), Ok(b)) if (a - b).abs() <= 1e-6 * a);
+    let whole = solid.0.is_manifold_solid()? || matches!((solid.volume(), clean.volume()), (Ok(a), Ok(b)) if (a - b).abs() <= 1e-6 * a);
     Ok(whole.then_some(clean))
 }
 
@@ -677,15 +878,14 @@ fn solid_by_solid(body: &Body, picks: &[Vec3], on: Picked, all: bool, change: im
     if body.0.solid_count()? < 2 {
         return change(body, picks);
     }
-    let (record, order) = body.0.to_record()?;
-    let solids = pieces(&body.0, &order, &record)?;
-    let apart = solids.iter().map(|s| s.faces.len()).sum::<usize>() == solids.iter().flat_map(|s| &s.faces).collect::<BTreeSet<_>>().len();
-    let on_solid = |face: usize| solids.iter().position(|s| s.faces.contains(&face));
+    let solids = Solids::of(body)?;
+    let (record, order, pieces) = (&solids.record, &solids.order, &solids.pieces);
+    let on_solid = |face: usize| pieces.iter().position(|s| s.faces.contains(&face));
     // For each point, the solids of the face there, or of each edge there.
     let mut places: Vec<(Vec3, Vec<BTreeSet<usize>>)> = Vec::new();
     match on {
         Picked::Faces => {
-            let faces = faces_nearest(&body.0, &order, picks)?;
+            let faces = faces_nearest(&body.0, order, picks)?;
             places.extend(picks.iter().zip(faces).map(|(p, f)| (*p, vec![on_solid(f).into_iter().collect()])));
         }
         Picked::Edges => {
@@ -693,34 +893,28 @@ fn solid_by_solid(body: &Body, picks: &[Vec3], on: Picked, all: bool, change: im
                 record.edges.get(edge).into_iter().flat_map(|e| &e.uses).filter_map(|u| on_solid(u.face as usize)).collect()
             };
             // An edge of no solid is a sheet's.
-            let slack = |edge: usize| of(edge).iter().filter_map(|i| solids.get(*i)).map(|s| s.slack).reduce(f64::min).unwrap_or(0.0);
+            let slack = |edge: usize| of(edge).iter().filter_map(|i| pieces.get(*i)).map(|s| s.slack).reduce(f64::min).unwrap_or(0.0);
             for p in picks {
-                let (place, here) = edges_at(&body.0, &order, *p, slack)?;
+                let (place, here) = edges_at(&body.0, order, *p, slack)?;
                 let mut each = Vec::new();
                 for edge in &here {
                     // Solids that touch along a line each have an edge there: both are meant.
-                    let (mut solids, middle) = (of(*edge), body.0.edge_middle(&order, *edge)?);
+                    let (mut on, middle) = (of(*edge), body.0.edge_middle(order, *edge)?);
                     for other in here.iter().filter(|e| *e != edge) {
-                        if body.0.edge_closest_point(&order, *other, middle)?.is_some_and(|c| c.distance <= slack(*edge)) {
-                            solids.extend(of(*other));
+                        if body.0.edge_closest_point(order, *other, middle)?.is_some_and(|c| c.distance <= slack(*edge)) {
+                            on.extend(of(*other));
                         }
                     }
-                    each.push(solids);
+                    each.push(on);
                 }
                 places.push((place, each));
             }
         }
     }
-    if !apart || places.iter().any(|(_, each)| each.iter().all(BTreeSet::is_empty)) {
+    if !solids.apart() || places.iter().any(|(_, each)| each.iter().all(BTreeSet::is_empty)) {
         // Solids that share a face, or a point on a sheet beside them: they can't be told apart.
         return change(body, picks);
     }
-    let without = |gone: &[usize]| -> Result<Body> { Ok(Body(ops::trim::remove_faces(&body.0, &order, gone)?)) };
-    let alone = |piece: &Piece| -> Result<Body> {
-        let others: Vec<usize> = (0..record.faces.len()).filter(|f| !piece.faces.contains(f)).collect();
-        let solid = without(&others)?;
-        Ok(unmarked(&solid, body, &order, &others, piece.slack)?.unwrap_or(solid))
-    };
     // The solids to change, and the points on each. The line along which another solid lies on a face
     // of one is no edge of that one. Where solids touch at a corner, one edge there is meant.
     let mut ready: BTreeMap<usize, (Body, Vec<Vec3>)> = BTreeMap::new();
@@ -728,9 +922,9 @@ fn solid_by_solid(body: &Body, picks: &[Vec3], on: Picked, all: bool, change: im
         let mut meant = false;
         for of_one in each {
             for i in of_one {
-                let Some(piece) = solids.get(*i) else { continue };
+                let Some(piece) = pieces.get(*i) else { continue };
                 if !ready.contains_key(i) {
-                    ready.insert(*i, (alone(piece)?, Vec::new()));
+                    ready.insert(*i, (solids.alone(piece)?, Vec::new()));
                 }
                 if let Some((solid, points)) = ready.get_mut(i)
                     && (on == Picked::Faces || corner_at(solid, *place, piece.slack)?)
@@ -748,22 +942,17 @@ fn solid_by_solid(body: &Body, picks: &[Vec3], on: Picked, all: bool, change: im
         }
     }
     let (mut out, mut taken) = (Vec::new(), Vec::new());
-    for (i, piece) in solids.iter().enumerate() {
+    for (i, piece) in pieces.iter().enumerate() {
         let (solid, points) = match ready.remove(&i) {
             Some((_, points)) if points.is_empty() && !all => continue,
             Some(r) => r,
-            None if all => (alone(piece)?, Vec::new()),
+            None if all => (solids.alone(piece)?, Vec::new()),
             None => continue,
         };
         out.push(change(&solid, &points)?);
         taken.extend(&piece.faces);
     }
-    if taken.len() < record.faces.len() {
-        // What a changed solid touched has marks from it, which would stay where it no longer does.
-        let rest = without(&taken)?;
-        let slack = solids.iter().map(|s| s.slack).reduce(f64::min).unwrap_or(0.0);
-        out.push(unmarked(&rest, body, &order, &taken, slack).ok().flatten().unwrap_or(rest));
-    }
+    out.extend(solids.without(&taken)?);
     join_all(&out)
 }
 
@@ -889,6 +1078,15 @@ pub(crate) struct Meshed {
 }
 
 impl Body {
+    fn copy(&self) -> Result<Body> {
+        Ok(Body(self.0.copy()?))
+    }
+
+    /// The volume of its solids together. One turned inside out counts as less than nothing.
+    fn volume(&self) -> Result<f64> {
+        Ok(self.0.volume(ACCURACY)?)
+    }
+
     /// The body in solidcore's exact binary format (`.smb`) behind DraftCraft's 8-byte header:
     /// what DraftCraft saves.
     pub fn encode(&self) -> Result<Vec<u8>> {
