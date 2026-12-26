@@ -21,6 +21,9 @@ const CLEAR: f64 = 1e-4;
 const JOIN: f64 = 1e-3;
 /// How far past its diameter an arc's chord may be and still be an arc (files round to 0.01 mm).
 const ARC_SLACK: f64 = 0.02;
+/// How far past its diameter an arc's chord may be and still mean a half circle (mm): some programs
+/// give a radius a little smaller than half the distance between the arc's ends.
+const PAST_DIAMETER: f64 = 0.05;
 
 /// How serious a thing the importer could not carry over is. The words are the host's.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -516,7 +519,26 @@ fn loop_of(points: &[Nc1Point]) -> Contour {
     while out.len() > 1 && out.first().zip(out.last()).is_some_and(|(a, b)| a.p.dist(b.p) <= JOIN) {
         out.pop();
     }
+    half_circles(&mut out, true);
     out
+}
+
+/// Makes each arc whose chord is its diameter, to within what the files round (0.01 mm), the half
+/// circle it was before the rounding. Near a half circle a rounded radius moves the centre by far
+/// more than itself: a slot end 23.81 mm wide with its radius given as 11.91 would come out 0.34 mm
+/// too shallow. A radius a little too small for the arc's ends has no arc at all; the half circle is
+/// the one nearest to it, where a straight line would lose the whole round end.
+fn half_circles(c: &mut [Corner], closed: bool) {
+    let n = c.len();
+    for i in 0..if closed { n } else { n.saturating_sub(1) } {
+        let Some(next) = c.get((i + 1) % n).map(|k| k.p) else { break };
+        let Some(k) = c.get_mut(i) else { break };
+        let chord = k.p.dist(next);
+        let past = chord - 2.0 * k.r.abs();
+        if k.r.abs() > 1e-9 && chord >= JOIN && (-ARC_SLACK - 1e-9..=PAST_DIAMETER + 1e-9).contains(&past) {
+            k.r = k.r.signum() * chord / 2.0;
+        }
+    }
 }
 
 /// A polygon's signed area (counter-clockwise is positive).

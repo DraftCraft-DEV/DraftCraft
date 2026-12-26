@@ -182,3 +182,46 @@ fn small_bevels_are_square_only_when_asked() {
     assert!(squared.losses.iter().any(|l| l.code == "nc1.edge-bevel-small" && l.subject == "2 edge(s)"));
     assert!((squared.area() - plain.area()).abs() < 1e-9);
 }
+
+/// The files round to 0.01 mm. A half circle whose radius was rounded up is still a half circle,
+/// not an arc a third of a millimetre too shallow.
+#[test]
+fn a_half_circle_with_a_rounded_radius_is_a_half_circle() {
+    // A slot 23.81 wide (radius 11.905) and 40 between its centres, clockwise.
+    for r in ["11.91", "11.90", "11.905"] {
+        let p = part(&format!(
+            "{HEAD}AK\n v 0 0\n v 100 0\n v 100 100\n v 0 100\nIK\n v 30 30 -{r}\n v 30 53.81\n v 70 53.81 -{r}\n v 70 30\n v 30 30\nEN\n"
+        ));
+        let plate = Plate::new(&p, None).expect("plate");
+        assert!(plate.losses.is_empty(), "{:?}", plate.losses);
+        let slot = std::f64::consts::PI * 11.905 * 11.905 + 40.0 * 23.81;
+        assert!((plate.area() - (10_000.0 - slot)).abs() < 1e-6, "{r}: {}", plate.area());
+    }
+    // An arc that is less than a half circle by more than the rounding keeps its radius.
+    let mut c = vec![Corner { p: P { x: 0.0, y: 0.0 }, r: 12.0 }, Corner { p: P { x: 23.9, y: 0.0 }, r: 0.0 }];
+    half_circles(&mut c, false);
+    assert_eq!(c[0].r, 12.0);
+}
+
+/// A radius a little too small for the arc's ends means the half circle: drawn straight, the plate
+/// lost a whole round end, or the opening that two of them make.
+#[test]
+fn a_half_circle_whose_radius_is_a_little_too_small_is_an_arc() {
+    let pi = std::f64::consts::PI;
+    for (contour, area) in [
+        // A round opening 69.86 wide, radius 34.92.
+        ("v 15 50 -34.92\n v 84.86 50 -34.92\n v 15 50", pi * 34.93 * 34.93),
+        // A slot 28.57 wide, radius 14.27, 40 between its centres.
+        ("v 30 30 -14.27\n v 30 58.57\n v 70 58.57 -14.27\n v 70 30\n v 30 30", pi * 14.285 * 14.285 + 40.0 * 28.57),
+    ] {
+        let p = part(&format!("{HEAD}AK\n v 0 0\n v 100 0\n v 100 100\n v 0 100\nIK\n {contour}\nEN\n"));
+        let plate = Plate::new(&p, None).expect("plate");
+        assert!(plate.losses.is_empty(), "{:?}", plate.losses);
+        assert_eq!(plate.cutouts.len(), 1);
+        assert!((plate.area() - (10_000.0 - area)).abs() < 1e-6, "{}", plate.area());
+    }
+    // A radius that is clearly another arc's is not guessed at.
+    let mut c = vec![Corner { p: P { x: 0.0, y: 0.0 }, r: 12.0 }, Corner { p: P { x: 24.1, y: 0.0 }, r: 0.0 }];
+    half_circles(&mut c, false);
+    assert_eq!(c[0].r, 12.0);
+}

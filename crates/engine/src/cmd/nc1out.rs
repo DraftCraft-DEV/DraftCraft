@@ -66,17 +66,18 @@ pub fn write_plate(d: &Drawing, outline: Option<Handle>, thickness: f64, info: &
             .max_by(|a, b| area(a).abs().total_cmp(&area(b).abs()))
             .ok_or_else(|| "NC1: draw the plate's outline as a closed polyline".to_string())?,
     };
-    let poly: Vec<Vec2> = split_major_arcs(&outer).iter().map(|v| v.p).collect();
-    let (min, max) = poly.iter().fold((Vec2::new(f64::MAX, f64::MAX), Vec2::new(f64::MIN, f64::MIN)), |(lo, hi), p| {
-        (Vec2::new(lo.x.min(p.x), lo.y.min(p.y)), Vec2::new(hi.x.max(p.x), hi.y.max(p.y)))
-    });
+    // The plate reaches as far as its arcs do, and what lies in a round end is inside it.
+    let edge = draftcraft_geom::Polyline { vertices: outer.clone(), closed: true };
+    let draftcraft_geom::Bounds2 { min, max } = edge.bounds();
+    let poly = edge.tessellate(0.01 / mm);
     let inside = |p: Vec2| draftcraft_geom::point_in_polygon(&poly, p);
     let to_mm = |p: Vec2| ((p.x - min.x) * mm, (p.y - min.y) * mm);
     let num = |v: f64| Nc1Num { value: (v * 100.0).round() / 100.0, suffix: String::new() };
     let contour = |vs: &[PolyVertex], ccw: bool| -> Nc1Contour {
         // The files run an outline counter-clockwise and say each arc by its radius (positive
         // counter-clockwise) on the corner it leaves.
-        let mut vs: Vec<PolyVertex> = split_major_arcs(vs);
+        // Twice, as half of a nearly full circle is still a wide arc.
+        let mut vs: Vec<PolyVertex> = split_arcs(&split_arcs(vs, WIDE), WIDE);
         let a = area(&vs);
         if (a < 0.0) == ccw {
             vs.reverse();
@@ -263,15 +264,19 @@ impl crate::Interactive for Nc1OutM {
     }
 }
 
-/// The contour with each arc of more than a half turn cut in two at its middle. The files give an
-/// arc by its radius alone, which a reader takes the shorter way round, so only arcs up to a half
-/// turn can be written as they are.
-fn split_major_arcs(vs: &[PolyVertex]) -> Vec<PolyVertex> {
+/// The bulge of an arc of 120 degrees. The files give an arc by its radius alone, which a reader takes
+/// the shorter way round, and round it to 0.01 mm. Near a half circle that rounding moves the arc by
+/// far more (0.34 mm for a slot end 23.81 mm wide whose radius it rounds up), so wider arcs are
+/// written in pieces, which it can't bend.
+const WIDE: f64 = 0.5774;
+
+/// The contour with each arc of a larger bulge than `widest` cut in two at its middle.
+fn split_arcs(vs: &[PolyVertex], widest: f64) -> Vec<PolyVertex> {
     let n = vs.len();
     let mut out = Vec::with_capacity(n * 2);
     for (i, v) in vs.iter().enumerate() {
         let Some(next) = vs.get((i + 1) % n) else { continue };
-        if v.bulge.is_finite() && v.bulge.abs() > 1.0 + 1e-9 {
+        if v.bulge.is_finite() && v.bulge.abs() > widest {
             // The arc's middle lies off the chord's middle by half the bulge times the chord,
             // to the right of the chord for a counter-clockwise arc.
             let (d, m) = (next.p - v.p, Vec2::new((v.p.x + next.p.x) / 2.0, (v.p.y + next.p.y) / 2.0));
@@ -360,5 +365,60 @@ mod tests {
         assert_eq!(plate.cutouts.len(), 1, "{:?}", plate.losses);
         let want = 10_000.0 - 100.0 * (1.0 - std::f64::consts::FRAC_PI_4) - 400.0;
         assert!((plate.area() - want).abs() < 0.05, "{} vs {want}", plate.area());
+    }
+
+    fn closed(vs: &[(f64, f64, f64)]) -> EntityKind {
+        let vertices = vs.iter().map(|(x, y, bulge)| PolyVertex { bulge: *bulge, ..PolyVertex::new(Vec2::new(*x, *y)) }).collect();
+        EntityKind::LwPolyline(draftcraft_doc::LwPolyline { vertices, closed: true, const_width: 0.0, elevation: 0.0, plinegen: false })
+    }
+
+    fn drawn(kinds: Vec<EntityKind>) -> (Nc1Part, usize) {
+        let mut d = Drawing::new_metric();
+        d.header.set_i64("INSUNITS", 4);
+        for k in kinds {
+            let h = d.new_handle();
+            d.model.push(Entity::new(h, k));
+        }
+        let (text, skipped) = write_plate(&d, None, 10.0, &PlateInfo::default()).expect("writes");
+        (draftcraft_dstv::read_nc1(&text).expect("reads"), skipped)
+    }
+
+    /// The files round to 0.01 mm. A half circle whose radius that rounds up must not come out
+    /// shallower, in whatever program reads the file: no arc of it is wide enough for that.
+    #[test]
+    fn half_circles_survive_the_rounding_of_the_file() {
+        // A plate with a slot 14.29 wide (radius 7.145).
+        let (part, _) = drawn(vec![
+            closed(&[(0.0, 0.0, 0.0), (100.0, 0.0, 0.0), (100.0, 50.0, 0.0), (0.0, 50.0, 0.0)]),
+            closed(&[(45.0, 17.855, 0.0), (55.0, 17.855, 1.0), (55.0, 32.145, 0.0), (45.0, 32.145, 1.0)]),
+        ]);
+        for c in part.outlines.iter().chain(&part.cutouts) {
+            for w in c.points.windows(2) {
+                let r = w[0].radius.as_ref().map_or(0.0, |r| r.value.abs());
+                let chord = (w[1].x.value - w[0].x.value).hypot(w[1].y.value - w[0].y.value);
+                assert!(r == 0.0 || chord < 1.75 * r, "an arc of radius {r} over {chord}");
+            }
+        }
+        let area = draftcraft_dstv::Plate::new(&part, None).expect("a plate").area();
+        let want = 5_000.0 - (std::f64::consts::PI * 7.145 * 7.145 + 142.9);
+        assert!((area - want).abs() < 0.5, "{area} vs {want}");
+    }
+
+    /// A plate with round ends: its holes at the middle of the ends are on it, and its lower left
+    /// corner is where the ends reach, not where they start.
+    #[test]
+    fn holes_in_a_round_end_are_on_the_plate() {
+        let hole = |x: f64, y: f64| EntityKind::Circle(draftcraft_doc::Circle { center: Vec3::new(x, y, 0.0), radius: 8.0 });
+        let (part, skipped) = drawn(vec![
+            closed(&[(0.0, 0.0, 0.0), (100.0, 0.0, 1.0), (100.0, 47.63, 0.0), (0.0, 47.63, 1.0)]),
+            hole(0.0, 23.815),
+            hole(100.0, 23.815),
+            hole(110.0, 23.815),
+            hole(-10.0, 30.0),
+        ]);
+        assert_eq!((part.holes.len(), skipped), (4, 0));
+        let low = part.outlines.iter().flat_map(|c| &c.points).map(|p| p.x.value).fold(f64::MAX, f64::min);
+        assert!(low.abs() < 0.02, "the plate starts at {low}");
+        assert!((part.header.length.as_ref().map_or(0.0, |l| l.value) - 147.63).abs() < 0.02, "{:?}", part.header.length);
     }
 }
