@@ -22,3 +22,7 @@ solidcore-step = { workspace = true, optional = true }
 cadmpeg-asm = { workspace = true, optional = true }
 cadmpeg-core = { workspace = true, optional = true }
 serde_json = { workspace = true, optional = true }
+
+[[example]]
+name = "kernel_compare"
+required-features = ["kernel"]
