@@ -11,6 +11,11 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+## 3.6.1
+
+### Fixed
+- NC1: the round end of a slot or plate is no longer drawn as a straight line when the file gives its radius a little too small (by up to 0.025 mm).
+
 ## 3.6.0
 
 ### New
