@@ -74,8 +74,8 @@ The files round to 0.01 mm. Near a half circle that moves an arc's centre by far
 (a radius of 11.905 written as 11.91 makes a slot end 0.34 mm too shallow), so an arc whose chord is its
 diameter to within the rounding is read as a half circle (`half_circles` in `crates/dstv/src/plate.rs`).
 So is one whose ends are up to 0.05 mm further apart than its diameter: no arc of that radius reaches
-them, and a straight line would lose the whole round end. NC1OUT writes no arc of more than 120 degrees: it cuts a wider one in pieces (`split_arcs` in
-`crates/engine/src/cmd/nc1out.rs`).
+them, and a straight line would lose the whole round end. NC1OUT writes no arc of more than 120
+degrees: it cuts a wider one in pieces (`split_arcs` in `crates/engine/src/cmd/nc1out.rs`).
 
 ## Testing on real files
 
