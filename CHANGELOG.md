@@ -11,6 +11,8 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+## 3.7.0
+
 ### Improved
 - 3D solids are built on solidcore's version of 25 December 2026, the one SolidCraft's current builds use. A few fillets, shells and moved faces that were refused now work.
 - FILLETEDGE and CHAMFEREDGE say so when the edge you picked has no corner to round, because its faces run on smoothly across it.
