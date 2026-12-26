@@ -11,8 +11,10 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+## 3.6.1
+
 ### Fixed
-- NC1: a round end whose radius in the file is a little too small to reach its ends (by up to 0.025 mm) is a half circle, not a straight line. 3.5.1 has this too.
+- NC1: the round end of a slot or plate is no longer drawn as a straight line when the file gives its radius a little too small (by up to 0.025 mm).
 
 ## 3.6.0
 
@@ -36,13 +38,6 @@ How to write it (see AGENTS.md):
 ### Fixed
 - EXPLODE keeps the height a block reference is placed at, and its Z scale: the objects no longer drop to height 0, and a 3D solid keeps its proportions.
 - NC1: the round ends of slots, and round plates and openings made of two arcs, are true half circles. When the file had rounded their radius up they came out too shallow, by up to 0.9 mm.
-
-## 3.5.1
-
-### Fixed
-- NC1: the round ends of slots, and round plates and openings made of two arcs, are true half circles. When the file had rounded their radius up they came out too shallow, by up to 0.9 mm. When it had rounded the radius down, a few round ends came out straight and a few round openings were left out, with a note saying so. A drawing saved from such a file with 3.5.0 keeps the shape it has: open the NC1 file again to correct it.
-- NC1OUT writes arcs wider than 120 degrees in pieces, so that the file's rounding to 0.01 mm no longer makes half circles shallower in the program that reads it.
-- NC1OUT of a plate with round ends now gives the length and width over the ends, and writes the holes that lie in them.
 
 ## 3.5.0
 
