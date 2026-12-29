@@ -12,8 +12,8 @@ two differ, the stricter one applies to that logo or icon.
 - **DraftCraft™** (also written DRAFTCRAFT or Draftcraft), the DraftCraft logo and app icon;
 - **SteelCraft™** (also written STEELCRAFT or Steelcraft);
 - **KerfCraft™** (also written KERFCRAFT or Kerfcraft);
-- **DRAWCraft™** (also written DrawCraft or Drawcraft);
-- the logo and app icon of SteelCraft, of KerfCraft and of DRAWCraft, from the day each is first published.
+- **DRAWCraft™** (also written DRAWCRAFT or Drawcraft), its logo and app icon;
+- the logo and app icon of SteelCraft and of KerfCraft, from the day each is first published.
 
 ## 2. Owner
 
