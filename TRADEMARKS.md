@@ -14,17 +14,19 @@ otherwise.
 | **DraftCraft™** (also written DRAFTCRAFT or Draftcraft), its logo and app icon | DraftCraft Engineering Ventures | claimed, not registered. Assigned to D.E.V. on 19 November 2026 ([record](docs/brand/trademark-assignment.md)) | this repository, [DraftCraft](https://github.com/DraftCraft-DEV/DraftCraft) |
 | **SteelCraft™** (also written STEELCRAFT or Steelcraft) | DraftCraft Engineering Ventures | claimed, not registered | in development; not yet published |
 | **KerfCraft™** (also written KERFCRAFT or Kerfcraft) | DraftCraft Engineering Ventures | claimed, not registered | in development; not yet published |
+| **DRAWCraft™** (also written DrawCraft or Drawcraft) | DraftCraft Engineering Ventures | claimed, not registered | in development; not yet published |
 
-- A logo or app icon for SteelCraft or KerfCraft is claimed from the day it is first published. None has
+- A logo or app icon for SteelCraft, KerfCraft or DRAWCraft is claimed from the day it is first published. None has
   been published yet.
 - SteelCraft and KerfCraft are claimed here, in public, ahead of their release, so that the claim is
   on record before the projects themselves are public. The claim date for both is **5 December 2026**.
+- DRAWCraft is claimed here on the same terms, ahead of its release. Its claim date is **29 December 2026**.
 - DraftCraft's logo and app icon, and the origin of the DraftCraft mark, are described in
   [`docs/brand/LICENSE-brand.txt`](docs/brand/LICENSE-brand.txt).
 
 ## Marks that are not ours
 
-- **SolidCraft**, **CADCraft** and **ArtCraft** are the names of other projects and belong to their
+- **SolidCraft**, **CADCraft**, **VectorCraft** and **ArtCraft** are the names of other projects and belong to their
   maintainers. Some D.E.V. applications are built on their code and say so. We do not claim those names,
   logos or icons.
 - **AutoCAD**, **DWG** (Autodesk), **Tekla** and other product and company names in `NOTICE` and

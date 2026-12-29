@@ -12,7 +12,8 @@ two differ, the stricter one applies to that logo or icon.
 - **DraftCraft™** (also written DRAFTCRAFT or Draftcraft), the DraftCraft logo and app icon;
 - **SteelCraft™** (also written STEELCRAFT or Steelcraft);
 - **KerfCraft™** (also written KERFCRAFT or Kerfcraft);
-- the logo and app icon of SteelCraft and of KerfCraft, from the day each is first published.
+- **DRAWCraft™** (also written DrawCraft or Drawcraft);
+- the logo and app icon of SteelCraft, of KerfCraft and of DRAWCraft, from the day each is first published.
 
 ## 2. Owner
 
@@ -25,7 +26,7 @@ The source code and files of D.E.V. projects are under the MIT License or the Ap
 at your option (`LICENSE-MIT`, `LICENSE-APACHE`). Those licences grant rights to the code. They grant no
 right to use the names, logos or app icons as marks (Apache License 2.0, section 6).
 
-Names, logos and icons that belong to other projects (SolidCraft, CADCraft, ArtCraft and others) stay under
+Names, logos and icons that belong to other projects (SolidCraft, CADCraft, VectorCraft, ArtCraft and others) stay under
 their owners' terms. Nothing here widens them. Credits to upstream projects stay in `NOTICE`, `README.md`
 and `ATTRIBUTION.md`.
 
