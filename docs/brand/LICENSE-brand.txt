@@ -18,7 +18,9 @@ Origin
   DraftCraft as its trademark, for its drafting application at https://github.com/withshalom/draftcraft
   (2026). On 19 November 2026 WithShalom Studios assigned its claimed trademark, with the goodwill
   that goes with it, to DraftCraft Engineering Ventures. The record of the assignment is
-  docs/brand/trademark-assignment.md.
+  docs/brand/trademark-assignment.md. On 29 December 2026 WithShalom Studios also transferred the
+  copyright in the logo and the app icon, and the code that draws them, to DraftCraft Engineering
+  Ventures (docs/brand/copyright-transfer.md).
 
 Use in this repository
   DraftCraft Engineering Ventures uses the marks for the application developed in this repository
@@ -30,13 +32,18 @@ Use in this repository
   projects may use the marks; the code stays under its open-source licence either way.
 
 What the code licence covers
-  The source code and the files in this repository are licensed under the MIT License or the Apache
-  License, Version 2.0, at your option (LICENSE-MIT, LICENSE-APACHE). Those licences grant rights to
-  the code and the files; they do not grant any right to use the DraftCraft name or logo as a mark
-  (the Apache License says so in its section 6).
+  The source code and the other files in this repository are licensed under the MIT License or the
+  Apache License, Version 2.0, at your option (LICENSE-MIT, LICENSE-APACHE). Those licences do not
+  cover the logo and app icon files listed above, or the code that drew them (packaging/compass-icon.py
+  and packaging/draftcraft-logo.py in withshalom/draftcraft): their copyright belongs to DraftCraft
+  Engineering Ventures and they are published under these brand terms only. The code licence grants
+  no right to use the DraftCraft name, logo or app icon as a mark (Apache License, section 6).
+  Copies of these files published earlier under MIT OR Apache-2.0 keep that licence as artwork,
+  with no right to use them as a mark.
 
 Forks and redistribution
-  You may fork, modify and redistribute the code under its licence. A modified version or a fork
+  You may fork, modify and redistribute the code under its licence; a fork replaces the logo and app
+  icon with its own. A modified version or a fork
   must not be presented as DraftCraft or with the DraftCraft logo or app icon, and must not suggest
   that DraftCraft Engineering Ventures made, endorsed or supports it, unless DraftCraft Engineering
   Ventures agrees in writing. You may say truthfully that your work is based on or compatible with
