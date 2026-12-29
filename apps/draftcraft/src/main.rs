@@ -177,6 +177,7 @@ fn services() -> Services {
             let dialog = rfd::FileDialog::new()
                 .add_filter(i18n::t("Drawings (DWG, DXF)"), &["dwg", "dxf", "dwt"])
                 .add_filter(i18n::t("SVG drawings (SVG, SVGZ)"), &["svg", "svgz"])
+                .add_filter(i18n::t("CorelDRAW drawings (CDR, CMX)"), &["cdr", "cmx"])
                 .add_filter(i18n::t("DSTV steel parts (NC1, NC)"), &["nc1", "nc"]);
             // STEP solid models open and import with 3D solids.
             let dialog = if cfg!(feature = "solids") {
