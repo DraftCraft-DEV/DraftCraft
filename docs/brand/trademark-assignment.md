@@ -17,6 +17,9 @@ From this date the marks belong to DraftCraft Engineering Ventures, whose brand 
 (`LICENSE-brand.txt`) replace the terms WithShalom Studios gave. The permission WithShalom Studios had
 given this repository and SkryxDev to use the marks ends; the organization's own use takes its place.
 
+On 29 December 2026 the copyright in the DraftCraft logo and app icon was transferred too, from WithShalom
+Studios to DraftCraft Engineering Ventures ([`copyright-transfer.md`](copyright-transfer.md)).
+
 What does not change:
 
 - The code's licence (MIT OR Apache-2.0) and its copyright notices (`LICENSE-MIT`, `NOTICE`).

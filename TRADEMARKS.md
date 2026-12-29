@@ -23,6 +23,8 @@ otherwise.
 - DRAWCraft’s name, logo and app icon were created by WithShalom Studios, first used on **29 October 2026** in a
   public repository, and claimed by D.E.V. as trademarks from **29 December 2026**, when the repository moved to
   D.E.V. WithShalom Studios had made no earlier trademark claim ([record](docs/brand/drawcraft-claim.md)).
+- The copyright in the DraftCraft and DRAWCraft logos and app icons was transferred from WithShalom Studios to
+  D.E.V. on 29 December 2026 ([record](docs/brand/copyright-transfer.md)).
 - DraftCraft's logo and app icon, and the origin of the DraftCraft mark, are described in
   [`docs/brand/LICENSE-brand.txt`](docs/brand/LICENSE-brand.txt).
 

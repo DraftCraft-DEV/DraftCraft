@@ -46,6 +46,12 @@ them. The terms for using the D.E.V. family's marks are in [`BRAND-AGREEMENT.md`
 - D.E.V. does not recognize the abandoned name as anyone else's mark. It is recorded here because it
   explains that file compatibility.
 
+## Copyright
+
+On 29 December 2026 WithShalom Studios also transferred the copyright in the DRAWCraft logo and the
+knight icon, and the code that draws them, to DraftCraft Engineering Ventures
+([`copyright-transfer.md`](copyright-transfer.md)). D.E.V. now holds both the copyright and the trademark claim.
+
 ## What does not change
 
 - The code's licence (MIT OR Apache-2.0) and its copyright notices, including the credit to VectorCraft's
