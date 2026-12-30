@@ -14,17 +14,28 @@ otherwise.
 | **DraftCraft™** (also written DRAFTCRAFT or Draftcraft), its logo and app icon | DraftCraft Engineering Ventures | claimed, not registered. Assigned to D.E.V. on 19 November 2026 ([record](docs/brand/trademark-assignment.md)) | this repository, [DraftCraft](https://github.com/DraftCraft-DEV/DraftCraft) |
 | **SteelCraft™** (also written STEELCRAFT or Steelcraft) | DraftCraft Engineering Ventures | claimed, not registered | in development; not yet published |
 | **KerfCraft™** (also written KERFCRAFT or Kerfcraft) | DraftCraft Engineering Ventures | claimed, not registered | in development; not yet published |
+| **DRAWCraft™** (also written DRAWCRAFT or Drawcraft), its logo and app icon (the knight’s helm) | DraftCraft Engineering Ventures | claimed, not registered. First used by WithShalom Studios on 29 October 2026; claimed by D.E.V. from 29 December 2026 ([record](docs/brand/drawcraft-claim.md)) | [DRAWCraft](https://github.com/DraftCraft-DEV/DRAWCraft) |
 
 - A logo or app icon for SteelCraft or KerfCraft is claimed from the day it is first published. None has
   been published yet.
 - SteelCraft and KerfCraft are claimed here, in public, ahead of their release, so that the claim is
   on record before the projects themselves are public. The claim date for both is **5 December 2026**.
+- DRAWCraft’s name, logo and app icon were created by WithShalom Studios, first used on **29 October 2026** in a
+  public repository, and claimed by D.E.V. as trademarks from **29 December 2026**, when the repository moved to
+  D.E.V. WithShalom Studios had made no earlier trademark claim ([record](docs/brand/drawcraft-claim.md)).
+- The copyright in the DraftCraft and DRAWCraft logos and app icons was transferred from WithShalom Studios to
+  D.E.V. on 29 December 2026 ([record](docs/brand/copyright-transfer.md)).
 - DraftCraft's logo and app icon, and the origin of the DraftCraft mark, are described in
   [`docs/brand/LICENSE-brand.txt`](docs/brand/LICENSE-brand.txt).
 
 ## Marks that are not ours
 
-- **SolidCraft**, **CADCraft** and **ArtCraft** are the names of other projects and belong to their
+- **VectorCraft** belongs to the ArtCraft team, like CADCraft and ArtCraft. For its first two days (30 September to
+  1 October 2026) it was called DrawCraft; it then renamed itself VectorCraft and dropped the DrawCraft name. That
+  is why both VectorCraft and DRAWCraft™ still open `.drawcraft` files: the extension dates from those two days.
+  DRAWCraft™, the D.E.V. application forked from VectorCraft, is ours; we do not recognize the abandoned DrawCraft
+  name as a mark of anyone else's.
+- **SolidCraft**, **CADCraft**, **VectorCraft** and **ArtCraft** are the names of other projects and belong to their
   maintainers. Some D.E.V. applications are built on their code and say so. We do not claim those names,
   logos or icons.
 - **AutoCAD**, **DWG** (Autodesk), **Tekla** and other product and company names in `NOTICE` and
