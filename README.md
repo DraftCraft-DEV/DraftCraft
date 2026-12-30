@@ -50,7 +50,7 @@
 </p>
 
 > [!IMPORTANT]
-> **Trademarks.** DraftCraft™, SteelCraft™ and KerfCraft™ are claimed trademarks of
+> **Trademarks.** DraftCraft™, DRAWCraft™, SteelCraft™ and KerfCraft™ are claimed trademarks of
 > [DraftCraft Engineering Ventures](https://github.com/DraftCraft-DEV) (the D.E.V. family). They are claimed,
 > not registered. The list is in [TRADEMARKS.md](TRADEMARKS.md) and the terms of use are in the
 > [brand agreement](docs/brand/BRAND-AGREEMENT.md).
@@ -393,7 +393,7 @@ Engineering Ventures on 19 November 2026 ([the record](docs/brand/trademark-assi
 The licences above cover the code, not the name, the logo or the icon: you may fork and redistribute the code,
 but a modified version must not be presented as DraftCraft. The full terms are in
 [docs/brand/LICENSE-brand.txt](docs/brand/LICENSE-brand.txt). The whole D.E.V. family's marks (DraftCraft™,
-SteelCraft™, KerfCraft™) are listed in [TRADEMARKS.md](TRADEMARKS.md), with their terms in the
+DRAWCraft™, SteelCraft™, KerfCraft™) are listed in [TRADEMARKS.md](TRADEMARKS.md), with their terms in the
 [family brand agreement](docs/brand/BRAND-AGREEMENT.md).
 
 <details>
