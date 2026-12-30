@@ -1,6 +1,6 @@
 # App identity: how every app lives beside the others
 
-DraftCraft and SteelCraft are the DEV family, made by DraftCraft Engineering Ventures. CADCraft (ArtCraft) and
+DraftCraft and SteelCraft are the DEV family, made by Design Engineering Ventures. CADCraft (ArtCraft) and
 SolidCraft (Tangency Labs) belong to other communities and are not DEV apps. The four programs share an ancestry
 and are often installed on the same computer. The operating system tells installed apps apart by a handful of names. If two
 apps use the same one, the second install replaces, blocks or breaks the first. This happened once: DraftCraft

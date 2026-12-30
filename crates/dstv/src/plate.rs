@@ -1,4 +1,4 @@
-// Copyright (c) 2026 DraftCraft Engineering Ventures {D.E.V.} and contributors.
+// Copyright (c) 2026 Design Engineering Ventures {D.E.V.} and contributors.
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
 //! A plate made from an NC1 part: its outline, cut-outs, holes and slots, and its thickness.

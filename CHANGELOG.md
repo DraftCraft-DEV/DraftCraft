@@ -11,6 +11,9 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+### Improved
+- The maker's name now reads Design Engineering Ventures {D.E.V.}, the new name of DraftCraft Engineering Ventures.
+
 ## 3.7.0
 
 ### Improved

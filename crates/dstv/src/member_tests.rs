@@ -1,4 +1,4 @@
-// Copyright (c) 2026 DraftCraft Engineering Ventures {D.E.V.} and contributors.
+// Copyright (c) 2026 Design Engineering Ventures {D.E.V.} and contributors.
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
 //! Member tests. The parts are made up in the shape the standard describes, not copied from any

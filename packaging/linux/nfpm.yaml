@@ -13,7 +13,7 @@ release: 1
 section: graphics
 priority: optional
 maintainer: ${DRAFTCRAFT_MAINTAINER}
-vendor: DraftCraft Engineering Ventures
+vendor: Design Engineering Ventures
 homepage: https://draftcraft.dev
 license: MIT OR Apache-2.0
 description: |-

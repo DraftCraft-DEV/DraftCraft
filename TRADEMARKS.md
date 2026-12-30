@@ -1,8 +1,10 @@
 # D.E.V. family trademarks
 
-This page is the public list of the marks claimed by **DraftCraft Engineering Ventures** ("D.E.V.",
+This page is the public list of the marks claimed by **Design Engineering Ventures** ("D.E.V.",
 [DraftCraft-DEV](https://github.com/DraftCraft-DEV)), the organization behind the D.E.V. family of
 applications. The terms for using them are in [`docs/brand/BRAND-AGREEMENT.md`](docs/brand/BRAND-AGREEMENT.md).
+Until 29 December 2026 the organization was named DraftCraft Engineering Ventures; the marks continue
+unchanged under its new name ([history of the rebrand](docs/brand/rebrand-2026-12-29.md)).
 
 The ™ sign marks a **claimed** trademark. None of these marks is registered, and nothing on this page says
 otherwise.
@@ -11,10 +13,10 @@ otherwise.
 
 | Mark | Owner | Status | Where it lives |
 | --- | --- | --- | --- |
-| **DraftCraft™** (also written DRAFTCRAFT or Draftcraft), its logo and app icon | DraftCraft Engineering Ventures | claimed, not registered. Assigned to D.E.V. on 19 November 2026 ([record](docs/brand/trademark-assignment.md)) | this repository, [DraftCraft](https://github.com/DraftCraft-DEV/DraftCraft) |
-| **SteelCraft™** (also written STEELCRAFT or Steelcraft) | DraftCraft Engineering Ventures | claimed, not registered | in development; not yet published |
-| **KerfCraft™** (also written KERFCRAFT or Kerfcraft) | DraftCraft Engineering Ventures | claimed, not registered | in development; not yet published |
-| **DRAWCraft™** (also written DRAWCRAFT or Drawcraft), its logo and app icon (the knight’s helm) | DraftCraft Engineering Ventures | claimed, not registered. First used by WithShalom Studios on 29 October 2026; claimed by D.E.V. from 29 December 2026 ([record](docs/brand/drawcraft-claim.md)) | [DRAWCraft](https://github.com/DraftCraft-DEV/DRAWCraft) |
+| **DraftCraft™** (also written DRAFTCRAFT or Draftcraft), its logo and app icon | Design Engineering Ventures | claimed, not registered. Assigned to D.E.V. on 19 November 2026 ([record](docs/brand/trademark-assignment.md)) | this repository, [DraftCraft](https://github.com/DraftCraft-DEV/DraftCraft) |
+| **SteelCraft™** (also written STEELCRAFT or Steelcraft) | Design Engineering Ventures | claimed, not registered | in development; not yet published |
+| **KerfCraft™** (also written KERFCRAFT or Kerfcraft) | Design Engineering Ventures | claimed, not registered | in development; not yet published |
+| **DRAWCraft™** (also written DRAWCRAFT or Drawcraft), its logo and app icon (the knight’s helm) | Design Engineering Ventures | claimed, not registered. First used by WithShalom Studios on 29 October 2026; claimed by D.E.V. from 29 December 2026 ([record](docs/brand/drawcraft-claim.md)) | [DRAWCraft](https://github.com/DraftCraft-DEV/DRAWCraft) |
 
 - A logo or app icon for SteelCraft or KerfCraft is claimed from the day it is first published. None has
   been published yet.
@@ -45,7 +47,7 @@ otherwise.
 
 You may say truthfully that your work is based on, or compatible with, a D.E.V. application. A fork or
 modified build must not be presented under one of these names, or with its logo or app icon, and must not
-suggest that DraftCraft Engineering Ventures made, endorsed or supports it, without written agreement.
+suggest that Design Engineering Ventures made, endorsed or supports it, without written agreement.
 The source code stays under MIT OR Apache-2.0 either way.
 
 Questions or permission requests: https://github.com/DraftCraft-DEV/DraftCraft/issues

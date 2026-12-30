@@ -17,8 +17,11 @@ two differ, the stricter one applies to that logo or icon.
 
 ## 2. Owner
 
-These marks are claimed by DraftCraft Engineering Ventures (https://github.com/DraftCraft-DEV), the
+These marks are claimed by Design Engineering Ventures (https://github.com/DraftCraft-DEV), the
 organization that makes the D.E.V. family. The ™ sign marks a claimed trademark; it is not a registration.
+The organization was named DraftCraft Engineering Ventures until 29 December 2026, when it was renamed
+Design Engineering Ventures; the marks it held continue unchanged under the new name
+([history of the rebrand](rebrand-2026-12-29.md)).
 
 ## 3. What the code licence covers, and what it does not
 
@@ -44,7 +47,7 @@ and `ATTRIBUTION.md`.
   app icon.
 - Using a name, logo or app icon to name, promote or endorse another product, service or company, or in a
   company, domain, package or app-store name.
-- Suggesting that DraftCraft Engineering Ventures made, endorsed, certified or supports your work.
+- Suggesting that Design Engineering Ventures made, endorsed, certified or supports your work.
 
 A fork that takes its own name and its own identity needs no permission. [`docs/app-identity.md`](../app-identity.md)
 says what a rename must change so that apps install side by side.
@@ -54,7 +57,7 @@ writing and may come with conditions.
 
 ## 6. Contributions
 
-By contributing artwork for a D.E.V. logo or app icon you agree that DraftCraft Engineering Ventures may
+By contributing artwork for a D.E.V. logo or app icon you agree that Design Engineering Ventures may
 license your contribution under these terms and under MIT OR Apache-2.0, at its choice. Contributions to
 code are under the code licence.
 

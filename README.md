@@ -51,7 +51,7 @@
 
 > [!IMPORTANT]
 > **Trademarks.** DraftCraft™, DRAWCraft™, SteelCraft™ and KerfCraft™ are claimed trademarks of
-> [DraftCraft Engineering Ventures](https://github.com/DraftCraft-DEV) (the D.E.V. family). They are claimed,
+> [Design Engineering Ventures](https://github.com/DraftCraft-DEV) (the D.E.V. family). They are claimed,
 > not registered. The list is in [TRADEMARKS.md](TRADEMARKS.md) and the terms of use are in the
 > [brand agreement](docs/brand/BRAND-AGREEMENT.md).
 
@@ -60,7 +60,7 @@
 > open-source CAD application, grown toward native, lossless DWG by [WithShalom Studios](https://github.com/withshalom)
 > (originally as DWGCraft) and given the Windows-style ribbon you know from AutoCAD by
 > [SkryxDev](https://skryxdev.com) (originally as RustDraft), the founders of
-> [DraftCraft Engineering Ventures](https://draftcraft.dev), which makes it.
+> [Design Engineering Ventures](https://draftcraft.dev), which makes it.
 > It is not made, endorsed or supported by the ArtCraft team, and it is not affiliated with Autodesk, Inc.
 > AutoCAD and DWG are Autodesk's trademarks, used only to say which files and workflows DraftCraft works with.
 
@@ -370,9 +370,9 @@ Pull requests are welcome too: fork the repository, make your change on a branch
 
 ## Made by
 
-DraftCraft™ is made by **[DraftCraft Engineering Ventures](https://draftcraft.dev)** {D.E.V.}
+DraftCraft™ is made by **[Design Engineering Ventures](https://draftcraft.dev)** {D.E.V.}
 ([GitHub](https://github.com/DraftCraft-DEV)), founded by **[SkryxDev](https://skryxdev.com)** and
-**[WithShalom Studios](https://github.com/withshalom)**. Copyright (c) 2026 DraftCraft Engineering Ventures, founded by
+**[WithShalom Studios](https://github.com/withshalom)**. Copyright (c) 2026 Design Engineering Ventures, founded by
 SkryxDev and WithShalom Studios.
 
 SkryxDev built RustDraft (versions 1.0 and 1.1), from which DraftCraft grew: the Windows-style ribbon, CONIC's
@@ -387,9 +387,9 @@ DraftCraft is dual-licensed under the [MIT License](LICENSE-MIT) or the [Apache 
 at your option; the copyright notices are in [LICENSE-MIT](LICENSE-MIT) and [NOTICE](NOTICE). Bundled fonts
 and other asset files keep their own open licences, listed in [ATTRIBUTION.md](ATTRIBUTION.md).
 
-DraftCraft™, the DraftCraft logo and the DraftCraft app icon are trademarks of DraftCraft Engineering Ventures.
-WithShalom Studios created them, first claimed DraftCraft as its trademark, and assigned it to DraftCraft
-Engineering Ventures on 19 November 2026 ([the record](docs/brand/trademark-assignment.md)).
+DraftCraft™, the DraftCraft logo and the DraftCraft app icon are trademarks of Design Engineering Ventures.
+WithShalom Studios created them, first claimed DraftCraft as its trademark, and assigned it to D.E.V.
+(then named DraftCraft Engineering Ventures) on 19 November 2026 ([the record](docs/brand/trademark-assignment.md)).
 The licences above cover the code, not the name, the logo or the icon: you may fork and redistribute the code,
 but a modified version must not be presented as DraftCraft. The full terms are in
 [docs/brand/LICENSE-brand.txt](docs/brand/LICENSE-brand.txt). The whole D.E.V. family's marks (DraftCraft™,
@@ -411,7 +411,7 @@ The marks
     assets/app-icon/src/draftcraft-icon-macos.svg).
 
 Owner
-  DraftCraft™, the DraftCraft logo and the DraftCraft app icon are trademarks of DraftCraft
+  DraftCraft™, the DraftCraft logo and the DraftCraft app icon are trademarks of Design
   Engineering Ventures (https://github.com/DraftCraft-DEV), the organization that makes DraftCraft.
   The ™ sign marks a claimed trademark; it is not a registration.
 
@@ -419,16 +419,17 @@ Origin
   WithShalom Studios created the name, the logo and the app icon, first used them and first claimed
   DraftCraft as its trademark, for its drafting application at https://github.com/withshalom/draftcraft
   (2026). On 19 November 2026 WithShalom Studios assigned its claimed trademark, with the goodwill
-  that goes with it, to DraftCraft Engineering Ventures. The record of the assignment is
+  that goes with it, to D.E.V. (then named DraftCraft Engineering
+  Ventures). The record of the assignment is
   docs/brand/trademark-assignment.md.
 
 Use in this repository
-  DraftCraft Engineering Ventures uses the marks for the application developed in this repository
+  Design Engineering Ventures uses the marks for the application developed in this repository
   (https://github.com/DraftCraft-DEV/DraftCraft, formerly https://github.com/SkryxDev/RustDraft, under
   whatever name it later carries). SkryxDev made the program, released as RustDraft (versions 1.0 and
   1.1); from version 2.0 it carries the DraftCraft name, logo and app icon. SkryxDev keeps the credit
   for RustDraft and for his work in DraftCraft, and WithShalom Studios keeps the credit for creating
-  the name, the logo and the app icon. DraftCraft Engineering Ventures decides which of its other
+  the name, the logo and the app icon. Design Engineering Ventures decides which of its other
   projects may use the marks; the code stays under its open-source licence either way.
 
 What the code licence covers
@@ -440,12 +441,12 @@ What the code licence covers
 Forks and redistribution
   You may fork, modify and redistribute the code under its licence. A modified version or a fork
   must not be presented as DraftCraft or with the DraftCraft logo or app icon, and must not suggest
-  that DraftCraft Engineering Ventures made, endorsed or supports it, unless DraftCraft Engineering
+  that Design Engineering Ventures made, endorsed or supports it, unless Design Engineering
   Ventures agrees in writing. You may say truthfully that your work is based on or compatible with
   DraftCraft.
 
 Contact
-  DraftCraft Engineering Ventures, https://github.com/DraftCraft-DEV
+  Design Engineering Ventures, https://github.com/DraftCraft-DEV
 ```
 
 </details>
