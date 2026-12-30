@@ -11,6 +11,9 @@ How to write it (see AGENTS.md):
 
 ## Unreleased
 
+### New
+- Open CorelDRAW drawings (.cdr, versions 1 to 27) and CorelDRAW exchange files (.cmx): each page is placed side by side, layers keep their names, outlines come in as polylines, exact splines, circles and ellipses in their colours, and text as multiline text. Fills, bitmaps and guidelines are not read yet, and a note says what was left out.
+
 ## 3.7.0
 
 ### Improved

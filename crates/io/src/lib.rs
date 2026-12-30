@@ -6,6 +6,7 @@
 mod dxf_raw;
 
 mod anno_ctx;
+mod cdr_read;
 pub mod dwg;
 mod dwg_r12;
 pub mod dwg_read;
@@ -163,6 +164,10 @@ pub fn read(bytes: &[u8], name: impl AsRef<Path>) -> Result<Drawing> {
     #[cfg(feature = "solids")]
     if smb_file::is_smb_name(&name.to_string_lossy()) {
         return smb_file::read(bytes);
+    }
+    // CorelDRAW drawings and exchange files (`.cdr`, `.cmx`): by the content, or the name.
+    if matches!(ext(name).as_str(), "cdr" | "cmx") || cdr_read::looks_like_cdr(bytes) {
+        return cdr_read::read(bytes);
     }
     // DSTV NC files (steel parts): a `.nc1`, or a `.nc` that starts with an `ST` block.
     if nc1::is_nc1(&name.to_string_lossy(), bytes) {
