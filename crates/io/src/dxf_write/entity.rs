@@ -286,13 +286,13 @@ fn write_basic_entity(w: &mut W, d: &Drawing, e: &Entity, owner: &str, paper: bo
                 w.f(40, *k);
             }
             for (i, c) in s.control.iter().enumerate() {
-                w.p(10, c.to3(0.0));
+                w.p(10, c.to3(s.elevation));
                 if let Some(wt) = s.weights.get(i) {
                     w.f(41, *wt);
                 }
             }
             for f in s.fit.iter().chain(s.fit.first().filter(|_| closing)) {
-                w.p(11, f.to3(0.0));
+                w.p(11, f.to3(s.elevation));
             }
         }
         EntityKind::Helix(h) => {

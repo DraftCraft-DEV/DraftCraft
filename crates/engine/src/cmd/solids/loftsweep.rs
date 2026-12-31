@@ -103,7 +103,7 @@ fn bulged(f: &Frame, vs: &[PolyVertex], closed: bool) -> Vec<Curve3> {
     out
 }
 
-/// A spline in plan as a NURBS curve, heights from `z` (one per control point) or 0.
+/// A spline as a NURBS curve, heights from `z` (one per control point) or its own.
 fn nurbs(sp: &draftcraft_geom::Spline, z: Option<&[f64]>) -> Result<Curve3> {
     let k = sp.knots.len();
     let p = sp.degree;
@@ -117,7 +117,7 @@ fn nurbs(sp: &draftcraft_geom::Spline, z: Option<&[f64]>) -> Result<Curve3> {
         .control
         .iter()
         .enumerate()
-        .map(|(i, c)| (c.to3(z.and_then(|z| z.get(i)).copied().unwrap_or(0.0)), sp.weights.get(i).copied().unwrap_or(1.0)))
+        .map(|(i, c)| (c.to3(z.and_then(|z| z.get(i)).copied().unwrap_or(sp.elevation)), sp.weights.get(i).copied().unwrap_or(1.0)))
         .collect();
     Ok(Curve3::Nurbs { degree: p, points, knots: sp.knots.clone() })
 }

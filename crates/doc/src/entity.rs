@@ -508,8 +508,8 @@ impl EntityKind {
     /// Scale every height of the object by `f` about the height `base_z`: the Z of its points,
     /// its elevation. With [`EntityKind::transform`] scaling about the base point's XY this is a
     /// uniform 3D scale about the base point, as AutoCAD 2024's SCALE makes it. Sizes `transform`
-    /// already scales (text and helix heights, an insert's Z scale) are left alone; splines,
-    /// regions and wipeouts lie in the XY plane.
+    /// already scales (text and helix heights, an insert's Z scale) are left alone; regions and
+    /// wipeouts lie in the XY plane.
     pub fn scale_heights(&mut self, base_z: f64, f: f64) {
         self.map_heights(f, base_z * (1.0 - f));
     }
@@ -543,6 +543,7 @@ impl EntityKind {
             EntityKind::Ellipse(e) => z(&mut e.center),
             EntityKind::LwPolyline(p) => scale(&mut p.elevation),
             EntityKind::Polyline3d(p) => p.points.iter_mut().for_each(z),
+            EntityKind::Spline(s) => scale(&mut s.elevation),
             EntityKind::Helix(h) => z(&mut h.center),
             EntityKind::Ray(r) | EntityKind::XLine(r) => z(&mut r.base),
             EntityKind::Text(t) => text_z(t),
@@ -593,7 +594,7 @@ impl EntityKind {
             EntityKind::Image(i) => z(&mut i.insert),
             EntityKind::Table(t) => z(&mut t.insert),
             EntityKind::Tolerance(t) => z(&mut t.insert),
-            EntityKind::Spline(_) | EntityKind::Region(_) | EntityKind::Wipeout(_) | EntityKind::Unknown(_) => {}
+            EntityKind::Region(_) | EntityKind::Wipeout(_) | EntityKind::Unknown(_) => {}
         }
     }
 

@@ -105,6 +105,7 @@ fn spline_close(sp: &Spline) -> Spline {
         Spline::from_control(c, sp.degree)
     };
     out.closed = true;
+    out.elevation = sp.elevation;
     out
 }
 
@@ -119,7 +120,8 @@ fn spline_open(sp: &Spline) -> Spline {
         }
         v
     };
-    if sp.fit.len() >= 2 { sp.refit(&trim(&sp.fit), false) } else { Spline::from_control(trim(&sp.control), sp.degree) }
+    let open = if sp.fit.len() >= 2 { sp.refit(&trim(&sp.fit), false) } else { Spline::from_control(trim(&sp.control), sp.degree) };
+    Spline { elevation: sp.elevation, ..open }
 }
 
 fn spline_to_poly(sp: &Spline, precision: usize) -> LwPolyline {
@@ -129,7 +131,7 @@ fn spline_to_poly(sp: &Spline, precision: usize) -> LwPolyline {
     if sp.closed && vs.len() > 2 {
         vs.pop();
     }
-    LwPolyline { vertices: vs, closed: sp.closed, const_width: 0.0, elevation: 0.0, plinegen: false }
+    LwPolyline { vertices: vs, closed: sp.closed, const_width: 0.0, elevation: sp.elevation, plinegen: false }
 }
 
 // ---------------- fit data ----------------

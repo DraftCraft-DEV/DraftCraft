@@ -181,7 +181,7 @@ impl Spline {
     /// The tangents count as stored, so one read from a file keeps its length, as in AutoCAD's
     /// SPLINEDIT Fit data Move.
     pub fn refit(&self, fit: &[Vec2], closed: bool) -> Spline {
-        Spline::fit_with_end_derivatives(fit, closed, self.fit_opts)
+        Spline { elevation: self.elevation, ..Spline::fit_with_end_derivatives(fit, closed, self.fit_opts) }
     }
 
     /// Which knot parametrisation produced this spline's knots from its fit points (DXF files

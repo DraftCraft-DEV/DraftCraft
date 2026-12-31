@@ -169,6 +169,7 @@ mod snaps_more;
 mod solid_command;
 mod space_is_enter;
 mod spline_degree;
+mod spline_height;
 mod spline_options;
 mod stretch;
 mod stretch_select;

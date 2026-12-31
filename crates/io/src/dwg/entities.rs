@@ -18,7 +18,7 @@ use draftcraft_geom::{PolyVertex, Vec2, Vec3};
 use super::Unread;
 use super::blocks::{Blocks, Space};
 use super::tables::Tables;
-use crate::dxf_read::{SplineParts, mesh_faces_of, mirror_text, mtext_dxf, ocs_n, spline_from, transparency_440};
+use crate::dxf_read::{SplineParts, level_of, mesh_faces_of, mirror_text, mtext_dxf, ocs_n, spline_from, transparency_440};
 
 /// Most entities of one drawing that are read.
 const MAX_ENTITIES: usize = 1 << 24;
@@ -1369,6 +1369,7 @@ fn spline_with(r: &mut ObjectReader, last: &mut Option<[f64; 3]>) -> DwgResult<S
     let degree = usize::try_from(r.bl()?).unwrap_or(3);
     let (mut knots, mut control, mut weights, mut fit) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());
     let (mut start_tangent, mut end_tangent, mut tolerance) = (None, None, 0.0);
+    let mut heights = Vec::new();
     let flat = |p: [f64; 3]| Vec2::new(p[0], p[1]);
     // A tangent the file leaves unset is stored as zero.
     let tangent = |p: [f64; 3]| (p != [0.0; 3]).then(|| flat(p));
@@ -1382,6 +1383,7 @@ fn spline_with(r: &mut ObjectReader, last: &mut Option<[f64; 3]>) -> DwgResult<S
             for _ in 0..n {
                 let p = r.bd3()?;
                 *last = Some(p);
+                heights.push(p[2]);
                 fit.push(flat(p));
             }
             // From AutoCAD 2013 on the file says how the knots are spaced, and AutoCAD's tangents
@@ -1397,6 +1399,7 @@ fn spline_with(r: &mut ObjectReader, last: &mut Option<[f64; 3]>) -> DwgResult<S
                 } else {
                     draftcraft_geom::Spline::fit_with_end_derivatives(&fit, false, opts)
                 };
+                let sp = draftcraft_geom::Spline { elevation: level_of(heights), ..sp };
                 return Ok(ready(EntityKind::Spline(sp), 0.0, UP));
             }
         }
@@ -1417,6 +1420,7 @@ fn spline_with(r: &mut ObjectReader, last: &mut Option<[f64; 3]>) -> DwgResult<S
             for _ in 0..n_control {
                 let p = r.bd3()?;
                 *last = Some(p);
+                heights.push(p[2]);
                 control.push(flat(p));
                 if weighted {
                     weights.push(r.bd()?);
@@ -1425,7 +1429,8 @@ fn spline_with(r: &mut ObjectReader, last: &mut Option<[f64; 3]>) -> DwgResult<S
         }
         other => return Err(draftcraft_dwg::records::Error::format(format!("unknown spline scenario {other}"))),
     }
-    let sp = spline_from(SplineParts { degree, knots, control, weights, fit, start_tangent, end_tangent, tolerance, closed });
+    let elevation = level_of(heights);
+    let sp = spline_from(SplineParts { degree, knots, control, weights, fit, start_tangent, end_tangent, tolerance, closed, elevation });
     Ok(ready(EntityKind::Spline(sp), 0.0, UP))
 }
 

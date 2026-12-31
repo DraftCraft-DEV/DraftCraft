@@ -26,6 +26,9 @@ pub struct Spline {
     /// edits to the fit points rebuild it the same way.
     #[serde(default)]
     pub fit_opts: FitOptions,
+    /// The height of the plane the curve lies in, parallel to XY.
+    #[serde(default)]
+    pub elevation: f64,
 }
 
 impl Spline {
@@ -34,7 +37,7 @@ impl Spline {
         let n = control.len();
         let degree = degree.clamp(1, n.saturating_sub(1).max(1));
         let knots = clamped_uniform_knots(n, degree);
-        Spline { degree, knots, control, weights: Vec::new(), fit: Vec::new(), closed: false, fit_opts: FitOptions::default() }
+        Spline { degree, knots, control, weights: Vec::new(), fit: Vec::new(), closed: false, fit_opts: FitOptions::default(), elevation: 0.0 }
     }
 
     /// Cubic interpolation through fit points (chord-length parametrisation, natural-ish ends

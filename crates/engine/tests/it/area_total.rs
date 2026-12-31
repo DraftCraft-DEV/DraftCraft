@@ -256,6 +256,7 @@ fn hostile_and_degenerate_geometry_does_not_break_the_totals() {
             fit: Vec::new(),
             closed: true,
             fit_opts: Default::default(),
+            elevation: 0.0,
         }),
     );
 
