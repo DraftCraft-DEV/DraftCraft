@@ -184,6 +184,7 @@ mod transparent;
 mod trim_closed_polyline;
 mod trim_extend_options;
 mod trim_keeps_z_and_width;
+mod trim_preview;
 mod undo_count;
 mod undo_layout_tab;
 mod viewport_clip;

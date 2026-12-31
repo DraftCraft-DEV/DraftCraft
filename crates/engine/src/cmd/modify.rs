@@ -37,7 +37,7 @@ use select_then::{DisplaceM, Op, SelectThen};
 use stretch::{StretchM, run_stretch};
 pub(crate) use transform::{NO_PROXY_FLAG, is_kept_foreign, transform_entities, without_kept_foreign, without_unchangeable, without_unerasable};
 use transform::{run_copy, run_erase, run_mirror, run_move, run_rotate, run_scale};
-pub(crate) use trim::{CUT_ONCE, Edges, ON_CUT, extend, trim};
+pub(crate) use trim::{CUT_ONCE, Edges, ON_CUT, Trimmed, extend, extend_preview, trim, trim_preview};
 
 pub fn specs() -> Vec<CommandSpec> {
     vec![

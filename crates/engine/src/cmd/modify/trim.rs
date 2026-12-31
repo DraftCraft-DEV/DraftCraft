@@ -1,3 +1,4 @@
+use draftcraft_doc::Drawing;
 use draftcraft_geom::Bounds2;
 
 use super::{
@@ -22,8 +23,13 @@ fn edge_segments(s: &Session, edges: Edges, exclude: Handle) -> Result<Vec<Segme
     let d = s.doc()?;
     let space = s.space();
     let store = d.space(&space).ok_or(EngineError::NoDocument)?;
+    Ok(segments_of(d, store.iter(), edges, exclude))
+}
+
+/// The primitives of those of `ents` that are cutting edges (excluding `exclude`).
+fn segments_of<'a>(d: &Drawing, ents: impl Iterator<Item = &'a std::sync::Arc<Entity>>, edges: Edges, exclude: Handle) -> Vec<Segment> {
     let mut out = Vec::new();
-    for e in store.iter() {
+    for e in ents {
         if e.handle == exclude || !d.is_visible(e) {
             continue;
         }
@@ -42,7 +48,7 @@ fn edge_segments(s: &Session, edges: Edges, exclude: Handle) -> Result<Vec<Segme
             out.extend(prim_to_segments(&p));
         }
     }
-    Ok(out)
+    out
 }
 
 /// `k` as an implied edge (EDGEMODE 1), for lines, arcs and open polylines.
@@ -95,18 +101,71 @@ fn prim_to_segments(p: &Prim) -> Vec<Segment> {
     }
 }
 
-/// Trim `h` at the piece containing `pick`. Returns what it became: its pieces, `h` first
-/// ([`replace_with_pieces`]).
-pub(crate) fn trim(s: &mut Session, h: Handle, pick: Vec2, edges: Edges) -> Result<Vec<Handle>> {
+/// What one trim makes of an object: the pieces it leaves and the piece it takes away.
+pub(crate) struct Trimmed {
+    pub pieces: Vec<EntityKind>,
+    pub removed: Option<EntityKind>,
+}
+
+/// The object `h`, if it can be edited.
+fn editable(s: &Session, h: Handle) -> Result<Entity> {
     if crate::cmd::curves::is_locked(s, h) {
         return Err(EngineError::Other("The object is on a locked layer.".into()));
     }
-    let e = s.doc()?.entity(h).map(|e| (**e).clone()).ok_or_else(|| EngineError::Other("no such object".into()))?;
+    s.doc()?.entity(h).map(|e| (**e).clone()).ok_or_else(|| EngineError::Other("no such object".into()))
+}
+
+/// Trim `h` at the piece containing `pick`. Returns what it became: its pieces, `h` first
+/// ([`replace_with_pieces`]).
+pub(crate) fn trim(s: &mut Session, h: Handle, pick: Vec2, edges: Edges) -> Result<Vec<Handle>> {
+    let e = editable(s, h)?;
     let cut = edge_segments(s, edges, h)?;
-    // A polyline that is one of the edges (picked, or with every object in either mode) cuts
-    // itself too.
-    let itself = edges.only.is_none_or(|o| o.contains(&h));
-    let pieces: Vec<EntityKind> = match &e.kind {
+    match trim_shape(&e.kind, &cut, pick, cuts_itself(edges, h))? {
+        Some(t) => replace_with_pieces(s, h, t.pieces),
+        None => Ok(vec![h]),
+    }
+}
+
+/// A polyline that is one of the edges (picked, or with every object in either mode) cuts
+/// itself too.
+fn cuts_itself(edges: Edges, h: Handle) -> bool {
+    edges.only.is_none_or(|o| o.contains(&h))
+}
+
+/// Most objects looked at to show what a pick would do, each time the cursor moves.
+const MAX_PREVIEW_EDGES: usize = 5_000;
+
+/// The piece [`trim`] would take from `h` at `pick`, to show it before the click. `Ok(None)`: the
+/// pick is on a cut and trims nothing. `None`: there are too many edges to work it out as the
+/// cursor moves.
+pub(crate) fn trim_preview(s: &Session, h: Handle, pick: Vec2, edges: Edges) -> Option<Result<Option<EntityKind>>> {
+    let e = match editable(s, h) {
+        Ok(e) => e,
+        Err(why) => return Some(Err(why)),
+    };
+    let (d, space) = (s.doc().ok()?, s.space());
+    let store = d.space(&space)?;
+    // Only what meets the object can cut it, unless edges run on past their ends.
+    let near = (!edges.implied && store.len() > MAX_PREVIEW_EDGES).then(|| {
+        let ix = crate::spatial::index_store(d, store);
+        let found = ix.query(&draftcraft_doc::entity_bounds(d, &e, 0), true)?;
+        Some(found.into_iter().filter_map(|i| ix.entity(i).cloned()).collect::<Vec<_>>())
+    });
+    let cut = match near {
+        Some(near) => {
+            let near = near.filter(|n| n.len() <= MAX_PREVIEW_EDGES)?;
+            segments_of(d, near.iter(), edges, h)
+        }
+        None if store.len() > MAX_PREVIEW_EDGES => return None,
+        None => segments_of(d, store.iter(), edges, h),
+    };
+    Some(trim_shape(&e.kind, &cut, pick, cuts_itself(edges, h)).map(|t| t.and_then(|t| t.removed).map(|k| inherit(&e.kind, k))))
+}
+
+/// What trimming `k` at `pick` between the cuts by `cut` (and its own, when `itself`) makes of
+/// it. `None`: the pick is on a cut, which trims nothing.
+fn trim_shape(k: &EntityKind, cut: &[Segment], pick: Vec2, itself: bool) -> Result<Option<Trimmed>> {
+    Ok(Some(match k {
         EntityKind::Line(l) => {
             let ln = Line::new(l.a.xy(), l.b.xy());
             let mut ts: Vec<f64> = cut
@@ -129,7 +188,7 @@ pub(crate) fn trim(s: &mut Session, h: Handle, pick: Vec2, edges: Edges) -> Resu
             if hi < 1.0 {
                 v.push(line(ln.at(hi), ln.b));
             }
-            v
+            Trimmed { pieces: v, removed: Some(line(ln.at(lo), ln.at(hi))) }
         }
         EntityKind::Arc(a) => {
             let ga = Arc::new(a.center.xy(), a.radius, a.start, a.end);
@@ -152,7 +211,7 @@ pub(crate) fn trim(s: &mut Session, h: Handle, pick: Vec2, edges: Edges) -> Resu
             if hi < sweep {
                 v.push(arc(&Arc::new(ga.center, ga.radius, ga.start + hi, ga.end)));
             }
-            v
+            Trimmed { pieces: v, removed: Some(arc(&Arc::new(ga.center, ga.radius, ga.start + lo, ga.start + hi))) }
         }
         EntityKind::Circle(c) => {
             let full = Segment::Arc { arc: Arc { center: c.center.xy(), radius: c.radius, start: 0.0, end: TAU - 1e-12 }, ccw: true };
@@ -165,23 +224,20 @@ pub(crate) fn trim(s: &mut Session, h: Handle, pick: Vec2, edges: Edges) -> Resu
             let ap = c.center.xy().angle_to(pick);
             // The removed arc runs between the two intersections around the pick.
             let n = angs.len();
-            let mut keep = None;
+            let (mut keep, mut removed) = (None, None);
             for i in 0..n {
                 let a0 = angs[i];
                 let a1 = angs[(i + 1) % n];
                 if angle_in_sweep(ap, a0, a1) {
                     keep = Some(arc(&Arc::new(c.center.xy(), c.radius, a1, a0)));
+                    removed = Some(arc(&Arc::new(c.center.xy(), c.radius, a0, a1)));
                 }
             }
-            keep.into_iter().collect()
+            Trimmed { pieces: keep.into_iter().collect(), removed }
         }
-        EntityKind::LwPolyline(p) => match trim_polyline(p, &cut, pick, itself)? {
-            Some(pieces) => pieces,
-            None => return Ok(vec![h]),
-        },
-        k => crate::cmd::modify2::trim_other(k, &cut, pick)?,
-    };
-    replace_with_pieces(s, h, pieces)
+        EntityKind::LwPolyline(p) => return trim_polyline(p, cut, pick, itself),
+        k => crate::cmd::modify2::trim_other(k, cut, pick)?,
+    }))
 }
 
 /// Put `pieces` in place of object `h` as AutoCAD 2024's BREAK and TRIM leave them: the first
@@ -388,7 +444,7 @@ fn self_cuts(segs: &[Segment], closed: bool, k: usize) -> Result<Vec<f64>> {
 /// Trim a polyline at the piece containing `pick`, between the cuts by `cut` and, when it is one
 /// of the cutting edges (`itself`), by its own ([`self_cuts`]). `None`: the pick is on a cut
 /// ([`ON_CUT`]), which trims nothing.
-fn trim_polyline(p: &draftcraft_doc::LwPolyline, cut: &[Segment], pick: Vec2, itself: bool) -> Result<Option<Vec<EntityKind>>> {
+fn trim_polyline(p: &draftcraft_doc::LwPolyline, cut: &[Segment], pick: Vec2, itself: bool) -> Result<Option<Trimmed>> {
     let pl = Polyline { vertices: p.vertices.clone(), closed: p.closed };
     let segs = pl.segments();
     let total: f64 = segs.iter().map(Segment::len).sum();
@@ -435,7 +491,7 @@ fn trim_polyline(p: &draftcraft_doc::LwPolyline, cut: &[Segment], pick: Vec2, it
     let hi = ts.iter().copied().filter(|t| *t > tp).fold(f64::INFINITY, f64::min);
     let mk = |vs: Vec<PolyVertex>| lwpoly(vs, false);
     let mut out = Vec::new();
-    if p.closed {
+    let removed = if p.closed {
         // Keep the complementary run from hi around to lo.
         // The pick lies before the first cut or after the last: the piece wraps past the start
         // vertex, so the run to keep is the stretch between the first and the last cut.
@@ -446,6 +502,9 @@ fn trim_polyline(p: &draftcraft_doc::LwPolyline, cut: &[Segment], pick: Vec2, it
         let doubled: Vec<Segment> = segs.iter().chain(segs.iter()).copied().collect();
         let (a, b) = if hi > total { (hi - total, lo) } else { (hi, lo + total) };
         out.push(mk(sub_polyline(&doubled, a, b)));
+        // The rest of the way round, from the kept run's end to its start.
+        let (from, to) = if b >= total { (b - total, a) } else { (b, a + total) };
+        mk(sub_polyline(&doubled, from, to))
     } else {
         // A piece whose ends meet (the polyline touched itself there) is closed, without its
         // repeated vertex, as AutoCAD leaves it.
@@ -464,8 +523,10 @@ fn trim_polyline(p: &draftcraft_doc::LwPolyline, cut: &[Segment], pick: Vec2, it
         if hi.is_finite() {
             out.push(piece(sub_polyline(&segs, hi, total)));
         }
-    }
-    Ok(Some(out.into_iter().filter(|k| matches!(k, EntityKind::LwPolyline(l) if l.vertices.len() >= 2)).collect()))
+        mk(sub_polyline(&segs, lo.max(0.0), hi.min(total)))
+    };
+    let real = |k: &EntityKind| matches!(k, EntityKind::LwPolyline(l) if l.vertices.len() >= 2);
+    Ok(Some(Trimmed { pieces: out.into_iter().filter(real).collect(), removed: Some(removed).filter(real) }))
 }
 
 pub(super) fn param_on(s: &Segment, p: Vec2) -> f64 {
@@ -503,12 +564,26 @@ fn extend_arc_segment(ga: &Arc, end: Vec2, sweep: f64, cut: &[Segment]) -> Optio
 
 /// Extend the end of `h` nearest `pick` to the nearest boundary edge.
 pub(crate) fn extend(s: &mut Session, h: Handle, pick: Vec2, edges: Edges) -> Result<()> {
-    if crate::cmd::curves::is_locked(s, h) {
-        return Err(EngineError::Other("The object is on a locked layer.".into()));
-    }
-    let e = s.doc()?.entity(h).map(|e| (**e).clone()).ok_or_else(|| EngineError::Other("no such object".into()))?;
+    let e = editable(s, h)?;
     let cut = edge_segments(s, edges, h)?;
-    let new_kind = match &e.kind {
+    let new_kind = extend_shape(&e.kind, &cut, pick)?;
+    s.doc_mut()?.modify_entity(h, |e| e.kind = new_kind)?;
+    Ok(())
+}
+
+/// What [`extend`] would make of `h` at `pick`, to show it before the click. `None`: there are
+/// too many edges to work it out as the cursor moves.
+pub(crate) fn extend_preview(s: &Session, h: Handle, pick: Vec2, edges: Edges) -> Option<Result<EntityKind>> {
+    let store = s.doc().ok()?.space(&s.space())?;
+    if store.len() > MAX_PREVIEW_EDGES {
+        return None;
+    }
+    Some(editable(s, h).and_then(|e| extend_shape(&e.kind, &edge_segments(s, edges, h)?, pick)))
+}
+
+/// `k` with its end nearest `pick` run on to the nearest of the boundary edges `cut`.
+fn extend_shape(k: &EntityKind, cut: &[Segment], pick: Vec2) -> Result<EntityKind> {
+    Ok(match k {
         EntityKind::Line(l) => {
             let (a, b) = (l.a.xy(), l.b.xy());
             let from_b = pick.dist(b) < pick.dist(a);
@@ -550,7 +625,7 @@ pub(crate) fn extend(s: &mut Session, h: Handle, pick: Vec2, edges: Edges) -> Re
             let none = || EngineError::Other("Object does not intersect an edge.".into());
             if let Some((ga, _)) = draftcraft_geom::bulge_to_arc(prev, end, bulge) {
                 // An arc end segment runs on round its circle, as an arc does.
-                let (np, b) = extend_arc_segment(&ga, end, 4.0 * bulge.atan(), &cut).ok_or_else(none)?;
+                let (np, b) = extend_arc_segment(&ga, end, 4.0 * bulge.atan(), cut).ok_or_else(none)?;
                 if let Some(v) = vs.get_mut(i_end) {
                     v.p = np;
                 }
@@ -573,8 +648,6 @@ pub(crate) fn extend(s: &mut Session, h: Handle, pick: Vec2, edges: Edges) -> Re
             // Width, elevation and linetype generation stay as they were.
             EntityKind::LwPolyline(draftcraft_doc::LwPolyline { vertices: vs, ..p.clone() })
         }
-        k => crate::cmd::modify2::extend_other(k, &cut, pick)?,
-    };
-    s.doc_mut()?.modify_entity(h, |e| e.kind = new_kind)?;
-    Ok(())
+        k => crate::cmd::modify2::extend_other(k, cut, pick)?,
+    })
 }

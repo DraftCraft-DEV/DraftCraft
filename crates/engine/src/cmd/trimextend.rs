@@ -9,9 +9,9 @@ use draftcraft_geom::{Bounds2, Line, Vec2, line_line};
 use serde_json::{Value, json};
 
 use super::helpers::{line, lwpoly, rect_vertices};
-use super::modify::{CUT_ONCE, Edges, extend, trim};
+use super::modify::{CUT_ONCE, Edges, extend, extend_preview, trim, trim_preview};
 use super::{bad, point_param, points_param};
-use crate::{Accept, EngineError, Input, Interactive, Prompt, Result, Session, Step};
+use crate::{Accept, EngineError, Input, Interactive, PickPreview, Prompt, Result, Session, Step};
 
 /// Most fence points the JSON form takes.
 const MAX_FENCE: usize = 10_000;
@@ -521,6 +521,23 @@ impl Interactive for TrimM {
                 _ => Ok(Step::Continue),
             },
         }
+    }
+    fn pick_preview(&self, s: &Session, h: Handle, c: Vec2) -> Option<PickPreview> {
+        if self.stage != Stage::Pick {
+            return None;
+        }
+        let quick = quick_mode(s);
+        let edges = self.edges(quick, edge_mode(s));
+        if self.extend {
+            return Some(PickPreview { becomes: extend_preview(s, h, c, edges)?.ok(), removed: None });
+        }
+        let removed = match trim_preview(s, h, c, edges)? {
+            Ok(removed) => removed,
+            // As in `apply`: a Quick-mode trim erases an object that meets no edge.
+            Err(e) if quick && misses_edges(&e) => s.doc().ok()?.entity(h).map(|e| e.kind.clone()),
+            Err(_) => None,
+        };
+        Some(PickPreview { removed, becomes: None })
     }
     fn preview(&self, _s: &Session, c: Vec2) -> Vec<EntityKind> {
         match &self.stage {

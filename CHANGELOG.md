@@ -14,6 +14,9 @@ How to write it (see AGENTS.md):
 ### New
 - Open CorelDRAW drawings (.cdr, versions 1 to 27) and CorelDRAW exchange files (.cmx): each page is placed side by side, layers keep their names, outlines come in as polylines, exact splines, circles and ellipses in their colours, and text as multiline text. Fills, bitmaps and guidelines are not read yet, and a note says what was left out.
 
+### Improved
+- TRIM shows what a click would do before you click: the piece it would take away fades, and the rest of the object stays as it is. EXTEND shows the object as it would become.
+
 ### Fixed
 - A new layer's name is selected when it opens for typing, so what you type replaces it: `DIM` no longer becomes `Layer1DIM`.
 
