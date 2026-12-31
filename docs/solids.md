@@ -44,7 +44,7 @@ Bodies are kept near their own origin. A solid is made around its base point and
 | BOX, WEDGE, CYLINDER, CONE, SPHERE, TORUS | JSON and interactive prompts. |
 | EXTRUDE, REVOLVE | Profiles can be circles, closed polylines (with bulges) or regions. The profiles are erased unless `keepProfiles` is set. EXTRUDE takes a taper angle. |
 | UNION, SUBTRACT, INTERSECT | These are the existing region commands. When solids are selected, they use the kernel. |
-| SWEEP | Carries closed profiles (circles, closed polylines with bulges, regions; holes swept and cut) along a path: a line, an arc, a circle, a polyline, a 3D polyline, a clamped spline or a helix. Alignment (default on) turns the profile square to the path's start; the base point defaults to the profile's centre. The path runs from the end nearer the profile. Scale and Twist say "not available yet". |
+| SWEEP | Carries closed profiles (circles, ellipses, closed polylines with bulges, closed splines, regions; holes swept and cut) along a path: a line, an arc, a circle, a polyline, a 3D polyline, a clamped spline or a helix. Alignment (default on) turns the profile square to the path's start; the base point defaults to the profile's centre. The path runs from the end nearer the profile. Scale and Twist say "not available yet". |
 | LOFT | Through two or more closed cross sections in the order picked, smooth (degree up to 3) or Ruled (Settings), or one section to a point (POint). Sections with holes are refused. Guides and Path say "not available yet". |
 | PRESSPULL | Click a solid's face and give a distance: the face moves along its normal (`ops::offset_faces`). Click inside a closed object (the smallest one around the click, in any plane): it is extruded along its normal; drawn on a solid's face, pulling out adds to that solid and pushing in cuts it, elsewhere it makes a new solid. It repeats until Enter, as AutoCAD's does. |
 | SLICE | Cuts by a plane given as origin and normal, two points, or XY/YZ/ZX. Keeps both sides or the side with a given point. A point typed as `x,y,z` (or `@dx,dy,dz`) keeps its Z: the XY plane goes at that height, and the side point can be above or below it; a picked point is in the XY plane. A side point on the plane is refused. |
@@ -466,7 +466,7 @@ Sizes are relative: S, M, L, XL.
 | Command | Kernel call |
 |---|---|
 | BOX, CYLINDER, SPHERE, TORUS | `box_solid`, `cylinder`, `sphere`, `torus` |
-| EXTRUDE, PRESSPULL | `extrude`, `extrude_tapered` (from closed polylines, circles, regions) |
+| EXTRUDE, PRESSPULL | `extrude`, `extrude_tapered` (from closed polylines and splines, circles, ellipses, regions) |
 | REVOLVE | `revolve` |
 | UNION, SUBTRACT, INTERSECT | `boolean` (extending the region commands that exist) |
 | SLICE | `split_by_plane` |

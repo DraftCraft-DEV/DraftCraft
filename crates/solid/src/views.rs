@@ -383,6 +383,8 @@ fn cut(s: Seg, run: &[Vec2]) -> Option<Seg> {
             let e = e.min(span);
             (e > s).then_some(Seg::Arc { center, radius, start: start + sign * s, sweep: sign * (e - s) })
         }
+        // Views are drawn with lines and arcs.
+        Seg::Curve(_) => None,
     }
 }
 

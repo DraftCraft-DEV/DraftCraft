@@ -1,6 +1,6 @@
 //! SWEEP and LOFT: solids from closed profiles carried along a path, and from cross sections.
 //!
-//! Profiles and cross sections are closed polylines, circles and regions, in any plane. A path is
+//! Profiles and cross sections are closed polylines and splines, circles, ellipses and regions, in any plane. A path is
 //! a line, an arc, a circle, a polyline, a 3D polyline, a spline or a helix. As in AutoCAD with
 //! DELOBJ at its default, the objects that made the solid are erased.
 
@@ -11,7 +11,7 @@ use serde_json::{Value, json};
 
 use super::super::machines::{SelOutcome, SelectPhase};
 use super::super::{CommandSpec, bad, bool_or, targets};
-use super::sweep::{MAX_VERTICES, loop_segs, region_profiles};
+use super::sweep::{MAX_VERTICES, ellipse_loop, loop_segs, region_profiles, spline_loop};
 use super::{other, point3, solid_kind, translation};
 use crate::{Accept, Input, Interactive, Prompt, Result, Session, Step};
 
@@ -19,7 +19,7 @@ pub fn specs() -> Vec<CommandSpec> {
     vec![
         CommandSpec::new("sweep", "Sweep", run_sweep)
             .menu(&["Draw", "Modeling", "Sweep"])
-            .params("{handles, path (handle), alignment?: bool (default true: the profile square to the path), basePoint?: [x, y, z], keepProfiles?: bool} → {handles} (closed polylines, circles and regions swept along a line, arc, circle, polyline, 3D polyline, spline or helix)")
+            .params("{handles, path (handle), alignment?: bool (default true: the profile square to the path), basePoint?: [x, y, z], keepProfiles?: bool} → {handles} (closed polylines and splines, circles, ellipses and regions swept along a line, arc, circle, polyline, 3D polyline, spline or helix)")
             .interactive(|_| Ok(Box::new(SweepM::new()))),
         CommandSpec::new("loft", "Loft", run_loft)
             .menu(&["Draw", "Modeling", "Loft"])
@@ -67,6 +67,17 @@ pub(super) fn planar(kind: &EntityKind, c: &Common) -> Option<Result<(Vec<Profil
             let o = r.bounds().min;
             let o = if o.is_finite() { o } else { Vec2::ZERO };
             Some(region_profiles(&r.loops, o).map(|ps| (ps, Frame { origin: o.to3(0.0), x: Vec3::X, y: Vec3::Y })))
+        }
+        // A spline lies in a plane parallel to XY.
+        EntityKind::Spline(sp) => {
+            let (outer, o) = spline_loop(sp)?;
+            Some(outer.map(|outer| (vec![Profile { outer, holes: Vec::new() }], Frame { origin: o.to3(sp.elevation), x: Vec3::X, y: Vec3::Y })))
+        }
+        EntityKind::Ellipse(el) => {
+            let x = el.major.normalized();
+            let y = n.cross(x);
+            let outer = ellipse_loop(el, Vec2::new(el.major.len(), 0.0))?;
+            Some(outer.map(|outer| (vec![Profile { outer, holes: Vec::new() }], Frame { origin: el.center, x, y })))
         }
         _ => None,
     }
@@ -218,7 +229,7 @@ fn sweep_all(s: &mut Session, profiles: &[Handle], path: Handle, how: SweepHow, 
         return Err(other("The path has no length."));
     }
     if work.is_empty() {
-        return Err(other("Select closed polylines, circles or regions to sweep."));
+        return Err(other("Select closed polylines or splines, circles, ellipses or regions to sweep."));
     }
     let mut made = Vec::new();
     for (h, (profiles, frame)) in work {
@@ -263,10 +274,7 @@ fn sweep_all(s: &mut Session, profiles: &[Handle], path: Handle, how: SweepHow, 
 
 /// A profile segment moved by `-by`.
 fn shift(s: Seg, by: Vec2) -> Seg {
-    match s {
-        Seg::Line { a, b } => Seg::Line { a: a - by, b: b - by },
-        Seg::Arc { center, radius, start, sweep } => Seg::Arc { center: center - by, radius, start, sweep },
-    }
+    s.moved(-by)
 }
 
 fn handle_of(v: Option<&Value>) -> Option<Handle> {
@@ -402,7 +410,7 @@ fn loft_all(s: &mut Session, hs: &[Handle], ruled: bool, point: Option<Vec3>, ke
             used.push(*h);
         }
     }
-    let like = *used.first().ok_or_else(|| other("Select closed polylines, circles or regions as cross sections."))?;
+    let like = *used.first().ok_or_else(|| other("Select closed polylines or splines, circles, ellipses or regions as cross sections."))?;
     // Built around the first section's first point, then placed back.
     let origin = sections.first().and_then(|s| s.first()).map(Curve3::start).unwrap_or(Vec3::ZERO);
     let local: Vec<Section> = sections.iter().map(|s| s.iter().map(|c| c.moved(-origin)).collect()).collect();

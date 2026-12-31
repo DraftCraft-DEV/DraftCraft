@@ -21,6 +21,7 @@ How to write it (see AGENTS.md):
 ### Fixed
 - A new layer's name is selected when it opens for typing, so what you type replaces it: `DIM` no longer becomes `Layer1DIM`.
 - Splines and conics move along Z, with the 3D gizmo and with 3DMOVE, instead of going back to where they were. They keep their height when edited, and DWG and DXF files keep it.
+- EXTRUDE, REVOLVE, SWEEP, LOFT and PRESSPULL take closed splines and whole ellipses, with true curved faces.
 
 ## 3.7.0
 
