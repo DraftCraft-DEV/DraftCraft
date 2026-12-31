@@ -349,6 +349,7 @@ pub(super) fn elevation_of(kind: &EntityKind) -> Option<Option<f64>> {
         EntityKind::Arc(a) => Some(Some(a.center.z)),
         EntityKind::Ellipse(e) => Some(Some(e.center.z)),
         EntityKind::LwPolyline(p) => Some(Some(p.elevation)),
+        EntityKind::Spline(s) => Some(Some(s.elevation)),
         EntityKind::Hatch(h) => Some(Some(h.elevation)),
         EntityKind::MText(t) => Some(Some(t.insert.z)),
         EntityKind::Insert(i) => Some(Some(i.insert.z)),
@@ -377,6 +378,7 @@ fn set_elevation(kind: &mut EntityKind, z: f64) {
         EntityKind::Arc(a) => set(&mut a.center),
         EntityKind::Ellipse(e) => set(&mut e.center),
         EntityKind::LwPolyline(p) => p.elevation = z,
+        EntityKind::Spline(s) => s.elevation = z,
         EntityKind::Hatch(h) => {
             h.elevation = z;
             crate::cmd::hatch::detach(h);

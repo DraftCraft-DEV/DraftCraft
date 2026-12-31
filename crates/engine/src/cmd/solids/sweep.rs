@@ -1,9 +1,9 @@
-//! Solids from 2D profiles: EXTRUDE and REVOLVE. Closed polylines, circles and regions in the
-//! XY plane (at their elevation) are the profiles; the profiles are erased, as AutoCAD does with
+//! Solids from 2D profiles: EXTRUDE and REVOLVE. Closed polylines and splines, circles, ellipses
+//! and regions in the XY plane (at their elevation) are the profiles; the profiles are erased, as AutoCAD does with
 //! DELOBJ at its default.
 
 use draftcraft_doc::{EntityKind, Handle, HatchLoop};
-use draftcraft_geom::{PolyVertex, Polyline, TAU, Vec2, Vec3, bulge_to_arc, point_in_polygon};
+use draftcraft_geom::{Ellipse, PolyVertex, Polyline, Spline, TAU, Vec2, Vec3, bulge_to_arc, point_in_polygon};
 use draftcraft_solid::{self as solid, Frame, Profile, Seg};
 use serde_json::{Value, json};
 
@@ -17,7 +17,7 @@ pub fn specs() -> Vec<CommandSpec> {
         CommandSpec::new("extrude", "Extrude", run_extrude)
             .menu(&["Draw", "Modeling", "Extrude"])
             .alias(&["ext"])
-            .params("{handles?, height, taper? (degrees, leaning in), keepProfiles?: bool} → {handles} (closed polylines, circles and regions)")
+            .params("{handles?, height, taper? (degrees, leaning in), keepProfiles?: bool} → {handles} (closed polylines and splines, circles, ellipses and regions)")
             .interactive(|_| Ok(Box::new(SweepM::new(Mode::Extrude)))),
         CommandSpec::new("revolve", "Revolve", run_revolve)
             .menu(&["Draw", "Modeling", "Revolve"])
@@ -58,6 +58,42 @@ pub(super) fn loop_segs(vs: &[PolyVertex], o: Vec2) -> Result<Vec<Seg>> {
         return Err(other("A profile needs an area."));
     }
     Ok(out)
+}
+
+/// How closely a profile follows a curve the kernel has no piece for (a spline of a high degree
+/// or with weights), as a part of the curve's size.
+const FOLLOW: f64 = 1e-7;
+
+/// A spline's boundary relative to a point near it, and that point. `None` for an open spline.
+pub(super) fn spline_loop(sp: &Spline) -> Option<(Result<Vec<Seg>>, Vec2)> {
+    let ends_meet = || {
+        let (lo, hi) = sp.domain();
+        let (a, b) = (sp.eval(lo), sp.eval(hi));
+        a.dist(b) <= 1e-9 * (1.0 + a.len().max(b.len()))
+    };
+    if !sp.is_valid() || !(sp.closed || ends_meet()) {
+        return None;
+    }
+    let o = sp.control.first().copied().filter(|o| o.is_finite()).unwrap_or(Vec2::ZERO);
+    let size = sp.control.iter().map(|c| c.dist(o)).fold(0.0, f64::max);
+    // The kernel would take the lobes of a curve that crosses itself for one area.
+    if draftcraft_geom::crosses_itself(&sp.tessellate_spans(size * 1e-5)) != Some(false) {
+        return Some((Err(other("This spline crosses itself: it doesn't bound an area.")), o));
+    }
+    let pieces = sp.closed_pieces(size * FOLLOW).filter(|p| p.len() <= MAX_VERTICES);
+    let segs = pieces.map(|p| p.into_iter().map(|c| Seg::Curve(c.moved(-o))).collect());
+    Some((segs.ok_or_else(|| other("This spline doesn't bound an area that can be modelled.")), o))
+}
+
+/// A whole ellipse's boundary about its centre, its major axis along `major` in the profile's
+/// plane. `None` for an elliptical arc.
+pub(super) fn ellipse_loop(el: &draftcraft_doc::Ellipse, major: Vec2) -> Option<Result<Vec<Seg>>> {
+    let e = Ellipse { center: Vec2::ZERO, major, ratio: el.ratio, start: el.start, end: el.end };
+    if !e.is_full() {
+        return None;
+    }
+    let pieces = Spline::from_ellipse(&e).and_then(|s| s.closed_pieces(major.len() * FOLLOW));
+    Some(pieces.map(|p| p.into_iter().map(Seg::Curve).collect()).ok_or_else(|| other("This ellipse doesn't bound an area.")))
 }
 
 /// A profile object: its regions (relative to `origin`), and its plane's height.
@@ -120,6 +156,14 @@ fn source(kind: &EntityKind, normal: Vec3) -> Option<Result<Source>> {
             let o = if o.is_finite() { o } else { Vec2::ZERO };
             Some(region_profiles(&r.loops, o).map(|profiles| Source { profiles, origin: o.to3(0.0) }))
         }
+        EntityKind::Spline(sp) => {
+            let (outer, o) = spline_loop(sp)?;
+            Some(outer.map(|outer| Source { profiles: vec![Profile { outer, holes: Vec::new() }], origin: o.to3(sp.elevation) }))
+        }
+        EntityKind::Ellipse(el) if el.major.z.abs() < 1e-12 => {
+            let outer = ellipse_loop(el, el.major.xy())?;
+            Some(outer.map(|outer| Source { profiles: vec![Profile { outer, holes: Vec::new() }], origin: el.center }))
+        }
         _ => None,
     }
 }
@@ -154,7 +198,7 @@ fn make_all(s: &mut Session, hs: &[Handle], how: Make, keep: bool) -> Result<Val
         }
     }
     if work.is_empty() {
-        return Err(other("Select closed polylines, circles or regions."));
+        return Err(other("Select closed polylines or splines, circles, ellipses or regions."));
     }
     let mut made = Vec::new();
     for (h, src) in work {

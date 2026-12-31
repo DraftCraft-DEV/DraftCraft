@@ -187,6 +187,12 @@ pub struct CanvasState {
     pub build_ms: f64,
     pub draw_ms: f64,
     hover_at: Option<Pos2>,
+    /// What `hover` was found for (see [`hover_key`]): a click that changes the drawing (TRIM), or
+    /// a command that starts or ends, changes what is shown under a cursor at rest.
+    hover_key: u64,
+    /// What clicking `hover` would do to it, where the running command shows that before the
+    /// click (TRIM, EXTEND): the part it would take away, and what it would become.
+    pick_preview: Option<(Option<draftcraft_doc::Entity>, Option<draftcraft_doc::Entity>)>,
     /// The objects the open selection window would select where the cursor is, highlighted like
     /// the object under the cursor ([`draftcraft_engine::Session::window_preview`]), and what they
     /// were worked out for (see [`update_window_preview`]).
@@ -431,7 +437,9 @@ fn paint_content_highlights(frame: &mut CanvasPaint<'_>, bg: Rgb, sel: &[Handle]
     let scale = frame.xf.scale;
     // Highlighted as the cursor previews them: the object under it, or what the open selection
     // window would select; the selected ones keep their own highlight.
-    let previewed = previewed_objects(app.canvas.hover, &app.canvas.window_preview, sel);
+    // Where the command shows what the click would do (TRIM), the object isn't highlighted whole.
+    let hover = app.canvas.hover.filter(|_| app.canvas.pick_preview.is_none());
+    let previewed = previewed_objects(hover, &app.canvas.window_preview, sel);
     // The active viewport's contents, drawn apart from the layout's list, under its own objects.
     // `masked`: its outline is in the stencil buffer this frame.
     let mut masked = false;
@@ -539,6 +547,29 @@ fn paint_content_highlights(frame: &mut CanvasPaint<'_>, bg: Rgb, sel: &[Handle]
                 draw_highlight(painter, &xf, list, &prim_index.prims(*list_gen, list, sel), t.selection, look);
             }
         }
+    }
+}
+
+/// How much of the background covers the piece a click would trim away: enough to fade it, and
+/// little enough to still see it.
+const FADE: f32 = 0.75;
+
+/// What a click on the object under the cursor would do to it: the piece TRIM would take away
+/// fades into the background, and what EXTEND would make of it is drawn over it.
+fn paint_pick_preview(app: &CadApp, painter: &egui::Painter, xf: &Xf, bg: Rgb) {
+    let Some((removed, becomes)) = &app.canvas.pick_preview else { return };
+    let Ok(st) = app.session.state() else { return };
+    let lwdisplay = app.session.settings.lwdisplay;
+    if let Some(e) = removed {
+        let list = rebuilt_preview(&st.doc, std::iter::once(e), xf.scale);
+        // Wide enough to cover the line as it is drawn.
+        let lw = if lwdisplay { list.prims.iter().fold(0.0, |w: f32, p| w.max(p.lw * 3.78)).min(12.0) } else { 0.0 };
+        let look = Look { width: lw + 2.5, dashed: false };
+        let fade = Color32::from_rgb(bg.0, bg.1, bg.2).gamma_multiply(FADE);
+        draw_highlight(painter, xf, &list, &(0..list.prims.len()).collect::<Vec<_>>(), fade, look);
+    }
+    if let Some(e) = becomes {
+        draw_list(painter, xf, &rebuilt_preview(&st.doc, std::iter::once(e), xf.scale), bg, lwdisplay);
     }
 }
 
@@ -778,22 +809,38 @@ fn update_window_preview(app: &mut CadApp, inside: bool, raw_world: Option<Vec2>
     }
 }
 
+/// The drawing as it is now and what the command line asks for: what the object under the cursor
+/// and its preview depend on besides where the cursor is.
+fn hover_key(app: &CadApp) -> u64 {
+    use std::hash::{Hash, Hasher};
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    if let Ok(st) = app.session.state() {
+        (st.uid, st.revision).hash(&mut h);
+    }
+    app.session.prompt_text().hash(&mut h);
+    h.finish()
+}
+
 fn update_hover(app: &mut CadApp, ui: &egui::Ui, inside: bool, hover_pos: Option<Pos2>, raw_world: Option<Vec2>, scale: f64) {
     // The cursor picks objects (pick box, rollover highlight): "Select objects" and single-object
     // prompts, or no command with PICKFIRST on; SELECTIONPREVIEW says in which of those it shows.
     let selecting = app.session.previews_selection();
     if inside && selecting && app.session.pending_window.is_none() {
-        if hover_pos != app.canvas.hover_at
+        let key = hover_key(app);
+        if (hover_pos != app.canvas.hover_at || key != app.canvas.hover_key)
             && let (Some(w), Ok(st)) = (raw_world, app.session.state())
         {
             let filter = app.session.settings.previewfilter;
             app.canvas.hover = draftcraft_engine::select::pick(&st.doc, &st.edit_space(), w, app.session.settings.pickbox.max(1.0) * 1.5 / scale)
                 .filter(|h| st.doc.entity(*h).is_none_or(|e| !draftcraft_engine::select::preview_filtered(&st.doc, e, filter)));
             app.canvas.hover_at = hover_pos;
+            app.canvas.hover_key = key;
+            app.canvas.pick_preview = app.canvas.hover.and_then(|h| app.session.pick_preview(h, w));
         }
     } else {
         app.canvas.hover = None;
         app.canvas.hover_at = None;
+        app.canvas.pick_preview = None;
     }
     update_window_preview(app, inside, raw_world);
     // The open selection cycling list highlights the object of the row under the pointer.
@@ -805,6 +852,10 @@ fn update_hover(app: &mut CadApp, ui: &egui::Ui, inside: bool, hover_pos: Option
         app.canvas.hover_at = None;
     }
     shift_space_cycle(app, ui, hover_pos.filter(|_| inside), raw_world);
+    // Cycling highlights whole objects to choose from.
+    if app.canvas.cycle.is_some() || app.canvas.hover_cycle.is_some() {
+        app.canvas.pick_preview = None;
+    }
     if inside && hover_pos != app.canvas.cycle_badge_at {
         app.canvas.cycle_badge = raw_world.is_some_and(|w| app.session.cycling_badge(w));
         app.canvas.cycle_badge_at = hover_pos;
@@ -1243,6 +1294,16 @@ fn paint_canvas(frame: CanvasPaint<'_>) {
         preview_look,
         selection_look,
     );
+    if inside {
+        let clip = active_vp.as_ref().map_or(rect, |vp| {
+            Rect::from_two_pos(
+                xf_paper.to_screen(Vec2::new(vp.center.x - vp.width / 2.0, vp.center.y + vp.height / 2.0)),
+                xf_paper.to_screen(Vec2::new(vp.center.x + vp.width / 2.0, vp.center.y - vp.height / 2.0)),
+            )
+            .intersect(rect)
+        });
+        paint_pick_preview(app, &painter.with_clip_rect(clip), &xf, bg);
+    }
     app.canvas.draw_ms = crate::now_ms() - t0;
     compare::paint(app, ui.ctx(), painter, &xf_paper, rect);
     blockedit::paint(app, ui.ctx(), painter, &xf_paper, rect);

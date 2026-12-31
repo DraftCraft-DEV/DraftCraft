@@ -767,6 +767,8 @@ fn layer_identity(
                 .accessible_name(crate::tl!("Name"));
             if !r.has_focus() && !r.lost_focus() {
                 r.request_focus();
+                // As it opens the whole name is selected, so typing replaces it.
+                select_all(ui.ctx(), r.id, &buf);
             }
             if r.lost_focus() {
                 let cancel = ui.input(|i| i.key_pressed(egui::Key::Escape));
@@ -810,6 +812,15 @@ fn layer_identity(
         }
     }
     name
+}
+
+/// Select all of `text` in the text field `id`, from the next frame on.
+fn select_all(ctx: &egui::Context, id: egui::Id, text: &str) {
+    if let Some(mut state) = egui::TextEdit::load_state(ctx, id) {
+        let end = egui::text::CCursor::new(text.chars().count());
+        state.cursor.set_char_range(Some(egui::text::CCursorRange::two(egui::text::CCursor::new(0), end)));
+        state.store(ctx, id);
+    }
 }
 
 fn used_layers(d: &draftcraft_doc::Drawing) -> std::collections::HashSet<String> {

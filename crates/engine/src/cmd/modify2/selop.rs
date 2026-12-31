@@ -57,6 +57,7 @@ pub(crate) fn flatten_kind(k: &mut EntityKind) {
         }
         EntityKind::Helix(h) => *k = EntityKind::Spline(h.spline()),
         EntityKind::LwPolyline(p) => p.elevation = 0.0,
+        EntityKind::Spline(s) => s.elevation = 0.0,
         EntityKind::Polyline3d(p) => {
             *k = lwpoly(p.points.iter().map(|q| PolyVertex::new(q.xy())).collect(), p.closed);
         }
@@ -116,7 +117,7 @@ pub(crate) fn flatten_kind(k: &mut EntityKind) {
             z(&mut t.insert);
             t.dir.z = 0.0;
         }
-        EntityKind::Spline(_) | EntityKind::Viewport(_) | EntityKind::Wipeout(_) | EntityKind::Unknown(_) => {}
+        EntityKind::Viewport(_) | EntityKind::Wipeout(_) | EntityKind::Unknown(_) => {}
     }
 }
 

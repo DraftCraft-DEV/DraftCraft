@@ -2,7 +2,7 @@
 //!
 //! - **A face of a solid**: the face moves along its normal (positive: out of the solid), the
 //!   faces around it stretched or trimmed to meet it.
-//! - **A closed object** (a closed polyline, a circle or a region, in any plane): extruded along
+//! - **A closed object** (a closed polyline or spline, a circle, an ellipse or a region, in any plane): extruded along
 //!   its plane's normal. Drawn on a face of a solid, pulling it out of the solid adds to that
 //!   solid, and pushing it in cuts a hole or a pocket; elsewhere it is a new solid. The closed
 //!   object is erased, as EXTRUDE does.
@@ -23,7 +23,7 @@ pub fn specs() -> Vec<CommandSpec> {
     vec![
         CommandSpec::new("presspull", "Presspull", run_presspull)
             .menu(&["Draw", "Modeling", "Presspull"])
-            .params("{handle (a solid or a closed polyline, circle or region), facePoint?: [x, y, z] (a point on the solid's face to move), height (positive: out of the solid, or along the object's normal), keepProfiles?: bool} → {handle}")
+            .params("{handle (a solid or a closed polyline, spline, circle, ellipse or region), facePoint?: [x, y, z] (a point on the solid's face to move), height (positive: out of the solid, or along the object's normal), keepProfiles?: bool} → {handle}")
             .interactive(|_| Ok(Box::new(PressPullM::default()))),
     ]
 }
@@ -59,6 +59,8 @@ fn inside_point(p: &Profile) -> Vec2 {
     // boundary), or to its right.
     let (a, b) = match p.outer.first() {
         Some(Seg::Line { a, b }) => (*a, *b),
+        // Beside the middle of a curve, not of its chord.
+        Some(s @ Seg::Curve(_)) => (s.at(0.5 - 1e-3), s.at(0.5 + 1e-3)),
         Some(s) => (s.start(), s.end()),
         None => return c,
     };
@@ -82,6 +84,7 @@ fn outline(segs: &[Seg]) -> Vec<Vec2> {
                     v.push(center + Vec2::new(t.cos(), t.sin()) * radius);
                 }
             }
+            Seg::Curve(c) => v.extend((0..16).map(|i| c.at(f64::from(i) / 16.0))),
         }
     }
     v
@@ -99,7 +102,7 @@ fn pull_area(s: &mut Session, h: Handle, height: f64, keep: bool) -> Result<Valu
     let (profiles, frame) = {
         let d = s.doc()?;
         let e = d.entity(h).ok_or_else(|| other("The object is not in the drawing."))?;
-        planar(&e.kind, &e.common).ok_or_else(|| other("Select a solid's face, or a closed polyline, circle or region."))??
+        planar(&e.kind, &e.common).ok_or_else(|| other("Select a solid's face, or a closed polyline, spline, circle, ellipse or region."))??
     };
     let n = frame.normal();
     let mut result = None;
@@ -165,7 +168,7 @@ fn run_presspull(s: &mut Session, p: &Value) -> Result<Value> {
     let h = p
         .get("handle")
         .and_then(|v| v.as_str().and_then(Handle::parse_hex).or_else(|| v.as_u64().map(Handle)))
-        .ok_or_else(|| bad("presspull", "`handle` (a solid, or a closed polyline, circle or region) is required"))?;
+        .ok_or_else(|| bad("presspull", "`handle` (a solid, or a closed polyline, spline, circle, ellipse or region) is required"))?;
     let height = f64_req("presspull", p, "height")?;
     if !height.is_finite() || height.abs() <= 1e-9 {
         return Err(bad("presspull", "`height` must be a number other than 0"));

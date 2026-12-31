@@ -76,6 +76,8 @@ fn seg_kind(seg: &Seg, at: Vec2) -> EntityKind {
                 EntityKind::Arc(Arc { center: (center + at).to3(0.0), radius, start: s0.rem_euclid(TAU), end: s1.rem_euclid(TAU) })
             }
         }
+        // Views are lines and arcs ([`solid::views`]): a curve comes as its chords.
+        Seg::Curve(c) => EntityKind::Line(Line { a: (c.start() + at).to3(0.0), b: (c.end() + at).to3(0.0) }),
     }
 }
 
@@ -230,6 +232,7 @@ fn chain_vertices(chain: &[Seg], at: Vec2) -> Vec<PolyVertex> {
                     out.push(v(center + Vec2::new(a0.cos(), a0.sin()) * radius, (step / 4.0).tan()));
                 }
             }
+            Seg::Curve(c) => out.extend((0..16).map(|i| v(c.at(f64::from(i) / 16.0), 0.0))),
         }
     }
     out

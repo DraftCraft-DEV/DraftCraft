@@ -1,7 +1,7 @@
 use draftcraft_geom::{Circle, line_circle, line_line_infinite};
 
-use super::{Ellipse, EntityKind, Line, Result, Segment, TAU, Vec2, ccw_sweep, curve_edits, curves, intersect_ext, norm_angle, other, v3};
-use crate::cmd::modify::ON_CUT;
+use super::{Ellipse, EntityKind, Line, Result, Segment, TAU, Vec2, Vec3, ccw_sweep, curve_edits, curves, intersect_ext, norm_angle, other, v3};
+use crate::cmd::modify::{ON_CUT, Trimmed};
 
 // =====================================================================================
 // TRIM / EXTEND for ellipses, splines, rays and xlines
@@ -113,7 +113,7 @@ fn crossings_along(base: Vec2, dir: Vec2, cut: &[Segment]) -> Vec<f64> {
 const AT_BASE: f64 = 1e-9;
 
 /// Trim objects that modify.rs does not handle itself (ellipses, splines, rays and xlines).
-pub(crate) fn trim_other(k: &EntityKind, cut: &[Segment], pick: Vec2) -> Result<Vec<EntityKind>> {
+pub(crate) fn trim_other(k: &EntityKind, cut: &[Segment], pick: Vec2) -> Result<Trimmed> {
     let none = || other("Object does not intersect a cutting edge.");
     match k {
         EntityKind::Ellipse(e) => {
@@ -133,7 +133,10 @@ pub(crate) fn trim_other(k: &EntityKind, cut: &[Segment], pick: Vec2) -> Result<
                 for i in 0..n {
                     let (Some(a0), Some(a1)) = (ps.get(i).copied(), ps.get((i + 1) % n).copied()) else { continue };
                     if draftcraft_geom::angle_in_sweep(tp, a0, a1) {
-                        return Ok(vec![ellipse_kind(&Ellipse { start: a1, end: a0, ..ge })]);
+                        return Ok(Trimmed {
+                            pieces: vec![ellipse_kind(&Ellipse { start: a1, end: a0, ..ge })],
+                            removed: Some(ellipse_kind(&Ellipse { start: a0, end: a1, ..ge })),
+                        });
                     }
                 }
                 return Err(none());
@@ -155,7 +158,8 @@ pub(crate) fn trim_other(k: &EntityKind, cut: &[Segment], pick: Vec2) -> Result<
             if hi < sweep {
                 v.push(ellipse_kind(&Ellipse { start: norm_angle(ge.start + hi), ..ge }));
             }
-            Ok(v)
+            let removed = ellipse_kind(&Ellipse { start: norm_angle(ge.start + lo), end: norm_angle(ge.start + hi), ..ge });
+            Ok(Trimmed { pieces: v, removed: Some(removed) })
         }
         EntityKind::Spline(sp) => {
             if !sp.is_valid() {
@@ -189,7 +193,7 @@ pub(crate) fn trim_other(k: &EntityKind, cut: &[Segment], pick: Vec2) -> Result<
             {
                 v.push(EntityKind::Spline(b));
             }
-            Ok(v)
+            Ok(Trimmed { pieces: v, removed: curves::sub_spline(sp, lo, hi).map(EntityKind::Spline) })
         }
         EntityKind::Ray(rl) | EntityKind::XLine(rl) => {
             // As in AutoCAD: of a ray, the piece with its base becomes a line and the piece that
@@ -219,7 +223,15 @@ pub(crate) fn trim_other(k: &EntityKind, cut: &[Segment], pick: Vec2) -> Result<
             if let Some(t) = hi {
                 v.push(ray(t, dir));
             }
-            Ok(v)
+            let piece = |a: Vec3, b: Vec3| EntityKind::Line(draftcraft_doc::Line { a, b });
+            let removed = match (lo, hi) {
+                (Some(a), Some(b)) => Some(piece(at(a), at(b))),
+                (Some(a), None) => Some(ray(a, dir)),
+                (None, Some(b)) if xline => Some(ray(b, -dir)),
+                (None, Some(b)) => Some(piece(rl.base, at(b))),
+                (None, None) => None,
+            };
+            Ok(Trimmed { pieces: v, removed })
         }
         _ => Err(other("Cannot trim that object.")),
     }

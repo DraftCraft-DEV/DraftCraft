@@ -21,6 +21,7 @@ mod help_palette;
 mod hidden_command_line;
 mod insert_attrib_dialog;
 mod instant_modals;
+mod layer_new_name;
 mod lisp_files;
 mod measure_distance_snapping;
 mod menubar_hover;

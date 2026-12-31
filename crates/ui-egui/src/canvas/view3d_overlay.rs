@@ -29,7 +29,10 @@ const STYLES: [(&str, &str, &str); 9] = [
 /// Half a cube edge on screen, in points.
 const HALF: f32 = 30.0;
 /// How far from a face's middle (in face units, its edges at ±1) an edge or corner spot starts.
-const SPOT: f64 = 0.55;
+const SPOT: f64 = 0.5;
+/// How far outside the cube, in points, the pointer still takes the edge or corner beside it: they
+/// are at the cube's outline, where a click a hair off would miss.
+const REACH: f32 = 6.0;
 
 /// The cube's six faces: outward normal, the face's own right and up directions, its label.
 const FACES: [(Vec3, Vec3, Vec3, &str); 6] = [
@@ -87,22 +90,38 @@ impl Cube {
         FACES.iter().enumerate().filter(|(_, (n, ..))| n.dot(self.dir) < -1e-6)
     }
 
-    /// The spot under screen point `p`, if it is on a face turned toward the viewer.
-    pub(crate) fn spot_at(&self, p: Pos2) -> Option<Spot> {
-        for (i, (n, u, w, _)) in self.visible() {
+    /// Where screen point `p` falls on the plane of each face turned toward the viewer (its face
+    /// coordinates are within [-1, 1] on the face itself).
+    fn on_faces(&self, p: Pos2) -> impl Iterator<Item = Spot> + '_ {
+        self.visible().filter_map(move |(face, (n, u, w, _))| {
             let (su, sw) = (self.off(*u), self.off(*w));
             let d = p - self.screen(*n);
             let det = f64::from(su.x * sw.y - su.y * sw.x);
             if det.abs() < 1e-6 {
-                continue;
+                return None;
             }
-            let a = f64::from(d.x * sw.y - d.y * sw.x) / det;
-            let b = f64::from(su.x * d.y - su.y * d.x) / det;
-            if a.abs() <= 1.0 && b.abs() <= 1.0 {
-                return Some(Spot { face: i, a, b });
-            }
-        }
-        None
+            Some(Spot { face, a: f64::from(d.x * sw.y - d.y * sw.x) / det, b: f64::from(su.x * d.y - su.y * d.x) / det })
+        })
+    }
+
+    /// The spot under screen point `p`, if it is on a face turned toward the viewer.
+    pub(crate) fn spot_at(&self, p: Pos2) -> Option<Spot> {
+        self.on_faces(p).find(|s| s.a.abs() <= 1.0 && s.b.abs() <= 1.0)
+    }
+
+    /// The spot under screen point `p`, or the one at the cube's outline within [`REACH`] of it.
+    fn spot_near(&self, p: Pos2) -> Option<Spot> {
+        self.spot_at(p).or_else(|| {
+            self.on_faces(p)
+                .filter_map(|s| {
+                    let s = Spot { a: s.a.clamp(-1.0, 1.0), b: s.b.clamp(-1.0, 1.0), ..s };
+                    let (n, u, w, _) = FACES.get(s.face)?;
+                    Some((self.screen(*n + *u * s.a + *w * s.b).distance(p), s))
+                })
+                .filter(|(d, _)| *d <= REACH)
+                .min_by(|x, y| x.0.total_cmp(&y.0))
+                .map(|(_, s)| s)
+        })
     }
 
     /// Where the viewer stands for a spot (VPOINT's point): the face's normal, plus the edge or
@@ -136,6 +155,24 @@ impl Cube {
         let ((a0, a1), (b0, b1)) = (range(spot.a), range(spot.b));
         let at = |a: f64, b: f64| self.screen(*n + *u * a + *w * b);
         Some([at(a0, b0), at(a1, b0), at(a1, b1), at(a0, b1)])
+    }
+
+    /// The screen quads of everything that gives the view `spot` gives: an edge lies on two faces
+    /// and a corner on three, and each shows its part.
+    fn spot_quads(&self, spot: Spot) -> Vec<[Pos2; 4]> {
+        let Some(view) = Cube::viewpoint(spot) else { return Vec::new() };
+        let mut out = Vec::new();
+        for (face, _) in self.visible() {
+            for a in [-1.0, 0.0, 1.0] {
+                for b in [-1.0, 0.0, 1.0] {
+                    let s = Spot { face, a, b };
+                    if Cube::viewpoint(s).is_some_and(|v| (v - view).len() < 1e-9) {
+                        out.extend(self.spot_quad(s));
+                    }
+                }
+            }
+        }
+        out
     }
 }
 
@@ -329,7 +366,7 @@ fn viewcube(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, v: &View3d, orbit_p
     let resp = ui.interact(cube.bounds, ui.scope_id().with("viewcube3d"), Sense::click_and_drag());
     let hover = resp.hover_pos();
     let on_home = hover.is_some_and(|p| cube.home.contains(p));
-    let spot = if on_home { None } else { hover.and_then(|p| cube.spot_at(p)) };
+    let spot = if on_home { None } else { hover.and_then(|p| cube.spot_near(p)) };
     let p = ui.painter_at(cube.bounds);
 
     // The compass ring on the XY plane under the cube, and its letters.
@@ -370,7 +407,7 @@ fn viewcube(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, v: &View3d, orbit_p
             );
         }
     }
-    if let Some(quad) = spot.and_then(|s| cube.spot_quad(s)) {
+    for quad in spot.map(|s| cube.spot_quads(s)).unwrap_or_default() {
         p.add(Shape::convex_polygon(quad.to_vec(), Color32::from_rgba_unmultiplied(0x4d, 0xa3, 0xff, 110), Stroke::NONE));
     }
     crate::viewcube::paint_home(&p, cube.home, on_home);
@@ -385,7 +422,7 @@ fn viewcube(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect, v: &View3d, orbit_p
         let at = resp.interact_pointer_pos();
         if at.is_some_and(|q| cube.home.contains(q)) {
             action = Some(("vpoint.seiso", json!({})));
-        } else if let Some(vp) = at.and_then(|q| cube.spot_at(q)).and_then(Cube::viewpoint) {
+        } else if let Some(vp) = at.and_then(|q| cube.spot_near(q)).and_then(Cube::viewpoint) {
             if plan && (vp - Vec3::new(0.0, 0.0, 1.0)).len() < 1e-9 {
                 action = Some(("zoom.extents", json!({})));
             } else {
@@ -475,6 +512,32 @@ mod tests {
         assert_eq!(Cube::viewpoint(edge), Some(Vec3::new(0.0, -1.0, 1.0)));
         let corner = cube.spot_at(cube.screen(Vec3::new(0.9, -0.9, 1.0))).unwrap();
         assert_eq!(Cube::viewpoint(corner), Some(Vec3::new(1.0, -1.0, 1.0)));
+    }
+
+    #[test]
+    fn a_corner_lights_up_on_every_face_it_lies_on_and_is_easy_to_hit() {
+        let canvas = Rect::from_min_size(pos2(0.0, 0.0), vec2(1000.0, 800.0));
+        let cube = Cube::new(canvas, &iso());
+        // The corner toward the viewer: a part on the top, front and right faces, all the same view.
+        let near = Vec3::new(1.0, -1.0, 1.0);
+        for at in [Vec3::new(0.8, -0.8, 1.0), Vec3::new(0.8, -1.0, 0.8), Vec3::new(1.0, -0.8, 0.8)] {
+            let spot = cube.spot_at(cube.screen(at)).unwrap();
+            assert_eq!(Cube::viewpoint(spot), Some(near));
+            assert_eq!(cube.spot_quads(spot).len(), 3);
+        }
+        // An edge between two faces shows on both; the middle of a face on it alone.
+        let edge = cube.spot_at(cube.screen(Vec3::new(0.0, -0.9, 1.0))).unwrap();
+        assert_eq!(cube.spot_quads(edge).len(), 2);
+        let middle = cube.spot_at(cube.screen(Vec3::new(0.0, 0.0, 1.0))).unwrap();
+        assert_eq!(cube.spot_quads(middle).len(), 1);
+        // The corners at the outline take the pointer a little outside the cube too, not further.
+        for corner in [Vec3::new(-1.0, -1.0, 1.0), Vec3::new(1.0, 1.0, 1.0), Vec3::new(-1.0, 1.0, 1.0), Vec3::new(1.0, -1.0, -1.0)] {
+            let at = cube.screen(corner);
+            let out = (at - cube.center).normalized();
+            assert!(cube.spot_at(at + out * 4.0).is_none());
+            assert_eq!(cube.spot_near(at + out * 4.0).and_then(Cube::viewpoint), Some(corner));
+            assert!(cube.spot_near(at + out * 12.0).is_none());
+        }
     }
 
     #[test]

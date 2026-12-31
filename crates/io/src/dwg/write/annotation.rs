@@ -359,6 +359,7 @@ fn knot_spacing(g: Groups<'_>, knots: &[f64], control: &[[f64; 3]], fit: &[[f64;
         fit: fit.iter().map(flat).collect(),
         closed: g.i(70) & 1 != 0,
         fit_opts: Default::default(),
+        elevation: 0.0,
     };
     if fit.len() < 3 || !sp.is_valid() {
         return 0;

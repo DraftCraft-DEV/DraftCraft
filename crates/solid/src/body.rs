@@ -7,7 +7,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use draftcraft_geom::{Mat4, Vec2, Vec3};
+use draftcraft_geom::{CurvePiece, Mat4, Vec2, Vec3};
 use solidcore_convert::brep::{Unsupported, to_kernel_body};
 use solidcore_ops as ops;
 use solidcore_record as rec;
@@ -158,6 +158,8 @@ pub enum Seg {
         start: f64,
         sweep: f64,
     },
+    /// A piece of a spline or an ellipse.
+    Curve(CurvePiece),
 }
 
 impl Seg {
@@ -165,6 +167,7 @@ impl Seg {
         match *self {
             Seg::Line { a, .. } => a,
             Seg::Arc { center, radius, start, .. } => Vec2::new(center.x + radius * start.cos(), center.y + radius * start.sin()),
+            Seg::Curve(c) => c.start(),
         }
     }
     pub fn end(&self) -> Vec2 {
@@ -173,12 +176,35 @@ impl Seg {
             Seg::Arc { center, radius, start, sweep } => {
                 Vec2::new(center.x + radius * (start + sweep).cos(), center.y + radius * (start + sweep).sin())
             }
+            Seg::Curve(c) => c.end(),
+        }
+    }
+    /// The point a part `t` (0 to 1) of the way along it.
+    pub fn at(&self, t: f64) -> Vec2 {
+        match *self {
+            Seg::Line { a, b } => a + (b - a) * t,
+            Seg::Arc { center, radius, start, sweep } => {
+                let (sin, cos) = (start + sweep * t).sin_cos();
+                center + Vec2::new(cos, sin) * radius
+            }
+            Seg::Curve(c) => c.at(t),
+        }
+    }
+    /// The piece moved by `by`.
+    pub fn moved(&self, by: Vec2) -> Seg {
+        match *self {
+            Seg::Line { a, b } => Seg::Line { a: a + by, b: b + by },
+            Seg::Arc { center, radius, start, sweep } => Seg::Arc { center: center + by, radius, start, sweep },
+            Seg::Curve(c) => Seg::Curve(c.moved(by)),
         }
     }
     pub fn reversed(&self) -> Seg {
         match *self {
             Seg::Line { a, b } => Seg::Line { a: b, b: a },
             Seg::Arc { center, radius, start, sweep } => Seg::Arc { center, radius, start: start + sweep, sweep: -sweep },
+            Seg::Curve(CurvePiece::Line { a, b }) => Seg::Line { a: b, b: a },
+            Seg::Curve(CurvePiece::Cubic { p0, p1, p2, p3 }) => Seg::Curve(CurvePiece::Cubic { p0: p3, p1: p2, p2: p1, p3: p0 }),
+            Seg::Curve(CurvePiece::Conic { a, apex, b, w }) => Seg::Curve(CurvePiece::Conic { a: b, apex, b: a, w }),
         }
     }
     pub(crate) fn to_rec_pub(self) -> Result<rec::Seg2> {
@@ -193,6 +219,18 @@ impl Seg {
                 }
                 let sweep = sweep.clamp(-std::f64::consts::TAU, std::f64::consts::TAU);
                 rec::Seg2::Arc { center: v2(center, "an arc centre")?, radius: finite(radius, "a radius")?, start, sweep }
+            }
+            Seg::Curve(CurvePiece::Line { a, b }) => Seg::Line { a, b }.to_rec()?,
+            Seg::Curve(CurvePiece::Cubic { p0, p1, p2, p3 }) => {
+                let p = |p: Vec2| v2(p, "a profile point");
+                rec::Seg2::Cubic { p0: p(p0)?, p1: p(p1)?, p2: p(p2)?, p3: p(p3)? }
+            }
+            Seg::Curve(CurvePiece::Conic { a, apex, b, w }) => {
+                if !(w.is_finite() && w > 0.0) {
+                    return Err(err("a profile's conic arc needs a positive weight"));
+                }
+                let p = |p: Vec2| v2(p, "a profile point");
+                rec::Seg2::Conic { a: p(a)?, apex: p(apex)?, b: p(b)?, w }
             }
         })
     }

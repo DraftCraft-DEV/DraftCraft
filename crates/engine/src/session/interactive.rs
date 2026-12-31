@@ -649,6 +649,18 @@ impl Session {
         out
     }
 
+    /// What picking `h` at the cursor would do to it (see [`Interactive::pick_preview`]), as
+    /// objects with `h`'s properties: the part it would take away and what it would become.
+    pub fn pick_preview(&self, h: Handle, cursor: Vec2) -> Option<(Option<Entity>, Option<Entity>)> {
+        if self.flat_run() || self.ucs_run_frame().is_some() {
+            return None;
+        }
+        let e = self.doc().ok()?.entity(h)?;
+        let p = self.running.as_ref()?.machine.pick_preview(self, h, cursor)?;
+        let like = |kind| Entity { handle: Handle(0), common: e.common.clone(), kind };
+        Some((p.removed.map(like), p.becomes.map(like)))
+    }
+
     /// What the drawing area shows in place of the drawing while a command runs (DVIEW's preview
     /// set, see [`Interactive::display_only`]), also while a transparent command interrupts it.
     /// `None`: the drawing.

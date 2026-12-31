@@ -92,6 +92,15 @@ impl Interactive for Guarded {
             Vec::new()
         })
     }
+    fn pick_preview(&self, s: &Session, h: draftcraft_doc::Handle, cursor: Vec2) -> Option<crate::prompt::PickPreview> {
+        if self.broken.get().is_some() {
+            return None;
+        }
+        catch_unwind(AssertUnwindSafe(|| self.inner.pick_preview(s, h, cursor))).unwrap_or_else(|_| {
+            self.broken.set(Some("panic in preview"));
+            None
+        })
+    }
     fn drag(&self, s: &Session, cursor: Vec2) -> Option<crate::prompt::Drag> {
         if self.broken.get().is_some() {
             return None;

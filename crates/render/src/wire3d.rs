@@ -93,6 +93,7 @@ pub fn placement(e: &Entity) -> Placement {
             Some(first) if p.points.iter().all(|q| near(q.z, first.z)) => lifted(first.z),
             _ => spatial(e),
         },
+        EntityKind::Spline(s) => lifted(s.elevation),
         EntityKind::Helix(h) if h.height == 0.0 => lifted(h.center.z),
         EntityKind::Point(_)
         | EntityKind::Circle(_)

@@ -734,7 +734,9 @@ impl Model {
                 }
                 (EntityKind::Spline(sp), Shape::Spline { .. }) => {
                     if let Some(rebuilt) = spline.as_ref() {
+                        let elevation = sp.elevation;
                         *sp = rebuilt.clone();
+                        sp.elevation = elevation;
                     }
                 }
                 (EntityKind::Insert(ins), Shape::Insert { .. }) => {

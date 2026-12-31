@@ -331,6 +331,11 @@ pub trait Interactive: Send {
     fn preview_objects(&self, _s: &Session, _cursor: Vec2) -> Vec<draftcraft_doc::Entity> {
         Vec::new()
     }
+    /// What picking the object `h` at the cursor would do to it, when the command shows that
+    /// before the click (TRIM, EXTEND). `None`: it doesn't, and the object is highlighted whole.
+    fn pick_preview(&self, _s: &Session, _h: Handle, _cursor: Vec2) -> Option<PickPreview> {
+        None
+    }
     /// The preview as existing objects under one transform, when it is that (MOVE, COPY,
     /// ROTATE, SCALE). The UI then draws them from geometry uploaded once instead of rebuilding
     /// the transformed copies every frame; `None` falls back to [`Interactive::preview`].
@@ -522,6 +527,15 @@ pub struct DisplayOnly {
     /// Geometry that is not in the drawing (DVIEW's sample house, or an insert of the drawing's
     /// DVIEWBLOCK block), with its own properties.
     pub extra: Vec<draftcraft_doc::Entity>,
+}
+
+/// See [`Interactive::pick_preview`]. With neither part, the click would change nothing.
+#[derive(Clone, Debug, Default)]
+pub struct PickPreview {
+    /// The part of the object the click would take away.
+    pub removed: Option<EntityKind>,
+    /// What the click would turn the object into, when it would grow.
+    pub becomes: Option<EntityKind>,
 }
 
 /// See [`Interactive::drag`].
