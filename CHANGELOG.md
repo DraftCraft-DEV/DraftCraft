@@ -16,6 +16,7 @@ How to write it (see AGENTS.md):
 
 ### Improved
 - TRIM shows what a click would do before you click: the piece it would take away fades, and the rest of the object stays as it is. EXTEND shows the object as it would become.
+- The ViewCube's corners and edges light up on every face they lie on and are easier to hit: they are larger, and the ones at the cube's outline take the pointer a little outside it too.
 
 ### Fixed
 - A new layer's name is selected when it opens for typing, so what you type replaces it: `DIM` no longer becomes `Layer1DIM`.
