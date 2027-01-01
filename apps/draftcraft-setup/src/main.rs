@@ -419,6 +419,8 @@ mod tests {
         Roots { local_app_data: PathBuf::from(r"C:\Users\me\AppData\Local"), program_files: PathBuf::from(r"C:\Program Files") }
     }
 
+    // Windows paths: backslashes and drive letters only parse as path parts on Windows.
+    #[cfg(windows)]
     #[test]
     fn a_copy_in_the_old_default_folder_moves_to_the_dev_folder() {
         let r = roots();
@@ -453,6 +455,8 @@ mod tests {
         }
     }
 
+    // Windows paths: backslashes and drive letters only parse as path parts on Windows.
+    #[cfg(windows)]
     #[test]
     fn only_the_exact_old_default_folders_are_offered_for_removal() {
         let r = roots();
