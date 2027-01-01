@@ -259,20 +259,33 @@ mod windows {
             Scope::Machine => "HKLM",
         };
         let key = format!(r"{root}\Software\Microsoft\Windows\CurrentVersion\App Paths\draftcraft.exe");
-        let out = Command::new("reg").args(["query", &key, "/ve", "/reg:64"]).creation_flags(CREATE_NO_WINDOW).output().ok()?;
-        if !out.status.success() {
-            return None;
-        }
-        reg_default_value(&String::from_utf8_lossy(&out.stdout)).filter(|p| p.is_file())
+        // An x86 build installed for everyone registers under WOW6432Node, so try both views.
+        ["/reg:64", "/reg:32"].into_iter().find_map(|view| {
+            let out = Command::new("reg").args(["query", &key, "/ve", view]).creation_flags(CREATE_NO_WINDOW).output().ok()?;
+            if !out.status.success() {
+                return None;
+            }
+            reg_default_value(&String::from_utf8_lossy(&out.stdout)).filter(|p| p.is_file())
+        })
     }
 
     /// Remove the old default folder and the old `DraftCraft` suite folder, if the copy that ran
     /// from `old_exe` sat exactly there and they are now empty. `remove_dir` never removes a folder
     /// with anything in it (a portable copy of another app, say); a folder it can't remove stays.
+    ///
+    /// For an everyone install this setup isn't elevated (msiexec elevates on its own), so removing
+    /// the Program Files folders fails here and they are left alone; Windows Installer already
+    /// removes the empty folders it created when it uninstalls the old copy. This removal mainly
+    /// helps one-account installs and leftover suite folders.
     fn remove_empty_old_folders(old_exe: &Path, scope: Scope) {
-        let (Some(local), Some(programs)) =
-            (std::env::var_os("LOCALAPPDATA"), std::env::var_os("ProgramW6432").or_else(|| std::env::var_os("ProgramFiles")))
-        else {
+        // The MSI's ProgramFiles6432Folder is the 64-bit Program Files for a 64-bit package and
+        // Program Files (x86) for an x86 one; this setup is built for the same architecture.
+        let programs = if cfg!(target_pointer_width = "64") {
+            std::env::var_os("ProgramW6432").or_else(|| std::env::var_os("ProgramFiles"))
+        } else {
+            std::env::var_os("ProgramFiles(x86)").or_else(|| std::env::var_os("ProgramFiles"))
+        };
+        let (Some(local), Some(programs)) = (std::env::var_os("LOCALAPPDATA"), programs) else {
             return;
         };
         let roots = Roots { local_app_data: PathBuf::from(local), program_files: PathBuf::from(programs) };
