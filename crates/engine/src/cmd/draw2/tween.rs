@@ -141,7 +141,9 @@ pub(super) fn tweens(a: &EntityKind, b: &EntityKind, o: TweenOpts) -> Result<Vec
     let sa = as_spline(a).ok_or_else(|| EngineError::Other(PICK_CURVE.into()))?;
     let sb = as_spline(b).ok_or_else(|| EngineError::Other(PICK_CURVE.into()))?;
     let out = tween_splines(&sa, &sb, o.count, o.how, o.samples).map_err(tween_err)?;
-    Ok(out.into_iter().map(EntityKind::Spline).collect())
+    let steps = (out.len() + 1) as f64;
+    let height = |i: usize| sa.elevation + (sb.elevation - sa.elevation) * (i + 1) as f64 / steps;
+    Ok(out.into_iter().enumerate().map(|(i, s)| EntityKind::Spline(Spline { elevation: height(i), ..s })).collect())
 }
 
 /// Adds the tweens between two objects; their handles, and the kind of object made.

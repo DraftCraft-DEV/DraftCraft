@@ -492,6 +492,7 @@ fn top_view_of_a_box_with_a_hole() {
     let len = |s: &&Seg| match s {
         Seg::Line { a, b } => a.dist(*b),
         Seg::Arc { radius, sweep, .. } => radius * sweep.abs(),
+        Seg::Curve(c) => c.start().dist(c.end()),
     };
     // The square outline's edges are exact lines; the hole's rim is a circle (exact when the
     // kernel keeps the intersection as a circle, chords otherwise).
@@ -531,6 +532,7 @@ fn section_of_a_plate_with_a_hole() {
             .map(|s| match s {
                 Seg::Line { a, b } => a.dist(*b),
                 Seg::Arc { radius, sweep, .. } => radius * sweep.abs(),
+                Seg::Curve(c) => c.start().dist(c.end()),
             })
             .sum()
     };

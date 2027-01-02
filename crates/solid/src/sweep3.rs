@@ -5,7 +5,7 @@
 //! profile is a [`Profile`] on a [`Frame`]; the caller decides where it sits (SWEEP's alignment
 //! moves it to the path's start, square to the path, before calling [`sweep`]).
 
-use draftcraft_geom::Vec3;
+use draftcraft_geom::{CurvePiece, Vec3};
 use solidcore_ops as ops;
 
 use crate::body::{Body, Frame, Profile, Result, Seg, SolidError, arr, unit};
@@ -371,6 +371,8 @@ fn reach(profile: &Profile) -> f64 {
     let seg = |s: &crate::body::Seg| match s {
         crate::body::Seg::Line { a, b } => a.len().max(b.len()),
         crate::body::Seg::Arc { center, radius, .. } => center.len() + radius.abs(),
+        // Within its control points, which are no further than twice the curve's own reach.
+        crate::body::Seg::Curve(_) => (0..=8).map(|i| s.at(f64::from(i) / 8.0).len()).fold(0.0, f64::max) * 2.0,
     };
     profile.outer.iter().chain(profile.holes.iter().flatten()).map(seg).fold(0.0, f64::max)
 }
@@ -660,9 +662,21 @@ pub fn profile_section(frame: &Frame, profile: &Profile) -> Result<Section> {
                 let reference = unit(x * a0.cos() + y * a0.sin()).ok_or_else(|| err("a profile arc has no direction"))?;
                 Curve3::Arc { center: frame.to_world(center), axis, reference, radius, start: 0.0, end: span }
             }
+            crate::body::Seg::Curve(c) => curve3(frame, c),
         });
     }
     Ok(out)
+}
+
+/// A piece of a spline or an ellipse on a frame as a world curve.
+fn curve3(frame: &Frame, c: CurvePiece) -> Curve3 {
+    let ends = |n: usize| [vec![0.0; n], vec![1.0; n]].concat();
+    let at = |p: draftcraft_geom::Vec2| frame.to_world(p);
+    match c {
+        CurvePiece::Line { a, b } => Curve3::Line { a: at(a), b: at(b) },
+        CurvePiece::Cubic { p0, p1, p2, p3 } => Curve3::Nurbs { degree: 3, points: [p0, p1, p2, p3].map(|p| (at(p), 1.0)).to_vec(), knots: ends(4) },
+        CurvePiece::Conic { a, apex, b, w } => Curve3::Nurbs { degree: 2, points: vec![(at(a), 1.0), (at(apex), w), (at(b), 1.0)], knots: ends(3) },
+    }
 }
 
 /// The centre of a profile's outer boundary (the mean of its segments' ends and arc middles),
@@ -679,6 +693,10 @@ pub fn profile_center(profile: &Profile) -> draftcraft_geom::Vec2 {
             crate::body::Seg::Arc { center, .. } => {
                 sum += center;
                 n += 1.0;
+            }
+            crate::body::Seg::Curve(c) => {
+                sum += c.start() + c.at(0.5);
+                n += 2.0;
             }
         }
     }

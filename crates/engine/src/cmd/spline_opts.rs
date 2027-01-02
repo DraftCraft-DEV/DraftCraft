@@ -134,19 +134,19 @@ impl SplineAsk {
 /// closed polyline gives a closed (periodic) spline. Arc segments (PEDIT Fit, or drawn arcs) are
 /// refused: fit points would lose the arcs.
 pub(super) fn polyline_spline(k: &EntityKind, opts: FitOptions) -> std::result::Result<Spline, &'static str> {
-    let (pts, closed): (Vec<Vec2>, bool) = match k {
+    let (pts, closed, elevation): (Vec<Vec2>, bool, f64) = match k {
         EntityKind::LwPolyline(pl) => {
             if pl.vertices.iter().any(|v| v.bulge.abs() > 1e-12) {
                 return Err("it has arc segments");
             }
-            (pl.vertices.iter().map(|v| v.p).collect(), pl.closed)
+            (pl.vertices.iter().map(|v| v.p).collect(), pl.closed, pl.elevation)
         }
         EntityKind::Polyline3d(pl) => {
             let z0 = pl.points.first().map(|p| p.z).unwrap_or(0.0);
             if pl.points.iter().any(|p| (p.z - z0).abs() > 1e-9) {
                 return Err("it is not planar");
             }
-            (pl.points.iter().map(|p| p.xy()).collect(), pl.closed)
+            (pl.points.iter().map(|p| p.xy()).collect(), pl.closed, z0)
         }
         _ => return Err("it is not a polyline"),
     };
@@ -160,7 +160,7 @@ pub(super) fn polyline_spline(k: &EntityKind, opts: FitOptions) -> std::result::
     if closed && pts.len() < 3 {
         return Err("it has too few vertices to close");
     }
-    Ok(Spline::fit_with(&pts, closed, opts))
+    Ok(Spline { elevation, ..Spline::fit_with(&pts, closed, opts) })
 }
 
 /// Replace each convertible polyline in `hs` by its spline (same handle, layer and properties);

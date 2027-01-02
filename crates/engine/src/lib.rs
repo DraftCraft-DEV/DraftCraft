@@ -53,8 +53,8 @@ pub use draftcraft_fonts as fonts;
 pub use draftcraft_geom as geom;
 pub use draftcraft_render as render;
 pub use prompt::{
-    Accept, AttribAsk, AttribEntry, DisplayOnly, Drag, EditorKind, Input, Interactive, MAX_ATTRIB_ROWS, Picker, Prompt, Step, SubObject, TextEditor,
-    TextProps,
+    Accept, AttribAsk, AttribEntry, DisplayOnly, Drag, EditorKind, Input, Interactive, MAX_ATTRIB_ROWS, PickPreview, Picker, Prompt, Step, SubObject,
+    TextEditor, TextProps,
 };
 
 mod doc_state;

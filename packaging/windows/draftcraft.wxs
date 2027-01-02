@@ -25,7 +25,7 @@
     <Property Id="ARPHELPLINK" Value="https://github.com/DraftCraft-DEV/DraftCraft/issues" />
 
     <StandardDirectory Id="ProgramFiles6432Folder">
-      <Directory Id="CraftSuiteFolder" Name="DraftCraft">
+      <Directory Id="CraftSuiteFolder" Name="DEV">
         <Directory Id="INSTALLFOLDER" Name="DraftCraft" />
       </Directory>
     </StandardDirectory>

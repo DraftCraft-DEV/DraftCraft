@@ -1,6 +1,13 @@
 # Windows installation policy checks
 
-New installations default to the current account under `Programs\DraftCraft\<App>`.
+New installations default to the current account under `%LOCALAPPDATA%\Programs\DEV\<App>`, or
+`Program Files\DEV\<App>` for everyone (the DEV suite folder, since 2027-01-01).
+Temporary folder move (added 2027-01-01, to be removed after a few releases): an update of a copy
+sitting exactly in the old default folder for its context (`Programs\DraftCraft\DraftCraft` or
+`Program Files\DraftCraft\DraftCraft`) installs into the new default instead; the old copy is then
+uninstalled and its empty folders removed. A folder anyone chose is kept. Start-menu and desktop
+shortcuts, the Installed apps entry and `App Paths` follow the new folder; taskbar pins made before
+the move still point at the old one and must be pinned again.
 The first setup page offers installation for everyone. Scope is selected before duplicate
 checks and directory costing. An update uses the existing context's remembered exact folder;
 `INSTALLFOLDER` supplied explicitly is never replaced. It is a secure MSI property so the

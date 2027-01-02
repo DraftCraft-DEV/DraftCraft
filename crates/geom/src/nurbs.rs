@@ -279,7 +279,7 @@ impl Spline {
         }
         let mut knots = self.knots.clone();
         knots.insert(k + 1, t);
-        Some(Spline::from_homogeneous(p, knots, &out, self.is_rational()))
+        Some(Spline { elevation: self.elevation, ..Spline::from_homogeneous(p, knots, &out, self.is_rational()) })
     }
 
     /// Cut at `t` (inserting it to multiplicity `degree`); either side may be invalid when `t`
@@ -308,8 +308,8 @@ impl Spline {
         let rc = s.control.get(rs..)?.to_vec();
         let rw = if s.weights.is_empty() { Vec::new() } else { s.weights.get(rs..)?.to_vec() };
         Some((
-            Spline { degree: p, knots: lk, control: lc, weights: lw, ..Spline::default() },
-            Spline { degree: p, knots: rk, control: rc, weights: rw, ..Spline::default() },
+            Spline { degree: p, knots: lk, control: lc, weights: lw, elevation: self.elevation, ..Spline::default() },
+            Spline { degree: p, knots: rk, control: rc, weights: rw, elevation: self.elevation, ..Spline::default() },
         ))
     }
 
@@ -376,6 +376,7 @@ impl Spline {
                 end_tangent: self.fit_opts.start_tangent.map(|t| -t),
                 ..self.fit_opts
             },
+            elevation: self.elevation,
         }
     }
 
@@ -432,6 +433,7 @@ impl Spline {
         }
         let mut s = Spline::from_homogeneous(degree, bezier_knots(&breaks, degree), &out, self.is_rational());
         s.closed = self.closed;
+        s.elevation = self.elevation;
         s.is_valid().then_some(s)
     }
 
@@ -465,7 +467,7 @@ impl Spline {
             *l = (mid * l.1, l.1);
         }
         h.extend(hb.iter().skip(1).map(|x| (x.0 * scale, x.1 * scale)));
-        let s = Spline::from_homogeneous(deg, knots, &h, a.is_rational() || b.is_rational());
+        let s = Spline { elevation: self.elevation, ..Spline::from_homogeneous(deg, knots, &h, a.is_rational() || b.is_rational()) };
         (s.is_valid() && s.control.iter().all(|c| c.is_finite())).then_some(s)
     }
 
@@ -639,7 +641,11 @@ impl Spline {
             return None;
         }
         let far = e + dir * dist;
-        if at_end { s.joined(&Spline::from_line(e, far, s.degree)) } else { Spline::from_line(far, e, s.degree).joined(&s) }
+        if at_end {
+            s.joined(&Spline::from_line(e, far, s.degree))
+        } else {
+            Spline { elevation: s.elevation, ..Spline::from_line(far, e, s.degree) }.joined(&s)
+        }
     }
 
     /// Integration intervals for arc length between `a < b`: each knot span cut in four.

@@ -224,6 +224,7 @@ fn keep_z(src: &EntityKind, k: &mut EntityKind) {
         (EntityKind::Arc(s), EntityKind::Arc(a)) => a.center.z = s.center.z,
         (EntityKind::LwPolyline(s), EntityKind::LwPolyline(p)) => p.elevation = s.elevation,
         (EntityKind::Ellipse(s), EntityKind::LwPolyline(p)) => p.elevation = s.center.z,
+        (EntityKind::Spline(s), EntityKind::Spline(p)) => p.elevation = s.elevation,
         (EntityKind::Ray(s) | EntityKind::XLine(s), EntityKind::Ray(r) | EntityKind::XLine(r)) => r.base.z = s.base.z,
         _ => {}
     }

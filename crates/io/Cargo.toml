@@ -26,6 +26,7 @@ craft-pdf = { workspace = true, features = ["write", "raster"] }
 # PDF paths as the PDF reader hands them over (PDFIMPORT); the version craft-pdf's reader uses.
 kurbo = "0.13"
 quick-xml = { workspace = true }
+craft-cdr = { workspace = true }
 image = { workspace = true }
 chrono = { workspace = true }
 
@@ -38,5 +39,7 @@ solids = ["dep:draftcraft-solid", "draftcraft-solid/kernel"]
 
 [dev-dependencies]
 tiny-skia = { workspace = true }
+# Synthetic .cdr/.cmx files for the reader's tests.
+craft-cdr = { workspace = true, features = ["synth"] }
 # Reads plotted PDFs back.
 craft-pdf = { workspace = true, features = ["read"] }

@@ -88,6 +88,9 @@ egui-wgpu = "0.37"
 web-time = "1.1"
 # craft-update: app-specific pretend versions apply to startup and manual checks.
 craft-update = { git = "https://github.com/storytold/craft-libs", version = "=0.1.0", rev = "c5a1cbfb5f9049f9270955caffb5bee5997aebf7", features = ["egui"] }
+# craft-cdr: .cdr/.cmx import. Its own pin, never folded into a shared craft-libs rev: the rev
+# VectorCraft v0.27.0 builds with; DRAWCraft uses the same line. Bump only in its own PR, in both apps.
+craft-cdr = { git = "https://github.com/storytold/craft-libs", rev = "98f178f25fc331ed06c91f17f8c5dab3624b22d8" }
 rfd = "0.17"
 arboard = { version = "3.6", default-features = false }
 

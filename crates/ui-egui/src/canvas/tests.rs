@@ -301,3 +301,62 @@ fn ctrl_or_cmd_held_reaches_the_session() {
     assert!(frame(&mut app, egui::Modifiers::COMMAND), "Command");
     assert!(!frame(&mut app, egui::Modifiers::SHIFT), "Shift alone");
 }
+
+/// TRIM shows the piece the click would take away instead of highlighting the whole object, and
+/// works it out again when the click changes the drawing under a cursor at rest (#216).
+#[test]
+fn hovering_in_trim_shows_the_piece_that_would_go() {
+    let mut app = CadApp::new(draftcraft_engine::Session::new(), crate::Services::default());
+    app.canvas.zoom_pending = false;
+    app.session.settings.osmode = 0;
+    app.session.execute("view.set", &serde_json::json!({"center": [100, 50], "height": 120})).unwrap();
+    app.session.execute("circle", &serde_json::json!({"center": [100, 50], "radius": 20})).unwrap();
+    app.session.execute("line", &serde_json::json!({"points": [[100, 10], [100, 90]]})).unwrap();
+    let ctx = egui::Context::default();
+    let frame = |app: &mut CadApp, events: Vec<egui::Event>| {
+        let raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1400.0, 900.0))), events, ..Default::default() };
+        ctx.run_ui(raw, |ui| {
+            app.logic(ui.ctx());
+            app.ui(ui);
+        })
+        .textures_delta
+        .clear();
+    };
+    for _ in 0..3 {
+        frame(&mut app, vec![]);
+    }
+    let at = app.canvas.xf.unwrap().to_screen(Vec2::new(100.0, 55.0));
+    frame(&mut app, vec![egui::Event::PointerMoved(at)]);
+    assert!(app.canvas.hover.is_some());
+    assert!(app.canvas.pick_preview.is_none(), "no command: the object is highlighted whole");
+    app.start("trim");
+    frame(&mut app, vec![egui::Event::PointerMoved(at + vec2(0.5, 0.0))]);
+    let Some((Some(gone), None)) = &app.canvas.pick_preview else { panic!("{:?}", app.canvas.pick_preview) };
+    let draftcraft_doc::EntityKind::Line(l) = &gone.kind else { panic!("{gone:?}") };
+    let (lo, hi) = (l.a.y.min(l.b.y), l.a.y.max(l.b.y));
+    assert!((lo - 30.0).abs() < 1e-6 && (hi - 70.0).abs() < 1e-6, "{lo} to {hi}");
+    // The click takes it; nothing is left under the cursor.
+    for pressed in [true, false] {
+        frame(
+            &mut app,
+            vec![egui::Event::PointerButton {
+                pos: at + vec2(0.5, 0.0),
+                button: egui::PointerButton::Primary,
+                pressed,
+                modifiers: egui::Modifiers::NONE,
+            }],
+        );
+    }
+    frame(&mut app, vec![]);
+    assert!(app.canvas.hover.is_none() && app.canvas.pick_preview.is_none());
+    // Ending the command ends its preview, and starting it shows it, with the cursor at rest.
+    let at = app.canvas.xf.unwrap().to_screen(Vec2::new(120.0, 50.0));
+    frame(&mut app, vec![egui::Event::PointerMoved(at)]);
+    assert!(app.canvas.pick_preview.is_some());
+    app.session.cancel();
+    frame(&mut app, vec![]);
+    assert!(app.canvas.hover.is_some() && app.canvas.pick_preview.is_none());
+    app.start("trim");
+    frame(&mut app, vec![]);
+    assert!(app.canvas.pick_preview.is_some());
+}

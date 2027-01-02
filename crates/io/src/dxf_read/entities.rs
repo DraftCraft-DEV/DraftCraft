@@ -100,6 +100,7 @@ fn spline(t: &T) -> Spline {
     let parts = SplineParts {
         degree,
         knots: t.all_f(40),
+        elevation: level_of(t.all_f(30).into_iter().chain(t.all_f(31))),
         control: t.pts(10),
         weights: t.all_f(41),
         fit: t.pts(11),
@@ -122,6 +123,15 @@ pub(crate) struct SplineParts {
     pub end_tangent: Option<Vec2>,
     pub tolerance: f64,
     pub closed: bool,
+    pub elevation: f64,
+}
+
+/// The one height of a spline's points, given their Z coordinates; 0 where they differ (the
+/// drawing's splines lie in a plane parallel to XY).
+pub(crate) fn level_of(zs: impl IntoIterator<Item = f64>) -> f64 {
+    let mut zs = zs.into_iter();
+    let first = zs.next().unwrap_or(0.0);
+    if first.is_finite() && zs.all(|z| (z - first).abs() <= 1e-9 * (1.0 + first.abs())) { first } else { 0.0 }
 }
 
 /// The drawing's spline from a file's: rebuilt from its fit points or control points when what
@@ -141,11 +151,12 @@ pub(crate) fn spline_from(p: SplineParts) -> Spline {
     let fit_opts = draftcraft_geom::FitOptions { knots: Default::default(), start_tangent: p.start_tangent, end_tangent: p.end_tangent, tolerance }
         .sanitized_keeping_length();
     let degree = p.degree.clamp(1, 10);
-    let mut sp = Spline { degree, knots: p.knots, control: p.control, weights: p.weights, fit: fit.clone(), closed, fit_opts };
+    let mut sp =
+        Spline { degree, knots: p.knots, control: p.control, weights: p.weights, fit: fit.clone(), closed, fit_opts, elevation: p.elevation };
     if !sp.is_valid() && fit.len() >= 2 {
-        sp = Spline::fit_with_end_derivatives(&fit, sp.closed, fit_opts);
+        sp = Spline { elevation: p.elevation, ..Spline::fit_with_end_derivatives(&fit, sp.closed, fit_opts) };
     } else if !sp.is_valid() && sp.control.len() >= 2 {
-        sp = Spline::from_control(sp.control.clone(), degree);
+        sp = Spline { elevation: p.elevation, ..Spline::from_control(sp.control.clone(), degree) };
     } else if fit.len() >= 3 {
         // A file keeps the knots, not how they were spaced: recover it for later refits.
         sp.fit_opts.knots = sp.infer_knot_param();

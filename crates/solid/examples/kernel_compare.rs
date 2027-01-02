@@ -614,6 +614,7 @@ fn length(segs: &[Seg]) -> f64 {
         .map(|s| match *s {
             Seg::Line { a, b } => (b.x - a.x).hypot(b.y - a.y),
             Seg::Arc { radius, sweep, .. } => (radius * sweep).abs(),
+            Seg::Curve(c) => c.start().dist(c.end()),
         })
         .sum()
 }
