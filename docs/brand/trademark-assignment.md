@@ -7,7 +7,7 @@ follow from it are in [`LICENSE-brand.txt`](LICENSE-brand.txt).
 - **From:** WithShalom Studios ([withshalom](https://github.com/withshalom)). It created the DraftCraft
   name, the DraftCraft logo and the DraftCraft app icon, and first used them and claimed DraftCraft as
   its trademark (2026).
-- **To:** DraftCraft Engineering Ventures ([DraftCraft-DEV](https://github.com/DraftCraft-DEV)), the
+- **To:** DraftCraft Engineering Ventures ([DraftCraft-DEV](https://github.com/DraftCraft-DEV)) (renamed Design Engineering Ventures on 29 December 2026), the
   organization that makes DraftCraft.
 - **What is transferred:** WithShalom Studios' claimed trademark rights in the DraftCraft name
   (DraftCraft™, also written DRAFTCRAFT or Draftcraft), the DraftCraft logo and the DraftCraft app icon,

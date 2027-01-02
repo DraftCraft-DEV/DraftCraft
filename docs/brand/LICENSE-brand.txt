@@ -9,7 +9,7 @@ The marks
     assets/app-icon/src/draftcraft-icon-macos.svg).
 
 Owner
-  DraftCraft™, the DraftCraft logo and the DraftCraft app icon are trademarks of DraftCraft
+  DraftCraft™, the DraftCraft logo and the DraftCraft app icon are trademarks of Design
   Engineering Ventures (https://github.com/DraftCraft-DEV), the organization that makes DraftCraft.
   The ™ sign marks a claimed trademark; it is not a registration.
 
@@ -17,25 +17,26 @@ Origin
   WithShalom Studios created the name, the logo and the app icon, first used them and first claimed
   DraftCraft as its trademark, for its drafting application at https://github.com/withshalom/draftcraft
   (2026). On 19 November 2026 WithShalom Studios assigned its claimed trademark, with the goodwill
-  that goes with it, to DraftCraft Engineering Ventures. The record of the assignment is
+  that goes with it, to D.E.V. (then named DraftCraft Engineering
+  Ventures). The record of the assignment is
   docs/brand/trademark-assignment.md. On 29 December 2026 WithShalom Studios also transferred the
-  copyright in the logo and the app icon, and the code that draws them, to DraftCraft Engineering
-  Ventures (docs/brand/copyright-transfer.md).
+  copyright in the logo and the app icon, and the code that draws them, to D.E.V., then named
+  DraftCraft Engineering Ventures (docs/brand/copyright-transfer.md).
 
 Use in this repository
-  DraftCraft Engineering Ventures uses the marks for the application developed in this repository
+  Design Engineering Ventures uses the marks for the application developed in this repository
   (https://github.com/DraftCraft-DEV/DraftCraft, formerly https://github.com/SkryxDev/RustDraft, under
   whatever name it later carries). SkryxDev made the program, released as RustDraft (versions 1.0 and
   1.1); from version 2.0 it carries the DraftCraft name, logo and app icon. SkryxDev keeps the credit
   for RustDraft and for his work in DraftCraft, and WithShalom Studios keeps the credit for creating
-  the name, the logo and the app icon. DraftCraft Engineering Ventures decides which of its other
+  the name, the logo and the app icon. Design Engineering Ventures decides which of its other
   projects may use the marks; the code stays under its open-source licence either way.
 
 What the code licence covers
   The source code and the other files in this repository are licensed under the MIT License or the
   Apache License, Version 2.0, at your option (LICENSE-MIT, LICENSE-APACHE). Those licences do not
   cover the logo and app icon files listed above, or the code that drew them (packaging/compass-icon.py
-  and packaging/draftcraft-logo.py in withshalom/draftcraft): their copyright belongs to DraftCraft
+  and packaging/draftcraft-logo.py in withshalom/draftcraft): their copyright belongs to Design
   Engineering Ventures and they are published under these brand terms only. The code licence grants
   no right to use the DraftCraft name, logo or app icon as a mark (Apache License, section 6).
   Copies of these files published earlier under MIT OR Apache-2.0 keep that licence as artwork,
@@ -45,9 +46,9 @@ Forks and redistribution
   You may fork, modify and redistribute the code under its licence; a fork replaces the logo and app
   icon with its own. A modified version or a fork
   must not be presented as DraftCraft or with the DraftCraft logo or app icon, and must not suggest
-  that DraftCraft Engineering Ventures made, endorsed or supports it, unless DraftCraft Engineering
+  that Design Engineering Ventures made, endorsed or supports it, unless Design Engineering
   Ventures agrees in writing. You may say truthfully that your work is based on or compatible with
   DraftCraft.
 
 Contact
-  DraftCraft Engineering Ventures, https://github.com/DraftCraft-DEV
+  Design Engineering Ventures, https://github.com/DraftCraft-DEV

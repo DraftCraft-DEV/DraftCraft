@@ -14,7 +14,7 @@ them. The terms for using the D.E.V. family's marks are in [`BRAND-AGREEMENT.md`
   in the repository created on 28 October 2026 as `withshalom/drawcraft`.
 - The repository was public throughout DRAWCraft's development. WithShalom Studios made it private for a
   time while deciding whether to retire the project.
-- On 29 December 2026 the repository was transferred, history and all, to DraftCraft Engineering Ventures
+- On 29 December 2026 the repository was transferred, history and all, to DraftCraft Engineering Ventures (renamed Design Engineering Ventures on 29 December 2026)
   as [DraftCraft-DEV/DRAWCraft](https://github.com/DraftCraft-DEV/DRAWCraft). The October build stays at
   tag `withshalom-drawcraft-2026-10`, and its commits stay in `main`'s history.
 - WithShalom Studios made no trademark claim and published no brand terms for DRAWCraft. The October

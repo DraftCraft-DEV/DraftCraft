@@ -9,7 +9,7 @@ trademark side is recorded in [`trademark-assignment.md`](trademark-assignment.m
 - **From:** WithShalom Studios ([withshalom](https://github.com/withshalom)). It is the studio name under
   which its owner created the works below; it is not a separate legal entity, and its owner makes this
   transfer.
-- **To:** DraftCraft Engineering Ventures ([DraftCraft-DEV](https://github.com/DraftCraft-DEV)).
+- **To:** DraftCraft Engineering Ventures ([DraftCraft-DEV](https://github.com/DraftCraft-DEV)) (renamed Design Engineering Ventures on 29 December 2026).
 
 ## What is transferred
 

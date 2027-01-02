@@ -1,5 +1,5 @@
 DraftCraft™
-Copyright (c) 2026 DraftCraft Engineering Ventures, founded by SkryxDev and WithShalom Studios.
+Copyright (c) 2026 Design Engineering Ventures, founded by SkryxDev and WithShalom Studios.
 Portions Copyright (c) 2026 ArtCraft Team and the CADCraft contributors.
 The DWG reader and writer (crates/dwg: read, write, records, bits, crc, lz77) come from BlackCAD
 (https://github.com/withshalom/blackcad), Copyright (c) 2026 WithShalom Studios, MIT OR Apache-2.0.
@@ -7,9 +7,9 @@ The DWG reader and writer (crates/dwg: read, write, records, bits, crc, lz77) co
 Licensed under the MIT License or the Apache License, Version 2.0, at your option
 (LICENSE-MIT, LICENSE-APACHE).
 
-DraftCraft™ and the DraftCraft logo are trademarks of DraftCraft Engineering Ventures. WithShalom
-Studios created the name, the logo and the app icon, first claimed the trademark, and assigned it to
-DraftCraft Engineering Ventures on 19 November 2026 (docs/brand/trademark-assignment.md). The marks
+DraftCraft™ and the DraftCraft logo are trademarks of Design Engineering Ventures. WithShalom
+Studios created the name, the logo and the app icon, first claimed the trademark, and assigned it to D.E.V.
+(then named DraftCraft Engineering Ventures) on 19 November 2026 (docs/brand/trademark-assignment.md). The marks
 are not covered by the license above: the code may be forked and redistributed, but a modified
 version should not be presented as DraftCraft. Their terms are in docs/brand/LICENSE-brand.txt.
 

@@ -51,7 +51,7 @@ case "$ARCH" in
   *) echo "unsupported architecture $ARCH" >&2; exit 2 ;;
 esac
 # The packages' maintainer (Debian policy wants "Name <email>"; DRAFTCRAFT_MAINTAINER overrides it).
-export DRAFTCRAFT_MAINTAINER="${DRAFTCRAFT_MAINTAINER:-DraftCraft Engineering Ventures <dev@draftcraft.dev>}"
+export DRAFTCRAFT_MAINTAINER="${DRAFTCRAFT_MAINTAINER:-Design Engineering Ventures <dev@draftcraft.dev>}"
 BASENAME="draftcraft-$VERSION-linux-$ARCH"
 
 echo "==> DraftCraft $VERSION for Linux $ARCH ($FORMATS)"

@@ -15,6 +15,7 @@ How to write it (see AGENTS.md):
 - Open CorelDRAW drawings (.cdr, versions 1 to 27) and CorelDRAW exchange files (.cmx): each page is placed side by side, layers keep their names, outlines come in as polylines, exact splines, circles and ellipses in their colours, and text as multiline text. Fills, bitmaps and guidelines are not read yet, and a note says what was left out.
 
 ### Improved
+- The maker's name now reads Design Engineering Ventures {D.E.V.}, the new name of DraftCraft Engineering Ventures.
 - New installs go into a DEV folder: `Programs\DEV\DraftCraft` for one account, `Program Files\DEV\DraftCraft` for everyone. A copy in the old default folder (`DraftCraft\DraftCraft`) moves there at its next update, and the old folder is removed when it is empty; a folder you chose stays where it is. After the move, pin DraftCraft to the taskbar again: a pin made before it points at the old folder.
 - TRIM shows what a click would do before you click: the piece it would take away fades, and the rest of the object stays as it is. EXTEND shows the object as it would become.
 - The ViewCube's corners and edges light up on every face they lie on and are easier to hit: they are larger, and the ones at the cube's outline take the pointer a little outside it too.
