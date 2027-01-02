@@ -104,8 +104,8 @@ try {
     $directories[$row[0]] = @($row[1], $row[2])
   }
   if ($directories['INSTALLFOLDER'][0] -ne 'CraftSuiteFolder' -or
-      (Get-LongName $directories['CraftSuiteFolder'][1]) -ne 'DraftCraft') {
-    throw "Expected the app under the DraftCraft suite folder (INSTALLFOLDER: $($directories['INSTALLFOLDER'] -join ', '); CraftSuiteFolder: $($directories['CraftSuiteFolder'] -join ', '))."
+      (Get-LongName $directories['CraftSuiteFolder'][1]) -ne 'DEV') {
+    throw "Expected the app under the DEV suite folder (INSTALLFOLDER: $($directories['INSTALLFOLDER'] -join ', '); CraftSuiteFolder: $($directories['CraftSuiteFolder'] -join ', '))."
   }
   $programs = $directories['CraftSuiteFolder'][0]
   if ($programs -eq 'ProgramFiles6432Folder') { $programs = $directories[$programs][0] }
@@ -179,7 +179,7 @@ try {
   $machineRoot = if ((Get-PackageTemplate $database) -match '^Intel') {
     if (Get-SessionProperty $session 'VersionNT64') { ${env:ProgramFiles(x86)} } else { $env:ProgramFiles }
   } elseif ($env:ProgramW6432) { $env:ProgramW6432 } else { $env:ProgramFiles }
-  $machineFolder = (Join-Path $machineRoot "DraftCraft\$($policy.name)") + '\'
+  $machineFolder = (Join-Path $machineRoot "DEV\$($policy.name)") + '\'
   foreach ($scope in @('1', '')) {
     Set-SessionProperty $session 'ALLUSERS' $scope
     Set-SessionProperty $session 'INSTALLFOLDER' ''
@@ -189,7 +189,7 @@ try {
       if ($session.EvaluateCondition($row[2]) -eq 1 -and $session.DoAction($row[0]) -ne 1) { throw "$($row[0]) failed." }
     }
     $folder = Get-SessionProperty $session 'INSTALLFOLDER'
-    $wanted = if ($scope -eq '1') { $machineFolder } else { (Join-Path $env:LOCALAPPDATA "Programs\DraftCraft\$($policy.name)") + '\' }
+    $wanted = if ($scope -eq '1') { $machineFolder } else { (Join-Path $env:LOCALAPPDATA "Programs\DEV\$($policy.name)") + '\' }
     if ($folder -ine $wanted) { throw "Wizard default folder for ALLUSERS='$scope' is '$folder', expected '$wanted'." }
   }
   $execute = @{}
@@ -204,6 +204,36 @@ try {
       throw 'Both legacy folder resolvers must run after AppSearch and before the launch checks.'
     }
   }
+  # TEMPORARY folder move (added 2027-01-01): remove after a few releases.
+  # A copy exactly in the old default folder for its context moves to the DEV suite folder; any other folder stays.
+  foreach ($action in @('CraftMoveUserDefault','CraftMoveMachineDefault')) {
+    if (-not ($execute['CraftMFromLegacyExe'] -lt $execute[$action] -and $execute[$action] -lt $execute['LaunchConditions'] -and
+        $execute[$action] -lt $execute['CraftRestoreMachineFolder'] -and $execute[$action] -lt $execute['CraftRestoreUserFolder'])) {
+      throw "$action must run after the folder resolvers and before the launch checks and the folder restore."
+    }
+  }
+  foreach ($prep in @(Read-Rows $database 'SELECT `Action`, `Sequence`, `Condition` FROM `InstallExecuteSequence`' 3 | Where-Object { $_[0] -like 'CraftOld*' } | Sort-Object { [int]$_[1] })) {
+    if ((-not $prep[2] -or $session.EvaluateCondition($prep[2]) -eq 1) -and $session.DoAction($prep[0]) -ne 1) { throw "$($prep[0]) failed." }
+  }
+  $localPrograms = Join-Path $env:LOCALAPPDATA 'Programs'
+  $movePairs = @(
+    @('CraftMoveUserDefault', 'CRAFT_USER_DIR', "$localPrograms\DraftCraft\$($policy.name)\", "$localPrograms\DEV\$($policy.name)\"),
+    @('CraftMoveUserDefault', 'CRAFT_USER_DIR', "$localPrograms\draftcraft\$($policy.name)", "$localPrograms\DEV\$($policy.name)\"),
+    @('CraftMoveUserDefault', 'CRAFT_USER_DIR', 'D:\Existing user app\', 'D:\Existing user app\'),
+    @('CraftMoveUserDefault', 'CRAFT_USER_DIR', "$localPrograms\DEV\$($policy.name)\", "$localPrograms\DEV\$($policy.name)\"),
+    @('CraftMoveMachineDefault', 'CRAFT_MACHINE_DIR', "$machineRoot\DraftCraft\$($policy.name)\", $machineFolder),
+    @('CraftMoveMachineDefault', 'CRAFT_MACHINE_DIR', 'E:\Existing machine app\', 'E:\Existing machine app\'),
+    @('CraftMoveMachineDefault', 'CRAFT_MACHINE_DIR', $machineFolder, $machineFolder)
+  )
+  foreach ($case in $movePairs) {
+    Set-SessionProperty $session $case[1] $case[2]
+    $row = @(Read-Rows $database ('SELECT `Condition` FROM `InstallExecuteSequence` WHERE `Action` = ''{0}''' -f $case[0]) 1)[0]
+    if ($session.EvaluateCondition($row[0]) -eq 1 -and $session.DoAction($case[0]) -ne 1) { throw "$($case[0]) failed." }
+    if ((Get-SessionProperty $session $case[1]) -ine $case[3]) { throw "Folder move for '$($case[2])' gave '$(Get-SessionProperty $session $case[1])', expected '$($case[3])'." }
+  }
+  Set-SessionProperty $session 'CRAFT_USER_DIR' ''
+  Set-SessionProperty $session 'CRAFT_MACHINE_DIR' ''
+  # End of TEMPORARY folder move.
   # Switching the first-page choice must reset BOTH properties, including a back-and-forth change.
   $events = @(Read-Rows $database 'SELECT `Event`, `Argument`, `Condition`, `Ordering` FROM `ControlEvent` WHERE `Dialog_` = ''CraftScopeDlg'' AND `Control_` = ''Next'' ORDER BY `Ordering`' 4)
   # Model the full-UI upgrade entry with an existing machine-wide copy. Run
